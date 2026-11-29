@@ -1,0 +1,2093 @@
+{
+ "notas_portadilla": "ESCENARIO: abre el capítulo con la pregunta que guía todo lo que sigue: dónde guardo cada tipo de dato de mi aplicación. Una app real tiene imágenes, mensajes, transacciones, cachés y analítica, y Google Cloud ofrece un servicio gestionado para cada rol. Recorreremos Cloud Storage, Firestore, Bigtable, Cloud SQL, AlloyDB, Spanner, BigQuery y Memorystore, una tabla para decidir y un laboratorio con la app Bookshelf. DICCIONARIO: el capítulo termina con 59 preguntas tipo examen agrupadas por tema. Documentación general: https://cloud.google.com/products/databases",
+ "terminos": [
+  {
+   "termino": "bucket",
+   "definicion": "Contenedor de nivel superior de Cloud Storage donde se guardan los objetos."
+  },
+  {
+   "termino": "Bucket Lock",
+   "definicion": "Función que bloquea de forma permanente una política de retención del bucket."
+  },
+  {
+   "termino": "CDN",
+   "definicion": "Red de entrega de contenido que guarda copias cerca de los usuarios."
+  },
+  {
+   "termino": "CMEK",
+   "definicion": "Llave de cifrado administrada por el cliente en Cloud KMS."
+  },
+  {
+   "termino": "CSEK",
+   "definicion": "Llave de cifrado que el cliente envía en cada solicitud."
+  },
+  {
+   "termino": "KMS",
+   "definicion": "Servicio que crea y guarda llaves de cifrado."
+  },
+  {
+   "termino": "HBase",
+   "definicion": "Base de datos abierta cuya API Bigtable también entiende."
+  },
+  {
+   "termino": "app profile",
+   "definicion": "Configuración que dice cómo una aplicación se conecta y enruta en Bigtable."
+  },
+  {
+   "termino": "OLTP",
+   "definicion": "Procesamiento transaccional en línea, muchas operaciones pequeñas."
+  },
+  {
+   "termino": "OLAP",
+   "definicion": "Procesamiento analítico en línea, consultas grandes sobre muchos datos."
+  },
+  {
+   "termino": "PostgreSQL",
+   "definicion": "Base de datos relacional abierta, muy usada."
+  },
+  {
+   "termino": "SQL Server",
+   "definicion": "Base de datos relacional de Microsoft."
+  },
+  {
+   "termino": "IAM",
+   "definicion": "Roles que definen quién hace qué en cada recurso."
+  },
+  {
+   "termino": "VPC",
+   "definicion": "Red privada virtual dentro de Google Cloud."
+  },
+  {
+   "termino": "Cloud SQL Auth Proxy",
+   "definicion": "Programa que abre una conexión cifrada y autenticada hacia Cloud SQL."
+  },
+  {
+   "termino": "UUID",
+   "definicion": "Identificador único universal, una cadena larga casi imposible de repetir."
+  },
+  {
+   "termino": "TTL",
+   "definicion": "Tiempo de vida, regla que borra filas tras cierta edad."
+  },
+  {
+   "termino": "dataset",
+   "definicion": "Conjunto de tablas de BigQuery con una ubicación fija."
+  },
+  {
+   "termino": "DML",
+   "definicion": "Instrucciones SQL que modifican filas, como INSERT, UPDATE y DELETE."
+  },
+  {
+   "termino": "Redis",
+   "definicion": "Motor de caché en memoria de código abierto."
+  },
+  {
+   "termino": "Memcached",
+   "definicion": "Motor de caché en memoria sencillo y distribuido."
+  },
+  {
+   "termino": "Flask",
+   "definicion": "Biblioteca de Python para crear aplicaciones web."
+  },
+  {
+   "termino": "Native",
+   "definicion": "Modo de Firestore pensado para apps móviles y web con tiempo real."
+  },
+  {
+   "termino": "ACID",
+   "definicion": "Propiedades que hacen fiables las transacciones: atómicas, consistentes, aisladas y duraderas."
+  },
+  {
+   "termino": "Datastore",
+   "definicion": "Producto anterior de bases de documentos, hoy Firestore en modo Datastore."
+  }
+ ],
+ "laminas": [
+  {
+   "tipo": "kpi_heroe",
+   "id": "c03-data-overview",
+   "subtema": "Panorama",
+   "titular": "Cada tipo de dato de tu app tiene su [[servicio gestionado]]",
+   "pregunta": "¿Qué servicio guarda imágenes, mensajes, transacciones, cachés y analítica?",
+   "kpis": [
+    {
+     "valor": "5 TB",
+     "etiqueta": "Tamaño máximo de un objeto en Cloud Storage",
+     "evidencia": "Se lee por HTTP y el nombre es la única clave",
+     "color": "azul"
+    },
+    {
+     "valor": "10 ms",
+     "etiqueta": "Latencia típica de Bigtable",
+     "evidencia": "Búsquedas por clave en menos de 10 ms",
+     "color": "verde"
+    },
+    {
+     "valor": "99.999 %",
+     "etiqueta": "Disponibilidad de Spanner multirregión",
+     "evidencia": "Consistencia fuerte a escala global",
+     "color": "oscuro"
+    }
+   ],
+   "notas": "ESCENARIO: Imagina una tienda de barrio que crece. Las fotos van a un depósito, los pedidos a un libro de cuentas, lo que se pide a cada rato queda a mano en el mostrador y los informes los hace el contador. Google Cloud ofrece un servicio gestionado para cada rol. Primer clic, Cloud Storage con objetos de hasta 5 TB. Segundo clic, Bigtable con lecturas por clave en menos de 10 ms. Tercer clic, Spanner con 99.999 % en configuraciones multirregión. El examen siempre te da un escenario y pide el servicio que encaja. DICCIONARIO: Cloud Storage guarda datos no estructurados, Firestore documentos, Bigtable pares de clave y valor masivos, Cloud SQL y AlloyDB relacional, Spanner relacional global, BigQuery analítica y Memorystore caché. El tamaño máximo de un objeto es 5 TiB. No estás limitado a una sola base de datos: puedes combinar varias. Docs: https://cloud.google.com/products/databases"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-gcs-buckets-objects",
+   "subtema": "Cloud Storage",
+   "titular": "Cloud Storage guarda [[objetos]] dentro de buckets, sin carpetas reales",
+   "visual": {
+    "imagen": "assets/photos/collected/unsplash-a-long-row-of-books-in-a-library.jpg"
+   },
+   "pasos": [
+    {
+     "titulo": "Bucket",
+     "detalle": "Contenedor con nombre único global y una ubicación.",
+     "icono": "inventory_2"
+    },
+    {
+     "titulo": "Objeto",
+     "detalle": "Archivo de hasta 5 TB tratado como bytes sin estructura.",
+     "icono": "description"
+    },
+    {
+     "titulo": "El nombre es la clave",
+     "detalle": "Se accede por HTTP, incluso con lecturas de un rango.",
+     "icono": "link"
+    },
+    {
+     "titulo": "Carpetas simuladas",
+     "detalle": "Un objeto vacío con nombre terminado en barra parece una carpeta.",
+     "icono": "folder"
+    }
+   ],
+   "hallazgo": "el espacio de nombres es plano y las carpetas son solo prefijos.",
+   "notas": "ESCENARIO: Piensa en una biblioteca enorme donde cada libro tiene una etiqueta con su nombre y no hay pasillos reales. El bucket es la biblioteca y cada objeto es un libro. Clic 1, el bucket con nombre único. Clic 2, el objeto de hasta 5 TB. Clic 3, el nombre como única clave, accesible por HTTP. Clic 4, las carpetas simuladas: para crear el subdirectorio de un usuario subes un objeto de cero bytes cuyo nombre termina en barra, como usuario42/. DICCIONARIO: Cloud Storage es un espacio de nombres plano, por eso las carpetas son solo prefijos. Admite lecturas por rango con el encabezado Range. Cada objeto tiene metadatos y tamaño máximo de 5 TiB. Comando moderno: gcloud storage cp archivo gs://bucket/usuario42/ (reemplaza a gsutil). Docs: https://cloud.google.com/storage/docs/introduction y https://cloud.google.com/storage/docs/folders"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c03-gcs-classes",
+   "subtema": "Cloud Storage",
+   "titular": "Elige la [[clase de almacenamiento]] según cuánto lees el dato",
+   "encabezados": [
+    "Clase",
+    "Para qué sirve",
+    "Permanencia mínima"
+   ],
+   "col_destacada": 1,
+   "filas": [
+    [
+     "Standard",
+     "Datos activos y sitios web",
+     "Ninguna"
+    ],
+    [
+     "Nearline",
+     "Lectura cerca de una vez al mes",
+     "30 días"
+    ],
+    [
+     "Coldline",
+     "Lectura cerca de una vez al trimestre",
+     "90 días"
+    ],
+    [
+     "Archive",
+     "Respaldos y normativa, casi sin lectura",
+     "365 días"
+    ]
+   ],
+   "notas": "ESCENARIO: Es como guardar ropa. La de diario va en el armario, la de temporada en una caja del pasillo y la de recuerdo en el baúl del desván. Cuanto más lejos del acceso diario, más barato guardar y más caro sacar. Clic en cada fila: Standard para datos activos sin permanencia mínima, Nearline cada 30 días, Coldline cada 90 y Archive cada 365. Todas responden con la misma latencia de milisegundos, solo cambia el precio. DICCIONARIO: La clase se define por bucket y se puede cambiar por objeto con reglas de ciclo de vida. Borrar antes de la permanencia mínima cobra los días restantes. Las lecturas de clases frías tienen cargo de recuperación. Tipos de clase y precios: https://cloud.google.com/storage/docs/storage-classes"
+  },
+  {
+   "tipo": "tarjetas",
+   "id": "c03-gcs-locations",
+   "subtema": "Cloud Storage",
+   "titular": "El tipo de [[ubicación]] decide latencia, resiliencia y precio",
+   "idea_clave": {
+    "etiqueta": "Regla",
+    "texto": "La ubicación se elige al crear el bucket y ya no se cambia."
+   },
+   "tarjetas": [
+    {
+     "etiqueta": "Más barato",
+     "titulo": "Región",
+     "detalle": "Una sola región, cerca de tus servidores.",
+     "color_hex": "#4285F4",
+     "icono": "pin_drop"
+    },
+    {
+     "etiqueta": "Respaldo",
+     "titulo": "Dos regiones",
+     "detalle": "Un par de regiones elegidas con réplica entre ellas.",
+     "color_hex": "#34A853",
+     "icono": "swap_horiz"
+    },
+    {
+     "etiqueta": "Alcance mundial",
+     "titulo": "Multirregión",
+     "detalle": "Un área grande, como Estados Unidos o Europa, para público disperso.",
+     "color_hex": "#1A73E8",
+     "icono": "public"
+    }
+   ],
+   "notas": "ESCENARIO: Imagina dónde guardar copias de las llaves de casa. En un cajón, en dos casas de confianza o repartidas por toda la ciudad. Más lugares dan más resiliencia y más costo. Clic 1, región: una zona geográfica, lo más barato y cercano. Clic 2, dos regiones: tú eliges el par. Clic 3, multirregión: Google reparte en un área amplia. La regla de oro es que la ubicación no se edita después. DICCIONARIO: Para sitios con público global, la multirregión con balanceador y Cloud CDN ofrece disponibilidad y baja latencia. Para datos de una sola región legal, usa región. Los nombres de ubicación van en mayúsculas como US, EU o ASIA en multirregión. Docs: https://cloud.google.com/storage/docs/locations"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-gcs-lifecycle",
+   "subtema": "Cloud Storage",
+   "titular": "Las reglas de [[ciclo de vida]] cambian de clase o borran objetos solas",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Aplica un archivo de reglas al bucket",
+     "gcloud storage buckets update gs://mi-bucket --lifecycle-file=lifecycle.json",
+     "# 2. Revisa qué reglas quedaron",
+     "gcloud storage buckets describe gs://mi-bucket --format=\"default(lifecycle_config)\"",
+     "# 3. Vacía y borra un bucket completo al instante",
+     "gcloud storage rm --recursive gs://mi-bucket/"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Condición",
+     "detalle": "Edad del objeto, clase actual o número de versiones.",
+     "icono": "schedule"
+    },
+    {
+     "titulo": "Acción de clase",
+     "detalle": "SetStorageClass pasa de Standard a Archive a los 3 años.",
+     "icono": "swap_horiz"
+    },
+    {
+     "titulo": "Acción de borrado",
+     "detalle": "Delete elimina imágenes temporales a los 10 días.",
+     "icono": "history"
+    },
+    {
+     "titulo": "Borrado inmediato",
+     "detalle": "Para borrar ya, usa rm recursivo en vez de esperar la regla.",
+     "icono": "bolt"
+    }
+   ],
+   "hallazgo": "una regla actúa por edad del objeto sin código ni tareas programadas.",
+   "notas": "ESCENARIO: Una regla de ciclo de vida es como programar la limpieza automática de la nevera: lo que supera cierta edad se va a la cámara fría o se tira. Clic 1, la condición, normalmente la edad. Clic 2, mover a Archive tras tres años para pagar menos. Clic 3, borrar tras diez días un servicio de imágenes temporales. Clic 4, si el reglamento exige borrar ya, la regla no sirve porque corre en diferido: usa el borrado masivo. DICCIONARIO: Las reglas se evalúan de forma asíncrona, a diario aproximadamente, no al instante. El archivo lifecycle.json contiene rule, action y condition con age. Una regla de ciclo de vida no reemplaza a una Cloud Function con Scheduler y es más barata. Docs: https://cloud.google.com/storage/docs/lifecycle"
+  },
+  {
+   "tipo": "antes_despues",
+   "id": "c03-gcs-retention",
+   "subtema": "Cloud Storage",
+   "titular": "Una retención con [[Bucket Lock]] vuelve imborrables los datos hasta cumplir el plazo",
+   "criterios": [
+    {
+     "criterio": "Borrado",
+     "actual": "Cualquier editor puede borrar objetos",
+     "propuesta": "Nadie borra antes de 7 años",
+     "delta": "Política de retención",
+     "delta_color": "azul"
+    },
+    {
+     "criterio": "Cambio de la política",
+     "actual": "Se puede acortar o quitar",
+     "propuesta": "Queda bloqueada de forma permanente",
+     "delta": "Bucket Lock",
+     "delta_color": "verde"
+    },
+    {
+     "criterio": "Costo en el tiempo",
+     "actual": "Todo en Standard",
+     "propuesta": "Lifecycle a Coldline o Archive",
+     "delta": "Ahorro continuo"
+    }
+   ],
+   "notas": "ESCENARIO: Es como una caja fuerte con temporizador. Mientras el reloj corre, ni el dueño puede abrirla. Primera fila: sin retención cualquiera con permiso borra, con retención nadie borra antes del plazo. Segunda fila: Bucket Lock cierra la política para siempre, sin poder acortarla. Tercera fila: se combina con reglas de ciclo de vida para pasar los datos viejos a clases baratas, porque retener no impide cambiar de clase. DICCIONARIO: La retención aplica a todo el bucket y cada objeto hereda su fecha de vencimiento. Bloquearla es irreversible, no se elimina ni se reduce. Con ella cumples exigencias como conservar registros 7 años. Ejemplo: gcloud storage buckets update gs://logs --retention-period=7y y luego --lock-retention-period. Docs: https://cloud.google.com/storage/docs/bucket-lock"
+  },
+  {
+   "tipo": "arquitectura",
+   "id": "c03-gcs-signed-urls",
+   "subtema": "Cloud Storage",
+   "titular": "Una [[URL firmada]] da acceso temporal a un objeto privado sin cuenta Google",
+   "servicios_2026": [
+    {
+     "servicio": "Tu aplicación",
+     "funcion_cotidiana": "Valida al usuario y firma",
+     "icon_type": "core",
+     "icon_id": "cloud-run",
+     "zona": "1. Decide quién entra"
+    },
+    {
+     "servicio": "Cloud Storage",
+     "funcion_cotidiana": "Guarda el objeto privado",
+     "icon_type": "core",
+     "icon_id": "cloud-storage",
+     "zona": "2. Guarda"
+    },
+    {
+     "servicio": "Usuario anónimo",
+     "funcion_cotidiana": "Sube o descarga directo",
+     "icon_type": "category",
+     "icon_id": "web-mobile",
+     "zona": "3. Usa la URL"
+    }
+   ],
+   "resumen": "La app firma una URL con vencimiento y método. El cliente habla directo con [[Cloud Storage]] y los archivos nunca pasan por tus servidores.",
+   "notas": "ESCENARIO: Una URL firmada es como un boleto de cine con hora de caducidad: sirve a quien lo tenga, aunque no sea socio. Clic 1, tu aplicación autentica al usuario con su propia lógica y firma la URL. Clic 2, el bucket sigue privado. Clic 3, el cliente sube o descarga directo. Sirve para subir imágenes de 2 MB a 1 GB sin cargar tus servidores y para evitar el límite de tamaño de solicitud de App Engine. DICCIONARIO: La firma se genera con la cuenta de servicio y fija método HTTP, duración y recurso. Duración máxima de 7 días con V4. Quien tenga la URL puede usarla hasta que venza. Comando: gcloud storage sign-url gs://bucket/obj --duration=2h --private-key-file=llave. Alternativas peores: allUsers, ACL permanentes o llaves de cuenta de servicio en el cliente. Docs: https://cloud.google.com/storage/docs/access-control/signed-urls"
+  },
+  {
+   "tipo": "pilares",
+   "id": "c03-gcs-rate",
+   "subtema": "Cloud Storage",
+   "titular": "Sube el tráfico de forma [[gradual]] y reintenta con espera creciente",
+   "columnas": [
+    {
+     "titulo": "Rampa gradual",
+     "color": "#1A73E8",
+     "icono": "trending_up",
+     "vinetas": [
+      "Un bucket inactivo parte con poca capacidad.",
+      "Cerca de 1000 escrituras por segundo ya exige subir por pasos."
+     ]
+    },
+    {
+     "titulo": "Espera exponencial",
+     "color": "#34A853",
+     "icono": "timer",
+     "vinetas": [
+      "Ante 429 o 5xx, espera y reintenta.",
+      "Cada intento espera más, con un toque aleatorio."
+     ]
+    },
+    {
+     "titulo": "Nombres repartidos",
+     "color": "#FBBC04",
+     "icono": "label_important",
+     "vinetas": [
+      "Evita prefijos secuenciales como la fecha al inicio.",
+      "Reparte lecturas entre muchos rangos de nombres."
+     ]
+    }
+   ],
+   "notas": "ESCENARIO: Imagina abrir una discoteca vacía y que en 30 segundos entren dos mil personas: la puerta se atasca. Cloud Storage necesita tiempo para repartir capacidad. Clic 1, subir el ritmo de forma gradual. Clic 2, cuando llegan errores 429 o 5xx, el cliente espera y reintenta cada vez más tarde, con un componente aleatorio. Clic 3, nombres de objeto sin patrón secuencial. Repartir en muchos buckets o cambiar a la API XML no arregla el problema. DICCIONARIO: Orientación oficial: un bucket parte con unos 1000 escrituras y 5000 lecturas por segundo y la capacidad se duplica cada 20 minutos. Las bibliotecas cliente ya implementan reintentos con retroceso exponencial. Docs: https://cloud.google.com/storage/docs/request-rate"
+  },
+  {
+   "tipo": "hoja_de_ruta",
+   "id": "c03-gcs-static",
+   "subtema": "Cloud Storage",
+   "titular": "Un sitio estático llega a internet con [[Cloud Storage]] y Cloud CDN",
+   "fases": [
+    {
+     "fase": "Bucket",
+     "horizonte": "Paso 1",
+     "entregable": "Sube páginas, estilos y scripts a un bucket.",
+     "color": "#4285F4",
+     "icono": "inventory_2"
+    },
+    {
+     "fase": "Acceso",
+     "horizonte": "Paso 2",
+     "entregable": "Haz legibles los objetos o sírvelos por el balanceador.",
+     "color": "#34A853",
+     "icono": "lock"
+    },
+    {
+     "fase": "Balanceador",
+     "horizonte": "Paso 3",
+     "entregable": "Un balanceador con IP reservada usa el bucket como backend.",
+     "color": "#FBBC04",
+     "icono": "lan"
+    },
+    {
+     "fase": "Cloud CDN",
+     "horizonte": "Paso 4",
+     "entregable": "Activa la caché en el borde para bajar la latencia.",
+     "color": "#1A73E8",
+     "icono": "speed"
+    }
+   ],
+   "notas": "ESCENARIO: Publicar un folleto: lo imprimes y lo dejas en estantes por toda la ciudad para que nadie viaje lejos. El folleto es tu sitio estático, el bucket el original y la CDN las copias cercanas. Clic 1, subes los archivos. Clic 2, defines quién puede leerlos. Clic 3, un balanceador HTTP(S) con IP reservada apunta al bucket. Clic 4, activas Cloud CDN. Es la opción con menos pasos y menos operación frente a VMs, App Engine o GKE. DICCIONARIO: Un bucket multirregión sirve mejor a usuarios globales que uno regional. Para dominio propio con HTTPS necesitas el balanceador. Cloud CDN guarda copias en puntos de presencia de Google. Imágenes de una API: Cloud Storage con Cloud CDN es la combinación más barata y de menor latencia. Docs: https://cloud.google.com/storage/docs/hosting-static-website"
+  },
+  {
+   "tipo": "capas",
+   "id": "c03-gcs-encryption",
+   "subtema": "Cloud Storage",
+   "titular": "Tres [[niveles de llaves]] cifran los objetos de Cloud Storage",
+   "capas": [
+    {
+     "titulo": "Llaves de Google, por defecto",
+     "detalle": "Cifrado automático, sin configurar nada.",
+     "icono": "lock"
+    },
+    {
+     "titulo": "CMEK en Cloud KMS",
+     "detalle": "Tú administras la llave en Cloud KMS y Google cifra.",
+     "icono": "key"
+    },
+    {
+     "titulo": "CSEK que envía el cliente",
+     "detalle": "Tu app manda la llave y su huella digital en cada llamada.",
+     "icono": "shield"
+    }
+   ],
+   "notas": "ESCENARIO: Es como guardar objetos de valor: puedes usar la caja que provee el banco, tener tu propia llave dentro de la caja del banco o traer tu propia caja y llave cada vez. Clic 1, llaves de Google por defecto. Clic 2, CMEK: la llave vive en Cloud KMS bajo tu control. Clic 3, CSEK: la llave viaja contigo en cada solicitud. Si falta la llave o su huella, la lectura devuelve error 400. DICCIONARIO: CSEK requiere los encabezados con la llave en base64 y su hash SHA-256 en base64. Google no guarda la llave, si la pierdes pierdes el dato. CMEK usa Cloud KMS y permite rotación y revocación. Docs: https://cloud.google.com/storage/docs/encryption"
+  },
+  {
+   "tipo": "tarjetas",
+   "id": "c03-firestore-modes",
+   "subtema": "Firestore",
+   "titular": "Firestore tiene modo [[Native]] para apps y modo Datastore para servidores",
+   "idea_clave": {
+    "etiqueta": "Dato clave",
+    "texto": "Cloud Datastore hoy es Firestore en modo Datastore."
+   },
+   "tarjetas": [
+    {
+     "etiqueta": "Apps móviles y web",
+     "titulo": "Modo Native",
+     "detalle": "Escuchas en tiempo real, sin conexión y bibliotecas cliente.",
+     "color_hex": "#4285F4",
+     "icono": "smartphone"
+    },
+    {
+     "etiqueta": "Backends",
+     "titulo": "Modo Datastore",
+     "detalle": "Compatible con la API de Datastore para servidores.",
+     "color_hex": "#34A853",
+     "icono": "dns"
+    },
+    {
+     "etiqueta": "En común",
+     "titulo": "Sin servidor",
+     "detalle": "NoSQL, escala sola y consistencia fuerte.",
+     "color_hex": "#1A73E8",
+     "icono": "bolt"
+    }
+   ],
+   "notas": "ESCENARIO: Es una misma bodega con dos puertas. Una puerta tiene recepción para visitantes que llegan con celular y quieren ver cambios al momento. La otra es la entrada de servicio para tus servidores. Clic 1, Native, pensado para móvil y web. Clic 2, Datastore mode, el antiguo Cloud Datastore. Clic 3, lo que comparten: sin servidor, NoSQL y consistencia fuerte. Para un historial de compras con registros de formatos distintos y consulta inmediata, Native es la elección del curso. DICCIONARIO: Cada base de datos elige modo al crearse. Las preguntas viejas dicen Cloud Datastore: hoy es Firestore en modo Datastore. Para esquemas que cambian por usuario, Firestore evita las migraciones de columnas de MySQL. Docs: https://cloud.google.com/firestore/docs/firestore-or-datastore"
+  },
+  {
+   "tipo": "capas",
+   "id": "c03-firestore-model",
+   "subtema": "Firestore",
+   "titular": "Firestore organiza datos en [[colecciones]], documentos y subcolecciones",
+   "capas": [
+    {
+     "titulo": "Colección",
+     "detalle": "Contenedor de documentos, por ejemplo rooms.",
+     "icono": "folder"
+    },
+    {
+     "titulo": "Documento",
+     "detalle": "Campos y objetos anidados, con tope cercano a 1 MB.",
+     "icono": "description"
+    },
+    {
+     "titulo": "Subcolección",
+     "detalle": "Cuelga de un documento y guarda mensajes sin límite.",
+     "icono": "account_tree"
+    }
+   ],
+   "notas": "ESCENARIO: Piensa en un archivador. La colección es un cajón, cada documento una carpeta con hojas y, dentro de la carpeta, puede haber otro cajón pequeño. Clic 1, la colección rooms. Clic 2, un documento por sala. Clic 3, una subcolección de mensajes dentro de cada sala. Un arreglo con todos los comentarios dentro del documento choca con el tope de cerca de 1 MB. Una colección dentro de otra colección no existe: siempre se alterna colección, documento, colección. DICCIONARIO: Por eso comentarios de un artículo, mensajes de una sala o posts de un usuario van en subcolecciones. Las colecciones se crean al guardar el primer documento. Los documentos grandes cuestan lectura completa. Docs: https://cloud.google.com/firestore/docs/data-model"
+  },
+  {
+   "tipo": "antes_despues",
+   "id": "c03-firestore-cursors",
+   "subtema": "Firestore",
+   "titular": "Los [[cursores]] paginan consultas y evitan leer toda la colección",
+   "criterios": [
+    {
+     "criterio": "Consulta",
+     "actual": "Traer todos los productos de golpe",
+     "propuesta": "Pedir una página con límite",
+     "delta": "Menos memoria",
+     "delta_color": "verde"
+    },
+    {
+     "criterio": "Siguiente página",
+     "actual": "Desplazamiento numérico que cobra lo saltado",
+     "propuesta": "Cursor que empieza tras el último documento",
+     "delta": "Menos lecturas",
+     "delta_color": "azul"
+    },
+    {
+     "criterio": "Cloud Run",
+     "actual": "Se queda sin memoria en picos",
+     "propuesta": "Respuestas pequeñas y estables",
+     "delta": "Sin error 500"
+    }
+   ],
+   "notas": "ESCENARIO: Es como leer un libro con un marcapáginas: no vuelves a contar desde la página uno cada vez. Clic 1, pasar de pedir todo a pedir una página con límite. Clic 2, el cursor marca dónde terminó la página anterior, mientras el desplazamiento numérico obliga a leer y cobrar los documentos saltados. Clic 3, el efecto: Cloud Run ya no supera su memoria. Subir el límite de memoria solo tapa el síntoma y un índice personalizado no reduce lo leído. DICCIONARIO: En el SDK se usan startAfter, startAt o el cursor devuelto por la consulta anterior. Las lecturas se cobran por documento devuelto y también por los saltados con offset. Ocurre igual en modo Datastore. Docs: https://cloud.google.com/firestore/docs/query-data/query-cursors"
+  },
+  {
+   "tipo": "pilares",
+   "id": "c03-firestore-realtime",
+   "subtema": "Firestore",
+   "titular": "Firestore suma [[transacciones]], escucha en vivo y modo sin conexión",
+   "columnas": [
+    {
+     "titulo": "Transacciones",
+     "color": "#1A73E8",
+     "icono": "swap_horiz",
+     "vinetas": [
+      "Leer y escribir juntos, de forma atómica.",
+      "Evitan pérdidas al sumar a un saldo."
+     ]
+    },
+    {
+     "titulo": "Tiempo real",
+     "color": "#34A853",
+     "icono": "bolt",
+     "vinetas": [
+      "Escuchas cambios de un documento.",
+      "Cada dispositivo se actualiza solo."
+     ]
+    },
+    {
+     "titulo": "Sin conexión",
+     "color": "#FBBC04",
+     "icono": "cloud_sync",
+     "vinetas": [
+      "La biblioteca cliente guarda una copia local.",
+      "Sincroniza al volver la red."
+     ]
+    }
+   ],
+   "notas": "ESCENARIO: Imagina una libreta de tareas compartida entre tu teléfono y tu laptop. Si dos personas suman al mismo saldo a la vez, sin cuidado se pisan. Clic 1, la transacción: leer y escribir como una sola operación, y si hay conflicto se reintenta. Clic 2, el oyente en tiempo real actualiza todos los dispositivos. Clic 3, la persistencia sin conexión guarda una copia local y sincroniza al reconectar. Para un carrito global por usuario, un documento con el ID del usuario como clave. DICCIONARIO: En el código, un get seguido de un put suelto sobre un saldo genera una condición de carrera: envuélvelos en una transacción. Para sesiones de la IP del usuario, no sirve como clave. Docs: https://cloud.google.com/firestore/docs/manage-data/transactions y https://cloud.google.com/firestore/docs/manage-data/enable-offline"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-bigtable-intro",
+   "subtema": "Bigtable",
+   "titular": "Bigtable lee y escribe por [[clave]] con latencia menor a 10 ms",
+   "visual": {
+    "imagen": "assets/photos/collected/unsplash-server-rack-with-blinking-green-lights.jpg"
+   },
+   "pasos": [
+    {
+     "titulo": "Tabla dispersa",
+     "detalle": "Miles de millones de filas y miles de columnas.",
+     "icono": "table_chart"
+    },
+    {
+     "titulo": "Clave de fila",
+     "detalle": "Es el único índice y ordena las filas.",
+     "icono": "key"
+    },
+    {
+     "titulo": "Escala sin pausa",
+     "detalle": "Cambiar la configuración no genera tiempo caído.",
+     "icono": "trending_up"
+    },
+    {
+     "titulo": "API de HBase",
+     "detalle": "Compatible con el estándar abierto de HBase.",
+     "icono": "code"
+    }
+   ],
+   "hallazgo": "ideal para clics, telemetría y series de tiempo a escala de petabytes.",
+   "notas": "ESCENARIO: Bigtable es una libreta gigante donde cada renglón se busca por su etiqueta y no hay otra forma de buscar. Clic 1, una tabla dispersa: las celdas vacías no ocupan espacio. Clic 2, la clave de fila es el único índice. Clic 3, la escala no requiere pausas. Clic 4, compatibilidad con la API de HBase para migrar desde Hadoop. No sirve para consultas con uniones ni para transacciones SQL complejas. DICCIONARIO: Maneja de terabytes a petabytes con latencia constante menor a 10 ms. Una instancia tiene clústeres con nodos y datos agrupados en familias de columnas. Admite operaciones MapReduce. Docs: https://cloud.google.com/bigtable/docs/overview"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c03-bigtable-rowkey",
+   "subtema": "Bigtable",
+   "titular": "Una clave de fila bien diseñada evita los [[puntos calientes]]",
+   "encabezados": [
+    "Clave de fila",
+    "Qué ocurre",
+    "Veredicto"
+   ],
+   "col_destacada": 2,
+   "filas": [
+    [
+     "Marca de tiempo sola",
+     "Todas las escrituras caen en un nodo",
+     "Evitar"
+    ],
+    [
+     "Marca de tiempo y luego cuenta",
+     "Igual de concentrado",
+     "Evitar"
+    ],
+    [
+     "Cuenta y luego marca de tiempo",
+     "Reparte cuentas y permite rangos por cuenta",
+     "Elegir"
+    ],
+    [
+     "Cuenta sola",
+     "Mezcla todos los eventos en una fila",
+     "Insuficiente"
+    ]
+   ],
+   "notas": "ESCENARIO: Piensa en un banco con cuatro ventanillas. Si todos los clientes se ordenan por hora de llegada, la última ventanilla se llena y las otras se aburren: eso es un punto caliente. Clic por clic: la marca de tiempo al inicio manda todo al mismo nodo, una cuenta primero reparte la carga y la marca al final permite leer el rango de una cuenta. Para la tabla de MySQL del examen, la clave es cuenta seguida de marca de tiempo. DICCIONARIO: Reglas del diseño: empezar por un valor de alta cardinalidad, evitar prefijos secuenciales, no usar solo un identificador que fuerce una fila por cuenta. Se puede invertir la marca de tiempo para leer lo más reciente primero. Herramienta: Key Visualizer. Docs: https://cloud.google.com/bigtable/docs/schema-design"
+  },
+  {
+   "tipo": "antes_despues",
+   "id": "c03-bigtable-profiles",
+   "subtema": "Bigtable",
+   "titular": "Un [[app profile]] multicluster da disponibilidad sin código de conmutación",
+   "criterios": [
+    {
+     "criterio": "Enrutamiento",
+     "actual": "Un solo clúster y cambio manual",
+     "propuesta": "Varios clústeres, cambia solo",
+     "delta": "Sin intervención",
+     "delta_color": "verde"
+    },
+    {
+     "criterio": "Cargas de trabajo",
+     "actual": "Todo comparte el mismo camino",
+     "propuesta": "Un perfil por tipo de carga",
+     "delta": "Aislamiento",
+     "delta_color": "azul"
+    },
+    {
+     "criterio": "Datos viejos",
+     "actual": "Se acumulan sin límite",
+     "propuesta": "Política de expiración por familia",
+     "delta": "Borrado por edad"
+    }
+   ],
+   "notas": "ESCENARIO: Imagina un cartero con una sola ruta: si se cierra una calle, la entrega se detiene hasta que alguien decida la desviación. Con varias rutas el cartero se desvía solo. Clic 1, enrutamiento de un clúster frente a multicluster. Clic 2, un app profile distinto por aplicación o carga. Clic 3, las políticas de expiración borran datos viejos por edad o por número de versiones, que en Bigtable se llama garbage collection. DICCIONARIO: El app profile define cómo un cliente se conecta: single-cluster permite transacciones de una sola fila, multi-cluster ofrece alta disponibilidad con consistencia eventual. Un proxy Memcached o más conexiones no sustituyen a la replicación. Docs: https://cloud.google.com/bigtable/docs/app-profiles"
+  },
+  {
+   "tipo": "repaso",
+   "id": "c03-review-1",
+   "subtema": "Repaso",
+   "titular": "Repaso rápido: ¿qué almacén elegirías en cada caso?",
+   "preguntas": [
+    {
+     "pregunta": "Fotos y videos que suben los usuarios",
+     "respuesta": "Cloud Storage, objetos de hasta 5 TB."
+    },
+    {
+     "pregunta": "Registros que nadie borra durante 7 años",
+     "respuesta": "Retención con Bucket Lock."
+    },
+    {
+     "pregunta": "Tareas sincronizadas y con modo sin conexión",
+     "respuesta": "Firestore en modo Native."
+    },
+    {
+     "pregunta": "Eventos masivos consultados por cuenta",
+     "respuesta": "Bigtable, clave cuenta y luego hora."
+    }
+   ],
+   "notas": "ESCENARIO: Pide al grupo que responda en voz alta antes de cada clic. Recuperar de memoria fija más que releer. Clic 1, fotos de usuarios: Cloud Storage. Clic 2, retención de 7 años: Bucket Lock. Clic 3, sincronización con modo sin conexión: Firestore Native. Clic 4, eventos masivos por cuenta: Bigtable con la cuenta al inicio de la clave. Si alguien falla, regresa a la lámina de origen y repite la pregunta con otro ejemplo. DICCIONARIO: Este repaso cubre la primera mitad del capítulo: Cloud Storage, Firestore y Bigtable. Puntos que más caen en el examen: URL firmada para accesos temporales, retención más ciclo de vida, cursores y claves sin punto caliente. Docs: https://cloud.google.com/products/storage"
+  },
+  {
+   "tipo": "tarjetas",
+   "id": "c03-cloudsql-intro",
+   "subtema": "Cloud SQL",
+   "titular": "Cloud SQL administra [[MySQL]], PostgreSQL y SQL Server por ti",
+   "idea_clave": {
+    "etiqueta": "Ideal para",
+    "texto": "Cargas transaccionales OLTP con esquema fijo y poca refactorización."
+   },
+   "tarjetas": [
+    {
+     "etiqueta": "Tres motores",
+     "titulo": "Compatibilidad",
+     "detalle": "MySQL, PostgreSQL y SQL Server sin reescribir la app.",
+     "color_hex": "#4285F4",
+     "icono": "database"
+    },
+    {
+     "etiqueta": "Google opera",
+     "titulo": "Respaldos y réplicas",
+     "detalle": "Replicación, cambio automático y copias gestionadas.",
+     "color_hex": "#34A853",
+     "icono": "backup"
+    },
+    {
+     "etiqueta": "Tu equipo",
+     "titulo": "Poca administración",
+     "detalle": "Tareas pequeñas, sin parches ni discos.",
+     "color_hex": "#1A73E8",
+     "icono": "engineering"
+    }
+   ],
+   "notas": "ESCENARIO: Contratar un administrador de edificio: tú sigues en tu departamento y él cuida las cañerías, la luz y los extintores. Clic 1, los tres motores relacionales. Clic 2, Google gestiona replicación, conmutación por error y copias de seguridad. Clic 3, tu equipo hace solo tareas pequeñas. Una aplicación con MySQL y mucho volumen de lecturas y escrituras que necesita respaldos y planificación de capacidad encaja aquí, a diferencia de un MySQL manual en VMs. DICCIONARIO: OLTP es procesamiento transaccional en línea. La migración es de bajo esfuerzo porque se conservan las consultas. Cuando el esquema se vuelve difícil de evolucionar por usuario, Firestore es mejor. Para escala global, Spanner. Docs: https://cloud.google.com/sql/docs/introduction"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-cloudsql-connect",
+   "subtema": "Cloud SQL",
+   "titular": "Cloud SQL Auth Proxy conecta con cifrado e [[IAM]], sin listas de IP",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Crea la instancia solo con IP privada",
+     "gcloud sql instances create mi-db --database-version=POSTGRES_15 --region=us-central1 --network=default --no-assign-ip",
+     "# 2. Inicia el proxy en tu equipo",
+     "cloud-sql-proxy mi-proyecto:us-central1:mi-db --port=5432",
+     "# 3. Conecta como si la base fuera local",
+     "psql \"host=127.0.0.1 port=5432 user=app dbname=tienda\""
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "IP privada",
+     "detalle": "Tráfico dentro de la VPC, sin lista de IP.",
+     "icono": "lock"
+    },
+    {
+     "titulo": "Proxy o conectores",
+     "detalle": "Cifran con TLS y autentican con IAM.",
+     "icono": "vpn_lock"
+    },
+    {
+     "titulo": "Permisos y API",
+     "detalle": "Rol Cloud SQL Client y Admin API activa en ambos proyectos.",
+     "icono": "key"
+    },
+    {
+     "titulo": "Más de 100 conexiones",
+     "detalle": "El tope de Cloud Run no aplica al proxy sidecar.",
+     "icono": "speed"
+    }
+   ],
+   "hallazgo": "desde otra VPC, la IP privada exige peering.",
+   "notas": "ESCENARIO: La IP privada es como un pasillo interno entre oficinas: nadie de la calle puede entrar. El Auth Proxy es el guardia que verifica tu credencial y cifra la conversación. Clic 1, IP privada. Clic 2, proxy o conectores de Python, Java y Go. Clic 3, permisos: el rol Cloud SQL Client y la Cloud SQL Admin API en ambos proyectos si están separados. Clic 4, la conexión integrada de Cloud Run se limita a 100 conexiones por instancia, con un proxy sidecar o conector no. DICCIONARIO: Cloud SQL Auth Proxy antes se llamaba Cloud SQL Proxy. Permiso necesario: cloudsql.instances.connect. En local para desarrollo: proxy con credenciales de la cuenta de servicio. Si el proxy está en otra VPC, necesitas peering. Docs: https://cloud.google.com/sql/docs/postgres/connect-auth-proxy y https://cloud.google.com/sql/docs/quotas"
+  },
+  {
+   "tipo": "pilares",
+   "id": "c03-cloudsql-ha",
+   "subtema": "Cloud SQL",
+   "titular": "Alta disponibilidad, réplicas de lectura y ediciones resuelven problemas distintos",
+   "columnas": [
+    {
+     "titulo": "Alta disponibilidad",
+     "color": "#1A73E8",
+     "icono": "shield",
+     "vinetas": [
+      "Instancia en espera en otra zona.",
+      "Cambio automático si falla la principal."
+     ]
+    },
+    {
+     "titulo": "Réplicas de lectura",
+     "color": "#34A853",
+     "icono": "sync",
+     "vinetas": [
+      "Copia casi en tiempo real.",
+      "Los reportes leen aquí y no frenan la web."
+     ]
+    },
+    {
+     "titulo": "Ediciones",
+     "color": "#FBBC04",
+     "icono": "workspace_premium",
+     "vinetas": [
+      "Enterprise cubre la mayoría de casos.",
+      "Enterprise Plus suma rendimiento y disponibilidad."
+     ]
+    }
+   ],
+   "notas": "ESCENARIO: Una panadería con dos hornos: si uno falla el otro sigue, y un tercer mostrador atiende pedidos de consulta sin molestar al cocinero. Clic 1, alta disponibilidad: una instancia en espera en otra zona con failover automático, para sobrevivir a fallas. Clic 2, réplicas de lectura: sirven para escalar lecturas y para que el equipo de datos haga reportes sin frenar la web. Clic 3, la edición Enterprise Plus para cargas exigentes. DICCIONARIO: Alta disponibilidad no aumenta capacidad de lectura y una réplica no ofrece conmutación automática por defecto. Para reportes continuos sobre Cloud SQL, también Datastream hacia BigQuery. Una réplica pertenece a una instancia primaria. Docs: https://cloud.google.com/sql/docs/mysql/high-availability, https://cloud.google.com/sql/docs/mysql/replication y https://cloud.google.com/sql/docs/editions-intro"
+  },
+  {
+   "tipo": "kpi_heroe",
+   "id": "c03-alloydb",
+   "subtema": "AlloyDB",
+   "titular": "AlloyDB separa procesamiento y almacenamiento para escalar [[PostgreSQL]]",
+   "pregunta": "¿Qué uso si necesito transacciones y analítica sobre PostgreSQL?",
+   "kpis": [
+    {
+     "valor": "4x",
+     "etiqueta": "Más rápido en transacciones",
+     "evidencia": "Frente a PostgreSQL estándar, según Google",
+     "color": "azul"
+    },
+    {
+     "valor": "100x",
+     "etiqueta": "Más rápido en analítica",
+     "evidencia": "Gracias al motor columnar",
+     "color": "verde"
+    },
+    {
+     "valor": "100 %",
+     "etiqueta": "Compatible con PostgreSQL",
+     "evidencia": "Con alta disponibilidad incluida",
+     "color": "oscuro"
+    }
+   ],
+   "notas": "ESCENARIO: Antes, PostgreSQL vivía en una sola máquina con un disco pegado, como un taller donde el obrero y el almacén comparten el mismo cuarto. AlloyDB separa los dos: el procesamiento escala por un lado y el almacenamiento por otro, igual que Bigtable y Spanner. Clic 1, cuatro veces más rápido en transacciones. Clic 2, cien veces en analítica con el motor columnar. Clic 3, compatibilidad total con PostgreSQL, así que no reescribes la aplicación. DICCIONARIO: Úsalo para cargas mixtas de transacciones y análisis (HTAP). Desde otro proyecto o red, el AlloyDB Auth Proxy abre una conexión cifrada con IAM, escuchando en el puerto 5433 del lado de la base de datos. Docs: https://cloud.google.com/alloydb/docs/overview"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-spanner-intro",
+   "subtema": "Spanner",
+   "titular": "Spanner une [[consistencia fuerte]] con escala horizontal y 99.999 % de disponibilidad",
+   "visual": {
+    "imagen": "assets/photos/collected/unsplash-a-map-of-the-world-with-pins-on-it.jpg"
+   },
+   "pasos": [
+    {
+     "titulo": "Relacional y global",
+     "detalle": "SQL con transacciones fuertes entre regiones.",
+     "icono": "public"
+    },
+    {
+     "titulo": "Multirregión",
+     "detalle": "Una configuración como nam-eur-asia1 llega a 99.999 %.",
+     "icono": "language"
+    },
+    {
+     "titulo": "Nodos y unidades",
+     "detalle": "La capacidad se mide en nodos o unidades de procesamiento.",
+     "icono": "memory"
+    },
+    {
+     "titulo": "Escala horizontal",
+     "detalle": "Agregas capacidad sin repartir los datos a mano.",
+     "icono": "trending_up"
+    }
+   ],
+   "hallazgo": "elígelo si necesitas SQL transaccional con alcance mundial.",
+   "notas": "ESCENARIO: Un libro de contabilidad que se copia en tres continentes y, aun así, todos ven el mismo saldo al mismo tiempo. Eso es consistencia fuerte global. Clic 1, relacional y global. Clic 2, la multirregión, que sube la disponibilidad al 99.999 % y acerca las lecturas a usuarios de varios continentes. Clic 3, la capacidad en nodos o unidades de procesamiento. Clic 4, escalar agregando capacidad. Un cliente que se expande por el mundo con ID único de transacción apunta a Spanner, no a Cloud SQL. DICCIONARIO: Un nodo equivale a 1000 unidades de procesamiento. Una sola región da 99.99 %. Un cluster de Spanner con más nodos no cambia la disponibilidad por sí solo: la da la configuración multirregión. Docs: https://cloud.google.com/spanner/docs/overview y https://cloud.google.com/spanner/docs/instance-configurations"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c03-spanner-keys",
+   "subtema": "Spanner",
+   "titular": "Las llaves primarias [[aleatorias]] evitan puntos calientes en Spanner",
+   "encabezados": [
+    "Llave primaria",
+    "Qué ocurre",
+    "Veredicto"
+   ],
+   "col_destacada": 2,
+   "filas": [
+    [
+     "Número incremental",
+     "Las escrituras caen en el último fragmento",
+     "Evitar"
+    ],
+    [
+     "UUID versión 1",
+     "Empieza por la hora, también crece",
+     "Evitar"
+    ],
+    [
+     "UUID versión 4",
+     "Valores aleatorios reparten la carga",
+     "Elegir"
+    ],
+    [
+     "Hash y luego fecha",
+     "Reparte y conserva rangos",
+     "Elegir"
+    ]
+   ],
+   "notas": "ESCENARIO: Piensa en repartir cartas en una mesa: si todas van al mismo jugador, los demás no trabajan. Spanner divide la tabla en fragmentos ordenados por llave primaria. Con un número que crece, o un UUID versión 1 basado en la hora, todas las inserciones llegan al último fragmento y un solo servidor soporta la carga: el rendimiento deja de escalar. Con UUID versión 4 o un prefijo hash, la carga se reparte. DICCIONARIO: En el ejemplo de comercio global con TransactionId y CustomerId como llaves, un UUID aleatorio es la elección y Spanner la plataforma. UUID significa identificador único universal. Evita también secuencias de marca de tiempo. Docs: https://cloud.google.com/spanner/docs/schema-design"
+  },
+  {
+   "tipo": "capas",
+   "id": "c03-spanner-interleave",
+   "subtema": "Spanner",
+   "titular": "Las tablas [[intercaladas]] guardan juntos al padre y a sus hijos",
+   "capas": [
+    {
+     "titulo": "Customers, tabla padre",
+     "detalle": "Una fila por cliente.",
+     "icono": "person"
+    },
+    {
+     "titulo": "Phones, hija intercalada",
+     "detalle": "Los teléfonos se guardan junto a su cliente.",
+     "icono": "smartphone"
+    },
+    {
+     "titulo": "Índice secundario",
+     "detalle": "Un índice sobre el número permite buscar por teléfono.",
+     "icono": "manage_search"
+    },
+    {
+     "titulo": "Sin índice en arreglos",
+     "detalle": "No se indexa una columna de tipo arreglo.",
+     "icono": "warning"
+    }
+   ],
+   "notas": "ESCENARIO: Un archivador donde la ficha del cliente lleva grapadas sus tarjetas de teléfono: abrir al cliente trae sus teléfonos sin buscar en otro cajón. Clic 1, la tabla Customers. Clic 2, la tabla Phones intercalada en Customers, con una fila por teléfono. Clic 3, un índice sobre el número para buscar al cliente. Clic 4, la razón: Spanner no permite un índice secundario sobre una columna arreglo, por eso se normaliza. DICCIONARIO: Se declara con INTERLEAVE IN PARENT Customers ON DELETE CASCADE y la llave de la hija empieza con la llave del padre. Las lecturas del padre y sus hijos quedan en el mismo lugar físico y son más rápidas. Docs: https://cloud.google.com/spanner/docs/schema-and-data-model"
+  },
+  {
+   "tipo": "tarjetas",
+   "id": "c03-spanner-reads",
+   "subtema": "Spanner",
+   "titular": "Lecturas obsoletas, capacidad y TTL afinan [[costo]] y latencia en Spanner",
+   "idea_clave": {
+    "etiqueta": "Latencia",
+    "texto": "Una lectura simple, sin transacción, ahorra trabajo en cada consulta."
+   },
+   "tarjetas": [
+    {
+     "etiqueta": "Más rápido",
+     "titulo": "Lectura obsoleta",
+     "detalle": "Lee en un instante pasado si toleras datos algo viejos.",
+     "color_hex": "#4285F4",
+     "icono": "history"
+    },
+    {
+     "etiqueta": "Más barato",
+     "titulo": "Menos capacidad",
+     "detalle": "Baja de a poco mientras Cloud Monitoring muestre procesador holgado.",
+     "color_hex": "#34A853",
+     "icono": "speed"
+    },
+    {
+     "etiqueta": "Más ordenado",
+     "titulo": "TTL por fila",
+     "detalle": "Una política borra filas viejas según una columna de fecha.",
+     "color_hex": "#1A73E8",
+     "icono": "schedule"
+    }
+   ],
+   "notas": "ESCENARIO: Una cafetería: puedes preguntar el menú del día anterior que tienen impreso, rápido, o pedir al chef que confirme lo que hay ahora, más lento. Clic 1, la lectura obsoleta: la aplicación que publica a los contactos prefiere latencia a consistencia. Clic 2, para ahorrar, observa el uso de CPU en Cloud Monitoring y reduce unidades de procesamiento en pasos pequeños. Clic 3, TTL borra filas antiguas, por ejemplo mayores de 30 días, sin código. DICCIONARIO: Se usan métodos de lectura única con límite de obsolescencia, por ejemplo 15 segundos. Cloud Logging, Trace o Snapshot Debugger no miden capacidad. La TTL requiere una columna TIMESTAMP y una política con ROW DELETION POLICY. Docs: https://cloud.google.com/spanner/docs/reads, https://cloud.google.com/spanner/docs/compute-capacity y https://cloud.google.com/spanner/docs/ttl"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-bigquery-intro",
+   "subtema": "BigQuery",
+   "titular": "BigQuery analiza [[petabytes]] con SQL y sin servidores que administrar",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Crea el dataset en Europa",
+     "bq mk --location=europe-west1 --dataset mi-proyecto:clientes_europa",
+     "# 2. Une dos tablas sin duplicados",
+     "bq query --use_legacy_sql=false \"select id from ventas.a union distinct select id from ventas.b\"",
+     "# 3. Borra a un usuario con DML",
+     "bq query --use_legacy_sql=false \"delete from clientes_europa.cuentas where user_id = 42\""
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Almacén sin servidores",
+     "detalle": "Escanea terabytes en segundos y petabytes en minutos.",
+     "icono": "query_stats"
+    },
+    {
+     "titulo": "Dataset por región",
+     "detalle": "Cada dataset vive en una ubicación fija, como Europa.",
+     "icono": "public"
+    },
+    {
+     "titulo": "DML",
+     "detalle": "Borrar y actualizar filas cumple pedidos de eliminación.",
+     "icono": "edit_note"
+    },
+    {
+     "titulo": "Datos de Cloud SQL",
+     "detalle": "Datastream los copia a BigQuery para reportes sin frenar la web.",
+     "icono": "sync"
+    }
+   ],
+   "hallazgo": "sirve para analítica OLAP, no para transacciones de baja latencia.",
+   "notas": "ESCENARIO: Un contador con una calculadora gigante que revisa todo el archivo en segundos, sin que tú pongas el edificio. Clic 1, BigQuery no tiene servidores que administrar. Clic 2, el dataset se crea en una región, y los datos de usuarios europeos se quedan en la UE. Clic 3, DML para borrar a un usuario. Clic 4, Datastream replica tablas de Cloud SQL para que los científicos de datos no tumben la web. Para combinar dos tablas sin duplicados se usa UNION DISTINCT. DICCIONARIO: BigQuery incluye aprendizaje automático, geoespacial e inteligencia de negocio. OLAP es procesamiento analítico en línea. UNION ALL conserva duplicados y JOIN combina columnas. Docs: https://cloud.google.com/bigquery/docs/introduction y https://cloud.google.com/bigquery/docs/locations"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c03-bigquery-jobs",
+   "subtema": "BigQuery",
+   "titular": "Elige el modo de consulta y la vía de [[ingesta]] según la urgencia",
+   "encabezados": [
+    "Necesidad",
+    "Opción",
+    "Detalle"
+   ],
+   "col_destacada": 1,
+   "filas": [
+    [
+     "Consulta sin prisa",
+     "Trabajo por lotes",
+     "Baja prioridad, no frena a otros"
+    ],
+    [
+     "Carga masiva",
+     "Trabajo de carga",
+     "Desde archivos en Cloud Storage"
+    ],
+    [
+     "Tiempo real",
+     "Storage Write API",
+     "Flujo committed, entrega exacta una vez"
+    ],
+    [
+     "Muchas filas pequeñas",
+     "Varias filas por solicitud",
+     "Menos viajes de red"
+    ]
+   ],
+   "notas": "ESCENARIO: Es la diferencia entre un correo y un mensajero urgente. Una consulta por lotes espera hueco libre y no estorba a los reportes importantes del resto de la empresa, ideal para el usuario que no tiene prisa. Clic 1, trabajos por lotes. Clic 2, cargas masivas desde Cloud Storage. Clic 3, streaming con la Storage Write API. Clic 4, si insertas filas pequeñas, agrúpalas en cada solicitud en vez de una por viaje. DICCIONARIO: Trabajo interactivo es el modo por defecto, con ejecución inmediata. Trabajo batch se pone en cola. El flujo committed de la Storage Write API da semántica de exactamente una vez, el flujo default da al menos una vez. Transformar y hacer streaming del JSON del POST a BigQuery sirve para analítica concurrente. Docs: https://cloud.google.com/bigquery/docs/running-queries y https://cloud.google.com/bigquery/docs/write-api"
+  },
+  {
+   "tipo": "arquitectura",
+   "id": "c03-memorystore",
+   "subtema": "Memorystore",
+   "titular": "[[Memorystore]] acelera sesiones y cachés con Redis o Memcached",
+   "servicios_2026": [
+    {
+     "servicio": "Tu aplicación",
+     "funcion_cotidiana": "Consulta primero la caché",
+     "icon_type": "core",
+     "icon_id": "cloud-run",
+     "zona": "1. Aplicación"
+    },
+    {
+     "servicio": "Memorystore",
+     "funcion_cotidiana": "Sesiones y rankings",
+     "icon_type": "category",
+     "icon_id": "databases",
+     "zona": "2. Memoria"
+    },
+    {
+     "servicio": "Cloud SQL o Firestore",
+     "funcion_cotidiana": "Datos persistentes",
+     "icon_type": "core",
+     "icon_id": "cloud-sql",
+     "zona": "3. Base de datos"
+    }
+   ],
+   "resumen": "Memorystore guarda lo que se lee a cada rato. Si el dato falta, la app va a la base. Los carritos persisten en [[Firestore]].",
+   "notas": "ESCENARIO: Una cocina con ingredientes a mano sobre la mesa y el resto en la despensa. La mesa es Memorystore, rapidísima pero chica y volátil. Clic 1, la app consulta primero la caché. Clic 2, sesiones de 30 minutos y tablas de posiciones viven en memoria. Clic 3, si falta el dato, va a la base y lo cachea. Para el carrito, que debe sobrevivir al cierre de sesión, la sesión va a Memorystore y el carrito a Firestore. DICCIONARIO: Soporta Redis y Memcached, con aprovisionamiento, replicación y parches automáticos, protegido con VPC e IP internas, integrado con IAM. Para alta disponibilidad y lecturas, usa el nivel Standard con réplicas de lectura. Docs: https://cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c03-decision-structured",
+   "subtema": "Cómo elegir",
+   "titular": "Para datos [[estructurados]] elige entre Cloud SQL, AlloyDB, Spanner y Firestore",
+   "encabezados": [
+    "Servicio",
+    "Elígelo si",
+    "Evítalo si"
+   ],
+   "col_destacada": 1,
+   "filas": [
+    [
+     "Cloud SQL",
+     "Migras MySQL, PostgreSQL o SQL Server",
+     "Necesitas escala global"
+    ],
+    [
+     "AlloyDB",
+     "Mezclas transacciones y analítica",
+     "No usas PostgreSQL"
+    ],
+    [
+     "Spanner",
+     "SQL transaccional global y 99.999 %",
+     "Tu carga es pequeña y local"
+    ],
+    [
+     "Firestore",
+     "App móvil con esquema flexible",
+     "Necesitas uniones SQL complejas"
+    ]
+   ],
+   "notas": "ESCENARIO: Antes de comprar herramientas, el carpintero pregunta qué va a construir. Aquí igual. Clic 1, Cloud SQL para migrar sin refactorizar. Clic 2, AlloyDB cuando quieres PostgreSQL con transacciones y analítica. Clic 3, Spanner para SQL global con consistencia fuerte. Clic 4, Firestore para documentos, sincronización y modo sin conexión. Para las preguntas tipo examen, subraya requisitos clave: global, sin conexión, migración, esquema variable. DICCIONARIO: No estás limitado a una sola base: elige la mejor por caso de uso. Los límites de tamaño son por base, puedes dividir datos entre varias. Considera también latencia de lectura y escritura, tamaño típico y tipo de almacenamiento. Docs: https://cloud.google.com/products/databases"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c03-decision-other",
+   "subtema": "Cómo elegir",
+   "titular": "Para archivos, clics masivos, analítica y caché usa el almacén [[especializado]]",
+   "encabezados": [
+    "Servicio",
+    "Elígelo si",
+    "Evítalo si"
+   ],
+   "col_destacada": 1,
+   "filas": [
+    [
+     "Cloud Storage",
+     "Imágenes, sitios estáticos y datos de Hadoop con Dataproc",
+     "Consultas por campo"
+    ],
+    [
+     "Bigtable",
+     "Telemetría y clics con una sola clave",
+     "Necesitas uniones SQL"
+    ],
+    [
+     "BigQuery",
+     "Reportes y analítica con BI",
+     "Transacciones rápidas"
+    ],
+    [
+     "Memorystore",
+     "Sesiones, caché y rankings",
+     "Es tu única copia de datos"
+    ],
+    [
+     "Persistent Disk",
+     "Datos de solo lectura en varias VMs",
+     "Acceso por HTTP"
+    ]
+   ],
+   "notas": "ESCENARIO: La caja de herramientas completa: cada pieza para un trabajo. Clic 1, Cloud Storage para objetos y para reemplazar HDFS cuando migras Hadoop a Dataproc. Clic 2, Bigtable para clave única y gran volumen. Clic 3, BigQuery para reportes. Clic 4, Memorystore para velocidad. Clic 5, un disco persistente conectado en solo lectura a varias VMs ofrece acceso de sistema de archivos con muy baja latencia, mejor que montar un bucket con Cloud Storage FUSE. DICCIONARIO: Un disco puede adjuntarse en modo de solo lectura a muchas VMs de un grupo gestionado. El conector de Cloud Storage permite que Dataproc lea datos de objetos en lugar de HDFS, separando almacenamiento y procesamiento. Docs: https://cloud.google.com/compute/docs/disks/sharing-disks-between-vms y https://cloud.google.com/dataproc/docs/concepts/connectors/cloud-storage"
+  },
+  {
+   "tipo": "hoja_de_ruta",
+   "id": "c03-lab-overview",
+   "subtema": "Laboratorio",
+   "titular": "La app de libros pasa de la memoria a [[Firestore]] y Cloud Storage",
+   "fases": [
+    {
+     "fase": "Tarea 1, Flask",
+     "horizonte": "Cloud Shell",
+     "entregable": "Crea la app Bookshelf con libros en un diccionario.",
+     "color": "#4285F4",
+     "icono": "code"
+    },
+    {
+     "fase": "Tarea 2, Firestore",
+     "horizonte": "Base instance-db",
+     "entregable": "Cada libro pasa a ser un documento persistente.",
+     "color": "#34A853",
+     "icono": "database"
+    },
+    {
+     "fase": "Tarea 3, Cloud Storage",
+     "horizonte": "Bucket de portadas",
+     "entregable": "Las imágenes suben a un bucket y se muestran.",
+     "color": "#FBBC04",
+     "icono": "cloud_upload"
+    }
+   ],
+   "notas": "ESCENARIO: Vas a construir una pequeña librería en línea. Clic 1, una aplicación Flask en Cloud Shell que guarda libros en un diccionario de Python y los pierde al reiniciar. Clic 2, cambias ese diccionario por Firestore con las bibliotecas cliente de Python. Clic 3, subes las portadas a Cloud Storage, porque una base de datos no es el sitio ideal para imágenes y los archivos de Cloud Shell no sobreviven si despliegas la app en otro lugar. DICCIONARIO: El laboratorio se llama Storing Application Data en la ruta 82 de Google Skills. Usa google-cloud-firestore 2.21.0 y google-cloud-storage 2.17.0. Se hace sobre todo en la consola, aquí traducimos cada paso a la CLI. Docs: https://cloud.google.com/firestore/docs/create-database-server-client-library"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-lab-setup",
+   "subtema": "Laboratorio",
+   "titular": "La primera tarea crea la app [[Bookshelf]] en Cloud Shell",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Confirma la cuenta activa",
+     "gcloud auth list",
+     "# 2. Crea la carpeta y instala dependencias",
+     "mkdir bookshelf",
+     "pip3 install -r bookshelf/requirements.txt --user",
+     "# 3. Ejecuta el servidor en el puerto 8080",
+     "cd bookshelf",
+     "../.local/bin/gunicorn -b :8080 main:app"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Cuenta activa",
+     "detalle": "gcloud auth list confirma que Cloud Shell está autorizado.",
+     "icono": "person"
+    },
+    {
+     "titulo": "requirements.txt",
+     "detalle": "Lista Flask, gunicorn y google-cloud-logging.",
+     "icono": "description"
+    },
+    {
+     "titulo": "Datos en memoria",
+     "detalle": "Los libros se pierden cuando la app se reinicia.",
+     "icono": "memory"
+    },
+    {
+     "titulo": "Web Preview",
+     "detalle": "Abre la app en el puerto 8080 desde el navegador.",
+     "icono": "language"
+    }
+   ],
+   "hallazgo": "sin base persistente, cerrar el servidor borra todos los libros.",
+   "notas": "ESCENARIO: Armas la maqueta antes de la obra definitiva. Clic 1, confirmas con gcloud auth list que estás autorizado. Clic 2, creas la carpeta bookshelf, escribes requirements.txt y lo instalas con pip3. Clic 3, el código guarda libros en un diccionario de Python. Clic 4, arrancas gunicorn en el puerto 8080 y abres Web Preview. Agrega un libro, reinicia el servidor y verás que desaparece: ese es el problema que resolverás. DICCIONARIO: El laboratorio tiene módulos de Python para la base de datos, plantillas HTML y main.py. Flask es la biblioteca web y gunicorn el servidor. Si ves un error de importación, falta ejecutar pip3 install. Docs: https://cloud.google.com/shell/docs/using-web-preview"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-lab-firestore",
+   "subtema": "Laboratorio",
+   "titular": "La segunda tarea guarda cada libro como [[documento]] en Firestore",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Crea la base en modo Native, como en la consola",
+     "gcloud firestore databases create --database=instance-db --location=us-central1 --type=firestore-native",
+     "# 2. Añade el cliente de Python",
+     "echo google-cloud-firestore==2.21.0 >> bookshelf/requirements.txt",
+     "# 3. Instala y vuelve a probar",
+     "pip3 install -r bookshelf/requirements.txt --user"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Base instance-db",
+     "detalle": "Modo Native y ubicación de tipo región, no multirregión.",
+     "icono": "database"
+    },
+    {
+     "titulo": "Colección automática",
+     "detalle": "books aparece al guardar el primer documento.",
+     "icono": "folder"
+    },
+    {
+     "titulo": "Cliente de Python",
+     "detalle": "firestore.Client apunta a la base instance-db.",
+     "icono": "code"
+    },
+    {
+     "titulo": "ID automático",
+     "detalle": "Sin campo único, Firestore genera el ID del documento.",
+     "icono": "fingerprint"
+    }
+   ],
+   "hallazgo": "al reiniciar la app, los libros siguen ahí porque viven en Firestore.",
+   "notas": "ESCENARIO: Cambias la libreta de papel por un archivo en la nube. Clic 1, creas la base. La consola de la práctica usa instance-db y la región asignada, aquí la región us-central1 es un ejemplo. Clic 2, no creas la colección: aparece sola al guardar. Clic 3, el cliente de Python con firestore.Client y el nombre de la base. Clic 4, sin un campo único Firestore crea el ID. Prueba con el libro Hamlet y reinicia el servidor. DICCIONARIO: La API de Firestore se activa al crear la base. Un error de import indica que falta instalar google-cloud-firestore. Los comandos de este paso son equivalentes en CLI, el laboratorio original usa la consola. Docs: https://cloud.google.com/sdk/gcloud/reference/firestore/databases/create"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c03-lab-storage",
+   "subtema": "Laboratorio",
+   "titular": "La tercera tarea sube las portadas a un [[bucket]] de Cloud Storage",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Crea el bucket de portadas en una región",
+     "gcloud storage buckets create gs://mi-proyecto-covers --location=us-central1",
+     "# 2. Permite solo leer objetos a todos",
+     "gcloud storage buckets add-iam-policy-binding gs://mi-proyecto-covers --member=allUsers --role=roles/storage.legacyObjectReader",
+     "# 3. Añade el cliente y reinstala",
+     "echo google-cloud-storage==2.17.0 >> bookshelf/requirements.txt"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Acceso uniforme",
+     "detalle": "Los permisos se aplican a todo el bucket.",
+     "icono": "lock"
+    },
+    {
+     "titulo": "Lector legacy",
+     "detalle": "Storage Legacy Object Reader solo lee, no lista objetos.",
+     "icono": "visibility"
+    },
+    {
+     "titulo": "Acceso público",
+     "detalle": "Se desactiva su prevención para que las portadas se vean.",
+     "icono": "public"
+    },
+    {
+     "titulo": "Prueba final",
+     "detalle": "Hamlet muestra su portada y el objeto aparece en el bucket.",
+     "icono": "task_alt"
+    }
+   ],
+   "hallazgo": "el rol más pequeño que cumple la tarea es el mejor permiso.",
+   "notas": "ESCENARIO: Una base de datos no es buen lugar para fotos: es como guardar zapatos en el archivador de facturas. Clic 1, creas el bucket con el nombre del proyecto más covers, en una región y con acceso uniforme. Clic 2, das lectura a todos con el rol más estrecho, que permite obtener objetos pero no listarlos. Clic 3, quitas la prevención de acceso público para este laboratorio. Clic 4, subes la portada de Hamlet y compruebas el objeto. DICCIONARIO: Storage Object Viewer incluiría permiso de listar, que la app no necesita. En producción usa URL firmadas en vez de allUsers. El código storage.py sube el archivo con el cliente y guarda la URL pública en Firestore. Docs: https://cloud.google.com/storage/docs/creating-buckets"
+  },
+  {
+   "tipo": "repaso",
+   "id": "c03-review-2",
+   "subtema": "Repaso",
+   "titular": "Repaso final: ¿qué decisión tomas en cada escenario?",
+   "preguntas": [
+    {
+     "pregunta": "Cloud Storage devuelve 429 al subir mucho tráfico",
+     "respuesta": "Subida gradual y espera exponencial."
+    },
+    {
+     "pregunta": "Llave primaria creciente en Spanner",
+     "respuesta": "UUID versión 4, sin puntos calientes."
+    },
+    {
+     "pregunta": "Reportes que frenan la web en Cloud SQL",
+     "respuesta": "Réplica de lectura o Datastream a BigQuery."
+    },
+    {
+     "pregunta": "Sesión de 30 minutos y carrito persistente",
+     "respuesta": "Memorystore y Firestore."
+    }
+   ],
+   "notas": "ESCENARIO: Cierra el capítulo con recuperación activa. Pregunta cada caso y espera una respuesta antes del clic. Clic 1, el error 429 en Cloud Storage: subir el ritmo de forma gradual y reintentar con espera creciente. Clic 2, llave creciente en Spanner: UUID versión 4. Clic 3, reportes que frenan la web: réplica de lectura o Datastream hacia BigQuery. Clic 4, sesiones en Memorystore y carritos en Firestore. Si hay dudas, vuelve a la tabla de decisión. DICCIONARIO: Estos cuatro casos resumen decisiones de rendimiento, escala, aislamiento de cargas y persistencia. Revisa después las preguntas del banco de este capítulo y repite las que fallaste. Docs: https://cloud.google.com/products/databases"
+  }
+ ],
+ "quiz": [
+  {
+   "numero": 164,
+   "titular": "¿Cómo creas la carpeta vacía de cada usuario?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Cloud Storage tiene un espacio de nombres plano, así que las carpetas son solo prefijos. Para que exista una carpeta vacía subes un objeto de cero bytes cuyo nombre termina en barra. Sin la barra final sería un archivo normal. Borrar el objeto después elimina la carpeta simulada. Los permisos de escritura o un tipo de contenido especial no convierten un objeto en carpeta.",
+   "referencias": [
+    "c03-gcs-buckets-objects"
+   ],
+   "notas": "Recuerda que no existen carpetas reales. Pregunta qué marca a un objeto como carpeta.",
+   "evidencia": "https://cloud.google.com/storage/docs/folders"
+  },
+  {
+   "numero": 338,
+   "titular": "¿Cómo almacenas imágenes que se borran a los 10 días?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Las imágenes de hasta 20 MB son objetos, y Cloud Storage es el almacén más barato para ellos. Una regla de ciclo de vida con la acción Delete y la condición de 10 días de edad las elimina sola. Spanner, Firestore y Bigtable cuestan mucho más por byte y no están pensados para archivos, aunque tengan políticas de expiración propias.",
+   "referencias": [
+    "c03-gcs-lifecycle"
+   ],
+   "notas": "Pide que descarten bases de datos para archivos antes de revelar.",
+   "evidencia": "https://cloud.google.com/storage/docs/lifecycle"
+  },
+  {
+   "numero": 349,
+   "titular": "¿Cómo borras millones de archivos apenas termina el trabajo?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "El requisito es borrar de inmediato y en el menor tiempo, algo que una regla de ciclo de vida no garantiza porque se evalúa en diferido. Un paso final del trabajo que elimina los objetos de forma masiva y en paralelo cumple la norma. Quitar el bucket desde la consola es manual y lento. La pregunta es ambigua frente a gcloud storage rm, que también es válida.",
+   "referencias": [
+    "c03-gcs-lifecycle"
+   ],
+   "notas": "Detecta la palabra inmediatamente y descarta las reglas diferidas. Menciona que la opción D con gcloud storage rm también es razonable.",
+   "evidencia": "https://cloud.google.com/storage/docs/deleting-objects"
+  },
+  {
+   "numero": 193,
+   "titular": "¿Cómo conservas datos 7 años y abaratas los antiguos?",
+   "respuesta": [
+    "A",
+    "D"
+   ],
+   "explicacion": "La retención de 7 años en el bucket impide borrar los objetos antes del plazo, lo que cumple la norma. Una regla de ciclo de vida que pasa los objetos de Standard a Archive tras 3 años recorta el costo de lo que casi no se lee. El versionado no impide borrados definitivos, las condiciones de IAM no retienen datos y una función con Scheduler es más cara.",
+   "referencias": [
+    "c03-gcs-retention",
+    "c03-gcs-lifecycle"
+   ],
+   "notas": "Son dos requisitos: obligación legal y costo. Busca una opción para cada uno.",
+   "evidencia": "https://cloud.google.com/storage/docs/bucket-lock"
+  },
+  {
+   "numero": 232,
+   "titular": "¿Cómo guardas registros 7 años al menor costo?",
+   "respuesta": [
+    "A",
+    "D"
+   ],
+   "explicacion": "Bucket Lock bloquea una política de retención y garantiza 7 años sin borrado. Una regla de ciclo de vida que pasa a Coldline los objetos de más de 14 días baja el costo, porque el auditor lee una vez al año. Un trabajo programado propio añade operación innecesaria, un token de acceso firmado no controla costos y Nearline sería más caro que Coldline.",
+   "referencias": [
+    "c03-gcs-retention",
+    "c03-gcs-lifecycle"
+   ],
+   "notas": "Subraya la frase nunca menos de 7 años y la lectura anual del auditor.",
+   "evidencia": "https://cloud.google.com/storage/docs/bucket-lock"
+  },
+  {
+   "numero": 11,
+   "titular": "¿Cómo subes archivos de 500 MB a App Engine?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "App Engine limita el tamaño de cada solicitud, por lo que un archivo de 500 MB no cabe en una API alojada allí. Una URL firmada permite que el cliente suba directo a Cloud Storage sin pasar por la instancia. Subir por transferencia de archivos o por un panel web no es un mecanismo de App Engine, y un formulario multipart sigue pasando por la misma solicitud limitada.",
+   "referencias": [
+    "c03-gcs-signed-urls"
+   ],
+   "notas": "Pregunta dónde está el cuello de botella: la instancia o el bucket.",
+   "evidencia": "https://cloud.google.com/storage/docs/access-control/signed-urls"
+  },
+  {
+   "numero": 59,
+   "titular": "¿Cómo recibes imágenes de hasta 1 GB con poca operación?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Con URL firmadas la aplicación solo autoriza y el cliente envía la imagen directo a Cloud Storage, sin servidores que operar. Guardar archivos en la base de datos penaliza rendimiento y costo. Un servidor web con almacén propio añade administración. Un bucket por usuario con credenciales de cuenta de servicio en el cliente es inseguro y pesado de gestionar.",
+   "referencias": [
+    "c03-gcs-signed-urls"
+   ],
+   "notas": "Evita la tentación de pasar los archivos por tu servidor.",
+   "evidencia": "https://cloud.google.com/storage/docs/access-control/signed-urls"
+  },
+  {
+   "numero": 118,
+   "titular": "¿Cómo permites descargar un archivo por tiempo limitado?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "La práctica recomendada es una URL firmada de Cloud Storage con la expiración deseada. Da acceso al objeto concreto y solo durante el plazo, sin hacerlo público. Un correo con adjunto no controla el tiempo. Un bucket temporal con permisos es pesado de crear y borrar. Cookies con vencimiento no autorizan por sí solas a Cloud Storage.",
+   "referencias": [
+    "c03-gcs-signed-urls"
+   ],
+   "notas": "Pregunta qué herramienta tiene el reloj incorporado.",
+   "evidencia": "https://cloud.google.com/storage/docs/access-control/signed-urls"
+  },
+  {
+   "numero": 210,
+   "titular": "¿Cómo controlas acceso de usuarios anónimos a videos privados?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Los usuarios no tienen cuenta Google, así que los roles IAM no encajan. La aplicación autentica con su lógica y entrega una URL firmada con permiso de lectura. Dar el rol de lector a allUsers expone todo el bucket. Cloud Armor filtra tráfico por IP, no autoriza objetos concretos, y las IP de usuarios cambian.",
+   "referencias": [
+    "c03-gcs-signed-urls"
+   ],
+   "notas": "Piensa en quién decide el acceso: tu aplicación, no Google.",
+   "evidencia": "https://cloud.google.com/storage/docs/access-control/signed-urls"
+  },
+  {
+   "numero": 311,
+   "titular": "¿Cómo compartes documentos y revocas el acceso con el tiempo?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Una URL firmada por documento caduca sola tras el plazo configurable y sirve a personas externas sin cuenta. Los permisos de lista de control de acceso o los roles IAM para todos los usuarios autenticados son persistentes y habría que revocarlos a mano. Los documentos de política firmados sirven para formularios de subida, no para compartir lecturas con vencimiento.",
+   "referencias": [
+    "c03-gcs-signed-urls"
+   ],
+   "notas": "Busca la opción donde el vencimiento va incluido.",
+   "evidencia": "https://cloud.google.com/storage/docs/access-control/signed-urls"
+  },
+  {
+   "numero": 325,
+   "titular": "¿Cómo das 24 horas de lectura y escritura sin cuenta Google?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Una URL firmada con expiración de 24 horas autoriza el método elegido, incluidas lecturas, escrituras y borrados, sobre cada archivo concreto, y funciona sin cuenta Google. Suplantar la cuenta de servicio exige identidad Google. Entregar la llave de una cuenta de servicio es un grave riesgo. Los roles con condición IAM requieren que los usuarios tengan cuenta Google.",
+   "referencias": [
+    "c03-gcs-signed-urls"
+   ],
+   "notas": "Observa la cláusula no todos tienen cuenta Google.",
+   "evidencia": "https://cloud.google.com/storage/docs/access-control/signed-urls"
+  },
+  {
+   "numero": 334,
+   "titular": "¿Cómo compartes una transcripción solo por 2 horas?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Una URL firmada para cada archivo expira a las 2 horas y no abre el bucket al público. Poner allUsers en el bucket o en cada objeto expone datos hasta que alguien los borre. Crear un bucket por usuario con un rol condicional es costoso, lento y complejo de operar, y exige cuenta Google al cliente del chat.",
+   "referencias": [
+    "c03-gcs-signed-urls"
+   ],
+   "notas": "Compara seguridad y esfuerzo: solo una opción es segura y simple.",
+   "evidencia": "https://cloud.google.com/storage/docs/access-control/signed-urls"
+  },
+  {
+   "numero": 32,
+   "titular": "¿Cómo reduces los errores 429 y 5xx en un bucket nuevo?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Un bucket inactivo necesita tiempo para escalar su capacidad. Pasar de cero a 2000 escrituras y 7500 lecturas por segundo en 30 segundos provoca 429 y 5xx. La solución es limitar la tasa de carga y subirla gradualmente. Usar muchos buckets, cambiar a la API XML o devolver los códigos a los clientes no arregla la causa.",
+   "referencias": [
+    "c03-gcs-rate"
+   ],
+   "notas": "Pregunta qué significa que el bucket estuviera dormido.",
+   "evidencia": "https://cloud.google.com/storage/docs/request-rate"
+  },
+  {
+   "numero": 21,
+   "titular": "¿Cómo publicas un sitio estático con menos pasos?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Un sitio de páginas, estilos y scripts estáticos se sirve directamente desde Cloud Storage, sin servidores ni ejecución propia. App Engine, una VM con Apache o un clúster de contenedores agregan configuración y operación innecesarias para contenido que nunca cambia por solicitud.",
+   "referencias": [
+    "c03-gcs-static"
+   ],
+   "notas": "La clave está en la palabra estática.",
+   "evidencia": "https://cloud.google.com/storage/docs/hosting-static-website"
+  },
+  {
+   "numero": 38,
+   "titular": "¿Qué arquitectura sirve imágenes barata y con baja latencia?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Cloud Storage guarda grandes volúmenes de imágenes al menor costo y Cloud CDN las pone en cachés cercanas al usuario, bajando la latencia. App Engine o Compute Engine con disco añaden procesamiento costoso. Transfer Appliance sirve para migrar datos físicamente y no para servirlos.",
+   "referencias": [
+    "c03-gcs-static"
+   ],
+   "notas": "Piensa en copias cercanas del mismo archivo.",
+   "evidencia": "https://cloud.google.com/cdn/docs/overview"
+  },
+  {
+   "numero": 185,
+   "titular": "¿Cómo sirves contenido estático con disponibilidad global?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Un bucket multirregional Standard guarda el contenido con alta disponibilidad geográfica, y un balanceador con Cloud CDN lo sirve con poca latencia, sin administrar VMs. Un bucket regional reduce resiliencia y alcance. Los grupos de instancias, gestionados o no, exigen replicar archivos y operar las máquinas.",
+   "referencias": [
+    "c03-gcs-static",
+    "c03-gcs-locations"
+   ],
+   "notas": "Compara región contra multirregión frente al público global.",
+   "evidencia": "https://cloud.google.com/storage/docs/hosting-static-website"
+  },
+  {
+   "numero": 242,
+   "titular": "¿Por qué falla leer un objeto con llave del cliente?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Con llaves suministradas por el cliente, cada lectura debe incluir la llave en base64 y también su huella SHA-256 en base64. Si falta la huella, Cloud Storage responde con un error 4xx. Enviar la llave sola no basta, y enviar solo la huella tampoco. Usar el mismo algoritmo que el cliente indicó es correcto y no causa el error.",
+   "referencias": [
+    "c03-gcs-encryption"
+   ],
+   "notas": "Pregunta cuántos datos exige la API además de la llave.",
+   "evidencia": "https://cloud.google.com/storage/docs/encryption/customer-supplied-keys"
+  },
+  {
+   "numero": 33,
+   "titular": "¿Cómo compartes datos de solo lectura entre VMs de un grupo?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Un disco persistente adjuntado en modo de solo lectura a varias VMs ofrece acceso como sistema de archivos con muy baja latencia y un solo costo de almacenamiento. Montar un bucket como disco tiene más latencia. Copiar datos al disco de arranque o crear un disco por instancia desde una instantánea duplica costo y retrasa el arranque.",
+   "referencias": [
+    "c03-decision-other"
+   ],
+   "notas": "Esta pregunta pertenece más a Compute. Tres requisitos: arranque rápido, latencia baja y bajo costo.",
+   "evidencia": "https://cloud.google.com/compute/docs/disks/sharing-disks-between-vms"
+  },
+  {
+   "numero": 71,
+   "titular": "¿Cómo migras Hadoop reduciendo costo de almacenamiento?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Dataproc ejecuta Hadoop con los trabajos existentes casi intactos. Mover los datos a Cloud Storage separa almacenamiento de procesamiento y evita pagar discos permanentes del sistema de archivos de Hadoop, y el conector de Cloud Storage permite leerlos. BigQuery obligaría a reescribir los trabajos. Migrar a VMs con discos más lentos mantiene la carga de operación.",
+   "referencias": [
+    "c03-decision-other"
+   ],
+   "notas": "Pregunta de qué sirve separar datos y procesamiento. Esta pregunta pertenece más a un tema de analítica.",
+   "evidencia": "https://cloud.google.com/dataproc/docs/concepts/connectors/cloud-storage"
+  },
+  {
+   "numero": 37,
+   "titular": "¿Qué base elegir si el esquema cambia por usuario?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "El estado de usuario varía según la antigüedad y el esquema en MySQL se vuelve difícil de evolucionar. Firestore, antes Cloud Datastore, es NoSQL de documentos sin esquema rígido y sin administración. Cloud SQL y Spanner mantienen esquemas relacionales fijos, y Cloud Storage guarda archivos, no registros consultables.",
+   "referencias": [
+    "c03-firestore-modes"
+   ],
+   "notas": "El problema es el esquema, no la escala.",
+   "evidencia": "https://cloud.google.com/firestore/docs/firestore-or-datastore"
+  },
+  {
+   "numero": 136,
+   "titular": "¿Qué base consulta historial y acepta formatos distintos?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "El historial exige lectura inmediata, orden por varios campos y registros de formato distinto. Firestore en modo Native almacena documentos flexibles, tiene consultas con índices y consistencia fuerte. Cloud Storage no ordena por campos y Cloud SQL impone un esquema fijo. El modo Datastore también ofrece consultas fuertes, así que la diferencia es sutil y la fuente marca Native.",
+   "referencias": [
+    "c03-firestore-modes"
+   ],
+   "notas": "Es una pregunta ambigua porque el modo Datastore también cumpliría hoy. Conserva la respuesta de la fuente.",
+   "evidencia": "https://cloud.google.com/firestore/docs/firestore-or-datastore"
+  },
+  {
+   "numero": 108,
+   "titular": "¿Cómo guardas comentarios ilimitados de un artículo?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Una subcolección bajo el documento del artículo guarda cualquier número de comentarios, cada uno como documento. Un arreglo dentro del artículo topa con el límite de 1 MB por documento. Guardar claves en un arreglo del artículo o del perfil de usuario sigue limitando el crecimiento y añade lecturas extra.",
+   "referencias": [
+    "c03-firestore-model"
+   ],
+   "notas": "Piensa en cuánto puede crecer un documento.",
+   "evidencia": "https://cloud.google.com/firestore/docs/data-model"
+  },
+  {
+   "numero": 182,
+   "titular": "¿Cómo modelas salas de chat y su historial?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Firestore alterna colección, documento y subcolección. Cada sala es un documento de la colección rooms y contiene una subcolección de mensajes, un documento por mensaje. Una colección dentro de otra colección no existe y un listado de mensajes dentro del documento de la sala superaría el límite de tamaño. Separar mensajes con listas de referencias complica las consultas.",
+   "referencias": [
+    "c03-firestore-model"
+   ],
+   "notas": "Recuerda qué estructuras puede contener un documento.",
+   "evidencia": "https://cloud.google.com/firestore/docs/data-model"
+  },
+  {
+   "numero": 272,
+   "titular": "¿Cómo organizas perfiles y publicaciones en Firestore?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Perfiles en una colección raíz y las publicaciones de cada usuario en una subcolección de su documento escalan sin tope y permiten consultar por usuario. Guardarlas como lista anidada en el perfil choca con el límite de 1 MB. Dos raíces separadas pierden la jerarquía natural, y una subcolección de perfil dentro de publicaciones invierte la relación.",
+   "referencias": [
+    "c03-firestore-model"
+   ],
+   "notas": "Dibuja primero qué contiene a qué.",
+   "evidencia": "https://cloud.google.com/firestore/docs/data-model"
+  },
+  {
+   "numero": 238,
+   "titular": "¿Cómo evitas el error de memoria al listar productos?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Devolver todos los productos agota la memoria y multiplica las lecturas. Paginar con cursores trae pocos documentos por solicitud y la siguiente página parte donde terminó la anterior. Los desplazamientos numéricos siguen leyendo y cobrando lo saltado, solo un límite no avanza de página y subir la memoria de Cloud Run trata el síntoma.",
+   "referencias": [
+    "c03-firestore-cursors"
+   ],
+   "notas": "Es el mismo escenario del modo Datastore. Pregunta qué hace menos lecturas.",
+   "evidencia": "https://cloud.google.com/firestore/docs/query-data/query-cursors"
+  },
+  {
+   "numero": 259,
+   "titular": "¿Cómo reduces consultas y memoria al navegar productos?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Los cursores con límite paginan la lista: cada solicitud trae solo una página y la siguiente continúa desde el último documento. Los desplazamientos numéricos cobran las lecturas de los documentos saltados. Un índice personalizado no reduce lo que se lee y aumentar la memoria de Cloud Run solo pospone el fallo.",
+   "referencias": [
+    "c03-firestore-cursors"
+   ],
+   "notas": "Compara con la pregunta del modo Datastore: el patrón es idéntico.",
+   "evidencia": "https://cloud.google.com/firestore/docs/query-data/query-cursors"
+  },
+  {
+   "numero": 75,
+   "titular": "¿Cómo evitas perder abonos al saldo en Datastore?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Sumar a un saldo leyendo y escribiendo por separado genera una condición de carrera: dos abonos simultáneos pueden pisarse. Envolver la lectura y la escritura en una transacción hace la operación atómica y reintenta si hay conflicto. Una consulta de ancestro no evita la carrera y devolver o no la entidad es irrelevante.",
+   "referencias": [
+    "c03-firestore-realtime"
+   ],
+   "notas": "Lee el código del examen y busca el read-modify-write.",
+   "evidencia": "https://cloud.google.com/datastore/docs/concepts/transactions"
+  },
+  {
+   "numero": 285,
+   "titular": "¿Qué base sirve una app móvil sin conexión y con ACID?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Firestore cubre todos los requisitos: resiliencia zonal, baja latencia, transacciones ACID, datos semiestructurados y bibliotecas cliente que funcionan sin conexión y toleran particiones de red. Bigtable no ofrece transacciones multifila ni modo sin conexión. Cloud SQL y BigQuery se usan por servidor y no sincronizan en el dispositivo.",
+   "referencias": [
+    "c03-firestore-realtime"
+   ],
+   "notas": "Pregunta qué producto tiene SDK móvil con caché local.",
+   "evidencia": "https://cloud.google.com/firestore/docs/manage-data/enable-offline"
+  },
+  {
+   "numero": 288,
+   "titular": "¿Qué base sincroniza tareas entre móviles sin conexión?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Firestore tiene persistencia sin conexión que guarda una copia local y oyentes que notifican cambios en tiempo real, con mínima operación. Cloud SQL exigiría código propio de sincronización. Bigtable no tiene bibliotecas móviles ni tiempo real. SQLite con un trabajo programado hacia Cloud Storage no ofrece actualizaciones inmediatas ni resuelve conflictos.",
+   "referencias": [
+    "c03-firestore-realtime"
+   ],
+   "notas": "Tres requisitos: sincronizar, sin conexión y tiempo real.",
+   "evidencia": "https://cloud.google.com/firestore/docs/manage-data/enable-offline"
+  },
+  {
+   "numero": 358,
+   "titular": "¿Cómo guardas el carrito global de cada usuario?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Un documento de Firestore con el ID de usuario como clave da acceso consistente desde móvil y escritorio, sin importar el dispositivo o la IP. La IP cambia, así que no sirve como clave en Redis. Usar la contraseña cifrada como llave primaria es inseguro. Una cookie vive en un solo navegador y no sincroniza.",
+   "referencias": [
+    "c03-firestore-realtime",
+    "c03-memorystore"
+   ],
+   "notas": "Pregunta qué identifica a una persona de forma estable.",
+   "evidencia": "https://cloud.google.com/firestore/docs/data-model"
+  },
+  {
+   "numero": 53,
+   "titular": "¿Qué clave de fila usas al migrar a Bigtable?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "La clave debe empezar con un valor de alta cardinalidad como la cuenta y luego la marca de tiempo. Así las escrituras se reparten entre nodos y se leen rangos por cuenta. Una marca de tiempo al inicio concentra todo en un nodo. La cuenta sola obligaría a una única fila por cuenta y no guardaría cada evento.",
+   "referencias": [
+    "c03-bigtable-rowkey"
+   ],
+   "notas": "Dibuja las cuatro ventanillas del banco.",
+   "evidencia": "https://cloud.google.com/bigtable/docs/schema-design"
+  },
+  {
+   "numero": 315,
+   "titular": "¿Cómo mejoras la alta disponibilidad de la conexión Bigtable?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Un app profile con enrutamiento multicluster envía las solicitudes a otro clúster si uno falla, sin lógica manual de conmutación. Memcached añade una caché que no sustituye a la replicación. Subir el grupo de conexiones no da disponibilidad. Dataflow con Beam transmite cambios, pero no enruta clientes.",
+   "referencias": [
+    "c03-bigtable-profiles"
+   ],
+   "notas": "La palabra clave es single-cluster routing con failover manual.",
+   "evidencia": "https://cloud.google.com/bigtable/docs/app-profiles"
+  },
+  {
+   "numero": 227,
+   "titular": "¿Dónde alojas MySQL con poca administración?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Cloud SQL es MySQL administrado con respaldos y planificación de capacidad gestionados, y el equipo solo hace tareas pequeñas. MySQL del Marketplace obliga a operar las VMs. Bigtable, Spanner y Firestore exigen rediseñar el esquema y los datos, y no son MySQL.",
+   "referencias": [
+    "c03-cloudsql-intro"
+   ],
+   "notas": "El equipo no tiene tiempo: elige lo gestionado y compatible.",
+   "evidencia": "https://cloud.google.com/sql/docs/introduction"
+  },
+  {
+   "numero": 3,
+   "titular": "¿Cómo conectas VMs a Cloud SQL sin listas de IP?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Con IP privada en la instancia de Cloud SQL, las VMs se comunican por la red VPC interna, sin IP públicas ni listas blancas. Los proyectos no se incluyen en listas de acceso y Cloud SQL no tiene un rol para instancias externas. Una conexión privada entre proyectos complica sin necesidad. El Auth Proxy sería otra vía válida, pero no aparece como opción.",
+   "referencias": [
+    "c03-cloudsql-connect"
+   ],
+   "notas": "La frase clave es sin lista blanca de IP.",
+   "evidencia": "https://cloud.google.com/sql/docs/mysql/private-ip"
+  },
+  {
+   "numero": 300,
+   "titular": "¿Cómo pruebas en local con tráfico cifrado hacia Cloud SQL?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "El Cloud SQL Auth Proxy instalado en tu equipo cifra con TLS y autentica con credenciales IAM, así que la prueba local usa la instancia real con seguridad. Una base local no prueba la integración. Un HAProxy en Compute Engine añade infraestructura. Conectar por IP privada y cifrar columnas a mano no da autenticación IAM.",
+   "referencias": [
+    "c03-cloudsql-connect"
+   ],
+   "notas": "Cifrado y autenticación juntos señalan al proxy.",
+   "evidencia": "https://cloud.google.com/sql/docs/postgres/connect-auth-proxy"
+  },
+  {
+   "numero": 329,
+   "titular": "¿Cómo conectas Python a Cloud SQL de forma segura?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "El conector de Cloud SQL para Python usa el Auth Proxy por dentro, cifra y renueva certificados de corta duración, y requiere el permiso cloudsql.instances.connect en la cuenta de servicio. Cloud Composer no es un cliente de base de datos. La Cloud SQL API administra instancias, no ejecuta consultas. El emulador de Cloud Shell no es para producción.",
+   "referencias": [
+    "c03-cloudsql-connect"
+   ],
+   "notas": "Busca la opción con conector y permiso connect.",
+   "evidencia": "https://cloud.google.com/sql/docs/postgres/connect-connectors"
+  },
+  {
+   "numero": 351,
+   "titular": "¿Por qué falla Cloud Run al conectar a Cloud SQL de otro proyecto?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "La conexión integrada necesita la Cloud SQL Admin API habilitada tanto en el proyecto del servicio como en el de la instancia. El rol Cloud SQL Client ya incluye el permiso de conexión. No hay una cuota de Auth Proxy que pedir y mover la instancia contradice la práctica recomendada de mantener proyectos separados.",
+   "referencias": [
+    "c03-cloudsql-connect"
+   ],
+   "notas": "El rol ya está bien: pregunta qué más debe estar activo.",
+   "evidencia": "https://cloud.google.com/sql/docs/postgres/connect-run"
+  },
+  {
+   "numero": 366,
+   "titular": "¿Cómo conectas por IP privada desde otra VPC?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Una instancia con IP privada vive en su propia VPC, así que desde otra red solo se llega si hay una ruta. VPC Network Peering conecta ambas redes. Ejecutar el proxy en segundo plano o agregar una opción de IP privada no crea la ruta. El rol IAM no explicaría que la IP pública sí funcione.",
+   "referencias": [
+    "c03-cloudsql-connect"
+   ],
+   "notas": "Si por IP pública funciona, el permiso ya está bien.",
+   "evidencia": "https://cloud.google.com/sql/docs/mysql/private-ip"
+  },
+  {
+   "numero": 369,
+   "titular": "¿Cómo superas 100 conexiones por instancia de Cloud Run?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "El límite de 100 conexiones por instancia aplica a la conexión integrada de Cloud Run con Cloud SQL. Ejecutar el Auth Proxy como sidecar abre las conexiones por otra vía y evita ese tope. La cuota de la Admin API, la bandera max_connections y la edición Enterprise Plus no cambian ese límite de la conexión integrada.",
+   "referencias": [
+    "c03-cloudsql-connect"
+   ],
+   "notas": "La fuente marcaba Enterprise Plus, pero la documentación atribuye el límite a la conexión integrada. Pregunta de qué conexión se habla.",
+   "evidencia": "https://cloud.google.com/sql/docs/quotas#cloud-run-limits"
+  },
+  {
+   "numero": 298,
+   "titular": "¿Cómo das datos al equipo de reportes sin frenar la web?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Un dataset de BigQuery alimentado por Datastream replica casi en tiempo real las tablas de Cloud SQL, así que las consultas pesadas no tocan la base transaccional. Exportar a CSV cada hora no es actual. Bigtable con doble escritura complica la aplicación. Un clon cada 15 minutos es costoso y siempre desactualizado.",
+   "referencias": [
+    "c03-cloudsql-ha",
+    "c03-bigquery-intro"
+   ],
+   "notas": "Piensa en separar la carga transaccional de la analítica.",
+   "evidencia": "https://cloud.google.com/datastream/docs/overview"
+  },
+  {
+   "numero": 321,
+   "titular": "¿Cómo conectas AlloyDB entre proyectos aislados?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "El AlloyDB Auth Proxy cifra la conexión y la autentica con IAM sin unir proyectos ni redes, con el puerto 5433 permitido en el firewall. Una VPC compartida no basta para llegar al servicio y complica la operación. Una llave JSON de cuenta de servicio es riesgosa y mover la base al mismo proyecto elimina el aislamiento.",
+   "referencias": [
+    "c03-alloydb",
+    "c03-cloudsql-connect"
+   ],
+   "notas": "Acepta la respuesta de la fuente. Es una pregunta compleja de red.",
+   "evidencia": "https://cloud.google.com/alloydb/docs/auth-proxy/connect"
+  },
+  {
+   "numero": 10,
+   "titular": "¿Cómo logras 99.999 % y baja latencia global?",
+   "respuesta": [
+    "A",
+    "C"
+   ],
+   "explicacion": "El 99.999 % de Spanner solo se logra con una configuración multirregión, y la que abarca América, Europa y Asia acerca las réplicas a usuarios de todo el mundo. La respuesta de la fuente añade un clúster de al menos 3 nodos. nam3 cubre solo Norteamérica, varias instancias separadas no replican solas y Dataflow no es replicación.",
+   "referencias": [
+    "c03-spanner-intro"
+   ],
+   "notas": "La fuente pide dos acciones: configuración multirregión y nodos mínimos. El nodo mínimo es discutible y se conserva la fuente.",
+   "evidencia": "https://cloud.google.com/spanner/docs/instance-configurations"
+  },
+  {
+   "numero": 220,
+   "titular": "¿Qué base y llaves usas para comercio global?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Para crecer por el mundo con SQL transaccional, Spanner escala de forma horizontal y mantiene la consistencia, algo que Cloud SQL no resuelve. Con TransactionId y CustomerId como llave primaria, un UUID aleatorio reparte las escrituras, mientras un número incremental crearía un punto caliente.",
+   "referencias": [
+    "c03-spanner-keys",
+    "c03-spanner-intro"
+   ],
+   "notas": "Dos decisiones: plataforma y tipo de identificador.",
+   "evidencia": "https://cloud.google.com/spanner/docs/schema-design"
+  },
+  {
+   "numero": 87,
+   "titular": "¿Por qué Spanner no escala de forma lineal?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Spanner reparte la tabla por rangos de llave primaria. Los UUID versión 1 crecen con el tiempo, así que todas las inserciones llegan al último rango y un solo servidor soporta la carga. Los tipos numéricos de 64 bits, el texto para decimales o el operador de búsqueda elegido no impiden repartir la escritura.",
+   "referencias": [
+    "c03-spanner-keys"
+   ],
+   "notas": "Piensa dónde cae cada nueva fila.",
+   "evidencia": "https://cloud.google.com/spanner/docs/schema-design"
+  },
+  {
+   "numero": 56,
+   "titular": "¿Cómo modelas teléfonos buscables en Spanner?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Una tabla Phones intercalada en Customers normaliza la relación de uno a muchos y guarda cada teléfono junto a su cliente. Permite un índice secundario sobre el número, algo imposible sobre una columna de tipo arreglo. Una tabla separada sin intercalar funciona peor y un arreglo sin índice no es buscable.",
+   "referencias": [
+    "c03-spanner-interleave"
+   ],
+   "notas": "Recuerda qué no se puede indexar en Spanner.",
+   "evidencia": "https://cloud.google.com/spanner/docs/schema-and-data-model"
+  },
+  {
+   "numero": 19,
+   "titular": "¿Cómo lees si priorizas latencia sobre consistencia?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Las lecturas obsoletas leen en un instante ligeramente pasado y evitan coordinarse, así bajan la latencia. Las lecturas únicas son más baratas que una transacción. Una transacción de solo lectura y las lecturas fuertes priorizan consistencia. Una lectura obsoleta dentro de una transacción de lectura y escritura no existe.",
+   "referencias": [
+    "c03-spanner-reads"
+   ],
+   "notas": "Latencia contra consistencia: elige quién gana.",
+   "evidencia": "https://cloud.google.com/spanner/docs/reads"
+  },
+  {
+   "numero": 205,
+   "titular": "¿Cómo reduces costo de Spanner manteniendo fiabilidad?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Cloud Monitoring informa del uso de procesamiento y permite bajar las unidades por pasos pequeños hasta el mínimo seguro. Cloud Logging, Cloud Trace o Snapshot Debugger muestran errores, latencia de solicitudes o fallos de código, pero no indican si la capacidad sobra.",
+   "referencias": [
+    "c03-spanner-reads"
+   ],
+   "notas": "Pregunta qué métrica mide si sobra capacidad.",
+   "evidencia": "https://cloud.google.com/spanner/docs/compute-capacity"
+  },
+  {
+   "numero": 354,
+   "titular": "¿Cómo borras datos de más de 30 días en un almacén consistente?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Spanner da datos siempre actualizados con consistencia fuerte, y su política TTL elimina filas viejas de forma automática según una columna de fecha. Data Catalog solo cataloga metadatos y no borra filas. Bigtable usa políticas de recolección de basura, no TTL, y no es relacional ni transaccional.",
+   "referencias": [
+    "c03-spanner-reads"
+   ],
+   "notas": "La palabra TTL es el nombre en Spanner.",
+   "evidencia": "https://cloud.google.com/spanner/docs/ttl"
+  },
+  {
+   "numero": 8,
+   "titular": "¿Cómo unes dos tablas quitando filas duplicadas?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "El operador union combina los resultados de dos consultas con las mismas columnas y elimina duplicados. Union all los conserva y join une columnas relacionadas, no apila filas. Las sentencias with anidadas organizan consultas, no unen tablas. En BigQuery se escribe union distinct.",
+   "referencias": [
+    "c03-bigquery-intro"
+   ],
+   "notas": "Pregunta qué hace UNION con las filas repetidas.",
+   "evidencia": "https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax#set_operators"
+  },
+  {
+   "numero": 63,
+   "titular": "¿Cómo cumples datos europeos y borrado a pedido?",
+   "respuesta": [
+    "B",
+    "E"
+   ],
+   "explicacion": "Un dataset de BigQuery creado en una región de Europa guarda solo los datos de usuarios europeos en una única región. Las sentencias DML eliminan o actualizan filas de cada persona a su solicitud. Cloud Storage o consultas federadas no cambian dónde viven los datos, y reprocesar 2 PB con Dataflow es lento y costoso.",
+   "referencias": [
+    "c03-bigquery-intro"
+   ],
+   "notas": "Cumple dos requisitos: ubicación y borrado fila por fila.",
+   "evidencia": "https://cloud.google.com/bigquery/docs/locations"
+  },
+  {
+   "numero": 13,
+   "titular": "¿Cómo aceleras muchas inserciones pequeñas a BigQuery?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "El código envía una solicitud por fila con inserciones en streaming, lo que añade latencia de red a cada una. Agrupar varias filas en cada solicitud reduce los viajes. Los hilos en paralelo y escribir cada fila en un objeto de Cloud Storage añaden complejidad o costo sin resolver el exceso de solicitudes.",
+   "referencias": [
+    "c03-bigquery-jobs"
+   ],
+   "notas": "Cuenta cuántos viajes de red hace el código.",
+   "evidencia": "https://cloud.google.com/bigquery/docs/write-api"
+  },
+  {
+   "numero": 24,
+   "titular": "¿Cómo ejecutas consultas sin interrumpir las importantes?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Los trabajos por lotes de BigQuery tienen baja prioridad, esperan capacidad libre y no desplazan a los interactivos. Cuestan lo mismo y no requieren cambios. Crear un proyecto aparte, otorgar un rol de usuario de trabajos o coordinar horarios a mano aumenta el esfuerzo de administración.",
+   "referencias": [
+    "c03-bigquery-jobs"
+   ],
+   "notas": "El usuario no tiene prisa: ¿qué modo premia esa paciencia?",
+   "evidencia": "https://cloud.google.com/bigquery/docs/running-queries"
+  },
+  {
+   "numero": 130,
+   "titular": "¿Dónde guardas envíos para analítica concurrente inmediata?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "BigQuery está pensado para consultas analíticas complejas con muchos usuarios en paralelo, y el streaming deja el dato disponible de inmediato. Datastore no es analítico. Cloud SQL en un solo clúster regional escala peor para analítica concurrente. Guardar un archivo por envío en Cloud Storage no permite consultar fácilmente.",
+   "referencias": [
+    "c03-bigquery-jobs"
+   ],
+   "notas": "La clave es analítica con muchos usuarios a la vez.",
+   "evidencia": "https://cloud.google.com/bigquery/docs/write-api"
+  },
+  {
+   "numero": 286,
+   "titular": "¿Cómo evitas duplicados con la Storage Write API?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "El flujo de tipo committed de la Storage Write API ofrece entrega exacta una vez mediante desplazamientos de flujo, sin infraestructura adicional. El flujo por defecto garantiza al menos una vez, así que puede duplicar. Kafka con UUID o Pub/Sub con funciones para deduplicar añaden operación innecesaria.",
+   "referencias": [
+    "c03-bigquery-jobs"
+   ],
+   "notas": "Compara el flujo por defecto con el committed.",
+   "evidencia": "https://cloud.google.com/bigquery/docs/write-api"
+  },
+  {
+   "numero": 112,
+   "titular": "¿Dónde guardas sesión y carrito de compras?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Las sesiones de 30 minutos son temporales y piden baja latencia, justo lo que ofrece Memorystore con Redis o Memcached. El carrito debe sobrevivir al cierre de sesión, y Firestore lo persiste sin administrar servidores. Pub/Sub no almacena estado, un archivo por sesión en Cloud Storage es torpe y MySQL en VMs exige operación.",
+   "referencias": [
+    "c03-memorystore"
+   ],
+   "notas": "Separa dato efímero y dato que debe persistir.",
+   "evidencia": "https://cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+  },
+  {
+   "numero": 330,
+   "titular": "¿Cómo respondes datos bursátiles rápido y a escala?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Una caché Memorystore para Redis con los datos más consultados responde en milisegundos y alivia a la base interna, que sirve solo los fallos de caché. Guardar todo en Redis arriesga datos y costo. BigQuery tiene latencia alta por consulta. Bigtable con una cola Pub/Sub añade complejidad y espera.",
+   "referencias": [
+    "c03-memorystore"
+   ],
+   "notas": "Pregunta qué patrón combina velocidad con respaldo.",
+   "evidencia": "https://cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+  },
+  {
+   "numero": 360,
+   "titular": "¿Cómo haces el tablero de Redis altamente disponible?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Configurar Memorystore con réplicas de lectura en el nivel Standard da conmutación automática si cae el nodo principal y reparte la gran cantidad de lecturas del tablero. Actualizar a la última versión, Private Service Access o Serverless VPC Access mejoran red o parches, pero no dan disponibilidad.",
+   "referencias": [
+    "c03-memorystore"
+   ],
+   "notas": "El tablero lee mucho y tolera unos segundos de retraso.",
+   "evidencia": "https://cloud.google.com/memorystore/docs/redis/high-availability"
+  },
+  {
+   "numero": 371,
+   "titular": "¿Cómo aceleras una tabla de posiciones en juego?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Una tabla de posiciones con muchos jugadores pide lecturas y escrituras de latencia mínima, y Redis en Memorystore lo logra con estructuras en memoria. Optimizar consultas o actualizar PostgreSQL da mejoras pequeñas. Migrar a AlloyDB acelera, pero sigue siendo una base en disco.",
+   "referencias": [
+    "c03-memorystore"
+   ],
+   "notas": "Pregunta qué elimina la latencia del disco.",
+   "evidencia": "https://cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+  },
+  {
+   "numero": 370,
+   "titular": "¿Qué almacén usas para cada dato de un juego móvil?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "El modo sin conexión en el dispositivo apunta a Firestore, que sirve tanto para tablas de posiciones como para perfiles, chats y noticias, con escala automática y poca administración. La analítica de clics para BI va a BigQuery. Memorystore no tiene caché en el dispositivo, y Spanner o Cloud SQL son más pesados y caros.",
+   "referencias": [
+    "c03-decision-structured",
+    "c03-firestore-realtime"
+   ],
+   "notas": "Piensa en tres datos distintos y en el requisito sin conexión.",
+   "evidencia": "https://cloud.google.com/firestore/docs/manage-data/enable-offline"
+  }
+ ]
+}
