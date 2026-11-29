@@ -190,7 +190,8 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
                     lam.pop("referencias")
     spec["laminas"] = laminas
     hidden = ("notas", "notas_respuesta", "id", "referencias", "evidencia")
-    blob = json.dumps([{k: v for k, v in lam.items() if k not in hidden} for lam in laminas], ensure_ascii=False)
+    exam_text = ("pregunta", "alternativas")  # verbatim source, the template never footnotes it
+    blob = json.dumps([{k: v for k, v in lam.items() if k not in hidden and not (lam["tipo"] == "quiz" and k in exam_text)} for lam in laminas], ensure_ascii=False)
     spec["terminos"] = [t for name, t in terms.items() if any(re.search(rf"(?<![\w]){re.escape(v.strip())}(?![\w])", blob, re.IGNORECASE) for v in name.split("/"))]
     return spec, quiz_index, errors
 
