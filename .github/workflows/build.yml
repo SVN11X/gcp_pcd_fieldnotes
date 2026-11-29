@@ -1,0 +1,34 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  decks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Read the pinned template commit
+        id: lock
+        run: echo "commit=$(python -c 'import json;print(json.load(open("templates/gcp-pptx-template.json"))["commit"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: SVN11X/gcp-pptx-template
+          ref: ${{ steps.lock.outputs.commit }}
+          path: gcp-pptx-template
+      - name: Install dependencies
+        run: python -m pip install python-pptx lxml pypdf fonttools pillow jsonschema
+      - name: Check content
+        run: python scripts/build_decks.py --check
+      - name: Build and lint every deck
+        env:
+          GCP_PPTX_TEMPLATE: ${{ github.workspace }}/gcp-pptx-template
+        run: python scripts/build_decks.py --out "${{ runner.temp }}/decks" --no-report

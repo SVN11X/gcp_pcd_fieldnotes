@@ -1,0 +1,287 @@
+{
+  "result": {
+    "kind": "questions",
+    "page": 55,
+    "per_page": 5,
+    "total": 379,
+    "total_pages": 76,
+    "items": [
+      {
+        "id": 52203,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 271,
+        "question_type": "mc_single",
+        "question_text": "You recently developed an application that monitors a large number of stock prices. You need to configure Pub/Sub to receive messages and update the current stock price in an in-memory database. A downstream service needs the most up-to-date prices in the in-memory database to perform stock trading transactions. Each message contains three pieces or information:<br/><br/>• Stock symbol<br/>• Stock price<br/>• Timestamp for the update<br/><br/>How should you set up your Pub/Sub subscription?",
+        "solution_text": "Correct Answer: C<br/><br/>Ordering is critical because a downstream trading service must process stock price updates for a specific symbol in strict chronological sequence to prevent stale data from overwriting newer values. By setting the ordering key to the 'Stock symbol', Pub/Sub guarantees that all messages for the same ticker are delivered in publication order, ensuring the in-memory database reflects the true current state. Pull subscriptions provide the necessary control to handle backpressure and ensure acknowledgments before processing, which is vital for maintaining data integrity in high-throughput scenarios. Exactly-once delivery is unnecessary here because idempotency can be handled by timestamp comparison, and it adds significant latency overhead not required when the latest message supersedes older ones.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187996,
+            "letter": "A",
+            "text": "Create a push subscription with exactly-once delivery enabled.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 187997,
+            "letter": "B",
+            "text": "Create a pull subscription with both ordering and exactly-once delivery turned off.",
+            "is_correct": false,
+            "order": 1
+          },
+          {
+            "id": 187998,
+            "letter": "C",
+            "text": "Create a pull subscription with ordering enabled, using the stock symbol as the ordering key.",
+            "is_correct": true,
+            "order": 2
+          },
+          {
+            "id": 187999,
+            "letter": "D",
+            "text": "Create a push subscription with both ordering and exactly-once delivery turned off.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52204,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 272,
+        "question_type": "mc_single",
+        "question_text": "You are a developer at a social media company. The company runs their social media website on-premises and uses MySQL as a backend to store user profiles and user posts. Your company plans to migrate to Google Cloud, and your learn will migrate user profile information to Firestore. You are tasked with designing the Firestore collections. What should you do?",
+        "solution_text": "Option B is correct because Firestore supports unbounded arrays and nested objects within a single document only up to 1 MiB, making Option C impractical for a user's potentially large number of posts.<br/>Storing posts as subcollections (Option B) leverages Firestore's hierarchical data model, ensuring that each user's posts scale independently without hitting the size limit of their profile document while maintaining clear ownership relationships.<br/>Option A is less efficient for retrieving all posts by a specific user compared to a direct subcollection query, and Option D inverts the logical relationship between users and their content.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 188000,
+            "letter": "A",
+            "text": "Create one root collection for user profiles, and create one root collection for user posts.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 188001,
+            "letter": "B",
+            "text": "Create one root collection for user profiles, and create one subcollection for each user's posts.",
+            "is_correct": true,
+            "order": 1
+          },
+          {
+            "id": 188002,
+            "letter": "C",
+            "text": "Create one root collection for user profiles, and store each user's post as a nested list in the user profile document.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 188003,
+            "letter": "D",
+            "text": "Create one root collection for user posts, and create one subcollection for each user's profile.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52205,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 273,
+        "question_type": "mc_single",
+        "question_text": "Your team recently deployed an application on Google Kubernetes Engine (GKE). You are monitoring your application and want to be alerted when the average memory consumption of your containers is under 20% or above 80%. How should you configure the alerts?",
+        "solution_text": "Cloud Monitoring is the native, serverless solution for GKE metrics, allowing you to define alerting policies based on standard metrics like container memory usage without managing infrastructure.<br/>Options A and C introduce unnecessary complexity by requiring custom Cloud Functions and schedules, which increase maintenance overhead and latency.<br/>Option D fails because it monitors OS-level instance memory rather than individual container metrics, missing the specific requirement to track container consumption.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 188004,
+            "letter": "A",
+            "text": "Create a Cloud Function that consumes the Monitoring API. Create a schedule to trigger the Cloud Function hourly and alert you if the average memory consumption is outside the defined range.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 188005,
+            "letter": "B",
+            "text": "In Cloud Monitoring, create an alerting policy to notify you if the average memory consumption is outside the defined range.",
+            "is_correct": true,
+            "order": 1
+          },
+          {
+            "id": 188006,
+            "letter": "C",
+            "text": "Create a Cloud Function that runs on a schedule, executes kubectl top on all the workloads on the cluster, and sends an email alert if the average memory consumption is outside the defined range.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 188007,
+            "letter": "D",
+            "text": "Write a script that pulls the memory consumption of the instance at the OS level and sends an email alert if the average memory consumption is outside the defined range.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52206,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 274,
+        "question_type": "mc_single",
+        "question_text": "You manage a microservice-based ecommerce platform on Google Cloud that sends confirmation emails to a third-party email service provider using a Cloud Function. Your company just launched a marketing campaign, and some customers are reporting that they have not received order confirmation emails. You discover that the services triggering the Cloud Function are receiving HTTP 500 errors. You need to change the way emails are handled to minimize email loss. What should you do?",
+        "solution_text": "Option B is correct because implementing Pub/Sub decouples the order processing system from the email sending logic, creating a durable buffer that persists messages even if the Cloud Function or third-party service experiences transient failures. This architecture inherently supports retry mechanisms and horizontal scaling, ensuring no emails are lost during high traffic spikes caused by the marketing campaign.<br/><br/>Option D is incorrect because client-side retries without backoff can overwhelm the failing downstream service or the Cloud Function itself, potentially exacerbating HTTP 500 errors rather than resolving them. Options A and C fail to address the fundamental lack of durability; increasing timeouts does not guarantee success for persistent failures, and Memorystore is primarily a caching layer that lacks the robust message queueing and persistence guarantees needed to prevent data loss in this context.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 188008,
+            "letter": "A",
+            "text": "Increase the Cloud Function's timeout to nine minutes.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 188009,
+            "letter": "B",
+            "text": "Configure the sender application to publish the outgoing emails in a message to a Pub/Sub topic. Update the Cloud Function configuration to consume the Pub/Sub queue.",
+            "is_correct": true,
+            "order": 1
+          },
+          {
+            "id": 188010,
+            "letter": "C",
+            "text": "Configure the sender application to write emails to Memorystore and then trigger the Cloud Function. When the function is triggered, it reads the email details from Memorystore and sends them to the email service.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 188011,
+            "letter": "D",
+            "text": "Configure the sender application to retry the execution of the Cloud Function every one second if a request fails.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52207,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 275,
+        "question_type": "mc_single",
+        "question_text": "You have a web application that publishes messages to Pub/Sub. You plan to build new versions of the application locally and need to quickly test Pub/Sub integration for each new build. How should you configure local testing?",
+        "solution_text": "To efficiently test Pub/Sub integration locally without incurring cloud costs or requiring network access to Google Cloud, you should use the local Pub/Sub emulator. Option B is correct because it installs the emulator via gcloud and correctly instructs to set the `PUBSUB_EMULATOR_HOST` environment variable, which redirects client library calls to the local instance. Option A is incorrect because calling the production API (`pubsub.googleapis.com`) incurs costs and does not provide an isolated local test environment.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 188012,
+            "letter": "A",
+            "text": "In the Google Cloud console, navigate to the API Library, and enable the Pub/Sub API. When developing locally configure your application to call pubsub.googleapis.com.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 188013,
+            "letter": "B",
+            "text": "Install the Pub/Sub emulator using gcloud, and start the emulator with a valid Google Project ID. When developing locally, configure your applicat.cn to use the local emulator by exporting the PUBSUB_EMULATOR_HOST variable.",
+            "is_correct": true,
+            "order": 1
+          },
+          {
+            "id": 188014,
+            "letter": "C",
+            "text": "Run the gcloud config set api_endpoint_overrides/pubsub https://pubsubemulator.googleapis.com.com/ command to change the Pub/Sub endpoint prior to starting the application.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 188015,
+            "letter": "D",
+            "text": "Install Cloud Code on the integrated development environment (IDE). Navigate to Cloud APIs, and enable Pub/Sub against a valid Google Project IWhen developing locally, configure your application to call pubsub.googleapis.com.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      }
+    ],
+    "topics": [
+      {
+        "id": 726,
+        "order": 1,
+        "name": "Topic 1",
+        "description": "",
+        "is_case_study": false,
+        "case_study_text": ""
+      }
+    ],
+    "series": [],
+    "case_studies": [
+      {
+        "id": 117,
+        "name": "HipLocal",
+        "scenario_text": "Case study -<br/><br/>This is a case study. Case studies are not timed separately. You can use as much exam time as you would like to complete each case. However, there may be additional case studies and sections on this exam. You must manage your time to ensure that you are able to complete all questions included on this exam in the time provided.<br/><br/>To answer the questions included in a case study, you will need to reference information that is provided in the case study. Case studies might contain exhibits and other resources that provide more information about the scenario that is described in the case study. Each question is independent of the other questions in this case study.<br/><br/>At the end of this case study, a review screen will appear. This screen allows you to review your answers and to make changes before you move to the next section of the exam. After you begin a new section, you cannot return to this section.<br/><br/><br/>To start the case study -<br/>To display the first question in this case study, click the Next button. Use the buttons in the left pane to explore the content of the case study before you answer the questions. Clicking these buttons displays information such as business requirements, existing environment, and problem statements. If the case study has an All Information tab, note that the information displayed is identical to the information displayed on the subsequent tabs. When you are ready to answer a question, click the Question button to return to the question.<br/><br/><br/>Company Overview -<br/>HipLocal is a community application designed to facilitate communication between people in close proximity. It is used for event planning and organizing sporting events, and for businesses to connect with their local communities. HipLocal launched recently in a few neighborhoods in Dallas and is rapidly growing into a global phenomenon. Its unique style of hyper-local community communication and business outreach is in demand around the world.<br/><br/><br/>Executive Statement -<br/>We are the number one local community app; it's time to take our local community services global. Our venture capital investors want to see rapid growth and the same great experience for new local and virtual communities that come online, whether their members are 10 or 10000 miles away from each other.<br/><br/><br/>Solution Concept -<br/>HipLocal wants to expand their existing service, with updated functionality, in new regions to better serve their global customers. They want to hire and train a new team to support these regions in their time zones. They will need to ensure that the application scales smoothly and provides clear uptime data, and that they analyze and respond to any issues that occur.<br/><br/><br/>Existing Technical Environment -<br/>HipLocal's environment is a mix of on-premises hardware and infrastructure running in Google Cloud Platform. The HipLocal team understands their application well, but has limited experience in global scale applications. Their existing technical environment is as follows:<br/>• Existing APIs run on Compute Engine virtual machine instances hosted in GCP.<br/>• State is stored in a single instance MySQL database in GCP.<br/>• Release cycles include development freezes to allow for QA testing.<br/>• The application has no logging.<br/>• Applications are manually deployed by infrastructure engineers during periods of slow traffic on weekday evenings.<br/>• There are basic indicators of uptime; alerts are frequently fired when the APIs are unresponsive.<br/><br/><br/>Business Requirements -<br/>HipLocal's investors want to expand their footprint and support the increase in demand they are seeing. Their requirements are:<br/>• Expand availability of the application to new regions.<br/>• Support 10x as many concurrent users.<br/>• Ensure a consistent experience for users when they travel to different regions.<br/>• Obtain user activity metrics to better understand how to monetize their product.<br/>• Ensure compliance with regulations in the new regions (for example, GDPR).<br/>• Reduce infrastructure management time and cost.<br/>• Adopt the Google-recommended practices for cloud computing.<br/>○ Develop standardized workflows and processes around application lifecycle management.<br/>○ Define service level indicators (SLIs) and service level objectives (SLOs).<br/><br/><br/>Technical Requirements -<br/>• Provide secure communications between the on-premises data center and cloud-hosted applications and infrastructure.<br/>• The application must provide usage metrics and monitoring.<br/>• APIs require authentication and authorization.<br/>• Implement faster and more accurate validation of new features.<br/>• Logging and performance metrics must provide actionable information to be able to provide debugging information and alerts.<br/>• Must scale to meet user demand.<br/><br/><br/>"
+      }
+    ],
+    "exam_topics": [
+      {
+        "id": 726,
+        "order": 1,
+        "name": "Topic 1",
+        "is_case_study": false,
+        "question_count": 379
+      }
+    ]
+  },
+  "page": 55,
+  "discussions": {
+    "52203": {
+      "target_type": "question",
+      "target_id": 52203,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52204": {
+      "target_type": "question",
+      "target_id": 52204,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52205": {
+      "target_type": "question",
+      "target_id": 52205,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52206": {
+      "target_type": "question",
+      "target_id": 52206,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52207": {
+      "target_type": "question",
+      "target_id": 52207,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    }
+  },
+  "topicId": null
+}

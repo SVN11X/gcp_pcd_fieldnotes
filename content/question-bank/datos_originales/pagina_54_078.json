@@ -1,0 +1,287 @@
+{
+  "result": {
+    "kind": "questions",
+    "page": 54,
+    "per_page": 5,
+    "total": 379,
+    "total_pages": 76,
+    "items": [
+      {
+        "id": 52198,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 266,
+        "question_type": "mc_single",
+        "question_text": "You are tasked with using C++ to build and deploy a microservice for an application hosted on Google Cloud. The code needs to be containerized and use several custom software libraries that your team has built. You do not want to maintain the underlying infrastructure of the application. How should you deploy the microservice?",
+        "solution_text": "Cloud Run is the serverless container platform on Google Cloud that allows you to deploy containers without managing the underlying infrastructure, directly addressing the requirement to avoid infrastructure maintenance.<br/>Cloud Build is the correct service to compile the C++ code and package it into a container image, especially given the need for custom libraries.<br/>While Cloud Functions (A) is serverless, it has limited language support that often excludes native C++ execution without significant workarounds.<br/>GKE (D) and Compute Engine (C) require manual management of clusters or VMs, violating the constraint to not maintain infrastructure.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187976,
+            "letter": "A",
+            "text": "Use Cloud Functions to deploy the microservice.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 187977,
+            "letter": "B",
+            "text": "Use Cloud Build to create the container, and deploy it on Cloud Run.",
+            "is_correct": true,
+            "order": 1
+          },
+          {
+            "id": 187978,
+            "letter": "C",
+            "text": "Use Cloud Shell to containerize your microservice, and deploy it on a Container-Optimized OS Compute Engine instance.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187979,
+            "letter": "D",
+            "text": "Use Cloud Shell to containerize your microservice, and deploy it on standard Google Kubernetes Engine.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52199,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 267,
+        "question_type": "mc_single",
+        "question_text": "You need to containerize a web application that will be hosted on Google Cloud behind a global load balancer with SSL certificates. You don’t have the time to develop authentication at the application level, and you want to offload SSL encryption and management from your application. You want to configure the architecture using managed services where possible. What should you do?",
+        "solution_text": "Option D is correct because Identity-Aware Proxy (IAP) provides managed authentication without requiring application-level code, satisfying the constraint of no development time for auth. Additionally, Cloud Load Balancing with Google-managed certificates handles SSL termination and certificate management offloading as requested. <br/>Option A is incorrect because using an NGINX Ingress Controller requires managing the ingress controller itself and does not inherently provide managed authentication services like IAP.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187980,
+            "letter": "A",
+            "text": "Host the application on Google Kubernetes Engine, and deploy an NGINX Ingress Controller to handle authentication.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 187981,
+            "letter": "B",
+            "text": "Host the application on Google Kubernetes Engine, and deploy cert-manager to manage SSL certificates.",
+            "is_correct": false,
+            "order": 1
+          },
+          {
+            "id": 187982,
+            "letter": "C",
+            "text": "Host the application on Compute Engine, and configure Cloud Endpoints for your application.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187983,
+            "letter": "D",
+            "text": "Host the application on Google Kubernetes Engine, and use Identity-Aware Proxy (IAP) with Cloud Load Balancing and Google-managed certificates.",
+            "is_correct": true,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52200,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 268,
+        "question_type": "mc_single",
+        "question_text": "You manage a system that runs on stateless Compute Engine VMs and Cloud Run instances. Cloud Run is connected to a VPC, and the ingress setting is set to Internal. You want to schedule tasks on Cloud Run. You create a service account and grant it the roles/run.invoker Identity and Access Management (IAM) role. When you create a schedule and test it, a 403 Permission Denied error is returned in Cloud Logging. What should you do?",
+        "solution_text": "When Cloud Run ingress is set to 'Internal', the service rejects direct HTTP requests from public endpoints, which causes Cloud Scheduler's default HTTP target mode to fail with a 403 error. Using Cloud Scheduler to publish messages to Pub/Sub leverages Google Cloud's internal integration pathways, allowing the scheduled trigger to invoke the Cloud Run service securely without exposing it to public internet traffic or requiring ingress configuration changes.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187984,
+            "letter": "A",
+            "text": "Grant the service account the roles/run.developer IAM role.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 187985,
+            "letter": "B",
+            "text": "Configure a cron job on the Compute Engine VMs to trigger Cloud Run on schedule.",
+            "is_correct": false,
+            "order": 1
+          },
+          {
+            "id": 187986,
+            "letter": "C",
+            "text": "Change the Cloud Run ingress setting to 'Internal and Cloud Load Balancing.'",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187987,
+            "letter": "D",
+            "text": "Use Cloud Scheduler with Pub/Sub to invoke Cloud Run.",
+            "is_correct": true,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52201,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 269,
+        "question_type": "mc_single",
+        "question_text": "You work on an application that relies on Cloud Spanner as its main datastore. New application features have occasionally caused performance regressions. You want to prevent performance issues by running an automated performance test with Cloud Build for each commit made. If multiple commits are made at the same time, the tests might run concurrently. What should you do?",
+        "solution_text": "Creating a new Cloud Spanner instance per build (Option B) provides the necessary isolation for concurrent automated performance tests, ensuring that parallel runs do not interfere with each other's data or metrics. <br/>The Cloud Spanner emulator (Option D) is explicitly unsuitable here because it does not replicate the distributed architecture of production Spanner, making its performance characteristics inaccurate for detecting regressions in a real-world datastore context.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187988,
+            "letter": "A",
+            "text": "Create a new project with a random name for every build. Load the required data. Delete the project after the test is run.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 187989,
+            "letter": "B",
+            "text": "Create a new Cloud Spanner instance for every build. Load the required data. Delete the Cloud Spanner instance after the test is run.",
+            "is_correct": true,
+            "order": 1
+          },
+          {
+            "id": 187990,
+            "letter": "C",
+            "text": "Create a project with a Cloud Spanner instance and the required data. Adjust the Cloud Build build file to automatically restore the data to its previous state after the test is run.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187991,
+            "letter": "D",
+            "text": "Start the Cloud Spanner emulator locally. Load the required data. Shut down the emulator after the test is run.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52202,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 270,
+        "question_type": "mc_single",
+        "question_text": "Your company's security team uses Identity and Access Management (IAM) to track which users have access to which resources. You need to create a version control system that can integrate with your security team's processes. You want your solution to support fast release cycles and frequent merges to your main branch to minimize merge conflicts. What should you do?",
+        "solution_text": "Option A is correct because Cloud Source Repositories (CSR) provides native integration with Google Cloud IAM for access control, satisfying the security requirement without external dependencies. Additionally, trunk-based development explicitly supports frequent merges to the main branch and minimizes merge conflicts, aligning with the stated need for fast release cycles.<br/>Options C and D are incorrect because introducing GitHub adds unnecessary complexity and latency via mirroring, while Option B is wrong as feature-based development (using long-lived branches) increases the risk of merge conflicts.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187992,
+            "letter": "A",
+            "text": "Create a Cloud Source Repositories repository, and use trunk-based development.",
+            "is_correct": true,
+            "order": 0
+          },
+          {
+            "id": 187993,
+            "letter": "B",
+            "text": "Create a Cloud Source Repositories repository, and use feature-based development.",
+            "is_correct": false,
+            "order": 1
+          },
+          {
+            "id": 187994,
+            "letter": "C",
+            "text": "Create a GitHub repository, mirror it to a Cloud Source Repositories repository, and use trunk-based development.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187995,
+            "letter": "D",
+            "text": "Create a GitHub repository, mirror it to a Cloud Source Repositories repository, and use feature-based development.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      }
+    ],
+    "topics": [
+      {
+        "id": 726,
+        "order": 1,
+        "name": "Topic 1",
+        "description": "",
+        "is_case_study": false,
+        "case_study_text": ""
+      }
+    ],
+    "series": [],
+    "case_studies": [
+      {
+        "id": 117,
+        "name": "HipLocal",
+        "scenario_text": "Case study -<br/><br/>This is a case study. Case studies are not timed separately. You can use as much exam time as you would like to complete each case. However, there may be additional case studies and sections on this exam. You must manage your time to ensure that you are able to complete all questions included on this exam in the time provided.<br/><br/>To answer the questions included in a case study, you will need to reference information that is provided in the case study. Case studies might contain exhibits and other resources that provide more information about the scenario that is described in the case study. Each question is independent of the other questions in this case study.<br/><br/>At the end of this case study, a review screen will appear. This screen allows you to review your answers and to make changes before you move to the next section of the exam. After you begin a new section, you cannot return to this section.<br/><br/><br/>To start the case study -<br/>To display the first question in this case study, click the Next button. Use the buttons in the left pane to explore the content of the case study before you answer the questions. Clicking these buttons displays information such as business requirements, existing environment, and problem statements. If the case study has an All Information tab, note that the information displayed is identical to the information displayed on the subsequent tabs. When you are ready to answer a question, click the Question button to return to the question.<br/><br/><br/>Company Overview -<br/>HipLocal is a community application designed to facilitate communication between people in close proximity. It is used for event planning and organizing sporting events, and for businesses to connect with their local communities. HipLocal launched recently in a few neighborhoods in Dallas and is rapidly growing into a global phenomenon. Its unique style of hyper-local community communication and business outreach is in demand around the world.<br/><br/><br/>Executive Statement -<br/>We are the number one local community app; it's time to take our local community services global. Our venture capital investors want to see rapid growth and the same great experience for new local and virtual communities that come online, whether their members are 10 or 10000 miles away from each other.<br/><br/><br/>Solution Concept -<br/>HipLocal wants to expand their existing service, with updated functionality, in new regions to better serve their global customers. They want to hire and train a new team to support these regions in their time zones. They will need to ensure that the application scales smoothly and provides clear uptime data, and that they analyze and respond to any issues that occur.<br/><br/><br/>Existing Technical Environment -<br/>HipLocal's environment is a mix of on-premises hardware and infrastructure running in Google Cloud Platform. The HipLocal team understands their application well, but has limited experience in global scale applications. Their existing technical environment is as follows:<br/>• Existing APIs run on Compute Engine virtual machine instances hosted in GCP.<br/>• State is stored in a single instance MySQL database in GCP.<br/>• Release cycles include development freezes to allow for QA testing.<br/>• The application has no logging.<br/>• Applications are manually deployed by infrastructure engineers during periods of slow traffic on weekday evenings.<br/>• There are basic indicators of uptime; alerts are frequently fired when the APIs are unresponsive.<br/><br/><br/>Business Requirements -<br/>HipLocal's investors want to expand their footprint and support the increase in demand they are seeing. Their requirements are:<br/>• Expand availability of the application to new regions.<br/>• Support 10x as many concurrent users.<br/>• Ensure a consistent experience for users when they travel to different regions.<br/>• Obtain user activity metrics to better understand how to monetize their product.<br/>• Ensure compliance with regulations in the new regions (for example, GDPR).<br/>• Reduce infrastructure management time and cost.<br/>• Adopt the Google-recommended practices for cloud computing.<br/>○ Develop standardized workflows and processes around application lifecycle management.<br/>○ Define service level indicators (SLIs) and service level objectives (SLOs).<br/><br/><br/>Technical Requirements -<br/>• Provide secure communications between the on-premises data center and cloud-hosted applications and infrastructure.<br/>• The application must provide usage metrics and monitoring.<br/>• APIs require authentication and authorization.<br/>• Implement faster and more accurate validation of new features.<br/>• Logging and performance metrics must provide actionable information to be able to provide debugging information and alerts.<br/>• Must scale to meet user demand.<br/><br/><br/>"
+      }
+    ],
+    "exam_topics": [
+      {
+        "id": 726,
+        "order": 1,
+        "name": "Topic 1",
+        "is_case_study": false,
+        "question_count": 379
+      }
+    ]
+  },
+  "page": 54,
+  "discussions": {
+    "52198": {
+      "target_type": "question",
+      "target_id": 52198,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52199": {
+      "target_type": "question",
+      "target_id": 52199,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52200": {
+      "target_type": "question",
+      "target_id": 52200,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52201": {
+      "target_type": "question",
+      "target_id": 52201,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52202": {
+      "target_type": "question",
+      "target_id": 52202,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    }
+  },
+  "topicId": null
+}

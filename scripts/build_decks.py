@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Build the study decks from content/ with the gcp-pptx-template renderer.
+
+Usage:
+    python scripts/build_decks.py                      # every deck into decks/, then lint
+    python scripts/build_decks.py --deck 01-foundations --chapter 3 --out <folder>
+    python scripts/build_decks.py --check              # content checks only, no template needed
+
+A deck is a folder content/NN-name/ with deck.json and one JSON file per chapter. Quiz entries in a
+chapter take the question and options verbatim from content/question-bank/preguntas.json by number,
+so the bank stays the single source of the exam text. See docs/specs/deck-sources.md.
+
+Exit codes: 0 success, 1 content, render or lint errors, 2 the template is missing or at another commit.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+BANK_DIR = CONTENT / "question-bank"
+LOCK = ROOT / "templates" / "gcp-pptx-template.json"
+REPORTS = ROOT / "docs" / "reports"
+IMAGE_TOKEN = re.compile(r"\[Imagen[^\]]*\]")
+SENTENCE_END = (".", "?", "!", ":", ")", ";")
+BULLET_START = re.compile(r"^(?:[✑•\-*]|\d+[.)]|[A-Z][.)]\s)")
+
+
+def load_json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_bank() -> tuple[dict[int, dict[str, Any]], dict[str, Any]]:
+    bank = load_json(BANK_DIR / "preguntas.json")
+    return {q["number"]: q for q in bank["questions"]}, bank["assets"]
+
+
+def deck_dirs() -> list[Path]:
+    return sorted(p for p in CONTENT.iterdir() if p.is_dir() and (p / "deck.json").exists())
+
+
+# ---------------------------------------------------------------------------
+# Exam text from the bank
+# ---------------------------------------------------------------------------
+
+def join_wrapped_lines(text: str) -> list[str]:
+    """Paragraphs of the source text. A long line cut in the middle of a sentence joins the next line."""
+    out: list[str] = []
+    for line in (raw.strip() for raw in text.replace("\r", "").split("\n")):
+        if not line:
+            continue
+        prev = out[-1] if out else ""
+        if prev and len(prev) > 60 and not prev.endswith(SENTENCE_END) and not BULLET_START.match(line):
+            out[-1] = f"{prev} {line}"
+        else:
+            out.append(line)
+    return out
+
+
+def image_paths(question: dict[str, Any], assets: dict[str, Any], field: str) -> list[str]:
+    return [str((BANK_DIR / assets[r["asset_id"]]["local_path"]).resolve()) for r in question["image_refs"] if r["field"] == field]
+
+
+def stem_segments(question: dict[str, Any], assets: dict[str, Any]) -> list[Any]:
+    """Question text with each image kept where the source placed it."""
+    images = image_paths(question, assets, "question_text")
+    pieces = IMAGE_TOKEN.split(question["question_text"])
+    segments: list[Any] = []
+    for i, piece in enumerate(pieces):
+        paras = join_wrapped_lines(piece)
+        if paras:
+            segments.append("\n".join(paras))
+        if i < len(pieces) - 1 and i < len(images):
+            segments.append({"imagen": images[i]})
+    segments += [{"imagen": p} for p in images[len(pieces) - 1:]]
+    return segments
+
+
+def ocr_notes(question: dict[str, Any], assets: dict[str, Any]) -> str:
+    texts = [assets[r["asset_id"]].get("ocr_text", "").strip() for r in question["image_refs"]]
+    texts = [t for t in texts if t]
+    if not texts:
+        return ""
+    return "\nTEXTO DE LAS IMÁGENES (OCR automático sin verificar, revisa la imagen): " + " || ".join(" ".join(t.split()) for t in texts)
+
+
+def quiz_slide(entry: dict[str, Any], question: dict[str, Any], assets: dict[str, Any], k: int, total: int, chapter: int) -> dict[str, Any]:
+    source = sorted(c["letter"] for c in question["choices"] if c["is_correct"])
+    verified = sorted(entry["respuesta"])
+    options = []
+    for i, c in enumerate(question["choices"]):
+        opt = {"letra": c["letter"], "texto": "\n".join(join_wrapped_lines(IMAGE_TOKEN.sub("", c["text"])))}
+        imgs = image_paths(question, assets, f"choices[{i}].text")
+        if imgs:
+            opt["imagen"] = imgs[0]
+        if c["letter"] in verified:
+            opt["correcta"] = True
+        options.append(opt)
+    lam: dict[str, Any] = {
+        "tipo": "quiz",
+        "capitulo": chapter,
+        "subtema": entry.get("subtema") or f"Quiz {k} de {total}",
+        "titular": entry["titular"],
+        "pregunta": stem_segments(question, assets),
+        "alternativas": options,
+        "explicacion": entry["explicacion"],
+        "referencias": entry.get("referencias", []),
+    }
+    if verified != source:
+        lam["respuesta_fuente"] = source
+    plain = re.sub(r"\[\[(.+?)\]\]|\{\{(.+?)\}\}", lambda m: m.group(1) or m.group(2), entry["explicacion"])
+    notes = [
+        f"QUIZ {k} DE {total}. Pregunta {question['number']} del banco de práctica (id {question['id']}), enunciado en inglés como en el examen.",
+        f"ESCENARIO: {entry['notas']}",
+        f"RESPUESTA: {', '.join(verified)}. {plain}",
+    ]
+    if verified != source:
+        notes.append(f"REVISIÓN: la fuente marcaba {', '.join(source)}. Evidencia: {entry['evidencia']}")
+    notes.append("DINÁMICA: las alternativas entran solas, clic 1 marca la correcta, clic 2 muestra la explicación y el botón a la lámina del concepto.")
+    lam["notas"] = "\n".join(notes) + ocr_notes(question, assets)
+    return lam
+
+
+# ---------------------------------------------------------------------------
+# Deck assembly
+# ---------------------------------------------------------------------------
+
+def check_entry(entry: dict[str, Any], question: dict[str, Any] | None, where: str, errors: list[str]) -> None:
+    if question is None:
+        errors.append(f"{where}: la pregunta {entry.get('numero')} no existe en el banco")
+        return
+    letters = {c["letter"] for c in question["choices"]}
+    for key in ("titular", "respuesta", "explicacion", "notas"):
+        if not entry.get(key):
+            errors.append(f"{where}: falta '{key}'")
+    if set(entry.get("respuesta", [])) - letters:
+        errors.append(f"{where}: la respuesta {entry.get('respuesta')} no está entre {sorted(letters)}")
+    source = sorted(c["letter"] for c in question["choices"] if c["is_correct"])
+    if sorted(entry.get("respuesta", [])) != source and not str(entry.get("evidencia", "")).startswith("https://"):
+        errors.append(f"{where}: la respuesta difiere de la fuente ({source}), agrega 'evidencia' con un enlace oficial")
+    if not entry.get("referencias"):
+        errors.append(f"{where}: agrega al menos una 'referencias' a la lámina que explica el concepto")
+
+
+def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, Any], only_chapter: int | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
+    """Return the template spec, the quiz index and the content errors of one deck."""
+    meta = load_json(deck_dir / "deck.json")
+    errors: list[str] = []
+    chapters = meta["capitulos"]
+    selected = [only_chapter] if only_chapter else list(range(1, len(chapters) + 1))
+    spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos")}
+    spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k != "archivo"} for i in selected]
+    terms: dict[str, dict[str, Any]] = {t["termino"]: t for t in meta.get("terminos", [])}
+    laminas: list[dict[str, Any]] = [dict(lam) for lam in meta.get("inicio", [])]
+    quiz_index: list[dict[str, Any]] = []
+    for new_number, i in enumerate(selected, 1):
+        chapter = chapters[i - 1]
+        data = load_json(deck_dir / chapter["archivo"])
+        laminas.append({"tipo": "portadilla_capitulo", "capitulo": new_number, "notas": data.get("notas_portadilla") or f"PORTADILLA: {chapter['titulo']}. {chapter.get('resumen', '')}"})
+        for lam in data.get("laminas", []):
+            laminas.append({**lam, "capitulo": new_number})
+        entries = data.get("quiz", [])
+        for k, entry in enumerate(entries, 1):
+            where = f"{deck_dir.name}/{chapter['archivo']} quiz {k} (pregunta {entry.get('numero')})"
+            question = bank.get(entry.get("numero"))
+            before = len(errors)
+            check_entry(entry, question, where, errors)
+            if len(errors) > before:
+                continue
+            laminas.append(quiz_slide(entry, question, assets, k, len(entries), new_number))
+            quiz_index.append({"numero": question["number"], "capitulo": i, "archivo": chapter["archivo"], "respuesta": sorted(entry["respuesta"]), "fuente": sorted(c["letter"] for c in question["choices"] if c["is_correct"]), "evidencia": entry.get("evidencia", ""), "referencias": entry.get("referencias", [])})
+        for t in data.get("terminos", []):
+            terms.setdefault(t["termino"], t)
+    for lam in meta.get("final", []):
+        laminas.append({**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam))
+    if only_chapter:
+        known = {lam["id"] for lam in laminas if lam.get("id")}
+        for lam in laminas:
+            if lam.get("referencias"):
+                lam["referencias"] = [r for r in lam["referencias"] if r in known] or []
+                if lam["tipo"] == "quiz" and not lam["referencias"]:
+                    lam.pop("referencias")
+    spec["laminas"] = laminas
+    blob = json.dumps(laminas, ensure_ascii=False)
+    spec["terminos"] = [t for name, t in terms.items() if any(re.search(rf"(?<![\w]){re.escape(v.strip())}(?![\w])", blob, re.IGNORECASE) for v in name.split("/"))]
+    return spec, quiz_index, errors
+
+
+# ---------------------------------------------------------------------------
+# Template, render and reports
+# ---------------------------------------------------------------------------
+
+def template_dir(allow_other_commit: bool) -> Path:
+    lock = load_json(LOCK)
+    path = Path(os.environ.get("GCP_PPTX_TEMPLATE") or ROOT.parent / "gcp-pptx-template")
+    if not (path / "scripts" / "gcp_layouts.py").exists():
+        print(f"No encuentro gcp-pptx-template en {path}. Clónalo ahí o define GCP_PPTX_TEMPLATE.", file=sys.stderr)
+        raise SystemExit(2)
+    head = subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if head != lock["commit"] and not allow_other_commit:
+        print(f"gcp-pptx-template está en {head[:12]} y el lock pide {lock['commit'][:12]}. Usa git checkout {lock['commit'][:12]} o --any-template-commit.", file=sys.stderr)
+        raise SystemExit(2)
+    return path
+
+
+def quiz_slides(prs: Any) -> dict[int, list[int]]:
+    found: dict[int, list[int]] = {}
+    for idx, slide in enumerate(prs.slides, 1):
+        notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
+        m = re.match(r"QUIZ \d+ DE \d+\. Pregunta (\d+) del banco", notes)
+        if m:
+            found.setdefault(int(m.group(1)), []).append(idx)
+    return found
+
+
+def link_targets(prs: Any, slide_no: int) -> list[int]:
+    slide = prs.slides[slide_no - 1]
+    return [int(m.group(1)) for shp in slide.shapes if shp.name.startswith("Link Repasa lámina") for m in [re.search(r"(\d+)", shp.name)] if m]
+
+
+def write_report(deck: str, title: str, prs: Any, quiz_index: list[dict[str, Any]], chapters: list[dict[str, Any]]) -> Path:
+    where = quiz_slides(prs)
+    rows = []
+    fixes = []
+    for q in quiz_index:
+        slides = where.get(q["numero"], [])
+        refs = link_targets(prs, slides[-1]) if slides else []
+        ch = chapters[q["capitulo"] - 1]["titulo"]
+        mark = "corregida" if q["respuesta"] != q["fuente"] else ""
+        rows.append(f"| {q['numero']} | {ch} | {'-'.join(map(str, slides))} | {', '.join(q['respuesta'])} | {', '.join(q['fuente'])} | {', '.join(map(str, refs))} | {mark} |")
+        if mark:
+            fixes.append(f"- Pregunta {q['numero']} (lámina {'-'.join(map(str, slides))}): la fuente marcaba {', '.join(q['fuente'])}, la lámina muestra {', '.join(q['respuesta'])}. Concepto en lámina {', '.join(map(str, refs))}. Evidencia: {q['evidencia']}")
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    out = REPORTS / f"{deck}-quiz.md"
+    text = [
+        f"# Quiz map: {title}",
+        "",
+        "Generated by `python scripts/build_decks.py`. Do not edit by hand.",
+        "",
+        f"{len(quiz_index)} questions from the bank. {len(fixes)} answers differ from the source and need the owner's review.",
+        "",
+        "## Answers that differ from the source",
+        "",
+        *(fixes or ["None."]),
+        "",
+        "## Every question",
+        "",
+        "Slide numbers are 1-based positions in the .pptx. Concept is the slide the explanation links to.",
+        "",
+        "| Bank # | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |",
+        "|---|---|---|---|---|---|---|",
+        *rows,
+        "",
+    ]
+    out.write_text("\n".join(text), encoding="utf-8", newline="\n")
+    return out
+
+
+def lint(template: Path, pptx: Path) -> list[str]:
+    sys.path.insert(0, str(template / "scripts"))
+    import ux_lint  # noqa: E402
+    import validate_repo  # noqa: E402
+    from pptx import Presentation
+
+    prs = Presentation(str(pptx))
+    errors = [f"linter UX {e}" for e in ux_lint.lint_presentation(prs, pptx.name).errors]
+    validate_repo.check_forbidden_slide_chars(prs, pptx, errors)
+    validate_repo.check_metatext(prs, pptx, errors)
+    return errors
+
+
+def check_bank_usage(all_index: list[dict[str, Any]], bank: dict[int, dict[str, Any]]) -> list[str]:
+    seen: dict[int, int] = {}
+    errors = []
+    for q in all_index:
+        seen[q["numero"]] = seen.get(q["numero"], 0) + 1
+    for n, count in seen.items():
+        if count > 1:
+            errors.append(f"la pregunta {n} aparece {count} veces: cada pregunta va en un solo lugar")
+    print(f"Banco: {len(seen)} de {len(bank)} preguntas ubicadas en mazos.")
+    return errors
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Genera los mazos .pptx de estudio desde content/.")
+    parser.add_argument("--deck", help="Carpeta de content/ a generar, por ejemplo 01-foundations. Por defecto todas.")
+    parser.add_argument("--chapter", type=int, help="Genera solo este capítulo (para revisar un capítulo rápido).")
+    parser.add_argument("--out", type=Path, default=ROOT / "decks", help="Carpeta de salida.")
+    parser.add_argument("--check", action="store_true", help="Solo revisa el contenido, sin renderizar.")
+    parser.add_argument("--no-report", action="store_true", help="No escribe docs/reports/.")
+    parser.add_argument("--any-template-commit", action="store_true", help="Acepta otro commit de gcp-pptx-template.")
+    args = parser.parse_args()
+
+    bank, assets = load_bank()
+    dirs = [d for d in deck_dirs() if not args.deck or d.name == args.deck]
+    if not dirs and not args.deck:
+        print("Todavía no hay mazos en content/.")
+        return 0
+    if not dirs:
+        print(f"No hay mazo '{args.deck}' en content/.", file=sys.stderr)
+        return 1
+    built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
+    errors = [e for _, _, _, errs in built for e in errs]
+    if not args.chapter:
+        errors += check_bank_usage([q for _, _, idx, _ in built for q in idx], bank)
+    if errors or args.check:
+        for e in errors:
+            print(f"ERROR {e}")
+        print("Contenido OK." if not errors else f"{len(errors)} errores de contenido.")
+        return 1 if errors else 0
+
+    template = template_dir(args.any_template_commit)
+    sys.path.insert(0, str(template / "scripts"))
+    import gcp_layouts as gl  # noqa: E402
+
+    failed = 0
+    for deck_dir, spec, quiz_index, _ in built:
+        name = deck_dir.name if not args.chapter else f"{deck_dir.name}-cap{args.chapter:02d}"
+        out = args.out / f"{name}.pptx"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        prs = gl.render_deck(spec)
+        prs.save(str(out))
+        problems = lint(template, out)
+        print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {len(prs.slides)} láminas, {len(quiz_index)} preguntas, {len(problems)} errores")
+        for p in problems:
+            print(f"  ERROR {p}")
+        failed += len(problems)
+        if not args.chapter and not args.no_report:
+            report = write_report(deck_dir.name, spec["titulo_presentacion"], prs, quiz_index, load_json(deck_dir / "deck.json")["capitulos"])
+            print(f"  informe: {report.relative_to(ROOT)}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

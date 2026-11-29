@@ -1,0 +1,23 @@
+# Question placement
+
+Where each question of `content/question-bank/` goes. A question goes to the earliest module of path 82 that teaches its concept, unless a later module teaches the exact detail it asks (see `docs/assumptions.md`). The chapter files in `content/` are the source of truth once a question is written there. This file records the plan.
+
+## Module 01, Developing Applications with Google Cloud: Foundations (242 questions)
+
+| Chapter | Bank numbers |
+|---|---|
+| 1. Buenas prácticas | 17, 18, 26, 29, 36, 93, 119, 121, 160, 237, 260, 270, 287, 296, 318, 353, 355, 374, 377 |
+| 2. Primeros pasos | 1, 6, 72, 90, 124, 142, 190, 202, 231, 282, 283, 299 |
+| 3. Datos | 3, 8, 10, 11, 13, 19, 21, 24, 32, 33, 37, 38, 53, 56, 59, 63, 71, 75, 87, 108, 112, 118, 130, 136, 164, 182, 185, 193, 205, 210, 220, 227, 232, 238, 242, 259, 272, 285, 286, 288, 298, 300, 311, 315, 321, 325, 329, 330, 334, 338, 349, 351, 354, 358, 360, 366, 369, 370, 371 |
+| 4. Identidad y acceso | 27, 30, 58, 65, 69, 77, 78, 99, 101, 104, 105, 115, 123, 128, 134, 145, 148, 159, 173, 184, 191, 200, 214, 218, 230, 267, 308, 310, 327, 335, 337, 356 |
+| 5. Inteligencia | 340 |
+| 6. Despliegue | 5, 9, 39, 41, 52, 73, 76, 84, 92, 98, 100, 122, 133, 138, 140, 141, 149, 150, 165, 223, 228, 229, 234, 245, 248, 252, 257, 264, 269, 289, 292, 295, 297, 304, 319, 323, 326, 341, 342, 344, 345, 346, 350, 359 |
+| 7. Ejecución | 4, 28, 34, 57, 60, 64, 66, 67, 68, 86, 89, 103, 109, 110, 127, 144, 147, 154, 156, 162, 163, 170, 196, 226, 312, 316, 379 |
+| 8. Observabilidad | 2, 7, 16, 22, 23, 25, 31, 35, 51, 54, 55, 61, 62, 79, 91, 102, 120, 132, 137, 172, 179, 195, 201, 206, 208, 221, 235, 244, 250, 254, 255, 262, 273, 278, 284, 314, 332, 333, 367, 368 |
+| 9. Repaso integrador (several chapters) | 95, 114, 161, 181, 266, 293, 322, 373 |
+
+## Not placed yet (137 questions)
+
+To be placed when their module is written: Cloud Run functions (module 03), Pub/Sub, Eventarc, Workflows and Cloud Tasks (module 02), container tooling (module 04), Cloud Run (modules 05 and 08), Gemini (module 06), GKE objects (module 07), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches.
+
+12, 14, 15, 20, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 70, 74, 80, 81, 82, 83, 85, 88, 94, 96, 97, 106, 107, 111, 113, 116, 117, 125, 126, 129, 131, 135, 139, 143, 146, 151, 152, 153, 155, 157, 158, 166, 167, 168, 169, 171, 174, 175, 176, 177, 178, 180, 183, 186, 187, 188, 189, 192, 194, 197, 198, 199, 203, 204, 207, 209, 211, 212, 213, 215, 216, 217, 219, 222, 224, 225, 233, 236, 239, 240, 241, 243, 246, 247, 249, 251, 253, 256, 258, 261, 263, 265, 268, 271, 274, 275, 276, 277, 279, 280, 281, 290, 291, 294, 301, 302, 303, 305, 306, 307, 309, 313, 317, 320, 324, 328, 331, 336, 339, 343, 347, 348, 352, 357, 361, 362, 363, 364, 365, 372, 375, 376, 378

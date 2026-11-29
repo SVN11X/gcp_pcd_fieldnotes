@@ -1,0 +1,327 @@
+{
+  "url": "https://www.exambase.com/exams/google/professional-cloud-developer/practice-questions/21",
+  "parser": "browser-network",
+  "payload": {
+    "result": {
+      "kind": "questions",
+      "page": 21,
+      "per_page": 5,
+      "total": 379,
+      "total_pages": 76,
+      "items": [
+        {
+          "id": 52033,
+          "topic_id": 726,
+          "series_id": null,
+          "case_study_id": null,
+          "order": 101,
+          "question_type": "mc_single",
+          "question_text": "You are developing a web application that will be accessible over both HTTP and HTTPS and will run on Compute Engine instances. On occasion, you will need to SSH from your remote laptop into one of the Compute Engine instances to conduct maintenance on the app. How should you configure the instances while following Google-recommended best practices?<br/>",
+          "solution_text": "Option C is the correct answer because it aligns with Google Cloud's recommended best practice of keeping Compute Engine instances in private subnets without external IP addresses to minimize the attack surface.<br/>For administrative access, Identity-Aware Proxy (IAP) TCP forwarding allows secure SSH connections over HTTPS without exposing port 22 to the internet or requiring a bastion host.<br/>Option D is a viable legacy pattern but requires managing a separate bastion host and complex firewall rules, whereas IAP provides a more streamlined, identity-based security model preferred in modern Google Cloud architectures.",
+          "answer_image_url": null,
+          "type_data": {},
+          "choices": [
+            {
+              "id": 187304,
+              "letter": "A",
+              "text": "Set up a backend with Compute Engine web server instances with a private IP address behind a TCP proxy load balancer.",
+              "is_correct": false,
+              "order": 0
+            },
+            {
+              "id": 187305,
+              "letter": "B",
+              "text": "Configure the firewall rules to allow all ingress traffic to connect to the Compute Engine web servers, with each server having a unique external IP address.",
+              "is_correct": false,
+              "order": 1
+            },
+            {
+              "id": 187306,
+              "letter": "C",
+              "text": "Configure Cloud Identity-Aware Proxy API for SSH access. Then configure the Compute Engine servers with private IP addresses behind an HTTP(s) load balancer for the application web traffic.",
+              "is_correct": true,
+              "order": 2
+            },
+            {
+              "id": 187307,
+              "letter": "D",
+              "text": "Set up a backend with Compute Engine web server instances with a private IP address behind an HTTP(S) load balancer. Set up a bastion host with a public IP address and open firewall ports. Connect to the web instances using the bastion host.",
+              "is_correct": false,
+              "order": 3
+            }
+          ]
+        },
+        {
+          "id": 52034,
+          "topic_id": 726,
+          "series_id": null,
+          "case_study_id": null,
+          "order": 102,
+          "question_type": "mc_single",
+          "question_text": "You have a mixture of packaged and internally developed applications hosted on a Compute Engine instance that is running Linux. These applications write log records as text in local files. You want the logs to be written to Cloud Logging. What should you do?<br/>",
+          "solution_text": "Option B is correct because the Cloud Logging agent (based on Fluentd) is specifically designed to collect logs from arbitrary text files and forward them to Cloud Logging in near real-time.<br/><br/>Option C is incorrect because collectd is a metrics collection daemon used for monitoring performance data, not log ingestion.<br/><br/>Option A is inefficient as it relies on syslog infrastructure rather than the dedicated logging agent optimized for file-based logs.<br/><br/>Option D fails to provide real-time logging and stores data in Cloud Storage rather than ingesting it directly into the Cloud Logging service.",
+          "answer_image_url": null,
+          "type_data": {},
+          "choices": [
+            {
+              "id": 187308,
+              "letter": "A",
+              "text": "Pipe the content of the files to the Linux Syslog daemon.",
+              "is_correct": false,
+              "order": 0
+            },
+            {
+              "id": 187309,
+              "letter": "B",
+              "text": "Install a Google version of fluentd on the Compute Engine instance.",
+              "is_correct": true,
+              "order": 1
+            },
+            {
+              "id": 187310,
+              "letter": "C",
+              "text": "Install a Google version of collectd on the Compute Engine instance.",
+              "is_correct": false,
+              "order": 2
+            },
+            {
+              "id": 187311,
+              "letter": "D",
+              "text": "Using cron, schedule a job to copy the log files to Cloud Storage once a day.",
+              "is_correct": false,
+              "order": 3
+            }
+          ]
+        },
+        {
+          "id": 52035,
+          "topic_id": 726,
+          "series_id": null,
+          "case_study_id": null,
+          "order": 103,
+          "question_type": "mc_single",
+          "question_text": "You want to create `fully baked` or `golden` Compute Engine images for your application. You need to bootstrap your application to connect to the appropriate database according to the environment the application is running on (test, staging, production). What should you do?<br/>",
+          "solution_text": "Option D is correct because it leverages the Compute Engine metadata server to provide environment-specific configuration (database connection string) at runtime without baking it into the image. This allows a single 'golden' image to be used across test, staging, and production environments while securely retrieving the appropriate credentials via an HTTP request to the local metadata service (169.254.169.254). Option C is incorrect because simply setting a custom metadata key does not automatically populate an environment variable in the guest OS unless specific startup scripts or agent features are used; querying the metadata server directly is the reliable, standard method for accessing this data programmatically.",
+          "answer_image_url": null,
+          "type_data": {},
+          "choices": [
+            {
+              "id": 187312,
+              "letter": "A",
+              "text": "Embed the appropriate database connection string in the image. Create a different image for each environment.",
+              "is_correct": false,
+              "order": 0
+            },
+            {
+              "id": 187313,
+              "letter": "B",
+              "text": "When creating the Compute Engine instance, add a tag with the name of the database to be connected. In your application, query the Compute Engine API to pull the tags for the current instance, and use the tag to construct the appropriate database connection string.",
+              "is_correct": false,
+              "order": 1
+            },
+            {
+              "id": 187314,
+              "letter": "C",
+              "text": "When creating the Compute Engine instance, create a metadata item with a key of \"DATABASE\" and a value for the appropriate database connection string. In your application, read the \"DATABASE\" environment variable, and use the value to connect to the appropriate database.",
+              "is_correct": false,
+              "order": 2
+            },
+            {
+              "id": 187315,
+              "letter": "D",
+              "text": "When creating the Compute Engine instance, create a metadata item with a key of \"DATABASE\" and a value for the appropriate database connection string. In your application, query the metadata server for the \"DATABASE\" value, and use the value to connect to the appropriate database.",
+              "is_correct": true,
+              "order": 3
+            }
+          ]
+        },
+        {
+          "id": 52036,
+          "topic_id": 726,
+          "series_id": null,
+          "case_study_id": null,
+          "order": 104,
+          "question_type": "mc_single",
+          "question_text": "You are developing a microservice-based application that will be deployed on a Google Kubernetes Engine cluster. The application needs to read and write to a<br/>Spanner database. You want to follow security best practices while minimizing code changes. How should you configure your application to retrieve Spanner credentials?<br/>",
+          "solution_text": "Workload Identity allows GKE workloads to impersonate Google Cloud IAM service accounts, enabling access to Spanner without storing long-lived credentials in Kubernetes Secrets. This approach eliminates the overhead of key rotation and reduces attack surface by avoiding static secret storage, aligning with security best practices while requiring minimal code changes via default credential discovery.<br/><br/>Option B is incorrect because storing credentials as Kubernetes Secrets introduces management overhead and security risks associated with static keys that must be manually rotated.",
+          "answer_image_url": null,
+          "type_data": {},
+          "choices": [
+            {
+              "id": 187316,
+              "letter": "A",
+              "text": "Configure the appropriate service accounts, and use Workload Identity to run the pods.",
+              "is_correct": true,
+              "order": 0
+            },
+            {
+              "id": 187317,
+              "letter": "B",
+              "text": "Store the application credentials as Kubernetes Secrets, and expose them as environment variables.",
+              "is_correct": false,
+              "order": 1
+            },
+            {
+              "id": 187318,
+              "letter": "C",
+              "text": "Configure the appropriate routing rules, and use a VPC-native cluster to directly connect to the database.",
+              "is_correct": false,
+              "order": 2
+            },
+            {
+              "id": 187319,
+              "letter": "D",
+              "text": "Store the application credentials using Cloud Key Management Service, and retrieve them whenever a database connection is made.",
+              "is_correct": false,
+              "order": 3
+            }
+          ]
+        },
+        {
+          "id": 52037,
+          "topic_id": 726,
+          "series_id": null,
+          "case_study_id": null,
+          "order": 105,
+          "question_type": "mc_single",
+          "question_text": "You are deploying your application on a Compute Engine instance that communicates with Cloud SQL. You will use Cloud SQL Proxy to allow your application to communicate to the database using the service account associated with the application's instance. You want to follow the Google-recommended best practice of providing minimum access for the role assigned to the service account. What should you do?<br/>",
+          "solution_text": "To adhere to the principle of least privilege, you must assign only the permissions necessary for the application to connect to the database. The Cloud SQL Client role (C) grants exactly these minimal permissions for connecting and querying via the proxy. <br/><br/>Options A and B are broad project-level roles that grant excessive access beyond database connectivity, while Option D (Cloud SQL Editor) includes administrative permissions for managing instances, which is unnecessary for a read/write application workload.",
+          "answer_image_url": null,
+          "type_data": {},
+          "choices": [
+            {
+              "id": 187320,
+              "letter": "A",
+              "text": "Assign the Project Editor role.",
+              "is_correct": false,
+              "order": 0
+            },
+            {
+              "id": 187321,
+              "letter": "B",
+              "text": "Assign the Project Owner role.",
+              "is_correct": false,
+              "order": 1
+            },
+            {
+              "id": 187322,
+              "letter": "C",
+              "text": "Assign the Cloud SQL Client role.",
+              "is_correct": true,
+              "order": 2
+            },
+            {
+              "id": 187323,
+              "letter": "D",
+              "text": "Assign the Cloud SQL Editor role.",
+              "is_correct": false,
+              "order": 3
+            }
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "id": 726,
+          "order": 1,
+          "name": "Topic 1",
+          "description": "",
+          "is_case_study": false,
+          "case_study_text": ""
+        }
+      ],
+      "series": [],
+      "case_studies": [],
+      "exam_topics": [
+        {
+          "id": 726,
+          "order": 1,
+          "name": "Topic 1",
+          "is_case_study": false,
+          "question_count": 379
+        }
+      ]
+    },
+    "page": 21,
+    "discussions": {
+      "52033": {
+        "target_type": "question",
+        "target_id": 52033,
+        "comment_count": 0,
+        "items": [],
+        "next_cursor": null
+      },
+      "52034": {
+        "target_type": "question",
+        "target_id": 52034,
+        "comment_count": 0,
+        "items": [],
+        "next_cursor": null
+      },
+      "52035": {
+        "target_type": "question",
+        "target_id": 52035,
+        "comment_count": 0,
+        "items": [],
+        "next_cursor": null
+      },
+      "52036": {
+        "target_type": "question",
+        "target_id": 52036,
+        "comment_count": 0,
+        "items": [],
+        "next_cursor": null
+      },
+      "52037": {
+        "target_type": "question",
+        "target_id": 52037,
+        "comment_count": 0,
+        "items": [],
+        "next_cursor": null
+      }
+    },
+    "topicId": null
+  },
+  "warnings": [],
+  "capture": {
+    "version": 2,
+    "expectedCount": 5,
+    "questions": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "attempts": [
+      {
+        "question": 101,
+        "answerVisible": true
+      },
+      {
+        "question": 102,
+        "answerVisible": true
+      },
+      {
+        "question": 103,
+        "answerVisible": true
+      },
+      {
+        "question": 104,
+        "answerVisible": true
+      },
+      {
+        "question": 105,
+        "answerVisible": true
+      }
+    ],
+    "unanswered": []
+  },
+  "transport": {
+    "engine": "scrapling",
+    "version": "0.5",
+    "network_incomplete": [],
+    "network_response_types": {},
+    "validated_network_page": true
+  }
+}

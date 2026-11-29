@@ -1,0 +1,287 @@
+{
+  "result": {
+    "kind": "questions",
+    "page": 45,
+    "per_page": 5,
+    "total": 379,
+    "total_pages": 76,
+    "items": [
+      {
+        "id": 52153,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 221,
+        "question_type": "mc_single",
+        "question_text": "You are monitoring a web application that is written in Go and deployed in Google Kubernetes Engine. You notice an increase in CPU and memory utilization. You need to determine which source code is consuming the most CPU and memory resources. What should you do?",
+        "solution_text": "Cloud Profiler is the native GCP service designed specifically to profile application CPU and memory usage with minimal overhead. It generates flame graphs that visualize call stacks, allowing you to pinpoint the exact source code functions consuming the most resources. Option C (Trace) focuses on request latency and distributed tracing rather than resource utilization bottlenecks within specific functions.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187793,
+            "letter": "A",
+            "text": "Download, install, and start the Snapshot Debugger agent in your VM. Take debug snapshots of the functions that take the longest time. Review the call stack frame, and identify the local variables at that level in the stack.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 187794,
+            "letter": "B",
+            "text": "Import the Cloud Profiler package into your application, and initialize the Profiler agent. Review the generated flame graph in the Google Cloud console to identify time-intensive functions.",
+            "is_correct": true,
+            "order": 1
+          },
+          {
+            "id": 187795,
+            "letter": "C",
+            "text": "Import OpenTelemetry and Trace export packages into your application, and create the trace provider.<br/>Review the latency data for your application on the Trace overview page, and identify where bottlenecks are occurring.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187796,
+            "letter": "D",
+            "text": "Create a Cloud Logging query that gathers the web application's logs. Write a Python script that calculates the difference between the timestamps from the beginning and the end of the application's longest functions to identity time-intensive functions.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52154,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 222,
+        "question_type": "mc_single",
+        "question_text": "You have a container deployed on Google Kubernetes Engine. The container can sometimes be slow to launch, so you have implemented a liveness probe. You notice that the liveness probe occasionally fails on launch. What should you do?",
+        "solution_text": "Startup probes are specifically designed for applications with a long or variable initialization time. When configured, they suspend liveness and readiness checks until the startup probe succeeds, preventing the kubelet from killing a slow-starting container prematurely.<br/><br/>Increasing the initial delay (Option B) is a static configuration that may fail if startup times vary significantly, whereas a startup probe dynamically waits for the application to be fully initialized.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187797,
+            "letter": "A",
+            "text": "Add a startup probe.",
+            "is_correct": true,
+            "order": 0
+          },
+          {
+            "id": 187798,
+            "letter": "B",
+            "text": "Increase the initial delay for the liveness probe.",
+            "is_correct": false,
+            "order": 1
+          },
+          {
+            "id": 187799,
+            "letter": "C",
+            "text": "Increase the CPU limit for the container.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187800,
+            "letter": "D",
+            "text": "Add a readiness probe.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52155,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 223,
+        "question_type": "mc_single",
+        "question_text": "You work for an organization that manages an ecommerce site. Your application is deployed behind a global HTTP(S) load balancer. You need to test a new product recommendation algorithm. You plan to use A/B testing to determine the new algorithm’s effect on sales in a randomized way. How should you test this feature?",
+        "solution_text": "Weight-based traffic splitting is the standard method for A/B testing on a global HTTP(S) load balancer because it allows you to probabilistically distribute user requests across different backend versions.<br/>This ensures a randomized distribution of traffic, which is required to statistically compare the performance of the new algorithm against the old one.<br/>Using HTTP header-based routing (D) typically targets specific groups or internal tools rather than providing true randomization for all users, while mirroring (C) does not allow user interaction with the test version.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187801,
+            "letter": "A",
+            "text": "Split traffic between versions using weights.",
+            "is_correct": true,
+            "order": 0
+          },
+          {
+            "id": 187802,
+            "letter": "B",
+            "text": "Enable the new recommendation feature flag on a single instance.",
+            "is_correct": false,
+            "order": 1
+          },
+          {
+            "id": 187803,
+            "letter": "C",
+            "text": "Mirror traffic to the new version of your application.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187804,
+            "letter": "D",
+            "text": "Use HTTP header-based routing.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52156,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 224,
+        "question_type": "mc_single",
+        "question_text": "You plan to deploy a new application revision with a Deployment resource to Google Kubernetes Engine (GKE) in production. The container might not work correctly. You want to minimize risk in case there are issues after deploying the revision. You want to follow Google-recommended best practices. What should you do?",
+        "solution_text": "Answer A is correct because a PodDisruptionBudget (PDB) explicitly defines the minimum number or percentage of pods that must remain available during voluntary disruptions, such as rolling updates. This ensures high availability and minimizes the risk of downtime if the new container revision fails, aligning with Google's best practices for reliable deployments. <br/><br/>The other options are incorrect because HorizontalPodAutoscaler (HPA) scale-down policies control how quickly pods are removed due to low load, not during a deployment update process. Additionally, converting to a StatefulSet (C and D) is unnecessary unless the application requires stable network identities or ordered deployment, which is not specified in the scenario.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187805,
+            "letter": "A",
+            "text": "Perform a rolling update with a PodDisruptionBudget of 80%.",
+            "is_correct": true,
+            "order": 0
+          },
+          {
+            "id": 187806,
+            "letter": "B",
+            "text": "Perform a rolling update with a HorizontalPodAutoscaler scale-down policy value of 0.",
+            "is_correct": false,
+            "order": 1
+          },
+          {
+            "id": 187807,
+            "letter": "C",
+            "text": "Convert the Deployment to a StatefulSet, and perform a rolling update with a PodDisruptionBudget of 80%.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187808,
+            "letter": "D",
+            "text": "Convert the Deployment to a StatefulSet, and perform a rolling update with a HorizontalPodAutoscaler scale-down policy value of 0.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      },
+      {
+        "id": 52157,
+        "topic_id": 726,
+        "series_id": null,
+        "case_study_id": null,
+        "order": 225,
+        "question_type": "mc_single",
+        "question_text": "Before promoting your new application code to production, you want to conduct testing across a variety of different users. Although this plan is risky, you want to test the new version of the application with production users and you want to control which users are forwarded to the new version of the application based on their operating system. If bugs are discovered in the new version, you want to roll back the newly deployed version of the application as quickly as possible.<br/><br/>What should you do?",
+        "solution_text": "The requirement to route traffic based on the user's operating system necessitates inspecting the User-Agent header, which contains OS information. Google Kubernetes Engine with Anthos Service Mesh supports advanced traffic splitting rules that can evaluate headers like User-Agent to direct specific subsets of users.<br/><br/>Option A is incorrect because Cloud Run's standard traffic splitting relies on revision weights or exact URLs, not dynamic header-based routing logic for OS differentiation.",
+        "answer_image_url": null,
+        "type_data": {},
+        "choices": [
+          {
+            "id": 187809,
+            "letter": "A",
+            "text": "Deploy your application on Cloud Run. Use traffic splitting to direct a subset of user traffic to the new version based on the revision tag.",
+            "is_correct": false,
+            "order": 0
+          },
+          {
+            "id": 187810,
+            "letter": "B",
+            "text": "Deploy your application on Google Kubernetes Engine with Anthos Service Mesh. Use traffic splitting to direct a subset of user traffic to the new version based on the user-agent header.",
+            "is_correct": true,
+            "order": 1
+          },
+          {
+            "id": 187811,
+            "letter": "C",
+            "text": "Deploy your application on App Engine. Use traffic splitting to direct a subset of user traffic to the new version based on the IP address.",
+            "is_correct": false,
+            "order": 2
+          },
+          {
+            "id": 187812,
+            "letter": "D",
+            "text": "Deploy your application on Compute Engine. Use Traffic Director to direct a subset of user traffic to the new version based on predefined weights.",
+            "is_correct": false,
+            "order": 3
+          }
+        ]
+      }
+    ],
+    "topics": [
+      {
+        "id": 726,
+        "order": 1,
+        "name": "Topic 1",
+        "description": "",
+        "is_case_study": false,
+        "case_study_text": ""
+      }
+    ],
+    "series": [],
+    "case_studies": [
+      {
+        "id": 117,
+        "name": "HipLocal",
+        "scenario_text": "Case study -<br/><br/>This is a case study. Case studies are not timed separately. You can use as much exam time as you would like to complete each case. However, there may be additional case studies and sections on this exam. You must manage your time to ensure that you are able to complete all questions included on this exam in the time provided.<br/><br/>To answer the questions included in a case study, you will need to reference information that is provided in the case study. Case studies might contain exhibits and other resources that provide more information about the scenario that is described in the case study. Each question is independent of the other questions in this case study.<br/><br/>At the end of this case study, a review screen will appear. This screen allows you to review your answers and to make changes before you move to the next section of the exam. After you begin a new section, you cannot return to this section.<br/><br/><br/>To start the case study -<br/>To display the first question in this case study, click the Next button. Use the buttons in the left pane to explore the content of the case study before you answer the questions. Clicking these buttons displays information such as business requirements, existing environment, and problem statements. If the case study has an All Information tab, note that the information displayed is identical to the information displayed on the subsequent tabs. When you are ready to answer a question, click the Question button to return to the question.<br/><br/><br/>Company Overview -<br/>HipLocal is a community application designed to facilitate communication between people in close proximity. It is used for event planning and organizing sporting events, and for businesses to connect with their local communities. HipLocal launched recently in a few neighborhoods in Dallas and is rapidly growing into a global phenomenon. Its unique style of hyper-local community communication and business outreach is in demand around the world.<br/><br/><br/>Executive Statement -<br/>We are the number one local community app; it's time to take our local community services global. Our venture capital investors want to see rapid growth and the same great experience for new local and virtual communities that come online, whether their members are 10 or 10000 miles away from each other.<br/><br/><br/>Solution Concept -<br/>HipLocal wants to expand their existing service, with updated functionality, in new regions to better serve their global customers. They want to hire and train a new team to support these regions in their time zones. They will need to ensure that the application scales smoothly and provides clear uptime data, and that they analyze and respond to any issues that occur.<br/><br/><br/>Existing Technical Environment -<br/>HipLocal's environment is a mix of on-premises hardware and infrastructure running in Google Cloud Platform. The HipLocal team understands their application well, but has limited experience in global scale applications. Their existing technical environment is as follows:<br/>• Existing APIs run on Compute Engine virtual machine instances hosted in GCP.<br/>• State is stored in a single instance MySQL database in GCP.<br/>• Release cycles include development freezes to allow for QA testing.<br/>• The application has no logging.<br/>• Applications are manually deployed by infrastructure engineers during periods of slow traffic on weekday evenings.<br/>• There are basic indicators of uptime; alerts are frequently fired when the APIs are unresponsive.<br/><br/><br/>Business Requirements -<br/>HipLocal's investors want to expand their footprint and support the increase in demand they are seeing. Their requirements are:<br/>• Expand availability of the application to new regions.<br/>• Support 10x as many concurrent users.<br/>• Ensure a consistent experience for users when they travel to different regions.<br/>• Obtain user activity metrics to better understand how to monetize their product.<br/>• Ensure compliance with regulations in the new regions (for example, GDPR).<br/>• Reduce infrastructure management time and cost.<br/>• Adopt the Google-recommended practices for cloud computing.<br/>○ Develop standardized workflows and processes around application lifecycle management.<br/>○ Define service level indicators (SLIs) and service level objectives (SLOs).<br/><br/><br/>Technical Requirements -<br/>• Provide secure communications between the on-premises data center and cloud-hosted applications and infrastructure.<br/>• The application must provide usage metrics and monitoring.<br/>• APIs require authentication and authorization.<br/>• Implement faster and more accurate validation of new features.<br/>• Logging and performance metrics must provide actionable information to be able to provide debugging information and alerts.<br/>• Must scale to meet user demand.<br/><br/><br/>"
+      }
+    ],
+    "exam_topics": [
+      {
+        "id": 726,
+        "order": 1,
+        "name": "Topic 1",
+        "is_case_study": false,
+        "question_count": 379
+      }
+    ]
+  },
+  "page": 45,
+  "discussions": {
+    "52153": {
+      "target_type": "question",
+      "target_id": 52153,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52154": {
+      "target_type": "question",
+      "target_id": 52154,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52155": {
+      "target_type": "question",
+      "target_id": 52155,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52156": {
+      "target_type": "question",
+      "target_id": 52156,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    },
+    "52157": {
+      "target_type": "question",
+      "target_id": 52157,
+      "comment_count": 0,
+      "items": [],
+      "next_cursor": null
+    }
+  },
+  "topicId": null
+}

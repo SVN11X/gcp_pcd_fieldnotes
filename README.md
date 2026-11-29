@@ -1,0 +1,66 @@
+# gcp_pcd_fieldnotes
+
+Spanish study decks for the Google Cloud Professional Cloud Developer exam, one per module of the learning path, with exam-style questions placed where each concept is taught. Independent study material, not affiliated with or endorsed by Google.
+
+## For whom
+
+People preparing the Professional Cloud Developer exam who start from zero, and teachers who want slides that explain one idea per click and end each topic with practice questions.
+
+## Use it
+
+Open the decks in `decks/` with PowerPoint (slideshow mode, so the click reveals and transitions play). They are stored with Git LFS: run `git lfs install` once before cloning.
+
+To build them again you need Python 3.11 and a clone of [gcp-pptx-template](https://github.com/SVN11X/gcp-pptx-template) next to this folder at the commit in `templates/gcp-pptx-template.json`:
+
+```bash
+pip install python-pptx lxml pillow fonttools
+python scripts/build_decks.py
+```
+
+`python scripts/build_decks.py --check` runs the content checks without the template. Set `GCP_PPTX_TEMPLATE` when the template lives elsewhere.
+
+## Decks
+
+| Deck | Source | Status |
+|---|---|---|
+| Overview of the certification and the path | `content/00-overview/` | Draft |
+| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | Draft |
+
+Each quiz slide shows the question in English, as in the exam. Click 1 marks the right answer, click 2 shows the Spanish explanation and a button to the slide that teaches the concept. When the source of the question marked another answer, the slide says so, and `docs/reports/` lists every case for review.
+
+## How it works
+
+`docs/how-it-works.md` explains the main flow from start to finish, each part with its path, where to start reading and how to check that it works.
+
+## Status
+
+Draft. The overview and module 01 come first, the other modules follow in path order.
+
+## Layout
+
+- `content/`: deck sources, one folder per module with one JSON file per chapter, and the question bank in `content/question-bank/`.
+- `decks/`: the generated `.pptx` decks (Git LFS).
+- `scripts/`: the build and content checks.
+- `figures/`: original figures with their sources.
+- `bibliography/`: official references.
+- `templates/`: the pinned gcp-pptx-template commit.
+- `docs/`: goals, how it works, glossary, assumptions, decisions, specs and generated quiz reports.
+
+## Contributing
+
+Tasks use the Task issue form. Pull requests follow `.github/pull_request_template.md`. Rules for people and AI tools are in `AGENTS.md`.
+
+## Standard
+
+This repository follows `SVN11X/standards@v1` with the `docs` profile. `AGENTS.md` is generated, so do not edit it by hand. To regenerate it or run the check locally:
+
+```bash
+pip install pyyaml
+git clone --depth 1 --branch v1 https://github.com/SVN11X/standards .standards
+python .standards/scripts/standard.py agents .
+python .standards/scripts/standard.py check .
+```
+
+## License
+
+The original text of the decks and the scripts are under CC BY 4.0 (see `LICENSE`). The license does not cover the question bank in `content/question-bank/`, which comes from a third-party practice site and was supplied by the owner, nor Google Cloud names, logos and documentation, which belong to Google LLC, nor the photos and icons of gcp-pptx-template, which keep their own licenses and credits.
