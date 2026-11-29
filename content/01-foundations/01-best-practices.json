@@ -1,0 +1,586 @@
+{
+  "notas_portadilla": "ESCENARIO: abre el capítulo con una idea simple. Una aplicación en la nube vive en un lugar donde las cosas fallan, cambian de tamaño y se actualizan todo el tiempo, así que se diseña distinto a un programa que corre en una sola computadora. Este capítulo reúne las buenas prácticas del primer módulo del curso: cómo guardar el código, cómo partir una aplicación, cómo reintentar sin empeorar un problema, cómo apagar con calma y cómo publicar cambios sin riesgo. DICCIONARIO: el examen formula escenarios y pide la mejor decisión, no definiciones. Fuente oficial de apoyo: https://cloud.google.com/architecture/framework/reliability",
+  "terminos": [
+    {"termino": "Git", "definicion": "Sistema que guarda el historial de cambios del código."},
+    {"termino": "CI/CD", "definicion": "Integración y entrega continuas del código."},
+    {"termino": "Pipeline", "definicion": "Cadena automática que compila, prueba y despliega."},
+    {"termino": "Trunk-based development", "definicion": "Todos fusionan cambios pequeños en la rama principal cada día."},
+    {"termino": "Merge", "definicion": "Fusionar los cambios de una rama en otra."},
+    {"termino": "Monolito", "definicion": "Aplicación entera que se publica como una sola pieza."},
+    {"termino": "Microservicios", "definicion": "Servicios pequeños que se publican y escalan por separado."},
+    {"termino": "Strangler", "definicion": "Patrón que reemplaza un sistema viejo por partes, como una enredadera."},
+    {"termino": "Retry", "definicion": "Repetir una solicitud que falló."},
+    {"termino": "Backoff", "definicion": "Espera creciente entre reintentos."},
+    {"termino": "Jitter", "definicion": "Variación aleatoria que evita que todos reintenten a la vez."},
+    {"termino": "Circuit breaker", "definicion": "Corta las llamadas a un servicio caído para no malgastar recursos."},
+    {"termino": "SIGTERM", "definicion": "Señal que pide a un proceso terminar de forma ordenada."},
+    {"termino": "SIGKILL", "definicion": "Señal que detiene el proceso a la fuerza, sin aviso."},
+    {"termino": "Caché", "definicion": "Copia temporal de datos para responder más rápido."},
+    {"termino": "CDN", "definicion": "Red que sirve contenido desde puntos cercanos al usuario."},
+    {"termino": "Canary", "definicion": "Despliegue que prueba la versión nueva con pocos usuarios."},
+    {"termino": "Blue-green", "definicion": "Dos entornos iguales: se cambia el tráfico del viejo al nuevo."},
+    {"termino": "gRPC", "definicion": "Protocolo de llamadas remotas compacto y rápido."},
+    {"termino": "REST", "definicion": "Estilo de API que usa HTTP y recursos con URL."},
+        {"termino": "MQTT", "definicion": "Protocolo ligero de mensajes para dispositivos IoT."},
+    {"termino": "Chaos engineering", "definicion": "Provocar fallos a propósito para comprobar la resiliencia."},
+    {"termino": "Tabla hash", "definicion": "Estructura que busca un valor por su clave casi al instante."},
+    {"termino": "Eventarc", "definicion": "Servicio que enruta eventos de Google Cloud hacia tus servicios."},
+    {"termino": "Rolling", "definicion": "Actualización que cambia las instancias poco a poco."},
+    {"termino": "JAR", "definicion": "Paquete de librerías compiladas de Java."},
+    {"termino": "MFA", "definicion": "Autenticación con más de un factor, por ejemplo clave y código."},
+    {"termino": "DORA", "definicion": "Investigación de Google sobre qué prácticas mejoran la entrega de software."},
+    {"termino": "IAM", "definicion": "Roles que definen quién hace qué en cada recurso."},
+    {"termino": "HTTPS", "definicion": "HTTP cifrado con TLS."},
+    {"termino": "Facade", "definicion": "Capa de entrada que oculta qué sistema responde por detrás."}
+  ],
+  "laminas": [
+    {
+      "tipo": "kpi_heroe",
+      "id": "c01-why-best-practices",
+      "subtema": "Por qué importa",
+      "titular": "Una aplicación en la nube debe ser [[global]], elástica y [[segura]]",
+      "pregunta": "¿Qué cambia cuando tu aplicación corre en la nube y no en un solo servidor?",
+      "kpis": [
+        {"valor": "Global", "etiqueta": "Alcance", "evidencia": "Responde bien a usuarios de todo el mundo", "color": "azul"},
+        {"valor": "Elástica", "etiqueta": "Escala y disponibilidad", "evidencia": "Crece y se reduce según la carga", "color": "verde"},
+        {"valor": "Segura", "etiqueta": "Datos protegidos", "evidencia": "Puede aislar datos en una región por ley", "color": "oscuro"}
+      ],
+      "notas": "ESCENARIO: imagina una pizzería que de pronto recibe pedidos de todo el planeta. Tres cosas deben cumplirse: atender a gente lejana sin lentitud, aguantar picos de pedidos sin caerse y cuidar los datos de cada cliente. Esas tres metas explican casi todas las prácticas del capítulo. Clic 1 muestra alcance global, clic 2 escala y disponibilidad, clic 3 seguridad. DICCIONARIO: el curso las llama global reach, scalability y high availability, y security. Si una norma obliga a guardar datos de usuarios en un país, se elige una región concreta para ellos. Cada práctica siguiente sirve a una de estas tres metas. Documentación: https://cloud.google.com/architecture/framework"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-version-control",
+      "subtema": "Código",
+      "titular": "Todo el código vive en un repositorio [[Git]] con una sola base",
+      "visual": {"imagen": "assets/photos/collected/unsplash-yellow-red-blue-and-green-lego-blocks.jpg"},
+      "pasos": [
+        {"titulo": "Repositorio", "detalle": "Guarda cada cambio con autor y fecha.", "icono": "history"},
+        {"titulo": "Una base de código", "detalle": "Un repositorio por aplicación, muchos despliegues.", "icono": "account_tree"},
+        {"titulo": "Base para CI/CD", "detalle": "Cada cambio puede disparar pruebas y despliegue.", "icono": "rocket_launch"}
+      ],
+      "hallazgo": "sin control de versiones no hay despliegue automático ni vuelta atrás.",
+      "notas": "ESCENARIO: el repositorio es como el historial de versiones de un documento compartido, pero para código. Cada pieza de Lego es un cambio que se puede quitar o volver a poner. Clic 1 presenta el repositorio con su historial, clic 2 explica que una aplicación tiene una sola base de código aunque se despliegue en desarrollo, pruebas y producción, clic 3 conecta con CI/CD. DICCIONARIO: el curso pide un sistema como Git para rastrear cambios y montar integración y entrega continuas. Cloud Source Repositories ya no admite clientes nuevos desde junio de 2024, por eso hoy se usa GitHub, GitLab u otro alojamiento con Cloud Build. Documentación: https://cloud.google.com/architecture/devops/devops-tech-version-control"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-trunk-based",
+      "subtema": "Ramas",
+      "titular": "Fusionar cambios pequeños cada día acelera las entregas y evita conflictos",
+      "encabezados": ["Práctica", "Qué ocurre", "Resultado"],
+      "col_destacada": 0,
+      "filas": [
+        ["Trunk-based development", "Ramas cortas y merge diario a main", "Menos conflictos, entregas rápidas"],
+        ["Ramas largas hasta el release", "Los cambios se acumulan semanas", "Conflictos grandes y riesgo alto"],
+        ["Comité de aprobación", "Un grupo autoriza cada cambio", "Lentitud sin más calidad"]
+      ],
+      "notas": "ESCENARIO: piensa en cinco personas editando el mismo capítulo de un libro. Si cada una trabaja un mes aparte y une todo al final, el choque es enorme. Si cada una une su parte pequeña cada día, los choques son mínimos. Clic 1 muestra la práctica recomendada, clic 2 el problema de las ramas largas, clic 3 el comité. DICCIONARIO: Google, por medio de la investigación DORA, recomienda trunk-based development, con ramas de vida corta que se fusionan a diario, y cambia los comités de aprobación por revisión entre pares. En el examen, la opción que fusiona a main todos los días suele ser la correcta. Documentación: https://cloud.google.com/architecture/devops/devops-tech-trunk-based-development"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-deps-config",
+      "subtema": "Dependencias y configuración",
+      "titular": "Declara las dependencias y pasa la [[configuración]] por variables de entorno",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Reinstala lo declarado en package.json",
+          "npm install",
+          "# 2. Despliega con la configuración del entorno",
+          "gcloud run deploy mi-api --source . --set-env-vars DB_HOST=db-prueba",
+          "# 3. Revisa las variables del servicio",
+          "gcloud run services describe mi-api --format=\"value(spec.template.spec.containers[0].env)\""
+        ]
+      },
+      "pasos": [
+        {"titulo": "No subas paquetes", "detalle": "Ni JAR ni librerías dentro del repositorio.", "icono": "cloud_off"},
+        {"titulo": "Declara versiones", "detalle": "El gestor de dependencias las reinstala.", "icono": "inventory_2"},
+        {"titulo": "Config fuera del código", "detalle": "Cada entorno cambia sus valores sin tocar el código.", "icono": "tune"}
+      ],
+      "hallazgo": "el mismo código probado viaja a producción, solo cambian las variables.",
+      "notas": "ESCENARIO: una receta no incluye el horno ni los ingredientes, solo la lista de lo necesario. Igual, tu repositorio lleva la lista de dependencias y no los archivos descargados. La temperatura del horno cambia según la cocina, y eso es la configuración. Clic 1 muestra por qué no subir paquetes, clic 2 la declaración con versiones, clic 3 las variables de entorno. DICCIONARIO: en Node.js se declara en package.json y se reinstala con npm install. Los valores de desarrollo, prueba y producción se pasan con variables de entorno, y en Cloud Run se usa la opción --set-env-vars. Los secretos van en Secret Manager, no en variables visibles. Documentación: https://cloud.google.com/run/docs/configuring/services/environment-variables"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-monolith-vs-micro",
+      "subtema": "Arquitectura",
+      "titular": "Partir un [[monolito]] en [[microservicios]] reduce el riesgo de cada cambio",
+      "criterios": [
+        {"criterio": "Cambios", "actual": "Se prueba y publica todo", "propuesta": "Se publica solo la pieza afectada", "delta": "Menos riesgo", "delta_color": "verde"},
+        {"criterio": "Código", "actual": "Dependencias enredadas", "propuesta": "Módulos con límites de negocio", "delta": "Fácil de ubicar", "delta_color": "azul"},
+        {"criterio": "Escala", "actual": "Escala la aplicación entera", "propuesta": "Escala cada servicio según su carga", "delta": "Menos desperdicio", "delta_color": "verde"}
+      ],
+      "notas": "ESCENARIO: un monolito es una navaja suiza soldada. Si falla la tijera, hay que reparar toda la navaja. Con microservicios cada herramienta se cambia sola. Clic 1 compara cómo se publican los cambios, clic 2 el orden del código, clic 3 la escala. DICCIONARIO: el curso advierte que refactorizar exige tiempo y esfuerzo, así que hay que evaluar costo y beneficio antes de convertir una aplicación. Cada servicio se actualiza, prueba y despliega sin obligar a sus clientes a cambiar a la vez. Un monolito pequeño y estable no siempre justifica la migración. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-microservice-design",
+      "subtema": "Diseño de servicios",
+      "titular": "Un microservicio sólido ofrece un [[contrato]] de API estable y versionado",
+      "visual": {"imagen": "assets/photos/collected/unsplash-a-blueprint-of-a-building-with-a-bunch-of-windows.jpg"},
+      "pasos": [
+        {"titulo": "Contrato de API", "detalle": "Quien llama y quien implementa acuerdan el formato.", "icono": "description"},
+        {"titulo": "Versiones", "detalle": "Los cambios incompatibles salen con otra versión.", "icono": "history"},
+        {"titulo": "Lee solo lo que usas", "detalle": "El cliente toma los campos que necesita y ignora el resto.", "icono": "rule"},
+        {"titulo": "Instancias suficientes", "detalle": "Mantén capacidad para el rendimiento esperado.", "icono": "dns"}
+      ],
+      "hallazgo": "el proveedor puede añadir campos sin romper a nadie.",
+      "notas": "ESCENARIO: un plano de edificio es un contrato. Quien construye y quien usa el edificio saben dónde está cada puerta. Si mueves una puerta sin avisar, alguien se golpea. Clic 1 presenta el contrato, clic 2 las versiones, clic 3 el acoplamiento flexible de campos, clic 4 la capacidad. DICCIONARIO: en el ejemplo del curso, el servicio de correo recibe nombre, edad y correo del servicio de clientes pero solo usa nombre y correo, así el proveedor agrega campos de forma compatible. En el examen, las dos prácticas de diseño correctas son contrato de API y esquema de versiones. No se exige el mismo lenguaje ni comunicación asíncrona en todo. Documentación: https://cloud.google.com/apis/design"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-strangler",
+      "subtema": "Migración",
+      "titular": "El patrón [[Strangler]] reemplaza el sistema viejo pieza a pieza",
+      "visual": {"imagen": "assets/photos/collected/unsplash-a-piece-of-a-puzzle-with-a-missing-piece.jpg"},
+      "pasos": [
+        {"titulo": "Pon una fachada", "detalle": "Recibe las solicitudes y decide a quién enviarlas.", "icono": "alt_route"},
+        {"titulo": "Elige la pieza más simple", "detalle": "Por ejemplo, el catálogo de productos y no los pagos.", "icono": "extension"},
+        {"titulo": "Redirige poco a poco", "detalle": "Cada servicio nuevo aprende sin tocar lo crítico.", "icono": "fork_right"},
+        {"titulo": "Apaga el sistema viejo", "detalle": "Cuando ya nadie lo usa, se retira.", "icono": "close"}
+      ],
+      "hallazgo": "migrar por fases cuesta menos que reescribir todo de golpe.",
+      "notas": "ESCENARIO: el nombre viene de la higuera estranguladora. Una enredadera crece sobre el árbol y lo envuelve hasta reemplazarlo, sin cortarlo de un día para otro. Clic 1 pone la fachada, clic 2 elige la primera pieza, clic 3 redirige el tráfico, clic 4 retira el sistema viejo. DICCIONARIO: en el examen, para pasar un monolito a microservicios con poco impacto en el negocio, la respuesta es reemplazar funciones por fases. Se descarta reescribir todo en un solo esfuerzo o construir aparte y cambiar al final. Para elegir la primera función se busca bajo riesgo y pocas integraciones críticas, como el catálogo y no los pagos. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-stateless",
+      "subtema": "Sin estado",
+      "titular": "Sacar el estado de la instancia permite sumar y quitar copias [[sin riesgo]]",
+      "criterios": [
+        {"criterio": "Datos de sesión", "actual": "Viven dentro de la instancia", "propuesta": "Viven en Firestore o en un caché externo", "delta": "Instancias intercambiables", "delta_color": "azul"},
+        {"criterio": "Escalado", "actual": "Compartir estado frena el crecimiento", "propuesta": "Cada copia solo procesa", "delta": "Agrega o quita copias", "delta_color": "verde"},
+        {"criterio": "Arranque y cierre", "actual": "Lento, con datos que perder", "propuesta": "Arranca rápido y cierra sin pérdida", "delta": "Cloud Run escala por tráfico", "delta_color": "verde"}
+      ],
+      "notas": "ESCENARIO: una cajera de supermercado no memoriza tu compra, la caja registradora la guarda. Si cambias de cajera, nada se pierde. Las instancias stateless funcionan igual, y el estado vive en una base como Firestore. Clic 1 muestra dónde queda la sesión, clic 2 el efecto en el escalado, clic 3 el arranque y cierre. DICCIONARIO: acceder a un estado compartido es un cuello de botella común. Los componentes deben centrarse en procesar, arrancar rápido y apagarse ante una señal de terminación. Cloud Run escala según el tráfico y puede bajar a cero instancias. Documentación: https://cloud.google.com/run/docs/about-instance-autoscaling"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c01-error-kinds",
+      "subtema": "Errores remotos",
+      "titular": "Cada tipo de error en una llamada remota pide una respuesta distinta",
+      "columnas": [
+        {"titulo": "Pasajero", "color": "#4285F4", "vinetas": ["Un corte breve de red.", "Reintenta con espera creciente."], "icono": "sync"},
+        {"titulo": "Duradero", "color": "#EA4335", "vinetas": ["El servicio sigue caído.", "Un circuit breaker deja de llamar."], "icono": "cloud_off"},
+        {"titulo": "Ve el usuario", "color": "#34A853", "vinetas": ["No muestres un error crudo.", "Oculta la parte que falla."], "icono": "visibility"}
+      ],
+      "notas": "ESCENARIO: llamas a un amigo y no contesta. Si fue por mala señal, insistes un poco más tarde. Si su teléfono está roto, dejas de llamar y avisas de otra forma. Clic 1 muestra el error pasajero, clic 2 el duradero, clic 3 qué ve la persona usuaria. DICCIONARIO: en sistemas distribuidos los recursos pueden fallar por errores transitorios de red o por caídas largas. Para los primeros se aplica retry con backoff exponencial y, si persisten, se falla con elegancia. Para los segundos se usa un circuit breaker. Las bibliotecas cliente de Google Cloud reintentan automáticamente los errores transitorios. Documentación: https://cloud.google.com/storage/docs/retry-strategy"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-retry-rules",
+      "subtema": "Reintentos",
+      "titular": "Reintenta solo los errores [[transitorios]] y no repitas lo que no es seguro",
+      "idea_clave": {"etiqueta": "Regla de oro", "texto": "Un 429 o un 5xx pide esperar y reintentar, no cambiar de servicio."},
+      "tarjetas": [
+        {"etiqueta": "Qué reintentar", "titulo": "408, 429 y 5xx", "detalle": "Demasiadas solicitudes, saturación o tiempo agotado.", "color_hex": "#4285F4", "icono": "replay"},
+        {"etiqueta": "Con cuidado", "titulo": "Operaciones idempotentes", "detalle": "Repetirlas no cambia el resultado final.", "color_hex": "#34A853", "icono": "fact_check"},
+        {"etiqueta": "Ayuda gratis", "titulo": "Bibliotecas cliente", "detalle": "Cloud Client Libraries ya reintentan por ti.", "color_hex": "#1A73E8", "icono": "extension"}
+      ],
+      "notas": "ESCENARIO: tocas el timbre y nadie abre. Esperas un momento y vuelves a tocar, pero no golpeas la puerta sin parar. Clic 1 la idea clave, clic 2 qué errores se reintentan, clic 3 la idempotencia, clic 4 las bibliotecas. DICCIONARIO: 429 Too Many Requests indica que superaste un límite de tasa, 503 y 504 son fallas temporales. En Cloud Storage conviene reintentar 408, 429 y 5xx con backoff exponencial y jitter. Una subida repetible es idempotente si se condiciona bien. Pedir un aumento de cuota ayuda a largo plazo pero no resuelve el error en el momento. Documentación: https://cloud.google.com/storage/docs/retry-strategy"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-backoff-table",
+      "subtema": "Backoff",
+      "titular": "El backoff exponencial truncado con [[jitter]] espera más cada vez, hasta un tope",
+      "encabezados": ["Intento fallido", "Espera base", "Más azar", "Espera final"],
+      "col_destacada": 3,
+      "filas": [
+        ["1", "1 s", "0.3 s", "1.3 s"],
+        ["2", "2 s", "0.7 s", "2.7 s"],
+        ["3", "4 s", "0.1 s", "4.1 s"],
+        ["4", "8 s", "0.9 s", "8.9 s"],
+        ["Con tope", "32 s como máximo", "0.5 s", "32.5 s"]
+      ],
+      "notas": "ESCENARIO: una fila de gente espera a que abra una puerta. Si todos empujan juntos cada segundo, se aplastan. Si cada uno espera un poco más y un poco distinto, la puerta se despeja. Clic 1 las dos primeras filas, clic 2 las siguientes, clic 3 el tope. DICCIONARIO: la fórmula de Google es min(2 elevado a n más un valor aleatorio en milisegundos, espera máxima). La espera máxima suele ser de 32 o 64 segundos. El jitter evita el efecto de manada, donde miles de clientes reintentan al mismo instante. En el examen, la respuesta es siempre intervalos crecientes hasta un máximo de intentos, nunca fijos ni decrecientes. Documentación: https://cloud.google.com/storage/docs/retry-strategy"
+    },
+    {
+      "tipo": "capas",
+      "id": "c01-circuit-breaker",
+      "subtema": "Circuit breaker",
+      "titular": "Un [[circuit breaker]] corta las llamadas a un servicio caído y prueba después",
+      "capas": [
+        {"titulo": "Cerrado", "detalle": "Todo va bien y las llamadas pasan.", "icono": "check_circle"},
+        {"titulo": "Abierto", "detalle": "Hay demasiados fallos, se corta y se responde con un plan B.", "icono": "cloud_off"},
+        {"titulo": "Semiabierto", "detalle": "Pasan pocas llamadas de prueba, si funcionan se cierra.", "icono": "sync"}
+      ],
+      "notas": "ESCENARIO: es el interruptor térmico de tu casa. Si hay un cortocircuito se baja solo para proteger todo, y más tarde lo subes para probar si ya se arregló. Clic 1 muestra el estado cerrado, clic 2 el abierto, clic 3 el semiabierto. DICCIONARIO: el curso dice que, ante errores duraderos, la aplicación no debe generar tráfico ni gastar CPU intentando reintentar. Esa pausa deja que el servicio dañado se recupere y evita que los fallos se propaguen en cascada. Las tres etapas son una forma habitual de implementarlo, no un servicio de Google Cloud. Documentación: https://cloud.google.com/architecture/framework/reliability"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-graceful-degradation",
+      "subtema": "Degradación elegante",
+      "titular": "Si una parte falla, oculta esa parte y [[sigue funcionando]] el resto",
+      "criterios": [
+        {"criterio": "Servicio de recomendaciones caído", "actual": "Cada página muestra un mensaje de error", "propuesta": "Se oculta la sección y la página carga", "delta": "Experiencia intacta", "delta_color": "verde"},
+        {"criterio": "Datos secundarios en la página", "actual": "La llamada bloquea todo el dibujo", "propuesta": "La llamada es asíncrona y no frena nada", "delta": "Carga inmediata", "delta_color": "azul"},
+        {"criterio": "Reintentos infinitos", "actual": "La página espera sin fin", "propuesta": "Tiempo máximo y se omite el bloque", "delta": "Respuesta acotada", "delta_color": "verde"}
+      ],
+      "notas": "ESCENARIO: en un restaurante se acaba el postre del día. El mesero no te grita que hay un error, simplemente quita ese plato del menú y todo lo demás sigue. Clic 1 compara el caso de recomendaciones, clic 2 la llamada asíncrona, clic 3 el tiempo máximo. DICCIONARIO: el curso pone el ejemplo de ocultar la sección de recomendaciones. En el examen, un widget con datos poco críticos de una API de terceros se llama con la opción asíncrona activada y se omite si hay error o timeout. Una llamada síncrona bloquea el hilo y los reintentos sin fin no son la respuesta. Documentación: https://cloud.google.com/architecture/framework/reliability/build-highly-available-systems"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c01-graceful-shutdown",
+      "subtema": "Apagado ordenado",
+      "titular": "Al recibir [[SIGTERM]], termina lo pendiente antes de que llegue SIGKILL",
+      "fases": [
+        {"fase": "SIGTERM", "horizonte": "Aviso", "color_hex": "#4285F4", "entregable": "La plataforma pide cerrar con orden.", "icono": "notifications"},
+        {"fase": "Deja de aceptar", "horizonte": "Primero", "color_hex": "#FBBC04", "entregable": "No tomes solicitudes nuevas.", "icono": "cloud_off"},
+        {"fase": "Termina y cierra", "horizonte": "Después", "color_hex": "#34A853", "entregable": "Cierra la conexión a la base de datos.", "icono": "task_alt"},
+        {"fase": "SIGKILL", "horizonte": "Al vencer el plazo", "color_hex": "#EA4335", "entregable": "Se detiene el proceso a la fuerza.", "icono": "close"}
+      ],
+      "notas": "ESCENARIO: es el aviso de que la tienda va a cerrar. Terminas de atender a quien está en caja, apagas las luces y entregas las llaves. Si no sales a tiempo, el guardia te saca. Clic 1 el aviso, clic 2 dejar de aceptar clientes, clic 3 terminar y cerrar, clic 4 la salida forzada. DICCIONARIO: Kubernetes envía SIGTERM al proceso principal, espera terminationGracePeriodSeconds, que por defecto vale 30 segundos, y luego envía SIGKILL. En Cloud Run el plazo es de 10 segundos. En el examen, para cerrar la conexión a la base antes de terminar, el código debe procesar SIGTERM. Ajustar el plazo o un PreStop hook no sustituyen ese manejo. Documentación: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-async-vs-sync",
+      "subtema": "Síncrono y asíncrono",
+      "titular": "Lo lento va en [[segundo plano]] y lo que el usuario espera, al instante",
+      "encabezados": ["Necesidad", "Patrón", "Ejemplo"],
+      "col_destacada": 1,
+      "filas": [
+        ["Confirmación inmediata", "Solicitud HTTP síncrona", "Reservar un asiento y mostrar el resultado"],
+        ["Trabajo pesado o lento", "Cola de mensajes", "Procesar fotos subidas por usuarios"],
+        ["Picos de tráfico", "Cola que amortigua", "Pedidos que llegan de golpe"]
+      ],
+      "notas": "ESCENARIO: en una cafetería pides un café y el cajero te confirma el pedido en el acto, eso es síncrono. La cocina lo prepara después y te llaman por altavoz, eso es asíncrono. Clic 1 la confirmación inmediata, clic 2 el trabajo lento, clic 3 los picos. DICCIONARIO: el curso pide minimizar las operaciones en el hilo del usuario y hacer el trabajo de fondo de forma asíncrona. Pero si el requisito dice inmediato, como confirmar un asiento de concierto, la solución es una solicitud HTTP a un balanceador de carga que reparte a un grupo de instancias, no una cola. Las colas desacoplan, pero responden después. Documentación: https://cloud.google.com/architecture/framework/reliability"
+    },
+    {
+      "tipo": "arquitectura",
+      "id": "c01-event-driven",
+      "subtema": "Eventos",
+      "titular": "Los eventos conectan servicios sueltos y amortiguan los [[picos]] de tráfico",
+      "servicios_2026": [
+        {"servicio": "Cloud Storage", "funcion_cotidiana": "Guarda la foto subida", "icon_type": "core", "icon_id": "cloud-storage", "zona": "1. Evento"},
+        {"servicio": "Eventarc", "funcion_cotidiana": "Avisa que llegó un archivo", "icon_type": "category", "icon_id": "integration-services", "zona": "1. Evento"},
+        {"servicio": "Cloud Run", "funcion_cotidiana": "Procesa la imagen", "icon_type": "core", "icon_id": "cloud-run", "zona": "2. Proceso"},
+        {"servicio": "Pub/Sub", "funcion_cotidiana": "Cola de mensajes", "icon_type": "category", "icon_id": "data-analytics", "zona": "2. Proceso"},
+        {"servicio": "Cloud Storage de salida", "funcion_cotidiana": "Guarda el resultado", "icon_type": "core", "icon_id": "cloud-storage", "zona": "3. Resultado"},
+        {"servicio": "Firestore", "funcion_cotidiana": "Registra el estado", "icon_type": "category", "icon_id": "databases", "zona": "3. Resultado"}
+      ],
+      "resumen": "Una subida dispara un evento, Cloud Run procesa y deja el [[resultado]] en otro lugar.",
+      "notas": "ESCENARIO: una lavandería recibe ropa en un mostrador y la deja en un cesto. Cuando llegan muchas prendas, el cesto las aguanta y las lavadoras las toman a su ritmo. Clic 1 la zona de evento, clic 2 el proceso, clic 3 el resultado. DICCIONARIO: el curso describe una función o servicio en Cloud Run que se activa cuando se sube una imagen a un bucket y deja el resultado en otra ubicación. Eventarc puede actuar como cola de eventos y un tema de Pub/Sub como cola de mensajes, lo que da acoplamiento flexible y absorbe los picos. Documentación: https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-caching",
+      "subtema": "Caché y CDN",
+      "titular": "Un [[caché]] responde rápido lo que se pide mucho o cuesta calcular",
+      "visual": {"imagen": "assets/photos/collected/unsplash-bokeh-effect-from-street-lights-at-night.jpg"},
+      "pasos": [
+        {"titulo": "Mira el caché primero", "detalle": "Si el dato está y no venció, se devuelve.", "icono": "cached"},
+        {"titulo": "Si falta, consulta la fuente", "detalle": "Se recalcula y se guarda el valor nuevo.", "icono": "database"},
+        {"titulo": "Memorystore", "detalle": "Servicio administrado de Redis y Memcached.", "icono": "memory"},
+        {"titulo": "Cloud CDN", "detalle": "Sirve contenido web desde el borde, cerca del usuario.", "icono": "public"}
+      ],
+      "hallazgo": "menos viajes a la base de datos significa menos latencia y menos costo.",
+      "notas": "ESCENARIO: un camarero apunta en una libreta los pedidos más repetidos para no ir a la cocina por cada uno. Las luces de la calle de la foto, repartidas por toda la ciudad, recuerdan que el contenido se sirve desde puntos cercanos. Clic 1 el flujo de consulta, clic 2 el caso de fallo del caché, clic 3 Memorystore, clic 4 Cloud CDN. DICCIONARIO: Memorystore ofrece Redis y Memcached administrados. Cloud CDN usa la red perimetral global de Google y puede servir contenido de buckets de Cloud Storage, Cloud Run o grupos de instancias de Compute Engine. En el examen, un cliente de Redis resiliente reconecta con backoff y jitter. Documentación: https://cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-api-styles",
+      "subtema": "Estilos de API",
+      "titular": "Para apps móviles con poco ancho de banda, [[gRPC]] ahorra datos",
+      "encabezados": ["Estilo", "Formato", "Cuándo elegirlo"],
+      "col_destacada": 0,
+      "filas": [
+        ["gRPC", "Binario compacto sobre HTTP/2", "Móviles y servicios internos con poco ancho de banda"],
+        ["REST", "Texto JSON sobre HTTP", "APIs públicas simples y navegadores"],
+        ["MQTT", "Mensajes ligeros", "Sensores y dispositivos IoT, no apps móviles"]
+      ],
+      "notas": "ESCENARIO: enviar una carta en texto largo cuesta más que mandar un código corto que ambos entienden. gRPC es ese código corto. Clic 1 gRPC, clic 2 REST, clic 3 SOAP, clic 4 MQTT. DICCIONARIO: gRPC serializa con Protocol Buffers, un formato binario más pequeño que JSON o XML, funciona sobre HTTP/2 con TLS y genera clientes para Android e iOS. En el examen, con HTTPS, poco ancho de banda e integración sencilla con móviles, la opción pensada es gRPC. REST funciona pero envía más bytes. MQTT está pensado para dispositivos de IoT. La pregunta es de criterio, así que lee bien los requisitos. Documentación: https://cloud.google.com/endpoints/docs/grpc/about-grpc"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-gateway-identity",
+      "subtema": "Entrada y usuarios",
+      "titular": "Delega la puerta de entrada y la identidad en servicios [[administrados]]",
+      "idea_clave": {"etiqueta": "Idea clave", "texto": "Menos código propio de acceso significa menos errores y menos mantenimiento."},
+      "tarjetas": [
+        {"etiqueta": "API gateway", "titulo": "Apigee", "detalle": "Fachada con seguridad, límites, cuotas y analítica.", "color_hex": "#4285F4", "icono": "hub"},
+        {"etiqueta": "Sistemas viejos", "titulo": "APIs modernas", "detalle": "Exponen datos del legado sin reescribirlo.", "color_hex": "#34A853", "icono": "swap_horiz"},
+        {"etiqueta": "Usuarios", "titulo": "Identity Platform", "detalle": "Registro e inicio con Google, correo o MFA.", "color_hex": "#1A73E8", "icono": "badge"}
+      ],
+      "notas": "ESCENARIO: un edificio tiene recepción y guardias para no dejar que cada oficina inspeccione a los visitantes. Apigee es esa recepción para tus APIs e Identity Platform es el control de identidad. Clic 1 la idea clave, clic 2 Apigee, clic 3 las APIs sobre sistemas viejos, clic 4 Identity Platform. DICCIONARIO: Apigee actúa como fachada y aporta seguridad, rate limiting, cuotas y analítica. Identity Platform, con Firebase Authentication, admite proveedores externos, correo y contraseña, SAML, OpenID Connect y autenticación multifactor, abreviada MFA. Documentación: https://cloud.google.com/identity-platform/docs"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-logs-event-stream",
+      "subtema": "Logs",
+      "titular": "Trata los logs como un [[flujo de eventos]] y escribe en la salida estándar",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Lee los logs que tu app imprimió en stdout",
+          "gcloud logging read \"resource.type=cloud_run_revision\" --limit 5",
+          "# 2. Convierte los errores en una métrica",
+          "gcloud logging metrics create errores-app --log-filter=\"textPayload:timeout\"",
+          "# 3. Lista las métricas basadas en logs",
+          "gcloud logging metrics list"
+        ]
+      },
+      "pasos": [
+        {"titulo": "Imprime en stdout", "detalle": "La app no administra archivos de log.", "icono": "terminal"},
+        {"titulo": "La plataforma recolecta", "detalle": "Cloud Logging guarda todos los eventos.", "icono": "database"},
+        {"titulo": "Crea métricas", "detalle": "Cuenta errores y recibe alertas.", "icono": "monitoring"}
+      ],
+      "hallazgo": "en Cloud Run lo que imprimes en stdout llega solo a Cloud Logging.",
+      "notas": "ESCENARIO: tu aplicación es una radio que transmite todo lo que pasa y no se preocupa de grabarlo. Otro equipo graba la señal y la analiza después. Clic 1 la lectura de logs, clic 2 la métrica, clic 3 la lista. DICCIONARIO: el curso pide no gestionar archivos de log y escribir a un flujo como la salida estándar. Con eso se crean métricas basadas en logs y se rastrean solicitudes entre servicios. Hoy el producto se llama Google Cloud Observability, que incluye Cloud Logging, Cloud Monitoring y Error Reporting, antes unidos bajo el nombre Stackdriver. Documentación: https://cloud.google.com/run/docs/logging"
+    },
+    {
+      "tipo": "matriz_capas",
+      "variante": "responsabilidad",
+      "id": "c01-ci-cd-matrix",
+      "subtema": "CI y CD",
+      "titular": "Integración, entrega y despliegue continuos automatizan cada vez más pasos",
+      "leyenda_usuario": "Lo hace una persona",
+      "leyenda_proveedor": "Lo hace el pipeline",
+      "columnas": [
+        {"titulo": "Integración continua", "subtitulo": "CI", "capas_usuario": ["Sube cambios a la rama compartida"], "capas_proveedor": ["Compila", "Corre las pruebas"]},
+        {"titulo": "Entrega continua", "subtitulo": "Continuous delivery", "capas_usuario": ["Aprueba el paso a producción"], "capas_proveedor": ["Compila", "Corre las pruebas", "Guarda el artefacto"]},
+        {"titulo": "Despliegue continuo", "subtitulo": "Continuous deployment", "capas_usuario": ["Escribe el código"], "capas_proveedor": ["Compila y prueba", "Publica en producción"]}
+      ],
+      "notas": "ESCENARIO: una fábrica de galletas. En integración continua una persona entrega la masa y la máquina revisa que no esté echada a perder. En entrega continua la máquina deja las galletas empacadas y una persona decide cuándo salen. En despliegue continuo salen solas. Clic 1 CI, clic 2 entrega, clic 3 despliegue. DICCIONARIO: en despliegue continuo solo una prueba fallida detiene el cambio, por eso el pipeline y las pruebas deben estar muy bien diseñados. Esta automatización mejora la velocidad y la fiabilidad del lanzamiento. Documentación: https://cloud.google.com/architecture/devops/devops-tech-continuous-integration"
+    },
+    {
+      "tipo": "arquitectura",
+      "id": "c01-gcp-pipeline",
+      "subtema": "Pipeline en Google Cloud",
+      "titular": "Cloud Build, Artifact Registry y Cloud Deploy forman la [[tubería]] de entrega",
+      "servicios_2026": [
+        {"servicio": "Repositorio", "funcion_cotidiana": "Detecta cada commit", "icon_type": "category", "icon_id": "developer-tools", "zona": "1. Código"},
+        {"servicio": "Cloud Build", "funcion_cotidiana": "Compila y corre pruebas", "icon_type": "category", "icon_id": "devops", "zona": "2. Construcción"},
+        {"servicio": "Artifact Registry", "funcion_cotidiana": "Guarda los artefactos", "icon_type": "category", "icon_id": "storage", "zona": "2. Construcción"},
+        {"servicio": "Cloud Deploy", "funcion_cotidiana": "Promueve entre entornos", "icon_type": "category", "icon_id": "devops", "zona": "3. Entrega"},
+        {"servicio": "Cloud Run", "funcion_cotidiana": "Ejecuta la versión nueva", "icon_type": "core", "icon_id": "cloud-run", "zona": "3. Entrega"},
+        {"servicio": "GKE", "funcion_cotidiana": "Otro destino posible", "icon_type": "core", "icon_id": "gke", "zona": "3. Entrega"}
+      ],
+      "resumen": "El commit dispara la construcción y [[Cloud Deploy]] promueve la versión hasta producción.",
+      "notas": "ESCENARIO: una cadena de montaje con tres estaciones. En la primera llega la pieza, en la segunda se arma y se guarda en el almacén, en la tercera se entrega al cliente. Clic 1 el código, clic 2 la construcción, clic 3 la entrega. DICCIONARIO: Cloud Build detecta commits, lanza el build y corre pruebas unitarias. Los artefactos se guardan en Artifact Registry, que reemplazó a Container Registry. Cloud Deploy automatiza el despliegue a pruebas o a producción, tras ejecutar pruebas de integración, seguridad y rendimiento. Documentación: https://cloud.google.com/deploy/docs/overview"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c01-release-strategies",
+      "subtema": "Despliegues seguros",
+      "titular": "Canary y blue-green limitan el impacto de una versión con fallos",
+      "columnas": [
+        {"titulo": "Canary", "color": "#FBBC04", "vinetas": ["Pocos usuarios prueban la versión nueva.", "Si va bien, sube el porcentaje."], "icono": "science"},
+        {"titulo": "Blue-green", "color": "#4285F4", "vinetas": ["Dos entornos iguales, uno activo.", "El tráfico cambia de golpe y se revierte rápido."], "icono": "swap_horiz"},
+        {"titulo": "Rolling", "color": "#34A853", "vinetas": ["Se reemplazan instancias en lotes.", "Sin duplicar el entorno completo."], "icono": "sync"}
+      ],
+      "notas": "ESCENARIO: antes de abrir un restaurante nuevo, sirves el menú a diez amigos, eso es canary. O tienes dos cocinas idénticas y mueves a los clientes a la nueva cuando está lista, eso es blue-green. Clic 1 canary, clic 2 blue-green, clic 3 rolling. DICCIONARIO: el curso nombra canary y blue-green para que un problema inesperado no alcance a la mayoría de los usuarios. Cloud Deploy admite canary en Cloud Run y GKE, y las plantillas de pipeline ayudan a configurarlo. Rolling aparece aquí como comparación común. Con CI/CD sólido también puedes volver al último build estable. Documentación: https://cloud.google.com/architecture/application-deployment-and-testing-strategies"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-resilience-testing",
+      "subtema": "Pruebas de resiliencia",
+      "titular": "Para saber cómo reacciona tu aplicación a un fallo, [[provócalo]] a propósito",
+      "idea_clave": {"etiqueta": "Para el examen", "texto": "Chaos engineering responde a no saber cómo se comporta la app ante un fallo inesperado."},
+      "tarjetas": [
+        {"etiqueta": "Pieza a pieza", "titulo": "Pruebas unitarias", "detalle": "Validan una parte del código en Cloud Build.", "color_hex": "#4285F4", "icono": "check_circle"},
+        {"etiqueta": "Carga", "titulo": "Pruebas de estrés", "detalle": "Miden el rendimiento bajo tráfico alto.", "color_hex": "#FBBC04", "icono": "speed"},
+        {"etiqueta": "Resiliencia", "titulo": "Chaos engineering", "detalle": "Introduce fallos y observa si se recupera.", "color_hex": "#EA4335", "icono": "bug_report"}
+      ],
+      "notas": "ESCENARIO: un simulacro de incendio. No esperas al fuego real para saber si la gente sabe salir, lo practicas con un aviso falso. Clic 1 la idea clave, clic 2 las unitarias, clic 3 la carga, clic 4 el caos. DICCIONARIO: las pruebas de extremo a extremo y las unitarias comprueban que el código funciona, y la prueba de carga con herramientas como JMeter mide el rendimiento. Solo chaos engineering responde a la duda de qué pasa ante un fallo inesperado y si la app se recupera. Se empieza en un entorno controlado y con alcance pequeño. Documentación: https://cloud.google.com/architecture/framework/reliability"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-data-structures",
+      "subtema": "Código eficiente",
+      "titular": "Para sumar por clave en un log, una [[tabla hash]] es la estructura eficiente",
+      "idea_clave": {"etiqueta": "Regla práctica", "texto": "Si agrupas valores por una clave única, busca la estructura que encuentra la clave al instante."},
+      "tarjetas": [
+        {"etiqueta": "Mejor opción", "titulo": "Tabla hash", "detalle": "Clave a valor, y suma cada cuenta con una lectura.", "color_hex": "#34A853", "icono": "key"},
+        {"etiqueta": "Lenta", "titulo": "Lista enlazada", "detalle": "Recorre todos los nodos para encontrar una cuenta.", "color_hex": "#FBBC04", "icono": "timeline"},
+        {"etiqueta": "Rígida", "titulo": "Arreglo 2D", "detalle": "No busca por clave ni crece con comodidad.", "color_hex": "#EA4335", "icono": "grid_view"}
+      ],
+      "notas": "ESCENARIO: un fichero de cajones con etiqueta. Si buscas el cajón de una cuenta por su etiqueta, vas directo. Con una lista tienes que abrir cajón por cajón. Clic 1 la regla, clic 2 la tabla hash, clic 3 la lista, clic 4 el arreglo. DICCIONARIO: la tabla hash ofrece búsqueda y actualización en tiempo casi constante, O(1) en promedio, ideal para acumular totales por número de cuenta. Una lista enlazada obliga a un recorrido lineal. Esta pregunta del banco no es de Google Cloud sino de programación general, así que se repasa aquí solo como código eficiente. Documentación: https://cloud.google.com/architecture/framework/performance-optimization"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c01-quick-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué práctica aplicarías en cada caso?",
+      "preguntas": [
+        {"pregunta": "Una API devuelve 429 y 503 a ratos", "respuesta": "Retry con backoff exponencial y jitter."},
+        {"pregunta": "Migrar un monolito sin parar el negocio", "respuesta": "Patrón Strangler, función por función."},
+        {"pregunta": "Cerrar la base de datos al terminar el Pod", "respuesta": "Manejar SIGTERM en el código."},
+        {"pregunta": "Probar una versión con pocos usuarios", "respuesta": "Despliegue canary con Cloud Deploy."}
+      ],
+      "notas": "REPASO: pide al grupo que responda en voz alta antes de cada clic, así se fija mejor. ESCENARIO: cada pregunta resume una familia de preguntas de examen. Clic 1 reintentos, clic 2 migración, clic 3 apagado, clic 4 lanzamiento. DICCIONARIO: backoff exponencial con jitter para 429, 5xx y desconexiones. Strangler para migrar por fases. SIGTERM para el apagado ordenado, y un plazo mayor o un hook no lo reemplazan. Canary y blue-green para publicar con riesgo bajo, y Cloud Deploy automatiza el avance por entornos. Documentación: https://cloud.google.com/deploy/docs/overview"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 353,
+      "titular": "¿Qué proceso Git sigue las buenas prácticas de Google?",
+      "respuesta": ["C"],
+      "explicacion": "La pregunta busca el proceso Git que más acelera las entregas. La opción C hace merge diario de ramas individuales a main, que es trunk-based development y evita conflictos grandes. Las opciones A y B integran solo antes de cada release y acumulan cambios. La D fusiona solo en un release mayor, así que retrasa la integración y el riesgo crece. Google recomienda ramas de vida corta.",
+      "referencias": ["c01-trunk-based", "c01-version-control"],
+      "notas": "Pregunta antes de revelar: ¿cada cuánto conviene unir el código? Deja que el grupo piense en lo que pasa si se acumulan tres semanas de cambios.",
+      "evidencia": "https://cloud.google.com/architecture/devops/devops-tech-trunk-based-development"
+    },
+    {
+      "numero": 260,
+      "titular": "¿Qué proceso Git acelera las entregas en una empresa grande?",
+      "respuesta": ["C"],
+      "explicacion": "La fuente marcaba D, con aprobación de un comité antes del merge. La investigación DORA de Google indica que los comités de aprobación no mejoran la calidad y frenan la entrega. Lo recomendado es revisión entre pares y merge diario a main, que es la opción C. A integra solo en el release, B trabaja con copias del repositorio y D espera aprobaciones formales.",
+      "referencias": ["c01-trunk-based"],
+      "notas": "Esta pregunta es una variante de la anterior, con una opción que añade un comité. Pide al grupo que explique por qué la aprobación formal no ayuda a entregar más rápido.",
+      "evidencia": "https://cloud.google.com/architecture/devops/devops-process-streamlining-change-approval"
+    },
+    {
+      "numero": 270,
+      "titular": "¿Qué repositorio integra IAM y permite fusiones frecuentes?",
+      "respuesta": ["A"],
+      "explicacion": "El escenario pide control de acceso con IAM, ciclos rápidos y merges frecuentes a main. Un repositorio de Cloud Source Repositories usa IAM de forma nativa y el trunk-based development evita ramas largas y conflictos. Las opciones B y D usan desarrollo por ramas largas, que acumulan conflictos. Las C y D añaden GitHub con espejo, una pieza extra que el requisito no pide.",
+      "referencias": ["c01-version-control", "c01-trunk-based"],
+      "notas": "Pregunta antigua con un producto cerrado a clientes nuevos desde el 17 de junio de 2024. Hoy una alternativa con IAM es Secure Source Manager, pero la idea evaluada, trunk-based, sigue igual. Se mantiene la respuesta de la fuente.",
+      "evidencia": "https://cloud.google.com/source-repositories/docs"
+    },
+    {
+      "numero": 119,
+      "titular": "¿Qué dos diseños deben tener microservicios componibles?",
+      "respuesta": ["B", "E"],
+      "explicacion": "Los microservicios componibles necesitan un contrato de API entre quien implementa y quien llama, opción B, y un esquema de versiones para permitir cambios incompatibles sin romper a los clientes, opción E. No hace falta usar el mismo lenguaje, opción A. La comunicación asíncrona obligatoria, opción C, no siempre sirve. Mantener instancias, opción D, es operación y no diseño.",
+      "referencias": ["c01-microservice-design", "c01-monolith-vs-micro"],
+      "notas": "Recuerda al grupo que es de selección doble. Pide dos palabras clave antes de revelar: contrato y versiones.",
+      "evidencia": "https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+    },
+    {
+      "numero": 36,
+      "titular": "¿Cómo pasar un monolito a microservicios con poco impacto?",
+      "respuesta": ["B"],
+      "explicacion": "Se busca eficiencia y bajo impacto en el negocio. Reemplazar las funciones por microservicios en fases es el patrón Strangler, que permite aprender de cada pieza sin tocar lo crítico, opción B. Autoscaling en Compute Engine, opción A, no cambia la arquitectura. Refactorizar todo de golpe, opción C, o construir aparte y cambiar al final, opción D, concentran el riesgo.",
+      "referencias": ["c01-strangler", "c01-monolith-vs-micro"],
+      "notas": "Pide que alguien explique el nombre del patrón con la imagen de la enredadera antes de mostrar la respuesta.",
+      "evidencia": "https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+    },
+    {
+      "numero": 121,
+      "titular": "¿Qué función conviene migrar primero en una tienda en línea?",
+      "respuesta": ["A"],
+      "explicacion": "El negocio vive de las ventas, así que la primera pieza debe tener bajo riesgo y pocas integraciones críticas. El catálogo de productos solo se conecta con el frontend y su base de datos, opción A. Pagos, opción B, cumplimiento de pedidos, opción C, y carrito, opción D, tocan dinero, inventario o terceros, y un fallo costaría ventas.",
+      "referencias": ["c01-strangler"],
+      "notas": "Pregunta clave de criterio. Insiste en que lo más importante no se migra primero, se migra primero lo que menos duele si falla.",
+      "evidencia": "https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+    },
+    {
+      "numero": 17,
+      "titular": "¿Cómo manejar un 429 de Cloud Storage en picos de carga?",
+      "respuesta": ["C"],
+      "explicacion": "Un 429 significa demasiadas solicitudes, un error temporal. La respuesta recomendada es reintentar con backoff exponencial truncado, opción C, que espacia los intentos hasta un máximo. Un encabezado cache-control, opción A, no evita el límite de tasa. Pedir cuota, opción B, no arregla fallos puntuales. Cambiar la clase a Multi-regional, opción D, no elimina el límite.",
+      "referencias": ["c01-backoff-table", "c01-retry-rules"],
+      "notas": "Escribe en la pizarra 429 y 5xx. Pregunta qué tienen en común: son errores que pueden pasar solos.",
+      "evidencia": "https://cloud.google.com/storage/docs/retry-strategy"
+    },
+    {
+      "numero": 93,
+      "titular": "¿Cómo reintentar los 503 de Cloud Storage como recomienda Google?",
+      "respuesta": ["C"],
+      "explicacion": "Un 503 es un fallo temporal. Google recomienda reintentar con intervalos que crecen hasta un máximo de intentos, opción C, para no saturar más al servicio. Reintentar en lote después de varios fallos, opción A, o a intervalo fijo, opción B, no se adapta a la carga. Reducir los intervalos, opción D, aumenta la presión sobre un servicio que ya sufre.",
+      "referencias": ["c01-backoff-table", "c01-retry-rules"],
+      "notas": "Basta con memorizar la palabra creciente. Pide que expliquen por qué decreciente sería lo contrario de lo que se necesita.",
+      "evidencia": "https://cloud.google.com/storage/docs/retry-strategy"
+    },
+    {
+      "numero": 160,
+      "titular": "¿Cómo hacer más resistente una subida que da 504?",
+      "respuesta": ["A"],
+      "explicacion": "Un 504 Gateway Timeout suele ser un problema transitorio de red o servidor. Envolver la llamada con un proceso de backoff exponencial, opción A, reintenta automáticamente con esperas crecientes. Una espera fija de un segundo, opción B, no se ajusta a la carga. Un botón de reintento, opción C, o encolar y avisar 10 minutos después, opción D, empeoran la experiencia.",
+      "referencias": ["c01-retry-rules", "c01-backoff-table"],
+      "notas": "Observa que las bibliotecas cliente suelen ya reintentar. La pregunta evalúa el concepto, no si debes implementarlo a mano.",
+      "evidencia": "https://cloud.google.com/storage/docs/retry-strategy"
+    },
+    {
+      "numero": 296,
+      "titular": "¿Cómo estabilizar la app tras un salto de errores 429?",
+      "respuesta": ["D"],
+      "explicacion": "El tráfico viral superó los límites de tasa de Cloud Storage y devolvió 429. La solución duradera es reintentar con backoff exponencial, opción D, y recuperarse sin saturar. Optimizar código, opción A, reduce llamadas, pero no protege ante picos. Comprimir y limitar a mano, opción B, es más trabajo. Migrar a Firestore, opción C, no sirve para videos e imágenes.",
+      "referencias": ["c01-retry-rules", "c01-backoff-table"],
+      "notas": "Hay varias respuestas razonables. Pide que identifiquen la palabra clave: resolver el error y mantener estabilidad a futuro.",
+      "evidencia": "https://cloud.google.com/storage/docs/retry-strategy"
+    },
+    {
+      "numero": 287,
+      "titular": "¿Cómo evitar errores 429 de Firestore ante una campaña?",
+      "respuesta": ["B"],
+      "explicacion": "Un 429 RESOURCE_EXHAUSTED indica que se superó una cuota o el ritmo de crecimiento. Para la campaña de la próxima semana, pedir más cuota es la acción administrativa más rápida y el backoff exponencial es la práctica de reintento recomendada, opción B. El backoff fijo, opciones A y C, no se adapta. Optimizar consultas, opciones C y D, tarda más.",
+      "referencias": ["c01-retry-rules", "c01-backoff-table"],
+      "notas": "La palabra clave es rápidamente. Aclara que optimizar consultas es buena idea, pero no cabe en una semana. Se mantiene la respuesta de la fuente.",
+      "evidencia": "https://cloud.google.com/firestore/docs/understand-error-codes"
+    },
+    {
+      "numero": 377,
+      "titular": "¿Cómo reconectar de forma resistente a Memorystore for Redis?",
+      "respuesta": ["D"],
+      "explicacion": "El enunciado pide que el cliente maneje las desconexiones con elegancia. Reconectar con backoff exponencial y jitter evita que muchos clientes golpeen el caché a la vez, y un caché del lado del cliente sirve datos durante cortes breves, opción D. Terminar la instancia, opción A, o esperar 60 segundos fijos, opción B, causan caídas. El failover, opción C, es de infraestructura y no resuelve la reconexión.",
+      "referencias": ["c01-backoff-table", "c01-caching"],
+      "notas": "Distingue entre lo que hace la infraestructura, como el failover, y lo que debe hacer el código cliente. La pregunta pide lo segundo.",
+      "evidencia": "https://cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+    },
+    {
+      "numero": 26,
+      "titular": "¿Cómo llamar a una API de terceros sin frenar la interfaz?",
+      "respuesta": ["B"],
+      "explicacion": "El widget es poco crítico y no debe retrasar el resto de la interfaz. Con la opción asíncrona en true la llamada no bloquea el hilo y, si hay timeout o error, se omite el widget, opción B. La opción asíncrona en false, opción A, bloquea el renderizado. Reintentar sin fin, opción C, retrasa y desperdicia recursos. Mostrar el error, opción D, estropea la experiencia.",
+      "referencias": ["c01-graceful-degradation", "c01-async-vs-sync"],
+      "notas": "Conecta con el ejemplo de las recomendaciones del curso: se oculta lo que falla y el resto sigue.",
+      "evidencia": "https://cloud.google.com/architecture/framework/reliability/build-highly-available-systems"
+    },
+    {
+      "numero": 237,
+      "titular": "¿Cómo cerrar la base de datos al apagar un Pod de GKE?",
+      "respuesta": ["A"],
+      "explicacion": "Al terminar un Pod, Kubernetes envía SIGTERM al proceso principal. Si el código procesa esa señal y cierra la conexión, el apagado es ordenado, opción A. Un PodDisruptionBudget, opción B, solo limita interrupciones voluntarias. Aumentar terminationGracePeriodSeconds, opción C, solo da más tiempo antes de SIGKILL. Un PreStop hook, opción D, retrasa pero no limpia por sí solo.",
+      "referencias": ["c01-graceful-shutdown", "c01-stateless"],
+      "notas": "Dibuja la línea de tiempo del slide anterior y pide que señalen dónde se cierra la conexión.",
+      "evidencia": "https://cloud.google.com/blog/products/containers-kubernetes/kubernetes-best-practices-terminating-with-grace"
+    },
+    {
+      "numero": 318,
+      "titular": "¿Cómo confirmar al instante la reserva de un asiento?",
+      "respuesta": ["D"],
+      "explicacion": "El requisito clave es la confirmación inmediata, que exige una respuesta síncrona. Una solicitud HTTP POST a un Application Load Balancer que reparte a un grupo de instancias procesa la reserva y responde en el momento, opción D. Cloud Tasks con Workflows, Pub/Sub con Eventarc o Cloud Storage con Cloud Run, opciones A, B y C, trabajan en segundo plano y no devuelven el resultado a quien espera.",
+      "referencias": ["c01-async-vs-sync", "c01-event-driven"],
+      "notas": "Pregunta clásica de contraste. Subraya la palabra inmediata antes de leer las opciones.",
+      "evidencia": "https://cloud.google.com/architecture/framework/reliability"
+    },
+    {
+      "numero": 374,
+      "titular": "¿Cómo confirmar al instante la reserva de un asiento? (variante)",
+      "respuesta": ["B"],
+      "explicacion": "Es el mismo escenario con opciones reordenadas. La confirmación inmediata exige comunicación síncrona, que una solicitud HTTP POST a un Application Load Balancer y su servicio de backend proporcionan, opción B. Cloud Storage con un evento, Cloud Tasks con Workflows o un tema de Pub/Sub, opciones A, C y D, procesan en segundo plano, por lo que el cliente no recibe la respuesta en el momento.",
+      "referencias": ["c01-async-vs-sync"],
+      "notas": "Esta es una variante de la pregunta anterior. Cambia el orden y la redacción de las opciones, pero la respuesta sigue siendo la ruta síncrona.",
+      "evidencia": "https://cloud.google.com/architecture/framework/reliability"
+    },
+    {
+      "numero": 18,
+      "titular": "¿Qué estilo de API conviene para apps móviles?",
+      "respuesta": ["C"],
+      "explicacion": "Se pide HTTPS, bajo costo de ancho de banda e integración sencilla con móviles. gRPC usa Protocol Buffers, un formato binario compacto, funciona sobre HTTP/2 con TLS y genera clientes para ambas plataformas, opción C. REST, opción A, envía JSON más pesado. MQTT, opción B, es para dispositivos IoT. La opción D es un protocolo antiguo con mensajes de texto voluminosos.",
+      "referencias": ["c01-api-styles"],
+      "notas": "Pregunta de criterio. REST también funciona, pero el requisito del ancho de banda inclina la decisión hacia gRPC. La respuesta de la fuente se mantiene.",
+      "evidencia": "https://cloud.google.com/endpoints/docs/grpc/about-grpc"
+    },
+    {
+      "numero": 355,
+      "titular": "¿Cómo evaluar la resiliencia ante un fallo inesperado?",
+      "respuesta": ["B"],
+      "explicacion": "El equipo quiere saber cómo se comporta la aplicación ante un fallo no previsto. Chaos engineering introduce fallos a propósito y observa la recuperación, opción B. Las pruebas de extremo a extremo, opción A, y las unitarias, opción C, comprueban funciones y no la tolerancia a fallos. Las pruebas de carga con JMeter, opción D, miden el rendimiento bajo tráfico y no los fallos.",
+      "referencias": ["c01-resilience-testing"],
+      "notas": "Pregunta antes de revelar: ¿qué prueba rompe algo a propósito? Las demás comprueban que todo va bien.",
+      "evidencia": "https://cloud.google.com/architecture/framework/reliability"
+    },
+    {
+      "numero": 29,
+      "titular": "¿Qué estructura suma montos por número de cuenta?",
+      "respuesta": ["B"],
+      "explicacion": "Hay que acumular importes por cuenta única de forma eficiente. Una tabla hash busca y actualiza la clave en tiempo casi constante, opción B. Una lista enlazada, opción A, recorre nodos uno por uno. Un arreglo bidimensional, opción C, no busca por clave. Una cadena separada por comas, opción D, obliga a analizar texto en cada paso.",
+      "referencias": ["c01-data-structures"],
+      "notas": "Es una pregunta de programación general que quizá se acomode mejor en el repaso final del módulo. Se deja aquí como código eficiente.",
+      "evidencia": "https://cloud.google.com/architecture/framework/performance-optimization"
+    }
+  ]
+}
