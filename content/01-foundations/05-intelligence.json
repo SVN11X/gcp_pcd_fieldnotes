@@ -1,0 +1,999 @@
+{
+  "notas_portadilla": "ESCENARIO: este capítulo explica cómo darle inteligencia a tu aplicación sin ser experto en ML. Primero las APIs preentrenadas, como contratar especialistas ya formados. Luego la IA generativa con Gemini y por último el lab Bookshelf, donde sumas inicio de sesión con OAuth y traducción. DICCIONARIO: el capítulo corresponde al módulo 5 del curso Developing Applications with Google Cloud Foundations. Documentación: https://cloud.google.com/products/ai",
+  "terminos": [
+    {
+      "termino": "REST",
+      "definicion": "Estilo de API por HTTP: envías una solicitud y recibes una respuesta, casi siempre en JSON."
+    },
+    {
+      "termino": "OCR",
+      "definicion": "Reconocimiento óptico de caracteres: convierte el texto de una imagen en texto editable."
+    },
+    {
+      "termino": "SafeSearch",
+      "definicion": "Función de Vision API que puntúa si una imagen tiene contenido adulto, violento o explícito."
+    },
+    {
+      "termino": "AutoML",
+      "definicion": "Servicio que entrena modelos con tus datos sin que escribas código de ML."
+    },
+    {
+      "termino": "TensorFlow",
+      "definicion": "Marco de código abierto para construir y entrenar modelos de ML."
+    },
+    {
+      "termino": "PyTorch",
+      "definicion": "Marco de código abierto para construir y entrenar redes neuronales."
+    },
+    {
+      "termino": "Eventarc",
+      "definicion": "Servicio que detecta eventos, como un archivo nuevo, y los envía a un destino."
+    },
+    {
+      "termino": "Workflows",
+      "definicion": "Servicio que ejecuta en orden una serie de pasos que defines en un archivo."
+    },
+    {
+      "termino": "foundation model",
+      "definicion": "Modelo grande entrenado con datos masivos que sirve de base para muchas tareas."
+    },
+    {
+      "termino": "LLM",
+      "definicion": "Modelo de lenguaje grande: foundation model entrenado con texto."
+    },
+    {
+      "termino": "fine-tuning",
+      "definicion": "Ajuste fino: entrenar un modelo ya preentrenado con pocos datos de tu campo."
+    },
+    {
+      "termino": "prompt",
+      "definicion": "Instrucción que envías al modelo de IA generativa."
+    },
+    {
+      "termino": "token",
+      "definicion": "Trozo pequeño de texto con el que el modelo lee, escribe y mide el uso."
+    },
+    {
+      "termino": "grounding",
+      "definicion": "Anclar la respuesta del modelo a fuentes reales para que no invente."
+    },
+    {
+      "termino": "Vertex AI",
+      "definicion": "Plataforma de Google Cloud para usar y entrenar modelos de IA, entre ellos Gemini."
+    },
+    {
+      "termino": "Gemini",
+      "definicion": "Familia de modelos de IA generativa de Google, capaces de manejar texto, imagen, audio y video."
+    },
+    {
+      "termino": "OAuth",
+      "definicion": "Protocolo para que un usuario autorice a una app a usar su cuenta sin darle su contraseña."
+    },
+    {
+      "termino": "Secret Manager",
+      "definicion": "Servicio que guarda claves, contraseñas y certificados con control de acceso."
+    },
+    {
+      "termino": "Translation API",
+      "definicion": "API que traduce texto a más de 100 idiomas y detecta el idioma original."
+    },
+    {
+      "termino": "GKE",
+      "definicion": "Google Kubernetes Engine: ejecuta contenedores en clústeres administrados."
+    },
+    {
+      "termino": "URI",
+      "definicion": "Dirección que identifica un recurso, como la ruta a la que Google devuelve al usuario."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "kpi_heroe",
+      "id": "c05-pretrained-hero",
+      "subtema": "APIs preentrenadas",
+      "titular": "Con una [[API]] preentrenada añades IA sin entrenar ningún modelo",
+      "pregunta": "¿Cuándo conviene usar un modelo ya entrenado en lugar de crear el tuyo?",
+      "kpis": [
+        {
+          "valor": "0 modelos",
+          "etiqueta": "Entrenados por ti",
+          "evidencia": "Google ya los entrenó con datos masivos",
+          "color": "azul"
+        },
+        {
+          "valor": "110",
+          "etiqueta": "Idiomas y variantes en Speech-to-Text",
+          "evidencia": "Transcribe voz de usuarios de todo el mundo",
+          "color": "verde"
+        },
+        {
+          "valor": "100+",
+          "etiqueta": "Idiomas en Translation API",
+          "evidencia": "Traduce y detecta el idioma del texto",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: imagina que necesitas un traductor para tu tienda. Puedes estudiar diez años para ser traductor, o contratar a uno que ya sabe. Un modelo preentrenado es ese traductor ya formado: Google lo entrenó y tú solo lo llamas por internet. Con el primer clic aparece la cifra de modelos que entrenas, cero. Con el segundo, los 110 idiomas y variantes de Speech-to-Text. Con el tercero, los más de 100 idiomas de Translation. DICCIONARIO: el curso resume la regla así: usa APIs preentrenadas para visión, voz, video y lenguaje natural, y entrena un modelo propio solo si tu tarea es muy específica. No necesitas saber ML para invocarlas. Documentación: https://cloud.google.com/products/ai"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-train-vs-api",
+      "subtema": "Entrenar o llamar",
+      "titular": "Entrenar tu propio modelo cuesta mucho más que llamar una [[API]] lista",
+      "criterios": [
+        {
+          "criterio": "Datos necesarios",
+          "actual": "Miles de ejemplos etiquetados por tu equipo",
+          "propuesta": "Ninguno propio, solo la imagen o el texto a analizar",
+          "delta": "Sin etiquetar",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Conocimiento de ML",
+          "actual": "Equipo que diseña y ajusta redes neuronales",
+          "propuesta": "Una llamada REST o una biblioteca cliente",
+          "delta": "Sin experto",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Tiempo hasta usarlo",
+          "actual": "Semanas de preparación y entrenamiento",
+          "propuesta": "Habilitas la API y envías la primera solicitud",
+          "delta": "Mucho menor",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: compara dos caminos para reconocer objetos en fotos. En el primero reúnes miles de fotos, las etiquetas una a una y entrenas. En el segundo envías la foto a Vision API y recibes la respuesta. Primer clic: la fila de datos. Segundo clic: el conocimiento de ML. Tercer clic: el tiempo. Analogía: comprar pan en la panadería o sembrar el trigo. DICCIONARIO: REST es un estilo de API por HTTP. Envías una solicitud JSON y recibes una respuesta JSON. Entrena un modelo propio, con AutoML o código, solo cuando la tarea es muy propia de tu negocio y las APIs generales no la resuelven. Las APIs preentrenadas se habilitan con gcloud services enable. Documentación: https://cloud.google.com/vision/docs"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c05-ml-apis-table",
+      "subtema": "Catálogo de APIs",
+      "titular": "Cada [[API]] preentrenada recibe un tipo de dato y devuelve otro",
+      "encabezados": [
+        "API",
+        "Recibe",
+        "Devuelve"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Vision",
+          "Imagen",
+          "Etiquetas, texto y rostros"
+        ],
+        [
+          "Natural Language",
+          "Texto",
+          "Entidades y sentimiento"
+        ],
+        [
+          "Speech-to-Text",
+          "Audio",
+          "Texto transcrito"
+        ],
+        [
+          "Text-to-Speech",
+          "Texto",
+          "Audio hablado"
+        ],
+        [
+          "Translation",
+          "Texto",
+          "Texto en otro idioma"
+        ],
+        [
+          "Video Intelligence",
+          "Video",
+          "Entidades por toma o cuadro"
+        ]
+      ],
+      "notas": "ESCENARIO: esta tabla es el mapa de la cocina. Antes de elegir, pregunta qué te llega y qué necesitas. Si llega una foto, Vision. Si llega una opinión escrita, Natural Language. Si llega una grabación, Speech-to-Text. Cada clic revela una fila. Analogía: son seis herramientas de una caja, cada una con una sola función. DICCIONARIO: Vision API etiqueta objetos, lee texto, detecta puntos de referencia, logotipos, rostros y contenido explícito. Natural Language extrae entidades, sentimiento y sintaxis y puede clasificar texto. Text-to-Speech convierte texto en audio. Video Intelligence anota videos guardados en Cloud Storage a nivel de toma, cuadro o video. Todas devuelven JSON. Documentación: https://cloud.google.com/natural-language/docs"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-vision-features",
+      "subtema": "Vision API",
+      "titular": "Vision API describe una imagen y detecta contenido [[inapropiado]] con SafeSearch",
+      "idea_clave": {
+        "etiqueta": "Una imagen entra",
+        "texto": "Un JSON con atributos de la imagen sale."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Objetos",
+          "titulo": "Etiquetas",
+          "detalle": "Dice qué hay: perro, playa, coche.",
+          "color_hex": "#4285F4",
+          "icono": "label_important"
+        },
+        {
+          "etiqueta": "Texto",
+          "titulo": "OCR",
+          "detalle": "Lee letras dentro de fotos y documentos.",
+          "color_hex": "#34A853",
+          "icono": "text_snippet"
+        },
+        {
+          "etiqueta": "Lugares y marcas",
+          "titulo": "Puntos de referencia y logos",
+          "detalle": "Reconoce monumentos y marcas conocidas.",
+          "color_hex": "#1A73E8",
+          "icono": "pin_drop"
+        },
+        {
+          "etiqueta": "Moderación",
+          "titulo": "SafeSearch",
+          "detalle": "Puntúa contenido adulto, violento o explícito.",
+          "color_hex": "#EA4335",
+          "icono": "shield"
+        }
+      ],
+      "notas": "ESCENARIO: piensa en un portero de discoteca que mira cada foto antes de dejarla pasar. Vision API hace eso y más. Cada clic muestra una capacidad: etiquetas, lectura de texto, lugares y logos, y moderación. La que más sale en examen es SafeSearch, que devuelve una probabilidad por categoría, como adulto, violencia o contenido médico. DICCIONARIO: OCR significa reconocimiento óptico de caracteres, o sea, convertir letras de una imagen en texto. La API también detecta rostros y sus emociones. Puedes enviar la imagen como bytes o como ruta gs:// de Cloud Storage. Para moderar fotos de perfil, usa detección de SafeSearch. Documentación: https://cloud.google.com/vision/docs/features-list"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-vision-terminal",
+      "subtema": "Probar Vision",
+      "titular": "Probar [[Vision API]] desde Cloud Shell toma tres comandos",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Habilita la API en tu proyecto",
+          "gcloud services enable vision.googleapis.com",
+          "# 2. Pide etiquetas de una imagen guardada",
+          "gcloud ml vision detect-labels gs://mi-bucket/foto.jpg",
+          "# 3. Revisa si el contenido es apropiado",
+          "gcloud ml vision detect-safe-search gs://mi-bucket/foto.jpg"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Habilita la API",
+          "detalle": "Cada proyecto activa las APIs que usa.",
+          "icono": "api"
+        },
+        {
+          "titulo": "Pide etiquetas",
+          "detalle": "La respuesta lista objetos con su confianza.",
+          "icono": "image"
+        },
+        {
+          "titulo": "Revisa SafeSearch",
+          "detalle": "Cada categoría llega con una probabilidad.",
+          "icono": "verified_user"
+        }
+      ],
+      "hallazgo": "una API de ML se usa como cualquier otra: habilitar, autenticar y llamar.",
+      "notas": "ESCENARIO: antes de escribir código, prueba la API con gcloud, como probar una receta con un huevo antes de hacer cien. Primer clic: habilitas la API, sin esto recibes error de API desactivada. Segundo clic: pides etiquetas de una foto en Cloud Storage. Tercer clic: pides SafeSearch para ver si hay contenido inapropiado. DICCIONARIO: el nombre del servicio es vision.googleapis.com. Los comandos gcloud ml vision detect-labels y detect-safe-search aceptan una ruta local o gs://. En código usarías la biblioteca cliente, que añade autenticación y reintentos. Cada respuesta es JSON con puntuaciones entre 0 y 1 en labels y categorías de probabilidad en SafeSearch. Documentación: https://cloud.google.com/vision/docs/detecting-safe-search"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-speech-text-video",
+      "subtema": "Voz, texto y video",
+      "titular": "Voz, lenguaje y video tienen su propia [[API]] preentrenada",
+      "idea_clave": {
+        "etiqueta": "Regla práctica",
+        "texto": "Elige la API por el tipo de dato de entrada."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Texto",
+          "titulo": "Natural Language",
+          "detalle": "Extrae entidades, sentimiento e intención de opiniones.",
+          "color_hex": "#4285F4",
+          "icono": "article"
+        },
+        {
+          "etiqueta": "Audio a texto",
+          "titulo": "Speech-to-Text",
+          "detalle": "Transcribe voz en 110 idiomas y variantes.",
+          "color_hex": "#34A853",
+          "icono": "mic"
+        },
+        {
+          "etiqueta": "Texto a audio",
+          "titulo": "Text-to-Speech",
+          "detalle": "Convierte texto en voz natural para tu app.",
+          "color_hex": "#1A73E8",
+          "icono": "chat"
+        },
+        {
+          "etiqueta": "Video",
+          "titulo": "Video Intelligence",
+          "detalle": "Etiqueta entidades y dice cuándo aparecen.",
+          "color_hex": "#EA4335",
+          "icono": "play_circle"
+        }
+      ],
+      "notas": "ESCENARIO: cuatro sentidos para tu aplicación. Natural Language lee, Speech-to-Text escucha, Text-to-Speech habla y Video Intelligence mira videos. Cada clic enciende una tarjeta. Ejemplo del curso: analizar opiniones en redes sociales para saber si a la gente le gusta tu producto, o transcribir lo que un usuario dicta al micrófono. DICCIONARIO: Natural Language devuelve entidades, sentimiento y sintaxis. Speech-to-Text permite dictado, comandos por voz y transcribir archivos de audio. Video Intelligence anota videos guardados en Cloud Storage y marca el momento en que aparece cada entidad. Todas se invocan por REST con JSON o con bibliotecas cliente. Documentación: https://cloud.google.com/speech-to-text/docs"
+    },
+    {
+      "tipo": "capas",
+      "id": "c05-ai-ladder",
+      "subtema": "Niveles de IA",
+      "titular": "Elige entre cuatro niveles según cuántos datos y control necesitas",
+      "capas": [
+        {
+          "titulo": "API preentrenada",
+          "detalle": "Vision, Speech y Translation: llamas y recibes.",
+          "icono": "api"
+        },
+        {
+          "titulo": "Document AI",
+          "detalle": "Convierte documentos sueltos en datos estructurados.",
+          "icono": "description"
+        },
+        {
+          "titulo": "AutoML",
+          "detalle": "Entrenas con tus datos sin escribir código.",
+          "icono": "auto_awesome"
+        },
+        {
+          "titulo": "Modelo propio",
+          "detalle": "TensorFlow o PyTorch cuando necesitas control total.",
+          "icono": "model_training"
+        }
+      ],
+      "notas": "ESCENARIO: una escalera de esfuerzo. Abajo es lo más fácil, arriba lo más personalizado. Primer clic: la API preentrenada, sin datos tuyos. Segundo: Document AI, que lee facturas o formularios y entrega campos ordenados. Tercero: AutoML, donde subes imágenes, tablas o videos propios y Google entrena por ti sin código. Cuarto: tu propio modelo. Regla: empieza por el escalón más bajo que resuelva el problema. DICCIONARIO: AutoML se usa dentro de Vertex AI. TensorFlow y PyTorch son marcos de código abierto para construir redes neuronales. Document AI transforma datos no estructurados en estructurados. Translation API traduce en tiempo real. Documentación: https://cloud.google.com/vertex-ai/docs/start/automl-users"
+    },
+    {
+      "tipo": "arquitectura",
+      "id": "c05-app-calls-api",
+      "subtema": "Llamar desde la app",
+      "titular": "Tu app llama a las [[APIs]] de ML con su propia cuenta de servicio",
+      "servicios_2026": [
+        {
+          "servicio": "Cloud Run",
+          "funcion_cotidiana": "Ejecuta tu app",
+          "icon_type": "core",
+          "icon_id": "cloud-run",
+          "zona": "1. Tu aplicación"
+        },
+        {
+          "servicio": "Cloud Storage",
+          "funcion_cotidiana": "Guarda imágenes",
+          "icon_type": "core",
+          "icon_id": "cloud-storage",
+          "zona": "1. Tu aplicación"
+        },
+        {
+          "servicio": "Cloud IAM",
+          "funcion_cotidiana": "Da el rol mínimo",
+          "icon_type": "category",
+          "icon_id": "security-identity",
+          "zona": "2. Identidad"
+        },
+        {
+          "servicio": "Vision API",
+          "funcion_cotidiana": "Analiza imágenes",
+          "icon_type": "category",
+          "icon_id": "ai-machine-learning",
+          "zona": "3. Inteligencia"
+        },
+        {
+          "servicio": "Translation API",
+          "funcion_cotidiana": "Traduce texto",
+          "icon_type": "category",
+          "icon_id": "ai-machine-learning",
+          "zona": "3. Inteligencia"
+        }
+      ],
+      "resumen": "La app se identifica con una cuenta de servicio y solo recibe el rol que necesita.",
+      "notas": "ESCENARIO: tu app es un empleado nuevo. No usa tu contraseña personal, tiene su propia credencial, la cuenta de servicio, y un rol que solo le permite lo necesario. Primer clic: la app y sus imágenes. Segundo: la identidad con el rol mínimo. Tercer clic: las APIs de inteligencia. DICCIONARIO: en Cloud Run, Compute Engine o GKE la app usa la cuenta de servicio asociada al recurso y las bibliotecas cliente la encuentran solas con las credenciales por defecto. En local usas gcloud auth application-default login. Nunca guardes llaves JSON en el código. Concede roles como roles/cloudtranslate.user, no Owner. Documentación: https://cloud.google.com/docs/authentication/application-default-credentials"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-client-library-setup",
+      "subtema": "Biblioteca cliente",
+      "titular": "Una cuenta de servicio y una [[biblioteca cliente]] bastan para llamar la API",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Crea la cuenta de servicio de la app",
+          "gcloud iam service-accounts create bookshelf-app",
+          "# 2. Dale solo el rol necesario",
+          "gcloud projects add-iam-policy-binding PROJECT_ID --member=serviceAccount:bookshelf-app@PROJECT_ID.iam.gserviceaccount.com --role=roles/cloudtranslate.user",
+          "# 3. Instala la biblioteca cliente",
+          "pip3 install google-cloud-translate"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Crea la identidad",
+          "detalle": "La app no usa cuentas de personas.",
+          "icono": "manage_accounts"
+        },
+        {
+          "titulo": "Asigna un rol",
+          "detalle": "Solo el permiso que la tarea exige.",
+          "icono": "key"
+        },
+        {
+          "titulo": "Instala la biblioteca",
+          "detalle": "Maneja autenticación y reintentos por ti.",
+          "icono": "extension"
+        }
+      ],
+      "hallazgo": "las bibliotecas cliente son la vía recomendada para llamar APIs de Google Cloud.",
+      "notas": "ESCENARIO: tres pasos como sacar una credencial de trabajo. Primero creas la identidad de la app, luego le das un rol y por último instalas la biblioteca que sabe hablar con la API. Cada paso aparece con un clic. DICCIONARIO: el lab del curso usa google-cloud-translate con Python y TranslationServiceClient. Las bibliotecas cliente siguen las convenciones de cada lenguaje y se encargan de autenticación, comunicación de bajo nivel y reintentos. Sustituye PROJECT_ID por tu proyecto. El rol roles/cloudtranslate.user permite usar Translation API. Aplica el principio de mínimo privilegio. Alternativa: llamar la API REST con un token de acceso, más trabajo manual. Documentación: https://cloud.google.com/apis/docs/client-libraries-explained"
+    },
+    {
+      "tipo": "arquitectura",
+      "id": "c05-event-driven-vision",
+      "subtema": "Procesar al subir",
+      "titular": "Eventarc y Workflows revisan cada imagen subida sin servidores [[propios]]",
+      "servicios_2026": [
+        {
+          "servicio": "Cloud Storage",
+          "funcion_cotidiana": "Recibe la imagen",
+          "icon_type": "core",
+          "icon_id": "cloud-storage",
+          "zona": "1. Subida"
+        },
+        {
+          "servicio": "Eventarc",
+          "funcion_cotidiana": "Detecta el evento",
+          "icon_type": "category",
+          "icon_id": "integration-services",
+          "zona": "2. Disparo"
+        },
+        {
+          "servicio": "Workflows",
+          "funcion_cotidiana": "Ordena los pasos",
+          "icon_type": "category",
+          "icon_id": "integration-services",
+          "zona": "3. Orquestación"
+        },
+        {
+          "servicio": "Cloud Run",
+          "funcion_cotidiana": "Ejecuta cada paso",
+          "icon_type": "core",
+          "icon_id": "cloud-run",
+          "zona": "4. Pasos"
+        },
+        {
+          "servicio": "Vision API",
+          "funcion_cotidiana": "Etiqueta la imagen",
+          "icon_type": "category",
+          "icon_id": "ai-machine-learning",
+          "zona": "4. Pasos"
+        }
+      ],
+      "resumen": "Agregar marca de agua o compresión es sumar un paso al workflow, sin tocar el resto.",
+      "notas": "ESCENARIO: una línea de ensamblaje. La foto llega a la cinta, un sensor la detecta y un supervisor reparte los pasos. Cloud Storage es la cinta, Eventarc el sensor, Workflows el supervisor y las funciones hacen cada tarea, como llamar a Vision API. Un clic por zona. DICCIONARIO: Eventarc conecta un evento, por ejemplo un objeto nuevo en un bucket, con un destino como Workflows. Workflows define en un archivo la secuencia de pasos y llama a Cloud Run functions u otras APIs. Es serverless, así que no administras infraestructura. Para añadir pasos solo editas el workflow. Es la respuesta del examen para flujos que crecerán. Documentación: https://cloud.google.com/eventarc/docs/workflows/quickstart-storage"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-eventarc-workflows",
+      "subtema": "Elegir orquestación",
+      "titular": "Un workflow ordena los pasos mejor que funciones que se llaman entre sí",
+      "idea_clave": {
+        "etiqueta": "Para el examen",
+        "texto": "Varios pasos que cambiarán piden Eventarc más Workflows."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Sensor",
+          "titulo": "Eventarc",
+          "detalle": "Convierte una subida en un evento hacia Workflows.",
+          "color_hex": "#4285F4",
+          "icono": "bolt"
+        },
+        {
+          "etiqueta": "Director",
+          "titulo": "Workflows",
+          "detalle": "Define el orden de los pasos y reintentos.",
+          "color_hex": "#34A853",
+          "icono": "account_tree"
+        },
+        {
+          "etiqueta": "Descartado",
+          "titulo": "Servidor propio",
+          "detalle": "Obliga a administrar código y capacidad.",
+          "color_hex": "#EA4335",
+          "icono": "dns"
+        }
+      ],
+      "notas": "ESCENARIO: compara un director de orquesta con músicos que se avisan entre sí. Con director, agregar un instrumento es cambiar la partitura. Sin director, hay que reensayar a todos. Primer clic: Eventarc como sensor. Segundo clic: Workflows como director. Tercero: por qué descartar el servidor propio. DICCIONARIO: otras opciones válidas en general son Pub/Sub con GKE o varias Cloud Run, pero suman operación y acoplamiento. Workflows tiene reintentos, condiciones y manejo de errores incorporados. Eventarc admite eventos de Cloud Storage, Pub/Sub y registros de auditoría. El criterio de examen es simplificar la orquestación y minimizar la operación. Documentación: https://cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c05-review-ml",
+      "subtema": "Repaso de ML",
+      "titular": "Repaso rápido: ¿qué [[API]] eliges en cada caso?",
+      "preguntas": [
+        {
+          "pregunta": "Detectar fotos de perfil inapropiadas",
+          "respuesta": "Vision API con SafeSearch."
+        },
+        {
+          "pregunta": "Saber si una opinión es positiva",
+          "respuesta": "Natural Language, análisis de sentimiento."
+        },
+        {
+          "pregunta": "Transcribir una llamada grabada",
+          "respuesta": "Speech-to-Text."
+        },
+        {
+          "pregunta": "Identificar cuándo aparece un objeto en un video",
+          "respuesta": "Video Intelligence."
+        }
+      ],
+      "notas": "ESCENARIO: pide al grupo que responda en voz alta antes de cada clic. Cada respuesta aparece con un clic. Es práctica de recuperación: recordar sin mirar fija mejor que releer. Analogía: es como repasar con tarjetas de memoria antes de un examen. DICCIONARIO: el examen suele describir un problema de negocio sin nombrar la API. Busca el tipo de dato: imagen, texto, audio o video. SafeSearch es una función de Vision API, no una API aparte. Para sentimiento usa Natural Language. Para audio a texto usa Speech-to-Text. Video Intelligence marca entidades por toma, cuadro o video completo. Documentación: https://cloud.google.com/vision/docs/detecting-safe-search"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-genai-intro",
+      "subtema": "IA generativa",
+      "titular": "La IA generativa crea contenido nuevo desde un [[foundation model]] ya entrenado",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-computer-circuit-board-with-a-brain-on-it.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Entrenamiento masivo",
+          "detalle": "Aprende de enormes cantidades de texto, imágenes y audio.",
+          "icono": "model_training"
+        },
+        {
+          "titulo": "Foundation model",
+          "detalle": "Un LLM sirve para tareas generales de lenguaje.",
+          "icono": "psychology"
+        },
+        {
+          "titulo": "Ajuste fino",
+          "detalle": "Un fine-tuning con pocos datos lo especializa en tu campo.",
+          "icono": "tune"
+        }
+      ],
+      "hallazgo": "el modelo base se reutiliza y tú solo lo adaptas.",
+      "notas": "ESCENARIO: piensa en un estudiante que leyó media biblioteca. Sabe de todo un poco y puede escribir sobre casi cualquier tema. Si después le das un curso corto sobre medicina, se vuelve más preciso en ese campo. Primer clic: el entrenamiento masivo. Segundo clic: el foundation model. Tercer clic: el ajuste fino. DICCIONARIO: un LLM, modelo de lenguaje grande, es el foundation model más popular y se entrena solo con texto. Grande significa dos cosas: conjuntos de datos del orden de petabytes y miles de millones de parámetros, que son la memoria del modelo. Preentrenado en general, ajustado con un conjunto mucho menor. Documentación: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/overview"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-three-ways",
+      "subtema": "Tres formas de programar",
+      "titular": "La IA generativa cambia reglas escritas por [[conocimiento]] aprendido",
+      "criterios": [
+        {
+          "criterio": "Programación clásica",
+          "actual": "Tú escribes todas las reglas del gato: patas, orejas, pelo",
+          "propuesta": "Imposible cubrir todos los casos",
+          "delta": "Frágil",
+          "delta_color": "rojo"
+        },
+        {
+          "criterio": "Aprendizaje automático",
+          "actual": "Das miles de fotos con su respuesta",
+          "propuesta": "La máquina descubre las reglas, para una sola tarea",
+          "delta": "Tarea única",
+          "delta_color": "amarillo"
+        },
+        {
+          "criterio": "IA generativa",
+          "actual": "Das enormes datos de varios tipos",
+          "propuesta": "El modelo aprende conceptos y responde a tu prompt",
+          "delta": "General",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: explicar qué es un gato a una persona. Con programación clásica le entregas una lista de reglas, pero siempre aparece un gato que no cumple alguna. Con aprendizaje automático le muestras mil fotos y descubre el patrón, pero solo sirve para detectar gatos. Con IA generativa aprende tanto que puede describir un gato, escribir un poema o resumir un texto. Un clic por fila. DICCIONARIO: un prompt es la instrucción que envías al modelo. El curso destaca que el modelo predice la respuesta esperada y genera contenido nuevo. Multimodal significa que acepta varios tipos de datos, como texto e imágenes. Documentación: https://cloud.google.com/discover/what-is-generative-ai"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-prompt-token",
+      "subtema": "Prompts y tokens",
+      "titular": "Un prompt es tu instrucción y el modelo la procesa en [[tokens]]",
+      "idea_clave": {
+        "etiqueta": "Idea clave",
+        "texto": "Mejor instrucción, mejor respuesta, y más tokens cuestan más."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Entrada",
+          "titulo": "Prompt",
+          "detalle": "Texto o imagen con la tarea, el contexto y el formato deseado.",
+          "color_hex": "#4285F4",
+          "icono": "edit_note"
+        },
+        {
+          "etiqueta": "Unidad",
+          "titulo": "Token",
+          "detalle": "Trozo pequeño de texto que el modelo lee y escribe.",
+          "color_hex": "#34A853",
+          "icono": "token"
+        },
+        {
+          "etiqueta": "Límite",
+          "titulo": "Ventana de contexto",
+          "detalle": "Cuántos tokens caben entre entrada y respuesta.",
+          "color_hex": "#1A73E8",
+          "icono": "data_usage"
+        }
+      ],
+      "notas": "ESCENARIO: escribir un prompt es dar una orden a un asistente muy capaz pero literal. Si dices solo resume, recibirás algo al azar. Si dices resume en tres frases para un cliente, mejora. Primer clic: el prompt. Segundo: el token, como las sílabas con que el modelo lee. Tercer clic: la ventana de contexto, el tamaño de su mesa de trabajo. DICCIONARIO: el costo y los límites de la API de Gemini se miden en tokens de entrada y de salida. Una palabra suele usar uno o más tokens. Buenas prácticas: da contexto, ejemplos y el formato de salida. Si excedes la ventana de contexto, la solicitud falla o se trunca. Documentación: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/prompts/introduction-prompt-design"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c05-grounding-responsible",
+      "subtema": "Confiar en la IA",
+      "titular": "Grounding reduce las alucinaciones y la IA responsable protege a tus usuarios",
+      "columnas": [
+        {
+          "titulo": "Alucinación",
+          "color": "#EA4335",
+          "vinetas": [
+            "El modelo inventa datos con seguridad.",
+            "Pasa cuando no conoce la respuesta."
+          ],
+          "icono": "warning"
+        },
+        {
+          "titulo": "Grounding",
+          "color": "#34A853",
+          "vinetas": [
+            "Ancla la respuesta a fuentes reales.",
+            "Usa tus documentos o buscador."
+          ],
+          "icono": "fact_check"
+        },
+        {
+          "titulo": "IA responsable",
+          "color": "#4285F4",
+          "vinetas": [
+            "Filtros de seguridad y revisión humana.",
+            "Privacidad y datos justos."
+          ],
+          "icono": "verified_user"
+        }
+      ],
+      "notas": "ESCENARIO: un estudiante que no sabe la respuesta y la inventa con mucha seguridad. Eso es una alucinación. Grounding es pedirle que responda solo con el libro abierto. Primer clic: el problema. Segundo clic: la solución con fuentes. Tercer clic: las reglas de uso responsable. DICCIONARIO: en Vertex AI el grounding conecta Gemini con Google Search o con tus propios datos, y devuelve citas. Los filtros de seguridad bloquean contenido dañino y se configuran en la solicitud. Revisa siempre las respuestas en decisiones sensibles, protege datos personales y prueba sesgos. Ninguna técnica elimina las alucinaciones por completo. Documentación: https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/overview"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c05-genai-uses",
+      "subtema": "Usos en aplicaciones",
+      "titular": "La IA generativa sirve a tu app y también acelera tu [[código]]",
+      "encabezados": [
+        "Uso",
+        "Ejemplo"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Crear",
+          "Cuentos, imágenes y textos de producto"
+        ],
+        [
+          "Resumir",
+          "Videos, audios y párrafos largos"
+        ],
+        [
+          "Buscar",
+          "Documentos o productos por descripción"
+        ],
+        [
+          "Automatizar",
+          "Clasificar opiniones y abrir tickets"
+        ],
+        [
+          "Asistir al código",
+          "Generar, explicar, completar y traducir código"
+        ]
+      ],
+      "notas": "ESCENARIO: cinco cosas que un ayudante inteligente puede hacer por tu aplicación. Un clic por fila. Las cuatro primeras son funciones para tus usuarios. La última es para ti: el asistente de código es como un compañero experto sentado a tu lado. DICCIONARIO: el curso enumera para asistentes de código: generación desde una descripción, pruebas unitarias, documentación, notas de versión, explicación, corrección de errores, finalización mientras escribes y traducción entre lenguajes. Gemini ofrece esa ayuda para escribir código más rápido. Revisa siempre el código generado antes de desplegarlo. Documentación: https://cloud.google.com/products/gemini/code-assist"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-gemini-vertex",
+      "subtema": "Gemini en Vertex AI",
+      "titular": "Gemini en [[Vertex AI]] ofrece modelos multimodales listos para tu código",
+      "visual": {
+        "imagen": "assets/photos/collected/wikimedia-tpu-v4.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Elige el modelo",
+          "detalle": "Hay variantes más rápidas y otras más capaces.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Envía el prompt",
+          "detalle": "Texto, imágenes, audio o video en la misma solicitud.",
+          "icono": "send"
+        },
+        {
+          "titulo": "Recibe la respuesta",
+          "detalle": "Con filtros de seguridad y uso de tokens medido.",
+          "icono": "auto_awesome"
+        }
+      ],
+      "hallazgo": "Vertex AI aloja los modelos y tú los usas con una API.",
+      "notas": "ESCENARIO: Vertex AI es la plataforma, como una cocina profesional, y Gemini es el chef que ya sabe cocinar. Tú solo pides el plato. Primer clic: escoges el modelo según velocidad y calidad. Segundo clic: envías el prompt. Tercero: recibes la respuesta. La foto muestra hardware TPU de Google, el tipo de máquina con que se entrenan estos modelos. DICCIONARIO: Gemini es multimodal. Vertex AI ofrece también Model Garden con otros modelos, ajuste fino, evaluación y grounding. La API se llama aiplatform.googleapis.com. Los nombres de modelos cambian con las versiones, revisa la lista vigente. Documentación: https://cloud.google.com/vertex-ai/generative-ai/docs/learn/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-gemini-call",
+      "subtema": "Llamar a Gemini",
+      "titular": "Llamar a [[Gemini]] desde tu código requiere habilitar la API y una biblioteca",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Habilita Vertex AI",
+          "gcloud services enable aiplatform.googleapis.com",
+          "# 2. Instala la biblioteca de Google Gen AI",
+          "pip3 install google-genai",
+          "# 3. Indica proyecto, región y Vertex AI",
+          "export GOOGLE_CLOUD_PROJECT=mi-proyecto",
+          "export GOOGLE_CLOUD_LOCATION=us-central1",
+          "export GOOGLE_GENAI_USE_VERTEXAI=True"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Habilita la API",
+          "detalle": "El proyecto debe activar Vertex AI.",
+          "icono": "api"
+        },
+        {
+          "titulo": "Instala la biblioteca",
+          "detalle": "Es la vía oficial para Python.",
+          "icono": "extension"
+        },
+        {
+          "titulo": "Configura el entorno",
+          "detalle": "Proyecto y región salen de variables.",
+          "icono": "settings_backup_restore"
+        }
+      ],
+      "hallazgo": "tu cuenta de servicio necesita el rol Vertex AI User.",
+      "notas": "ESCENARIO: antes de hablar con el chef, abres la cocina, compras los utensilios y le dices en qué restaurante estás. Primer clic: habilitas la API. Segundo clic: instalas la biblioteca. Tercero: defines proyecto, región y que use Vertex AI. DICCIONARIO: en Python crearías genai.Client() y llamarías client.models.generate_content con el nombre del modelo y el prompt, por ejemplo un modelo Gemini Flash vigente. La autenticación usa las credenciales por defecto, así que la cuenta de servicio necesita roles/aiplatform.user. También existe la API REST con un token de acceso. Controla el gasto limitando los tokens de salida. Documentación: https://cloud.google.com/vertex-ai/generative-ai/docs/sdks/overview"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c05-lab-route",
+      "subtema": "Lab Bookshelf",
+      "titular": "El lab convierte Bookshelf en una app con [[OAuth]] y traducción",
+      "fases": [
+        {
+          "fase": "Preparar la app",
+          "horizonte": "Tarea 1",
+          "color_hex": "#4285F4",
+          "entregable": "Firestore, bucket y la primera Book creada.",
+          "icono": "construction"
+        },
+        {
+          "fase": "Registrar OAuth",
+          "horizonte": "Tareas 2 y 3",
+          "color_hex": "#34A853",
+          "entregable": "Credenciales y secretos en Secret Manager.",
+          "icono": "key"
+        },
+        {
+          "fase": "Iniciar sesión",
+          "horizonte": "Tareas 4 y 5",
+          "color_hex": "#FBBC04",
+          "entregable": "Rutas login, callback y logout.",
+          "icono": "login"
+        },
+        {
+          "fase": "Traducir",
+          "horizonte": "Tareas 6 a 8",
+          "color_hex": "#1A73E8",
+          "entregable": "Perfil con idioma y descripción traducida.",
+          "icono": "translate"
+        }
+      ],
+      "notas": "ESCENARIO: el lab parte de Bookshelf, una app web en Python que guarda libros. Tu misión es pedir que el usuario inicie sesión con su cuenta de Google y luego mostrar la descripción de cada libro en su idioma. Un clic por fase. Cinco puntos de control suman 100 puntos. DICCIONARIO: la app usa Flask, Firestore para libros y perfiles, y Cloud Storage para portadas. Secret Manager guarda la llave de cliente OAuth y la llave de Flask. Translation API detecta el idioma original y traduce. Hecho en Cloud Shell. Usa solo las credenciales temporales del lab. Documentación: https://cloud.google.com/translate/docs/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-lab-setup",
+      "subtema": "Lab: tarea 1",
+      "titular": "La tarea 1 crea la base de datos, el bucket y [[arranca la app]]",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "gcloud firestore databases create --location=us-central1",
+          "gcloud storage buckets create gs://mi-proyecto-covers --location=us-central1",
+          "pip3 install -r bookshelf/requirements.txt --user",
+          "cd bookshelf",
+          "python3 -m gunicorn -b :8080 main:app"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Firestore",
+          "detalle": "Guarda libros y perfiles de usuario.",
+          "icono": "database"
+        },
+        {
+          "titulo": "Bucket de portadas",
+          "detalle": "Guarda imágenes con acceso uniforme.",
+          "icono": "cloud_upload"
+        },
+        {
+          "titulo": "Probar en el puerto 8080",
+          "detalle": "Web Preview abre la app y creas el libro Oz.",
+          "icono": "language"
+        }
+      ],
+      "hallazgo": "los libros viven en Firestore y las portadas en Cloud Storage.",
+      "notas": "ESCENARIO: antes de decorar la casa, pones cimientos. Primer clic: la base de datos. Segundo: el bucket. Tercero: instalas dependencias, arrancas el servidor y creas un libro de prueba desde Web Preview. DICCIONARIO: el bucket usa --uniform-bucket-level-access y el lab lo hace legible con el rol roles/storage.legacyObjectReader para allUsers, algo solo apto para práctica. El código se copia con gcloud storage cp desde un bucket del curso y se descomprime. requirements.txt trae Flask, Gunicorn, Cloud Logging, Firestore y Cloud Storage. El lab marca como punto de control crear el libro. Ajusta región y nombre del bucket a tus valores. Documentación: https://cloud.google.com/firestore/docs/create-database-server-client-library"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-lab-oauth-screen",
+      "subtema": "Lab: tarea 2",
+      "titular": "La tarea 2 registra tu app en Google para pedir [[consentimiento]]",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# Redirect URI para el cliente OAuth",
+          "echo https://8080-${WEB_HOST}/oauth2callback",
+          "# Alcances de la pantalla de consentimiento",
+          "openid",
+          "userinfo.profile"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Pantalla de consentimiento",
+          "detalle": "App Bookshelf, usuarios externos y dominio cloudshell.dev.",
+          "icono": "policy"
+        },
+        {
+          "titulo": "Alcances mínimos",
+          "detalle": "openid y userinfo.profile no son sensibles.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Cliente web",
+          "detalle": "Crea el cliente con la URI de retorno y baja el JSON.",
+          "icono": "key"
+        }
+      ],
+      "hallazgo": "la llave de cliente es secreta y nunca va al repositorio.",
+      "notas": "ESCENARIO: es como registrar tu tienda en un centro comercial. Google debe saber quién eres, qué datos pides y adónde devolver al visitante. Primer clic: configuras la pantalla de consentimiento en APIs y servicios. Segundo: eliges los alcances, o scopes. Tercero: creas el cliente web y su URI. DICCIONARIO: tipo de aplicación Web application. Los alcances sensibles exigen verificación de Google, los restringidos más aún, por eso pides el mínimo. Con publicación en modo Testing debes añadir usuarios de prueba. El JSON descargado incluye client_secret, trátalo como una contraseña. Documentación: https://developers.google.com/identity/protocols/oauth2"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-lab-secrets",
+      "subtema": "Lab: tarea 3",
+      "titular": "La tarea 3 guarda las llaves en [[Secret Manager]] y las lee del código",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "gcloud services enable secretmanager.googleapis.com",
+          "gcloud secrets create bookshelf-client-secrets --data-file=client_secret.json",
+          "tr -dc A-Za-z0-9 </dev/urandom | head -c 20 | gcloud secrets create flask-secret-key --data-file=-",
+          "pip3 install google-cloud-secret-manager"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Guarda el JSON",
+          "detalle": "El secreto bookshelf-client-secrets contiene la llave OAuth.",
+          "icono": "encrypted"
+        },
+        {
+          "titulo": "Crea una llave aleatoria",
+          "detalle": "flask-secret-key firma las cookies de sesión.",
+          "icono": "password"
+        },
+        {
+          "titulo": "Lee en el código",
+          "detalle": "get_secret llama access_secret_version.",
+          "icono": "code"
+        }
+      ],
+      "hallazgo": "ninguna llave queda escrita en el código fuente.",
+      "notas": "ESCENARIO: en vez de pegar la llave de tu casa en la puerta, la guardas en una caja fuerte con registro de quién la abre. Primer clic: guardas el JSON de cliente. Segundo: generas una llave de 20 caracteres para Flask. Tercero: tu código la pide a Secret Manager. DICCIONARIO: el archivo secrets.py crea SecretManagerServiceClient y arma el nombre projects/ID/secrets/NOMBRE/versions/latest. En main.py cambias SECRET_KEY por get_secret con flask-secret-key. La cuenta de ejecución necesita acceso al secreto. Secret Manager guarda claves API, contraseñas y certificados. Documentación: https://cloud.google.com/secret-manager/docs/overview"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c05-lab-endpoints",
+      "subtema": "Lab: tareas 4 y 5",
+      "titular": "Cuatro rutas de Flask implementan el flujo [[OAuth]] y el perfil",
+      "encabezados": [
+        "Ruta",
+        "Qué hace"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "/login",
+          "Redirige a Google para identificar al usuario"
+        ],
+        [
+          "/oauth2callback",
+          "Recibe el código y guarda las credenciales"
+        ],
+        [
+          "/logout",
+          "Borra la sesión del usuario"
+        ],
+        [
+          "/profile",
+          "Guarda el idioma preferido"
+        ]
+      ],
+      "notas": "ESCENARIO: ir a un concierto. Muestras tu entrada en la puerta, login, el organizador valida tu código al volver, callback, y al salir devuelves la pulsera, logout. Un clic por ruta. DICCIONARIO: el flujo OAuth envía el navegador a Google, el usuario da su consentimiento y Google devuelve un código de autorización que la app cambia por un token de acceso y uno de actualización. El token de acceso llama a las APIs y el de actualización pide otro cuando caduca. El lab añade session.get credentials para exigir inicio de sesión al agregar, editar o borrar libros. Usa google-auth-oauthlib. Documentación: https://developers.google.com/identity/protocols/oauth2/web-server"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-lab-translate",
+      "subtema": "Lab: tareas 6 a 8",
+      "titular": "La tarea 6 traduce cada descripción con [[Translation API]]",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "pip3 install google-cloud-translate",
+          "cd bookshelf",
+          "EXTERNAL_HOST_URL=https://8080-$WEB_HOST python3 -m gunicorn -b :8080 main:app"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Funciones de traducción",
+          "detalle": "translate.py lista idiomas y traduce texto.",
+          "icono": "translate"
+        },
+        {
+          "titulo": "Perfil de usuario",
+          "detalle": "Firestore guarda el idioma preferido.",
+          "icono": "account_circle"
+        },
+        {
+          "titulo": "Probar con Swahili",
+          "detalle": "La página muestra original y traducción.",
+          "icono": "check_circle"
+        }
+      ],
+      "hallazgo": "la API detecta el idioma original y traduce al elegido.",
+      "notas": "ESCENARIO: tu libro habla inglés y tu lector, swahili. Primer clic: añades funciones que preguntan a Translation API. Segundo: el perfil guarda el idioma. Tercero: pruebas y ves ambos textos. DICCIONARIO: translate.py usa TranslationServiceClient con get_supported_languages, detect_language y translate_text, y las llamadas usan las credenciales de la aplicación. La respuesta incluye detected_language_code y translated_text. La traducción solo corre si el usuario inició sesión. El último punto de control prueba la aplicación completa. Al terminar, pulsa End Lab para limpiar. Translation maneja más de 100 idiomas. Documentación: https://cloud.google.com/translate/docs/basic/translating-text"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c05-review-genai",
+      "subtema": "Repaso final",
+      "titular": "Repaso rápido: [[IA generativa]] y lab en cuatro preguntas",
+      "preguntas": [
+        {
+          "pregunta": "¿Cómo reduces las respuestas inventadas?",
+          "respuesta": "Con grounding en fuentes reales."
+        },
+        {
+          "pregunta": "¿Dónde guardas la llave de cliente OAuth?",
+          "respuesta": "En Secret Manager, no en el código."
+        },
+        {
+          "pregunta": "¿Qué API habilitas para usar Gemini?",
+          "respuesta": "Vertex AI, aiplatform.googleapis.com."
+        },
+        {
+          "pregunta": "¿Cómo se identifica tu app ante las APIs?",
+          "respuesta": "Con su cuenta de servicio y el rol mínimo."
+        }
+      ],
+      "notas": "ESCENARIO: cierra el capítulo con práctica de recuperación. Pide respuestas en voz alta antes de cada clic. Después de este repaso viene la pregunta de examen. Analogía: es el calentamiento antes del partido. DICCIONARIO: grounding reduce pero no elimina las alucinaciones. Secret Manager guarda llaves, contraseñas y certificados con control de acceso. Para Gemini en Google Cloud usa Vertex AI y aiplatform.googleapis.com. En las APIs de Google Cloud, las apps usan cuentas de servicio con credenciales por defecto, y las personas usan OAuth. Repasa el lab si dudas. Documentación: https://cloud.google.com/secret-manager/docs/overview"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 340,
+      "titular": "¿Cómo escaneas imágenes subidas con pasos fáciles de ampliar?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El escenario pide detectar imágenes inapropiadas al subirlas, simplificar la orquestación, poca operación y poder sumar pasos como marca de agua. La opción D lo logra: Eventarc dispara un workflow que ordena las funciones y llama a Vision API, y agregar un paso es editar el workflow. A depende de un servidor propio. B y C añaden servicios y conexiones por administrar, como Cloud Run o GKE.",
+      "referencias": [
+        "c05-event-driven-vision",
+        "c05-vision-features"
+      ],
+      "notas": "Lee el escenario en voz alta. Pide que busquen dos palabras clave: poca operación y pasos que se agregan después. Esas dos pistas descartan los servidores propios y favorecen la orquestación sin servidores. Después revela la respuesta.",
+      "evidencia": "https://cloud.google.com/eventarc/docs/workflows/quickstart-storage"
+    }
+  ]
+}
