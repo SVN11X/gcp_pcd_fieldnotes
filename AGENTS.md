@@ -52,6 +52,7 @@ If the task contradicts the goals or a decision, treat it as red and say so.
 - `templates/`: Institution or publisher templates.
 - `docs/`: goals, glossary, assumptions, decisions and specs.
 - `scripts/`: extra folder declared in .standard.yml. Build and content check scripts (build_decks.py renders the decks with gcp-pptx-template).
+- `tests/`: extra folder declared in .standard.yml. Regression tests of scripts/build_decks.py, run with python -m unittest discover -s tests, so the standards autopilot has a safe check.
 - `decks/`: extra folder declared in .standard.yml. Generated .pptx decks, one per module, stored with Git LFS so the owner can open them without building.
 - Files created by the official tool of a language or framework are allowed where the tool puts them. Declare any other top-level folder in .standard.yml under extra_folders, with a reason.
 
