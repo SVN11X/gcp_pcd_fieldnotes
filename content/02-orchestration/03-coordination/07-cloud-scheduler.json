@@ -23,6 +23,60 @@
   ],
   "laminas": [
     {
+      "tipo": "origen",
+      "id": "c03-cron-origin",
+      "subtema": "De dónde viene",
+      "titular": "El [[cron]] de Unix se atribuye a Ken Thompson y programa tareas desde los años setenta",
+      "año": "1975",
+      "nombre": "Ken Thompson",
+      "rol": "Atribuido a él",
+      "organizacion": "Bell Labs",
+      "imagen": "assets/photos/collected/wikimedia-ken-thompson-2019.jpg",
+      "problema": "Las rutinas a hora fija se lanzaban a mano. El cron despierta cada minuto y ejecuta lo que toca.",
+      "casos": [
+        "Purdue, 1979: el primer cron multiusuario, con un crontab por persona.",
+        "Cloud Scheduler adoptó el formato cron de Unix para sus horarios."
+      ],
+      "notas": "ESCENARIO: antes de leer una fórmula cron, mira quién la inventó. Es un despertador que revisa la agenda cada minuto. La atribución a Ken Thompson viene de fuentes secundarias, según Wikipedia y la lista TUHS, y no hay un documento firmado por él. El año tampoco es seguro: el código ya está en Version 6 Unix de 1975 y seguro en Version 7 de 1979. Clic 1: Purdue, donde cada usuario tuvo su crontab. Clic 2: Cloud Scheduler, que reutiliza el formato. DICCIONARIO: el nombre cron viene de Chronos, la palabra griega para el tiempo, según Wikipedia. Un crontab es la tabla de horas y comandos. Foto: Ken Thompson, 2019, de A.C.Diller, CC BY-SA 4.0, Wikimedia Commons. Fuentes: https://en.wikipedia.org/wiki/Cron y https://www.tuhs.org/cgi-bin/utree.pl?file=V6/usr/source/s1/cron.c"
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-scheduler-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[Cloud Scheduler]] llevó el cron a un servicio que no vive en un solo servidor",
+      "año": 2018,
+      "nombre": "Google Cloud",
+      "rol": "Equipo de Cloud Scheduler",
+      "organizacion": "Google",
+      "imagen": "assets/photos/collected/wikimedia-googleplex-hq.jpg",
+      "problema": "Un cron clásico vive en una máquina: la administras tú y no ves el estado de sus trabajos.",
+      "casos": [
+        "Nomanini envía cada mañana reportes críticos a sus clientes con Cloud Scheduler.",
+        "Un patrón de ahorro: apagar las VM de desarrollo a las 5 pm y encenderlas a las 9 am."
+      ],
+      "notas": "ESCENARIO: es el mismo despertador, pero ahora lo cuida Google y avisa si una alarma no sonó. Clic 1: Nomanini, una empresa sudafricana de pagos. Según el anuncio de Google, su CTO Dave Humby dijo que dependen de Cloud Scheduler para trabajos por lotes que generan reportes críticos cada mañana. Clic 2: según InfoQ, un ingeniero de Google, Romin Irani, compartió el patrón de apagar las VM de desarrollo de noche. DICCIONARIO: Cloud Scheduler salió en beta el 6 de noviembre de 2018 y en disponibilidad general el 4 de marzo de 2019 según las notas de versión, y se anunció en Next 19 en abril. Foto: Googleplex de Asoundd, CC BY-SA 4.0, Wikimedia Commons. Fuentes: https://cloud.google.com/blog/products/application-development/announcing-cloud-scheduler-a-modern-managed-cron-service-for-automated-batch-jobs y https://www.infoq.com/news/2019/06/google-cloud-scheduler-ga"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-scheduler-predict-server",
+      "subtema": "Predice",
+      "titular": "Un cron clásico corre en una máquina que se [[apaga]] justo a la hora del trabajo",
+      "opciones": [
+        {
+          "texto": "Otra máquina lo ejecuta"
+        },
+        {
+          "texto": "El trabajo no corre",
+          "correcta": true
+        },
+        {
+          "texto": "Se ejecuta solo al volver"
+        }
+      ],
+      "explicacion": "Un cron clásico depende de su máquina. Si no está, nadie lanza el trabajo. Cloud Scheduler lo ofrece como servicio administrado.",
+      "notas": "ESCENARIO: es un despertador conectado a un solo enchufe: si cortan la luz, no suena. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Esta pregunta prepara la idea de un cron administrado. DICCIONARIO: según el anuncio de Google, el cron clásico exige administrar la infraestructura, reiniciar a mano los trabajos fallidos y no da visibilidad del estado. Cloud Scheduler conserva el formato cron y lo ejecuta como servicio administrado. Documentación: https://cloud.google.com/scheduler/docs/overview"
+    },
+    {
       "tipo": "concepto_visual",
       "id": "c03-scheduler-what",
       "subtema": "Qué es",
@@ -272,6 +326,60 @@
         }
       },
       "notas": "ESCENARIO: es como una oficina con portería. Con ingress Internal la portería solo deja pasar a quien viene de dentro. Primer clic: la pregunta sobre el ingress. Segundo: si es Internal, ¿la llamada viene del mismo proyecto con la URL run.app? Hoy eso cuenta como interno y Scheduler entra directo. Tercero: si no se cumple, o si la pregunta de examen no lo aclara, la ruta segura es publicar en Pub/Sub y que una suscripción push llame a Cloud Run. DICCIONARIO: la documentación actual trata a Cloud Scheduler, Cloud Tasks, Eventarc, Pub/Sub y Workflows como internos en el mismo proyecto o perímetro de VPC Service Controls con la URL run.app. La pregunta 268 es anterior a eso y espera Pub/Sub. Documentación: https://cloud.google.com/run/docs/securing/ingress"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-scheduler-console",
+      "subtema": "En la consola",
+      "titular": "La lista de [[trabajos]] muestra región, estado, frecuencia y destino",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-codelab-scheduler-jobs.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "Barra de acciones",
+          "detalle": "Crear, editar, pausar y reanudar.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Estado",
+          "detalle": "El trabajo aparece como Enabled.",
+          "icono": "check_circle"
+        },
+        {
+          "titulo": "Frecuencia",
+          "detalle": "Una fórmula cron y su zona horaria.",
+          "icono": "schedule"
+        },
+        {
+          "titulo": "Destino",
+          "detalle": "Aquí, una URL de Cloud Run.",
+          "icono": "link"
+        }
+      ],
+      "hallazgo": "cada fila es un trabajo con su fórmula cron y su zona horaria.",
+      "notas": "ESCENARIO: es la lista de alarmas del despertador. Clic 1: la barra con Create job, Edit, Pause y Resume. Clic 2: el estado Enabled. Clic 3: la frecuencia, aquí cada 5 minutos en Etc/UTC. Clic 4: el destino, una URL de un trabajo de Cloud Run con el proyecto difuminado. DICCIONARIO: la fórmula barra 5 más cuatro asteriscos significa cada 5 minutos. Captura: codelab Cloud Run jobs and Cloud Scheduler de Andrey Shakirov, documentación de Google, CC BY 4.0. Fuente: https://codelabs.developers.google.com/cloud-run-jobs-and-cloud-scheduler"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-scheduler-predict-token",
+      "subtema": "Predice",
+      "titular": "Scheduler llama a un servicio de Cloud Run. ¿Qué lleva la petición para probar quién llama?",
+      "opciones": [
+        {
+          "texto": "Un token de cuenta de servicio",
+          "correcta": true
+        },
+        {
+          "texto": "La hora del cron"
+        },
+        {
+          "texto": "El nombre de la región"
+        }
+      ],
+      "explicacion": "El trabajo adjunta un token de una cuenta de servicio a la petición HTTP. El destino lo usa para comprobar quién llama.",
+      "notas": "ESCENARIO: es la credencial que muestras en la puerta de un edificio: sin ella, el portero no te deja pasar. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Esto se repite al crear el trabajo con gcloud en la lámina siguiente. DICCIONARIO: un trabajo con destino HTTP puede llevar un token OIDC de una cuenta de servicio, y Cloud Run lo valida cuando exige autenticación. Documentación: https://cloud.google.com/scheduler/docs/schedule-run-cron-job"
     },
     {
       "tipo": "codigo_paso",
