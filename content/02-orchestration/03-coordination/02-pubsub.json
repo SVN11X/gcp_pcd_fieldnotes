@@ -5,16 +5,8 @@
   "notas": "MAPA: bloque 2 de 8. ESCENARIO: Pub/Sub es la primera herramienta de coreografía. Seguirás un mensaje desde que alguien lo publica hasta que cada suscriptor lo confirma. DICCIONARIO: los detalles finos, como orden de mensajes, dead letters, entrega exactamente una vez y el emulador, se ven en el módulo 05. Referencia: https://cloud.google.com/pubsub/docs/overview",
   "terminos": [
     {
-      "termino": "Pub/Sub",
-      "definicion": "Servicio gestionado de mensajería en tiempo real entre servicios."
-    },
-    {
       "termino": "pull",
       "definicion": "El suscriptor pide los mensajes cada cierto tiempo."
-    },
-    {
-      "termino": "push",
-      "definicion": "Pub/Sub envía cada mensaje a una dirección web."
     },
     {
       "termino": "HTTPS",
@@ -77,15 +69,15 @@
           "icono": "mark_email_read"
         }
       ],
-      "notas": "ESCENARIO: piensa en una suscripción a un periódico. La editorial publica una edición, el sistema la guarda y cada suscriptor recibe su propio ejemplar en su buzón. Si un vecino no abre el buzón, el ejemplar espera. Al clic aparece cada pieza. DICCIONARIO: Pub/Sub es un servicio gestionado de mensajería en tiempo real. Un publicador envía a un tema y cada suscripción del tema recibe una copia. Referencia: https://cloud.google.com/pubsub/docs/overview"
+      "notas": "ESCENARIO: piensa en una suscripción a una revista. La editorial publica una edición y cada suscriptor recibe su propio ejemplar en su casa. Si no está, el ejemplar espera. Al clic aparece cada pieza. DICCIONARIO: Pub/Sub es un servicio gestionado de mensajería en tiempo real. Un publicador envía a un tema y cada suscripción del tema recibe una copia, con su propia cola. Referencia: https://cloud.google.com/pubsub/docs/overview"
     },
     {
       "tipo": "flujo_eventos",
       "id": "c03-pubsub-fanout",
-      "subtema": "Una copia para cada uno",
+      "subtema": "Una suscripción por consumidor",
       "caso": true,
       "disposicion": "estrella",
-      "titular": "Un [[tema]] entrega una copia del mensaje a cada suscripción",
+      "titular": "Cada [[suscripción]] recibe una copia y sus trabajadores se reparten el trabajo",
       "nodos": [
         {
           "id": "tema",
@@ -102,19 +94,19 @@
         {
           "id": "avisos",
           "titulo": "Avisos",
-          "detalle": "Suscriptor",
+          "detalle": "Su suscripción",
           "icono": "notifications"
         },
         {
           "id": "analitica",
           "titulo": "Analítica",
-          "detalle": "Suscriptor",
+          "detalle": "Su suscripción",
           "icono": "analytics"
         },
         {
           "id": "cocina",
           "titulo": "Cocina",
-          "detalle": "Suscriptor",
+          "detalle": "2 trabajadores",
           "icono": "restaurant"
         }
       ],
@@ -129,50 +121,50 @@
           "desde": "tema",
           "hasta": "avisos",
           "evento": "pedido.creado",
-          "detalle": "Copia para Avisos"
+          "detalle": "Copia completa"
         },
         {
           "desde": "tema",
           "hasta": "analitica",
           "evento": "pedido.creado",
-          "detalle": "Copia para Analítica"
+          "detalle": "Otra copia completa"
         },
         {
           "desde": "tema",
           "hasta": "cocina",
           "evento": "pedido.creado",
-          "detalle": "Copia para Cocina"
+          "detalle": "Una copia, repartida"
         }
       ],
-      "notas": "ESCENARIO: Pedidos publica un solo mensaje y no sabe quién lo leerá. El tema lo copia a la cola de cada suscripción, así Avisos, Analítica y Cocina lo reciben a su ritmo. Cada clic muestra un paso. Este reparto se llama abanico o fan-out. DICCIONARIO: agregar un consumidor nuevo es crear otra suscripción, sin cambiar a Pedidos. Cada suscripción lleva su propia cola y su propio avance. Referencia: https://cloud.google.com/pubsub/docs/overview"
+      "notas": "ESCENARIO: como viste en el capítulo 2, un mensaje puede llegar a consumidores nuevos sin tocar al productor. Aquí va el detalle de Pub/Sub. Cada consumidor tiene su propia suscripción y recibe todos los mensajes. Cocina tiene dos trabajadores en la misma suscripción: se reparten los mensajes, y cada mensaje lo procesa uno solo. Cada clic muestra un paso. DICCIONARIO: una suscripción nueva es un consumidor nuevo. Varios trabajadores en una suscripción dan escala, no copias. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
     },
     {
       "tipo": "prediccion",
-      "id": "c03-predict-pubsub-down",
+      "id": "c03-predict-no-subscription",
       "subtema": "Predice",
-      "titular": "Predice: Cocina está caída cuando llega un mensaje. ¿Qué pasa?",
+      "titular": "Predice: publicas un mensaje en un tema que aún no tiene suscripciones",
       "consigna": "Piensa tu respuesta antes del clic.",
       "opciones": [
         {
-          "texto": "El mensaje se pierde para siempre"
+          "texto": "Espera en el tema hasta que alguien se suscriba"
         },
         {
-          "texto": "Espera en su suscripción hasta que Cocina lo lea",
+          "texto": "Se acepta, pero nadie recibe una copia",
           "correcta": true
         },
         {
-          "texto": "Pedidos recibe un error y se detiene"
+          "texto": "Pub/Sub rechaza la publicación con un error"
         }
       ],
-      "explicacion": "Pub/Sub guarda el mensaje en la cola de la suscripción. Cocina lo recibe al volver y Pedidos nunca esperó.",
-      "notas": "ESCENARIO: es como dejar un paquete en la portería cuando el vecino no está. El paquete espera y el mensajero sigue su ruta sin detenerse. Con el primer clic se marca la respuesta. Con el segundo aparece la explicación. DICCIONARIO: la suscripción retiene los mensajes sin confirmar, siete días por defecto, y ese tiempo se puede ajustar en la suscripción. Referencia: https://cloud.google.com/pubsub/docs/subscription-properties"
+      "explicacion": "La publicación tiene éxito, pero Pub/Sub copia el mensaje solo a las suscripciones que existen. Una suscripción creada después no lo recibe.",
+      "notas": "ESCENARIO: es como una radio que transmite un partido. Solo oyen quienes ya sintonizaron, y quien llega tarde no escucha lo que pasó. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: crea las suscripciones antes de publicar. Existe una retención opcional de mensajes en el tema, pero no viene activa por defecto. Referencia: https://cloud.google.com/pubsub/docs/overview"
     },
     {
       "tipo": "antes_despues",
       "id": "c03-pubsub-decouple",
       "subtema": "Desacoplar",
       "caso": true,
-      "titular": "Con [[Pub/Sub]] en medio, los servicios dejan de depender uno del otro",
+      "titular": "Con [[Pub/Sub]] en medio, la caída de un servicio no tumba al resto",
       "criterios": [
         {
           "criterio": "Servicio caído",
@@ -182,10 +174,10 @@
           "delta_color": "verde"
         },
         {
-          "criterio": "Consumidor nuevo",
-          "actual": "Pedidos cambia su código",
-          "propuesta": "Se agrega una suscripción",
-          "delta": "Sin cambios",
+          "criterio": "Pico de pedidos",
+          "actual": "Cocina recibe todo de golpe y se satura",
+          "propuesta": "La cola absorbe el pico y Cocina lee a su ritmo",
+          "delta": "Amortigua",
           "delta_color": "azul"
         },
         {
@@ -196,41 +188,41 @@
           "delta_color": "azul"
         }
       ],
-      "notas": "ESCENARIO: compara una llamada directa con un buzón. Si llamas por teléfono y nadie contesta, el aviso se pierde. Si dejas una nota en el buzón, queda esperando. Pub/Sub funciona como ese buzón entre servicios, que así se comunican de forma asíncrona sin perder trabajo. DICCIONARIO: asíncrono significa que quien publica no espera la respuesta. Una cola con reintentos protege el trabajo cuando un servicio falla. Referencia: https://cloud.google.com/pubsub/docs/overview"
+      "notas": "ESCENARIO: compara entregar en mano con usar un casillero de consigna en una estación. Si el destinatario no está, la entrega en mano falla. En el casillero dejas el paquete y se recoge cuando llegue. Pub/Sub es ese casillero entre servicios. Cada clic compara un criterio. DICCIONARIO: la suscripción retiene los mensajes sin confirmar, siete días por defecto, y puede cambiarse. Asíncrono significa que quien publica no espera respuesta. Referencia: https://cloud.google.com/pubsub/docs/subscription-properties"
     },
     {
       "tipo": "tabla",
       "id": "c03-pull-push",
       "subtema": "Pull y push",
-      "titular": "Una suscripción [[pull]] pregunta y una [[push]] recibe la llamada",
+      "titular": "En Pub/Sub, [[pull]] confirma con acknowledge y [[push]] con la respuesta HTTPS",
       "encabezados": [
         "Tipo",
         "Quién inicia",
-        "Cómo llega el mensaje",
+        "Cómo confirma",
         "Úsala cuando"
       ],
       "col_destacada": 0,
       "filas": [
         [
           "Pull",
-          "El suscriptor",
-          "Pide mensajes cada cierto tiempo",
+          "Tu código, con la biblioteca cliente",
+          "Llama a acknowledge",
           "Quieres controlar tu ritmo"
         ],
         [
           "Push",
-          "Pub/Sub",
-          "Llama a una dirección HTTPS",
-          "Quieres recibir sin consultar"
+          "Pub/Sub, a tu dirección HTTPS",
+          "Con la respuesta del endpoint",
+          "El destino ya atiende peticiones web"
         ]
       ],
-      "notas": "ESCENARIO: pull es ir tú a la oficina de correos a preguntar si tienes cartas. Push es que el cartero toque tu puerta. Pregunta al grupo cuál prefiere un servicio que ya atiende peticiones web. Con el clic se resalta cada fila. DICCIONARIO: en push, Pub/Sub llama a una dirección HTTPS que tú configuras en la suscripción. En pull, tu código solicita los mensajes con la biblioteca cliente. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
+      "notas": "ESCENARIO: ya conoces pull y push del capítulo 2. Aquí importa cómo los usa Pub/Sub. Con pull tu código pide mensajes y llama a acknowledge al terminar. Con push Pub/Sub llama a tu dirección HTTPS y tu respuesta hace de confirmación. Con el clic se resalta cada fila. DICCIONARIO: en push, la URL se configura en la suscripción y debe ser HTTPS. En pull usas la biblioteca cliente. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
     },
     {
       "tipo": "hoja_de_ruta",
       "id": "c03-pubsub-lifecycle",
       "subtema": "Ciclo del mensaje",
-      "titular": "Un mensaje vive cuatro etapas y [[confirmarlo]] lo saca de la cola",
+      "titular": "Un mensaje vive cuatro etapas y [[confirmarlo]] lo saca de la suscripción",
       "fases": [
         {
           "fase": "Publicar",
@@ -243,7 +235,7 @@
           "fase": "Guardar",
           "horizonte": "Paso 2",
           "color": "#34A853",
-          "entregable": "Pub/Sub lo copia a cada suscripción.",
+          "entregable": "Copia en cada suscripción, hasta 7 días.",
           "icono": "inbox"
         },
         {
@@ -257,11 +249,11 @@
           "fase": "Confirmar",
           "horizonte": "Paso 4",
           "color": "#EA4335",
-          "entregable": "El acknowledge lo borra. Sin él, vuelve a llegar.",
+          "entregable": "El acknowledge lo borra. Sin él, se reenvía.",
           "icono": "check_circle"
         }
       ],
-      "notas": "ESCENARIO: imagina un pedido que sale de la cocina. Se prepara, se entrega y solo se tacha de la lista cuando el cliente confirma que lo recibió. Si no confirma, el repartidor vuelve. Avanza una fase por clic. DICCIONARIO: Pub/Sub entrega al menos una vez, así que puede haber duplicados y tu código debe tolerarlos. Orden de mensajes, dead letters y entrega exactamente una vez se estudian en el módulo 05. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
+      "notas": "ESCENARIO: como viste en el capítulo 2, la entrega es al menos una vez y exige idempotencia. Aquí ves las etapas en Pub/Sub. Piensa en un relevo de natación: el turno termina cuando el compañero toca la pared. Sin ese toque, el nadador no cuenta. Avanza una fase por clic. DICCIONARIO: sin confirmar, Pub/Sub retiene el mensaje siete días por defecto. El plazo de confirmación es de 10 segundos por defecto. Orden, dead letters y exactamente una vez se estudian en el módulo 05. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
     },
     {
       "tipo": "flujo_eventos",
@@ -337,24 +329,24 @@
     },
     {
       "tipo": "prediccion",
-      "id": "c03-predict-ack",
+      "id": "c03-predict-push-ack",
       "subtema": "Predice",
-      "titular": "Predice: un suscriptor procesa el mensaje pero cae antes de confirmar. ¿Qué pasa?",
+      "titular": "Predice: ¿qué respuesta de tu endpoint push da el mensaje por entregado?",
       "consigna": "Piensa tu respuesta antes del clic.",
       "opciones": [
         {
-          "texto": "Pub/Sub lo entrega otra vez",
+          "texto": "Cualquier respuesta, incluso un error"
+        },
+        {
+          "texto": "Un código de éxito, como 200 o 204",
           "correcta": true
         },
         {
-          "texto": "El mensaje se borra solo"
-        },
-        {
-          "texto": "Pub/Sub lo guarda y nunca lo repite"
+          "texto": "Solo una llamada aparte a acknowledge"
         }
       ],
-      "explicacion": "Sin confirmación, Pub/Sub reenvía. Por eso la entrega es al menos una vez y tu código debe tolerar duplicados.",
-      "notas": "ESCENARIO: es como un cartero que exige firma. Si nadie firma, vuelve a tocar. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: al menos una vez significa que un mensaje puede llegar más de una vez. La solución es un manejador idempotente, que da el mismo resultado si procesa el mismo mensaje dos veces. Detalles en el módulo 05. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
+      "explicacion": "En push no hay acknowledge aparte. Una respuesta de éxito confirma el mensaje. Un error o un tiempo agotado hace que Pub/Sub lo reenvíe.",
+      "notas": "ESCENARIO: es como un portal de entrega con sello automático. El paquete cuenta como recibido cuando el sello marca éxito, no cuando alguien lo promete. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: los códigos de éxito en push son 102, 200, 201, 202 y 204. Cualquier otra respuesta cuenta como rechazo y Pub/Sub reintenta. Referencia: https://cloud.google.com/pubsub/docs/push"
     }
   ],
   "quiz": [
