@@ -9,26 +9,29 @@
       "tipo": "prediccion",
       "id": "c03-choose-predict",
       "subtema": "Predice",
-      "titular": "El pedido se detiene entre bloquear stock y actualizarlo. ¿Qué patrón lo [[detecta]]?",
+      "titular": "Cocina falla al recibir un evento. ¿Quién [[reintenta]] si no hay director?",
       "consigna": "Piensa y elige antes del clic",
       "opciones": [
         {
-          "texto": "Coreografía: cada servicio reacciona solo"
+          "texto": "Pedidos, que publicó el evento"
         },
         {
-          "texto": "Orquestación: una ejecución rastreada",
+          "texto": "La suscripción de Cocina, sin director",
           "correcta": true
+        },
+        {
+          "texto": "Un orquestador central"
         }
       ],
-      "explicacion": "Con orquestación cada ejecución se rastrea por separado, así ves en qué paso se detuvo y aplicas reintentos. Con eventos sueltos cuesta más.",
-      "notas": "ESCENARIO: piensa en una cadena de entregas con y sin número de seguimiento. Con número ves dónde se quedó el paquete. Sin él debes llamar a cada bodega. Un clic marca la respuesta y el segundo la explica. DICCIONARIO: el curso plantea esta duda con el flujo de pedidos de productos, bloquear el inventario y luego actualizarlo. Un sistema de pedidos empresarial necesita visibilidad, manejo de errores y reintentos. Documentación: https://cloud.google.com/workflows/docs/overview"
+      "explicacion": "Pub/Sub reentrega el mensaje mientras Cocina no confirme. Funciona sin director, pero cada receptor debe manejar errores y duplicados por su cuenta.",
+      "notas": "ESCENARIO: en una liga de barrio cada equipo se encarga de volver a llamar a un jugador que no contestó, nadie lo hace por todos. Pide que respondan antes de revelar. Un clic marca la respuesta y el segundo la explica. DICCIONARIO: en una coreografía con Pub/Sub, el reintento nace en la suscripción que no recibió la confirmación. El emisor no se entera. Por eso cada receptor debe ser idempotente y vigilar sus propios errores. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
     },
     {
       "tipo": "flujo_eventos",
-      "id": "c03-choose-choreo",
-      "subtema": "Coreografía",
+      "id": "c03-choose-failure",
+      "subtema": "Fallo",
       "caso": true,
-      "titular": "En coreografía cada servicio [[reacciona]] y nadie ve el proceso entero",
+      "titular": "Si el proceso se corta tras bloquear stock, en coreografía [[nadie]] lo nota",
       "nodos": [
         {
           "id": "ped",
@@ -36,19 +39,9 @@
           "icono": "receipt_long"
         },
         {
-          "id": "pag",
-          "titulo": "Pagos",
-          "icono": "payments"
-        },
-        {
-          "id": "coc",
-          "titulo": "Cocina",
-          "icono": "restaurant"
-        },
-        {
-          "id": "rep",
-          "titulo": "Reparto",
-          "icono": "local_shipping"
+          "id": "stk",
+          "titulo": "Stock",
+          "icono": "storage"
         },
         {
           "id": "avi",
@@ -59,61 +52,31 @@
       "eventos": [
         {
           "desde": "ped",
-          "hasta": "pag",
-          "evento": "pedido.creado",
-          "detalle": "Pagos decide actuar"
+          "hasta": "stk",
+          "evento": "stock.bloquear",
+          "detalle": "Reserva los insumos"
         },
         {
-          "desde": "pag",
-          "hasta": "coc",
-          "evento": "pago.aprobado",
-          "detalle": "Cocina decide actuar"
+          "desde": "stk",
+          "hasta": "ped",
+          "evento": "stock.bloqueado",
+          "detalle": "Insumos reservados"
         },
         {
-          "desde": "coc",
-          "hasta": "rep",
-          "evento": "pedido.listo",
-          "detalle": "Reparto decide actuar"
-        },
-        {
-          "desde": "rep",
-          "hasta": "avi",
-          "evento": "pedido.entregado",
-          "detalle": "Avisos decide actuar"
+          "desde": "ped",
+          "hasta": "stk",
+          "evento": "stock.actualizar",
+          "detalle": "Falla y nunca sale"
         }
       ],
-      "notas": "ESCENARIO: es una carrera de relevos. Cada corredor recibe el testigo y sale solo, nadie dirige desde fuera. El que entrega no sabe si alguien lo recibirá. Cada clic muestra un evento y quién decide actuar. DICCIONARIO: con coreografía basada en eventos, el servicio que recibe controla la comunicación. El emisor no sabe si otro servicio actuará. El receptor debe entender el formato del evento. Con Eventarc, la mayoría de los servicios de Google Cloud o propios pueden producir eventos. Documentación: https://cloud.google.com/eventarc/docs/overview"
-    },
-    {
-      "tipo": "pilares",
-      "id": "c03-choose-risks",
-      "subtema": "Costos",
-      "mas_alla": true,
-      "titular": "Sin un lugar central, ver, corregir y [[reintentar]] cuesta más",
-      "columnas": [
-        {
-          "titulo": "Visibilidad",
-          "icono": "visibility",
-          "detalle": "Rastrear un pedido exige unir registros de varios servicios."
-        },
-        {
-          "titulo": "Errores",
-          "icono": "error",
-          "detalle": "Si el proceso se corta a medias, nadie lo nota."
-        },
-        {
-          "titulo": "Reintentos",
-          "icono": "replay",
-          "detalle": "Cada servicio debe decidir cuándo y cuántas veces insistir."
-        }
-      ],
-      "notas": "ESCENARIO: imagina un edificio sin portería. Nadie sabe quién entró ni quién se quedó atrapado en el ascensor. Cada clic muestra un costo de no tener control central. DICCIONARIO: el curso pregunta cómo depurar un sistema por eventos, qué pasa si el proceso aborta entre bloquear y actualizar el inventario y cómo asegurar que las peticiones a los proveedores se envían. Se puede hacer con eventos, pero hay que construir esa visibilidad. Documentación: https://cloud.google.com/workflows/docs/overview"
+      "notas": "ESCENARIO: es una cadena de montaje sin supervisor. Una pieza se queda parada en la cinta y las demás máquinas siguen sin saberlo. En Comanda, Pedidos bloquea el stock, pero se cae antes de actualizarlo. Avisos no recibe nada y nadie ve el problema. Cada clic muestra un evento y el último nunca llega a destino. DICCIONARIO: el curso plantea esta duda con inventario de productos. En una coreografía no hay un lugar que detecte el corte. Hay que reconstruirlo con registros de varios servicios. Con Workflows la ejecución queda en un paso concreto. Documentación: https://cloud.google.com/workflows/docs/overview"
     },
     {
       "tipo": "tabla",
-      "id": "c03-choose-compare",
-      "subtema": "Comparar",
-      "titular": "Cada patrón gana en un [[criterio]] distinto",
+      "id": "c03-choose-criteria",
+      "subtema": "Criterios",
+      "mas_alla": true,
+      "titular": "La coreografía gana en [[autonomía]] y la orquestación en [[visibilidad]]",
       "encabezados": [
         "Criterio",
         "Coreografía",
@@ -122,32 +85,27 @@
       "col_destacada": 2,
       "filas": [
         [
-          "Quién controla",
-          "Cada receptor",
-          "Un orquestador"
+          "Quién es dueño",
+          "Cada equipo, su servicio",
+          "Un equipo, el proceso"
         ],
         [
-          "Dónde vive la lógica",
-          "Repartida",
-          "En un solo lugar"
+          "Entre organizaciones",
+          "Solo comparten eventos",
+          "Cuesta compartir la gestión"
         ],
         [
-          "Equipos",
-          "Varios, independientes",
-          "Uno que gestiona todo"
+          "Visibilidad",
+          "Se unen registros",
+          "Una ejecución, un registro"
         ],
         [
-          "Ejecuciones",
-          "Difíciles de seguir",
-          "Rastreadas una a una"
-        ],
-        [
-          "Encaja con",
-          "Eventos de Google Cloud",
-          "Procesos complejos"
+          "Falla central",
+          "No hay punto único",
+          "El orquestador lo es"
         ]
       ],
-      "notas": "ESCENARIO: es una balanza con dos platos. En un plato va la libertad de cada equipo, en el otro el control central. Cada fila es un criterio. DICCIONARIO: con orquestación, si los servicios los construyen y gestionan equipos u organizaciones distintas, compartir la gestión del proceso central es difícil. La coreografía da control descentralizado y cada servicio se administra por separado. La orquestación es fuerte cuando quieres controlar un proceso complejo de forma central. Documentación: https://cloud.google.com/eventarc/docs/overview"
+      "notas": "ESCENARIO: es elegir entre un equipo de jugadores que se coordinan solos y un equipo con entrenador. Los primeros son libres pero nadie ve el partido entero. El segundo se ve claro, pero depende de una sola persona. Cada fila es un criterio nuevo. DICCIONARIO: con orquestación, si los servicios los gestionan equipos u organizaciones distintas, compartir el control del proceso es difícil. La coreografía no tiene un punto central que falle, pero rastrear una ejecución cuesta más. Workflows es un servicio gestionado, por eso ese riesgo es pequeño en la práctica. Documentación: https://cloud.google.com/workflows/docs/overview"
     },
     {
       "tipo": "arbol_decision",
@@ -252,23 +210,23 @@
       "titular": "Repaso rápido: ¿coreografía u orquestación en cada caso?",
       "preguntas": [
         {
-          "pregunta": "Equipos distintos gestionan sus servicios",
+          "pregunta": "Otra empresa gestiona Pagos y solo comparte eventos",
           "respuesta": "Coreografía con eventos."
         },
         {
-          "pregunta": "Proceso complejo con reintentos y registro",
-          "respuesta": "Orquestación con Workflows."
+          "pregunta": "Quieres ver en qué paso quedó cada pedido",
+          "respuesta": "Orquestación, una ejecución por pedido."
         },
         {
-          "pregunta": "Reaccionar a un evento de Google Cloud",
-          "respuesta": "Coreografía con Eventarc."
+          "pregunta": "Añadir estadísticas sin tocar el servicio Pedidos",
+          "respuesta": "Coreografía, con un nuevo suscriptor."
         },
         {
-          "pregunta": "Varios dominios, cada uno con muchos pasos",
-          "respuesta": "Workflows dentro, Eventarc entre dominios."
+          "pregunta": "Un archivo nuevo en un bucket lanza un proceso largo",
+          "respuesta": "Eventarc dispara un Workflow."
         }
       ],
-      "notas": "ESCENARIO: pausa de recuperación. Lee cada situación, deja que respondan y pulsa para revelar. Un clic por respuesta. DICCIONARIO: las cuatro ideas son control descentralizado, proceso central con visibilidad, eventos de Google Cloud y la combinación de ambos patrones. Si dudas en una, vuelve al árbol de decisión y repite la pregunta de control, visibilidad y equipos. Pide que cada persona justifique su respuesta con una frase corta antes de revelarla. Documentación: https://cloud.google.com/eventarc/docs/overview"
+      "notas": "ESCENARIO: pausa de recuperación. Lee cada situación, deja que respondan y pulsa para revelar. Un clic por respuesta. Son casos nuevos, no los repitas con las mismas palabras de antes. DICCIONARIO: cada caso usa una pista distinta. La gestión repartida entre empresas pide eventos. La necesidad de seguir cada ejecución pide un orquestador. Un consumidor nuevo se suma a un tema sin cambiar al emisor. Un evento de Cloud Storage entra por Eventarc y puede arrancar un workflow. Pide una frase de justificación. Documentación: https://cloud.google.com/eventarc/docs/overview"
     }
   ],
   "quiz": []

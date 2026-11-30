@@ -71,41 +71,40 @@
       "tipo": "prediccion",
       "id": "c03-workflows-predict-state",
       "subtema": "Predice",
-      "titular": "Un pedido pasa por cuatro servicios. ¿Quién sabe en qué [[paso]] va?",
+      "titular": "Pagos responde en el primer [[paso]]. ¿Cómo usas ese dato tres pasos después?",
       "consigna": "Piensa y elige antes del clic",
       "opciones": [
         {
-          "texto": "Cada servicio recuerda su propio paso"
+          "texto": "Vuelves a llamar a Pagos"
         },
         {
-          "texto": "El orquestador guarda el paso actual",
+          "texto": "Lo guardas en una variable del workflow",
           "correcta": true
         },
         {
-          "texto": "Nadie, el pedido se pierde"
+          "texto": "Lo pides a Cocina"
         }
       ],
-      "explicacion": "El orquestador es la fuente central de verdad. Guarda el estado de cada ejecución, así puedes ver el paso actual y qué falló.",
-      "notas": "ESCENARIO: pide que respondan en voz alta antes de revelar. Es una pregunta de recuperación activa, aunque aún no viste la solución. Un clic marca la respuesta, el segundo la explica. La analogía es el tablero de un aeropuerto, que muestra en qué fase está cada vuelo. DICCIONARIO: en orquestación, el orquestador tiene la vista de alto nivel del proceso. En coreografía no hay un lugar central así, y rastrear un pedido exige juntar registros de varios servicios. Documentación: https://cloud.google.com/workflows/docs/overview"
+      "explicacion": "Cada paso puede guardar su respuesta con result o assign. Esa variable vive en la ejecución y cualquier paso posterior la lee.",
+      "notas": "ESCENARIO: en un partido nadie vuelve a preguntar el resultado al árbitro, se mira el marcador. Pide que respondan en voz alta antes de revelar. Un clic marca la respuesta y el segundo la explica. DICCIONARIO: Workflows conserva las variables de la ejecución mientras corre. result guarda la respuesta de un paso y assign crea valores propios. Las expresiones se escriben como ${variable.campo}. Así un paso tardío reutiliza datos sin llamar otra vez al servicio. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/variables"
     },
     {
       "tipo": "flujo_eventos",
       "id": "c03-workflows-hub",
-      "subtema": "Comanda",
+      "subtema": "Estado",
       "caso": true,
-      "disposicion": "estrella",
-      "titular": "En Comanda, [[Workflows]] llama a cada servicio y espera",
+      "titular": "[[Workflows]] guarda la respuesta de cada paso y la reutiliza después",
       "nodos": [
         {
           "id": "wf",
           "titulo": "Workflows",
-          "detalle": "Orquestador",
           "icono": "account_tree"
         },
         {
-          "id": "ped",
-          "titulo": "Pedidos",
-          "icono": "receipt_long"
+          "id": "mem",
+          "titulo": "Variables",
+          "detalle": "Estado",
+          "icono": "database"
         },
         {
           "id": "pag",
@@ -116,25 +115,20 @@
           "id": "coc",
           "titulo": "Cocina",
           "icono": "restaurant"
-        },
-        {
-          "id": "rep",
-          "titulo": "Reparto",
-          "icono": "local_shipping"
         }
       ],
       "eventos": [
-        {
-          "desde": "ped",
-          "hasta": "wf",
-          "evento": "pedido.creado",
-          "detalle": "Arranca el workflow"
-        },
         {
           "desde": "wf",
           "hasta": "pag",
           "evento": "cobrar",
           "detalle": "Pide el cobro"
+        },
+        {
+          "desde": "pag",
+          "hasta": "mem",
+          "evento": "pago.ok",
+          "detalle": "Queda guardado"
         },
         {
           "desde": "wf",
@@ -143,42 +137,13 @@
           "detalle": "Pide preparar"
         },
         {
-          "desde": "wf",
-          "hasta": "rep",
-          "evento": "entregar",
-          "detalle": "Pide llevarlo"
+          "desde": "mem",
+          "hasta": "coc",
+          "evento": "pago.id",
+          "detalle": "Cocina lo reutiliza"
         }
       ],
-      "notas": "ESCENARIO: es el controlador de tráfico aéreo. Los aviones no hablan entre sí, todos hablan con la torre. En Comanda, Pedidos solo avisa que hay un pedido. Workflows pide el cobro a Pagos, luego la cocina a Cocina y por último la entrega a Reparto. Cada clic muestra una llamada. Los servicios no se conocen entre sí. DICCIONARIO: así funciona la orquestación, el orquestador controla las interacciones y los servicios solo responden. A cambio, el orquestador es un punto único de falla, por eso se vuelve crítico. Documentación: https://cloud.google.com/workflows/docs/overview"
-    },
-    {
-      "tipo": "arbol_decision",
-      "id": "c03-workflows-branches",
-      "subtema": "Caminos",
-      "caso": true,
-      "titular": "Un workflow elige su [[camino]] según lo que respondió cada servicio",
-      "arbol": {
-        "pregunta": "¿El pago salió aprobado?",
-        "si": {
-          "pregunta": "¿Cocina tiene los insumos?",
-          "si": {
-            "respuesta": "Cocinar pedido",
-            "detalle": "Sigue con Reparto",
-            "icono": "restaurant"
-          },
-          "no": {
-            "respuesta": "Pedir insumos",
-            "detalle": "Y avisar al cliente",
-            "icono": "inventory_2"
-          }
-        },
-        "no": {
-          "respuesta": "Cancelar pedido",
-          "detalle": "Sin pasar a Cocina",
-          "icono": "error"
-        }
-      },
-      "notas": "ESCENARIO: es el mismo árbol que sigue un cajero al recibir una orden. Primero mira si el pago pasó, luego si hay ingredientes. Cada clic abre una pregunta. El curso usa un pedido de productos con inventario en Firestore, un aviso al proveedor y un mensaje a ventas por Slack. Aquí usamos la versión de Comanda. DICCIONARIO: el workflow guarda una condición, como producto agotado, y la usa varios pasos después, también al final. Eso es estado. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/conditions"
+      "notas": "ESCENARIO: es el marcador de un partido. Los jugadores cambian, pero el marcador recuerda lo que pasó y todos lo consultan. En Comanda, Workflows pide el cobro a Pagos y la respuesta queda en una variable. Más tarde llama a Cocina y reutiliza ese dato sin volver a preguntar. Cada clic muestra un movimiento. DICCIONARIO: ese estado vive durante la ejecución y se ve en el registro de cada ejecución. En una coreografía no existe un lugar así. Aquí solo se añade la memoria entre pasos. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/variables"
     },
     {
       "tipo": "codigo_paso",
@@ -234,6 +199,35 @@
         }
       ],
       "notas": "ESCENARIO: una receta de cocina numerada. Cada paso tiene un nombre y una acción. Primero define la entrada, después el paso cobrar que llama a Pagos, guarda la respuesta y al final devuelve el resultado. Cada clic ilumina un grupo de líneas. DICCIONARIO: los pasos de un workflow se ejecutan en el orden escrito. call: http.post y http.get llaman a cualquier servicio HTTP. args lleva url, body y auth. result guarda la respuesta en una variable. assign crea variables. La dirección del ejemplo es inventada. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-workflows-branches",
+      "subtema": "Caminos",
+      "caso": true,
+      "titular": "Un workflow elige su [[camino]] según lo que respondió cada servicio",
+      "arbol": {
+        "pregunta": "¿El pago salió aprobado?",
+        "si": {
+          "pregunta": "¿Cocina tiene los insumos?",
+          "si": {
+            "respuesta": "Cocinar pedido",
+            "detalle": "Sigue con Reparto",
+            "icono": "restaurant"
+          },
+          "no": {
+            "respuesta": "Pedir insumos",
+            "detalle": "Y avisar al cliente",
+            "icono": "inventory_2"
+          }
+        },
+        "no": {
+          "respuesta": "Cancelar pedido",
+          "detalle": "Sin pasar a Cocina",
+          "icono": "error"
+        }
+      },
+      "notas": "ESCENARIO: es el mismo árbol que sigue un cajero al recibir una orden. Primero mira si el pago pasó, luego si hay ingredientes. Cada clic abre una pregunta. El curso usa un pedido de productos con inventario en Firestore, un aviso al proveedor y un mensaje a ventas por Slack. Aquí usamos la versión de Comanda. DICCIONARIO: el workflow guarda una condición, como producto agotado, y la usa varios pasos después, también al final. Eso es estado. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/conditions"
     },
     {
       "tipo": "codigo_paso",
@@ -376,7 +370,7 @@
       "id": "c03-workflows-pieces",
       "subtema": "Más piezas",
       "mas_alla": true,
-      "titular": "Cuatro piezas más hacen a Workflows [[flexible]]",
+      "titular": "Cuatro piezas permiten [[reutilizar]], [[paralelizar]] y [[esperar]] en Workflows",
       "tarjetas": [
         {
           "etiqueta": "Reutilizar",
@@ -454,7 +448,8 @@
           "detalle": "return entrega lo que dejó la ejecución."
         }
       ],
-      "notas": "ESCENARIO: es pedir un taxi con una aplicación en lugar de llamar al conductor. El conector conoce la API, tú solo dices qué trabajo correr. Cada clic ilumina una parte. DICCIONARIO: el trabajo de Cloud Run no tiene entrada HTTP ni se suscribe a temas de Pub/Sub. La práctica recomendada es el conector de la API de Cloud Run Admin, googleapis.run.v1.namespaces.jobs.run, que lanza el trabajo y espera su final dentro del workflow. Un trigger de Eventarc no es un paso de workflow. La cuenta de servicio del workflow necesita permiso sobre el trabajo. Documentación: https://cloud.google.com/workflows/docs/connectors y https://cloud.google.com/run/docs/execute/jobs-workflows"
+      "notas": "ESCENARIO: es pedir un taxi con una aplicación en lugar de llamar al conductor. El conector conoce la API, tú solo dices qué trabajo correr. Cada clic ilumina una parte. DICCIONARIO: el trabajo de Cloud Run no tiene entrada HTTP ni se suscribe a temas de Pub/Sub. La práctica recomendada es el conector de la API de Cloud Run Admin, googleapis.run.v1.namespaces.jobs.run, que lanza el trabajo y espera su final dentro del workflow. Un trigger de Eventarc no es un paso de workflow. La cuenta de servicio del workflow necesita permiso sobre el trabajo. Documentación: https://cloud.google.com/workflows/docs/connectors y https://cloud.google.com/run/docs/execute/jobs-workflows",
+      "caso": true
     },
     {
       "tipo": "tabla",
