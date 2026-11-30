@@ -488,6 +488,40 @@ def probe_slides(spec: dict[str, Any], slides: list[dict[str, Any]], gl: Any) ->
     return problems
 
 
+def partial_spec(spec: dict[str, Any], ids: list[str]) -> tuple[dict[str, Any] | None, list[str]]:
+    """A small spec with the cover, the agenda, one chapter break and the slides with the given ids."""
+    if not ids:
+        return None, ["--only no trae ningún id de lámina"]
+    by_id = {lam["id"]: lam for lam in spec["laminas"] if lam.get("id")}
+    unknown = [i for i in ids if i not in by_id]
+    if unknown:
+        return None, [f"no existe la lámina con id '{i}' en el mazo" for i in unknown]
+    chosen = [by_id[i] for i in ids]
+    known = set(ids)
+    slides = []
+    for lam in chosen:
+        refs = [r for r in lam.get("referencias", []) if r in known]
+        slides.append({**{k: v for k, v in lam.items() if k != "referencias"}, **({"referencias": refs} if refs else {})})
+    cover = [lam for lam in spec["laminas"] if lam["tipo"] in ("portada", "agenda")]
+    brk = {"tipo": "portadilla_capitulo", "capitulo": chosen[0].get("capitulo", 1), "notas": "Vista parcial."}
+    terms, _ = plan_terms([*cover, brk, *slides], spec["terminos"])
+    return {**{k: v for k, v in spec.items() if k not in ("laminas", "terminos")}, "terminos": terms, "laminas": [*cover, brk, *slides]}, []
+
+
+def export_png(template: Path, pptx: Path) -> Path | None:
+    """Export the slides of a pptx to PNG with the template's preview tool. None when the tool is missing."""
+    tool = template / "scripts" / "preview_deck.py"
+    if not tool.exists():
+        print(f"--png omitido: no existe {tool}", file=sys.stderr)
+        return None
+    out = pptx.with_name(f"{pptx.stem}-png")
+    done = subprocess.run([sys.executable, str(tool), str(pptx), "--out", str(out)], capture_output=True, text=True, encoding="utf-8")
+    if done.returncode != 0:
+        print(f"--png falló: {(done.stderr or done.stdout).strip()[-300:]}", file=sys.stderr)
+        return None
+    return out
+
+
 def quiz_slides(prs: Any) -> dict[int, list[int]]:
     found: dict[int, list[int]] = {}
     for idx, slide in enumerate(prs.slides, 1):
@@ -593,13 +627,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los mazos .pptx de estudio desde content/.")
     parser.add_argument("--deck", help="Carpeta de content/ a generar, por ejemplo 01-foundations. Por defecto todas.")
     parser.add_argument("--chapter", type=int, help="Genera solo este capítulo (para revisar un capítulo rápido).")
-    parser.add_argument("--out", type=Path, default=ROOT / "decks", help="Carpeta de salida.")
+    parser.add_argument("--out", type=Path, default=None, help="Carpeta de salida. Con --only es el archivo .pptx de salida.")
     parser.add_argument("--check", action="store_true", help="Solo revisa el contenido, sin renderizar.")
     parser.add_argument("--no-report", action="store_true", help="No escribe docs/reports/.")
     parser.add_argument("--where", help="Localiza láminas por número, por ejemplo 17,42: mazo, capítulo, bloque, archivo, id, tipo y titular. No renderiza.")
     parser.add_argument("--probe", action="store_true", help="Renderiza cada lámina sola y lista todos los errores de maquetación a la vez. No escribe .pptx.")
+    parser.add_argument("--only", help="Renderiza solo estas láminas por id, por ejemplo c01-a,c01-b, con la portada, la agenda y una portadilla. Requiere --deck y --out.")
+    parser.add_argument("--png", action="store_true", help="Con --only, exporta las láminas a PNG con preview_deck.py de la plantilla.")
     parser.add_argument("--any-template-commit", action="store_true", help="Acepta otro commit de gcp-pptx-template.")
     args = parser.parse_args()
+    if args.only and (not args.deck or not args.out):
+        print("--only necesita --deck y --out <archivo.pptx>.", file=sys.stderr)
+        return 1
+    if args.png and not args.only:
+        print("--png solo se usa con --only.", file=sys.stderr)
+        return 1
+    args.out = args.out or ROOT / "decks"
 
     bank, assets = load_bank()
     dirs = [d for d in deck_dirs() if not args.deck or d.name == args.deck]
@@ -621,6 +664,26 @@ def main() -> int:
         origins: list[dict[str, str]] = []
         spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
         return print_where(dirs[0].name, numbers, numbered_slides(spec, origins, load_renderer()))
+    if args.only:
+        spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
+        part, missing = partial_spec(spec, [i.strip() for i in args.only.split(",") if i.strip()])
+        for e in [*errors, *missing]:
+            print(f"ERROR {e}")
+        if part is None:
+            return 1
+        template = template_dir(True)
+        sys.path.insert(0, str(template / "scripts"))
+        import gcp_layouts as gl  # noqa: E402
+
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        prs = gl.render_deck(part)
+        prs.save(str(args.out))
+        print(f"{args.out}: {len(prs.slides)} láminas")
+        if args.png:
+            png = export_png(template, args.out)
+            if png:
+                print(f"PNG: {png}")
+        return 1 if errors else 0
     if args.probe:
         origins = []
         spec, _, errors = assemble(dirs[0], bank, assets, args.chapter, origins)
