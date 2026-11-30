@@ -7,3 +7,8 @@ Things taken as true without confirmation. Review the open ones in every pull re
 | 2026-11-29 | A question belongs to the earliest module of path 82 that teaches its concept, unless a later module teaches the exact detail it asks (GKE objects, Cloud Run revisions, Cloud Run functions, Pub/Sub and Eventarc, container tooling, Apigee). | Claude Code | Module 01 deck | open |
 | 2026-11-29 | The 19 HipLocal case study questions go to a separate cross-module deck, because each one needs the case text. | Claude Code | Module 01 deck | open |
 | 2026-11-29 | The exam is taken in English, so quiz stems stay in English and explanations are in Spanish. | Claude Code | Module 01 deck | confirmed |
+| 2026-11-30 | Question 251 (Service Directory) is taught by no module of path 82. It goes to module 02, chapter 1, as a microservices challenge on a slide marked beyond the course. | Claude Code | Module 02 deck | open |
+| 2026-11-30 | Question 268 keeps the source answer D. The current Cloud Run ingress docs also treat Cloud Scheduler calls as internal in the same project with the run.app URL, so the question predates them. D is still the only option that routes the call through a source treated as internal. Evidence: https://cloud.google.com/run/docs/securing/ingress | Claude Code | Module 02 deck | open |
+| 2026-11-30 | The study minutes per slide type that place the pauses are estimates, not measurements. | Claude Code | Module 02 deck | open |
+| 2026-11-30 | The running case Comanda is fictional and avoids flower shops, because bank question 279 uses one. | Claude Code | Module 02 deck | open |
+| 2026-11-30 | Pub/Sub detail questions go to module 05 (owner's answer, 2026-11-30). | Claude Code | Module 02 deck | confirmed |
