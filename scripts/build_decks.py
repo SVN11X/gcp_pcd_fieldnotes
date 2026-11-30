@@ -464,6 +464,30 @@ def print_where(deck: str, numbers: list[int], slides: list[dict[str, Any]]) -> 
     return status
 
 
+PROBE_SKIP = ("portada", "agenda", "portadilla_capitulo", "cierre")
+
+
+def probe_slides(spec: dict[str, Any], slides: list[dict[str, Any]], gl: Any) -> list[str]:
+    """Render each slide alone after the cover, agenda and a chapter break. Return one line per slide that fails."""
+    base = {k: v for k, v in spec.items() if k not in ("laminas", "terminos")}
+    cover = [lam for lam in spec["laminas"] if lam["tipo"] in ("portada", "agenda")]
+    first = {}
+    for s in slides:
+        first.setdefault(s["indice"], s)
+    problems: list[str] = []
+    for index, lam in enumerate(spec["laminas"]):
+        if lam["tipo"] in PROBE_SKIP:
+            continue
+        one = {k: v for k, v in lam.items() if k != "referencias"}
+        brk = {"tipo": "portadilla_capitulo", "capitulo": lam.get("capitulo", 1), "notas": "x"}
+        try:
+            gl.render_deck({**base, "terminos": [], "laminas": [*cover, brk, one]})
+        except Exception as e:  # noqa: BLE001
+            s = first[index]
+            problems.append(f"lámina {s['numero']} | id: {s['id'] or '-'} | tipo: {lam['tipo']} | {' '.join(str(e).split())[:200]}")
+    return problems
+
+
 def quiz_slides(prs: Any) -> dict[int, list[int]]:
     found: dict[int, list[int]] = {}
     for idx, slide in enumerate(prs.slides, 1):
@@ -573,6 +597,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Solo revisa el contenido, sin renderizar.")
     parser.add_argument("--no-report", action="store_true", help="No escribe docs/reports/.")
     parser.add_argument("--where", help="Localiza láminas por número, por ejemplo 17,42: mazo, capítulo, bloque, archivo, id, tipo y titular. No renderiza.")
+    parser.add_argument("--probe", action="store_true", help="Renderiza cada lámina sola y lista todos los errores de maquetación a la vez. No escribe .pptx.")
     parser.add_argument("--any-template-commit", action="store_true", help="Acepta otro commit de gcp-pptx-template.")
     args = parser.parse_args()
 
@@ -584,7 +609,7 @@ def main() -> int:
     if not dirs:
         print(f"No hay mazo '{args.deck}' en content/.", file=sys.stderr)
         return 1
-    if (args.where) and len(dirs) > 1:
+    if (args.where or args.probe) and len(dirs) > 1:
         print("Indica el mazo con --deck: los números de lámina son de un solo mazo.", file=sys.stderr)
         return 1
     if args.where:
@@ -596,6 +621,17 @@ def main() -> int:
         origins: list[dict[str, str]] = []
         spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
         return print_where(dirs[0].name, numbers, numbered_slides(spec, origins, load_renderer()))
+    if args.probe:
+        origins = []
+        spec, _, errors = assemble(dirs[0], bank, assets, args.chapter, origins)
+        for e in errors:
+            print(f"ERROR {e}")
+        gl = load_renderer()
+        problems = probe_slides(spec, numbered_slides(spec, origins, gl), gl)
+        for p in problems:
+            print(f"ERROR {dirs[0].name} {p}")
+        print(f"{len(problems)} láminas con error de maquetación de {len(spec['laminas'])}.")
+        return 1 if problems or errors else 0
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
     if not args.chapter:

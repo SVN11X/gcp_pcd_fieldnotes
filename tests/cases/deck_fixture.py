@@ -32,14 +32,14 @@ def quiz_entry(bank):
 
 
 def write_deck(root, slides, quiz=None, deck_extra=None, name="99-test"):
-    """One chapter with one block holding the slides. Returns the deck folder."""
+    """One chapter with two blocks, the first holding the slides and the second only its map slide. Returns the deck folder."""
     deck = Path(root) / name
     deck.mkdir()
     meta = {"titulo_presentacion": "Prueba", "pie_marca": "Prueba", "modo_uso": "aprendizaje_gcp",
             "capitulos": [{"titulo": "Uno", "resumen": "r", "icono": "school", "archivo": "01.json"}],
             "inicio": [{"tipo": "portada", "titulo": "Prueba", "notas": "n"}, {"tipo": "agenda", "titular": "Agenda", "notas": "n"}],
             "final": [], **(deck_extra or {})}
-    chapter = {"terminos": [], "bloques": [{"titulo": "Primero", "meta": "entender A", "laminas": slides}]}
+    chapter = {"terminos": [], "bloques": [{"titulo": "Primero", "meta": "entender A", "laminas": slides}, {"titulo": "Segundo", "meta": "entender B", "laminas": []}]}
     if quiz:
         chapter["quiz"] = [quiz]
     (deck / "deck.json").write_text(json.dumps(meta), encoding="utf-8")
