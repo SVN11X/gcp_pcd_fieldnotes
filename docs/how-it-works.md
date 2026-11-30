@@ -7,7 +7,7 @@ Status: draft.
 ## From start to finish
 
 1. A deck starts as a folder in `content/`, for example `content/01-foundations/`, with `content/01-foundations/deck.json` and one JSON file per chapter (format in `docs/specs/deck-sources.md`).
-2. `scripts/build_decks.py` reads `deck.json`, adds a section break before each chapter and appends the chapter's slides.
+2. `scripts/build_decks.py` reads `deck.json`, adds a section break before each chapter and appends the chapter's slides. It also expands blocks into a map slide plus their slides, adds footer progress, pauses and badges, and checks the prediction rhythm.
 3. For each quiz entry it takes the question, options and images from `content/question-bank/preguntas.json` by number, marks the verified answer and adds the explanation, the links to concept slides and the speaker notes.
 4. It checks the content: every question exists, appears once, has an explanation and a reference, and an answer that differs from the source has an official link as evidence.
 5. It renders the deck with the gcp-pptx-template commit pinned in `templates/gcp-pptx-template.json`, which draws the 12 masters, the click reveals, the transitions and the term footnotes.
@@ -53,5 +53,5 @@ It writes one strip per slide with its state before the first click and after ea
 
 ## Not covered
 
-- The decks of modules 02 to 09 and the cross-module decks are not written yet.
+- The decks of modules 03 to 09 and the cross-module decks are not written yet.
 - The OCR text of question images comes from the export and is not verified. It only goes to the speaker notes.
