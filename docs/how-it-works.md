@@ -43,6 +43,20 @@ python scripts/build_decks.py
 
 The second command prints the errors of each deck and exits with 1 when there are any. With more than 12 errors it prints the count per rule with 3 examples each, and the path of a temporary file with the full list.
 
+Four options save tokens when someone reports slide numbers. They need the template, and they accept any template commit. For a deck with one folder in `content/`, `--deck` picks it.
+
+```bash
+python scripts/build_decks.py --deck 02-orchestration --where 17,150
+python scripts/build_decks.py --deck 02-orchestration --probe
+python scripts/build_decks.py --deck 02-orchestration --only c01-esb-hub,c01-challenge-testing --out <folder>/partial.pptx
+python scripts/build_decks.py --deck 02-orchestration --only c01-esb-hub --out <folder>/partial.pptx --png
+```
+
+- `--where` prints, for each number, the chapter, block, source file, slide id, type and headline. It numbers slides as the render does, with quiz answer slides counted, and writes nothing.
+- `--probe` renders each slide alone and lists every layout error at once with the slide number and id. The normal build stops at the first error. A full module takes a few minutes.
+- `--only` with `--out <file.pptx>` renders the cover, the agenda, a chapter break and just those slide ids.
+- `--png` after `--only` exports the slides to PNG with the `preview_deck.py` script of the template, in a folder `<name>-png` next to the output. It needs PowerPoint on Windows and is skipped with a message when the tool is missing.
+
 The static checks cannot see what the audience sees between clicks. To check the animations of a few slides in the real slideshow, on Windows with PowerPoint:
 
 ```bash

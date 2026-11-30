@@ -70,6 +70,9 @@ The build adds `capitulo` to every slide, the section break before the chapter, 
 - Photos must be registered in gcp-pptx-template (`assets/photos/manifest.json`). Their credits go to the notes and `CREDITS.md` automatically.
 - Original text only. Explain the course in your own words. Do not paste transcripts.
 
+- A `tabla` cell, a card text or an option must not be only a difficulty or intensity word. The words are Fácil, Media, Medio, Difícil, Baja, Bajo, Alta and Alto, in any case. Write a semaforo cell instead: `{"semaforo": "verde"|"amarillo"|"rojo", "texto": "Fácil"}`. A longer text such as "Alta disponibilidad" is not flagged, and `--check` names the file, the slide id and the element.
+- `deck.json` can list `"contexto": [{"concepto": "bus de mensajes", "historia": "c01-esb-hub"}]`. `concepto` is a word or phrase and `historia` is the id of the slide that introduces it. `--check` fails when a slide placed before the `historia` slide shows the concepto, and when the `historia` id does not exist. The `historia` slide and the ones after it may use it. Without the key nothing changes.
+
 ## Quiz entries
 
 - `numero` is the question number in `content/question-bank/preguntas.json`. The build copies the question, the options and the images from the bank, in English, exactly as they are.
@@ -85,6 +88,11 @@ The build adds `capitulo` to every slide, the section break before the chapter, 
 python scripts/build_decks.py --check                           # content only
 python scripts/build_decks.py --deck 01-foundations --chapter 3 --out <folder>   # one chapter, fast
 python scripts/build_decks.py                                   # every deck into decks/ and reports
+python scripts/build_decks.py --deck 02-orchestration --where 17,150   # locate slides by number, no render
+python scripts/build_decks.py --deck 02-orchestration --probe          # every layout error at once
+python scripts/build_decks.py --deck 02-orchestration --only c01-esb-hub --out <folder>/partial.pptx [--png]
 ```
+
+`--where`, `--probe` and `--only` need `--deck`, use the numbering of the render (quiz answer slides count) and accept any template commit.
 
 A chapter is done when its build reports 0 errors. The lint applies the template rules: footnotes, acronyms, density, contrast, links, forbidden characters, click timing (no quiz answer before its click, no automatic step waiting for a click) and one-line text (footnotes in at most two lines, no word wider than its box). The verbatim exam text is outside those rules.
