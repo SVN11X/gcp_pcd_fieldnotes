@@ -67,4 +67,4 @@ python scripts/build_decks.py --deck 01-foundations --chapter 3 --out <folder>  
 python scripts/build_decks.py                                   # every deck into decks/ and reports
 ```
 
-A chapter is done when its build reports 0 errors. The lint applies the template rules: footnotes, acronyms, density, contrast, links and forbidden characters. The verbatim exam text is outside those rules.
+A chapter is done when its build reports 0 errors. The lint applies the template rules: footnotes, acronyms, density, contrast, links, forbidden characters, click timing (no quiz answer before its click, no automatic step waiting for a click) and one-line text (footnotes in at most two lines, no word wider than its box). The verbatim exam text is outside those rules.
