@@ -105,6 +105,26 @@
       "notas": "ESCENARIO: piensa en una cinta de correo en una oficina. La foto entra por un extremo y cada puesto hace su parte. Clic 1: Cloud Storage avisa que hay un archivo nuevo. Clic 2: Eventarc inicia el workflow. Clic 3: el workflow pide a Vision que analice la foto. Clic 4: guarda los datos en Firestore. Clic 5: deja en Cloud Tasks la tarea de la miniatura. DICCIONARIO: el trigger escucha el evento google.cloud.storage.object.v1.finalized. Entre Vision y Firestore corre una función que extrae los datos de la respuesta. Documentación: https://cloud.google.com/eventarc/docs/overview"
     },
     {
+      "tipo": "prediccion",
+      "id": "c03-lab-predict-safe",
+      "subtema": "Predice",
+      "titular": "¿Quién decide si una foto es [[segura]] antes de guardarla?",
+      "opciones": [
+        {
+          "texto": "El trigger de Eventarc"
+        },
+        {
+          "texto": "El workflow, con la respuesta de Vision",
+          "correcta": true
+        },
+        {
+          "texto": "Cloud Scheduler"
+        }
+      ],
+      "explicacion": "Eventarc solo entrega el evento. El workflow llama a Vision, revisa SafeSearch y recién entonces guarda y encola la miniatura.",
+      "notas": "ESCENARIO: con el diagrama del laboratorio a la vista, predice dónde vive la decisión. Es como el control de calidad de una fábrica: la cinta trae la pieza, pero quien la aprueba es el inspector. Las opciones entran solas, el primer clic marca la correcta y el segundo explica el reparto de trabajo. DICCIONARIO: en el laboratorio el trigger de Eventarc solo inicia el workflow cuando llega un objeto nuevo al bucket. El workflow llama a la Cloud Vision API, lee la anotación SafeSearch y solo si la imagen es segura guarda los metadatos en Firestore y crea la tarea de la miniatura. Laboratorio: https://partner.skills.google/paths/82/course_templates/465/labs/652674"
+    },
+    {
       "tipo": "hoja_de_ruta",
       "id": "c03-lab-tasks-build",
       "subtema": "Tareas 1 a 5",
