@@ -1,0 +1,427 @@
+{
+  "titulo": "Laboratorio guiado",
+  "icono": "science",
+  "meta": "Recorrer el laboratorio y explicar qué hace cada servicio",
+  "notas": "ESCENARIO: este bloque junta todo el capítulo en un solo laboratorio. Subes una foto a un bucket y una cadena de servicios la analiza, la guarda, hace una miniatura y arma un collage. Primero ves el mapa completo, luego los comandos clave, los permisos y una predicción final. DICCIONARIO: laboratorio Building Event-Driven Orchestration on Google Cloud, diez tareas. Documentación: https://cloud.google.com/workflows/docs/overview",
+  "terminos": [
+    {
+      "termino": "Cloud Vision API",
+      "definicion": "API que analiza imágenes y devuelve etiquetas, texto y seguridad."
+    },
+    {
+      "termino": "SafeSearch",
+      "definicion": "Función de Vision que detecta contenido para adultos o violento."
+    },
+    {
+      "termino": "service agent",
+      "definicion": "Cuenta que Google crea para que un servicio actúe en tu proyecto."
+    },
+    {
+      "termino": "OIDC",
+      "definicion": "OpenID Connect: token que prueba la identidad de quien llama."
+    },
+    {
+      "termino": "cron",
+      "definicion": "Formato de cinco campos que define cuándo se repite una tarea."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-lab-architecture",
+      "subtema": "Arquitectura",
+      "titular": "Subir una foto al bucket [[dispara]] una cadena de servicios sin código de pegamento",
+      "disposicion": "fila",
+      "nodos": [
+        {
+          "id": "gcs",
+          "titulo": "Cloud Storage",
+          "detalle": "bucket",
+          "icono": "cloud_upload"
+        },
+        {
+          "id": "arc",
+          "titulo": "Eventarc",
+          "detalle": "trigger",
+          "icono": "bolt"
+        },
+        {
+          "id": "wf",
+          "titulo": "Workflows",
+          "detalle": "director",
+          "icono": "account_tree"
+        },
+        {
+          "id": "vis",
+          "titulo": "Vision API",
+          "detalle": "análisis",
+          "icono": "visibility"
+        },
+        {
+          "id": "fs",
+          "titulo": "Firestore",
+          "detalle": "metadatos",
+          "icono": "database"
+        },
+        {
+          "id": "ct",
+          "titulo": "Cloud Tasks",
+          "detalle": "cola",
+          "icono": "low_priority"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "gcs",
+          "hasta": "arc",
+          "evento": "objeto.creado",
+          "detalle": "llega una foto"
+        },
+        {
+          "desde": "arc",
+          "hasta": "wf",
+          "evento": "inicia",
+          "detalle": "pasa bucket y archivo"
+        },
+        {
+          "desde": "wf",
+          "hasta": "vis",
+          "evento": "analiza",
+          "detalle": "etiquetas y seguridad"
+        },
+        {
+          "desde": "wf",
+          "hasta": "fs",
+          "evento": "guarda",
+          "detalle": "solo si es segura"
+        },
+        {
+          "desde": "wf",
+          "hasta": "ct",
+          "evento": "encola",
+          "detalle": "tarea de miniatura"
+        }
+      ],
+      "notas": "ESCENARIO: piensa en una cinta de correo en una oficina. La foto entra por un extremo y cada puesto hace su parte. Clic 1: Cloud Storage avisa que hay un archivo nuevo. Clic 2: Eventarc inicia el workflow. Clic 3: el workflow pide a Vision que analice la foto. Clic 4: guarda los datos en Firestore. Clic 5: deja en Cloud Tasks la tarea de la miniatura. DICCIONARIO: el trigger escucha el evento google.cloud.storage.object.v1.finalized. Entre Vision y Firestore corre una función que extrae los datos de la respuesta. Documentación: https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c03-lab-tasks-build",
+      "subtema": "Tareas 1 a 5",
+      "titular": "Las primeras cinco tareas [[preparan]] el terreno antes de conectar nada",
+      "fases": [
+        {
+          "fase": "Buckets",
+          "horizonte": "Tarea 1",
+          "color_hex": "#4285F4",
+          "entregable": "Un bucket de subidas y otro de resultados.",
+          "icono": "cloud_upload"
+        },
+        {
+          "fase": "Firestore",
+          "horizonte": "Tarea 2",
+          "color_hex": "#34A853",
+          "entregable": "Base nativa e índice compuesto.",
+          "icono": "database"
+        },
+        {
+          "fase": "Cola",
+          "horizonte": "Tarea 3",
+          "color_hex": "#FBBC04",
+          "entregable": "Cola thumbnail-task-queue.",
+          "icono": "low_priority"
+        },
+        {
+          "fase": "Cloud Run",
+          "horizonte": "Tarea 4",
+          "color_hex": "#EA4335",
+          "entregable": "Servicios de miniatura, collage y borrado.",
+          "icono": "deployed_code"
+        },
+        {
+          "fase": "Función",
+          "horizonte": "Tarea 5",
+          "color_hex": "#1A73E8",
+          "entregable": "Extrae datos de la respuesta de Vision.",
+          "icono": "functions"
+        }
+      ],
+      "notas": "ESCENARIO: es como montar una cocina antes de abrir. Primero compras mesas, neveras y utensilios, y aún no cocinas nada. Cada clic enseña una tarea: buckets, Firestore, la cola, los tres servicios de Cloud Run y la función que lee la respuesta de Vision. DICCIONARIO: los dos buckets usan acceso uniforme. El índice compuesto de Firestore ordena por thumbnail y created, se crea con --async para no esperar. Los servicios de Cloud Run se despliegan con --no-allow-unauthenticated. Documentación: https://cloud.google.com/firestore/docs/query-data/indexing"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c03-lab-tasks-connect",
+      "subtema": "Tareas 6 a 10",
+      "titular": "Las últimas cinco tareas [[conectan]] los servicios con eventos y horarios",
+      "fases": [
+        {
+          "fase": "Workflow",
+          "horizonte": "Tarea 6",
+          "color_hex": "#4285F4",
+          "entregable": "Despliega image-add-workflow.",
+          "icono": "account_tree"
+        },
+        {
+          "fase": "Trigger",
+          "horizonte": "Tarea 7",
+          "color_hex": "#34A853",
+          "entregable": "image-add-trigger inicia el workflow.",
+          "icono": "bolt"
+        },
+        {
+          "fase": "Prueba",
+          "horizonte": "Tarea 8",
+          "color_hex": "#FBBC04",
+          "entregable": "Sube una imagen y mira el resultado.",
+          "icono": "science"
+        },
+        {
+          "fase": "Scheduler",
+          "horizonte": "Tarea 9",
+          "color_hex": "#EA4335",
+          "entregable": "Un collage nuevo cada minuto.",
+          "icono": "schedule"
+        },
+        {
+          "fase": "Borrado",
+          "horizonte": "Tarea 10",
+          "color_hex": "#1A73E8",
+          "entregable": "Al borrar la foto, se limpia todo.",
+          "icono": "cloud_off"
+        }
+      ],
+      "notas": "ESCENARIO: ahora abres el restaurante y conectas la cocina con el comedor. Clic 1: despliegas el workflow. Clic 2: el trigger lo inicia. Clic 3: pruebas con una foto. Clic 4: Cloud Scheduler llama al servicio de collage. Clic 5: un segundo trigger borra miniatura y metadatos cuando se elimina la foto. DICCIONARIO: el workflow usa la cuenta workflows-sa. El trigger de borrado se crea desde la pestaña Triggers del servicio delete-image en Cloud Run. Documentación: https://cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-lab-queue-workflow",
+      "subtema": "Cola y workflow",
+      "titular": "Dos comandos crean la [[cola]] y despliegan el [[workflow]] con su cuenta",
+      "archivo": "Cloud Shell",
+      "lineas": [
+        "gcloud tasks queues create thumbnail-task-queue \\",
+        "  --location=${QUEUE_REGION}",
+        "gcloud workflows deploy ${WORKFLOW_NAME} \\",
+        "  --source=${WORKFLOW_NAME}.yaml \\",
+        "  --location=${WORKFLOW_REGION} \\",
+        "  --service-account=\"${WORKFLOWS_SA}@\\",
+        "${GOOGLE_CLOUD_PROJECT}.iam.gserviceaccount.com\""
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Crea la cola",
+          "detalle": "Cloud Tasks guardará las tareas de miniatura en esta región."
+        },
+        {
+          "desde": 3,
+          "hasta": 5,
+          "titulo": "Despliega el workflow",
+          "detalle": "Sube el archivo YAML y lo publica en la región indicada."
+        },
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "Cuenta del workflow",
+          "detalle": "Con esta identidad el workflow llama a Firestore, Cloud Tasks y Cloud Run."
+        }
+      ],
+      "notas": "ESCENARIO: la cola es el buzón donde el workflow deja los pedidos de miniatura. El segundo comando entrega al director su guion y su credencial. Clic 1: la cola. Clic 2: el despliegue. Clic 3: la cuenta de servicio. DICCIONARIO: workflows-sa recibe roles/datastore.user, roles/cloudtasks.enqueuer, roles/logging.logWriter, roles/cloudfunctions.invoker, roles/run.viewer y roles/run.invoker. Comandos: gcloud tasks queues create y gcloud workflows deploy. Documentación: https://cloud.google.com/workflows/docs/deploy-workflow"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-lab-safesearch",
+      "subtema": "SafeSearch",
+      "titular": "El workflow revisa [[SafeSearch]] y solo guarda las imágenes seguras",
+      "arbol": {
+        "pregunta": "¿Vision considera la imagen segura?",
+        "si": {
+          "respuesta": "Guarda y sigue",
+          "detalle": "Firestore y miniatura",
+          "icono": "task_alt"
+        },
+        "no": {
+          "respuesta": "Termina el flujo",
+          "detalle": "checkSafety sale",
+          "icono": "close"
+        }
+      },
+      "notas": "ESCENARIO: es el guardia de una sala de exposiciones. Mira cada obra antes de colgarla y devuelve las que no cumplen las reglas. Clic 1: aparece la pregunta. Clic 2: si es segura, el flujo guarda y encola la miniatura. Clic 3: si no lo es, el paso checkSafety termina el workflow. DICCIONARIO: el orden de los pasos es init, imageAnalysisCall, extractImageMetadata, checkSafety, storeMetadata, getThumbnailService, queueThumbnail y completed. Documentación: https://cloud.google.com/vision/docs/detecting-safe-search"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-lab-iam-roles",
+      "subtema": "Permisos",
+      "titular": "Cada pieza necesita su [[rol]] y nada más para hablar con la siguiente",
+      "idea_clave": {
+        "etiqueta": "Mínimo privilegio",
+        "texto": "Una cuenta de servicio por tarea, con solo el rol que usa."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Trigger",
+          "titulo": "eventarc.eventReceiver",
+          "detalle": "La cuenta del trigger puede recibir el evento.",
+          "color_hex": "#4285F4",
+          "icono": "bolt"
+        },
+        {
+          "etiqueta": "Trigger",
+          "titulo": "workflows.invoker",
+          "detalle": "La misma cuenta puede iniciar el workflow.",
+          "color_hex": "#34A853",
+          "icono": "account_tree"
+        },
+        {
+          "etiqueta": "Servicios",
+          "titulo": "run.invoker",
+          "detalle": "Permite llamar a un servicio privado de Cloud Run.",
+          "color_hex": "#FBBC04",
+          "icono": "deployed_code"
+        },
+        {
+          "etiqueta": "Cloud Storage",
+          "titulo": "pubsub.publisher",
+          "detalle": "Su service agent publica el evento del bucket.",
+          "color_hex": "#EA4335",
+          "icono": "send"
+        }
+      ],
+      "notas": "ESCENARIO: son llaves de un edificio. Cada persona recibe la llave de su puerta y no la maestra. Clic 1: la cuenta del trigger recibe eventos. Clic 2: puede iniciar el workflow. Clic 3: run.invoker abre los servicios privados, por ejemplo miniatura, collage y borrado. Clic 4: el agente de servicio de Cloud Storage publica el evento. DICCIONARIO: ese agente es service-PROJECT_NUMBER@gs-project-accounts.iam.gserviceaccount.com. Comando para crearlo: gcloud beta services identity create --service=storage.googleapis.com. Documentación: https://cloud.google.com/eventarc/docs/roles-permissions"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-lab-eventarc-trigger",
+      "subtema": "Trigger",
+      "titular": "Un [[trigger]] de Eventarc filtra el tipo de evento y el bucket",
+      "archivo": "Cloud Shell",
+      "lineas": [
+        "gcloud eventarc triggers create image-add-trigger \\",
+        "  --location=${WORKFLOW_TRIGGER_REGION} \\",
+        "  --destination-workflow=${WORKFLOW_NAME} \\",
+        "  --destination-workflow-location=${WORKFLOW_REGION} \\",
+        "  --event-filters=\"type=google.cloud.storage.\\",
+        "object.v1.finalized\" \\",
+        "  --event-filters=\"bucket=${UPLOAD_BUCKET}\" \\",
+        "  --service-account=\"${WORKFLOW_TRIGGER_SA}@\\",
+        "${GOOGLE_CLOUD_PROJECT}.iam.gserviceaccount.com\""
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Destino",
+          "detalle": "El evento inicia este workflow, en su propia región."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "Tipo de evento",
+          "detalle": "finalized significa que un objeto terminó de subirse."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Bucket filtrado",
+          "detalle": "Solo cuenta el bucket de subidas."
+        },
+        {
+          "desde": 8,
+          "hasta": 9,
+          "titulo": "Identidad",
+          "detalle": "Cuenta con eventReceiver y workflows.invoker."
+        }
+      ],
+      "notas": "ESCENARIO: el trigger es un portero con una lista. Solo deja pasar el aviso de un objeto terminado en el bucket correcto y lo entrega al workflow. Clic 1: destino. Clic 2: tipo de evento. Clic 3: bucket. Clic 4: cuenta de servicio. DICCIONARIO: comando gcloud eventarc triggers create image-add-trigger. Sin los dos filtros, el trigger recibiría eventos de otros buckets. El trigger de borrado usa el tipo google.cloud.storage.object.v1.deleted. Documentación: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-gcloud"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-lab-delete-predict",
+      "subtema": "Borrado",
+      "titular": "Al borrar una foto del bucket, [[Eventarc]] limpia lo que se creó",
+      "consigna": "Borras una imagen del bucket de subidas. ¿Qué ocurre?",
+      "opciones": [
+        {
+          "texto": "Eventarc llama al servicio delete-image",
+          "correcta": true
+        },
+        {
+          "texto": "Se ejecuta de nuevo el workflow de alta"
+        },
+        {
+          "texto": "Cloud Scheduler borra la miniatura"
+        },
+        {
+          "texto": "No pasa nada con la miniatura"
+        }
+      ],
+      "explicacion": "El evento object.v1.deleted activa image-delete-trigger. Eventarc llama a delete-image, que borra la miniatura y el documento de Firestore.",
+      "notas": "ESCENARIO: es como cancelar un pedido en una tienda. Al retirar la prenda del escaparate, otro empleado quita también la etiqueta y el registro. Pide al grupo que elija antes del clic. Clic 1: se marca la opción correcta. Clic 2: aparece la explicación. DICCIONARIO: este trigger se crea desde Cloud Run, en la pestaña Triggers de delete-image, con la cuenta delete-image-trigger-sa con eventReceiver y run.invoker. El alta usa finalized y el borrado usa deleted. Documentación: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-console"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-lab-scheduler-job",
+      "subtema": "Scheduler",
+      "titular": "Cloud Scheduler llama al servicio de collage con un [[token]] cada minuto",
+      "archivo": "Consola: Cloud Scheduler",
+      "lineas": [
+        "Name: collage-schedule",
+        "Frequency: * * * * *",
+        "Timezone: UTC",
+        "Target type: HTTP",
+        "URL: URL del servicio create-collage",
+        "HTTP method: POST",
+        "Auth header: Add OIDC token",
+        "Service account: collage-schedule-sa",
+        "Audience: URL del servicio create-collage"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "Cron cada minuto",
+          "detalle": "Cinco asteriscos significan que corre una vez por minuto."
+        },
+        {
+          "desde": 4,
+          "hasta": 6,
+          "titulo": "Llamada HTTP",
+          "detalle": "Hace un POST a la dirección del servicio de collage."
+        },
+        {
+          "desde": 7,
+          "hasta": 9,
+          "titulo": "Identidad",
+          "detalle": "Firma con un token OIDC de collage-schedule-sa, que tiene run.invoker."
+        }
+      ],
+      "notas": "ESCENARIO: es un despertador que cada minuto toca la puerta del servicio de collage. Clic 1: la frecuencia. Clic 2: la llamada. Clic 3: la identidad que prueba quién llama. DICCIONARIO: el laboratorio usa la consola. El equivalente en línea de comandos es gcloud scheduler jobs create http. Un minuto sirve para probar, en producción se elige otra frecuencia. Audience es la URL del servicio y el token OIDC lo acepta Cloud Run porque la cuenta tiene roles/run.invoker. Documentación: https://cloud.google.com/scheduler/docs/creating"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c03-lab-review",
+      "subtema": "Repaso",
+      "titular": "Repaso del laboratorio: ¿qué servicio hace cada trabajo?",
+      "preguntas": [
+        {
+          "pregunta": "¿Quién detecta que se subió una foto?",
+          "respuesta": "Eventarc, con el trigger image-add-trigger."
+        },
+        {
+          "pregunta": "¿Quién dirige los pasos de análisis y guardado?",
+          "respuesta": "Workflows, con image-add-workflow."
+        },
+        {
+          "pregunta": "¿Qué evita que se guarde una imagen insegura?",
+          "respuesta": "El paso checkSafety, con SafeSearch de Vision."
+        },
+        {
+          "pregunta": "¿Qué inicia el collage cada minuto?",
+          "respuesta": "Cloud Scheduler, con un token OIDC."
+        }
+      ],
+      "notas": "REPASO: pide al grupo que responda en voz alta antes de cada clic. Cada clic revela una respuesta. ESCENARIO: es el final de una visita guiada, donde repasas qué hace cada sala. DICCIONARIO: el laboratorio combina Eventarc, Workflows, Cloud Tasks y Cloud Scheduler. Eventarc y Scheduler inician, Workflows dirige y Cloud Tasks reparte el trabajo con una cola. Documentación: https://cloud.google.com/workflows/docs/overview"
+    }
+  ]
+}
