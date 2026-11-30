@@ -15,14 +15,6 @@
     {
       "termino": "service agent",
       "definicion": "Cuenta que Google crea para que un servicio actúe en tu proyecto."
-    },
-    {
-      "termino": "OIDC",
-      "definicion": "OpenID Connect: token que prueba la identidad de quien llama."
-    },
-    {
-      "termino": "cron",
-      "definicion": "Formato de cinco campos que define cuándo se repite una tarea."
     }
   ],
   "laminas": [
@@ -36,37 +28,31 @@
         {
           "id": "gcs",
           "titulo": "Cloud Storage",
-          "detalle": "bucket",
           "icono": "cloud_upload"
         },
         {
           "id": "arc",
           "titulo": "Eventarc",
-          "detalle": "trigger",
           "icono": "bolt"
         },
         {
           "id": "wf",
           "titulo": "Workflows",
-          "detalle": "director",
           "icono": "account_tree"
         },
         {
           "id": "vis",
           "titulo": "Vision API",
-          "detalle": "análisis",
           "icono": "visibility"
         },
         {
           "id": "fs",
           "titulo": "Firestore",
-          "detalle": "metadatos",
           "icono": "database"
         },
         {
           "id": "ct",
           "titulo": "Cloud Tasks",
-          "detalle": "cola",
           "icono": "low_priority"
         }
       ],
@@ -166,7 +152,51 @@
           "icono": "functions"
         }
       ],
-      "notas": "ESCENARIO: es como montar una cocina antes de abrir. Primero compras mesas, neveras y utensilios, y aún no cocinas nada. Cada clic enseña una tarea: buckets, Firestore, la cola, los tres servicios de Cloud Run y la función que lee la respuesta de Vision. DICCIONARIO: los dos buckets usan acceso uniforme. El índice compuesto de Firestore ordena por thumbnail y created, se crea con --async para no esperar. Los servicios de Cloud Run se despliegan con --no-allow-unauthenticated. Documentación: https://cloud.google.com/firestore/docs/query-data/indexing"
+      "notas": "ESCENARIO: es como montar el escenario antes de un concierto. Primero colocas tarimas, cables y micrófonos, y aún no suena nada. Cada clic enseña una tarea: buckets, Firestore, la cola, los tres servicios de Cloud Run y la función que lee la respuesta de Vision. DICCIONARIO: los dos buckets usan acceso uniforme. El índice compuesto de Firestore ordena por thumbnail y created, se crea con --async para no esperar. Los servicios de Cloud Run se despliegan con --no-allow-unauthenticated. Documentación: https://cloud.google.com/firestore/docs/query-data/indexing"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-lab-queue-workflow",
+      "subtema": "Cola y workflow",
+      "titular": "Dos comandos crean la [[cola]] y despliegan el [[workflow]] con su cuenta",
+      "archivo": "Cloud Shell",
+      "lineas": [
+        "SA_DOMAIN=$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com",
+        "SA_EMAIL=$WORKFLOWS_SA@$SA_DOMAIN",
+        "gcloud tasks queues create thumbnail-task-queue \\",
+        "  --location=$QUEUE_REGION",
+        "gcloud workflows deploy $WORKFLOW_NAME \\",
+        "  --source=$WORKFLOW_NAME.yaml \\",
+        "  --location=$WORKFLOW_REGION \\",
+        "  --service-account=$SA_EMAIL"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Cuenta en variables",
+          "detalle": "Arma el correo de la cuenta una vez."
+        },
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Crea la cola",
+          "detalle": "Guarda las tareas de miniatura."
+        },
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "Despliega el workflow",
+          "detalle": "Sube el YAML y lo publica."
+        },
+        {
+          "desde": 8,
+          "hasta": 8,
+          "titulo": "Cuenta del workflow",
+          "detalle": "Con ella llama a otros servicios."
+        }
+      ],
+      "notas": "ESCENARIO: la cola es el tablero de turnos de un gimnasio donde el workflow anota los pedidos de miniatura. El despliegue entrega al director su guion y su credencial. Clic 1: las variables que arman el correo de la cuenta. Clic 2: la cola. Clic 3: el despliegue. Clic 4: la cuenta de servicio. DICCIONARIO: workflows-sa recibe roles/datastore.user, roles/cloudtasks.enqueuer, roles/logging.logWriter, roles/cloudfunctions.invoker, roles/run.viewer y roles/run.invoker. Comandos: gcloud tasks queues create y gcloud workflows deploy. Documentación: https://cloud.google.com/workflows/docs/deploy-workflow"
     },
     {
       "tipo": "hoja_de_ruta",
@@ -210,44 +240,7 @@
           "icono": "cloud_off"
         }
       ],
-      "notas": "ESCENARIO: ahora abres el restaurante y conectas la cocina con el comedor. Clic 1: despliegas el workflow. Clic 2: el trigger lo inicia. Clic 3: pruebas con una foto. Clic 4: Cloud Scheduler llama al servicio de collage. Clic 5: un segundo trigger borra miniatura y metadatos cuando se elimina la foto. DICCIONARIO: el workflow usa la cuenta workflows-sa. El trigger de borrado se crea desde la pestaña Triggers del servicio delete-image en Cloud Run. Documentación: https://cloud.google.com/workflows/docs/overview"
-    },
-    {
-      "tipo": "codigo_paso",
-      "id": "c03-lab-queue-workflow",
-      "subtema": "Cola y workflow",
-      "titular": "Dos comandos crean la [[cola]] y despliegan el [[workflow]] con su cuenta",
-      "archivo": "Cloud Shell",
-      "lineas": [
-        "gcloud tasks queues create thumbnail-task-queue \\",
-        "  --location=${QUEUE_REGION}",
-        "gcloud workflows deploy ${WORKFLOW_NAME} \\",
-        "  --source=${WORKFLOW_NAME}.yaml \\",
-        "  --location=${WORKFLOW_REGION} \\",
-        "  --service-account=\"${WORKFLOWS_SA}@\\",
-        "${GOOGLE_CLOUD_PROJECT}.iam.gserviceaccount.com\""
-      ],
-      "focos": [
-        {
-          "desde": 1,
-          "hasta": 2,
-          "titulo": "Crea la cola",
-          "detalle": "Cloud Tasks guardará las tareas de miniatura en esta región."
-        },
-        {
-          "desde": 3,
-          "hasta": 5,
-          "titulo": "Despliega el workflow",
-          "detalle": "Sube el archivo YAML y lo publica en la región indicada."
-        },
-        {
-          "desde": 6,
-          "hasta": 7,
-          "titulo": "Cuenta del workflow",
-          "detalle": "Con esta identidad el workflow llama a Firestore, Cloud Tasks y Cloud Run."
-        }
-      ],
-      "notas": "ESCENARIO: la cola es el buzón donde el workflow deja los pedidos de miniatura. El segundo comando entrega al director su guion y su credencial. Clic 1: la cola. Clic 2: el despliegue. Clic 3: la cuenta de servicio. DICCIONARIO: workflows-sa recibe roles/datastore.user, roles/cloudtasks.enqueuer, roles/logging.logWriter, roles/cloudfunctions.invoker, roles/run.viewer y roles/run.invoker. Comandos: gcloud tasks queues create y gcloud workflows deploy. Documentación: https://cloud.google.com/workflows/docs/deploy-workflow"
+      "notas": "ESCENARIO: ahora empieza el concierto y conectas los micrófonos con las luces. Clic 1: despliegas el workflow. Clic 2: el trigger lo inicia. Clic 3: pruebas con una foto. Clic 4: Cloud Scheduler llama al servicio de collage. Clic 5: un segundo trigger borra miniatura y metadatos cuando se elimina la foto. DICCIONARIO: el workflow usa la cuenta workflows-sa. El trigger de borrado se crea desde la pestaña Triggers del servicio delete-image en Cloud Run. Documentación: https://cloud.google.com/workflows/docs/overview"
     },
     {
       "tipo": "arbol_decision",
@@ -317,49 +310,56 @@
       "titular": "Un [[trigger]] de Eventarc filtra el tipo de evento y el bucket",
       "archivo": "Cloud Shell",
       "lineas": [
+        "SA_DOMAIN=$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com",
+        "SA_EMAIL=$WORKFLOW_TRIGGER_SA@$SA_DOMAIN",
+        "EVENT_TYPE=google.cloud.storage.object.v1.finalized",
         "gcloud eventarc triggers create image-add-trigger \\",
-        "  --location=${WORKFLOW_TRIGGER_REGION} \\",
-        "  --destination-workflow=${WORKFLOW_NAME} \\",
-        "  --destination-workflow-location=${WORKFLOW_REGION} \\",
-        "  --event-filters=\"type=google.cloud.storage.\\",
-        "object.v1.finalized\" \\",
-        "  --event-filters=\"bucket=${UPLOAD_BUCKET}\" \\",
-        "  --service-account=\"${WORKFLOW_TRIGGER_SA}@\\",
-        "${GOOGLE_CLOUD_PROJECT}.iam.gserviceaccount.com\""
+        "  --location=$WORKFLOW_TRIGGER_REGION \\",
+        "  --destination-workflow=$WORKFLOW_NAME \\",
+        "  --destination-workflow-location=$WORKFLOW_REGION \\",
+        "  --event-filters=\"type=$EVENT_TYPE\" \\",
+        "  --event-filters=\"bucket=$UPLOAD_BUCKET\" \\",
+        "  --service-account=$SA_EMAIL"
       ],
       "focos": [
         {
-          "desde": 3,
-          "hasta": 4,
-          "titulo": "Destino",
-          "detalle": "El evento inicia este workflow, en su propia región."
+          "desde": 1,
+          "hasta": 3,
+          "titulo": "Variables",
+          "detalle": "Cuenta completa y tipo, una sola vez."
         },
         {
-          "desde": 5,
-          "hasta": 6,
-          "titulo": "Tipo de evento",
-          "detalle": "finalized significa que un objeto terminó de subirse."
-        },
-        {
-          "desde": 7,
+          "desde": 6,
           "hasta": 7,
+          "titulo": "Destino",
+          "detalle": "Inicia este workflow en su región."
+        },
+        {
+          "desde": 8,
+          "hasta": 8,
+          "titulo": "Tipo de evento",
+          "detalle": "finalized: el objeto terminó de subir."
+        },
+        {
+          "desde": 9,
+          "hasta": 9,
           "titulo": "Bucket filtrado",
           "detalle": "Solo cuenta el bucket de subidas."
         },
         {
-          "desde": 8,
-          "hasta": 9,
+          "desde": 10,
+          "hasta": 10,
           "titulo": "Identidad",
-          "detalle": "Cuenta con eventReceiver y workflows.invoker."
+          "detalle": "Cuenta con eventReceiver e invoker."
         }
       ],
-      "notas": "ESCENARIO: el trigger es un portero con una lista. Solo deja pasar el aviso de un objeto terminado en el bucket correcto y lo entrega al workflow. Clic 1: destino. Clic 2: tipo de evento. Clic 3: bucket. Clic 4: cuenta de servicio. DICCIONARIO: comando gcloud eventarc triggers create image-add-trigger. Sin los dos filtros, el trigger recibiría eventos de otros buckets. El trigger de borrado usa el tipo google.cloud.storage.object.v1.deleted. Documentación: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-gcloud"
+      "notas": "ESCENARIO: el trigger es un jurado de concurso con una lista. Solo acepta el trabajo del tema correcto y lo entrega al workflow. Clic 1: las variables. Clic 2: destino. Clic 3: tipo de evento. Clic 4: bucket. Clic 5: cuenta de servicio. DICCIONARIO: comando gcloud eventarc triggers create image-add-trigger. Sin los dos filtros, el trigger recibiría eventos de otros buckets. El trigger de borrado usa el tipo google.cloud.storage.object.v1.deleted. Documentación: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-gcloud"
     },
     {
       "tipo": "prediccion",
       "id": "c03-lab-delete-predict",
       "subtema": "Borrado",
-      "titular": "Al borrar una foto del bucket, [[Eventarc]] limpia lo que se creó",
+      "titular": "Borras una foto del bucket. ¿Qué [[limpia]] lo que se creó?",
       "consigna": "Borras una imagen del bucket de subidas. ¿Qué ocurre?",
       "opciones": [
         {
@@ -416,7 +416,7 @@
           "detalle": "Firma con un token OIDC de collage-schedule-sa, que tiene run.invoker."
         }
       ],
-      "notas": "ESCENARIO: es un despertador que cada minuto toca la puerta del servicio de collage. Clic 1: la frecuencia. Clic 2: la llamada. Clic 3: la identidad que prueba quién llama. DICCIONARIO: el laboratorio usa la consola. El equivalente en línea de comandos es gcloud scheduler jobs create http. Un minuto sirve para probar, en producción se elige otra frecuencia. Audience es la URL del servicio y el token OIDC lo acepta Cloud Run porque la cuenta tiene roles/run.invoker. Documentación: https://cloud.google.com/scheduler/docs/creating"
+      "notas": "ESCENARIO: es un metrónomo que marca el compás cada minuto y el servicio de collage entra a tocar. Clic 1: la frecuencia. Clic 2: la llamada. Clic 3: la identidad que prueba quién llama. DICCIONARIO: el laboratorio usa la consola. El equivalente en línea de comandos es gcloud scheduler jobs create http. Un minuto sirve para probar, en producción se elige otra frecuencia. Audience es la URL del servicio y el token OIDC lo acepta Cloud Run porque la cuenta tiene roles/run.invoker. Documentación: https://cloud.google.com/scheduler/docs/creating"
     },
     {
       "tipo": "repaso",

@@ -25,13 +25,13 @@
         {"etiqueta": "Seguridad", "titulo": "Token de cuenta de servicio", "detalle": "Se adjunta a la petición HTTP.", "color_hex": "#FBBC04", "icono": "key"},
         {"etiqueta": "Garantía", "titulo": "Ejecución con reintentos", "detalle": "Un trabajo fallido puede reintentarse.", "color_hex": "#EA4335", "icono": "replay"}
       ],
-      "notas": "ESCENARIO: piensa en un despertador que además hace la llamada por ti. Primer clic: el formato cron fija la hora. Segundo: los destinos posibles, un tema de Pub/Sub, App Engine o un punto HTTP como Cloud Run. Tercero: el token de una cuenta de servicio que prueba quién llama. Cuarto: los reintentos si el trabajo falla. DICCIONARIO: Cloud Scheduler no ejecuta tu código, solo dispara el destino. Documentación: https://cloud.google.com/scheduler/docs/overview"
+      "notas": "ESCENARIO: piensa en un entrenador con cronómetro que da la señal de salida a cada corredor. Primer clic: el formato cron fija la hora. Segundo: los destinos posibles, un tema de Pub/Sub, App Engine o un punto HTTP como Cloud Run. Tercero: el token de una cuenta de servicio que prueba quién llama. Cuarto: los reintentos si el trabajo falla. DICCIONARIO: Cloud Scheduler no ejecuta tu código, solo dispara el destino. Documentación: https://cloud.google.com/scheduler/docs/overview"
     },
     {
       "tipo": "codigo_paso",
       "id": "c03-scheduler-cron",
       "subtema": "Cron",
-      "titular": "El formato [[cron]] tiene cinco campos y tres símbolos que debes conocer",
+      "titular": "El formato [[cron]] tiene cinco campos y cuatro símbolos que debes conocer",
       "archivo": "ejemplos de cron",
       "lineas": [
         "# min hora díaMes mes díaSemana(0=domingo)",
@@ -41,11 +41,11 @@
         "0 9-17 * * 1-5"
       ],
       "focos": [
-        {"desde": 1, "hasta": 1, "titulo": "Los cinco campos", "detalle": "Minuto, hora, día del mes, mes y día de la semana."},
-        {"desde": 2, "hasta": 2, "titulo": "Cada día", "detalle": "A las 00:15, porque el asterisco significa todo el rango."},
-        {"desde": 3, "hasta": 3, "titulo": "Barra: saltos", "detalle": "Cada 2 horas en punto, de lunes a viernes."},
-        {"desde": 4, "hasta": 4, "titulo": "Coma: lista", "detalle": "A las 08:30 los días 1 y 15 de cada mes."},
-        {"desde": 5, "hasta": 5, "titulo": "Guion: rango", "detalle": "Cada hora de 9 a 17, de lunes a viernes."}
+        {"desde": 1, "hasta": 1, "titulo": "Los cinco campos", "detalle": "Minuto, hora, día, mes y día de semana."},
+        {"desde": 2, "hasta": 2, "titulo": "Cada día", "detalle": "A las 00:15. El asterisco es todo el rango."},
+        {"desde": 3, "hasta": 3, "titulo": "Barra: saltos", "detalle": "Cada 2 horas, lunes a viernes."},
+        {"desde": 4, "hasta": 4, "titulo": "Coma: lista", "detalle": "A las 08:30, los días 1 y 15."},
+        {"desde": 5, "hasta": 5, "titulo": "Guion: rango", "detalle": "Cada hora de 9 a 17, lunes a viernes."}
       ],
       "notas": "ESCENARIO: la fórmula es una frase con cinco huecos, de izquierda a derecha: minuto, hora, día del mes, mes y día de la semana. Primer clic: la lista de campos. Segundo: el asterisco, que significa todo el rango, así que 15 0 es cada día a las 00:15. Tercero: la barra salta valores. Cuarto: la coma enumera. Quinto: el guion marca un rango inclusivo. DICCIONARIO: el día de la semana va de 0 domingo a 6 sábado. Documentación: https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules"
     },
@@ -108,31 +108,31 @@
         ["App Engine", "Una petición a la aplicación", "Tareas de apps existentes"],
         ["Punto HTTP", "Una petición con token opcional", "Cloud Run o sus funciones"]
       ],
-      "notas": "ESCENARIO: tres puertas por las que el despertador puede llamar. Primer clic: un tema de Pub/Sub, ideal cuando varios servicios deben enterarse. Segundo: App Engine. Tercero: un punto HTTP, como un servicio de Cloud Run o una función. DICCIONARIO: para HTTP puedes adjuntar un token OIDC o OAuth de una cuenta de servicio. El tema de Pub/Sub reparte el mensaje a todas sus suscripciones. Documentación: https://cloud.google.com/scheduler/docs/overview"
+      "notas": "ESCENARIO: tres carriles de una autopista por los que puede salir la llamada. Primer clic: un tema de Pub/Sub, ideal cuando varios servicios deben enterarse. Segundo: App Engine. Tercero: un punto HTTP, como un servicio de Cloud Run o una función. DICCIONARIO: para HTTP puedes adjuntar un token OIDC o OAuth de una cuenta de servicio. El tema de Pub/Sub reparte el mensaje a todas sus suscripciones. Documentación: https://cloud.google.com/scheduler/docs/overview"
     },
     {
       "tipo": "arbol_decision",
       "id": "c03-scheduler-targets",
       "subtema": "Ingress de Cloud Run",
       "mas_alla": true,
-      "titular": "Con ingress [[Internal]], elige el destino según de dónde llega la llamada",
+      "titular": "Con ingress [[Internal]], hoy basta el mismo proyecto, pero el examen pide [[Pub/Sub]]",
       "arbol": {
         "pregunta": "¿Ingress de Cloud Run es Internal?",
-        "no": {"respuesta": "HTTP directo", "detalle": "con token y run.invoker", "icono": "language"},
+        "no": {"respuesta": "HTTP con token", "detalle": "y run.invoker", "icono": "language"},
         "si": {
           "pregunta": "¿Mismo proyecto y URL run.app?",
-          "si": {"respuesta": "HTTP directo", "detalle": "cuenta como interno", "icono": "language"},
-          "no": {"respuesta": "Pub/Sub", "detalle": "suscripción push a Cloud Run", "icono": "hub"}
+          "si": {"respuesta": "HTTP directo", "detalle": "hoy, mismo proyecto", "icono": "language"},
+          "no": {"respuesta": "Pub/Sub", "detalle": "respuesta del examen", "icono": "hub"}
         }
       },
-      "notas": "ESCENARIO: es como una oficina con portería. Con ingress Internal la portería solo deja pasar a quien viene de dentro. Primer clic: la pregunta sobre el ingress. Segundo: si es Internal, ¿la llamada viene del mismo proyecto con la URL run.app? Entonces cuenta como interna. Si no, la forma clásica es publicar en Pub/Sub y que una suscripción push llame a Cloud Run. DICCIONARIO: Cloud Scheduler, Cloud Tasks, Eventarc, Pub/Sub y Workflows cuentan como internos solo en el mismo proyecto o perímetro de VPC Service Controls y con la URL run.app. En el examen elige Pub/Sub. Documentación: https://cloud.google.com/run/docs/securing/ingress"
+      "notas": "ESCENARIO: es como una oficina con portería. Con ingress Internal la portería solo deja pasar a quien viene de dentro. Primer clic: la pregunta sobre el ingress. Segundo: si es Internal, ¿la llamada viene del mismo proyecto con la URL run.app? Hoy eso cuenta como interno y Scheduler entra directo. Tercero: si no se cumple, o si la pregunta de examen no lo aclara, la ruta segura es publicar en Pub/Sub y que una suscripción push llame a Cloud Run. DICCIONARIO: la documentación actual trata a Cloud Scheduler, Cloud Tasks, Eventarc, Pub/Sub y Workflows como internos en el mismo proyecto o perímetro de VPC Service Controls con la URL run.app. La pregunta 268 es anterior a eso y espera Pub/Sub. Documentación: https://cloud.google.com/run/docs/securing/ingress"
     },
     {
       "tipo": "codigo_paso",
       "id": "c03-scheduler-gcloud",
       "subtema": "Comandos",
       "mas_alla": true,
-      "titular": "Un comando crea el trabajo con su hora, su zona y su [[token]]",
+      "titular": "Un comando fija la hora, la zona y el [[token]] en líneas separadas",
       "archivo": "Cloud Shell",
       "lineas": [
         "gcloud scheduler jobs create http reporte-ventas \\",
@@ -145,11 +145,12 @@
       ],
       "focos": [
         {"desde": 1, "hasta": 2, "titulo": "Crear el trabajo", "detalle": "Tipo http, nombre del trabajo y región."},
-        {"desde": 3, "hasta": 4, "titulo": "Hora y zona", "detalle": "Cada día a las 03:00 en UTC."},
+        {"desde": 3, "hasta": 3, "titulo": "Hora", "detalle": "Cada día a las 03:00."},
+        {"desde": 4, "hasta": 4, "titulo": "Zona horaria", "detalle": "UTC, sin cambio de horario."},
         {"desde": 5, "hasta": 6, "titulo": "Destino", "detalle": "La dirección de Cloud Run y el método POST."},
-        {"desde": 7, "hasta": 7, "titulo": "Token OIDC", "detalle": "Cuenta de servicio que firma, con el rol run.invoker."}
+        {"desde": 7, "hasta": 7, "titulo": "Token OIDC", "detalle": "Firma una cuenta con run.invoker."}
       ],
-      "notas": "ESCENARIO: es la ficha del despertador. Primer clic: el comando crea un trabajo de tipo http con nombre y región. Segundo: la hora en formato cron y la zona UTC. Tercero: la dirección del destino y el método POST. Cuarto: la cuenta de servicio que firma el token OIDC. DICCIONARIO: para un tema de Pub/Sub se usa gcloud scheduler jobs create pubsub con la opción topic. La cuenta de servicio necesita roles/run.invoker en el servicio destino. Documentación: https://cloud.google.com/sdk/gcloud/reference/scheduler/jobs/create/http"
+      "notas": "ESCENARIO: es la ficha de inscripción de una carrera, con una línea por dato. Primer clic: el comando crea un trabajo de tipo http con nombre y región. Segundo: la hora en formato cron. Tercero: la zona UTC. Cuarto: la dirección del destino y el método POST. Quinto: la cuenta de servicio que firma el token OIDC. DICCIONARIO: para un tema de Pub/Sub se usa gcloud scheduler jobs create pubsub con la opción topic. La cuenta de servicio necesita roles/run.invoker en el servicio destino. Documentación: https://cloud.google.com/sdk/gcloud/reference/scheduler/jobs/create/http"
     },
     {
       "tipo": "repaso",
@@ -160,9 +161,9 @@
         {"pregunta": "Ejecutar algo cada noche a las 3", "respuesta": "Trabajo con cron 0 3 * * *."},
         {"pregunta": "Evitar saltos por cambio de hora", "respuesta": "Usar la zona UTC."},
         {"pregunta": "Llamar a Cloud Run con seguridad", "respuesta": "Token OIDC y rol run.invoker."},
-        {"pregunta": "Cloud Run con ingress Internal falla", "respuesta": "Publicar en Pub/Sub con push."}
+        {"pregunta": "Ingress Internal y 403 en el examen", "respuesta": "Scheduler a Pub/Sub con push."}
       ],
-      "notas": "ESCENARIO: cierre del bloque como un juego de tarjetas. Lee cada pregunta, piensa la respuesta y pulsa para verla. Cuatro preguntas, una por clic. Si dudas, vuelve a la lámina del cron, de la zona o del ingress. DICCIONARIO: Scheduler maneja el tiempo y Cloud Tasks maneja el ritmo. La respuesta del ingress es la que pide el examen. Documentación: https://cloud.google.com/scheduler/docs/overview"
+      "notas": "ESCENARIO: cierre del bloque como un juego de tarjetas. Lee cada pregunta, piensa la respuesta y pulsa para verla. Cuatro preguntas, una por clic. Si dudas, vuelve a la lámina del cron, de la zona o del ingress. DICCIONARIO: Scheduler maneja el tiempo y Cloud Tasks maneja el ritmo. La respuesta del ingress es la que pide el examen, aunque hoy el mismo proyecto también entra directo. Documentación: https://cloud.google.com/scheduler/docs/overview"
     }
   ],
   "quiz": [
@@ -170,9 +171,9 @@
       "numero": 268,
       "titular": "¿Cómo programas Cloud Run con ingress Internal y un 403?",
       "respuesta": ["D"],
-      "explicacion": "El escenario pide programar tareas en un Cloud Run con ingress Internal que rechaza la llamada directa del Scheduler con un 403. La opción D publica en Pub/Sub y una suscripción push llama a Cloud Run, y esa llamada cuenta como interna. A falla porque run.developer no añade permiso de invocación. B depende de un cron en máquinas virtuales propias. C no admite al Scheduler como origen.",
+      "explicacion": "El escenario programa tareas en un Cloud Run con ingress Internal y recibe un 403 aunque la cuenta tiene run.invoker. La opción D publica desde Scheduler en Pub/Sub y una suscripción push llama a Cloud Run como origen interno. Hoy el mismo proyecto con la URL run.app también entra directo, pero la pregunta es anterior y espera D. A falla porque run.developer no añade permiso de invocación. B depende de un cron en máquinas virtuales propias. C cambia el ingress en vez de usar un origen interno.",
       "referencias": ["c03-scheduler-targets"],
-      "notas": "Pregunta qué cambia cuando el ingress es Internal. Aviso: la pregunta es anterior a la documentación actual, que también trata a Cloud Scheduler como interno en el mismo proyecto con la URL run.app. En el examen elige D, la única opción que pasa por un origen interno."
+      "notas": "Pregunta qué cambia cuando el ingress es Internal. Aviso: la pregunta es anterior a la documentación actual, que ya trata a Cloud Scheduler como interno en el mismo proyecto con la URL run.app. Hoy ese camino directo funciona, pero en el examen elige D, la única opción que pasa por un origen interno. Documentación: https://cloud.google.com/run/docs/securing/ingress"
     }
   ]
 }

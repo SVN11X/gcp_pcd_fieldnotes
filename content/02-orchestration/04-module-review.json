@@ -6,10 +6,7 @@
       "icono": "restaurant",
       "meta": "explicar cada pieza del sistema completo de Comanda y elegir su servicio",
       "notas": "MAPA: primer bloque del repaso. Recorres Comanda de punta a punta, comparas los cinco servicios de integración y practicas la decisión con un árbol.",
-      "terminos": [
-        {"termino": "SMS", "definicion": "Mensaje de texto corto que llega al celular."},
-        {"termino": "cron", "definicion": "Formato de horario que repite una tarea cada cierto tiempo."}
-      ],
+      "terminos": [],
       "laminas": [
         {
           "tipo": "flujo_eventos",
@@ -35,28 +32,6 @@
           "notas": "ESCENARIO: piensa en una central de taxis. Pedidos grita un hecho, pedido.creado, y la central lo reparte sin que Pedidos sepa quién escucha. Clic 1: Pedidos avisa. Clic 2: Eventarc despierta al workflow. Clic 3: el proceso informa que el pedido está listo. Clic 4: Avisos escribe al cliente. Clic 5: Analítica suma la venta, sin que nadie cambie a Pedidos. DICCIONARIO: Eventarc usa Pub/Sub como transporte y entrega el evento en formato CloudEvents a un destino HTTP, como Cloud Run o Workflows. Un servicio nuevo se suma con otro disparador. Documentación: https://cloud.google.com/eventarc/docs/overview"
         },
         {
-          "tipo": "flujo_eventos",
-          "id": "c04-comanda-workflow",
-          "caso": true,
-          "subtema": "Orquestación",
-          "titular": "Dentro del proceso de pedido, [[Workflows]] manda y reintenta cada paso",
-          "disposicion": "estrella",
-          "nodos": [
-            {"id": "wf", "titulo": "Workflows", "icono": "account_tree"},
-            {"id": "ped", "titulo": "Pedidos", "icono": "shopping_cart"},
-            {"id": "pag", "titulo": "Pagos", "icono": "payments"},
-            {"id": "coc", "titulo": "Cocina", "icono": "restaurant"},
-            {"id": "rep", "titulo": "Reparto", "icono": "local_shipping"}
-          ],
-          "eventos": [
-            {"desde": "ped", "hasta": "wf", "evento": "iniciar", "detalle": "llega el pedido"},
-            {"desde": "wf", "hasta": "pag", "evento": "cobrar", "detalle": "reintenta si falla"},
-            {"desde": "wf", "hasta": "coc", "evento": "preparar", "detalle": "solo con pago aprobado"},
-            {"desde": "wf", "hasta": "rep", "evento": "entregar", "detalle": "cuando está listo"}
-          ],
-          "notas": "ESCENARIO: ahora la imagen es un director de orquesta. Los músicos, Pagos, Cocina y Reparto, no se conocen entre sí, solo miran al director. Clic 1: el pedido entra. Clic 2: se cobra, y si Pagos falla el workflow reintenta. Clic 3: la cocina prepara solo si el pago se aprobó. Clic 4: Reparto entrega. DICCIONARIO: Workflows guarda el estado de cada ejecución, registra cada paso y puede esperar hasta un año. Cada paso es una llamada HTTP o un conector de Google Cloud. La vista central ayuda a depurar, pero el orquestador es un punto único de falla. Documentación: https://cloud.google.com/workflows/docs/overview"
-        },
-        {
           "tipo": "prediccion",
           "id": "c04-predict-sms",
           "caso": true,
@@ -72,6 +47,30 @@
           "notas": "ESCENARIO: es la puerta de un restaurante con mesas limitadas. Muchos clientes llegan juntos y el anfitrión los deja pasar de a pocos. Primero los alumnos eligen en voz alta. Clic 1: marca la respuesta. Clic 2: explica por qué Scheduler y Eventarc no controlan el ritmo. DICCIONARIO: en Cloud Tasks el emisor decide el destino y el ritmo. Se configuran el máximo de despachos por segundo y el máximo de tareas concurrentes de la cola, además de los reintentos. Cloud Scheduler solo dispara por horario y Eventarc solo enruta eventos. Documentación: https://cloud.google.com/tasks/docs/configuring-queues"
         },
         {
+          "tipo": "flujo_eventos",
+          "id": "c04-comanda-pieces",
+          "caso": true,
+          "subtema": "Las cinco piezas",
+          "titular": "En Comanda, las [[cinco piezas]] se encadenan sin pisarse",
+          "disposicion": "fila",
+          "nodos": [
+            {"id": "sch", "titulo": "Scheduler", "icono": "event_repeat"},
+            {"id": "ps", "titulo": "Pub/Sub", "icono": "mark_email_read"},
+            {"id": "arc", "titulo": "Eventarc", "icono": "hub"},
+            {"id": "wf", "titulo": "Workflows", "icono": "account_tree"},
+            {"id": "tq", "titulo": "Cloud Tasks", "icono": "low_priority"},
+            {"id": "avi", "titulo": "Avisos", "icono": "notifications"}
+          ],
+          "eventos": [
+            {"desde": "arc", "hasta": "wf", "evento": "pedido.creado", "detalle": "arranca"},
+            {"desde": "wf", "hasta": "tq", "evento": "sms.tarea", "detalle": "encola"},
+            {"desde": "tq", "hasta": "avi", "evento": "POST", "detalle": "5 por segundo"},
+            {"desde": "wf", "hasta": "ps", "evento": "pedido.listo", "detalle": "publica"},
+            {"desde": "sch", "hasta": "ps", "evento": "cron", "detalle": "informe nocturno"}
+          ],
+          "notas": "ESCENARIO: mira el plano de un estadio. Cada puerta lleva a una zona distinta y nadie cruza por donde no le toca. Aquí ves quién llama a quién en Comanda. Clic 1: Eventarc detecta pedido.creado y arranca el workflow. Clic 2: el workflow deja el SMS como tarea en Cloud Tasks. Clic 3: la cola llama a Avisos a 5 por segundo. Clic 4: el workflow publica pedido.listo en Pub/Sub. Clic 5: Scheduler publica cada noche en Pub/Sub. DICCIONARIO: cada pieza cumple una función. Eventarc enruta eventos, Workflows lleva los pasos, Cloud Tasks fija el ritmo, Pub/Sub reparte avisos y Scheduler pone la hora. Documentación: https://cloud.google.com/workflows/docs/overview"
+        },
+        {
           "tipo": "tarjetas",
           "id": "c04-tasks-scheduler",
           "caso": true,
@@ -82,17 +81,17 @@
             "texto": "Tasks responde cuánto y a qué ritmo. Scheduler responde cuándo."
           },
           "tarjetas": [
-            {"etiqueta": "Ritmo", "titulo": "Cloud Tasks", "detalle": "Manda los SMS a 5 por segundo.", "color_hex": "#4285F4", "icono": "low_priority"},
-            {"etiqueta": "Reloj", "titulo": "Cloud Scheduler", "detalle": "Lanza el informe de ventas cada noche.", "color_hex": "#34A853", "icono": "event_repeat"},
-            {"etiqueta": "Aviso", "titulo": "Pub/Sub", "detalle": "Avisa a muchos servicios sin conocerlos.", "color_hex": "#EA4335", "icono": "mark_email_read"}
+            {"etiqueta": "Ritmo", "titulo": "Cloud Tasks", "detalle": "Avisos manda los SMS a 5 por segundo.", "color_hex": "#4285F4", "icono": "low_priority"},
+            {"etiqueta": "Reloj", "titulo": "Cloud Scheduler", "detalle": "Reportes lanza el informe de ventas cada noche.", "color_hex": "#34A853", "icono": "event_repeat"},
+            {"etiqueta": "Aviso", "titulo": "Pub/Sub", "detalle": "Avisa a Avisos y Analítica sin conocerlos.", "color_hex": "#EA4335", "icono": "mark_email_read"}
           ],
-          "notas": "ESCENARIO: una cafetería sirve de ejemplo. La barista que llama a los clientes de a uno es Cloud Tasks y el despertador que abre el local cada mañana es Cloud Scheduler. Clic 1: Cloud Tasks y los SMS. Clic 2: Cloud Scheduler y el informe. Clic 3: Pub/Sub, que avisa a todos los interesados. DICCIONARIO: un job de Scheduler usa formato cron, por ejemplo 0 2 * * * para las 2 de la mañana, y apunta a un tema de Pub/Sub, un endpoint HTTP o App Engine. Tasks y Scheduler reintentan si el destino falla. Documentación: https://cloud.google.com/scheduler/docs/overview"
+          "notas": "ESCENARIO: un cine sirve de ejemplo. La taquilla que vende de a pocos entradas es Cloud Tasks y la cartelera que fija cuándo empieza cada función es Cloud Scheduler. Clic 1: Cloud Tasks y los SMS. Clic 2: Cloud Scheduler y el informe. Clic 3: Pub/Sub, que avisa a todos los interesados. DICCIONARIO: un job de Scheduler usa formato cron, por ejemplo 0 2 * * * para las 2 de la mañana, y apunta a un tema de Pub/Sub, un endpoint HTTP o App Engine. Tasks y Scheduler reintentan si el destino falla. Documentación: https://cloud.google.com/scheduler/docs/overview"
         },
         {
           "tipo": "tabla",
           "id": "c04-compare-five",
           "subtema": "Comparación",
-          "titular": "Cada servicio de integración responde una pregunta distinta de [[control]]",
+          "titular": "Quién tiene el [[control]] decide cuál de los cinco servicios eliges",
           "encabezados": ["Servicio", "Quién controla", "Entrega", "Uso típico"],
           "col_destacada": 0,
           "filas": [
@@ -102,7 +101,7 @@
             ["Cloud Tasks", "El emisor", "Cola con ritmo", "SMS a un tercero"],
             ["Cloud Scheduler", "El reloj", "Disparo con reintentos", "Informe nocturno"]
           ],
-          "notas": "ESCENARIO: la tabla es el menú de un restaurante, cinco platos y para qué sirve cada uno. Lee fila por fila. Clic a clic aparece cada servicio con quién manda en él, cómo entrega y un uso típico. Pregunta al grupo cuál de las cinco filas aplicaría a un SMS limitado. DICCIONARIO: Pub/Sub entrega al menos una vez a cada suscripción. Eventarc crea el transporte por ti. Workflows se factura por paso ejecutado. Cloud Tasks exige que el destino sea HTTP o App Engine. Scheduler admite zona horaria y reintentos. Documentación: https://cloud.google.com/eventarc/docs/overview"
+          "notas": "ESCENARIO: la tabla es la clasificación de una liga, cinco equipos y qué hace mejor cada uno. Lee fila por fila. Clic a clic aparece cada servicio con quién manda en él, cómo entrega y un uso típico. Pregunta al grupo cuál de las cinco filas aplicaría a un SMS limitado. DICCIONARIO: Pub/Sub entrega al menos una vez a cada suscripción. Eventarc crea el transporte por ti. Workflows se factura por paso ejecutado. Cloud Tasks exige que el destino sea HTTP o App Engine. Scheduler admite zona horaria y reintentos. Documentación: https://cloud.google.com/eventarc/docs/overview"
         },
         {
           "tipo": "arbol_decision",
@@ -146,7 +145,8 @@
       "meta": "reconocer las trampas típicas de las preguntas del módulo y evitarlas",
       "notas": "MAPA: segundo bloque del repaso. Verás las respuestas tentadoras que el examen repite y las pistas del enunciado que señalan el servicio correcto.",
       "terminos": [
-        {"termino": "Cloud Composer", "definicion": "Servicio gestionado de Apache Airflow para pipelines de datos."}
+        {"termino": "Cloud Composer", "definicion": "Servicio gestionado de Apache Airflow para pipelines de datos."},
+        {"termino": "DAG", "definicion": "Mapa de tareas con orden fijo y sin vueltas atrás."}
       ],
       "laminas": [
         {
@@ -212,7 +212,7 @@
             {"desde": "coc", "hasta": "ps", "evento": "pedido.listo", "detalle": "queda guardado"},
             {"desde": "ps", "hasta": "avi", "evento": "pedido.listo", "detalle": "repite hasta el ack"}
           ],
-          "notas": "ESCENARIO: es un buzón con llave. El cartero deja la carta y se va, la carta espera aunque el vecino no esté en casa. Clic 1: Pedidos publica y contesta al cliente enseguida. Clic 2: el mensaje espera a Cocina. Clic 3: Cocina publica que terminó. Clic 4: si Avisos está caído, Pub/Sub reintenta hasta recibir la confirmación. DICCIONARIO: ack es el acuse de recibo del suscriptor. Sin ack, Pub/Sub reenvía, por eso entrega al menos una vez y conviene un manejador idempotente. Es el patrón de la pregunta de examen del final. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
+          "notas": "ESCENARIO: es el panel de tickets de una cocina. El ticket queda colgado hasta que alguien lo marca como hecho. Clic 1: Pedidos publica y contesta al cliente enseguida. Clic 2: el mensaje espera a Cocina. Clic 3: Cocina publica que terminó. Clic 4: si Avisos está caído, Pub/Sub reintenta hasta recibir la confirmación. DICCIONARIO: ack es el acuse de recibo del suscriptor. Sin ack, Pub/Sub reenvía, por eso entrega al menos una vez y conviene un manejador idempotente. Es el patrón de la pregunta de examen del final. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
         },
         {
           "tipo": "prediccion",
@@ -249,9 +249,9 @@
       "numero": 279,
       "titular": "¿Cómo comunicas los servicios sin perder pedidos?",
       "respuesta": ["D"],
-      "explicacion": "La pregunta pide respuesta rápida al pedido, comunicación asíncrona y ningún pedido perdido. La opción D pone [[Pub/Sub]] entre los servicios y Firestore para los datos: el servicio de pedidos responde enseguida y los mensajes esperan a que cumplimiento y notificación los consuman. La A llama a los servicios por balanceadores, es síncrona y pierde pedidos si uno cae. La B y la C usan Cloud Storage o Firestore como buzón, así que los servicios deben consultarlo y nadie los avisa.",
+      "explicacion": "La pregunta pide respuesta rápida al pedido, comunicación asíncrona y ningún pedido perdido. La opción D pone [[Pub/Sub]] entre los servicios y Firestore para los datos: el servicio de pedidos responde enseguida y los mensajes esperan a que cumplimiento y notificación los consuman. La A llama a los servicios por balanceadores, es síncrona y pierde pedidos si uno cae. La B y la C usan Cloud Storage o Firestore como punto de espera, así que los servicios deben consultarlo y nadie los avisa.",
       "referencias": ["c03-pubsub-decouple", "c02-async-resilience"],
-      "notas": "ESCENARIO: es un buzón con llave. La carta espera aunque el vecino no esté. Pide que identifiquen primero las tres exigencias: rápido, asíncrono y sin pérdidas. Luego descarta las llamadas directas y los buzones sin aviso. DICCIONARIO: Pub/Sub guarda el mensaje hasta que el suscriptor lo confirma. Documentación: https://cloud.google.com/pubsub/docs/overview"
+      "notas": "ESCENARIO: es el panel de tickets de una cocina. El ticket espera colgado hasta que alguien lo atiende. Pide que identifiquen primero las tres exigencias: rápido, asíncrono y sin pérdidas. Luego descarta las llamadas directas y los almacenes sin aviso. DICCIONARIO: Pub/Sub guarda el mensaje hasta que el suscriptor lo confirma. Documentación: https://cloud.google.com/pubsub/docs/overview"
     }
   ]
 }
