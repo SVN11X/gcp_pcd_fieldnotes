@@ -1,0 +1,593 @@
+{
+  "notas_portadilla": "PORTADILLA: Introducción a los microservicios. ESCENARIO: antes de coordinar servicios hay que saber qué son y por qué existen. Este capítulo cuenta la historia en tres actos: el monolito, el intento de SOA con su bus central y los microservicios. Después pesa lo bueno y lo difícil de operar muchos servicios pequeños. Comanda, la app del caso, empieza aquí como un solo programa. DICCIONARIO: sigue el módulo 1 del curso Service Orchestration and Choreography on Google Cloud. Al final hay una pregunta tipo examen sobre descubrimiento de servicios. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction",
+  "terminos": [],
+  "bloques": [
+    {
+      "titulo": "El monolito",
+      "icono": "deployed_code",
+      "meta": "Explicar por qué un programa único se vuelve difícil de cambiar",
+      "notas": "ESCENARIO: abre con una pregunta. Si toda tu app es un solo programa, ¿qué pasa cuando cambias una línea? Este bloque responde con el monolito, la forma clásica de hacer aplicaciones, y con Comanda, que empieza así. Termina con cuándo un monolito sí es buena idea. DICCIONARIO: el examen no pregunta por el monolito en sí, pero sin él no se entiende el resto del módulo. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths",
+      "terminos": [
+        {"termino": "monolito", "definicion": "Aplicación hecha de un solo programa y una sola base de datos."},
+        {"termino": "acoplamiento", "definicion": "Cuánto depende una pieza de otra. Si es alto, se rompen juntas."}
+      ],
+      "laminas": [
+        {
+          "tipo": "capas",
+          "id": "c01-monolith-layers",
+          "subtema": "Qué es",
+          "titular": "Un [[monolito]] junta pantalla, lógica y datos en un solo programa",
+          "capas": [
+            {"titulo": "Interfaz de usuario", "icono": "web", "detalle": "Las pantallas que ve la persona."},
+            {"titulo": "Lógica de negocio", "icono": "rule", "detalle": "Las reglas: precios, pedidos, pagos."},
+            {"titulo": "Acceso a datos", "icono": "storage", "detalle": "El código que lee y escribe la información."},
+            {"titulo": "Una gran base de datos", "icono": "database", "detalle": "Todas las tablas viven juntas."}
+          ],
+          "notas": "ESCENARIO: imagina una navaja suiza soldada. Tiene cuchillo, tijera y destornillador, pero es una sola pieza. Cada capa aparece con un clic, de arriba hacia abajo. Las primeras aplicaciones de empresa se hicieron así: todo en un programa y una base relacional grande. DICCIONARIO: a esa forma de construir hoy se le llama monolito. Una aplicación monolítica se compila, se prueba y se publica entera. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c01-predict-bugfix",
+          "subtema": "Predice",
+          "titular": "Arreglas un error en un [[monolito]]. ¿Qué puede pasar?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {"texto": "Rompes sin querer otra función", "correcta": true},
+            {"texto": "Solo cambia esa pieza, nada más"},
+            {"texto": "Se arregla solo el resto del código"}
+          ],
+          "explicacion": "El código está muy acoplado. Una pieza que parece aislada comparte datos y funciones con otras, y un arreglo puede romperlas.",
+          "notas": "ESCENARIO: da diez segundos para pensar. Es como tirar de un hilo de un suéter tejido: se mueve más de lo que esperabas. Primer clic: marca la respuesta. Segundo clic: explica el motivo. DICCIONARIO: a esto se le llama acoplamiento fuerte. El curso dice que el código interdependiente es difícil de mantener y que arreglar un error sin crear otros se vuelve complicado. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+        },
+        {
+          "tipo": "hoja_de_ruta",
+          "id": "c01-monolith-growth",
+          "subtema": "Crecimiento",
+          "titular": "Cada cambio añade [[complejidad]] hasta que nadie se atreve a tocar nada",
+          "fases": [
+            {"fase": "Versión simple", "horizonte": "Año 1", "color_hex": "#34A853", "entregable": "Pocas funciones y código limpio.", "icono": "task_alt"},
+            {"fase": "Más funciones", "horizonte": "Año 2", "color_hex": "#4285F4", "entregable": "Cada pedido del negocio suma código.", "icono": "trending_up"},
+            {"fase": "Código enredado", "horizonte": "Año 3", "color_hex": "#FBBC04", "entregable": "Las piezas dependen unas de otras.", "icono": "account_tree"},
+            {"fase": "Miedo a cambiar", "horizonte": "Año 4", "color_hex": "#EA4335", "entregable": "Un arreglo suele crear un error nuevo.", "icono": "bug_report"}
+          ],
+          "notas": "ESCENARIO: es una casa a la que se le agregan cuartos sin plano. Al principio todo cabe, después ya no sabes qué pared sostiene el techo. Cada fase aparece con un clic. Los años son un ejemplo para mostrar el orden, no un dato del curso. DICCIONARIO: el curso dice que cada cambio importante tendía a complicar más el código. Eso hace difícil corregir errores sin introducir otros. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c01-comanda-monolith",
+          "subtema": "Caso Comanda",
+          "caso": true,
+          "titular": "Comanda nace como un solo programa con una sola [[base de datos]]",
+          "idea_clave": {"etiqueta": "Comanda", "texto": "Menú, pedidos, pagos, cocina, reparto y avisos viven juntos."},
+          "tarjetas": [
+            {"etiqueta": "Un programa", "titulo": "Todo el código junto", "detalle": "Seis funciones en un mismo proyecto.", "color_hex": "#4285F4", "icono": "restaurant"},
+            {"etiqueta": "Una base", "titulo": "Todas las tablas juntas", "detalle": "Pedidos y pagos comparten la misma base.", "color_hex": "#34A853", "icono": "database"},
+            {"etiqueta": "Un despliegue", "titulo": "Se publica entero", "detalle": "Cambiar un aviso obliga a publicar todo.", "color_hex": "#FBBC04", "icono": "rocket_launch"}
+          ],
+          "notas": "ESCENARIO: presenta a Comanda al inicio de su vida, cuando solo tiene un restaurante cliente. Todo funciona bien y publicar es sencillo. Primer clic: un programa. Segundo: una base. Tercero: un despliegue. Pregunta al grupo qué pasará cuando lleguen cien restaurantes. DICCIONARIO: Comanda es un caso ficticio. Que empiece como monolito es normal y sano. Los problemas aparecen con el tamaño. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c01-monolith-start",
+          "subtema": "Cuándo sirve",
+          "titular": "Un monolito [[modular]] es buen inicio si el dominio aún es nuevo",
+          "encabezados": ["Situación", "Conviene", "Motivo"],
+          "col_destacada": 1,
+          "filas": [
+            ["No conoces bien el dominio", "Monolito modular", "Aprendes antes de fijar fronteras"],
+            ["Equipo pequeño", "Monolito modular", "Menos piezas que operar"],
+            ["Cambios muy rápidos y equipo creciente", "Microservicios", "Cada equipo cuida su parte"]
+          ],
+          "notas": "ESCENARIO: es como armar una mudanza. Si no sabes qué caja lleva qué, no conviene etiquetar cuartos todavía. Cada fila aparece con un clic. Un monolito modular tiene módulos con límites claros dentro del mismo programa. Así migrar después es más fácil. DICCIONARIO: el curso recomienda diseñar el monolito de forma modular para poder migrar a microservicios más tarde. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c01-review-monolith",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: ¿qué problema trae el [[monolito]]?",
+          "preguntas": [
+            {"pregunta": "¿Qué junta un monolito en un programa?", "respuesta": "Interfaz, lógica y acceso a datos."},
+            {"pregunta": "¿Dónde viven los datos de un monolito?", "respuesta": "En una gran base relacional."},
+            {"pregunta": "¿Por qué un arreglo da miedo?", "respuesta": "El código acoplado se rompe junto."},
+            {"pregunta": "¿Cuándo es buen inicio?", "respuesta": "Con dominio nuevo, si es modular."}
+          ],
+          "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: cada clic revela una respuesta. Si fallan una, vuelve a la lámina de capas o a la tabla de cuándo sirve. DICCIONARIO: las cuatro ideas del bloque son capas juntas, base única, acoplamiento y monolito modular. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        }
+      ]
+    },
+    {
+      "titulo": "SOA y el bus",
+      "icono": "lan",
+      "meta": "Contar qué resolvió SOA y por qué su bus se volvió un cuello de botella",
+      "notas": "ESCENARIO: la industria ya intentó arreglar el monolito una vez. Se llamó SOA. Este bloque cuenta qué logró y por qué su pieza central, el bus, terminó frenando a todos. Es la pista de por qué los microservicios son descentralizados. DICCIONARIO: el examen espera que distingas monolito, SOA y microservicios por su forma de integrar. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction",
+      "terminos": [
+        {"termino": "SOA", "definicion": "Arquitectura orientada a servicios: piezas reutilizables que se hablan con mensajes."},
+        {"termino": "ESB", "definicion": "Bus de servicios: intermediario central que enruta, traduce y protege mensajes."}
+      ],
+      "laminas": [
+        {
+          "tipo": "tarjetas",
+          "id": "c01-soa-ideas",
+          "subtema": "SOA",
+          "titular": "[[SOA]] propuso servicios reutilizables con una función de negocio",
+          "idea_clave": {"etiqueta": "Meta", "texto": "Armar aplicaciones combinando servicios que ya existen."},
+          "tarjetas": [
+            {"etiqueta": "Alcance", "titulo": "Una función de negocio", "detalle": "Cada servicio hace una tarea clara.", "color_hex": "#4285F4", "icono": "widgets"},
+            {"etiqueta": "Contacto", "titulo": "Mensajes por interfaces", "detalle": "Los servicios se hablan por contratos definidos.", "color_hex": "#34A853", "icono": "swap_horiz"},
+            {"etiqueta": "Empresa", "titulo": "Estándares comunes", "detalle": "Toda la organización debe seguir las mismas reglas.", "color_hex": "#1A73E8", "icono": "balance"}
+          ],
+          "notas": "ESCENARIO: piensa en piezas de lego de una gran juguetería. Cada pieza hace una función y se combina con otras para formar juguetes distintos. Primer clic: alcance de negocio. Segundo: mensajes por interfaces. Tercero: estándares de empresa. DICCIONARIO: SOA significa Service-Oriented Architecture. Se aplicaba a nivel de toda la empresa, con estándares de interoperabilidad y descubrimiento. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "antes_despues",
+          "id": "c01-soa-vs-monolith",
+          "subtema": "Qué mejoró",
+          "titular": "[[SOA]] trajo servicios más pequeños y menos acoplados que un monolito",
+          "criterios": [
+            {"criterio": "Tamaño", "actual": "Un programa enorme", "propuesta": "Servicios más pequeños", "delta": "Más claro", "delta_color": "verde"},
+            {"criterio": "Equipos", "actual": "Un equipo grande", "propuesta": "Equipos por servicio", "delta": "Más foco", "delta_color": "azul"},
+            {"criterio": "Reutilización", "actual": "Copiar código", "propuesta": "Reusar servicios", "delta": "Menos repetición", "delta_color": "verde"}
+          ],
+          "notas": "ESCENARIO: SOA sí dio beneficios reales. Primer clic: servicios más pequeños. Segundo: equipos enfocados en un problema acotado. Tercero: reutilización, porque las aplicaciones se armaban combinando servicios. Reconócelo antes de criticarlo. DICCIONARIO: el curso dice que SOA tuvo resultados mixtos. Los servicios quedaron más sueltos que en un monolito, pero la complejidad se movió a otro lado. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "flujo_eventos",
+          "id": "c01-esb-hub",
+          "subtema": "El bus",
+          "titular": "El [[ESB]] enruta, traduce y protege cada mensaje entre servicios",
+          "disposicion": "estrella",
+          "nodos": [
+            {"id": "esb", "titulo": "Bus ESB", "detalle": "equipo central", "icono": "lan"},
+            {"id": "ped", "titulo": "Pedidos", "icono": "shopping_cart"},
+            {"id": "inv", "titulo": "Inventario", "icono": "inventory_2"},
+            {"id": "fac", "titulo": "Facturación", "icono": "receipt_long"},
+            {"id": "soc", "titulo": "Socio externo", "icono": "handshake"}
+          ],
+          "eventos": [
+            {"desde": "ped", "hasta": "esb", "evento": "pedir", "detalle": "pide stock al bus"},
+            {"desde": "esb", "hasta": "inv", "evento": "traducir", "detalle": "cambia el formato"},
+            {"desde": "esb", "hasta": "fac", "evento": "enrutar", "detalle": "elige el destino"},
+            {"desde": "esb", "hasta": "soc", "evento": "proteger", "detalle": "aplica seguridad"}
+          ],
+          "notas": "ESCENARIO: el bus es una central de correos. Todos mandan sus cartas al mismo edificio y allí se traducen, se ordenan y se reparten. Cada clic muestra un mensaje que pasa por el centro. Funciona, pero todo depende de esa oficina. DICCIONARIO: ESB es Enterprise Service Bus. Gestiona conectividad, seguridad, enrutamiento y transformación de mensajes, incluso con aplicaciones fuera de la organización. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c01-predict-esb",
+          "subtema": "Predice",
+          "titular": "SOA simplificó los servicios. ¿Dónde se [[acumuló]] la complejidad?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {"texto": "En las integraciones del bus", "correcta": true},
+            {"texto": "En el código de cada servicio"},
+            {"texto": "En las pantallas de la app"}
+          ],
+          "explicacion": "El código de cada servicio quedó más simple, pero la complejidad pasó a las integraciones del bus, que se volvieron el cuello de botella.",
+          "notas": "ESCENARIO: es como quitar el tráfico de las calles y ponerlo todo en una sola rotonda. Primer clic: marca la respuesta. Segundo clic: explica por qué. DICCIONARIO: el curso resume que SOA redujo la complejidad del código de los servicios pero la trasladó a las integraciones del ESB. Esas integraciones frenaban publicar y actualizar aplicaciones. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "pilares",
+          "id": "c01-esb-bottleneck",
+          "subtema": "Cuello de botella",
+          "titular": "Un bus central se vuelve [[cuello de botella]] para todos los equipos",
+          "columnas": [
+            {"titulo": "Un equipo central", "color": "#4285F4", "vinetas": ["Un solo grupo mantiene el bus.", "Todos los equipos dependen de él."], "icono": "groups"},
+            {"titulo": "Esperas largas", "color": "#FBBC04", "vinetas": ["Cada integración entra en una fila.", "Publicar una app se retrasa."], "icono": "schedule"},
+            {"titulo": "Cambios frágiles", "color": "#EA4335", "vinetas": ["Mover una integración puede romper otras.", "Actualizar el bus exige muchas pruebas."], "icono": "warning"}
+          ],
+          "notas": "ESCENARIO: es una sola ventanilla para todo un edificio de oficinas. Todos hacen fila y, si algo cambia en la ventanilla, afecta a todos. Cada columna aparece con un clic. DICCIONARIO: según el curso, los cambios del ESB eran lentos porque todas las aplicaciones necesitaban trabajo del bus. Incluso actualizar el software del ESB podía romper integraciones y pedía pruebas. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "hoja_de_ruta",
+          "id": "c01-esb-change",
+          "subtema": "Un cambio",
+          "titular": "Un cambio sencillo recorre [[cuatro esperas]] antes de salir",
+          "fases": [
+            {"fase": "Pides el cambio", "horizonte": "Día 1", "color_hex": "#4285F4", "entregable": "Tu equipo abre una solicitud al equipo del bus.", "icono": "edit_note"},
+            {"fase": "Esperas turno", "horizonte": "Semanas", "color_hex": "#FBBC04", "entregable": "Otras apps ya están en la fila.", "icono": "schedule"},
+            {"fase": "Se prueba todo", "horizonte": "Después", "color_hex": "#EA4335", "entregable": "Se revisa que no rompa otras integraciones.", "icono": "fact_check"},
+            {"fase": "Sale el cambio", "horizonte": "Al final", "color_hex": "#34A853", "entregable": "Por fin puedes publicar tu aplicación.", "icono": "rocket_launch"}
+          ],
+          "notas": "ESCENARIO: es como pedir una reforma en un edificio donde solo un maestro de obra tiene la llave de la caja de luz. Cada fase aparece con un clic. Los plazos son un ejemplo ilustrativo, no un dato del curso. DICCIONARIO: el curso explica que el trabajo de integración sufría retrasos importantes y que un cambio para una aplicación podía desestabilizar a otras que usaban la misma integración. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c01-review-soa",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: qué dio [[SOA]] y qué costó",
+          "preguntas": [
+            {"pregunta": "¿Qué servicios propone SOA?", "respuesta": "Reutilizables, con una función de negocio."},
+            {"pregunta": "¿Qué hace el ESB?", "respuesta": "Enruta, traduce y protege mensajes."},
+            {"pregunta": "¿Dónde pasó la complejidad?", "respuesta": "A las integraciones del bus."},
+            {"pregunta": "¿Por qué frenaba a todos?", "respuesta": "Un equipo central y cambios frágiles."}
+          ],
+          "notas": "REPASO: responde en voz alta antes de cada clic. ESCENARIO: el hilo del bloque es que SOA movió el problema, no lo quitó. Si fallan la tercera, vuelve a la predicción. DICCIONARIO: guarda esta idea para el siguiente bloque, donde los microservicios evitan un intermediario central dueño de todo. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        }
+      ]
+    },
+    {
+      "titulo": "Qué es un microservicio",
+      "icono": "widgets",
+      "meta": "Reconocer un microservicio por su alcance, sus datos y su API",
+      "notas": "ESCENARIO: ahora llega la alternativa descentralizada. Un microservicio es un servicio pequeño que cuida una sola área del negocio, con sus propios datos y un contrato claro. Comanda se parte en cinco servicios. Al final decides cuándo empezar así. DICCIONARIO: tres rasgos para el examen: alcance limitado, base de datos propia y una API como contrato. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction",
+      "terminos": [
+        {"termino": "microservicio", "definicion": "Servicio pequeño con alcance limitado, su base de datos y su API."},
+        {"termino": "API", "definicion": "Interfaz con la que otros programas piden operaciones a un servicio."}
+      ],
+      "laminas": [
+        {
+          "tipo": "tarjetas",
+          "id": "c01-micro-traits",
+          "subtema": "Rasgos",
+          "titular": "Un [[microservicio]] tiene alcance limitado, datos propios y una API",
+          "idea_clave": {"etiqueta": "Recuerda", "texto": "Los demás servicios lo usan solo por su API, nunca por su base."},
+          "tarjetas": [
+            {"etiqueta": "Alcance", "titulo": "Un dominio de negocio", "detalle": "Hace una cosa y la hace completa.", "color_hex": "#4285F4", "icono": "widgets"},
+            {"etiqueta": "Datos", "titulo": "Su propia base", "detalle": "Nadie más lee ni escribe en ella.", "color_hex": "#34A853", "icono": "database"},
+            {"etiqueta": "Contrato", "titulo": "Una API", "detalle": "Define cómo otros piden sus operaciones.", "color_hex": "#1A73E8", "icono": "link"}
+          ],
+          "notas": "ESCENARIO: piensa en un puesto de un mercado. Vende una sola cosa, lleva su caja y sus cuentas, y atiende por el mostrador. Los demás no entran a su trastienda. Primer clic: alcance. Segundo: datos propios. Tercero: la API como mostrador. DICCIONARIO: la API es el contrato. Mientras no se rompa, el servicio puede cambiar por dentro. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c01-three-styles",
+          "subtema": "Comparación",
+          "titular": "Monolito, SOA y [[microservicios]] cambian cómo se integran las piezas",
+          "encabezados": ["Estilo", "Piezas", "Integración"],
+          "col_destacada": 2,
+          "filas": [
+            ["Monolito", "Un solo programa", "Llamadas dentro del código"],
+            ["SOA", "Servicios reutilizables", "Un bus central"],
+            ["Microservicios", "Servicios limitados con datos propios", "APIs directas, sin intermediario central"]
+          ],
+          "notas": "ESCENARIO: tres formas de organizar una oficina. Una sola sala grande, una oficina con una recepción central o equipos pequeños con su propio escritorio que se llaman directo. Cada fila aparece con un clic. DICCIONARIO: los microservicios son un enfoque descentralizado, cada dominio de negocio tiene su servicio y su base. El acoplamiento flojo facilita mantener, actualizar y desplegar. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "flujo_eventos",
+          "id": "c01-comanda-micro",
+          "subtema": "Caso Comanda",
+          "caso": true,
+          "titular": "Comanda se parte en cinco [[servicios]] y cada uno guarda sus datos",
+          "disposicion": "estrella",
+          "nodos": [
+            {"id": "ped", "titulo": "Pedidos", "detalle": "su base", "icono": "shopping_cart"},
+            {"id": "pag", "titulo": "Pagos", "detalle": "su base", "icono": "payments"},
+            {"id": "coc", "titulo": "Cocina", "detalle": "su base", "icono": "restaurant"},
+            {"id": "rep", "titulo": "Reparto", "detalle": "su base", "icono": "local_shipping"},
+            {"id": "avi", "titulo": "Avisos", "detalle": "su base", "icono": "notifications"}
+          ],
+          "eventos": [
+            {"desde": "ped", "hasta": "pag", "evento": "cobrar", "detalle": "pide el cobro por API"},
+            {"desde": "ped", "hasta": "coc", "evento": "preparar", "detalle": "envía la comanda"},
+            {"desde": "ped", "hasta": "rep", "evento": "entregar", "detalle": "asigna repartidor"},
+            {"desde": "ped", "hasta": "avi", "evento": "avisar", "detalle": "informa el estado"}
+          ],
+          "notas": "ESCENARIO: Comanda ya no es un solo programa. Cada sector tiene su servicio, como cada sección de un restaurante grande tiene su equipo. Por ahora Pedidos llama a los demás uno por uno. Cada clic muestra una llamada. Esa red de llamadas se enredará pronto. DICCIONARIO: aquí las flechas son llamadas por API, aún no son eventos de verdad. Los eventos llegan en el capítulo 2. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c01-predict-boundaries",
+          "subtema": "Predice",
+          "titular": "Al diseñar microservicios, ¿qué es lo más [[difícil]]?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {"texto": "Definir los límites de cada servicio", "correcta": true},
+            {"texto": "Elegir el lenguaje de programación"},
+            {"texto": "Escribir una llamada HTTP"}
+          ],
+          "explicacion": "Las fronteras entre servicios son la parte más difícil, sobre todo si no dominas el negocio. Equivocarlas obliga a rehacer servicios.",
+          "notas": "ESCENARIO: es como dividir un terreno entre vecinos. Trazar los límites es más complicado que construir las casas. Primer clic: marca la respuesta. Segundo clic: da la razón. DICCIONARIO: el curso dice que diseñar los límites de servicio es una de las partes más difíciles de una aplicación nueva de microservicios, sobre todo sin experiencia en el dominio. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "arbol_decision",
+          "id": "c01-start-choice",
+          "subtema": "Decidir",
+          "titular": "Con dominio nuevo empieza con [[monolito]] modular, con prisa usa microservicios",
+          "arbol": {
+            "pregunta": "¿Conoces bien el dominio?",
+            "si": {
+              "pregunta": "¿Necesitas lanzar cambios rápido?",
+              "si": {"respuesta": "Microservicios", "detalle": "equipos pequeños y lanzamientos ágiles", "icono": "widgets"},
+              "no": {"respuesta": "Monolito modular", "detalle": "simple y con módulos", "icono": "deployed_code"}
+            },
+            "no": {"respuesta": "Monolito modular", "detalle": "aprende antes de partir", "icono": "deployed_code"}
+          },
+          "notas": "ESCENARIO: es como decidir si abres un solo local o una cadena. Con un negocio que aún no entiendes, abre uno solo y aprende. Cada clic abre una pregunta. DICCIONARIO: el curso dice que con un dominio nuevo se puede empezar con un monolito y migrar después, y que si necesitas lanzar cambios rápido o crecer el equipo, probablemente conviene partir con microservicios. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+        },
+        {
+          "tipo": "kpi_heroe",
+          "id": "c01-comanda-split",
+          "subtema": "Caso Comanda",
+          "caso": true,
+          "titular": "Cinco servicios, cinco bases y un [[contrato]] por cada uno",
+          "pregunta": "¿Qué cambia en Comanda al partirla?",
+          "kpis": [
+            {"valor": "5", "etiqueta": "Servicios", "evidencia": "Pedidos, Pagos, Cocina, Reparto y Avisos", "color": "azul"},
+            {"valor": "5", "etiqueta": "Bases de datos", "evidencia": "Cada servicio cuida la suya", "color": "verde"},
+            {"valor": "1 API", "etiqueta": "Por servicio", "evidencia": "El contrato que los demás deben respetar", "color": "oscuro"}
+          ],
+          "notas": "ESCENARIO: cierra la partición de Comanda. Antes había un programa y una base, ahora hay cinco equipos con cinco piezas. Cada clic muestra una cifra. DICCIONARIO: los números son del caso ficticio. Que cada servicio tenga su base no significa un motor distinto por servicio, significa que solo ese servicio accede a sus datos. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c01-review-micro",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: reconoce un [[microservicio]]",
+          "preguntas": [
+            {"pregunta": "¿Qué alcance tiene?", "respuesta": "Limitado a un dominio de negocio."},
+            {"pregunta": "¿Qué datos usa?", "respuesta": "Su propia base de datos."},
+            {"pregunta": "¿Cómo lo usan otros?", "respuesta": "Por su API, que es el contrato."},
+            {"pregunta": "¿Qué parte es más difícil?", "respuesta": "Diseñar los límites de servicio."}
+          ],
+          "notas": "REPASO: responde en voz alta antes de cada clic. ESCENARIO: los tres rasgos y la dificultad central. Si fallan la última, vuelve a la lámina de predicción sobre límites. DICCIONARIO: para el examen recuerda que bajo acoplamiento flojo cada servicio se puede mantener y desplegar por separado. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        }
+      ]
+    },
+    {
+      "titulo": "Beneficios",
+      "icono": "trending_up",
+      "meta": "Nombrar los beneficios que pesan al decidir una arquitectura",
+      "notas": "ESCENARIO: ya sabes qué es un microservicio. Ahora el porqué. Son cuatro beneficios que el examen usa como argumento: equipos y pruebas simples, despliegues independientes, libertad tecnológica y escala por servicio. DICCIONARIO: cuando una pregunta pide actualizar un servicio sin afectar a otros, o escalar solo una parte, la respuesta apunta a microservicios. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction",
+      "terminos": [
+        {"termino": "HTTP", "definicion": "Protocolo web con el que los servicios se llaman por la red."}
+      ],
+      "laminas": [
+        {
+          "tipo": "tarjetas",
+          "id": "c01-benefit-simple",
+          "subtema": "Simplicidad",
+          "titular": "Cada servicio es más [[simple]] y un equipo pequeño lo domina",
+          "idea_clave": {"etiqueta": "Resultado", "texto": "Cambiar un servicio no pone en riesgo al resto de la app."},
+          "tarjetas": [
+            {"etiqueta": "Código", "titulo": "Base más pequeña", "detalle": "Menos líneas y menos rincones oscuros.", "color_hex": "#4285F4", "icono": "code"},
+            {"etiqueta": "Equipo", "titulo": "Un grupo con foco", "detalle": "Conoce a fondo su propio servicio.", "color_hex": "#34A853", "icono": "groups"},
+            {"etiqueta": "Pruebas", "titulo": "Unitarias más fáciles", "detalle": "Los límites claros acotan lo que se prueba.", "color_hex": "#1A73E8", "icono": "fact_check"}
+          ],
+          "notas": "ESCENARIO: aprender un barrio es más fácil que aprender una ciudad entera. Con un servicio pequeño un equipo conoce cada calle. Primer clic: código más chico. Segundo: equipo enfocado. Tercero: pruebas unitarias. DICCIONARIO: el curso destaca que es más fácil entender y actualizar un microservicio sin causar problemas en otras partes. Las pruebas unitarias se ven favorecidas por los límites claros. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "flujo_eventos",
+          "id": "c01-independent-deploy",
+          "subtema": "Despliegue",
+          "caso": true,
+          "titular": "Cada equipo publica su servicio sin pedir permiso a los demás",
+          "disposicion": "fila",
+          "nodos": [
+            {"id": "eq", "titulo": "Equipo Pagos", "icono": "groups"},
+            {"id": "pi", "titulo": "Pipeline", "detalle": "automático", "icono": "rocket_launch"},
+            {"id": "pg", "titulo": "Pagos v2", "icono": "payments"},
+            {"id": "pe", "titulo": "Pedidos", "icono": "shopping_cart"}
+          ],
+          "eventos": [
+            {"desde": "eq", "hasta": "pi", "evento": "cambio", "detalle": "sube el código nuevo"},
+            {"desde": "pi", "hasta": "pg", "evento": "desplegar", "detalle": "publica solo Pagos"},
+            {"desde": "pe", "hasta": "pg", "evento": "llamar", "detalle": "mismo contrato de API"}
+          ],
+          "notas": "ESCENARIO: en Comanda el equipo de Pagos publica su versión nueva un martes. Pedidos ni se entera, porque la API sigue igual. Cada clic muestra un paso. Es como cambiar el motor de un puesto del mercado sin cerrar el mercado. DICCIONARIO: el curso aclara que otros servicios solo se ven afectados cuando hay un cambio incompatible, un breaking change, en la interfaz del servicio. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c01-predict-deploy",
+          "subtema": "Predice",
+          "titular": "Pagos publica una versión nueva. ¿Cuándo se [[afecta]] Pedidos?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {"texto": "Si cambia la API de forma incompatible", "correcta": true},
+            {"texto": "En cualquier despliegue de Pagos"},
+            {"texto": "Nunca, ni con un cambio de API"}
+          ],
+          "explicacion": "Los demás servicios solo se afectan cuando cambia el contrato de forma incompatible. Si la API se mantiene, el cambio interno no se nota.",
+          "notas": "ESCENARIO: es como cambiar la cocina de un restaurante sin tocar el menú. Mientras el plato llegue igual a la mesa, el cliente no nota nada. Primer clic: marca la respuesta. Segundo clic: explica. DICCIONARIO: un cambio incompatible rompe a quien llama. Por eso las APIs necesitan versiones y avisos con tiempo. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "pilares",
+          "id": "c01-benefit-freedom",
+          "subtema": "Libertad",
+          "titular": "Tras una [[API]] HTTP cada equipo elige su lenguaje y su plataforma",
+          "columnas": [
+            {"titulo": "Cualquier lenguaje", "color": "#4285F4", "vinetas": ["Cada equipo elige la herramienta adecuada.", "El que llama no lo nota."], "icono": "code"},
+            {"titulo": "Cualquier plataforma", "color": "#34A853", "vinetas": ["Un servicio puede correr en otra plataforma.", "Se conectan igual."], "icono": "cloud"},
+            {"titulo": "Sin saber dónde", "color": "#1A73E8", "vinetas": ["Las llamadas HTTP no dependen de la ubicación.", "Solo importa la API."], "icono": "link"}
+          ],
+          "notas": "ESCENARIO: es una cocina con chefs que usan técnicas distintas. Al cliente solo le importa que el plato llegue como lo pidió. Cada columna aparece con un clic. DICCIONARIO: los microservicios suelen conectarse por APIs HTTP. Los lenguajes, frameworks y tecnologías internos no afectan a los servicios que llaman. En Google Cloud puedes mezclar Cloud Run, GKE o máquinas virtuales según cada servicio. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "antes_despues",
+          "id": "c01-benefit-scale",
+          "subtema": "Escala",
+          "titular": "Cada servicio escala por separado y el costo sigue al [[tráfico]]",
+          "criterios": [
+            {"criterio": "Qué se escala", "actual": "Toda la aplicación", "propuesta": "Solo el servicio con carga", "delta": "Menos recursos", "delta_color": "verde"},
+            {"criterio": "Infraestructura", "actual": "Pensada para el pico", "propuesta": "Sube y baja con la demanda", "delta": "Más flexible", "delta_color": "azul"},
+            {"criterio": "Costo", "actual": "Fijo y alto", "propuesta": "Sigue al tráfico actual", "delta": "Menos gasto", "delta_color": "verde"}
+          ],
+          "notas": "ESCENARIO: en una hora pico de cenas, solo la caja y la cocina se llenan. Con microservicios abres más cajas sin contratar más personal en la limpieza. Cada clic muestra una fila. DICCIONARIO: el curso destaca que cada microservicio se escala por separado y que la infraestructura y el costo se pueden optimizar según el tráfico real. En Cloud Run esto es automático. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c01-benefit-comanda",
+          "subtema": "Caso Comanda",
+          "caso": true,
+          "titular": "En Comanda cada beneficio tiene un [[ejemplo]] concreto",
+          "encabezados": ["Beneficio", "Qué cambia", "Ejemplo en Comanda"],
+          "col_destacada": 0,
+          "filas": [
+            ["Simplicidad", "Un equipo domina su servicio", "El equipo de Cocina conoce solo Cocina"],
+            ["Despliegue", "Se publica sin tocar al resto", "Pagos sube versión y Reparto sigue igual"],
+            ["Escala", "Crece solo lo que se llena", "Pedidos escala en la hora de la cena"]
+          ],
+          "notas": "ESCENARIO: ata la teoría con el caso. Cada fila aparece con un clic y une un beneficio con una situación de Comanda. Pide que inventen un cuarto ejemplo con libertad tecnológica. DICCIONARIO: estos ejemplos son del caso ficticio. En el examen, las preguntas describen situaciones parecidas y piden elegir la arquitectura que las resuelve. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c01-review-benefits",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: los [[beneficios]] de los microservicios",
+          "preguntas": [
+            {"pregunta": "¿Por qué son más simples?", "respuesta": "Código chico y un equipo enfocado."},
+            {"pregunta": "¿Cuándo afecta un despliegue a otros?", "respuesta": "Solo si la API cambia de forma incompatible."},
+            {"pregunta": "¿Qué libertad dan?", "respuesta": "Cada servicio, su lenguaje y plataforma."},
+            {"pregunta": "¿Cómo escalan?", "respuesta": "Cada servicio por separado, según el tráfico."}
+          ],
+          "notas": "REPASO: responde en voz alta antes de cada clic. ESCENARIO: cuatro beneficios y un solo hilo: independencia. Si fallan alguno, vuelve a la lámina correspondiente. DICCIONARIO: en el examen, escalado independiente, despliegue independiente y libertad tecnológica son las palabras clave. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        }
+      ]
+    },
+    {
+      "titulo": "Desafíos",
+      "icono": "warning",
+      "meta": "Anticipar lo que cuesta operar muchos servicios y cómo se mitiga",
+      "notas": "ESCENARIO: nada es gratis. Este bloque cuenta lo difícil: más piezas que operar, una red de llamadas, latencia, pruebas de integración y rastrear una petición. Cierra con un servicio de Google Cloud que ayuda a encontrar otros servicios y con el puente al capítulo 2. DICCIONARIO: el examen pregunta sobre descubrimiento de servicios aunque el curso no lo cubra. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction",
+      "terminos": [
+        {"termino": "latencia", "definicion": "Tiempo que tarda en llegar una respuesta."},
+        {"termino": "Cloud Logging", "definicion": "Servicio que reúne los registros de todos tus servicios."},
+        {"termino": "Cloud Trace", "definicion": "Servicio que sigue una petición a través de varios servicios."},
+        {"termino": "Service Directory", "definicion": "Registro donde los servicios se anotan y se encuentran al ejecutarse."}
+      ],
+      "laminas": [
+        {
+          "tipo": "tarjetas",
+          "id": "c01-challenge-ops",
+          "subtema": "Operación",
+          "titular": "Más servicios exigen [[automatizar]] y operar todo de forma consistente",
+          "idea_clave": {"etiqueta": "Costo oculto", "texto": "Decenas o miles de servicios son decenas o miles de cosas que operar."},
+          "tarjetas": [
+            {"etiqueta": "Automatizar", "titulo": "Compilar, probar, publicar", "detalle": "Hacerlo a mano con cada servicio no escala.", "color_hex": "#4285F4", "icono": "autorenew"},
+            {"etiqueta": "Registros", "titulo": "Logging común", "detalle": "Mismo formato y reportes en todos los servicios.", "color_hex": "#34A853", "icono": "list_alt"},
+            {"etiqueta": "Seguridad", "titulo": "Autorización común", "detalle": "Reglas coherentes de acceso entre servicios.", "color_hex": "#EA4335", "icono": "lock"}
+          ],
+          "notas": "ESCENARIO: administrar una flota de cincuenta bicicletas es distinto que cuidar una sola. Necesitas rutinas y herramientas, no memoria. Primer clic: automatizar. Segundo: logging común. Tercero: seguridad coherente. DICCIONARIO: el curso insiste en que las compilaciones, pruebas y despliegues automáticos son cruciales, y en mantener consistentes el registro, los reportes, la seguridad y la autorización. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "flujo_eventos",
+          "id": "c01-latency-chain",
+          "subtema": "Latencia",
+          "caso": true,
+          "titular": "Cada llamada por red suma [[latencia]] a la operación completa",
+          "disposicion": "fila",
+          "nodos": [
+            {"id": "pe", "titulo": "Pedidos", "icono": "shopping_cart"},
+            {"id": "pa", "titulo": "Pagos", "icono": "payments"},
+            {"id": "co", "titulo": "Cocina", "icono": "restaurant"},
+            {"id": "re", "titulo": "Reparto", "icono": "local_shipping"}
+          ],
+          "eventos": [
+            {"desde": "pe", "hasta": "pa", "evento": "llamar", "detalle": "cruza la red y espera"},
+            {"desde": "pe", "hasta": "co", "evento": "llamar", "detalle": "otra espera más"},
+            {"desde": "pe", "hasta": "re", "evento": "llamar", "detalle": "y una más"}
+          ],
+          "notas": "ESCENARIO: es mandar tres cartas una tras otra, esperando cada respuesta. Cada clic suma una espera. En el monolito esas llamadas eran funciones dentro del mismo proceso, casi instantáneas. DICCIONARIO: según el curso, las llamadas por red pueden ser miles de veces más lentas que una llamada dentro del mismo proceso. Cuando una operación necesita muchas llamadas, la latencia se nota. Documentación: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c01-predict-latency",
+          "subtema": "Predice",
+          "titular": "Una llamada por red frente a una dentro del programa, ¿cómo es?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {"texto": "Miles de veces más lenta", "correcta": true},
+            {"texto": "Igual de rápida"},
+            {"texto": "Un poco más rápida"}
+          ],
+          "explicacion": "Una llamada dentro del mismo proceso es casi instantánea. Una llamada por red puede tardar miles de veces más, y se acumula con muchas llamadas.",
+          "notas": "ESCENARIO: hablar con la persona de al lado frente a mandar un mensaje a otra ciudad. Primer clic: marca la respuesta. Segundo clic: explica. DICCIONARIO: el curso usa esta diferencia para explicar por qué una operación con muchas llamadas entre servicios puede volverse lenta. Documentación: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c01-challenge-testing",
+          "subtema": "Pruebas",
+          "titular": "Probar un servicio es fácil, probar todo el [[sistema]] no",
+          "encabezados": ["Tarea", "Dificultad", "Motivo"],
+          "col_destacada": 1,
+          "filas": [
+            ["Prueba unitaria", "Fácil", "Límites claros por servicio"],
+            ["Prueba de integración", "Difícil", "Pide simular todo el despliegue real"],
+            ["Depurar un error", "Difícil", "Cada servicio guarda sus propios registros"]
+          ],
+          "notas": "ESCENARIO: probar un motor suelto es sencillo, pero probar el coche completo requiere una pista. Cada fila aparece con un clic. DICCIONARIO: el curso dice que la prueba de integración suele exigir un entorno que modele todo el despliegue de producción. Una buena práctica es contar con un entorno parecido a producción para esas pruebas. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c01-tracing-tools",
+          "subtema": "Rastreo",
+          "mas_alla": true,
+          "titular": "Un [[rastro]] une los registros de una petición que cruza servicios",
+          "idea_clave": {"etiqueta": "Más allá del curso", "texto": "El curso nombra el problema. Google Cloud tiene dos herramientas."},
+          "tarjetas": [
+            {"etiqueta": "Registros", "titulo": "Cloud Logging", "detalle": "Reúne en un lugar los registros de cada servicio.", "color_hex": "#4285F4", "icono": "list_alt"},
+            {"etiqueta": "Rastreo", "titulo": "Cloud Trace", "detalle": "Sigue una petición y mide el tiempo en cada servicio.", "color_hex": "#34A853", "icono": "timeline"}
+          ],
+          "notas": "ESCENARIO: es seguir un paquete por su número de guía. Sin él, preguntas en cada bodega. Con él ves toda la ruta y dónde se atoró. Primer clic: Cloud Logging junta los registros. Segundo: Cloud Trace sigue la petición. DICCIONARIO: el curso solo dice que rastrear llamadas entre servicios es difícil. Estas herramientas son un añadido de este mazo. Documentación: https://cloud.google.com/trace/docs/overview y https://cloud.google.com/logging/docs/overview"
+        },
+        {
+          "tipo": "flujo_eventos",
+          "id": "c01-service-directory",
+          "subtema": "Descubrimiento",
+          "mas_alla": true,
+          "titular": "[[Service Directory]] registra servicios al desplegar y los busca al ejecutar",
+          "disposicion": "fila",
+          "nodos": [
+            {"id": "nu", "titulo": "Servicio nuevo", "icono": "rocket_launch"},
+            {"id": "sd", "titulo": "Service Directory", "icono": "travel_explore"},
+            {"id": "ll", "titulo": "Quien llama", "icono": "search"}
+          ],
+          "eventos": [
+            {"desde": "nu", "hasta": "sd", "evento": "registrar", "detalle": "al desplegar, con una API"},
+            {"desde": "ll", "hasta": "sd", "evento": "consultar", "detalle": "al ejecutar, busca el servicio"},
+            {"desde": "sd", "hasta": "ll", "evento": "responder", "detalle": "devuelve la dirección"}
+          ],
+          "notas": "ESCENARIO: es una agenda telefónica de la empresa. Cada servicio nuevo se anota al nacer y quien necesita llamar consulta la agenda, sin memorizar números. Cada clic muestra un paso. DICCIONARIO: sin descubrimiento se usan URLs fijas o variables de entorno, difíciles de mantener cuando se despliegan servicios a menudo. Service Directory sirve en Cloud Run y Cloud Run functions, registrando con llamadas de API en el despliegue. Documentación: https://cloud.google.com/service-directory/docs/overview"
+        },
+        {
+          "tipo": "antes_despues",
+          "id": "c01-discovery-compare",
+          "subtema": "Descubrimiento",
+          "mas_alla": true,
+          "titular": "Registrar servicios es más [[escalable]] que mantener variables de entorno",
+          "criterios": [
+            {"criterio": "Dirección", "actual": "URL fija o variable", "propuesta": "Se consulta al ejecutar", "delta": "Siempre al día", "delta_color": "verde"},
+            {"criterio": "Servicio nuevo", "actual": "Editar cada variable", "propuesta": "Se registra al desplegar", "delta": "Sin cambios a mano", "delta_color": "azul"},
+            {"criterio": "Mantenimiento", "actual": "Difícil de seguir", "propuesta": "Un registro central", "delta": "Más escalable", "delta_color": "verde"}
+          ],
+          "notas": "ESCENARIO: en el examen aparece el caso de una app con servicios nuevos cada semana y variables de entorno imposibles de mantener. La respuesta correcta crea un namespace en Service Directory, registra por API al desplegar y consulta al ejecutar. DICCIONARIO: consultar las APIs de cada producto es lento y pide permisos amplios. Una convención de nombres no descubre nada. Una máquina Consul única es autogestionada y un punto único de fallo. Documentación: https://cloud.google.com/service-directory/docs/overview"
+        },
+        {
+          "tipo": "hoja_de_ruta",
+          "id": "c01-bridge-events",
+          "subtema": "Siguiente capítulo",
+          "titular": "Eventos y [[coordinación]] reducen la telaraña de llamadas",
+          "fases": [
+            {"fase": "Microservicios", "horizonte": "Ahora", "color_hex": "#34A853", "entregable": "Servicios chicos con datos propios.", "icono": "widgets"},
+            {"fase": "Eventos", "horizonte": "Capítulo 2", "color_hex": "#4285F4", "entregable": "Los servicios avisan lo que pasó.", "icono": "bolt"},
+            {"fase": "Coordinación", "horizonte": "Capítulo 3", "color_hex": "#FBBC04", "entregable": "Eventarc, Workflows, Tasks y Scheduler.", "icono": "hub"},
+            {"fase": "Repaso", "horizonte": "Capítulo 4", "color_hex": "#1A73E8", "entregable": "Todo Comanda en un solo sistema.", "icono": "workspace_premium"}
+          ],
+          "notas": "ESCENARIO: cierra el capítulo mirando hacia adelante. La telaraña de llamadas es el problema que viene de este bloque. Cada fase aparece con un clic. Los eventos del capítulo 2 y la coordinación del capítulo 3 son la respuesta. DICCIONARIO: el curso cierra diciendo que los beneficios suelen superar los desafíos y que la orquestación y la coreografía reducen la complejidad de las aplicaciones de microservicios. Documentación: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c01-review-challenges",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: los [[desafíos]] de los microservicios",
+          "preguntas": [
+            {"pregunta": "¿Qué se vuelve crucial al tener muchos servicios?", "respuesta": "Automatizar compilar, probar y desplegar."},
+            {"pregunta": "¿Qué tan lenta es una llamada por red?", "respuesta": "Miles de veces más que una local."},
+            {"pregunta": "¿Qué herramienta sigue una petición?", "respuesta": "Cloud Trace, con Cloud Logging."},
+            {"pregunta": "¿Cómo se hallan servicios nuevos?", "respuesta": "Registro en Service Directory."}
+          ],
+          "notas": "REPASO: responde en voz alta antes de cada clic. ESCENARIO: cuatro desafíos y una herramienta que los alivia. Si fallan el último, vuelve a la lámina del flujo con registrar y consultar. DICCIONARIO: el examen puede preguntar por descubrimiento de servicios con Service Directory. Documentación: https://cloud.google.com/service-directory/docs/overview"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 251,
+      "titular": "¿Cómo descubrir servicios nuevos sin variables de entorno?",
+      "respuesta": ["B"],
+      "explicacion": "La pregunta pide descubrimiento dinámico y escalable. [[Service Directory]] lo da: creas un namespace, registras cada servicio por API al desplegar y los consultas al ejecutar. La A consulta las APIs del proyecto, es lenta, pide permisos amplios y no es un servicio de descubrimiento. La C solo fija nombres, no descubre nada. La D usa una sola máquina Consul, que debes administrar y es un punto único de fallo.",
+      "referencias": ["c01-service-directory"],
+      "notas": "Pide que el grupo diga primero qué problema describe la pregunta: direcciones que cambian y nadie puede mantener. Luego revela la respuesta y repasa la lámina del flujo con registrar y consultar."
+    }
+  ]
+}
