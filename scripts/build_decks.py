@@ -243,8 +243,22 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
         source = f"{deck_dir.name}/{archivo}"
         push({"tipo": "portadilla_capitulo", "capitulo": new_number, "notas": data.get("notas_portadilla") or f"PORTADILLA: {chapter['titulo']}. {chapter.get('resumen', '')}"})
         chapter_slides: list[dict[str, Any]] = []
+        block_terms: list[dict[str, Any]] = []
+        block_quiz: list[dict[str, Any]] = []
         if "bloques" in data:
-            bloques = data["bloques"]
+            bloques: list[dict[str, Any]] = []
+            for item in data["bloques"]:
+                if isinstance(item, str):
+                    path = deck_dir / item
+                    if not path.exists():
+                        errors.append(f"{deck_dir.name}/{archivo}: no existe el bloque {item}")
+                        continue
+                    block = load_json(path)
+                else:
+                    block = item
+                bloques.append(block)
+                block_terms += block.get("terminos", [])
+                block_quiz += block.get("quiz", [])
             total = len(bloques)
             for b, block in enumerate(bloques, 1):
                 titulo = block["titulo"]
@@ -273,7 +287,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
                 slide = badges({**lam, "capitulo": new_number}, caso, source, errors)
                 chapter_slides.append(slide)
                 push(slide)
-        entries = data.get("quiz", [])
+        entries = [*data.get("quiz", []), *block_quiz]
         if entries and pausa_cada and estudio >= pausa_cada:
             pausa(new_number, "el quiz del capítulo")
         for k, entry in enumerate(entries, 1):
@@ -287,7 +301,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
             quiz_index.append({"numero": question["number"], "capitulo": i, "archivo": chapter["archivo"], "respuesta": sorted(entry["respuesta"]), "fuente": sorted(c["letter"] for c in question["choices"] if c["is_correct"]), "evidencia": entry.get("evidencia", ""), "referencias": entry.get("referencias", [])})
         if prediccion_cada:
             errors += cadence_errors(deck_dir.name, archivo, chapter_slides, prediccion_cada)
-        for t in data.get("terminos", []):
+        for t in [*data.get("terminos", []), *block_terms]:
             terms.setdefault(t["termino"], t)
     for lam in meta.get("final", []):
         slide = {**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam)
