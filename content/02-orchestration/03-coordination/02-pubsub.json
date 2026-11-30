@@ -5,6 +5,10 @@
   "notas": "MAPA: bloque 2 de 8. ESCENARIO: Pub/Sub es la primera herramienta de coreografía. Seguirás un mensaje desde que alguien lo publica hasta que cada suscriptor lo confirma. DICCIONARIO: los detalles finos, como orden de mensajes, dead letters, entrega exactamente una vez y el emulador, se ven en el módulo 05. Referencia: https://cloud.google.com/pubsub/docs/overview",
   "terminos": [
     {
+      "termino": "broker",
+      "definicion": "Programa que recibe mensajes y los reparte."
+    },
+    {
       "termino": "pull",
       "definicion": "El suscriptor pide los mensajes cada cierto tiempo."
     },
@@ -34,6 +38,23 @@
     }
   ],
   "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c03-pubsub-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[Pub/Sub]] nació para que nadie tuviera que cuidar sus propios brokers",
+      "año": 2015,
+      "nombre": "Google Cloud",
+      "rol": "Equipo del servicio",
+      "organizacion": "Google",
+      "problema": "Antes cuidabas tus brokers, como Kafka. Pub/Sub es gestionado y Google los opera.",
+      "casos": [
+        "Spotify, 2016: eligió Pub/Sub en lugar de Kafka para entregar eventos",
+        "Snapchat, 2015: lo usaba en su función Discover"
+      ],
+      "imagen": "assets/photos/collected/wikimedia-googleplex-hq.jpg",
+      "notas": "ESCENARIO: antes de mover mensajes, mira de dónde viene la herramienta. Piensa en una empresa que tenía su propio camión de reparto, con chofer y mecánico. Pub/Sub es contratar un correo que ya tiene la flota. Al clic aparece cada caso real. DICCIONARIO: un broker es el programa que recibe y reparte los mensajes. Fechas, según las fuentes: Google la mostró en silencio en Google I/O 2014 según TechCrunch, la beta pública se anunció el 4 de marzo de 2015 y las notas de versión marcan la API v1 estable el 1 de junio de 2015. El anuncio de disponibilidad general es del 12 de agosto de 2015. Spotify, según su blog de ingeniería (3 de marzo de 2016, Igor Maravić): probó 2 millones de mensajes sin degradación y sin pérdidas durante 5 días a unos 800 mil mensajes por segundo. Snapchat, según TechCrunch (4 de marzo de 2015). Foto: Googleplex, Asoundd, CC BY-SA 4.0, Wikimedia Commons. Fuentes: https://techcrunch.com/2015/03/04/googles-cloud-pubsub-real-time-messaging-service-is-now-in-public-beta , https://docs.cloud.google.com/pubsub/docs/release-notes , https://engineering.atspotify.com/2016/03/spotifys-event-delivery-the-road-to-the-cloud-part-ii"
+    },
     {
       "tipo": "concepto_visual",
       "id": "c03-pubsub-parts",
@@ -249,6 +270,35 @@
         }
       ],
       "notas": "ESCENARIO: como viste en el capítulo 2, la entrega es al menos una vez y exige idempotencia. Aquí ves las etapas en Pub/Sub. Piensa en un relevo de natación: el turno termina cuando el compañero toca la pared. Sin ese toque, el nadador no cuenta. Avanza una fase por clic. DICCIONARIO: sin confirmar, Pub/Sub retiene el mensaje siete días por defecto. El plazo de confirmación es de 10 segundos por defecto. Orden, dead letters y exactamente una vez se estudian en el módulo 05. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-pubsub-monitor",
+      "subtema": "En la consola",
+      "mas_alla": true,
+      "titular": "En la consola ves la salud de la [[entrega]] de cada suscripción",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-docs-pubsub-delivery-latency.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "ack_latency",
+          "detalle": "Cuánto tarda el suscriptor en confirmar.",
+          "icono": "timer"
+        },
+        {
+          "titulo": "expired_ack_deadlines",
+          "detalle": "Mensajes que vencieron sin confirmar.",
+          "icono": "hourglass_empty"
+        },
+        {
+          "titulo": "nack_requests",
+          "detalle": "Mensajes que el suscriptor rechazó.",
+          "icono": "close"
+        }
+      ],
+      "notas": "ESCENARIO: es el tablero de un restaurante que muestra cuánto tarda cada plato en salir. Si la confirmación se demora, los mensajes se acumulan. Al clic aparece cada gráfico. DICCIONARIO: la página de monitoreo de Pub/Sub muestra además seek_requests y utilization. Un acknowledge tardío hace que el mensaje se reenvíe. Captura: Google Cloud documentation, CC BY 4.0, https://docs.cloud.google.com/pubsub/docs/monitoring"
     },
     {
       "tipo": "flujo_eventos",
