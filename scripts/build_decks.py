@@ -194,8 +194,12 @@ def cadence_errors(deck: str, archivo: str, slides: list[dict[str, Any]], k: int
     return errors
 
 
-def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, Any], only_chapter: int | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
-    """Return the template spec, the quiz index and the content errors of one deck."""
+def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, Any], only_chapter: int | None = None,
+             origins: list[dict[str, str]] | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
+    """Return the template spec, the quiz index and the content errors of one deck.
+
+    When origins is given, it receives one entry per slide of the spec with its source file and block title.
+    """
     meta = load_json(deck_dir / "deck.json")
     errors: list[str] = []
     chapters = meta["capitulos"]
@@ -212,10 +216,13 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     quiz_index: list[dict[str, Any]] = []
     estudio = 0.0
     pausas = 0
+    origin = {"archivo": f"{deck_dir.name}/deck.json", "bloque": "", "capitulo": ""}
 
     def push(lam: dict[str, Any]) -> None:
         nonlocal estudio
         laminas.append(lam)
+        if origins is not None:
+            origins.append(dict(origin))
         estudio += SLIDE_MINUTES.get(lam["tipo"], 1.0)
 
     def pausa(new_number: int, al_volver: str) -> None:
@@ -241,12 +248,14 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
         data = load_json(deck_dir / chapter["archivo"])
         archivo = chapter["archivo"]
         source = f"{deck_dir.name}/{archivo}"
+        origin.update(archivo=source, bloque="", capitulo=chapter["titulo"])
         push({"tipo": "portadilla_capitulo", "capitulo": new_number, "notas": data.get("notas_portadilla") or f"PORTADILLA: {chapter['titulo']}. {chapter.get('resumen', '')}"})
         chapter_slides: list[dict[str, Any]] = []
         block_terms: list[dict[str, Any]] = []
         block_quiz: list[dict[str, Any]] = []
         if "bloques" in data:
             bloques: list[dict[str, Any]] = []
+            block_files: list[str] = []
             for item in data["bloques"]:
                 if isinstance(item, str):
                     path = deck_dir / item
@@ -257,11 +266,13 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
                 else:
                     block = item
                 bloques.append(block)
+                block_files.append(item if isinstance(item, str) else "")
                 block_terms += block.get("terminos", [])
                 block_quiz += block.get("quiz", [])
             total = len(bloques)
             for b, block in enumerate(bloques, 1):
                 titulo = block["titulo"]
+                origin.update(archivo=f"{deck_dir.name}/{block_files[b - 1]}" if block_files[b - 1] else source, bloque=titulo)
                 if b > 1 and pausa_cada and estudio >= pausa_cada:
                     pausa(new_number, f"bloque {b}, {titulo}")
                 push({
@@ -287,6 +298,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
                 slide = badges({**lam, "capitulo": new_number}, caso, source, errors)
                 chapter_slides.append(slide)
                 push(slide)
+        origin.update(archivo=source, bloque="quiz")
         entries = [*data.get("quiz", []), *block_quiz]
         if entries and pausa_cada and estudio >= pausa_cada:
             pausa(new_number, "el quiz del capítulo")
@@ -303,6 +315,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
             errors += cadence_errors(deck_dir.name, archivo, chapter_slides, prediccion_cada)
         for t in [*data.get("terminos", []), *block_terms]:
             terms.setdefault(t["termino"], t)
+    origin.update(archivo=f"{deck_dir.name}/deck.json", bloque="", capitulo="")
     for lam in meta.get("final", []):
         slide = {**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam)
         push(badges(slide, caso, f"{deck_dir.name}/deck.json", errors))
@@ -418,6 +431,39 @@ def template_dir(allow_other_commit: bool) -> Path:
     return path
 
 
+def load_renderer() -> Any:
+    """Import gcp_layouts from the template. Locating and probing slides accepts any template commit."""
+    sys.path.insert(0, str(template_dir(True) / "scripts"))
+    import gcp_layouts as gl  # noqa: E402
+    return gl
+
+
+def numbered_slides(spec: dict[str, Any], origins: list[dict[str, str]], gl: Any) -> list[dict[str, Any]]:
+    """One entry per rendered slide, numbered as the render numbers them. A quiz can take two or three slides."""
+    out: list[dict[str, Any]] = []
+    number = 0
+    for index, (lam, origin) in enumerate(zip(spec["laminas"], origins)):
+        for part in gl.expand_quiz([lam]):
+            number += 1
+            part_name = part.get("_quiz", {}).get("part", "")
+            kind = lam["tipo"] if part_name in ("", "full", "question") else f"{lam['tipo']} ({part_name})"
+            out.append({"numero": number, "indice": index, "lam": lam, "tipo": kind, "id": lam.get("id", ""), **origin})
+    return out
+
+
+def print_where(deck: str, numbers: list[int], slides: list[dict[str, Any]]) -> int:
+    status = 0
+    for n in numbers:
+        if not 1 <= n <= len(slides):
+            print(f"ERROR {deck}: la lámina {n} no existe, el mazo tiene {len(slides)}", file=sys.stderr)
+            status = 1
+            continue
+        s = slides[n - 1]
+        print(f"{deck} #{n} | capítulo: {s['capitulo'] or '-'} | bloque: {s['bloque'] or '-'} | archivo: {s['archivo']} | "
+              f"id: {s['id'] or '-'} | tipo: {s['tipo']} | titular: {s['lam'].get('titular', '-')}")
+    return status
+
+
 def quiz_slides(prs: Any) -> dict[int, list[int]]:
     found: dict[int, list[int]] = {}
     for idx, slide in enumerate(prs.slides, 1):
@@ -526,6 +572,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "decks", help="Carpeta de salida.")
     parser.add_argument("--check", action="store_true", help="Solo revisa el contenido, sin renderizar.")
     parser.add_argument("--no-report", action="store_true", help="No escribe docs/reports/.")
+    parser.add_argument("--where", help="Localiza láminas por número, por ejemplo 17,42: mazo, capítulo, bloque, archivo, id, tipo y titular. No renderiza.")
     parser.add_argument("--any-template-commit", action="store_true", help="Acepta otro commit de gcp-pptx-template.")
     args = parser.parse_args()
 
@@ -537,6 +584,18 @@ def main() -> int:
     if not dirs:
         print(f"No hay mazo '{args.deck}' en content/.", file=sys.stderr)
         return 1
+    if (args.where) and len(dirs) > 1:
+        print("Indica el mazo con --deck: los números de lámina son de un solo mazo.", file=sys.stderr)
+        return 1
+    if args.where:
+        try:
+            numbers = [int(x) for x in args.where.split(",") if x.strip()]
+        except ValueError:
+            print(f"--where espera números separados por comas, recibí '{args.where}'.", file=sys.stderr)
+            return 1
+        origins: list[dict[str, str]] = []
+        spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
+        return print_where(dirs[0].name, numbers, numbered_slides(spec, origins, load_renderer()))
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
     if not args.chapter:
