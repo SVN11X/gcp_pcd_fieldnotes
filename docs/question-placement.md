@@ -21,8 +21,8 @@ Where each question of `content/question-bank/` goes. A question goes to the ear
 | Chapter | Bank numbers |
 |---|---|
 | 1. Introducción a los microservicios | 251 |
-| 2. Aplicaciones orientadas a eventos | 274 |
-| 3. Coreografía y orquestación | 378 |
+| 2. Aplicaciones orientadas a eventos | 152, 274 |
+| 3. Coreografía y orquestación | 74, 263, 268, 290, 302, 313, 365, 378 |
 | 4. Repaso integrador (several chapters) | 279 |
 
 A local model (Ollama qwen3.5:4b) classified the 62 unplaced questions that mention these topics and agreed with the reviewer on 42. The 20 differences were settled with the course text. Pub/Sub detail questions (emulator, subscriptions, ordering, exactly-once delivery) wait for module 05, which teaches Pub/Sub, by the owner's choice.
