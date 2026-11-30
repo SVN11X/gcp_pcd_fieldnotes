@@ -199,6 +199,21 @@ def semaforo_errors(lam: dict[str, Any], source: str) -> list[str]:
             for element, text in found if isinstance(text, str) and text.strip().lower().rstrip(".") in DIFFICULTY_WORDS]
 
 
+def contexto_errors(deck: str, laminas: list[dict[str, Any]], contexto: list[dict[str, str]]) -> list[str]:
+    """A concept named in deck.json contexto must not appear before the slide whose id is its historia."""
+    errors: list[str] = []
+    for item in contexto:
+        concepto, historia = item["concepto"], item["historia"]
+        origin = next((i for i, lam in enumerate(laminas) if lam.get("id") == historia), None)
+        if origin is None:
+            errors.append(f"{deck}/deck.json contexto: la historia '{historia}' del concepto '{concepto}' no existe en el mazo")
+            continue
+        for lam in laminas[:origin]:
+            if lam["tipo"] not in ("portada", "agenda", "pausa") and mentions(concepto, visible_text(lam)):
+                errors.append(f"{deck}: la lámina '{lam.get('id') or lam.get('titular') or lam['tipo']}' menciona '{concepto}' antes de la lámina '{historia}' que lo introduce")
+    return errors
+
+
 def cadence_errors(deck: str, archivo: str, slides: list[dict[str, Any]], k: int) -> list[str]:
     """Report a run of k + 2 slides from the chapter without a prediccion, once per run."""
     errors: list[str] = []
@@ -223,7 +238,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     errors: list[str] = []
     chapters = meta["capitulos"]
     selected = [only_chapter] if only_chapter else list(range(1, len(chapters) + 1))
-    spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos")}
+    spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos", "contexto")}
     spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k != "archivo"} for i in selected]
     terms: dict[str, dict[str, Any]] = {t["termino"]: t for t in meta.get("terminos", [])}
     caso = meta.get("caso")
@@ -339,6 +354,8 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     for lam in meta.get("final", []):
         slide = {**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam)
         push(badges(slide, caso, f"{deck_dir.name}/deck.json", errors))
+    if not only_chapter:
+        errors += contexto_errors(deck_dir.name, laminas, meta.get("contexto", []))
     if only_chapter:
         known = {lam["id"] for lam in laminas if lam.get("id")}
         for lam in laminas:
