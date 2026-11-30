@@ -1,0 +1,1175 @@
+{
+  "notas_portadilla": "PORTADILLA: Aplicaciones orientadas a eventos. ESCENARIO: en el capítulo anterior Comanda se partió en servicios y apareció la telaraña de llamadas. Ahora cambiamos la forma de hablar entre ellos. En vez de pedirse cosas, cada servicio anuncia lo que pasó, como un altavoz en una cocina. Verás qué es un evento, qué hace el intermediario, qué ganas con esto y qué reglas debes respetar. DICCIONARIO: sigue el módulo 2 del curso Service Orchestration and Choreography on Google Cloud. Al final hay 2 preguntas tipo examen. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures",
+  "terminos": [],
+  "bloques": [
+    {
+      "titulo": "Qué es un evento",
+      "icono": "bolt",
+      "meta": "distinguir un evento de una orden y describir sus tres rasgos",
+      "notas": "ESCENARIO: este bloque define la palabra evento con ejemplos de la vida diaria y de Comanda. Al final sabrás decir si un mensaje cuenta un hecho o pide una acción. DICCIONARIO: el curso dedica un video a la arquitectura orientada a eventos. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures",
+      "terminos": [
+        {
+          "termino": "productor",
+          "definicion": "Servicio que genera y envía un evento."
+        },
+        {
+          "termino": "consumidor",
+          "definicion": "Servicio que recibe un evento y reacciona."
+        }
+      ],
+      "laminas": [
+        {
+          "tipo": "tarjetas",
+          "id": "c02-event-examples",
+          "subtema": "Qué es un evento",
+          "titular": "Un [[evento]] es el registro de algo que ya pasó",
+          "idea_clave": {
+            "etiqueta": "Recuerda",
+            "texto": "Un evento cuenta lo que pasó, no lo que hay que hacer."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Ejemplo",
+              "titulo": "Inicio de sesión",
+              "detalle": "Una empleada entra a la aplicación.",
+              "color_hex": "#4285F4",
+              "icono": "login"
+            },
+            {
+              "etiqueta": "Ejemplo",
+              "titulo": "Carrito",
+              "detalle": "Un producto se agrega al carrito.",
+              "color_hex": "#34A853",
+              "icono": "shopping_cart"
+            },
+            {
+              "etiqueta": "Otro",
+              "titulo": "Archivo nuevo",
+              "detalle": "Una foto llega a un bucket.",
+              "color_hex": "#FBBC04",
+              "icono": "cloud_upload"
+            }
+          ],
+          "notas": "ESCENARIO: piensa en el timbre de una casa. El timbre no te ordena abrir, solo avisa que alguien llegó. Un evento es ese aviso. En la pantalla aparecen tres ejemplos, uno por clic: alguien inicia sesión, alguien agrega un producto al carrito, llega un archivo. Todos hablan en pasado. DICCIONARIO: el curso define un evento como el registro de algo que ha ocurrido. En Google Cloud los eventos pueden venir de tu propia aplicación o de servicios como Cloud Storage. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c02-predict-event",
+          "subtema": "Predice",
+          "titular": "¿Cuál de estos mensajes es un [[evento]]?",
+          "consigna": "Elige antes del clic",
+          "opciones": [
+            {
+              "texto": "Cobra el pedido 14"
+            },
+            {
+              "texto": "pago.aprobado del pedido 14",
+              "correcta": true
+            },
+            {
+              "texto": "Prepara la cocina ya"
+            }
+          ],
+          "explicacion": "Un evento cuenta un hecho pasado, como un pago aprobado. Las otras dos opciones son órdenes que piden hacer algo.",
+          "notas": "ESCENARIO: pide que respondan en voz alta antes del clic. Las opciones entran una por una. El primer clic marca la respuesta y el segundo la explica. Truco para recordar: si el mensaje está en pasado, es un evento. Si es una instrucción, es una orden. DICCIONARIO: en el examen, los nombres de eventos suelen escribirse en pasado, como object.finalize o google.cloud.pubsub.topic.v1.messagePublished. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        },
+        {
+          "tipo": "pilares",
+          "id": "c02-three-traits",
+          "subtema": "Tres rasgos",
+          "titular": "Todo evento es [[inmutable]], puede no tener lector y se reutiliza",
+          "columnas": [
+            {
+              "titulo": "Hecho inmutable",
+              "color": "#4285F4",
+              "icono": "lock",
+              "vinetas": [
+                "No se edita ni se borra.",
+                "Es historia, no un borrador."
+              ]
+            },
+            {
+              "titulo": "Sin lector obligado",
+              "color": "#34A853",
+              "icono": "visibility_off",
+              "vinetas": [
+                "Se genera aunque nadie lo lea.",
+                "El productor no lo sabe."
+              ]
+            },
+            {
+              "titulo": "Se reutiliza",
+              "color": "#FBBC04",
+              "icono": "all_inclusive",
+              "vinetas": [
+                "Se guarda y se lee muchas veces.",
+                "Varios servicios lo usan a la vez."
+              ]
+            }
+          ],
+          "notas": "ESCENARIO: compara el evento con una entrada de diario. Lo escrito ayer no se corrige, existe aunque nadie lo lea y muchas personas pueden leerlo cuando quieran. Aparece un pilar por clic. DICCIONARIO: el curso resume los rasgos así. Primero, un hecho que no debe modificarse ni borrarse. Segundo, puede generarse aunque nunca se consuma. Tercero, puede conservarse y consumirse muchas veces por muchos servicios en paralelo. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        },
+        {
+          "tipo": "antes_despues",
+          "id": "c02-event-vs-command",
+          "subtema": "Evento y orden",
+          "mas_alla": true,
+          "titular": "Una orden dice qué hacer y un [[evento]] dice qué pasó",
+          "criterios": [
+            {
+              "criterio": "Qué dice",
+              "actual": "Orden: cobra el pedido 14",
+              "propuesta": "Evento: se creó el pedido 14",
+              "delta": "Futuro o pasado",
+              "delta_color": "azul"
+            },
+            {
+              "criterio": "A quién va",
+              "actual": "Un servicio concreto",
+              "propuesta": "A quien quiera saberlo",
+              "delta": "Uno o muchos",
+              "delta_color": "verde"
+            },
+            {
+              "criterio": "Quién decide",
+              "actual": "Manda quien la emite",
+              "propuesta": "Decide cada receptor",
+              "delta": "Control",
+              "delta_color": "azul"
+            }
+          ],
+          "notas": "ESCENARIO: en una cocina, el jefe grita ponle sal a la sopa, eso es una orden. El ayudante dice la sopa está lista, eso es un evento. La orden espera obediencia, el evento solo informa y cada quien decide qué hacer. Cada fila aparece con un clic. DICCIONARIO: esta distinción no está en el video del curso, pero ordena el diseño. Un mensaje que ordena crea acoplamiento con quien debe obedecer. Documentación: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+        },
+        {
+          "tipo": "flujo_eventos",
+          "id": "c02-comanda-events",
+          "subtema": "Eventos de Comanda",
+          "caso": true,
+          "disposicion": "fila",
+          "titular": "Los servicios de Comanda [[publican]] hechos y siguen con lo suyo",
+          "nodos": [
+            {
+              "id": "ped",
+              "titulo": "Pedidos",
+              "icono": "receipt_long"
+            },
+            {
+              "id": "pag",
+              "titulo": "Pagos",
+              "icono": "payments"
+            },
+            {
+              "id": "coc",
+              "titulo": "Cocina",
+              "icono": "restaurant"
+            },
+            {
+              "id": "rep",
+              "titulo": "Reparto",
+              "icono": "local_shipping"
+            },
+            {
+              "id": "avi",
+              "titulo": "Avisos",
+              "icono": "notifications"
+            }
+          ],
+          "eventos": [
+            {
+              "desde": "ped",
+              "hasta": "pag",
+              "evento": "pedido.creado",
+              "detalle": "llegó un pedido"
+            },
+            {
+              "desde": "pag",
+              "hasta": "coc",
+              "evento": "pago.aprobado",
+              "detalle": "ya se cobró"
+            },
+            {
+              "desde": "coc",
+              "hasta": "rep",
+              "evento": "pedido.listo",
+              "detalle": "sale de cocina"
+            },
+            {
+              "desde": "rep",
+              "hasta": "avi",
+              "evento": "pedido.entregado",
+              "detalle": "llegó al cliente"
+            }
+          ],
+          "notas": "ESCENARIO: así se ve la vida de un pedido de Comanda. Cada clic envía un evento de un servicio al siguiente. Fíjate en los nombres, todos describen un hecho en pasado: pedido.creado, pago.aprobado, pedido.listo, pedido.entregado. Aquí las flechas van directas para ver la idea. En el siguiente bloque se pone un intermediario en medio. DICCIONARIO: Comanda es un caso inventado. El formato servicio.hecho es una convención de este mazo, no una regla de Google Cloud."
+        },
+        {
+          "tipo": "tabla",
+          "id": "c02-event-catalog",
+          "subtema": "Catálogo",
+          "caso": true,
+          "titular": "Cada evento de Comanda tiene un [[productor]] y varios posibles lectores",
+          "encabezados": [
+            "Evento",
+            "Lo publica",
+            "Qué contó",
+            "Puede reaccionar"
+          ],
+          "col_destacada": 0,
+          "filas": [
+            [
+              "pedido.creado",
+              "Pedidos",
+              "Entró un pedido",
+              "Pagos, analítica"
+            ],
+            [
+              "pago.aprobado",
+              "Pagos",
+              "Se cobró el pedido",
+              "Cocina, Avisos"
+            ],
+            [
+              "pedido.listo",
+              "Cocina",
+              "La comida está lista",
+              "Reparto, Avisos"
+            ],
+            [
+              "pedido.entregado",
+              "Reparto",
+              "El cliente la recibió",
+              "Avisos, analítica"
+            ]
+          ],
+          "notas": "ESCENARIO: es el menú de eventos de Comanda. Cada fila aparece con un clic. Mira la última columna: un mismo evento puede tener varios lectores y el productor no necesita saberlo. Esa es la gracia de publicar un hecho. DICCIONARIO: productor y consumidor son los dos papeles de un servicio en una arquitectura de eventos. Un mismo servicio puede cumplir ambos, como Pagos que consume pedido.creado y publica pago.aprobado. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c02-review-events",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: ¿es un evento y qué rasgo muestra?",
+          "preguntas": [
+            {
+              "pregunta": "¿Qué es un evento?",
+              "respuesta": "El registro de algo que ya pasó."
+            },
+            {
+              "pregunta": "¿Se puede editar un evento ya guardado?",
+              "respuesta": "No, es un hecho inmutable."
+            },
+            {
+              "pregunta": "¿Un evento sin lector sigue existiendo?",
+              "respuesta": "Sí, se genera aunque nadie lo consuma."
+            },
+            {
+              "pregunta": "Cobra el pedido 14, ¿es evento?",
+              "respuesta": "No, es una orden que pide una acción."
+            }
+          ],
+          "notas": "ESCENARIO: pausa de recuperación. Lee cada pregunta en voz alta, deja que respondan y pulsa para revelar. Cada clic muestra una respuesta, de la primera a la cuarta. Recordar activamente fija mejor que releer. DICCIONARIO: las cuatro ideas son definición, inmutabilidad, evento sin consumidor y diferencia con una orden. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        }
+      ]
+    },
+    {
+      "titulo": "El intermediario",
+      "icono": "hub",
+      "meta": "explicar cómo un intermediario de eventos corta la telaraña de llamadas",
+      "notas": "ESCENARIO: aquí aparece la pieza central de una arquitectura de eventos, el intermediario. Verás por qué las llamadas directas atan a los servicios y cómo un punto en medio los suelta. DICCIONARIO: en Google Cloud ese intermediario es Pub/Sub o Eventarc, y el capítulo 3 los explica por dentro.",
+      "terminos": [
+        {
+          "termino": "Pub/Sub",
+          "definicion": "Servicio de mensajes en tiempo real que guarda y reparte eventos."
+        },
+        {
+          "termino": "Eventarc",
+          "definicion": "Servicio que lleva eventos de Google Cloud a tus servicios."
+        },
+        {
+          "termino": "acoplamiento",
+          "definicion": "Dependencia de un servicio respecto de los detalles de otro."
+        }
+      ],
+      "laminas": [
+        {
+          "tipo": "antes_despues",
+          "id": "c02-spiderweb",
+          "subtema": "La telaraña",
+          "titular": "Las llamadas directas crean [[acoplamiento]] y una telaraña de conexiones",
+          "criterios": [
+            {
+              "criterio": "Quién conoce a quién",
+              "actual": "Cada servicio conoce a los que llama",
+              "propuesta": "Todos conocen solo al intermediario",
+              "delta": "Menos enlaces",
+              "delta_color": "verde"
+            },
+            {
+              "criterio": "Servicio nuevo",
+              "actual": "Hay que editar al que envía",
+              "propuesta": "Se conecta sin tocar a nadie",
+              "delta": "Sin cambios",
+              "delta_color": "azul"
+            },
+            {
+              "criterio": "Un servicio cae",
+              "actual": "El que llama se queda esperando",
+              "propuesta": "El evento espera su turno",
+              "delta": "Más aguante",
+              "delta_color": "verde"
+            }
+          ],
+          "notas": "ESCENARIO: imagina un grupo de amigos donde cada uno llama a todos los demás para avisar de la fiesta. Con diez personas son decenas de llamadas, y si alguien cambia de número se rompe todo. Un grupo de mensajes en medio resuelve eso. Cada fila aparece con un clic. DICCIONARIO: acoplamiento es cuánto depende un servicio de los detalles de otro. El curso lo llama la telaraña de comunicación punto a punto. Documentación: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+        },
+        {
+          "tipo": "flujo_eventos",
+          "id": "c02-broker-star",
+          "subtema": "El intermediario",
+          "caso": true,
+          "disposicion": "estrella",
+          "titular": "Con un [[intermediario]] los servicios de Comanda ya no se conocen",
+          "nodos": [
+            {
+              "id": "int",
+              "titulo": "Intermediario",
+              "detalle": "recibe y reparte",
+              "icono": "hub"
+            },
+            {
+              "id": "ped",
+              "titulo": "Pedidos",
+              "icono": "receipt_long"
+            },
+            {
+              "id": "pag",
+              "titulo": "Pagos",
+              "icono": "payments"
+            },
+            {
+              "id": "coc",
+              "titulo": "Cocina",
+              "icono": "restaurant"
+            },
+            {
+              "id": "avi",
+              "titulo": "Avisos",
+              "icono": "notifications"
+            }
+          ],
+          "eventos": [
+            {
+              "desde": "ped",
+              "hasta": "int",
+              "evento": "pedido.creado",
+              "detalle": "Pedidos publica"
+            },
+            {
+              "desde": "int",
+              "hasta": "pag",
+              "evento": "pedido.creado",
+              "detalle": "Pagos lo recibe"
+            },
+            {
+              "desde": "pag",
+              "hasta": "int",
+              "evento": "pago.aprobado",
+              "detalle": "Pagos publica"
+            },
+            {
+              "desde": "int",
+              "hasta": "coc",
+              "evento": "pago.aprobado",
+              "detalle": "Cocina lo recibe"
+            },
+            {
+              "desde": "int",
+              "hasta": "avi",
+              "evento": "pago.aprobado",
+              "detalle": "Avisos lo recibe"
+            }
+          ],
+          "notas": "ESCENARIO: ahora todos hablan con el centro, como pasajeros en un aeropuerto con un tablero de vuelos. Pedidos publica pedido.creado sin saber quién lo leerá. El intermediario lo reparte a Pagos. Luego Pagos publica pago.aprobado y el intermediario lo entrega a Cocina y a Avisos. Cada clic mueve un evento y suma una línea al registro. DICCIONARIO: el servicio que envía es el productor y el que recibe es el consumidor. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c02-predict-new-reader",
+          "subtema": "Predice",
+          "titular": "Avisos quiere leer [[pedido.creado]]. ¿Qué cambia en Pedidos?",
+          "consigna": "Elige antes del clic",
+          "opciones": [
+            {
+              "texto": "Nada, Avisos solo se suscribe",
+              "correcta": true
+            },
+            {
+              "texto": "Pedidos debe llamar también a Avisos"
+            },
+            {
+              "texto": "Pedidos debe guardar la dirección de Avisos"
+            }
+          ],
+          "explicacion": "Pedidos publica al intermediario y no sabe quién lee. Avisos se suscribe por su cuenta y Pedidos queda igual.",
+          "notas": "ESCENARIO: da diez segundos para pensar. La clave es quién conoce a quién. Como Pedidos solo habla con el intermediario, un lector nuevo no le cambia el código. El primer clic marca la respuesta y el segundo la explica. DICCIONARIO: suscribirse significa pedir al intermediario que te entregue los eventos de un tipo. En Pub/Sub se hace con una suscripción, tema que se ve en el capítulo 3. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c02-three-roles",
+          "subtema": "Tres papeles",
+          "titular": "Cada pieza sabe poco: el [[productor]] publica y el consumidor reacciona",
+          "idea_clave": {
+            "etiqueta": "Recuerda",
+            "texto": "Ambos conocen el formato del evento, no se conocen entre sí."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Envía",
+              "titulo": "Productor",
+              "detalle": "Publica el evento y no sabe quién lo lee.",
+              "color_hex": "#4285F4",
+              "icono": "upload"
+            },
+            {
+              "etiqueta": "Reparte",
+              "titulo": "Intermediario",
+              "detalle": "Recibe, guarda y entrega a quien corresponde.",
+              "color_hex": "#FBBC04",
+              "icono": "hub"
+            },
+            {
+              "etiqueta": "Reacciona",
+              "titulo": "Consumidor",
+              "detalle": "Sabe tratar el evento y no sabe quién lo creó.",
+              "color_hex": "#34A853",
+              "icono": "download"
+            }
+          ],
+          "notas": "ESCENARIO: es como un buzón de correos. Quien deja la carta no sabe quién la leerá, el buzón la guarda y reparte, y quien la lee solo necesita entender el idioma de la carta. Cada tarjeta aparece con un clic. DICCIONARIO: el único acuerdo entre productor y consumidor es el formato del evento, es decir, qué campos trae y qué significan. Ese contrato es lo que hay que cuidar al cambiar un servicio. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c02-who-knows",
+          "subtema": "Quién sabe qué",
+          "titular": "Productor y consumidor conocen el [[formato]], no a su contraparte",
+          "encabezados": [
+            "Pieza",
+            "Sabe",
+            "No sabe"
+          ],
+          "col_destacada": 2,
+          "filas": [
+            [
+              "Productor",
+              "El formato del evento",
+              "Quién lo consume"
+            ],
+            [
+              "Consumidor",
+              "Cómo tratar el evento",
+              "Quién lo produjo"
+            ],
+            [
+              "Intermediario",
+              "A quién entregar",
+              "Qué hace cada uno con él"
+            ]
+          ],
+          "notas": "ESCENARIO: usa la analogía del repartidor de pizza. Conoce la dirección y entrega la caja, pero no sabe quién la cocinó ni qué harán con ella. Cada fila aparece con un clic. DICCIONARIO: el curso lo resume así: los consumidores entienden cómo tratar un evento y no necesitan detalles del productor. El productor no necesita saber nada de quienes lo consumen. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        },
+        {
+          "tipo": "arquitectura",
+          "id": "c02-google-brokers",
+          "subtema": "En Google Cloud",
+          "titular": "En Google Cloud el intermediario es [[Pub/Sub]] o Eventarc",
+          "servicios_2026": [
+            {
+              "servicio": "Pub/Sub",
+              "funcion_cotidiana": "Mensajes de tu propia app",
+              "icon_type": "category",
+              "icon_id": "data-analytics",
+              "zona": "1. Tu aplicación"
+            },
+            {
+              "servicio": "Eventarc",
+              "funcion_cotidiana": "Eventos de servicios de Google",
+              "icon_type": "category",
+              "icon_id": "integration-services",
+              "zona": "2. Google Cloud"
+            },
+            {
+              "servicio": "Cloud Run",
+              "funcion_cotidiana": "Consumidor que reacciona",
+              "icon_type": "core",
+              "icon_id": "cloud-run",
+              "zona": "3. Consumidor"
+            }
+          ],
+          "resumen": "Pub/Sub reparte mensajes de tu app. Eventarc lleva eventos de Google Cloud a tu servicio.",
+          "notas": "ESCENARIO: dos intermediarios, dos usos. Pub/Sub es el buzón general de tu aplicación. Eventarc es el vigilante que escucha lo que pasa en Google Cloud, por ejemplo un archivo nuevo en Cloud Storage, y lo manda a tu servicio. Cada pieza aparece con un clic. DICCIONARIO: Eventarc usa Pub/Sub por debajo y administra sus temas por ti. Los detalles de ambos están en el capítulo 3. Documentación: https://cloud.google.com/eventarc/docs/overview"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c02-review-broker",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: ¿qué papel cumple el intermediario?",
+          "preguntas": [
+            {
+              "pregunta": "¿Qué problema corta el intermediario?",
+              "respuesta": "La telaraña de llamadas punto a punto."
+            },
+            {
+              "pregunta": "¿El productor conoce a sus consumidores?",
+              "respuesta": "No, solo publica al intermediario."
+            },
+            {
+              "pregunta": "¿Qué deben compartir productor y consumidor?",
+              "respuesta": "El formato del evento."
+            },
+            {
+              "pregunta": "¿Qué intermediarios ofrece Google Cloud?",
+              "respuesta": "Pub/Sub y Eventarc."
+            }
+          ],
+          "notas": "ESCENARIO: pausa de recuperación. Lee cada pregunta en voz alta, deja que respondan y pulsa para revelar. Cada clic muestra una respuesta. DICCIONARIO: repasa cuatro ideas, la telaraña, el desconocimiento mutuo, el formato como contrato y los dos servicios de Google Cloud. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        }
+      ]
+    },
+    {
+      "titulo": "Beneficios",
+      "icono": "verified",
+      "meta": "elegir eventos cuando importan auditoría, resiliencia o nuevos consumidores",
+      "notas": "ESCENARIO: este bloque responde para qué sirve todo esto. Verás cuatro beneficios, dos de ellos preguntados en el examen, y un árbol para decidir cuándo conviene usar eventos. DICCIONARIO: los beneficios salen del video Benefits of event-driven applications del curso. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures",
+      "terminos": [
+        {
+          "termino": "asíncrono",
+          "definicion": "Que no espera respuesta antes de seguir con su trabajo."
+        },
+        {
+          "termino": "polling",
+          "definicion": "Preguntar una y otra vez si hay trabajo nuevo."
+        },
+        {
+          "termino": "push",
+          "definicion": "El intermediario avisa cuando hay trabajo nuevo."
+        }
+      ],
+      "laminas": [
+        {
+          "tipo": "pilares",
+          "id": "c02-benefits",
+          "subtema": "Cuatro beneficios",
+          "titular": "Los eventos dan [[auditoría]], control, desacople y resiliencia",
+          "columnas": [
+            {
+              "titulo": "Auditoría",
+              "color": "#4285F4",
+              "icono": "fact_check",
+              "vinetas": [
+                "Un registro ordenado de cambios.",
+                "Nadie lo reescribe."
+              ]
+            },
+            {
+              "titulo": "Control de acceso",
+              "color": "#EA4335",
+              "icono": "lock",
+              "vinetas": [
+                "Se exige identidad en el servicio de eventos.",
+                "Un solo lugar para vigilar."
+              ]
+            },
+            {
+              "titulo": "Desacople",
+              "color": "#34A853",
+              "icono": "link",
+              "vinetas": [
+                "Productor y consumidor no se conocen.",
+                "Se suman consumidores sin cambios."
+              ]
+            },
+            {
+              "titulo": "Resiliencia",
+              "color": "#FBBC04",
+              "icono": "autorenew",
+              "vinetas": [
+                "Sin esperar respuesta.",
+                "Un fallo no tumba todo."
+              ]
+            }
+          ],
+          "notas": "ESCENARIO: es el mapa del bloque. Cada pilar aparece con un clic y se desarrolla en las láminas siguientes. Piensa en un edificio con cámaras en la entrada, tarjetas de acceso, cada piso independiente y una salida de emergencia. DICCIONARIO: el curso enumera estos beneficios. Para el examen pesan sobre todo el desacople, porque permite agregar consumidores sin tocar a nadie, y la resiliencia, porque los eventos esperan a un servicio caído. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        },
+        {
+          "tipo": "hoja_de_ruta",
+          "id": "c02-audit-log",
+          "subtema": "Auditoría",
+          "caso": true,
+          "titular": "Un registro de eventos cuenta la [[historia]] completa de cada pedido",
+          "fases": [
+            {
+              "fase": "pedido.creado",
+              "horizonte": "20:01",
+              "color": "#4285F4",
+              "entregable": "Pedidos registra la compra.",
+              "icono": "receipt_long"
+            },
+            {
+              "fase": "pago.aprobado",
+              "horizonte": "20:02",
+              "color": "#34A853",
+              "entregable": "Pagos confirma el cobro.",
+              "icono": "payments"
+            },
+            {
+              "fase": "pedido.listo",
+              "horizonte": "20:19",
+              "color": "#FBBC04",
+              "entregable": "Cocina termina el plato.",
+              "icono": "restaurant"
+            },
+            {
+              "fase": "pedido.entregado",
+              "horizonte": "20:41",
+              "color": "#EA4335",
+              "entregable": "Reparto llega al cliente.",
+              "icono": "local_shipping"
+            }
+          ],
+          "notas": "ESCENARIO: es como el recibo detallado de una tarjeta, con fecha y hora de cada cosa. Si un cliente dice que su pedido nunca llegó, se lee la línea de tiempo y se ve dónde se detuvo. Cada fase aparece con un clic, en orden. DICCIONARIO: como los eventos son inmutables y llevan hora, forman un registro ordenado de cada cambio de estado. El servicio de eventos central también permite exigir autenticación y autorización para limitar quién publica y quién lee. Documentación: https://cloud.google.com/pubsub/docs/access-control"
+        },
+        {
+          "tipo": "flujo_eventos",
+          "id": "c02-add-consumers",
+          "subtema": "Desacople",
+          "disposicion": "estrella",
+          "titular": "Un consumidor nuevo se suma con su [[suscripción]] sin tocar al productor",
+          "nodos": [
+            {
+              "id": "tema",
+              "titulo": "Tema",
+              "detalle": "un solo tema",
+              "icono": "hub"
+            },
+            {
+              "id": "ped",
+              "titulo": "Pedidos",
+              "detalle": "productor",
+              "icono": "receipt_long"
+            },
+            {
+              "id": "avi",
+              "titulo": "Avisos",
+              "detalle": "su suscripción",
+              "icono": "notifications"
+            },
+            {
+              "id": "ana",
+              "titulo": "Analítica",
+              "detalle": "su suscripción",
+              "icono": "analytics"
+            },
+            {
+              "id": "fid",
+              "titulo": "Fidelidad",
+              "detalle": "equipo nuevo",
+              "icono": "groups"
+            }
+          ],
+          "eventos": [
+            {
+              "desde": "ped",
+              "hasta": "tema",
+              "evento": "pedido.creado",
+              "detalle": "se publica una vez"
+            },
+            {
+              "desde": "tema",
+              "hasta": "avi",
+              "evento": "pedido.creado",
+              "detalle": "copia para Avisos"
+            },
+            {
+              "desde": "tema",
+              "hasta": "ana",
+              "evento": "pedido.creado",
+              "detalle": "copia para analítica"
+            },
+            {
+              "desde": "tema",
+              "hasta": "fid",
+              "evento": "pedido.creado",
+              "detalle": "nueva suscripción"
+            }
+          ],
+          "notas": "ESCENARIO: es una revista con suscriptores. La editorial imprime una vez y cada suscriptor recibe su ejemplar. Si aparece un lector nuevo, solo se anota su suscripción y la imprenta no cambia. Cada clic reparte una copia. DICCIONARIO: patrón del examen. Un tema de Pub/Sub para los envíos y una suscripción por equipo. Cada equipo recibe todos los eventos y maneja sus propios errores. Un paso nuevo agrega una suscripción sin editar al productor. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c02-predict-down",
+          "subtema": "Predice",
+          "titular": "Cocina cae diez minutos. ¿Qué pasa con los [[pagos aprobados]]?",
+          "consigna": "Elige antes del clic",
+          "opciones": [
+            {
+              "texto": "Se pierden y hay que cobrar de nuevo"
+            },
+            {
+              "texto": "Esperan y Cocina los recibe al volver",
+              "correcta": true
+            },
+            {
+              "texto": "Pagos también deja de funcionar"
+            }
+          ],
+          "explicacion": "Los eventos son asíncronos. El intermediario los guarda y los reentrega cuando Cocina vuelve, y Pagos sigue sin esperar.",
+          "notas": "ESCENARIO: pide que lo imaginen como un buzón. Si no estás en casa, las cartas esperan dentro. No se pierden ni frenan al cartero. Primer clic marca la respuesta, segundo la explica. DICCIONARIO: esto vale mientras el intermediario conserve el mensaje. Una suscripción de Pub/Sub guarda por defecto los mensajes sin confirmar hasta siete días. Documentación: https://cloud.google.com/pubsub/docs/subscription-properties"
+        },
+        {
+          "tipo": "antes_despues",
+          "id": "c02-async-resilience",
+          "subtema": "Resiliencia",
+          "titular": "Con eventos asíncronos un servicio caído [[no tumba]] toda la aplicación",
+          "criterios": [
+            {
+              "criterio": "Cómo se llama",
+              "actual": "Llamadas síncronas en cadena",
+              "propuesta": "Eventos sin esperar respuesta",
+              "delta": "Sin espera",
+              "delta_color": "azul"
+            },
+            {
+              "criterio": "Si un servicio cae",
+              "actual": "La falla sube por toda la cadena",
+              "propuesta": "Su evento espera en el intermediario",
+              "delta": "Aislado",
+              "delta_color": "verde"
+            },
+            {
+              "criterio": "Al volver",
+              "actual": "Se perdió la petición",
+              "propuesta": "Recibe lo pendiente por reentrega",
+              "delta": "Sin pérdida",
+              "delta_color": "verde"
+            }
+          ],
+          "notas": "ESCENARIO: una cadena de llamadas es una fila de personas pasándose un balde. Si una suelta el balde, todo se detiene. Con eventos cada persona deja el balde en una mesa y el siguiente lo toma cuando puede. Cada fila aparece con un clic. DICCIONARIO: patrón del examen. Si una función recibe errores HTTP 500, no ayuda alargar el tiempo límite. Se publica en un tema de Pub/Sub, los mensajes esperan en la suscripción y se reentregan hasta que la función los confirma. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c02-push-polling",
+          "subtema": "Push y polling",
+          "titular": "Con [[push]] te avisan, con polling preguntas sin parar",
+          "encabezados": [
+            "",
+            "Polling",
+            "Push"
+          ],
+          "col_destacada": 2,
+          "filas": [
+            [
+              "Quién empieza",
+              "El consumidor pregunta",
+              "El intermediario avisa"
+            ],
+            [
+              "Uso de red",
+              "Llamadas casi siempre vacías",
+              "Solo cuando hay evento"
+            ],
+            [
+              "Demora",
+              "Hasta el siguiente sondeo",
+              "Casi inmediata"
+            ]
+          ],
+          "notas": "ESCENARIO: es como esperar un paquete. En polling bajas a la portería cada cinco minutos. En push, el portero te llama cuando llega. Cada fila aparece con un clic. DICCIONARIO: el curso explica que el polling aumenta la entrada y salida de red y las demoras innecesarias. Pub/Sub ofrece ambos modos, se ve en el capítulo 3. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
+        },
+        {
+          "tipo": "arbol_decision",
+          "id": "c02-use-events",
+          "subtema": "Cuándo usar eventos",
+          "titular": "Elige [[eventos]] si importan el historial, los lectores nuevos o las caídas",
+          "arbol": {
+            "pregunta": "¿Necesitas un historial de cambios?",
+            "si": {
+              "respuesta": "Eventos",
+              "detalle": "Auditoría",
+              "icono": "fact_check"
+            },
+            "no": {
+              "pregunta": "¿Se sumarán consumidores nuevos?",
+              "si": {
+                "respuesta": "Eventos",
+                "detalle": "Desacople",
+                "icono": "link"
+              },
+              "no": {
+                "pregunta": "¿Debe resistir caídas de servicios?",
+                "si": {
+                  "respuesta": "Eventos",
+                  "detalle": "Resiliencia",
+                  "icono": "autorenew"
+                },
+                "no": {
+                  "respuesta": "Llamada directa",
+                  "detalle": "Basta HTTP",
+                  "icono": "http"
+                }
+              }
+            }
+          },
+          "notas": "ESCENARIO: es un filtro de tres preguntas, como decidir si llevas paraguas. Cada pregunta abre con un clic. Si respondes sí a cualquiera, los eventos ganan. Solo si las tres son no, una llamada directa basta. DICCIONARIO: ninguno de los tres beneficios es gratis, el bloque siguiente muestra las reglas que hay que respetar. En el examen, busca palabras clave como nuevos consumidores, equipos distintos o pérdida de mensajes. Documentación: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c02-review-benefits",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: ¿qué beneficio responde a cada caso?",
+          "preguntas": [
+            {
+              "pregunta": "Necesitas saber qué cambió y cuándo",
+              "respuesta": "Auditoría con un registro de eventos."
+            },
+            {
+              "pregunta": "Llega un equipo nuevo que quiere los pedidos",
+              "respuesta": "Agrega una suscripción, sin tocar al productor."
+            },
+            {
+              "pregunta": "Un servicio cae y no quieres perder nada",
+              "respuesta": "Eventos asíncronos que se reentregan."
+            },
+            {
+              "pregunta": "¿Mejor push o polling?",
+              "respuesta": "Push, avisa solo cuando hay trabajo."
+            }
+          ],
+          "notas": "ESCENARIO: pausa de recuperación. Lee cada situación en voz alta, pide la respuesta y pulsa para revelar. Cada clic muestra una respuesta. DICCIONARIO: son los cuatro beneficios del curso, auditoría, desacople, resiliencia y entrega por push. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+        }
+      ]
+    },
+    {
+      "titulo": "Reglas del juego",
+      "icono": "rule",
+      "meta": "diseñar consumidores que toleran duplicados, desorden y demoras",
+      "notas": "ESCENARIO: los eventos no son magia. Este bloque va más allá del curso y enseña las tres reglas que el examen y la práctica exigen, duplicados, desorden y demoras, más la salida para eventos que fallan siempre. DICCIONARIO: material de documentación oficial. https://cloud.google.com/pubsub/docs/exactly-once-delivery y https://cloud.google.com/architecture/microservices-architecture-interservice-communication",
+      "terminos": [
+        {
+          "termino": "idempotente",
+          "definicion": "Que repetirlo da el mismo resultado que hacerlo una vez."
+        },
+        {
+          "termino": "consistencia eventual",
+          "definicion": "Todos los servicios coinciden, pero con un pequeño retraso."
+        },
+        {
+          "termino": "dead-letter topic",
+          "definicion": "Tema que guarda los mensajes que siguen fallando."
+        }
+      ],
+      "laminas": [
+        {
+          "tipo": "flujo_eventos",
+          "id": "c02-at-least-once",
+          "subtema": "Entrega repetida",
+          "mas_alla": true,
+          "disposicion": "fila",
+          "titular": "La entrega es [[al menos una vez]], así que un evento puede repetirse",
+          "nodos": [
+            {
+              "id": "pag",
+              "titulo": "Pagos",
+              "icono": "payments"
+            },
+            {
+              "id": "int",
+              "titulo": "Intermediario",
+              "icono": "hub"
+            },
+            {
+              "id": "coc",
+              "titulo": "Cocina",
+              "icono": "restaurant"
+            }
+          ],
+          "eventos": [
+            {
+              "desde": "pag",
+              "hasta": "int",
+              "evento": "pago.aprobado",
+              "detalle": "se publica"
+            },
+            {
+              "desde": "int",
+              "hasta": "coc",
+              "evento": "pago.aprobado",
+              "detalle": "primera entrega"
+            },
+            {
+              "desde": "int",
+              "hasta": "coc",
+              "evento": "pago.aprobado",
+              "detalle": "se repite sin confirmación"
+            }
+          ],
+          "notas": "ESCENARIO: es como un cartero que, si no recibe tu firma, vuelve a dejar la carta. Prefiere repetir antes que perderla. Cocina confirma tarde o la confirmación se pierde, y el mismo evento llega otra vez. Cada clic mueve un evento. DICCIONARIO: Pub/Sub entrega al menos una vez por defecto, por eso puede haber duplicados. Existe una función de entrega exactamente una vez, pero el diseño seguro sigue siendo tolerar repeticiones. Documentación: https://cloud.google.com/pubsub/docs/exactly-once-delivery"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c02-predict-duplicate",
+          "subtema": "Predice",
+          "mas_alla": true,
+          "titular": "Cocina recibe [[pago.aprobado]] dos veces. ¿Cómo evita cocinar doble?",
+          "consigna": "Elige antes del clic",
+          "opciones": [
+            {
+              "texto": "Guarda el id del evento y ignora repetidos",
+              "correcta": true
+            },
+            {
+              "texto": "Pide al intermediario que nunca repita"
+            },
+            {
+              "texto": "Cocina siempre el pedido de nuevo"
+            }
+          ],
+          "explicacion": "No puedes impedir toda repetición. El consumidor recuerda los ids ya procesados y descarta los repetidos. Eso lo hace idempotente.",
+          "notas": "ESCENARIO: pregunta qué harían si el cartero entrega dos veces la misma factura. La respuesta natural es revisar si ya la pagaron. Primer clic marca la respuesta, segundo explica. DICCIONARIO: idempotente significa que procesar el mismo evento dos veces deja el mismo resultado que procesarlo una. Guardar el id del evento es la técnica más común. Documentación: https://cloud.google.com/pubsub/docs/exactly-once-delivery"
+        },
+        {
+          "tipo": "codigo_paso",
+          "id": "c02-idempotent",
+          "subtema": "Consumidor idempotente",
+          "mas_alla": true,
+          "titular": "Un manejador [[idempotente]] revisa el id antes de actuar",
+          "archivo": "cocina.py",
+          "lineas": [
+            "def al_recibir(evento):",
+            "    id_evento = evento.id",
+            "    if ya_procesado(id_evento):",
+            "        return",
+            "    preparar_pedido(evento.data)",
+            "    marcar_procesado(id_evento)"
+          ],
+          "focos": [
+            {
+              "desde": 2,
+              "hasta": 2,
+              "titulo": "Toma el id",
+              "detalle": "Cada evento trae un identificador único."
+            },
+            {
+              "desde": 3,
+              "hasta": 4,
+              "titulo": "Descarta repetidos",
+              "detalle": "Si ya se procesó, termina sin hacer nada."
+            },
+            {
+              "desde": 5,
+              "hasta": 5,
+              "titulo": "Haz el trabajo",
+              "detalle": "Solo llega aquí un evento nuevo."
+            },
+            {
+              "desde": 6,
+              "hasta": 6,
+              "titulo": "Recuerda el id",
+              "detalle": "Se guarda para reconocer futuras repeticiones."
+            }
+          ],
+          "notas": "ESCENARIO: es un portero con una lista de invitados. Antes de dejar pasar, busca el nombre. Si ya entró, no lo deja entrar otra vez. Cada clic resalta un grupo de líneas. El código es ilustrativo, las funciones ya_procesado y marcar_procesado son tuyas. DICCIONARIO: en la práctica guardas los ids en una base como Firestore y haces la revisión y el registro en una transacción, para que dos copias simultáneas no pasen a la vez. Documentación: https://cloud.google.com/pubsub/docs/exactly-once-delivery"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c02-delivery-rules",
+          "subtema": "Tres reglas",
+          "mas_alla": true,
+          "titular": "Duplicados, desorden y demoras se [[diseñan]], no se esperan evitar",
+          "encabezados": [
+            "Regla",
+            "Qué ocurre",
+            "Cómo diseñar"
+          ],
+          "col_destacada": 2,
+          "filas": [
+            [
+              "Duplicados",
+              "Un evento llega dos veces",
+              "Manejador idempotente"
+            ],
+            [
+              "Desorden",
+              "Llegan en otra secuencia",
+              "No dependas del orden"
+            ],
+            [
+              "Demora",
+              "Cada servicio ve el cambio a otra hora",
+              "Acepta consistencia eventual"
+            ]
+          ],
+          "notas": "ESCENARIO: es como un grupo de chat con mala señal. Los mensajes pueden repetirse, llegar al revés o tarde, pero la conversación sigue si sabes leerla. Cada fila aparece con un clic. DICCIONARIO: Pub/Sub no garantiza orden por defecto. Las claves de orden, ordering keys, se estudian en el módulo 05. Documentación: https://cloud.google.com/pubsub/docs/ordering"
+        },
+        {
+          "tipo": "hoja_de_ruta",
+          "id": "c02-eventual",
+          "subtema": "Consistencia eventual",
+          "mas_alla": true,
+          "caso": true,
+          "titular": "Con [[consistencia eventual]] cada servicio se entera en su propio momento",
+          "fases": [
+            {
+              "fase": "Pedidos",
+              "horizonte": "Segundo 0",
+              "color": "#4285F4",
+              "entregable": "Ya ve el pedido como creado.",
+              "icono": "receipt_long"
+            },
+            {
+              "fase": "Pagos",
+              "horizonte": "Segundo 1",
+              "color": "#34A853",
+              "entregable": "Recibe pedido.creado y cobra.",
+              "icono": "payments"
+            },
+            {
+              "fase": "Avisos",
+              "horizonte": "Segundo 2",
+              "color": "#FBBC04",
+              "entregable": "Todavía no sabe del pago.",
+              "icono": "notifications"
+            },
+            {
+              "fase": "Todos",
+              "horizonte": "Segundo 3",
+              "color": "#EA4335",
+              "entregable": "Coinciden con el mismo estado.",
+              "icono": "check_circle"
+            }
+          ],
+          "notas": "ESCENARIO: es como una noticia en una oficina. El jefe lo sabe primero, luego se corre la voz y en unos minutos todos coinciden. No hay un instante en que todos lo sepan a la vez. Cada fase aparece con un clic. DICCIONARIO: consistencia eventual significa que los datos de los servicios terminan iguales, pero no al mismo tiempo. Diseña pantallas y consultas que toleren ese retraso breve. Documentación: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c02-dead-letter",
+          "subtema": "Eventos que siempre fallan",
+          "mas_alla": true,
+          "titular": "Un [[dead-letter topic]] guarda los eventos que siguen fallando",
+          "idea_clave": {
+            "etiqueta": "Recuerda",
+            "texto": "Un evento defectuoso no debe bloquear a los demás."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "1",
+              "titulo": "Reintenta",
+              "detalle": "Se entrega de nuevo tras cada fallo.",
+              "color_hex": "#4285F4",
+              "icono": "replay"
+            },
+            {
+              "etiqueta": "2",
+              "titulo": "Se aparta",
+              "detalle": "Tras varios intentos pasa al tema de fallidos.",
+              "color_hex": "#FBBC04",
+              "icono": "call_split"
+            },
+            {
+              "etiqueta": "3",
+              "titulo": "Se revisa",
+              "detalle": "Una persona estudia y corrige la causa.",
+              "color_hex": "#34A853",
+              "icono": "troubleshoot"
+            }
+          ],
+          "notas": "ESCENARIO: es la bandeja de correo devuelto en una oficina. Si una carta no se puede entregar tras varios intentos, no se queda atascando la bolsa, va a una bandeja aparte para que alguien la revise. Cada tarjeta aparece con un clic. DICCIONARIO: el detalle de configuración, como el número máximo de intentos, se ve en el módulo 05. Documentación: https://cloud.google.com/pubsub/docs/dead-letter-topics"
+        },
+        {
+          "tipo": "arbol_decision",
+          "id": "c02-sync-or-async",
+          "subtema": "Síncrono o asíncrono",
+          "mas_alla": true,
+          "titular": "Usa [[eventos]] cuando quien llama no necesita la respuesta ahora",
+          "arbol": {
+            "pregunta": "¿Necesitas la respuesta ahora?",
+            "si": {
+              "respuesta": "Llamada síncrona",
+              "detalle": "Espera la respuesta",
+              "icono": "sync"
+            },
+            "no": {
+              "pregunta": "¿Debe sobrevivir a una caída?",
+              "si": {
+                "respuesta": "Evento",
+                "detalle": "Se reentrega",
+                "icono": "bolt"
+              },
+              "no": {
+                "pregunta": "¿Reaccionan varios servicios?",
+                "si": {
+                  "respuesta": "Evento",
+                  "detalle": "Uno avisa, muchos oyen",
+                  "icono": "hub"
+                },
+                "no": {
+                  "respuesta": "Cualquiera",
+                  "detalle": "Elige lo simple",
+                  "icono": "check_circle"
+                }
+              }
+            }
+          },
+          "notas": "ESCENARIO: es la diferencia entre llamar por teléfono y dejar un mensaje. Si necesitas saber ya si pueden recibirte, llamas. Si basta con avisar, dejas el mensaje. Cada pregunta abre con un clic. DICCIONARIO: ejemplo, validar una tarjeta antes de confirmar la compra exige respuesta inmediata. Enviar el correo de confirmación no. Documentación: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+        },
+        {
+          "tipo": "repaso",
+          "id": "c02-review-rules",
+          "subtema": "Repaso",
+          "titular": "Repaso rápido: ¿cómo toleras cada regla del juego?",
+          "preguntas": [
+            {
+              "pregunta": "El evento llega dos veces",
+              "respuesta": "Manejador idempotente con el id del evento."
+            },
+            {
+              "pregunta": "¿Se garantiza el orden por defecto?",
+              "respuesta": "No, hay claves de orden en el módulo 05."
+            },
+            {
+              "pregunta": "Un servicio ve el cambio con retraso",
+              "respuesta": "Es consistencia eventual y se acepta."
+            },
+            {
+              "pregunta": "Un evento falla siempre",
+              "respuesta": "Va a un dead-letter topic."
+            }
+          ],
+          "notas": "ESCENARIO: pausa de recuperación del capítulo. Lee cada situación, deja que respondan y pulsa para revelar. DICCIONARIO: las cuatro respuestas resumen el diseño defensivo de consumidores. Los detalles de claves de orden, dead-letter y entrega exacta se estudian en el módulo 05. Documentación: https://cloud.google.com/pubsub/docs/exactly-once-delivery"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 152,
+      "titular": "¿Cómo envías un timesheet a varios pasos independientes?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El escenario pide varios pasos independientes, con equipos que sumarán pasos y manejarán sus propios errores. La opción C publica en un solo tema y cada equipo tiene su suscripción, así que todos reciben cada evento y un paso nuevo no toca al productor. A acopla el productor a cada sistema. B obliga a publicar en un tema por paso. D es una cadena síncrona y secuencial.",
+      "referencias": [
+        "c02-add-consumers"
+      ],
+      "notas": "Pregunta primero quién debe cambiar cuando llega un paso nuevo. Si la respuesta es el productor, la opción acopla."
+    },
+    {
+      "numero": 274,
+      "titular": "¿Cómo evitas perder correos cuando la función da error 500?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "El escenario pide no perder correos mientras la función devuelve errores HTTP 500. La opción B publica los correos en un tema de Pub/Sub, así el emisor queda desacoplado y los mensajes esperan en la suscripción y se reentregan hasta que la función los confirma. A alarga un tiempo límite que no arregla la falla. C usa una caché sin garantía de entrega. D reintenta cada segundo y satura al servicio caído.",
+      "referencias": [
+        "c02-async-resilience"
+      ],
+      "notas": "Pregunta qué evita que el correo se pierda cuando la función falla. Busca la opción que guarda el mensaje fuera de la función."
+    }
+  ]
+}
