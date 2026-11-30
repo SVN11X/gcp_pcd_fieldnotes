@@ -17,12 +17,12 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 | 251 | Introducción a los microservicios | 50-51 | B | B | 46 |  |
 | 152 | Aplicaciones orientadas a eventos | 89-90 | C | C | 73 |  |
 | 274 | Aplicaciones orientadas a eventos | 91-92 | B | B | 75 |  |
-| 74 | Coreografía y orquestación | 181-182 | A | A | 110 |  |
-| 263 | Coreografía y orquestación | 183-184 | B | B | 118 |  |
-| 378 | Coreografía y orquestación | 185-186 | B | B | 120 |  |
-| 313 | Coreografía y orquestación | 187-188 | A | A | 120 |  |
-| 290 | Coreografía y orquestación | 189-190 | B | B | 130 |  |
-| 302 | Coreografía y orquestación | 191-192 | C | C | 135 |  |
-| 365 | Coreografía y orquestación | 193 | C | C | 134 |  |
-| 268 | Coreografía y orquestación | 194-195 | D | D | 165 |  |
-| 279 | Repaso integrador | 213-214-215 | D | D | 107, 75 |  |
+| 74 | Coreografía y orquestación | 183-184 | A | A | 112 |  |
+| 263 | Coreografía y orquestación | 185-186 | B | B | 120 |  |
+| 378 | Coreografía y orquestación | 187-188 | B | B | 122 |  |
+| 313 | Coreografía y orquestación | 189-190 | A | A | 122 |  |
+| 290 | Coreografía y orquestación | 191-192 | B | B | 132 |  |
+| 302 | Coreografía y orquestación | 193-194 | C | C | 137 |  |
+| 365 | Coreografía y orquestación | 195 | C | C | 136 |  |
+| 268 | Coreografía y orquestación | 196-197 | D | D | 167 |  |
+| 279 | Repaso integrador | 215-216-217 | D | D | 109, 75 |  |
