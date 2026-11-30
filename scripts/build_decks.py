@@ -189,9 +189,90 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
                 if lam["tipo"] == "quiz" and not lam["referencias"]:
                     lam.pop("referencias")
     spec["laminas"] = laminas
-    blob = json.dumps(laminas, ensure_ascii=False)
-    spec["terminos"] = [t for name, t in terms.items() if any(re.search(rf"(?<![\w]){re.escape(v.strip())}(?![\w])", blob, re.IGNORECASE) for v in name.split("/"))]
+    spec["terminos"], notes = plan_terms(laminas, list(terms.values()))
+    errors += notes
     return spec, quiz_index, errors
+
+
+# ---------------------------------------------------------------------------
+# Terms across chapters
+# ---------------------------------------------------------------------------
+
+HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo"}
+
+
+def visible_text(lam: dict[str, Any]) -> str:
+    """The text a slide shows, close to what the template draws. The verbatim exam text of a quiz is left out."""
+    skip = HIDDEN_KEYS | ({"pregunta", "alternativas"} if lam["tipo"] == "quiz" else set())
+    out: list[str] = []
+
+    def walk(value: Any) -> None:
+        if isinstance(value, str):
+            out.append(value)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                if key not in skip:
+                    walk(item)
+
+    walk({k: v for k, v in lam.items() if k not in skip})
+    return re.sub(r"\[\[|\]\]|\{\{|\}\}", "", "\n".join(out))
+
+
+def term_variants(name: str) -> list[str]:
+    return [v.strip() for v in re.split(r"\s*/\s*", name) if v.strip()]
+
+
+def mentions(name: str, text: str) -> bool:
+    return any(re.search(rf"(?<![\w]){re.escape(v)}(?![\w])", text, re.IGNORECASE) for v in term_variants(name))
+
+
+def is_acronym_term(name: str) -> bool:
+    for tok in re.findall(r"[A-Za-z0-9&]+", name):
+        upper = sum(1 for ch in tok if ch.isupper())
+        if 2 <= len(tok) <= 6 and upper >= 2 and upper / len(tok) >= 0.6:
+            return True
+    return False
+
+
+def plan_terms(laminas: list[dict[str, Any]], terms: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Merge the chapters' terms and keep the template's rule of at most 3 new footnotes per slide.
+
+    Chapters define terms on their own, so the same term can arrive twice ("Canary" and "canary") and a term
+    from a later chapter can first appear on an earlier slide that already introduces 3 terms. The first
+    definition of a term wins. When a slide would introduce more than 3, acronyms keep their footnote (the
+    lint requires it) and the extra plain-word terms are dropped from the deck. Too many acronyms on one
+    slide is reported as an error to fix by hand.
+    """
+    kept: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for t in terms:
+        variants = {v.lower() for v in term_variants(t["termino"])}
+        if variants & seen:
+            continue
+        seen |= variants
+        kept.append(t)
+    order = [t["termino"] for t in kept]
+    defined: list[str] = []
+    dropped: set[str] = set()
+    problems: list[str] = []
+    for i, lam in enumerate(laminas, 1):
+        if lam["tipo"] in ("portada", "cierre"):
+            continue
+        text = visible_text(lam)
+        new = [n for n in order if n not in defined and n not in dropped and mentions(n, text)]
+        if len(new) > 3:
+            acronyms = [n for n in new if is_acronym_term(n)]
+            words = [n for n in new if n not in acronyms]
+            if len(acronyms) > 3:
+                problems.append(f"lámina {i} ({lam.get('titular') or lam['tipo']}) estrena {len(acronyms)} siglas: {acronyms}. Máximo 3, reparte o explica alguna antes")
+            new = (acronyms + words)[:3] if len(acronyms) <= 3 else acronyms[:3]
+            dropped.update(n for n in words if n not in new)
+        defined.extend(new)
+    used = set(defined)
+    return [t for t in kept if t["termino"] in used], problems
 
 
 # ---------------------------------------------------------------------------
@@ -333,7 +414,7 @@ def main() -> int:
         for p in problems:
             print(f"  ERROR {p}")
         failed += len(problems)
-        if not args.chapter and not args.no_report:
+        if not args.chapter and not args.no_report and quiz_index:
             report = write_report(deck_dir.name, spec["titulo_presentacion"], prs, quiz_index, load_json(deck_dir / "deck.json")["capitulos"])
             print(f"  informe: {report.relative_to(ROOT)}")
     return 1 if failed else 0

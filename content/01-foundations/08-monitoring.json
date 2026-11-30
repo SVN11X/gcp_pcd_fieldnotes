@@ -1,0 +1,1712 @@
+{
+ "notas_portadilla": "ESCENARIO: cierre del módulo con la pregunta que todo equipo se hace después de publicar: cómo sé que mi aplicación funciona y qué hago cuando falla. Piensa en el tablero de un auto: velocímetro, luz de aceite y registro de viaje. En la nube esos instrumentos se llaman logs, métricas, errores, trazas y perfiles. Verás cada uno con un caso práctico, un laboratorio con Cloud Run y 40 preguntas tipo examen. DICCIONARIO: el nombre oficial de la suite es Google Cloud Observability, antes Stackdriver y luego Operations Suite. Documentación: https://docs.cloud.google.com/stackdriver/docs",
+ "terminos": [
+  {
+   "termino": "stdout / stderr",
+   "definicion": "Salida estándar y salida de errores de un programa, donde escribe sus mensajes."
+  },
+  {
+   "termino": "Ops Agent",
+   "definicion": "Agente único de Google que recoge logs y métricas en una VM."
+  },
+  {
+   "termino": "sink",
+   "definicion": "Regla que copia logs filtrados hacia otro destino, como BigQuery o Pub/Sub."
+  },
+  {
+   "termino": "log bucket",
+   "definicion": "Contenedor de Cloud Logging que guarda logs durante un tiempo de retención."
+  },
+  {
+   "termino": "GKE",
+   "definicion": "Google Kubernetes Engine, el servicio de Kubernetes administrado de Google Cloud."
+  },
+  {
+   "termino": "Pod",
+   "definicion": "Unidad mínima de Kubernetes que ejecuta uno o más contenedores."
+  },
+  {
+   "termino": "SLI",
+   "definicion": "Indicador de nivel de servicio, la medida que usas, por ejemplo el porcentaje de peticiones exitosas."
+  },
+  {
+   "termino": "SLO",
+   "definicion": "Objetivo de nivel de servicio, la meta que prometes cumplir sobre un SLI."
+  },
+  {
+   "termino": "span",
+   "definicion": "Tramo de una traza que mide una sub operación, como una llamada a otro servicio."
+  },
+  {
+   "termino": "flame graph",
+   "definicion": "Gráfico de llamadas donde el ancho de cada barra indica el consumo de recursos."
+  },
+  {
+   "termino": "heap",
+   "definicion": "Zona de memoria donde un programa guarda sus objetos mientras corre."
+  },
+  {
+   "termino": "OpenTelemetry",
+   "definicion": "Estándar abierto para generar trazas, métricas y logs desde tu código."
+  },
+  {
+   "termino": "Zipkin",
+   "definicion": "Sistema abierto de trazas distribuidas, compatible con Cloud Trace."
+  },
+  {
+   "termino": "Prometheus",
+   "definicion": "Sistema abierto de métricas muy usado en Kubernetes."
+  },
+  {
+   "termino": "PromQL",
+   "definicion": "Lenguaje de consulta de Prometheus para gráficos y alertas."
+  },
+  {
+   "termino": "Locust",
+   "definicion": "Herramienta abierta de pruebas de carga que se escribe en Python."
+  },
+  {
+   "termino": "JMeter",
+   "definicion": "Herramienta abierta de Apache para pruebas de carga."
+  },
+  {
+   "termino": "uptime check",
+   "definicion": "Prueba externa que visita tu URL cada cierto tiempo para saber si responde."
+  },
+  {
+   "termino": "Fluent Bit",
+   "definicion": "Recolector ligero de logs que usa el Ops Agent."
+  },
+  {
+   "termino": "logpoint",
+   "definicion": "Mensaje de log que se inyecta en una línea de código sin redesplegar."
+  },
+  {
+   "termino": "snapshot",
+   "definicion": "Foto de las variables y la pila de llamadas en un instante de la ejecución."
+  },
+  {
+   "termino": "buildpacks",
+   "definicion": "Método que arma una imagen de contenedor directamente desde el código fuente."
+  },
+  {
+   "termino": "IDE",
+   "definicion": "Entorno de desarrollo integrado, el editor donde programas."
+  },
+  {
+   "termino": "CPU",
+   "definicion": "Procesador de una máquina, el que ejecuta las instrucciones."
+  },
+  {
+   "termino": "TPU",
+   "definicion": "Procesador especializado de Google para entrenar modelos de IA."
+  },
+  {
+   "termino": "ERROR",
+   "definicion": "Fallo de una aplicación. En un log, ERROR es el nivel de severidad que lo marca."
+  },
+  {
+   "termino": "AND",
+   "definicion": "Operador que exige que se cumplan las dos condiciones del filtro."
+  },
+  {
+   "termino": "SSH",
+   "definicion": "Protocolo seguro para entrar por consola a otra máquina."
+  },
+  {
+   "termino": "cURL",
+   "definicion": "Programa de línea de comandos para hacer peticiones HTTP."
+  },
+  {
+   "termino": "Looker Studio",
+   "definicion": "Herramienta gratuita de Google para crear informes con datos de BigQuery."
+  },
+  {
+   "termino": "sidecar",
+   "definicion": "Contenedor auxiliar que corre junto al principal dentro del mismo Pod."
+  },
+  {
+   "termino": "Eventarc",
+   "definicion": "Servicio que entrega eventos de Google Cloud a tus aplicaciones."
+  },
+  {
+   "termino": "Dataflow",
+   "definicion": "Servicio de procesamiento de datos en flujo y por lotes."
+  },
+  {
+   "termino": "Artifact Registry",
+   "definicion": "Servicio donde guardas imágenes de contenedor y paquetes."
+  },
+  {
+   "termino": "OAuth",
+   "definicion": "Protocolo para que una aplicación pida permiso de acceso a una cuenta."
+  },
+  {
+   "termino": "latencia",
+   "definicion": "Tiempo que tarda el sistema en responder una petición."
+  },
+  {
+   "termino": "Cloud Run",
+   "definicion": "Servicio sin servidores que ejecuta contenedores y escala a cero."
+  }
+ ],
+ "laminas": [
+  {
+   "tipo": "kpi_heroe",
+   "id": "c08-observability-overview",
+   "subtema": "Visión general",
+   "titular": "Observar tu aplicación empieza con [[cinco servicios]] y cuatro señales",
+   "pregunta": "¿Cómo sabes si tu aplicación funciona bien sin mirar servidores uno por uno?",
+   "kpis": [
+    {
+     "valor": "5 servicios",
+     "etiqueta": "Suite Observability",
+     "evidencia": "Monitoring, Logging, Error Reporting, Trace y Profiler",
+     "color": "azul"
+    },
+    {
+     "valor": "4 señales",
+     "etiqueta": "Señales de oro",
+     "evidencia": "Latencia, tráfico, errores y saturación",
+     "color": "verde"
+    },
+    {
+     "valor": "30 días",
+     "etiqueta": "Retención por defecto",
+     "evidencia": "Los logs normales se guardan 30 días",
+     "color": "oscuro"
+    }
+   ],
+   "notas": "ESCENARIO: abre con una pregunta cotidiana. Cuando un restaurante se llena, el gerente mira cuántos clientes entran, cuánto tarda la cocina y qué platos regresan. Tu aplicación necesita el mismo tablero. Clic 1: cinco servicios que Google reúne en una sola suite. Clic 2: cuatro señales que casi todo equipo vigila. Clic 3: los logs normales duran 30 días salvo que cambies la retención. DICCIONARIO: Google Cloud Observability funciona en Google Cloud, otras nubes y servidores propios. Antes se llamaba Stackdriver, por eso el examen todavía usa ese nombre. El curso recomienda monitorear latencia, tráfico, errores y saturación. Documentación: https://docs.cloud.google.com/stackdriver/docs"
+  },
+  {
+   "tipo": "tarjetas",
+   "id": "c08-suite-overview",
+   "subtema": "La suite",
+   "titular": "Tres servicios responden qué pasa, por qué pasó y cuántas veces ocurre",
+   "idea_clave": {
+    "etiqueta": "Regla práctica",
+    "texto": "Monitoring avisa que algo va mal, Logging explica el detalle y Error Reporting agrupa los fallos."
+   },
+   "tarjetas": [
+    {
+     "etiqueta": "Mide",
+     "titulo": "Cloud Monitoring",
+     "detalle": "Métricas, paneles y alertas de salud y rendimiento.",
+     "color_hex": "#4285F4",
+     "icono": "monitoring"
+    },
+    {
+     "etiqueta": "Registra",
+     "titulo": "Cloud Logging",
+     "detalle": "Guarda, busca y analiza los registros de tu aplicación.",
+     "color_hex": "#34A853",
+     "icono": "description"
+    },
+    {
+     "etiqueta": "Agrupa",
+     "titulo": "Error Reporting",
+     "detalle": "Cuenta y agrupa los fallos con su traza de pila.",
+     "color_hex": "#EA4335",
+     "icono": "bug_report"
+    }
+   ],
+   "notas": "ESCENARIO: usa la analogía del hospital. Monitoring es el monitor de signos vitales que suena cuando algo cambia. Logging es la historia clínica con cada detalle. Error Reporting es el informe que agrupa los síntomas repetidos. Clic 1 muestra Monitoring, clic 2 Logging, clic 3 Error Reporting. Recuerda que Trace y Profiler llegan en las láminas siguientes. DICCIONARIO: Cloud Monitoring reúne métricas, eventos y metadatos y permite políticas de alerta. Cloud Logging es un servicio administrado que ingiere logs de la plataforma y personalizados. Error Reporting cuenta, analiza y agrupa errores y puede avisar por correo cuando aparece uno nuevo. Documentación: https://docs.cloud.google.com/monitoring/docs"
+  },
+  {
+   "tipo": "pilares",
+   "id": "c08-golden-signals",
+   "subtema": "Señales de oro",
+   "titular": "Cuatro señales de oro resumen la salud de [[cualquier servicio]]",
+   "columnas": [
+    {
+     "titulo": "Latencia",
+     "color": "#4285F4",
+     "vinetas": [
+      "Tiempo que tarda una respuesta.",
+      "Separa éxitos de fallos."
+     ],
+     "icono": "timer"
+    },
+    {
+     "titulo": "Tráfico",
+     "color": "#34A853",
+     "vinetas": [
+      "Demanda sobre el sistema.",
+      "Peticiones por segundo."
+     ],
+     "icono": "swap_horiz"
+    },
+    {
+     "titulo": "Errores",
+     "color": "#EA4335",
+     "vinetas": [
+      "Peticiones fallidas.",
+      "Incluye respuestas con contenido incorrecto."
+     ],
+     "icono": "error"
+    },
+    {
+     "titulo": "Saturación",
+     "color": "#FBBC04",
+     "vinetas": [
+      "Qué tan lleno está el recurso.",
+      "Degrada antes del 100 %."
+     ],
+     "icono": "hourglass_empty"
+    }
+   ],
+   "notas": "ESCENARIO: imagina una caja de supermercado. Latencia es cuánto tarda cada cliente en pagar, tráfico es cuántos llegan por minuto, errores son los cobros rechazados y saturación es qué tan larga es la fila. Cada clic revela una columna. Pregunta al grupo cuál señal avisaría primero de un problema de memoria. DICCIONARIO: el curso pide dashboards con estas cuatro señales. Latencia exitosa y fallida se miden aparte, porque un error 500 rápido engaña el promedio. Una respuesta 200 con contenido equivocado también cuenta como error. Los sistemas se degradan antes del 100 % de uso, así que fija metas de utilización prudentes. Documentación: https://docs.cloud.google.com/monitoring/docs"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-log-sources",
+   "subtema": "De dónde vienen los logs",
+   "titular": "Cada entorno envía [[logs]] a Cloud Logging de forma distinta",
+   "visual": {
+    "imagen": "assets/photos/collected/unsplash-server-rack-with-blinking-green-lights.jpg"
+   },
+   "pasos": [
+    {
+     "titulo": "Cloud Run",
+     "detalle": "Todo lo que escribes en stdout o stderr llega solo.",
+     "icono": "rocket_launch"
+    },
+    {
+     "titulo": "GKE",
+     "detalle": "Activa la integración de observabilidad del clúster.",
+     "icono": "hub"
+    },
+    {
+     "titulo": "Compute Engine",
+     "detalle": "Instala el Ops Agent en cada VM.",
+     "icono": "dns"
+    },
+    {
+     "titulo": "Fuera de Google",
+     "detalle": "Otras nubes y servidores propios también pueden enviar.",
+     "icono": "cloud_sync"
+    }
+   ],
+   "hallazgo": "los logs dentro de GKE se pierden al borrar la carga de trabajo, enviarlos a Logging los conserva.",
+   "notas": "ESCENARIO: compara con un buzón. En Cloud Run el buzón ya está pegado a tu puerta. En GKE debes instalar el buzón activando la integración. En una VM tú pones el cartero, el Ops Agent. Cada clic abre un entorno. Subraya que los logs dentro de GKE no son permanentes: se borran con el Pod, los del sistema rotan y los eventos del clúster duran una hora. DICCIONARIO: Cloud Run y Cloud Run functions escriben a Cloud Logging lo que salga por stdout y stderr. Un texto plano queda en textPayload. Cloud Logging recoge logs de recursos de Google Cloud de manera automática. Documentación: https://docs.cloud.google.com/logging/docs/overview"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-structured-logs",
+   "subtema": "Logs estructurados",
+   "titular": "Una línea JSON en stdout se convierte en un log [[estructurado]]",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. La app imprime una línea JSON en stdout",
+     "echo {\"severity\":\"ERROR\",\"message\":\"pago rechazado\"}",
+     "# 2. Cloud Logging coloca severity y message en su sitio",
+     "# 3. Busca por cualquier campo del JSON",
+     "gcloud logging read jsonPayload.message:pago --limit=5"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Imprime JSON",
+     "detalle": "Una sola línea por registro, sin saltos.",
+     "icono": "data_object"
+    },
+    {
+     "titulo": "Campos especiales",
+     "detalle": "severity, message y httpRequest se mueven al registro.",
+     "icono": "label_important"
+    },
+    {
+     "titulo": "Consulta por campo",
+     "detalle": "Filtras por nivel o por cualquier clave.",
+     "icono": "search"
+    }
+   ],
+   "hallazgo": "un texto sin nivel es difícil de filtrar, el JSON se busca campo por campo.",
+   "notas": "ESCENARIO: un texto libre es una nota arrugada en la basura, el JSON es una ficha con casillas. Muestra la terminal línea por línea: la app solo imprime, no necesita librerías. Clic 1 imprime el JSON, clic 2 explica que severity pasa a ser el nivel del registro, clic 3 busca por campo. DICCIONARIO: el JSON va en jsonPayload. Claves especiales: severity, message, httpRequest, time y logging.googleapis.com/labels. Un texto plano no tiene nivel de severidad, por eso se recomienda estructurar. Es la forma más simple en GKE y Cloud Run, sin cambiar de biblioteca. Documentación: https://docs.cloud.google.com/logging/docs/structured-logging"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c08-ops-agent",
+   "subtema": "Ops Agent",
+   "titular": "El [[Ops Agent]] reemplaza a los dos agentes antiguos en una sola instalación",
+   "encabezados": [
+    "Agente",
+    "Qué recoge",
+    "Tecnología",
+    "Estado"
+   ],
+   "col_destacada": 0,
+   "filas": [
+    [
+     "Logging agent",
+     "Logs de archivos",
+     "Fluentd",
+     "Retirado"
+    ],
+    [
+     "Monitoring agent",
+     "Métricas del sistema",
+     "collectd",
+     "Retirado"
+    ],
+    [
+     "Ops Agent",
+     "Logs y métricas",
+     "Fluent Bit y OpenTelemetry",
+     "Vigente"
+    ]
+   ],
+   "notas": "ESCENARIO: antes necesitabas dos repartidores, uno para cartas y otro para paquetes. El Ops Agent es un solo repartidor que lleva ambos. Cada clic marca una fila. Lo que aprende un principiante: la memoria de una VM no se ve sin agente. Cuando el examen mencione Logging Agent o Monitoring Agent de Stackdriver, la respuesta moderna es Ops Agent. DICCIONARIO: usa Fluent Bit para logs de alto rendimiento y el OpenTelemetry Collector para métricas. Recoge sin configurar logs de syslog y métricas de CPU, disco, memoria, red y procesos. Soporta integraciones como Nginx, Apache y Tomcat. Documentación: https://docs.cloud.google.com/logging/docs/agent/ops-agent"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-custom-log-source",
+   "subtema": "Fuente personalizada",
+   "titular": "Una aplicación que escribe archivos necesita una fuente [[personalizada]] en el agente",
+   "visual": {
+    "titulo": "VM de Compute Engine",
+    "terminal": [
+     "# 1. Instala el Ops Agent",
+     "curl -O https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh",
+     "sudo bash add-google-cloud-ops-agent-repo.sh --also-install",
+     "# 2. Declara el archivo de log",
+     "sudo nano /etc/google-cloud-ops-agent/config.yaml",
+     "# 3. Reinicia el agente",
+     "sudo systemctl restart google-cloud-ops-agent"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Instala el agente",
+     "detalle": "Un script oficial lo agrega a la VM.",
+     "icono": "download"
+    },
+    {
+     "titulo": "Define el receptor",
+     "detalle": "Tipo files y la ruta de tu archivo de log.",
+     "icono": "edit_note"
+    },
+    {
+     "titulo": "Reinicia",
+     "detalle": "El servicio lee la nueva configuración.",
+     "icono": "autorenew"
+    }
+   ],
+   "hallazgo": "sin la fuente configurada, el agente no sabe qué archivo leer.",
+   "notas": "ESCENARIO: el agente es un vigilante que solo revisa las puertas que le indicas. Los archivos de syslog ya están en su lista, tu archivo propio no. Clic 1 instala, clic 2 abre la configuración y clic 3 reinicia. En la configuración agregas un receptor de tipo files con include_paths y una canalización que lo usa. No cambias el código de la aplicación. DICCIONARIO: archivo en /etc/google-cloud-ops-agent/config.yaml. El Logging agent antiguo usaba /etc/google-fluentd/config.d. Es lo primero que haces tras instalar, antes de crear sinks. Se puede dar formato con parsers y excluir líneas con expresiones regulares. Documentación: https://docs.cloud.google.com/logging/docs/agent/ops-agent/configuration"
+  },
+  {
+   "tipo": "arquitectura",
+   "id": "c08-log-routing",
+   "subtema": "Enrutar logs",
+   "titular": "Un sink envía copias de tus logs a [[BigQuery]], Pub/Sub o Cloud Storage",
+   "servicios_2026": [
+    {
+     "servicio": "Cloud Run",
+     "funcion_cotidiana": "Escribe logs",
+     "icon_type": "core",
+     "icon_id": "cloud-run",
+     "zona": "1. Origen"
+    },
+    {
+     "servicio": "GKE",
+     "funcion_cotidiana": "Escribe logs",
+     "icon_type": "core",
+     "icon_id": "gke",
+     "zona": "1. Origen"
+    },
+    {
+     "servicio": "Cloud Logging",
+     "funcion_cotidiana": "Router y sinks",
+     "icon_type": "category",
+     "icon_id": "observability",
+     "zona": "2. Enrutador"
+    },
+    {
+     "servicio": "BigQuery",
+     "funcion_cotidiana": "Análisis con SQL",
+     "icon_type": "core",
+     "icon_id": "bigquery",
+     "zona": "3. Destinos"
+    },
+    {
+     "servicio": "Pub/Sub",
+     "funcion_cotidiana": "Tiempo real",
+     "icon_type": "category",
+     "icon_id": "data-analytics",
+     "zona": "3. Destinos"
+    },
+    {
+     "servicio": "Cloud Storage",
+     "funcion_cotidiana": "Archivo barato",
+     "icon_type": "core",
+     "icon_id": "cloud-storage",
+     "zona": "3. Destinos"
+    }
+   ],
+   "resumen": "Cada sink usa un filtro: elige análisis, tiempo real o archivo según el destino.",
+   "notas": "ESCENARIO: el enrutador es una oficina de correos. Cada sink es una regla que dice qué cartas copiar y a qué dirección. Clic 1 origen, clic 2 el enrutador, clic 3 los tres destinos. BigQuery sirve para analizar con SQL, Pub/Sub para empujar logs en tiempo real a una herramienta externa y Cloud Storage para archivar barato. Un sink también puede apuntar a otro log bucket. DICCIONARIO: el sink se crea en un proyecto, carpeta u organización y tiene filtro de inclusión. Su identidad de escritura necesita permiso en el destino. Los logs enviados no se quitan de su bucket original salvo que los excluyas. Documentación: https://docs.cloud.google.com/logging/docs/routing/overview"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c08-log-buckets",
+   "subtema": "Buckets y retención",
+   "titular": "Cada log bucket guarda registros y tú decides cuánto tiempo viven",
+   "encabezados": [
+    "Bucket",
+    "Qué guarda",
+    "Retención",
+    "Se puede cambiar"
+   ],
+   "col_destacada": 0,
+   "filas": [
+    [
+     "_Required",
+     "Logs de auditoría de administración",
+     "400 días",
+     "No"
+    ],
+    [
+     "_Default",
+     "Todo lo demás",
+     "30 días",
+     "Sí"
+    ],
+    [
+     "Definido por ti",
+     "Logs personalizados y copias",
+     "1 a 3650 días",
+     "Sí"
+    ]
+   ],
+   "notas": "ESCENARIO: un bucket es un archivero con fecha de destrucción. El archivero obligatorio guarda los registros de auditoría y no se puede alterar. El predeterminado guarda lo demás durante un mes. Con uno propio eliges de 1 día a 10 años. Cada clic sube una fila. Caso del examen: cumplir 1 año de auditoría interna y 3 años de cumplimiento con búsqueda fácil se resuelve guardando en Cloud Logging con retención personalizada, sin armar nada extra. DICCIONARIO: retención de 1 a 3650 días. No puedes crear buckets definidos por el usuario en carpetas u organizaciones. Comando: gcloud logging buckets update NOMBRE --location=global --retention-days=1095. Documentación: https://docs.cloud.google.com/logging/docs/buckets"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-sinks-commands",
+   "subtema": "Sinks agregados",
+   "titular": "Un sink agregado reúne logs de toda una organización en [[un solo lugar]]",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Sink de un proyecto hacia BigQuery",
+     "gcloud logging sinks create errores-bq bigquery.googleapis.com/projects/mi-proyecto/datasets/logs --log-filter=severity>=ERROR",
+     "# 2. Sink agregado para toda la organización",
+     "gcloud logging sinks create auditoria-org pubsub.googleapis.com/projects/seguridad/topics/logs --organization=123456 --include-children",
+     "# 3. Revisa la identidad de escritura",
+     "gcloud logging sinks describe auditoria-org --organization=123456"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Sink de proyecto",
+     "detalle": "Filtra por nivel y envía a un dataset.",
+     "icono": "tune"
+    },
+    {
+     "titulo": "Sink agregado",
+     "detalle": "include-children cubre carpetas y proyectos hijos.",
+     "icono": "account_tree"
+    },
+    {
+     "titulo": "Permiso al destino",
+     "detalle": "La identidad del sink necesita rol de escritura.",
+     "icono": "key"
+    }
+   ],
+   "hallazgo": "un destino en otro proyecto, como el del equipo de seguridad, permite copias de cumplimiento.",
+   "notas": "ESCENARIO: un sink agregado es un buzón de quejas central para toda la empresa. Clic 1 crea un sink simple, clic 2 uno de organización con include-children y clic 3 muestra la identidad que debe recibir permiso. Caso del examen: una norma exige duplicar logs a un proyecto restringido de seguridad. La solución es un sink hacia log buckets del proyecto de seguridad, no un trabajo que copie desde _Required. Otro caso: enviar logs de auditoría de Compute Engine a Pub/Sub para actualizar una caché casi en tiempo real. DICCIONARIO: destino de bucket: logging.googleapis.com/projects/P/locations/global/buckets/B. Documentación: https://docs.cloud.google.com/logging/docs/export/configure_export_v2"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-logging-query",
+   "subtema": "Consultar logs",
+   "titular": "El lenguaje de consultas de Logging encuentra el log exacto en [[segundos]]",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Errores de un servicio de Cloud Run",
+     "gcloud logging read \"resource.type=cloud_run_revision AND severity>=ERROR\" --limit=10",
+     "# 2. Logs stdout de todos los Pods de un clúster",
+     "gcloud logging read \"resource.type=k8s_container AND log_id(stdout)\" --freshness=1h",
+     "# 3. Salida completa para automatizar",
+     "gcloud logging read \"severity>=WARNING\" --format=json --limit=3"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Recurso y nivel",
+     "detalle": "Combina resource.type y severity con AND.",
+     "icono": "manage_search"
+    },
+    {
+     "titulo": "Varios clústeres",
+     "detalle": "Logging consulta todos, kubectl logs solo uno.",
+     "icono": "hub"
+    },
+    {
+     "titulo": "Formato",
+     "detalle": "Elige json o value para otros programas.",
+     "icono": "terminal"
+    }
+   ],
+   "hallazgo": "para ver logs de varios clústeres a la vez usa gcloud logging read, no kubectl logs.",
+   "notas": "ESCENARIO: es como buscar en el correo con filtros: remitente, fecha y palabra clave. Clic 1 filtra por recurso y gravedad, clic 2 trae stdout de contenedores y clic 3 cambia el formato. Pregunta del examen: ver stdout de todas las réplicas en varios clústeres de GKE se resuelve con gcloud logging read. Otra pregunta: ver los logs de los nodos TPU usa un filtro con resource.type, una etiqueta del nombre del recurso con coincidencia por expresión regular y log_id(stdout). DICCIONARIO: operadores de igualdad, mayor o igual, contiene con dos puntos y coincidencia por expresión regular. Flags --limit, --freshness y --format. Documentación: https://docs.cloud.google.com/logging/docs/view/logging-query-language"
+  },
+  {
+   "tipo": "tarjetas",
+   "id": "c08-client-libraries",
+   "subtema": "Bibliotecas cliente",
+   "titular": "Las bibliotecas de Cloud Logging añaden [[metadatos]] de cada petición",
+   "idea_clave": {
+    "etiqueta": "Cuándo elegir",
+    "texto": "Si necesitas metadatos de petición sin armar el JSON a mano, usa la biblioteca de Cloud Logging."
+   },
+   "tarjetas": [
+    {
+     "etiqueta": "Más simple",
+     "titulo": "JSON en stdout",
+     "detalle": "Sin dependencias, ideal para GKE y Cloud Run.",
+     "color_hex": "#34A853",
+     "icono": "terminal"
+    },
+    {
+     "etiqueta": "Con contexto",
+     "titulo": "Biblioteca cliente",
+     "detalle": "Agrega httpRequest, traza y etiquetas del recurso.",
+     "color_hex": "#4285F4",
+     "icono": "code"
+    },
+    {
+     "etiqueta": "Más control",
+     "titulo": "Logging API",
+     "detalle": "Escribes entradas tú mismo desde el código.",
+     "color_hex": "#FBBC04",
+     "icono": "api"
+    }
+   ],
+   "notas": "ESCENARIO: tres formas de llenar un formulario. Escribir a mano en stdout es rápido. La biblioteca rellena casillas como la URL, el método y la traza por ti. La API pide llenar todo. Cada clic presenta una opción. En el laboratorio la app Python importa cloud_logging y registra cada petición, por eso en Logs Explorer aparecen datos de la solicitud. DICCIONARIO: hay bibliotecas para Go, Java, Node.js, Python y más. Una pregunta del examen pide logs con metadatos de petición y la opción marcada cambia a la biblioteca de Cloud Logging. Hay otra ruta válida: JSON en stdout con el campo httpRequest, por eso la pregunta es ambigua. Documentación: https://docs.cloud.google.com/logging/docs/reference/libraries"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-log-based-metrics",
+   "subtema": "Métricas basadas en logs",
+   "titular": "Una métrica basada en logs cuenta [[ocurrencias]] y dispara alertas",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Cuenta las peticiones a /api/alpha/",
+     "gcloud logging metrics create alpha-requests --log-filter=httpRequest.requestUrl:/api/alpha/",
+     "# 2. Confirma que existe",
+     "gcloud logging metrics describe alpha-requests",
+     "# 3. Grafica logging.googleapis.com/user/alpha-requests en Monitoring"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Filtro",
+     "detalle": "Elige las líneas de log que cuentan.",
+     "icono": "tune"
+    },
+    {
+     "titulo": "Métrica",
+     "detalle": "Contador o distribución de valores.",
+     "icono": "format_list_numbered"
+    },
+    {
+     "titulo": "Alerta",
+     "detalle": "Aviso al cruzar un umbral.",
+     "icono": "notifications"
+    }
+   ],
+   "hallazgo": "para contar mensajes y avisar cuando suben, crea una métrica y no exportes logs.",
+   "notas": "ESCENARIO: es poner un contador de visitantes en una puerta. El filtro decide a quién contar. Clic 1 define el filtro, clic 2 crea el contador y clic 3 enlaza una alerta. Una pregunta típica pide contar todas las peticiones a /api/alpha/*: la respuesta es una métrica de tipo contador sobre ese camino, no exportar a Cloud Storage ni Pub/Sub para contar líneas. DICCIONARIO: las métricas de contador cuentan entradas y las de distribución resumen valores como latencias. Una alerta basada en logs avisa de un patrón concreto. En GKE con Prometheus, una opción económica combina métricas externas con métricas basadas en logs dentro de Cloud Monitoring. Documentación: https://docs.cloud.google.com/logging/docs/logs-based-metrics"
+  },
+  {
+   "tipo": "repaso",
+   "id": "c08-review-logging",
+   "subtema": "Repaso",
+   "titular": "Repaso rápido: cuatro decisiones de [[logging]]",
+   "preguntas": [
+    {
+     "pregunta": "¿Qué agente recoge logs y métricas en una VM?",
+     "respuesta": "El Ops Agent, que reemplaza a los dos agentes antiguos."
+    },
+    {
+     "pregunta": "¿Cómo envías logs a otro proyecto o a Pub/Sub?",
+     "respuesta": "Con un sink, agregado si abarca una organización."
+    },
+    {
+     "pregunta": "¿Cuántos días guarda _Default por defecto?",
+     "respuesta": "30 días, y puedes ampliar hasta 3650."
+    },
+    {
+     "pregunta": "¿Qué haces para contar un patrón y alertar?",
+     "respuesta": "Creas una métrica basada en logs."
+    }
+   ],
+   "notas": "ESCENARIO: pausa de práctica de recuperación. Pide al grupo que conteste en voz alta antes de cada clic. Es como repasar con tarjetas: la respuesta aparece solo cuando ya intentaste. Cada clic revela una respuesta. Si fallan una, regresa a la lámina de origen: Ops Agent, sinks, buckets o métricas basadas en logs. DICCIONARIO: recuerda los números del tema. _Required retiene 400 días y no se modifica. _Default retiene 30 días. Un bucket propio admite de 1 a 3650 días. El Ops Agent reemplaza al Logging agent y al Monitoring agent, que ya no son el camino recomendado. Documentación: https://docs.cloud.google.com/logging/docs/buckets"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-monitoring-metrics",
+   "subtema": "Métricas y paneles",
+   "titular": "Cloud Monitoring convierte métricas en [[paneles]] que muestran tendencias",
+   "visual": {
+    "imagen": "assets/photos/collected/unsplash-someone-analyzes-financial-data-on-a-tablet.jpg"
+   },
+   "pasos": [
+    {
+     "titulo": "Métricas listas",
+     "detalle": "Los servicios de Google publican miles sin configurar nada.",
+     "icono": "monitoring"
+    },
+    {
+     "titulo": "Agente para memoria",
+     "detalle": "La memoria de una VM exige el Ops Agent.",
+     "icono": "memory"
+    },
+    {
+     "titulo": "Paneles",
+     "detalle": "Paneles propios o listos para cada servicio.",
+     "icono": "dashboard"
+    },
+    {
+     "titulo": "Métricas propias",
+     "detalle": "Tu código puede publicar las suyas.",
+     "icono": "bar_chart"
+    }
+   ],
+   "hallazgo": "la memoria de una VM no se ve sin Ops Agent, y las métricas de BigQuery se grafican en Monitoring.",
+   "notas": "ESCENARIO: el panel de Monitoring es el tablero de tu auto. Cada clic añade un instrumento. Las métricas del propio servicio, como CPU o solicitudes de Cloud Run, existen sin hacer nada. La memoria interna de una VM es la excepción: solo un agente en la VM puede medirla. Con los paneles ves tendencias, por ejemplo qué tan rápido crece tu base de datos, y el análisis posterior de un pico de latencia. DICCIONARIO: Metrics Explorer grafica cualquier métrica. Pregunta del examen: medir cuánto tardan las consultas de BigQuery se grafica en Monitoring con la métrica de tiempos de ejecución, no con Trace. Hay más de 1500 métricas gratuitas consultables. Documentación: https://docs.cloud.google.com/monitoring/docs"
+  },
+  {
+   "tipo": "capas",
+   "id": "c08-prometheus",
+   "subtema": "Prometheus",
+   "titular": "Managed Service for [[Prometheus]] lleva tus métricas externas a Cloud Monitoring",
+   "capas": [
+    {
+     "titulo": "Aplicaciones",
+     "detalle": "En GKE, otras nubes o servidores propios.",
+     "icono": "apps"
+    },
+    {
+     "titulo": "Recolectores",
+     "detalle": "Gestionados en GKE, propios, OpenTelemetry u Ops Agent.",
+     "icono": "conversion_path"
+    },
+    {
+     "titulo": "Managed Service for Prometheus",
+     "detalle": "Almacena series de tiempo sin que escales servidores.",
+     "icono": "database"
+    },
+    {
+     "titulo": "Consulta y alertas",
+     "detalle": "PromQL en Cloud Monitoring o en Grafana.",
+     "icono": "query_stats"
+    }
+   ],
+   "notas": "ESCENARIO: Prometheus es una libreta de mediciones muy popular en Kubernetes. Administrarla a gran escala cuesta trabajo, y la versión gestionada de Google la lleva por ti. Cada clic baja una capa. Los datos se guardan como series de tiempo y se consultan con PromQL. Para el examen: un sidecar de Prometheus en GKE se puede ver en Cloud Monitoring como métricas externas y combinar con métricas basadas en logs, con alertas en tiempo real y costo bajo. DICCIONARIO: los recolectores gestionados se recomiendan en todo Kubernetes, incluido GKE. Funciona entre proyectos y entre nubes. Admite cualquier interfaz que llame a la API de PromQL, como Grafana. Documentación: https://docs.cloud.google.com/stackdriver/docs/managed-prometheus"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c08-alerting",
+   "subtema": "Alertas",
+   "titular": "Una política de alertas elige la condición correcta para cada [[síntoma]]",
+   "encabezados": [
+    "Condición",
+    "Se dispara cuando",
+    "Ejemplo"
+   ],
+   "col_destacada": 0,
+   "filas": [
+    [
+     "Umbral de métrica",
+     "Un valor cruza un límite",
+     "Memoria menor al 20 % o mayor al 80 %"
+    ],
+    [
+     "Ausencia de métrica",
+     "Dejan de llegar datos",
+     "El proceso no corre hace 5 minutos"
+    ],
+    [
+     "Uptime check",
+     "Tu URL no responde",
+     "Aplicación no disponible para usuarios"
+    ],
+    [
+     "Basada en logs",
+     "Aparece un patrón",
+     "Mensaje de pago rechazado"
+    ]
+   ],
+   "notas": "ESCENARIO: una alarma de casa tiene sensores distintos: puerta abierta, movimiento, humo. Elige el sensor según el peligro. Cada clic añade una condición. Casos del examen: errores 500 sobre el 15 % de las peticiones en Cloud Run es una política de alertas en Monitoring, no una Cloud Function que consulta la API a diario. Alertar al equipo de guardia con poco desarrollo también es Monitoring. Un uptime check vigila disponibilidad real desde el exterior, mientras que los health checks del balanceador solo dirigen tráfico. DICCIONARIO: canales de notificación: correo, SMS, Pub/Sub y otros. Documentación: https://docs.cloud.google.com/monitoring/alerts"
+  },
+  {
+   "tipo": "kpi_heroe",
+   "id": "c08-slo",
+   "subtema": "SLI y SLO",
+   "titular": "Un [[SLO]] fija la meta y su presupuesto de error dice cuánto puedes fallar",
+   "pregunta": "¿Cuánto tiempo caído tolera un servicio con una meta de 99.9 % durante 30 días?",
+   "kpis": [
+    {
+     "valor": "SLI",
+     "etiqueta": "Lo que mides",
+     "evidencia": "Por ejemplo el porcentaje de peticiones exitosas",
+     "color": "azul"
+    },
+    {
+     "valor": "99.9 %",
+     "etiqueta": "SLO objetivo",
+     "evidencia": "La meta que prometes al usuario",
+     "color": "verde"
+    },
+    {
+     "valor": "43.2 min",
+     "etiqueta": "Presupuesto de error",
+     "evidencia": "0.1 % de 30 días de 24 horas",
+     "color": "oscuro"
+    }
+   ],
+   "notas": "ESCENARIO: el SLI es el termómetro y el SLO es la temperatura que prometiste mantener. Si prometes 99.9 % en 30 días, puedes fallar 43.2 minutos antes de incumplir. Clic 1 mide, clic 2 promete, clic 3 calcula. Cuenta: 30 días por 24 horas por 60 minutos son 43200 minutos y el 0.1 % son 43.2. Cloud Monitoring permite definir SLOs sobre servicios y alertar cuando se consume rápido el presupuesto. DICCIONARIO: SLI es indicador de nivel de servicio y SLO es objetivo de nivel de servicio. El SLA es el contrato con consecuencias y se distingue del SLO. Documentación: https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-error-reporting",
+   "subtema": "Error Reporting",
+   "titular": "Error Reporting agrupa miles de fallos en unos pocos [[grupos]] fáciles de atender",
+   "visual": {
+    "imagen": "assets/photos/collected/unsplash-magnifying-glass-on-white-table.jpg"
+   },
+   "pasos": [
+    {
+     "titulo": "Detecta",
+     "detalle": "Por la API o leyendo trazas de pila en los logs.",
+     "icono": "search"
+    },
+    {
+     "titulo": "Agrupa",
+     "detalle": "Deduplica por la traza de pila.",
+     "icono": "workspaces"
+    },
+    {
+     "titulo": "Informa",
+     "detalle": "Muestra conteo, primera y última vez y usuarios afectados.",
+     "icono": "bar_chart"
+    },
+    {
+     "titulo": "Avisa",
+     "detalle": "Correo o móvil cuando aparece un error nuevo.",
+     "icono": "notifications"
+    }
+   ],
+   "hallazgo": "en Cloud Run funciona solo, en GKE usa el alcance de acceso y en VM el rol Error Reporting Writer.",
+   "notas": "ESCENARIO: imagina una bandeja de quejas donde 500 cartas dicen lo mismo. Error Reporting las apila en una sola y te dice cuántas son. Cada clic añade un paso. Los eventos se procesan en segundos. Desde una muestra pulsas View Logs para ir a Logs Explorer. Gemini Cloud Assist puede ayudar a explicar errores. DICCIONARIO: Cloud Run y Cloud Run functions lo traen activado. En GKE agrega el alcance Cloud Platform al crear el clúster. En Compute Engine otorga roles/errorreporting.writer a la cuenta de servicio. Funciona con Go, Java, Node.js, PHP, Python, Ruby y .NET. Reporta con biblioteca, REST o logs. Documentación: https://docs.cloud.google.com/error-reporting/docs"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-trace",
+   "subtema": "Cloud Trace",
+   "titular": "Cloud Trace muestra en qué parte de una petición se pierde el [[tiempo]]",
+   "visual": {
+    "imagen": "assets/photos/collected/unsplash-white-and-blue-analog-tachometer-gauge.jpg"
+   },
+   "pasos": [
+    {
+     "titulo": "Traza",
+     "detalle": "El tiempo total de una operación.",
+     "icono": "alt_route"
+    },
+    {
+     "titulo": "Span",
+     "detalle": "Cada sub operación dentro de la traza.",
+     "icono": "timeline"
+    },
+    {
+     "titulo": "Gráfico de dispersión",
+     "detalle": "Un punto por petición según tiempo y latencia.",
+     "icono": "data_thresholding"
+    },
+    {
+     "titulo": "Informe diario",
+     "detalle": "Compara con el mismo día de la semana anterior.",
+     "icono": "compare_arrows"
+    }
+   ],
+   "hallazgo": "si los spans aparecen uno tras otro, hacerlos en paralelo baja el tiempo total.",
+   "notas": "ESCENARIO: sigue un paquete de correo con sellos en cada oficina. La traza es todo el viaje y cada span es un tramo. Cada clic suma un concepto. Pregunta del examen con imagen: /product-details dura 133 ms y llama cuatro veces seguidas a /sku-details, unos 30 ms cada vez. El cuello de botella es la secuencia, así que lanzar las cuatro llamadas en paralelo reduce el total. Más memoria o discos SSD no ayudan. DICCIONARIO: Cloud Trace reporta latencia por URL. Se usa para microservicios y para peticiones hacia APIs externas. Documentación: https://docs.cloud.google.com/trace/docs"
+  },
+  {
+   "tipo": "antes_despues",
+   "id": "c08-trace-instrumentation",
+   "subtema": "Instrumentar trazas",
+   "titular": "Instrumentar con [[OpenTelemetry]] da más detalle que el rastreo automático",
+   "criterios": [
+    {
+     "criterio": "Alcance",
+     "actual": "Automático: solo peticiones HTTP de entrada y salida",
+     "propuesta": "Instrumentado: también operaciones internas",
+     "delta": "Más detalle",
+     "delta_color": "azul"
+    },
+    {
+     "criterio": "Herramienta",
+     "actual": "Sin cambios de código",
+     "propuesta": "OpenTelemetry y Cloud Trace Exporter",
+     "delta": "Recomendado",
+     "delta_color": "verde"
+    },
+    {
+     "criterio": "Varias nubes",
+     "actual": "Solo Google Cloud",
+     "propuesta": "Zipkin compatible en cualquier nube",
+     "delta": "Portable",
+     "delta_color": "azul"
+    },
+    {
+     "criterio": "Forzar una traza",
+     "actual": "Muestreo aleatorio",
+     "propuesta": "Cabecera X-Cloud-Trace-Context",
+     "delta": "Siempre trazada",
+     "delta_color": "verde"
+    }
+   ],
+   "notas": "ESCENARIO: el rastreo automático es una cámara en la puerta, la instrumentación son cámaras en cada pasillo. Cada clic pasa de la situación actual a la mejora. Casos del examen: una aplicación sin métricas que llama a terceros se instrumenta con OpenTelemetry. Para garantizar que una petición concreta se trace, agrega la cabecera X-Cloud-Trace-Context con el identificador de traza, una barra y el de span, y la opción o=1. Un backend en varias nubes recoge datos con Zipkin y los analiza en Cloud Trace. DICCIONARIO: en Cloud Run el rastreo automático no ve dentro del servicio. Documentación: https://docs.cloud.google.com/trace/docs/trace-context"
+  },
+  {
+   "tipo": "tarjetas",
+   "id": "c08-profiler",
+   "subtema": "Cloud Profiler",
+   "titular": "Cloud Profiler señala qué funciones gastan CPU y [[memoria]] en producción",
+   "idea_clave": {
+    "etiqueta": "Cómo leerlo",
+    "texto": "En un flame graph, cuanto más ancha es una barra, más recursos consume esa función."
+   },
+   "tarjetas": [
+    {
+     "etiqueta": "Procesador",
+     "titulo": "CPU",
+     "detalle": "Tiempo de cálculo por función.",
+     "color_hex": "#4285F4",
+     "icono": "memory"
+    },
+    {
+     "etiqueta": "Memoria",
+     "titulo": "Heap",
+     "detalle": "Memoria que mantiene cada función.",
+     "color_hex": "#34A853",
+     "icono": "data_usage"
+    },
+    {
+     "etiqueta": "Visual",
+     "titulo": "Flame graph",
+     "detalle": "Pila de llamadas con barras proporcionales.",
+     "color_hex": "#FBBC04",
+     "icono": "bolt"
+    }
+   ],
+   "notas": "ESCENARIO: es como un informe de gasto por departamento. Muestra qué parte del código se lleva el procesador y la memoria. Cada clic abre una tarjeta. Profiler muestrea de forma estadística con poco impacto, así que sirve en producción donde las pruebas locales no reproducen la realidad. Casos: una app en Go con CPU alta usa el paquete de Profiler y su flame graph. Si la app rinde bien local y lento en una VM, también Profiler. DICCIONARIO: tipos de perfil según lenguaje: CPU, heap, heap asignado, tiempo real y contención. Agente inicializado en el código. Documentación: https://docs.cloud.google.com/profiler/docs"
+  },
+  {
+   "tipo": "tabla",
+   "id": "c08-which-tool",
+   "subtema": "Elegir herramienta",
+   "titular": "Cada síntoma de rendimiento apunta a una herramienta [[distinta]]",
+   "encabezados": [
+    "Síntoma",
+    "Herramienta",
+    "Por qué"
+   ],
+   "col_destacada": 1,
+   "filas": [
+    [
+     "Alguna petición tarda mucho",
+     "Cloud Trace",
+     "Muestra los spans y la latencia"
+    ],
+    [
+     "Una función gasta CPU o memoria",
+     "Cloud Profiler",
+     "Mide por función con flame graph"
+    ],
+    [
+     "Hay que leer el detalle de un fallo",
+     "Cloud Logging",
+     "Guarda el mensaje exacto"
+    ],
+    [
+     "Se repite el mismo error",
+     "Error Reporting",
+     "Agrupa y cuenta los eventos"
+    ]
+   ],
+   "notas": "ESCENARIO: cuatro herramientas, cuatro preguntas distintas. Es como elegir entre cronómetro, báscula, diario y contador. Cada clic revela una fila. Pide al grupo adivinar la herramienta antes de mostrarla. Errores comunes en el examen: usar Logging con scripts para medir tiempos cuando Trace o Profiler lo hacen mejor, o usar Monitoring para saber qué función gasta CPU, cuando solo da métricas agregadas. DICCIONARIO: Trace mide latencia entre servicios. Profiler mide recursos por función. Monitoring mide valores agregados. Logging guarda texto. Error Reporting agrupa fallos. Documentación: https://docs.cloud.google.com/stackdriver/docs"
+  },
+  {
+   "tipo": "antes_despues",
+   "id": "c08-debugger-retired",
+   "subtema": "Cloud Debugger",
+   "titular": "Cloud Debugger se retiró en 2023 y hoy se depura con [[otras herramientas]]",
+   "criterios": [
+    {
+     "criterio": "Snapshots",
+     "actual": "Capturaban variables de una app en vivo",
+     "propuesta": "Snapshot Debugger de código abierto, archivado",
+     "delta": "Sin soporte",
+     "delta_color": "rojo"
+    },
+    {
+     "criterio": "Logpoint",
+     "actual": "Añadían un log sin redesplegar",
+     "propuesta": "Logs estructurados nuevos y redespliegue",
+     "delta": "Más lento",
+     "delta_color": "amarillo"
+    },
+    {
+     "criterio": "Depurar en IDE",
+     "actual": "Consola del navegador",
+     "propuesta": "Cloud Code con depuración local y remota",
+     "delta": "Hoy",
+     "delta_color": "verde"
+    },
+    {
+     "criterio": "Estado",
+     "actual": "Servicio de Google Cloud",
+     "propuesta": "Cerrado el 31 de mayo de 2023",
+     "delta": "Retirado",
+     "delta_color": "rojo"
+    }
+   ],
+   "notas": "ESCENARIO: es una herramienta que ya no se fabrica, pero que el examen todavía cita. Cada clic muestra qué hacía y qué usar hoy. Cuando una pregunta antigua pide Debugger logpoints para investigar código sin redesplegar, la respuesta es histórica. Hoy conviene agregar logs estructurados, usar Trace y Profiler, y depurar con Cloud Code. Recuerda que un snapshot captura el estado en un punto y un logpoint inyecta un mensaje en una línea durante un tiempo. DICCIONARIO: deprecado el 16 de mayo de 2022 y apagado el 31 de mayo de 2023. El Snapshot Debugger de código abierto se archivó el 7 de septiembre de 2023. Documentación: https://docs.cloud.google.com/stackdriver/docs/deprecations/debugger-deprecation"
+  },
+  {
+   "tipo": "arquitectura",
+   "id": "c08-load-testing",
+   "subtema": "Pruebas de carga",
+   "titular": "Una prueba de carga distribuida en [[GKE]] genera tráfico escalable y medible",
+   "servicios_2026": [
+    {
+     "servicio": "GKE",
+     "funcion_cotidiana": "Pods Locust o JMeter",
+     "icon_type": "core",
+     "icon_id": "gke",
+     "zona": "1. Genera carga"
+    },
+    {
+     "servicio": "Cloud Run",
+     "funcion_cotidiana": "Servicio bajo prueba",
+     "icon_type": "core",
+     "icon_id": "cloud-run",
+     "zona": "2. Aplicación"
+    },
+    {
+     "servicio": "Cloud Trace",
+     "funcion_cotidiana": "Cuellos de botella",
+     "icon_type": "category",
+     "icon_id": "observability",
+     "zona": "3. Análisis"
+    },
+    {
+     "servicio": "BigQuery",
+     "funcion_cotidiana": "Logs segundo a segundo",
+     "icon_type": "core",
+     "icon_id": "bigquery",
+     "zona": "3. Análisis"
+    }
+   ],
+   "resumen": "Más Pods generan más usuarios y más direcciones IP de origen, Trace y BigQuery revelan dónde duele.",
+   "notas": "ESCENARIO: probar un puente con un camión no basta, necesitas una caravana. Locust o JMeter en GKE lanzan esa caravana, y se agregan Pods para crecer. Clic 1 generador, clic 2 servicio, clic 3 análisis. Respuestas de examen: cargas desde varios hilos y varias direcciones IP con escalado se hacen en un clúster GKE privado con un framework distribuido, no con curl en grupos de VM ni en Cloud Shell. Para ver cuellos de botella en microservicios sobre Cloud Run usa Cloud Trace. Para analizar los logs de la prueba segundo a segundo, un sink a BigQuery con Looker Studio. DICCIONARIO: guía oficial de pruebas distribuidas con Locust en GKE. Documentación: https://docs.cloud.google.com/architecture/distributed-load-testing-using-gke"
+  },
+  {
+   "tipo": "hoja_de_ruta",
+   "id": "c08-lab-roadmap",
+   "subtema": "Laboratorio",
+   "titular": "El laboratorio Bookshelf recorre cinco etapas con [[puntos]] de verificación",
+   "fases": [
+    {
+     "fase": "Preparar",
+     "horizonte": "40 puntos",
+     "color_hex": "#4285F4",
+     "entregable": "Firestore, bucket, OAuth y secretos listos.",
+     "icono": "build"
+    },
+    {
+     "fase": "Contenerizar",
+     "horizonte": "10 puntos",
+     "color_hex": "#34A853",
+     "entregable": "Imagen en Artifact Registry.",
+     "icono": "deployed_code"
+    },
+    {
+     "fase": "Desplegar",
+     "horizonte": "10 puntos",
+     "color_hex": "#FBBC04",
+     "entregable": "Servicio en Cloud Run que falla.",
+     "icono": "rocket_launch"
+    },
+    {
+     "fase": "Corregir",
+     "horizonte": "30 puntos",
+     "color_hex": "#EA4335",
+     "entregable": "Logs, cuenta de servicio y OAuth.",
+     "icono": "build"
+    },
+    {
+     "fase": "Error Reporting",
+     "horizonte": "10 puntos",
+     "color_hex": "#1A73E8",
+     "entregable": "Error propio visible y agrupado.",
+     "icono": "bug_report"
+    }
+   ],
+   "notas": "ESCENARIO: el laboratorio Deploying and Maintaining Your Application convierte una app Python con Firestore, Cloud Storage, Secret Manager y Translation en un servicio de Cloud Run. Cada clic abre una etapa y sus puntos. Lo valioso es que falla a propósito al llegar a la nube y aprendes a leer logs para arreglarla. Primero la ejecutas en Cloud Shell con Gunicorn y Web Preview. DICCIONARIO: Checkpoints 40, 10, 10, 30 y 10, total 100. Cloud Shell tiene 5 GB de disco persistente. Usa cuentas temporales del laboratorio, no tu cuenta personal. Documentación: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-lab-deploy",
+   "subtema": "Laboratorio: desplegar",
+   "titular": "Cloud Build y [[Cloud Run]] publican la aplicación en tres comandos",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Crea el repositorio de imágenes",
+     "gcloud artifacts repositories create app-repo --repository-format=docker --location=us-central1",
+     "# 2. Construye con buildpacks, sin Dockerfile",
+     "img=us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/app-repo/bookshelf",
+     "gcloud builds submit --pack image=$img bookshelf",
+     "# 3. Despliega y abre la URL",
+     "gcloud run deploy bookshelf --image=$img --region=us-central1 --allow-unauthenticated"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Repositorio",
+     "detalle": "Artifact Registry guarda tus imágenes.",
+     "icono": "inventory_2"
+    },
+    {
+     "titulo": "Construir",
+     "detalle": "Cloud Build arma la imagen con buildpacks.",
+     "icono": "construction"
+    },
+    {
+     "titulo": "Desplegar",
+     "detalle": "Cloud Run publica la imagen y entrega una URL.",
+     "icono": "rocket_launch"
+    }
+   ],
+   "hallazgo": "la primera visita muestra Service Unavailable, la causa está en los logs.",
+   "notas": "ESCENARIO: empaquetas el pedido, lo guardas en un almacén y lo entregas. Clic 1 crea el almacén, clic 2 construye y clic 3 despliega. El laboratorio usa la región que le asigna y aquí se usa us-central1 como ejemplo. Al abrir la URL aparece Service Unavailable. Eso es esperado: la app corre con la cuenta de servicio predeterminada de Compute Engine, que no tiene permisos, y debes descubrirlo en los logs. DICCIONARIO: --pack usa buildpacks de Cloud Build. La variable GOOGLE_CLOUD_PROJECT debe pasarse a Cloud Run con --update-env-vars. Permite acceso sin autenticar porque solo editar libros pide iniciar sesión. Documentación: https://docs.cloud.google.com/build/docs/overview"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-lab-logs-fix",
+   "subtema": "Laboratorio: corregir",
+   "titular": "Los logs revelan un permiso faltante y la solución es una cuenta [[propia]]",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Lee el error en los logs",
+     "gcloud logging read \"resource.type=cloud_run_revision AND severity>=ERROR\" --limit=5",
+     "# 2. Da el rol mínimo a la cuenta propia",
+     "SA_EMAIL=bookshelf-run-sa@$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com",
+     "gcloud projects add-iam-policy-binding $GOOGLE_CLOUD_PROJECT --member=serviceAccount:$SA_EMAIL --role=roles/secretmanager.secretAccessor",
+     "# 3. Redespliega con esa cuenta",
+     "gcloud run deploy bookshelf --image=$img --region=us-central1 --service-account=$SA_EMAIL"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Lee el log",
+     "detalle": "Aparece permission denied para secretmanager.versions.access.",
+     "icono": "manage_search"
+    },
+    {
+     "titulo": "Rol mínimo",
+     "detalle": "Secret Accessor, Translate, Datastore y Storage Object.",
+     "icono": "admin_panel_settings"
+    },
+    {
+     "titulo": "Redespliega",
+     "detalle": "Los permisos tardan unos minutos en propagarse.",
+     "icono": "sync"
+    }
+   ],
+   "hallazgo": "crea una cuenta de servicio por aplicación y dale solo los roles que necesita.",
+   "notas": "ESCENARIO: tu app en Cloud Shell usaba tu identidad personal, que sí tenía permisos. En Cloud Run usa otra identidad sin permisos, como un empleado nuevo sin llaves. Clic 1 lee el error, clic 2 entrega la llave exacta y clic 3 redespliega. Después falla el inicio de sesión por un redirect URI mismatch de OAuth: agregas el dominio de Cloud Run en Branding, la URI de retorno en Clients y redespliegas, porque el secreto se carga una sola vez. DICCIONARIO: roles aplicados: roles/secretmanager.secretAccessor, roles/cloudtranslate.user, roles/datastore.user y roles/storage.objectUser. Documentación: https://docs.cloud.google.com/run/docs/securing/service-identity"
+  },
+  {
+   "tipo": "concepto_visual",
+   "id": "c08-lab-error-reporting",
+   "subtema": "Laboratorio: Error Reporting",
+   "titular": "Un endpoint de prueba muestra cómo Error Reporting [[agrupa]] los fallos",
+   "visual": {
+    "titulo": "Cloud Shell",
+    "terminal": [
+     "# 1. Permite escribir errores",
+     "gcloud projects add-iam-policy-binding $GOOGLE_CLOUD_PROJECT --member=serviceAccount:$SA_EMAIL --role=roles/errorreporting.writer",
+     "# 2. Agrega la biblioteca a requirements.txt",
+     "echo google-cloud-error-reporting==1.12.0 >> bookshelf/requirements.txt",
+     "# 3. Reconstruye, redespliega y visita /raiseerror",
+     "gcloud builds submit --pack image=$img bookshelf"
+    ]
+   },
+   "pasos": [
+    {
+     "titulo": "Rol",
+     "detalle": "Error Reporting Writer para la cuenta de servicio.",
+     "icono": "badge"
+    },
+    {
+     "titulo": "Biblioteca",
+     "detalle": "El código crea un cliente y reporta el error.",
+     "icono": "code"
+    },
+    {
+     "titulo": "Explora",
+     "detalle": "Abre el grupo y pulsa View Logs en una muestra.",
+     "icono": "travel_explore"
+    }
+   ],
+   "hallazgo": "al terminar, compara Metrics y Logs de Cloud Run con la página de Error Reporting.",
+   "notas": "ESCENARIO: provocas un error a propósito, como un simulacro de incendio, para ver cómo reacciona el sistema. Clic 1 da permiso, clic 2 instala la biblioteca y clic 3 reconstruye. Luego visitas la ruta /raiseerror, que llama a report con el mensaje Intentionally Created Error y el contexto de Flask. En Logging filtras por Cloud Run Revision y severidad Error. En Error Reporting ves el grupo con muestras y el vínculo View Logs. DICCIONARIO: el servicio de Cloud Run también muestra paneles en las pestañas Metrics y Logs. Al terminar usa End Lab para limpiar recursos. Documentación: https://docs.cloud.google.com/error-reporting/docs/setup/python"
+  },
+  {
+   "tipo": "repaso",
+   "id": "c08-review-performance",
+   "subtema": "Repaso",
+   "titular": "Repaso rápido: qué herramienta resuelve cada [[problema]]",
+   "preguntas": [
+    {
+     "pregunta": "Una petición tarda 130 ms con cuatro llamadas seguidas",
+     "respuesta": "Cloud Trace, y las pasas a paralelo."
+    },
+    {
+     "pregunta": "Una función de Go consume CPU",
+     "respuesta": "Cloud Profiler con flame graph."
+    },
+    {
+     "pregunta": "Quieres alertar si los errores superan el 15 %",
+     "respuesta": "Política de alertas en Cloud Monitoring."
+    },
+    {
+     "pregunta": "Cloud Debugger ya no existe, qué haces",
+     "respuesta": "Logs estructurados, Trace, Profiler y Cloud Code."
+    }
+   ],
+   "notas": "ESCENARIO: segunda pausa de práctica de recuperación. Pide respuestas en voz alta y luego revela cada una con un clic. Es como un simulacro antes del examen. Si el grupo duda, vuelve a Trace, Profiler, alertas o Debugger. Pide que expliquen también por qué las otras opciones no sirven. DICCIONARIO: recuerda las reglas del capítulo. Trace es para latencia entre servicios, Profiler para consumo por función y Monitoring para alertas. Cloud Debugger se cerró el 31 de mayo de 2023. Para pruebas de carga usa GKE con Locust o JMeter. Documentación: https://docs.cloud.google.com/stackdriver/docs"
+  }
+ ],
+ "quiz": [
+  {
+   "numero": 16,
+   "titular": "¿Cómo ves en Logging los archivos de una VM sin tocar el código?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Piden ver logs que la aplicación escribe en disco sin modificarla. Lo correcto es instalar el agente de logging y configurar esos archivos como origen. Hoy ese agente se llama [[Ops Agent]] y reemplaza al antiguo Logging agent de Stackdriver. La biblioteca cliente exige cambiar el código. La metadata de la instancia no configura rutas. Escribir en /var/log solo ayuda si el agente está instalado y lee esa ruta.",
+   "referencias": [
+    "c08-ops-agent",
+    "c08-custom-log-source"
+   ],
+   "notas": "Pregunta por la forma de leer archivos sin tocar el código. Fíjate en la palabra Stackdriver y tradúcela a Ops Agent."
+  },
+  {
+   "numero": 23,
+   "titular": "¿Qué haces primero tras instalar el agente de logs?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Después de instalar el agente, este todavía no sabe qué archivo leer. Lo primero es declarar el archivo de la aplicación como fuente personalizada en su configuración. Activar Error Reporting o dar acceso total a las APIs no envía el archivo. Un sink exporta logs que ya están en Cloud Logging, así que se crea después. En el Ops Agent actual es un receptor de tipo files.",
+   "referencias": [
+    "c08-custom-log-source",
+    "c08-ops-agent"
+   ],
+   "notas": "Pide que ordenen los pasos: instalar, configurar la fuente, y solo después crear exportaciones."
+  },
+  {
+   "numero": 102,
+   "titular": "¿Cómo llevas a Logging los archivos de texto de varias aplicaciones?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Varias aplicaciones escriben texto en archivos locales y hay que enviarlo a Cloud Logging. La respuesta es instalar el agente de Google basado en fluentd, que hoy es el Ops Agent con Fluent Bit. collectd recoge métricas, no logs. Redirigir a syslog es manual e ineficiente. Copiar archivos a Cloud Storage una vez al día no da logs consultables en tiempo casi real.",
+   "referencias": [
+    "c08-ops-agent",
+    "c08-custom-log-source"
+   ],
+   "notas": "Aclara que fluentd es la versión antigua y el Ops Agent usa Fluent Bit."
+  },
+  {
+   "numero": 91,
+   "titular": "¿Cómo estandarizas los logs de GKE con menos pasos?",
+   "respuesta": [
+    "A",
+    "C"
+   ],
+   "explicacion": "Se piden dos prácticas. Escribir en stdout una línea de JSON hace que Cloud Logging los ingiera como logs estructurados sin configurar nada extra. Además, una exportación agregada de los logs de aplicación a BigQuery permite analizarlos con SQL. Exportar a Cloud Storage no facilita análisis. Obligar a usar la Logging API en el código o montar Pub/Sub y Dataflow añade esfuerzo que no es necesario.",
+   "referencias": [
+    "c08-structured-logs",
+    "c08-log-routing"
+   ],
+   "notas": "Es de dos respuestas. Una va en el origen del log y otra en el destino de análisis."
+  },
+  {
+   "numero": 332,
+   "titular": "¿Cómo mejoras la búsqueda de logs con menos esfuerzo?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Cloud Logging indexa y analiza de forma automática los campos de un log en JSON. Emitir los logs de los microservicios en formato JSON mejora la búsqueda con el menor cambio. Managed Service for Prometheus y OpenTelemetry trabajan con métricas y trazas, no con la indexación de logs. Un volumen emptyDir con un sidecar es una solución compleja y manual que no mejora la búsqueda por sí misma.",
+   "referencias": [
+    "c08-structured-logs"
+   ],
+   "notas": "Compara con la pregunta anterior: el JSON es la mejora más barata."
+  },
+  {
+   "numero": 250,
+   "titular": "¿Cómo envías logs de GKE con metadatos de cada petición?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "La pregunta pide exportar a Cloud Logging con metadatos de cada solicitud de la forma más simple. La biblioteca de Cloud Logging completa campos de la petición como httpRequest, traza y etiquetas del recurso. Cambiar a JSON o CSV obliga a construir esos metadatos a mano y CSV ni siquiera se interpreta como estructura. Instalar Fluent Bit en cada nodo exporta lo que hay en /var/log sin añadir contexto.",
+   "referencias": [
+    "c08-client-libraries",
+    "c08-structured-logs"
+   ],
+   "notas": "Es ambigua porque el JSON con el campo httpRequest también funcionaría. Mantenemos la respuesta de la fuente, la biblioteca cliente, que es la que añade los metadatos por ti."
+  },
+  {
+   "numero": 51,
+   "titular": "¿Qué comando muestra stdout de todas las réplicas en varios clústeres?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Hay varios clústeres con muchas réplicas y se quiere ver stdout de todas. El stdout de los contenedores de GKE ya está en Cloud Logging, y gcloud logging read consulta ese almacén central con filtros por recurso. kubectl logs funciona por Pod y por clúster. kubectl exec con journalctl o entrar por consola remota a una VM lee un solo nodo y no es el camino para logs de contenedores.",
+   "referencias": [
+    "c08-logging-query",
+    "c08-log-sources"
+   ],
+   "notas": "Piensa en Logging como el archivo central y en kubectl como mirar un solo cajón."
+  },
+  {
+   "numero": 368,
+   "titular": "¿Qué consulta muestra stdout de los nodos TPU de un clúster?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Se necesitan todos los logs stdout de los contenedores en nodos TPU, no solo los de un trabajo. La consulta B filtra resource.type de contenedor, una etiqueta con el nombre del recurso por expresión regular que cubre los nodos gke-tpu y log_id de stdout. La A filtra por el nombre de un solo job. Las C y D son comandos sobre k8s_node, que no es el tipo de recurso de los logs de contenedores.",
+   "referencias": [
+    "c08-logging-query"
+   ],
+   "notas": "Esta pregunta tiene imágenes. Léelas en voz alta: la clave está en el tipo de recurso y en lo que filtra la etiqueta."
+  },
+  {
+   "numero": 172,
+   "titular": "¿Dónde guardas logs 3 años y los mantienes fáciles de buscar?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Se necesita retener 1 y 3 años con búsqueda sencilla y poco esfuerzo. Guardar como logs personalizados en Cloud Logging con una retención propia, hasta 3650 días, cumple ambas cosas y se busca con el Explorador de logs. Cloud Storage con retención o bucket lock conserva los archivos, pero no ofrece búsqueda y obliga a montar más piezas. Mover entre buckets complica sin necesidad.",
+   "referencias": [
+    "c08-log-buckets"
+   ],
+   "notas": "Recuerda el rango de retención de un bucket propio: 1 a 3650 días."
+  },
+  {
+   "numero": 201,
+   "titular": "¿Cómo envías logs en tiempo real a una herramienta externa?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Se quiere empujar logs a una aplicación de terceros casi en tiempo real. Una exportación de Cloud Logging a Pub/Sub entrega cada entrada a un tema al que el tercero se suscribe. BigQuery y Cloud Storage sirven para analizar y archivar, no para entregar en vivo. Crear una Cloud Function que lea los logs es un desarrollo adicional cuando el sink ya lo hace de forma nativa.",
+   "referencias": [
+    "c08-log-routing",
+    "c08-sinks-commands"
+   ],
+   "notas": "Asocia Pub/Sub con tiempo real, BigQuery con análisis y Cloud Storage con archivo."
+  },
+  {
+   "numero": 244,
+   "titular": "¿Cómo duplicas logs hacia el proyecto del equipo de seguridad?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "La norma exige una copia de ciertos logs en un proyecto restringido. Un sink de Cloud Logging enruta una copia de esas entradas a log buckets creados en el proyecto del equipo de seguridad, de forma automática y continua. Los trabajos que copian desde _Required son manuales y no cubren los logs de aplicación. Cambiar el sink de _Default redirige en vez de duplicar y afecta al proyecto original.",
+   "referencias": [
+    "c08-sinks-commands",
+    "c08-log-buckets"
+   ],
+   "notas": "La palabra clave es duplicar y no mover, y eso se hace con un sink."
+  },
+  {
+   "numero": 367,
+   "titular": "¿Cómo mantienes al día una caché de VMs en ejecución?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "El programador necesita saber en tiempo casi real qué VMs están en ejecución, incluso al detenerse o suspenderse. Un sink de nivel organización hacia Pub/Sub con los logs de auditoría de Compute Engine empuja cada evento, y Eventarc lo entrega a la aplicación. Cloud Storage solo avisa al escribir archivos. BigQuery consultado cada minuto deja la caché desactualizada. La opción del feed de inventario solo habla de inserciones y borrados.",
+   "referencias": [
+    "c08-sinks-commands",
+    "c08-log-routing"
+   ],
+   "notas": "Podría ubicarse también en el capítulo de eventos. La dejamos aquí porque la clave es el sink hacia Pub/Sub."
+  },
+  {
+   "numero": 333,
+   "titular": "¿Cómo analizas logs de una prueba de carga segundo a segundo?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Quieres analizar con precisión de segundos cómo responde Cloud Run ante picos y con poco esfuerzo. Un sink hacia BigQuery con filtro del servicio permite consultar con SQL cada entrada. Estimar con gráficos resumidos es impreciso. La consola de Monitoring no es una herramienta de análisis de logs fila a fila. Mover logs a Cloud SQL con Pub/Sub y Dataflow añade piezas innecesarias.",
+   "referencias": [
+    "c08-sinks-commands",
+    "c08-load-testing"
+   ],
+   "notas": "Piensa en cuál destino tiene SQL y granularidad fina, y cuál obliga a armar tuberías."
+  },
+  {
+   "numero": 35,
+   "titular": "¿Cómo cuentas las peticiones a todos los endpoints de /api/alpha?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Se quiere contar peticiones de un prefijo de ruta a partir de los logs. Una métrica de tipo contador basada en logs, con filtro sobre esa ruta, lo hace dentro de Cloud Logging y Monitoring. Exportar a Cloud Storage o Pub/Sub para contar líneas es mucho más trabajo. La opción B usa un asterisco en un campo que no es la sintaxis de filtro correcta, por eso se elige la A.",
+   "referencias": [
+    "c08-log-based-metrics"
+   ],
+   "notas": "Pregunta antigua con redacción poco precisa. Lo importante es la idea de métrica contadora sobre logs."
+  },
+  {
+   "numero": 120,
+   "titular": "¿Cómo correlacionas métricas de Prometheus con logs de GKE?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Hay logs en Cloud Logging y métricas de Prometheus, y se quiere correlacionarlos con alertas en tiempo real al menor costo. Cloud Monitoring puede ver las métricas de Prometheus como externas y crear métricas basadas en logs, así ambas quedan en un solo lugar con alertas. Exportar a Bigtable o BigQuery y unir con consultas añade costo y retraso. Importar métricas de logs de vuelta a Prometheus es un rodeo.",
+   "referencias": [
+    "c08-prometheus",
+    "c08-log-based-metrics"
+   ],
+   "notas": "Cuenta cuántos servicios intervienen en cada opción. Gana la que mantiene todo en Cloud Monitoring."
+  },
+  {
+   "numero": 54,
+   "titular": "¿Cómo ves el uso de memoria de una aplicación en una VM?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Compute Engine no informa la memoria interna de la VM sin ayuda, porque el hipervisor no la ve. Hay que instalar el agente de monitoreo, que hoy es el Ops Agent, y las métricas de memoria llegan a Cloud Monitoring. La biblioteca cliente sirve para métricas propias de la aplicación. Metrics Explorer y la consola solo muestran lo que ya se recoge, y la memoria del sistema operativo no está entre esos datos.",
+   "referencias": [
+    "c08-monitoring-metrics",
+    "c08-ops-agent"
+   ],
+   "notas": "Pide que digan por qué la CPU sí se ve y la memoria no."
+  },
+  {
+   "numero": 55,
+   "titular": "¿Cómo ves cuánto tardan tus consultas de BigQuery?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Quieres saber cuánto tardan cientos de consultas de BigQuery. BigQuery publica métricas de tiempos de ejecución que se grafican en Cloud Monitoring con paneles. Los slots miden capacidad, no duración. Cloud Trace sirve para latencia dentro de una aplicación instrumentada, no para consultas ejecutadas con la API de BigQuery. Es una métrica agregada, por eso Monitoring es la herramienta.",
+   "referencias": [
+    "c08-monitoring-metrics",
+    "c08-which-tool"
+   ],
+   "notas": "Contrasta métrica agregada con traza de una petición."
+  },
+  {
+   "numero": 25,
+   "titular": "¿Cómo avisas al equipo de guardia con poco desarrollo?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Hay que notificar a los ingenieros de guardia sobre una degradación y gastar poco tiempo de desarrollo. Cloud Monitoring ya ofrece métricas y políticas de alertas con canales de notificación, sin código. Una Cloud Function o Pub/Sub para evaluar umbrales exige programar y mantener la lógica. Error Reporting agrupa errores y avisa de fallos, pero no vigila degradación de recursos como latencia o saturación.",
+   "referencias": [
+    "c08-alerting",
+    "c08-suite-overview"
+   ],
+   "notas": "La clave es minimizar el desarrollo, así que gana lo nativo."
+  },
+  {
+   "numero": 235,
+   "titular": "¿Cómo te alertan cuando los errores 500 superan el 15 %?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Se quiere ser alertado cuando los errores superen el 15 % de las peticiones en una ventana de tiempo. Una política de alertas en Cloud Monitoring evalúa la métrica continuamente y notifica. Una Cloud Function activada una vez al día con Scheduler o Composer reacciona tarde y añade piezas. Mirar la pestaña Metrics y refrescar la página es manual y nadie avisa al equipo.",
+   "referencias": [
+    "c08-alerting"
+   ],
+   "notas": "Compara continuo y automático frente a diario y manual."
+  },
+  {
+   "numero": 273,
+   "titular": "¿Cómo alertas si la memoria de GKE sale de un rango?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Se pide aviso cuando la memoria media de los contenedores baje del 20 % o supere el 80 %. Cloud Monitoring recoge métricas de GKE y permite una política de alertas con umbrales por ambos lados. Una Cloud Function con kubectl top o un script en el sistema operativo hacen lo mismo con código y servidores que hay que mantener. Una función que consulta la API cada hora tarda y complica sin necesidad.",
+   "referencias": [
+    "c08-alerting"
+   ],
+   "notas": "Observa que el umbral puede ser inferior y superior a la vez."
+  },
+  {
+   "numero": 31,
+   "titular": "¿Cómo te avisan si tus usuarios no pueden acceder a la aplicación?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Quieres una alerta cuando la aplicación no está disponible para los usuarios. Un uptime check de Cloud Monitoring prueba la URL desde fuera y una política de alertas avisa si falla. Los health checks del balanceador y del grupo de instancias dirigen tráfico o recrean VMs, pero no te notifican. Las pruebas de humo se ejecutan al desplegar y no vigilan de manera continua.",
+   "referencias": [
+    "c08-alerting"
+   ],
+   "notas": "Diferencia vigilar desde fuera y chequear la salud interna de un grupo."
+  },
+  {
+   "numero": 7,
+   "titular": "¿Qué condición alerta si un proceso no corre en 5 minutos?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "El proceso de Unix está en una VM con agente de monitoreo y no puedes cambiar la aplicación para emitir métricas. Una condición de ausencia de métrica avisa cuando las métricas del proceso dejan de llegar durante la ventana indicada. Un uptime check prueba direcciones web. Un umbral necesita un valor que cruce un límite. Cloud Monitoring también tuvo una política de salud de procesos que cuenta procesos.",
+   "referencias": [
+    "c08-alerting",
+    "c08-monitoring-metrics"
+   ],
+   "notas": "Es ambigua. Existe una política de salud de procesos en la documentación, pero se mantiene la respuesta de la fuente, ausencia de métrica, porque es el tipo de condición vigente."
+  },
+  {
+   "numero": 2,
+   "titular": "¿Cómo aceleras las alertas manteniendo tu plataforma actual?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Migraste a Google Cloud y mantienes una plataforma de monitoreo cuyo sistema de notificaciones es lento. La solución es usar Cloud Logging y Cloud Monitoring, antes Stackdriver, para capturar y alertar sobre logs y luego enviarlos a la plataforma existente. Reemplazar todo es costoso. Instalar agentes no acelera el notificador. Devolver tráfico y hacer pruebas A/B no resuelve la lentitud.",
+   "referencias": [
+    "c08-alerting",
+    "c08-log-routing"
+   ],
+   "notas": "Pregunta con nombre antiguo, Stackdriver. Hoy son Cloud Logging y Cloud Monitoring."
+  },
+  {
+   "numero": 132,
+   "titular": "¿Cómo aceleras las alertas sin dejar tu monitoreo anterior?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Parte de las aplicaciones está en Google Cloud y la plataforma local avisa tarde. Usa Cloud Logging y Cloud Monitoring para capturar logs, vigilar y alertar rápido, y envía esa información a la plataforma existente. Reemplazar la plataforma ignora lo que sigue en el centro de datos. Instalar el agente de Monitoring no acelera el sistema de notificaciones. Las pruebas A/B no atacan el problema.",
+   "referencias": [
+    "c08-alerting",
+    "c08-log-routing"
+   ],
+   "notas": "Es una variante de la pregunta 2, con nombres actuales en lugar de Stackdriver."
+  },
+  {
+   "numero": 62,
+   "titular": "¿Cómo reduces el tiempo de /product-details según la traza?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "La traza muestra una llamada principal de unos 133 ms que invoca cuatro veces seguidas a /sku-details, de unos 30 ms cada una. La suma secuencial explica la latencia. Hacer las cuatro llamadas en paralelo baja el tiempo cerca de una sola llamada. Más tamaño de instancia o un disco más veloz no cambian la espera por la red entre llamadas. Guardar datos en una base reemplaza el diseño y no es necesario.",
+   "referencias": [
+    "c08-trace"
+   ],
+   "notas": "Esta pregunta tiene imagen. Pide que lean la línea de tiempo y vean si las barras se solapan."
+  },
+  {
+   "numero": 79,
+   "titular": "¿Cómo reportas la latencia de una API en varias nubes?",
+   "respuesta": [
+    "A",
+    "C"
+   ],
+   "explicacion": "El backend corre en varias nubes y se quiere un reporte de latencia de red. Un colector Zipkin recoge los datos de trazas desde cualquier entorno y Cloud Trace los analiza y genera reportes. Fluentd recoge logs, no latencia. Debugger inspecciona código en ejecución y Profiler mide uso de CPU y memoria, ninguno genera reportes de latencia entre servicios.",
+   "referencias": [
+    "c08-trace-instrumentation",
+    "c08-trace"
+   ],
+   "notas": "Son dos respuestas: una recolecta y la otra reporta."
+  },
+  {
+   "numero": 208,
+   "titular": "¿Cómo aseguras que una petición concreta quede trazada?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Con OpenTelemetry ya instrumentado, quieres que una petición específica siempre aparezca en Cloud Trace. Se agrega la cabecera X-Cloud-Trace-Context con los parámetros adecuados, que fuerza el muestreo de esa solicitud. Esperar diez minutos depende del muestreo. Enviar peticiones repetidas desde desarrollo no garantiza nada. Agregar atributos personalizados no decide qué trazas se capturan.",
+   "referencias": [
+    "c08-trace-instrumentation"
+   ],
+   "notas": "Recuerda la cabecera por su nombre completo y que o=1 fuerza la traza."
+  },
+  {
+   "numero": 254,
+   "titular": "¿Cómo encuentras qué peticiones HTTP tienen más latencia en GKE?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "En una aplicación de microservicios hay que identificar peticiones con spans de latencia alta. Instrumentar con OpenTelemetry y enviar las trazas a Cloud Trace permite ver el recorrido y el reporte de análisis. Las métricas agregadas de Monitoring no muestran el recorrido de una petición. Calcular latencia con logs manuales es laborioso. tcpdump y Wireshark capturan red de bajo nivel y no relacionan servicios.",
+   "referencias": [
+    "c08-trace",
+    "c08-trace-instrumentation"
+   ],
+   "notas": "Latencia dentro de una cadena de microservicios es trabajo de Trace."
+  },
+  {
+   "numero": 262,
+   "titular": "¿Cómo diagnosticas lentitud con APIs de terceros sin métricas?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "La aplicación llama a terceros y no reporta métricas. Para saber cuál llamada causa la lentitud hay que instrumentarla. La biblioteca de OpenTelemetry captura trazas y métricas de las llamadas salientes. El Ops Agent no entra en contenedores de GKE para esto. Reenviar la cabecera X-Cloud-Trace-Context sin instrumentar no crea datos. Prometheus necesita métricas expuestas por la aplicación.",
+   "referencias": [
+    "c08-trace-instrumentation"
+   ],
+   "notas": "Esta pregunta tiene un diagrama. Observa que la aplicación llama a tres servicios externos."
+  },
+  {
+   "numero": 314,
+   "titular": "¿Cómo encuentras cuellos de botella en microservicios bajo carga?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "En una prueba de carga sobre microservicios en Cloud Run se buscan cuellos de botella. La práctica recomendada es capturar con Cloud Trace las peticiones del cliente de carga y revisar los tiempos de cada tramo. Añadir series de tiempo en la respuesta, exponer métricas con Prometheus o registrar tiempos en logs para BigQuery obliga a medir a mano y no muestra el recorrido de la solicitud.",
+   "referencias": [
+    "c08-trace",
+    "c08-load-testing"
+   ],
+   "notas": "Une las dos ideas del capítulo: carga distribuida y trazas."
+  },
+  {
+   "numero": 61,
+   "titular": "¿Cómo diagnosticas una app lenta solo en Compute Engine?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "La aplicación va bien en local y lenta en una VM, y hay que diagnosticar. Cloud Profiler muestrea CPU y memoria en producción e indica qué funciones tardan más. Abrir un ticket no resuelve el diagnóstico. Los snapshots de Cloud Debugger, hoy retirado, miran un instante y no el consumo. Agregar logs sirve, pero requiere cambiar el código y añade ruido y trabajo manual.",
+   "referencias": [
+    "c08-profiler",
+    "c08-which-tool"
+   ],
+   "notas": "Producción distinta de local es el argumento clásico para Profiler."
+  },
+  {
+   "numero": 195,
+   "titular": "¿Cómo mides CPU y tiempos por método en un servicio Java?",
+   "respuesta": [
+    "A"
+   ],
+   "explicacion": "Se quiere medir rendimiento y uso de recursos de un microservicio en Java. Cloud Profiler mide la utilización de CPU y los tiempos por método. Debugger investiga errores, y hoy está retirado. Cloud Trace mide latencia de peticiones, no consumo de recursos. OpenCensus con métricas propias a Monitoring sirve para latencia a nivel de servicio, pero no atribuye el gasto a cada método.",
+   "referencias": [
+    "c08-profiler",
+    "c08-which-tool"
+   ],
+   "notas": "Palabras clave: recursos y método. Eso apunta a Profiler."
+  },
+  {
+   "numero": 206,
+   "titular": "¿Cómo ves qué funciones de Go gastan más CPU en GKE?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Para saber qué funciones concretas de Go consumen más CPU se necesita perfilado a nivel de código. Modificar la aplicación para capturar perfiles y analizarlos en flame graphs de Cloud Profiler lo logra. Un panel de Monitoring solo muestra CPU agregada. Fluent Bit y logs no miden funciones. Conectarte por SSH a los nodos y usar top muestra procesos, no funciones, y rompe las prácticas de GKE.",
+   "referencias": [
+    "c08-profiler"
+   ],
+   "notas": "Es una variante de la pregunta de CPU alta, pero ahora en GKE y con Go."
+  },
+  {
+   "numero": 221,
+   "titular": "¿Cómo ves qué código de Go gasta más CPU y memoria?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Un servicio de Go en GKE sube su uso de CPU y memoria y hay que ubicar el código responsable. Importar el paquete de Cloud Profiler e inicializar el agente genera flame graphs que muestran las funciones con mayor consumo. Snapshot Debugger captura variables, no consumo. OpenTelemetry y Trace muestran latencia. Un script de Python sobre timestamps de logs es manual e impreciso.",
+   "referencias": [
+    "c08-profiler"
+   ],
+   "notas": "Frente a la pregunta 278, esta incluye la opción del Snapshot Debugger."
+  },
+  {
+   "numero": 278,
+   "titular": "¿Cómo ves qué función de Go gasta más CPU y memoria?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Una aplicación en Go sobre GKE consume más CPU y memoria y quieres saber qué función es la causa. Cloud Profiler recoge perfiles continuos con bajo impacto y los muestra en flame graphs. Agregar mensajes de impresión y redesplegar exige cambiar código y no mide recursos. Un script sobre timestamps de logs es manual. OpenTelemetry y Trace miden latencia, no consumo.",
+   "referencias": [
+    "c08-profiler"
+   ],
+   "notas": "Es una variante de la pregunta 221 con otras alternativas, la respuesta es la misma idea."
+  },
+  {
+   "numero": 22,
+   "titular": "¿Qué herramienta depuraba una API en vivo sin redesplegar?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "La pregunta es histórica. Hace años la respuesta era Debug Logpoints de Stackdriver, porque inyectaban mensajes en el código en ejecución durante un tiempo sin redesplegar. Cloud Debugger se apagó el 31 de mayo de 2023, así que hoy no existe. Trace y Monitoring no entran al código. Hoy se añaden logs estructurados, se usa Profiler o Cloud Code, o el Snapshot Debugger abierto y archivado.",
+   "referencias": [
+    "c08-debugger-retired"
+   ],
+   "notas": "Avisa que esta opción es histórica. Lo que debe quedar es entender qué era un logpoint y qué se usa hoy."
+  },
+  {
+   "numero": 179,
+   "titular": "¿Qué herramienta vigilaba 12 horas el código sin redesplegar?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "Es una pregunta histórica sobre Cloud Debugger, retirado el 31 de mayo de 2023. Los logpoints permitían registrar valores en una línea de código durante un tiempo, aquí 12 horas, sin cambiar la aplicación. Los snapshots capturaban un instante, por eso no encajan con vigilar horas. Trace y Monitoring no inspeccionan variables. Hoy se usan logs estructurados nuevos y depuración con Cloud Code.",
+   "referencias": [
+    "c08-debugger-retired"
+   ],
+   "notas": "Es una variante de la 22, ahora en Compute Engine. Aclara que la opción es histórica."
+  },
+  {
+   "numero": 137,
+   "titular": "¿Cómo pruebas 5000 lecturas por segundo y hallas cuellos de botella?",
+   "respuesta": [
+    "B"
+   ],
+   "explicacion": "Hay que verificar una carga alta con infraestructura de pruebas que escale y detectar cuellos de botella. Un clúster de GKE con Locust o JMeter genera carga distribuida añadiendo Pods, y Cloud Trace muestra dónde se pierde el tiempo. Cloud Run como generador no es lo habitual y los registros de flujo de red no miden latencia. Cloud Tasks con Scheduler no escala a esa carga. Una VM con Apache Bench no escala.",
+   "referencias": [
+    "c08-load-testing",
+    "c08-trace"
+   ],
+   "notas": "Busca la opción donde el generador escala y el análisis usa Trace."
+  },
+  {
+   "numero": 255,
+   "titular": "¿Cómo configuras una prueba de carga desde varias IP en Cloud Run?",
+   "respuesta": [
+    "C"
+   ],
+   "explicacion": "La prueba necesita hilos paralelos, varias direcciones IP de origen y poder crecer con más instancias. Una plataforma de pruebas distribuida en un clúster privado de GKE lo cumple, y se añaden Pods para más usuarios. cURL en grupos de instancias de VM escala mal y es manual. Iniciar contenedores uno por uno en Cloud Shell no es escalable ni reparte direcciones de origen.",
+   "referencias": [
+    "c08-load-testing"
+   ],
+   "notas": "Es la guía oficial de pruebas distribuidas con Locust en GKE."
+  },
+  {
+   "numero": 284,
+   "titular": "¿Cómo orquestas una prueba de carga con JMeter en Cloud Run?",
+   "respuesta": [
+    "D"
+   ],
+   "explicacion": "Para una prueba con JMeter siguiendo prácticas recomendadas se instala en una VM de Compute Engine, no en una máquina local, y los logs se envían con un sink a BigQuery donde se analizan con Looker Studio. Un sink a Cloud Storage no deja consultar con SQL. Looker es una herramienta de pago de empresa, mientras que Looker Studio es la apropiada para este análisis. Probar desde tu equipo limita la carga.",
+   "referencias": [
+    "c08-load-testing",
+    "c08-sinks-commands"
+   ],
+   "notas": "Dos detalles marcan la diferencia: BigQuery como destino y Looker Studio como visor."
+  }
+ ]
+}

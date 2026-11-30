@@ -1,0 +1,136 @@
+{
+  "notas_portadilla": "PORTADILLA: Nube desde cero. ESCENARIO: este capítulo es para quien nunca abrió Google Cloud. Da el vocabulario mínimo que todos los módulos asumen: proyecto, región, zona, identidad y herramientas. DICCIONARIO: documentación general en https://cloud.google.com/docs/overview.",
+  "terminos": [
+    {"termino": "IaaS / PaaS / SaaS", "definicion": "Infraestructura, plataforma o software como servicio."},
+    {"termino": "GKE", "definicion": "Google Kubernetes Engine, Kubernetes gestionado por Google."},
+    {"termino": "IAM", "definicion": "Roles que definen quién hace qué en cada recurso."},
+    {"termino": "Cloud Shell", "definicion": "Terminal en el navegador con gcloud ya instalado."},
+    {"termino": "gcloud CLI", "definicion": "Herramienta oficial de línea de comandos de Google Cloud."},
+    {"termino": "Free Trial", "definicion": "Crédito inicial de prueba para cuentas nuevas, con plazo y monto oficiales."},
+    {"termino": "Always Free", "definicion": "Cuotas mensuales gratuitas dentro de límites oficiales."}
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "o04-cloud",
+      "subtema": "Qué es la nube",
+      "titular": "La nube alquila centros de datos de Google y se [[paga por uso]]",
+      "visual": {"imagen": "assets/photos/collected/wikimedia-google-data-center-the-dalles.jpg"},
+      "pasos": [
+        {"titulo": "Bajo demanda", "detalle": "Pides un recurso y aparece en minutos.", "icono": "bolt"},
+        {"titulo": "Pago por uso", "detalle": "Se cobra lo que corre, no lo que compras.", "icono": "payments"},
+        {"titulo": "Escala", "detalle": "Crece con el tráfico y vuelve a bajar.", "icono": "trending_up"},
+        {"titulo": "Administrado", "detalle": "Google opera el hardware y muchos servicios.", "icono": "support_agent"}
+      ],
+      "hallazgo": "un desarrollador decide qué servicio usar, no qué servidor comprar.",
+      "notas": "ESCENARIO: compara con la electricidad. Nadie construye su planta generadora, se conecta a la red y paga lo que consume. La nube es igual para servidores, bases de datos y redes. La foto muestra un centro de datos real de Google en The Dalles, Oregon. DICCIONARIO: https://cloud.google.com/docs/overview. Los precios se calculan con https://cloud.google.com/products/calculator."
+    },
+    {
+      "tipo": "matriz_capas",
+      "variante": "responsabilidad",
+      "id": "o04-models",
+      "subtema": "Modelos de servicio",
+      "titular": "Más arriba en la escala, [[menos capas]] administra tu equipo",
+      "leyenda_usuario": "Lo administra tu equipo",
+      "leyenda_proveedor": "Lo administra Google",
+      "columnas": [
+        {"titulo": "Máquinas virtuales", "subtitulo": "Compute Engine", "capas_usuario": ["Código y datos", "Ejecución", "Sistema operativo"], "capas_proveedor": ["Red y discos", "Hardware"]},
+        {"titulo": "Contenedores", "subtitulo": "GKE", "capas_usuario": ["Código y datos", "Contenedores"], "capas_proveedor": ["Nodos", "Red y discos", "Hardware"]},
+        {"titulo": "Serverless", "subtitulo": "Cloud Run", "capas_usuario": ["Código y datos"], "capas_proveedor": ["Ejecución", "Escala", "Red y discos", "Hardware"]}
+      ],
+      "notas": "ESCENARIO: es la idea más repetida del examen. Cuanto más a la derecha, menos trabajo de operación. Por eso cuando una pregunta dice minimize operational overhead, la respuesta suele estar a la derecha. DICCIONARIO: IaaS corresponde a Compute Engine, GKE es contenedores administrados y Cloud Run es serverless. En GKE Autopilot Google también administra los nodos."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "o04-hierarchy",
+      "subtema": "Jerarquía",
+      "titular": "Todo recurso vive dentro de un [[proyecto]] con permisos y facturación",
+      "idea_clave": {"etiqueta": "Regla de oro", "texto": "Los permisos se heredan hacia abajo, de la organización al recurso."},
+      "tarjetas": [
+        {"etiqueta": "Arriba", "titulo": "Organización", "detalle": "La empresa completa, ligada a su dominio.", "icono": "corporate_fare"},
+        {"etiqueta": "Agrupa", "titulo": "Carpetas", "detalle": "Áreas o entornos, como desarrollo y producción.", "icono": "folder"},
+        {"etiqueta": "Centro", "titulo": "Proyecto", "detalle": "Activa APIs, guarda recursos y se factura.", "icono": "dataset"},
+        {"etiqueta": "Abajo", "titulo": "Recursos", "detalle": "VMs, buckets, bases y servicios.", "icono": "widgets"}
+      ],
+      "notas": "ESCENARIO: dibuja un árbol. La organización es la raíz, las carpetas son ramas, los proyectos son las hojas que contienen todo. Para estudiar basta con crear un proyecto de práctica y borrarlo al terminar. DICCIONARIO: https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy. Cada proyecto tiene nombre, ID único y número."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "o04-regions",
+      "subtema": "Regiones y zonas",
+      "titular": "Regiones y zonas acercan la aplicación al usuario y [[aíslan fallas]]",
+      "visual": {"imagen": "assets/photos/collected/unsplash-a-map-of-the-world-with-pins-on-it.jpg"},
+      "pasos": [
+        {"titulo": "Región", "detalle": "Área geográfica, por ejemplo southamerica-west1.", "icono": "public"},
+        {"titulo": "Zona", "detalle": "Sitio aislado dentro de la región.", "icono": "pin_drop"},
+        {"titulo": "Servicios zonales", "detalle": "Una VM vive en una sola zona.", "icono": "dns"},
+        {"titulo": "Regionales y globales", "detalle": "Cloud Run es regional, Cloud Storage puede ser multirregional.", "icono": "language"}
+      ],
+      "hallazgo": "para alta disponibilidad, reparte la aplicación en varias zonas o regiones.",
+      "notas": "ESCENARIO: una región es una ciudad con varios edificios independientes, las zonas. Si un edificio pierde la energía, los otros siguen. El examen pregunta cómo diseñar para que una falla zonal no detenga el servicio. DICCIONARIO: lista vigente en https://cloud.google.com/about/locations. southamerica-west1 corresponde a Santiago de Chile."
+    },
+    {
+      "tipo": "capas",
+      "id": "o04-iam",
+      "subtema": "Identidad",
+      "titular": "IAM responde quién puede hacer qué sobre cada [[recurso]]",
+      "capas": [
+        {"titulo": "Quién", "icon_type": "legacy", "icon_id": "identity_and_access_management", "detalle": "Personas, grupos y cuentas de servicio."},
+        {"titulo": "Qué puede hacer", "icon_type": "legacy", "icon_id": "key_management_service", "detalle": "Un rol reúne permisos, por ejemplo leer objetos."},
+        {"titulo": "Sobre qué", "icon_type": "legacy", "icon_id": "secret_manager", "detalle": "Proyecto, bucket, base o servicio."},
+        {"titulo": "Quién lo revisa", "icon_type": "legacy", "icon_id": "cloud_audit_logs", "detalle": "Cloud Audit Logs registra cada acceso."}
+      ],
+      "notas": "ESCENARIO: compara con una credencial de oficina. La persona es quién, la tarjeta define a qué pisos entra y el edificio es el recurso. Una cuenta de servicio es la credencial de una aplicación, no de una persona. DICCIONARIO: https://cloud.google.com/iam/docs/overview. El capítulo Identidad y acceso del módulo 01 profundiza roles, cuentas de servicio y mínimo privilegio."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "o04-tools",
+      "subtema": "Herramientas",
+      "titular": "Tres comandos en [[Cloud Shell]] dejan listo un proyecto de práctica",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Elige el proyecto de práctica",
+          "gcloud config set project mi-proyecto-estudio",
+          "# 2. Activa la API que vas a usar",
+          "gcloud services enable run.googleapis.com",
+          "# 3. Revisa la configuración activa",
+          "gcloud config list"
+        ]
+      },
+      "pasos": [
+        {"titulo": "Consola", "detalle": "La interfaz web para ver y crear recursos.", "icono": "web"},
+        {"titulo": "Cloud Shell", "detalle": "Terminal en el navegador, sin instalar nada.", "icono": "terminal"},
+        {"titulo": "gcloud CLI", "detalle": "Los mismos pasos en comandos repetibles.", "icono": "code"}
+      ],
+      "hallazgo": "cada servicio necesita su API activada en el proyecto antes de usarlo.",
+      "notas": "ESCENARIO: abre Cloud Shell desde la consola y ejecuta los comandos con el grupo. La consola sirve para explorar, los comandos sirven para repetir y automatizar. DICCIONARIO: https://cloud.google.com/sdk/gcloud. Un error frecuente al empezar es llamar un servicio sin activar su API, lo que devuelve un error de servicio deshabilitado."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "o04-costs",
+      "subtema": "Costos",
+      "titular": "Tres hábitos evitan [[cobros sorpresa]] mientras estudias",
+      "idea_clave": {"etiqueta": "Importante", "texto": "Una alerta de presupuesto avisa, pero no apaga recursos por sí sola."},
+      "tarjetas": [
+        {"etiqueta": "Antes", "titulo": "Créditos gratuitos", "detalle": "Free Trial y Always Free según la página oficial.", "icono": "savings"},
+        {"etiqueta": "Durante", "titulo": "Presupuesto", "detalle": "Alertas al 50, 80 y 100 por ciento.", "icono": "notifications"},
+        {"etiqueta": "Después", "titulo": "Limpieza", "detalle": "Borra el proyecto de práctica al terminar.", "icono": "recycling"}
+      ],
+      "notas": "ESCENARIO: los laboratorios de Google Skills usan proyectos temporales, así que no cobran. Para practicar en tu propia cuenta, configura un presupuesto con alertas y borra el proyecto cuando termines. DICCIONARIO: montos y plazos vigentes del crédito de prueba y de las cuotas gratuitas en https://cloud.google.com/free. Presupuestos y alertas en https://cloud.google.com/billing/docs/how-to/budgets."
+    },
+    {
+      "tipo": "repaso",
+      "id": "o04-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: la base de Google Cloud",
+      "preguntas": [
+        {"pregunta": "¿Dónde viven todos los recursos?", "respuesta": "Dentro de un proyecto."},
+        {"pregunta": "¿Una VM es zonal o regional?", "respuesta": "Zonal, vive en una sola zona."},
+        {"pregunta": "¿Qué servicio quita más operación?", "respuesta": "Cloud Run, es serverless."},
+        {"pregunta": "¿Qué falta si una API falla al usarla?", "respuesta": "Activarla en el proyecto."}
+      ],
+      "notas": "REPASO: estas cuatro ideas aparecen en todos los módulos. Pide la respuesta antes de cada clic."
+    }
+  ]
+}

@@ -1,0 +1,1693 @@
+{
+  "notas_portadilla": "ESCENARIO: este capítulo responde cómo dejas entrar solo a quien corresponde, sin escribir tu propio sistema de seguridad. Verás roles, cuentas de servicio, métodos de autenticación, acceso de usuarios con OAuth e IAP, y cómo guardar secretos. DICCIONARIO: sigue el módulo 4 del curso Developing Applications with Google Cloud: Foundations. Al final hay 32 preguntas tipo examen. Documentación: https://cloud.google.com/iam/docs/overview",
+  "terminos": [
+    {
+      "termino": "IAM",
+      "definicion": "Identity and Access Management: roles que definen quién puede hacer qué en cada recurso."
+    },
+    {
+      "termino": "Google Workspace",
+      "definicion": "Suite de Google con correo, Drive y cuentas de empresa."
+    },
+    {
+      "termino": "Cloud Identity",
+      "definicion": "Servicio que crea usuarios y dominios de Google sin las aplicaciones de Workspace."
+    },
+    {
+      "termino": "Workload Identity",
+      "definicion": "Función de GKE que permite a una aplicación actuar como una cuenta de servicio de Google."
+    },
+    {
+      "termino": "GKE",
+      "definicion": "Google Kubernetes Engine: servicio que ejecuta contenedores en clústeres administrados."
+    },
+    {
+      "termino": "ADC",
+      "definicion": "Application Default Credentials: busca solas las credenciales de tu código en un orden fijo."
+    },
+    {
+      "termino": "token",
+      "definicion": "Código temporal que prueba que una identidad puede usar una API."
+    },
+    {
+      "termino": "OpenID Connect",
+      "definicion": "Estándar para que un proveedor de identidad confirme quién es un usuario o una carga de trabajo."
+    },
+    {
+      "termino": "Workload Identity Federation",
+      "definicion": "Federación que cambia un token de otra nube o servidor propio por acceso temporal a Google Cloud."
+    },
+    {
+      "termino": "Workforce Identity Federation",
+      "definicion": "Federación que deja a los empleados iniciar sesión con su proveedor de identidad externo."
+    },
+    {
+      "termino": "SAML",
+      "definicion": "Estándar para iniciar sesión con la cuenta de la empresa en otras aplicaciones."
+    },
+    {
+      "termino": "OAuth 2.0",
+      "definicion": "Protocolo para que una aplicación actúe en nombre de un usuario con su consentimiento."
+    },
+    {
+      "termino": "scope",
+      "definicion": "Ámbito: permiso concreto que la aplicación pide al usuario."
+    },
+    {
+      "termino": "API key",
+      "definicion": "Cadena de texto que identifica el proyecto de una aplicación, sin identificar a la persona."
+    },
+    {
+      "termino": "IAP",
+      "definicion": "Identity-Aware Proxy: verifica la identidad del usuario antes de dejarlo llegar a la aplicación."
+    },
+    {
+      "termino": "JWT",
+      "definicion": "JSON Web Token: documento firmado que lleva la identidad ya verificada."
+    },
+    {
+      "termino": "SSH",
+      "definicion": "Conexión remota cifrada para administrar un servidor."
+    },
+    {
+      "termino": "Firebase Authentication",
+      "definicion": "Servicio para registrar e identificar usuarios en apps móviles y web."
+    },
+    {
+      "termino": "Identity Platform",
+      "definicion": "Versión empresarial de Firebase Authentication, con SAML y multifactor."
+    },
+    {
+      "termino": "signed URL",
+      "definicion": "Enlace firmado que da acceso temporal a un objeto de Cloud Storage."
+    },
+    {
+      "termino": "KMS",
+      "definicion": "Key Management Service: servicio que crea y custodia llaves de cifrado."
+    },
+    {
+      "termino": "CMEK",
+      "definicion": "Llaves de cifrado administradas por el cliente en lugar de por Google."
+    },
+    {
+      "termino": "XSS",
+      "definicion": "Cross-site scripting: ataque que inyecta código en una página web."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "kpi_heroe",
+      "id": "c04-iam-overview",
+      "subtema": "Idea base",
+      "titular": "[[IAM]] responde dos preguntas: quién eres y qué puedes hacer",
+      "pregunta": "¿Cómo dejas entrar solo a quien corresponde, sin escribir tu propio sistema de seguridad?",
+      "kpis": [
+        {
+          "valor": "2 preguntas",
+          "etiqueta": "Autenticar y autorizar",
+          "evidencia": "Quién eres y qué puedes hacer",
+          "color": "azul"
+        },
+        {
+          "valor": "3 tipos",
+          "etiqueta": "Roles de IAM",
+          "evidencia": "Básico, predefinido y personalizado",
+          "color": "verde"
+        },
+        {
+          "valor": "0 llaves",
+          "etiqueta": "Meta para tus aplicaciones",
+          "evidencia": "Sin archivos JSON descargados",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: imagina la entrada de un edificio. Primero el guardia comprueba tu identidad, eso es autenticación. Luego mira la lista y decide a qué pisos puedes subir, eso es autorización. Escribir ese sistema tú mismo es arriesgado, por eso Google Cloud ofrece IAM. Al primer clic aparecen las dos preguntas, al segundo los tres tipos de rol y al tercero la meta de no usar llaves descargadas. DICCIONARIO: IAM define quién (principal) tiene qué acceso (rol) sobre qué recurso. Aplica siempre el principio de mínimo privilegio. Documentación: https://cloud.google.com/iam/docs/overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-principals",
+      "subtema": "Principales",
+      "titular": "Un [[principal]] es quien pide acceso: persona, aplicación o grupo",
+      "idea_clave": {
+        "etiqueta": "Recuerda",
+        "texto": "Los grupos y dominios organizan permisos, pero no sirven para iniciar sesión."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Persona",
+          "titulo": "Cuenta de Google",
+          "detalle": "Un desarrollador o administrador con su correo.",
+          "color_hex": "#4285F4",
+          "icono": "person"
+        },
+        {
+          "etiqueta": "Aplicación",
+          "titulo": "Cuenta de servicio",
+          "detalle": "Identidad de una aplicación, con su propio correo.",
+          "color_hex": "#34A853",
+          "icono": "smart_toy"
+        },
+        {
+          "etiqueta": "Colección",
+          "titulo": "Google Group",
+          "detalle": "Un correo que agrupa personas y cuentas de servicio.",
+          "color_hex": "#1A73E8",
+          "icono": "groups"
+        },
+        {
+          "etiqueta": "Dominio",
+          "titulo": "Google Workspace o Cloud Identity",
+          "detalle": "Agrupan todas las cuentas de tu organización.",
+          "color_hex": "#FBBC04",
+          "icono": "domain"
+        }
+      ],
+      "notas": "ESCENARIO: un principal es cualquiera que llega a la puerta con una credencial: una persona, una aplicación, un grupo o todo un dominio. Piensa en una oficina con empleados, robots de limpieza y departamentos. Primer clic: la cuenta de Google, para personas. Segundo: la cuenta de servicio, el robot. Tercero: el grupo, el departamento. Cuarto: el dominio de la empresa. DICCIONARIO: Google Workspace era G Suite. Cloud Identity ofrece el dominio sin las aplicaciones de Workspace. Grupos y dominios no tienen credenciales, solo facilitan dar permisos a muchos a la vez. Documentación: https://cloud.google.com/iam/docs/principals-overview"
+    },
+    {
+      "tipo": "capas",
+      "id": "c04-hierarchy",
+      "subtema": "Jerarquía",
+      "titular": "Los permisos se [[heredan]] hacia abajo en la jerarquía de recursos",
+      "capas": [
+        {
+          "titulo": "Organización",
+          "icono": "corporate_fare",
+          "detalle": "Raíz de la empresa: lo que das aquí llega a todo."
+        },
+        {
+          "titulo": "Carpeta",
+          "icono": "folder",
+          "detalle": "Agrupa áreas o entornos y hereda de la organización."
+        },
+        {
+          "titulo": "Proyecto",
+          "icono": "dataset",
+          "detalle": "Contiene los recursos y hereda de su carpeta."
+        },
+        {
+          "titulo": "Recurso",
+          "icono": "storage",
+          "detalle": "Un bucket, un tema o una VM: el nivel más fino."
+        }
+      ],
+      "notas": "ESCENARIO: piensa en un edificio de oficinas. La llave maestra de la organización abre todas las puertas, la de una carpeta abre un piso y la de un recurso abre un solo armario. Cada capa aparece con un clic, de arriba hacia abajo. Un permiso dado arriba baja solo, por eso conviene otorgarlo en el nivel más bajo posible. DICCIONARIO: la política efectiva es la suma de lo heredado y lo definido en el recurso. No se puede quitar abajo un permiso concedido arriba con una política de permisos normal. Documentación: https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-iam-roles",
+      "subtema": "Roles",
+      "titular": "Existen tres tipos de rol: [[básico]], predefinido y personalizado",
+      "encabezados": [
+        "Tipo",
+        "Quién lo mantiene",
+        "Ejemplo",
+        "Cuándo usarlo"
+      ],
+      "col_destacada": 3,
+      "filas": [
+        [
+          "Básico",
+          "Google",
+          "Viewer, Editor, Owner",
+          "Casi nunca en producción"
+        ],
+        [
+          "Predefinido",
+          "Google",
+          "run.invoker",
+          "Primera opción para cada servicio"
+        ],
+        [
+          "Personalizado",
+          "Tu equipo",
+          "Solo 3 permisos elegidos",
+          "Si el predefinido da de más"
+        ]
+      ],
+      "notas": "ESCENARIO: un permiso es una acción suelta, como leer una suscripción. No se asigna directo a nadie: se agrupa en un rol. Un rol básico es una llave maestra, demasiado amplia. Un rol predefinido es una llave hecha por Google para un servicio. Un rol personalizado es una llave que cortas tú. Cada fila aparece con un clic. DICCIONARIO: los permisos tienen la forma servicio.recurso.verbo, por ejemplo pubsub.subscriptions.consume. Un usuario puede tener varios roles. Crea roles personalizados solo cuando el predefinido concede más de lo necesario. Documentación: https://cloud.google.com/iam/docs/roles-overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-allow-policy",
+      "subtema": "Política de permisos",
+      "titular": "Una [[política de permisos]] une quién, qué rol y en qué recurso",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Da un rol a un grupo en el proyecto",
+          "gcloud projects add-iam-policy-binding mi-proyecto --member=\"group:staff@example.com\" --role=\"roles/compute.instanceAdmin.v1\"",
+          "# 2. Revisa quién tiene qué",
+          "gcloud projects get-iam-policy mi-proyecto",
+          "# 3. Retira el rol cuando ya no haga falta",
+          "gcloud projects remove-iam-policy-binding mi-proyecto --member=\"group:staff@example.com\" --role=\"roles/compute.instanceAdmin.v1\""
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Concede el rol",
+          "detalle": "El grupo recibe todos los permisos del rol.",
+          "icono": "group"
+        },
+        {
+          "titulo": "Revisa la política",
+          "detalle": "Lista cada rol con sus miembros.",
+          "icono": "policy"
+        },
+        {
+          "titulo": "Retira el acceso",
+          "detalle": "Quitar el rol corta el acceso a todo el grupo.",
+          "icono": "rule"
+        }
+      ],
+      "hallazgo": "otorga roles a grupos y no a personas sueltas.",
+      "notas": "ESCENARIO: una política de permisos es una lista de reglas pegada a un recurso: este grupo tiene este rol. En el ejemplo, todos los miembros del grupo Staff reciben el rol Instance Admin en el proyecto. Primer clic: concedes el rol. Segundo: lees la política. Tercero: lo retiras. Cambiar el grupo cambia el acceso de todos a la vez. DICCIONARIO: el comando add-iam-policy-binding agrega un binding, es decir, la unión de miembro y rol. Los miembros llevan prefijo user, group o serviceAccount. Documentación: https://cloud.google.com/iam/docs/granting-changing-revoking-access"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c04-least-privilege",
+      "subtema": "Mínimo privilegio",
+      "titular": "Mínimo privilegio y [[grupos]] mantienen el acceso simple y seguro",
+      "columnas": [
+        {
+          "titulo": "Solo lo necesario",
+          "color": "#4285F4",
+          "icono": "lock",
+          "vinetas": [
+            "Da lo justo para cada tarea.",
+            "Evita roles básicos en producción."
+          ]
+        },
+        {
+          "titulo": "Roles a grupos",
+          "color": "#34A853",
+          "icono": "groups",
+          "vinetas": [
+            "Una persona nueva entra al grupo.",
+            "Menos cambios que revisar."
+          ]
+        },
+        {
+          "titulo": "Nivel más bajo",
+          "color": "#FBBC04",
+          "icono": "account_tree",
+          "vinetas": [
+            "Otorga en el recurso, no en el proyecto.",
+            "No se filtra a otros."
+          ]
+        },
+        {
+          "titulo": "Un ID para el equipo",
+          "color": "#EA4335",
+          "icono": "badge",
+          "vinetas": [
+            "Usa el ID del proyecto en comandos.",
+            "El número es interno."
+          ]
+        }
+      ],
+      "notas": "ESCENARIO: es como entregar copias de llaves. Das la llave de la sala de reuniones, no la del edificio entero. Cada pilar aparece con un clic: lo justo, grupos, nivel bajo y el ID. Cuando un desarrollador cambia de equipo, mueves una persona de grupo y no editas diez recursos. DICCIONARIO: para que los equipos trabajen desde su entorno local, crea un grupo por equipo, asigna roles al grupo y comparte el ID del proyecto, que es el identificador legible. El número de proyecto es interno. Un rol dado a nivel de proyecto aplica a todos sus recursos. Documentación: https://cloud.google.com/iam/docs/using-iam-securely"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-role-examples",
+      "subtema": "Roles reales",
+      "titular": "Cada caso real pide un rol [[concreto]] en el recurso correcto",
+      "encabezados": [
+        "Escenario",
+        "Rol o solución",
+        "Dónde aplicarlo"
+      ],
+      "col_destacada": 1,
+      "filas": [
+        [
+          "Consultas con la CLI en BigQuery",
+          "Data Viewer y Job User",
+          "Proyecto o dataset"
+        ],
+        [
+          "Conectar a Cloud SQL con el proxy",
+          "Cloud SQL Client",
+          "Cuenta de servicio de la VM"
+        ],
+        [
+          "Cada usuario lee su tema de Pub/Sub",
+          "Publisher y Subscriber",
+          "El tema y la suscripción"
+        ],
+        [
+          "Cada departamento ve sus filas",
+          "Una vista por departamento",
+          "Dentro del dataset"
+        ]
+      ],
+      "notas": "ESCENARIO: aquí practicas el mínimo privilegio con casos del examen. Primer clic: para consultar en BigQuery necesitas leer datos y además crear el trabajo de consulta. Segundo: la VM que usa el proxy solo necesita conectarse, no administrar. Tercero: dar el rol en el recurso evita que un usuario lea los temas de otros. Cuarto: las vistas filtran filas por departamento. DICCIONARIO: roles/cloudsql.client incluye cloudsql.instances.connect. En Windows el proxy no admite sockets Unix. Para filas hoy existen también políticas de acceso por filas. Documentación: https://cloud.google.com/bigquery/docs/access-control"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c04-review-iam",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué rol o nivel eliges en cada caso?",
+      "preguntas": [
+        {
+          "pregunta": "Un equipo nuevo necesita acceso",
+          "respuesta": "Crea un grupo y dale el rol."
+        },
+        {
+          "pregunta": "Un permiso dado a la carpeta, ¿llega a sus proyectos?",
+          "respuesta": "Sí, los permisos se heredan hacia abajo."
+        },
+        {
+          "pregunta": "El rol predefinido da de más",
+          "respuesta": "Crea un rol personalizado."
+        },
+        {
+          "pregunta": "Cada usuario lee solo su tema",
+          "respuesta": "Otorga el rol en el recurso."
+        }
+      ],
+      "notas": "ESCENARIO: pausa de recuperación. Lee cada pregunta en voz alta, deja que el grupo responda y pulsa para revelar la respuesta. Primer clic muestra la primera respuesta, y así hasta la cuarta. Recordar activamente fija mejor que releer. DICCIONARIO: las cuatro ideas son grupos, herencia, roles personalizados y otorgar en el nivel más bajo. Si fallas una, vuelve a las láminas de roles y de mínimo privilegio antes de seguir con cuentas de servicio. Pide que justifiquen cada respuesta con una frase corta. Documentación: https://cloud.google.com/iam/docs/using-iam-securely"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-service-accounts",
+      "subtema": "Cuentas de servicio",
+      "titular": "Una cuenta de servicio es la [[identidad]] de una aplicación",
+      "idea_clave": {
+        "etiqueta": "Regla de oro",
+        "texto": "Una cuenta por aplicación, con solo los roles que necesita."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Sin contraseña",
+          "titulo": "Se identifica por correo",
+          "detalle": "Usa un par de claves, no un navegador.",
+          "color_hex": "#4285F4",
+          "icono": "key"
+        },
+        {
+          "etiqueta": "Recomendada",
+          "titulo": "Administrada por ti",
+          "detalle": "Una por aplicación, con roles mínimos.",
+          "color_hex": "#34A853",
+          "icono": "manage_accounts"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Predeterminada",
+          "detalle": "La crea Google y trae demasiado acceso.",
+          "color_hex": "#EA4335",
+          "icono": "warning"
+        },
+        {
+          "etiqueta": "Cómo se usa",
+          "titulo": "Adjuntada al recurso",
+          "detalle": "La VM o el servicio actúa con esa identidad.",
+          "color_hex": "#1A73E8",
+          "icono": "link"
+        }
+      ],
+      "notas": "ESCENARIO: una cuenta de servicio es un empleado robot. Tiene correo, pero no contraseña, y no entra por el navegador. Tu código se hace pasar por ella para llamar a las APIs sin que una persona intervenga. Cada clic muestra una tarjeta: cómo se identifica, la cuenta administrada por ti, la predeterminada que conviene evitar y el acto de adjuntarla. DICCIONARIO: Compute Engine y otros servicios crean una cuenta predeterminada, a menudo con rol Editor. Crea una cuenta propia por aplicación. Puedes crear tantas como necesites. Documentación: https://cloud.google.com/iam/docs/service-account-overview"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c04-sa-key-risks",
+      "subtema": "Llaves de cuentas de servicio",
+      "titular": "Una llave descargada trae tres [[riesgos]] y casi nunca hace falta",
+      "columnas": [
+        {
+          "titulo": "Fuga",
+          "color": "#EA4335",
+          "icono": "warning",
+          "vinetas": [
+            "Una llave subida a un repositorio público da acceso a cualquiera.",
+            "Se copia sin dejar rastro."
+          ]
+        },
+        {
+          "titulo": "Escalada",
+          "color": "#FBBC04",
+          "icono": "trending_up",
+          "vinetas": [
+            "Con la llave alguien se da más permisos.",
+            "Cambiar la llave no deshace esos permisos."
+          ]
+        },
+        {
+          "titulo": "Identidad oculta",
+          "color": "#4285F4",
+          "icono": "visibility",
+          "vinetas": [
+            "Quien usa la llave actúa como la cuenta.",
+            "Sus acciones no apuntan a una persona."
+          ]
+        }
+      ],
+      "notas": "ESCENARIO: una llave JSON es como una copia de la llave de la oficina que se puede perder en un taxi. Quien la tenga entra, y no sabes quién fue. Primer clic: fuga, por ejemplo subirla a GitHub. Segundo: escalada, el intruso usa la cuenta para darse más acceso y ese acceso queda aunque cambies la llave. Tercero: enmascara su identidad. DICCIONARIO: la llave privada es un par RSA que sirve para pedir tokens de acceso. Tener la llave equivale a conocer una contraseña. Mitigación: evita llaves y usa cuentas adjuntas o federación. Documentación: https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-impersonation",
+      "subtema": "Actuar como una cuenta",
+      "titular": "Puedes [[actuar como]] una cuenta de servicio sin descargar llaves",
+      "visual": {
+        "titulo": "Terminal local",
+        "terminal": [
+          "# 1. Permite a tu usuario crear tokens de la cuenta",
+          "gcloud iam service-accounts add-iam-policy-binding despliegue@mi-proyecto.iam.gserviceaccount.com --member=\"user:ana@example.com\" --role=\"roles/iam.serviceAccountTokenCreator\"",
+          "# 2. Configura gcloud para actuar como ella",
+          "gcloud config set auth/impersonate_service_account despliegue@mi-proyecto.iam.gserviceaccount.com",
+          "# 3. Pide un token de corta duración",
+          "gcloud auth print-access-token"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Concede el permiso",
+          "detalle": "El rol Token Creator es la llave de acceso.",
+          "icono": "key"
+        },
+        {
+          "titulo": "Activa el modo",
+          "detalle": "Cada comando usa la identidad de la cuenta.",
+          "icono": "swap_horiz"
+        },
+        {
+          "titulo": "Recibe un token",
+          "detalle": "Dura poco y no deja archivos que robar.",
+          "icono": "schedule"
+        }
+      ],
+      "hallazgo": "el acceso temporal reemplaza al archivo de llave.",
+      "notas": "ESCENARIO: es como prestar un uniforme por una hora en lugar de regalar una copia de la llave. Tu usuario recibe el rol Service Account Token Creator sobre la cuenta, y desde ahí puede pedir tokens de corta duración que actúan como ella. Primer clic: das el permiso. Segundo: configuras gcloud. Tercero: obtienes el token. DICCIONARIO: sirve, por ejemplo, para que Terraform despliegue desde tu laptop. Variable GOOGLE_OAUTH_ACCESS_TOKEN con el token. La acción queda registrada a nombre de ambas identidades. Documentación: https://cloud.google.com/iam/docs/service-account-impersonation"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c04-adc-order",
+      "subtema": "Application Default Credentials",
+      "titular": "[[ADC]] busca credenciales en un orden fijo y tu código no cambia",
+      "fases": [
+        {
+          "fase": "Variable de entorno",
+          "horizonte": "Primero",
+          "color": "#4285F4",
+          "entregable": "GOOGLE_APPLICATION_CREDENTIALS apunta a un archivo.",
+          "icono": "terminal"
+        },
+        {
+          "fase": "Credenciales de gcloud",
+          "horizonte": "Segundo",
+          "color": "#34A853",
+          "entregable": "Tu usuario, guardado por el comando de login.",
+          "icono": "person"
+        },
+        {
+          "fase": "Cuenta adjunta",
+          "horizonte": "Tercero",
+          "color": "#FBBC04",
+          "entregable": "La del recurso o la predeterminada del servicio.",
+          "icono": "link"
+        },
+        {
+          "fase": "Error",
+          "horizonte": "Si nada sirve",
+          "color": "#EA4335",
+          "entregable": "La biblioteca falla y avisa.",
+          "icono": "error"
+        }
+      ],
+      "notas": "ESCENARIO: ADC es un cartero que busca a quién entregar en tres buzones, siempre en el mismo orden. Primer clic: mira la variable de entorno. Segundo: el archivo que dejó gcloud con tus credenciales. Tercero: la cuenta adjunta al recurso, o la predeterminada del servicio. Cuarto: si no hay nada, error. Tu código no cambia al pasar del portátil a Cloud Run o GKE. DICCIONARIO: ADC significa Application Default Credentials y lo usan las Cloud Client Libraries. En producción la fuente ideal es la cuenta adjunta. Documentación: https://cloud.google.com/docs/authentication/application-default-credentials"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-choose-method",
+      "subtema": "Elegir método",
+      "titular": "El lugar donde corre tu código decide el [[método]] de autenticación",
+      "encabezados": [
+        "Dónde corre",
+        "Método recomendado",
+        "Evita"
+      ],
+      "col_destacada": 1,
+      "filas": [
+        [
+          "Tu laptop de desarrollo",
+          "gcloud auth application-default login",
+          "Llaves en el disco"
+        ],
+        [
+          "Compute Engine o Cloud Run",
+          "Cuenta de servicio adjunta",
+          "La cuenta predeterminada"
+        ],
+        [
+          "GKE",
+          "Workload Identity",
+          "Llaves en Secrets"
+        ],
+        [
+          "Otra nube o servidores propios",
+          "Federación de identidad",
+          "Llaves, salvo último recurso"
+        ]
+      ],
+      "notas": "ESCENARIO: es un árbol de decisión de una sola pregunta, ¿dónde corre tu código? Primer clic: en tu laptop, usa el comando de login para ADC con tu usuario. Segundo: en Compute Engine o Cloud Run, adjunta una cuenta de servicio propia. Tercero: en GKE, Workload Identity. Cuarto: fuera de Google Cloud, federación y, solo si no se puede, una llave. DICCIONARIO: gcloud auth login sirve para comandos gcloud, mientras que application-default login sirve para tu código. Para el examen, memoriza la fila de GKE y la de otra nube. Documentación: https://cloud.google.com/docs/authentication/provide-credentials-adc"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-attached-sa",
+      "subtema": "Cuenta adjunta",
+      "titular": "Una cuenta adjunta [[entrega]] credenciales sin guardar ninguna llave",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-assorted-metal-keys-on-a-table.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Crea una cuenta propia",
+          "detalle": "Una por aplicación y con roles mínimos.",
+          "icono": "manage_accounts"
+        },
+        {
+          "titulo": "Adjúntala al recurso",
+          "detalle": "En una VM o al desplegar en Cloud Run.",
+          "icono": "link"
+        },
+        {
+          "titulo": "ADC la encuentra",
+          "detalle": "El servidor de metadatos entrega el token.",
+          "icono": "cloud_sync"
+        },
+        {
+          "titulo": "Nada que copiar",
+          "detalle": "Sin archivo, sin pasos manuales ni rotación.",
+          "icono": "lock"
+        }
+      ],
+      "hallazgo": "es la forma preferida de dar credenciales en producción.",
+      "notas": "ESCENARIO: las llaves de la foto son lo que no quieres repartir. Con una cuenta adjunta la VM o el servicio recibe su identidad automáticamente, como un empleado con credencial de edificio que nadie puede copiar. Primer clic: creas la cuenta. Segundo: la adjuntas. Tercero: ADC la encuentra. Cuarto: no hay nada que filtrar. DICCIONARIO: en Compute Engine reemplaza la cuenta predeterminada de la VM. En Cloud Run se indica al desplegar con la opción de cuenta de servicio. Para el examen, la respuesta segura es usar ADC con la cuenta de la instancia y no un archivo P12 ni JSON. Documentación: https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances"
+    },
+    {
+      "tipo": "arquitectura",
+      "id": "c04-cross-project",
+      "subtema": "Entre proyectos",
+      "titular": "Una cuenta del [[proyecto A]] publica en el tema del proyecto B",
+      "servicios_2026": [
+        {
+          "servicio": "Compute Engine",
+          "funcion_cotidiana": "VM con cuenta del proyecto A",
+          "icon_type": "core",
+          "icon_id": "compute-engine",
+          "zona": "1. Proyecto A"
+        },
+        {
+          "servicio": "Cloud IAM",
+          "funcion_cotidiana": "Rol Publisher en el tema",
+          "icon_type": "category",
+          "icon_id": "security-identity",
+          "zona": "2. Permiso"
+        },
+        {
+          "servicio": "Pub/Sub",
+          "funcion_cotidiana": "Tema del proyecto B",
+          "icon_type": "category",
+          "icon_id": "data-analytics",
+          "zona": "3. Proyecto B"
+        }
+      ],
+      "resumen": "La cuenta vive en A y el permiso se concede sobre el tema en B, sin compartir llaves.",
+      "notas": "ESCENARIO: tu aplicación en el proyecto A debe publicar en un tema del proyecto B. Es como un mensajero de la empresa A al que la empresa B le da pase en su recepción. Primer clic: la VM con su cuenta adjunta. Segundo: en el tema de B añades esa cuenta como Publisher. Tercero: el tema acepta el mensaje. DICCIONARIO: una cuenta de servicio puede recibir roles en otros proyectos. No hace falta crear una cuenta en B ni copiar claves. Usa el rol roles/pubsub.publisher en el tema. Documentación: https://cloud.google.com/pubsub/docs/access-control"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-workload-identity",
+      "subtema": "Workload Identity",
+      "titular": "[[Workload Identity]] da a cada aplicación de GKE su propia identidad",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Activa Workload Identity en el clúster",
+          "gcloud container clusters update mi-cluster --workload-pool=mi-proyecto.svc.id.goog",
+          "# 2. Permite que la cuenta de Kubernetes actúe como la de Google",
+          "gcloud iam service-accounts add-iam-policy-binding app-gsa@mi-proyecto.iam.gserviceaccount.com --role=roles/iam.workloadIdentityUser --member=\"serviceAccount:mi-proyecto.svc.id.goog[default/app-ksa]\"",
+          "# 3. Anota la cuenta de Kubernetes",
+          "kubectl annotate serviceaccount app-ksa --namespace default iam.gke.io/gcp-service-account=app-gsa@mi-proyecto.iam.gserviceaccount.com"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Activa en el clúster",
+          "detalle": "Crea el grupo de identidades del proyecto.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Une las dos cuentas",
+          "detalle": "La de Kubernetes puede actuar como la de Google.",
+          "icono": "swap_horiz"
+        },
+        {
+          "titulo": "Anota y listo",
+          "detalle": "ADC hace el resto sin tocar el código.",
+          "icono": "task_alt"
+        }
+      ],
+      "hallazgo": "una identidad por aplicación y cero llaves en el clúster.",
+      "notas": "ESCENARIO: dentro del clúster viven muchas aplicaciones y cada una necesita su propio pase. Workload Identity conecta la cuenta de servicio de Kubernetes con una cuenta de servicio de Google, y el sistema cambia solo los tokens. Primer clic: activas la función en el clúster. Segundo: autorizas la unión. Tercero: anotas la cuenta de Kubernetes. DICCIONARIO: el rol de la unión es roles/iam.workloadIdentityUser. Evita usar la cuenta de los nodos, porque todas las aplicaciones comparten sus permisos. Para el examen, memoriza el orden: activar, unir y anotar. Documentación: https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c04-gke-options",
+      "subtema": "GKE sin llaves",
+      "titular": "En GKE descarta llaves guardadas y [[cuentas de nodo]] compartidas",
+      "criterios": [
+        {
+          "criterio": "Credencial",
+          "actual": "Llave JSON en un Secret de Kubernetes",
+          "propuesta": "Tokens cortos que emite Workload Identity",
+          "delta": "Sin llaves",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Alcance",
+          "actual": "Cuenta del nodo para todos los Pods",
+          "propuesta": "Una cuenta por aplicación",
+          "delta": "Mínimo privilegio",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Rotación",
+          "actual": "Manual y propensa a olvidos",
+          "propuesta": "Automática",
+          "delta": "Un solo paso",
+          "delta_color": "azul"
+        }
+      ],
+      "notas": "ESCENARIO: compara dos formas de dar acceso a Cloud Storage o BigQuery desde un clúster. Arriba, lo que muchos hacen hoy: guardar una llave en un Secret o usar la cuenta del nodo. Abajo, la propuesta con Workload Identity. Cada fila aparece con un clic. DICCIONARIO: un Secret de Kubernetes solo codifica en base64, no cifra por sí mismo. Una llave en Secret Manager sigue siendo una llave que hay que rotar. La cuenta de los nodos concede sus permisos a todos los Pods del nodo. El examen casi siempre prefiere Workload Identity. Documentación: https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c04-workload-federation",
+      "subtema": "Federación de cargas",
+      "titular": "La [[federación]] cambia un token externo por acceso a Google Cloud",
+      "fases": [
+        {
+          "fase": "Tu proveedor emite un token",
+          "horizonte": "Paso 1",
+          "color": "#4285F4",
+          "entregable": "Otra nube o servidor propio con OpenID Connect.",
+          "icono": "token"
+        },
+        {
+          "fase": "Google lo valida",
+          "horizonte": "Paso 2",
+          "color": "#34A853",
+          "entregable": "Workload Identity Federation confía en ese proveedor.",
+          "icono": "verified_user"
+        },
+        {
+          "fase": "Recibes un token corto",
+          "horizonte": "Paso 3",
+          "color": "#FBBC04",
+          "entregable": "Un token de acceso de Google Cloud.",
+          "icono": "schedule"
+        },
+        {
+          "fase": "Actúas como una cuenta",
+          "horizonte": "Paso 4",
+          "color": "#1A73E8",
+          "entregable": "Llamas a las APIs sin llaves.",
+          "icono": "swap_horiz"
+        }
+      ],
+      "notas": "ESCENARIO: tu aplicación vive en otra nube o en tus servidores. En lugar de entregarle una llave, Google acepta el pase de ese proveedor, como una aduana que reconoce el pasaporte de otro país. Cada paso aparece con un clic: tu proveedor emite un token, Google lo valida, recibes un token corto y actúas como la cuenta de servicio. DICCIONARIO: el proveedor debe soportar OpenID Connect o SAML. La federación elimina la necesidad de custodiar y rotar llaves. Úsala también en canalizaciones externas como Terraform Cloud, que es la respuesta más segura. Documentación: https://cloud.google.com/iam/docs/workload-identity-federation"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-workforce-federation",
+      "subtema": "Federación de personas",
+      "titular": "[[Workforce Identity Federation]] deja entrar a empleados con su proveedor",
+      "encabezados": [
+        "Federación",
+        "Para quién",
+        "Para qué sirve"
+      ],
+      "col_destacada": 2,
+      "filas": [
+        [
+          "De cargas de trabajo",
+          "Aplicaciones fuera de Google Cloud",
+          "Llamar a APIs sin llaves"
+        ],
+        [
+          "De personal",
+          "Empleados y consola de Google Cloud",
+          "Entrar con tu proveedor y mostrar nombre y foto"
+        ]
+      ],
+      "notas": "ESCENARIO: tu empresa ya tiene usuarios y grupos en un proveedor de identidad externo y no quiere duplicarlos. Con Workforce Identity Federation los empleados entran a la consola con esa cuenta. Primer clic: la federación para aplicaciones. Segundo: la federación para personas. DICCIONARIO: el mapeo de atributos copia datos del proveedor, como nombre y foto, para personalizar el inicio de sesión. Soporta OpenID Connect y SAML. No uses cuentas de servicio para personas, porque están pensadas para máquinas. Documentación: https://cloud.google.com/iam/docs/workforce-identity-federation"
+    },
+    {
+      "tipo": "matriz_capas",
+      "variante": "responsabilidad",
+      "id": "c04-key-responsibility",
+      "subtema": "Quién cuida la credencial",
+      "titular": "Cada método reparte distinto quién [[cuida]] la credencial",
+      "leyenda_usuario": "Lo cuida tu equipo",
+      "leyenda_proveedor": "Lo cuida Google Cloud",
+      "columnas": [
+        {
+          "titulo": "Llave descargada",
+          "subtitulo": "Último recurso",
+          "capas_usuario": [
+            "Guardar el archivo",
+            "Rotar la llave",
+            "Evitar fugas",
+            "Roles mínimos"
+          ],
+          "capas_proveedor": []
+        },
+        {
+          "titulo": "Cuenta adjunta",
+          "subtitulo": "Compute Engine y Cloud Run",
+          "capas_usuario": [
+            "Roles mínimos"
+          ],
+          "capas_proveedor": [
+            "Entrega del token",
+            "Renovación"
+          ]
+        },
+        {
+          "titulo": "Workload Identity",
+          "subtitulo": "GKE",
+          "capas_usuario": [
+            "Unir las cuentas",
+            "Roles mínimos"
+          ],
+          "capas_proveedor": [
+            "Cambio de tokens",
+            "Renovación"
+          ]
+        }
+      ],
+      "notas": "ESCENARIO: mira cuánto trabajo queda de tu lado. Con una llave descargada todo es tuyo: guardarla, rotarla, evitar fugas. Con una cuenta adjunta Google entrega y renueva el token y tú solo defines roles. Con Workload Identity hay un paso de unión, y el resto lo hace Google. Cada columna aparece con un clic. DICCIONARIO: si tienes que usar llaves, sube tu propia clave pública en lugar de descargar la privada, no las incluyas en código ni binarios y aplica roles mínimos. Documentación: https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-oauth-flow",
+      "subtema": "OAuth 2.0",
+      "titular": "[[OAuth 2.0]] permite actuar en nombre de un usuario con su permiso",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-close-up-of-a-padlock-on-a-door.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Tu app pide acceso",
+          "detalle": "Usa un ID de cliente OAuth y un ámbito (scope) concreto.",
+          "icono": "login"
+        },
+        {
+          "titulo": "El usuario consiente",
+          "detalle": "Ve la pantalla de consentimiento y decide.",
+          "icono": "verified_user"
+        },
+        {
+          "titulo": "Recibes un código",
+          "detalle": "Tu servidor lo cambia por un token de acceso.",
+          "icono": "swap_horiz"
+        },
+        {
+          "titulo": "Llamas a la API",
+          "detalle": "El token actúa solo dentro del ámbito aprobado.",
+          "icono": "api"
+        }
+      ],
+      "hallazgo": "nunca pidas la contraseña del usuario, pide su consentimiento.",
+      "notas": "ESCENARIO: tu aplicación quiere guardar un archivo en el Google Drive de cada usuario. Es como pedir a un vecino que te deje entrar solo a su garaje: él decide y tú no ves sus llaves. Primer clic: tu app pide acceso con un ID de cliente OAuth y un ámbito. Segundo: el usuario ve la pantalla de consentimiento. Tercero: recibes un código de autorización y lo cambias por un token. Cuarto: llamas a la API. DICCIONARIO: el ámbito drive.file limita el acceso a archivos creados o abiertos por la app. Una cuenta de servicio no sirve para esto. El código solo no llama a la API. Documentación: https://cloud.google.com/docs/authentication/end-user"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-api-keys",
+      "subtema": "Tipos de credencial",
+      "titular": "Una [[API key]] identifica la aplicación, pero no a la persona",
+      "encabezados": [
+        "Credencial",
+        "Quién representa",
+        "Qué tan segura es"
+      ],
+      "col_destacada": 2,
+      "filas": [
+        [
+          "API key",
+          "La aplicación y su proyecto",
+          "Baja: una fuga da acceso largo, solo para APIs de lectura"
+        ],
+        [
+          "Token de usuario",
+          "Una persona con consentimiento",
+          "Mejor: caduca y respeta sus permisos"
+        ],
+        [
+          "Token de cuenta de servicio",
+          "Una aplicación o carga de trabajo",
+          "Mejor: depende de sus roles"
+        ]
+      ],
+      "notas": "ESCENARIO: hay tres formas de autorizar una llamada a una API de Google. Una API key es como un sello de la empresa en un sobre: dice de qué proyecto viene, pero no quién lo envía. Primer clic: la API key, útil para facturación y cuotas, pero una filtración da acceso duradero. Segundo: el token de un usuario, que caduca. Tercero: el token de una cuenta de servicio. DICCIONARIO: la mayoría de las APIs de Google no aceptan API keys. Úsalas solo en APIs de lectura y baja sensibilidad, con restricciones. Documentación: https://cloud.google.com/docs/authentication/api-keys"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-http-errors",
+      "subtema": "Diagnóstico",
+      "titular": "Un [[401]] pide credenciales y un [[403]] dice que faltan permisos",
+      "idea_clave": {
+        "etiqueta": "Pista de examen",
+        "texto": "Con un 403 la credencial llegó bien, así que revisa primero los roles."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "401",
+          "titulo": "Sin credencial válida",
+          "detalle": "Falta el token o la llave dejó de servir.",
+          "color_hex": "#FBBC04",
+          "icono": "key"
+        },
+        {
+          "etiqueta": "403",
+          "titulo": "Sin permiso",
+          "detalle": "Te identificaron, pero tu rol no alcanza.",
+          "color_hex": "#EA4335",
+          "icono": "lock"
+        },
+        {
+          "etiqueta": "404",
+          "titulo": "No existe",
+          "detalle": "Cambió la ruta del objeto o el nombre.",
+          "color_hex": "#4285F4",
+          "icono": "search"
+        }
+      ],
+      "notas": "ESCENARIO: un guardia te detiene en tres casos distintos. Primer clic: no mostraste credencial, es un 401. Segundo: mostraste credencial válida, pero tu nombre no está en la lista, es un 403. Tercero: preguntas por una sala que no existe, es un 404. DICCIONARIO: en una aplicación local que llama a Cloud Storage y recibe 403, la causa probable es que cambiaron los permisos del rol de la cuenta de servicio. Una llave rotada que no se actualizó suele fallar antes, al pedir el token. Una ruta cambiada da 404 y un corte de red da errores de conexión. Documentación: https://cloud.google.com/storage/docs/json_api/v1/status-codes"
+    },
+    {
+      "tipo": "arquitectura",
+      "id": "c04-iap-web",
+      "subtema": "Identity-Aware Proxy",
+      "titular": "[[IAP]] verifica la identidad antes de que la solicitud llegue a tu app",
+      "servicios_2026": [
+        {
+          "servicio": "Cloud Load Balancing",
+          "funcion_cotidiana": "Recibe el tráfico web",
+          "icon_type": "category",
+          "icon_id": "networking",
+          "zona": "1. Entrada"
+        },
+        {
+          "servicio": "Identity-Aware Proxy",
+          "funcion_cotidiana": "Comprueba usuario y grupo",
+          "icon_type": "category",
+          "icon_id": "security-identity",
+          "zona": "2. Identidad"
+        },
+        {
+          "servicio": "Compute Engine",
+          "funcion_cotidiana": "Tu aplicación valida el JWT",
+          "icon_type": "core",
+          "icon_id": "compute-engine",
+          "zona": "3. Aplicación"
+        }
+      ],
+      "resumen": "El empleado usa una URL pública, sin red privada virtual, y tu código no gestiona contraseñas.",
+      "notas": "ESCENARIO: IAP es un portero en la puerta de tu aplicación. Revisa quién eres y si estás en la lista antes de dejarte pasar, y no hace falta cambiar el código ni usar una red privada virtual. Primer clic: el balanceador recibe el tráfico. Segundo: IAP comprueba usuario y grupo. Tercero: tu aplicación recibe un JWT firmado y puede verificarlo. DICCIONARIO: IAP funciona con Cloud Load Balancing o con App Engine y Cloud Run. Se asigna el rol IAP-secured Web App User a un grupo. Sirve a empleados que viajan, porque la autenticación va por HTTPS. Documentación: https://cloud.google.com/iap/docs/concepts-overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-iap-tcp",
+      "subtema": "IAP para conexiones",
+      "titular": "IAP también protege [[SSH]] sin IP pública ni servidor bastión",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Permite el rango de IAP en el firewall",
+          "gcloud compute firewall-rules create allow-iap-ssh --network=default --allow=tcp:22 --source-ranges=35.235.240.0/20",
+          "# 2. Conéctate por SSH a una VM privada",
+          "gcloud compute ssh mi-vm --zone=us-central1-a --tunnel-through-iap",
+          "# 3. Abre un puerto local hacia una VM",
+          "gcloud compute start-iap-tunnel mi-vm 3306 --local-host-port=localhost:3306 --zone=us-central1-a"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Abre solo IAP",
+          "detalle": "El firewall acepta el rango de IAP, no internet.",
+          "icono": "shield"
+        },
+        {
+          "titulo": "SSH por túnel",
+          "detalle": "Entras con tu identidad y sin bastión.",
+          "icono": "terminal"
+        },
+        {
+          "titulo": "Otros puertos",
+          "detalle": "Llega a bases de datos u otros servicios.",
+          "icono": "lan"
+        }
+      ],
+      "hallazgo": "las VMs privadas se administran sin exponer el puerto 22.",
+      "notas": "ESCENARIO: tus servidores no tienen IP pública, pero a veces debes entrar a hacer mantenimiento. Con IAP TCP forwarding el túnel pasa por Google, que primero verifica quién eres, sin abrir el puerto 22 a internet ni mantener un bastión. Primer clic: permites el rango de IAP. Segundo: SSH con tunnel-through-iap. Tercero: túnel a otro puerto, por ejemplo para usar Cloud SQL Auth Proxy desde una VM. DICCIONARIO: el rol es IAP-secured Tunnel User. El rango 35.235.240.0/20 es el de IAP. Documentación: https://cloud.google.com/iap/docs/using-tcp-forwarding"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-identity-platform",
+      "subtema": "Usuarios de tu app",
+      "titular": "[[Identity Platform]] suma funciones empresariales a Firebase Authentication",
+      "encabezados": [
+        "Servicio",
+        "Quién lo usa",
+        "Ofrece"
+      ],
+      "col_destacada": 2,
+      "filas": [
+        [
+          "Firebase Authentication",
+          "Apps móviles y web",
+          "Contraseñas, teléfono, Google, Apple y GitHub con bibliotecas listas"
+        ],
+        [
+          "Identity Platform",
+          "Clientes empresariales",
+          "Lo mismo, más SAML, OpenID Connect y multifactor"
+        ]
+      ],
+      "notas": "ESCENARIO: tu aplicación necesita registrar usuarios finales sin que escribas el inicio de sesión desde cero. Firebase Authentication ofrece las pantallas, los SDKs y proveedores como Google, Apple o GitHub. Primer clic: la opción para apps. Segundo: Identity Platform, el mismo motor con funciones para empresas. DICCIONARIO: tras iniciar sesión recibes el perfil y un token para usar con OAuth 2.0 y OpenID Connect en tu backend. Identity Platform añade SAML, multifactor, multiusuario o tenants y la integración con IAP. Documentación: https://cloud.google.com/identity-platform/docs/product-comparison"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-signed-urls",
+      "subtema": "Acceso delegado",
+      "titular": "Una [[signed URL]] da acceso temporal a un objeto sin cuenta de Google",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Firma una URL válida por 10 minutos",
+          "gcloud storage sign-url gs://mi-bucket/informe.pdf --duration=10m --impersonate-service-account=firmante@mi-proyecto.iam.gserviceaccount.com",
+          "# 2. Quien reciba el enlace descarga el archivo",
+          "curl -o informe.pdf \"URL_FIRMADA\""
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Firma con una cuenta",
+          "detalle": "La URL hereda sus permisos sobre el objeto.",
+          "icono": "edit_note"
+        },
+        {
+          "titulo": "Comparte el enlace",
+          "detalle": "Cualquiera con la URL accede hasta que caduque.",
+          "icono": "link"
+        }
+      ],
+      "hallazgo": "es acceso delegado y temporal, no una forma de identificar a alguien.",
+      "notas": "ESCENARIO: es como un boleto de cine con hora de vencimiento. No necesitas registrar al espectador, solo comprobar que el boleto es válido. Una cuenta con permiso sobre el objeto firma la URL y fija cuánto dura. Primer clic: generas el enlace. Segundo: otra persona lo usa sin tener cuenta de Google. DICCIONARIO: las signed URLs sirven para dar acceso temporal a objetos de Cloud Storage y se pueden firmar sin descargar llaves usando la suplantación de una cuenta de servicio. No sirven para autenticar una cuenta de servicio ante otros productos. Documentación: https://cloud.google.com/storage/docs/access-control/signed-urls"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-secret-manager",
+      "subtema": "Secret Manager",
+      "titular": "[[Secret Manager]] guarda contraseñas y llaves en un solo lugar",
+      "idea_clave": {
+        "etiqueta": "Regla de oro",
+        "texto": "Nunca guardes secretos en archivos sueltos ni en el código fuente."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Qué guarda",
+          "titulo": "Secretos",
+          "detalle": "Texto o datos binarios, con IAM para decidir quién accede.",
+          "color_hex": "#4285F4",
+          "icono": "key_vertical"
+        },
+        {
+          "etiqueta": "Cambios",
+          "titulo": "Versiones",
+          "detalle": "Cada versión es inmutable y puede tener datos distintos.",
+          "color_hex": "#34A853",
+          "icono": "history"
+        },
+        {
+          "etiqueta": "Dónde vive",
+          "titulo": "Nombre global",
+          "detalle": "Los datos pueden quedar en una región elegida.",
+          "color_hex": "#1A73E8",
+          "icono": "public"
+        },
+        {
+          "etiqueta": "Control",
+          "titulo": "Auditoría",
+          "detalle": "Cada lectura o cambio genera un registro.",
+          "color_hex": "#FBBC04",
+          "icono": "fact_check"
+        }
+      ],
+      "notas": "ESCENARIO: las claves de acceso a una base de datos suelen acabar en archivos dispersos, como llaves pegadas bajo la maceta. Secret Manager es una caja fuerte central. Primer clic: el secreto, que puede ser texto o binario. Segundo: las versiones, que no se editan y se pueden desactivar. Tercero: el nombre es global y los datos se ubican en una región. Cuarto: la auditoría registra cada acceso. DICCIONARIO: quien lee necesita roles/secretmanager.secretAccessor. Por defecto solo el propietario del proyecto crea y accede. Se integra con Cloud KMS. Documentación: https://cloud.google.com/secret-manager/docs/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-secret-commands",
+      "subtema": "Secret Manager en práctica",
+      "titular": "Crear, autorizar y leer un secreto cuesta [[tres comandos]]",
+      "visual": {
+        "titulo": "Cloud Shell",
+        "terminal": [
+          "# 1. Crea el secreto con su primera versión",
+          "echo -n \"clave-inicial\" | gcloud secrets create db-password --data-file=- --replication-policy=automatic",
+          "# 2. Autoriza a la cuenta de la aplicación",
+          "gcloud secrets add-iam-policy-binding db-password --member=\"serviceAccount:mi-app@mi-proyecto.iam.gserviceaccount.com\" --role=\"roles/secretmanager.secretAccessor\"",
+          "# 3. Lee la versión más reciente",
+          "gcloud secrets versions access latest --secret=db-password"
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Crea el secreto",
+          "detalle": "La réplica automática lo guarda en cualquier región.",
+          "icono": "upload"
+        },
+        {
+          "titulo": "Da acceso mínimo",
+          "detalle": "Solo la cuenta de la app lo puede leer.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Lee con latest",
+          "detalle": "Alias de la versión más nueva, o un número fijo.",
+          "icono": "visibility"
+        }
+      ],
+      "hallazgo": "el rol secretAccessor basta para leer, sin administrar nada.",
+      "notas": "ESCENARIO: crear el secreto es como abrir una casilla en la caja fuerte. Primer clic: lo creas con su primera versión. La política automática permite almacenarlo en cualquier región y la política administrada por el usuario te deja elegirlas. Segundo: das el rol de lectura solo a la cuenta de la aplicación. Tercero: lees con el alias latest. DICCIONARIO: en código, el nombre del recurso es projects/ID/secrets/NOMBRE/versions/N, con versiones numeradas 1, 2, 3 o latest. Se puede crear con consola, gcloud o biblioteca cliente. Documentación: https://cloud.google.com/secret-manager/docs/creating-and-accessing-secrets"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c04-secret-rotation",
+      "subtema": "Rotación",
+      "titular": "Rotar un secreto es agregar una [[versión]] nueva, sin editar la anterior",
+      "fases": [
+        {
+          "fase": "Agrega una versión",
+          "horizonte": "Paso 1",
+          "color": "#4285F4",
+          "entregable": "Guarda solo el valor nuevo, por ejemplo la contraseña.",
+          "icono": "upload"
+        },
+        {
+          "fase": "latest la sirve",
+          "horizonte": "Paso 2",
+          "color": "#34A853",
+          "entregable": "Las apps que usan latest la reciben sin cambiar código.",
+          "icono": "autorenew"
+        },
+        {
+          "fase": "Espera la caché",
+          "horizonte": "Paso 3",
+          "color": "#FBBC04",
+          "entregable": "Si cachean 15 minutos, todas se actualizan solas.",
+          "icono": "schedule"
+        },
+        {
+          "fase": "Desactiva la vieja",
+          "horizonte": "Paso 4",
+          "color": "#1A73E8",
+          "entregable": "Después de la caché, retira la versión anterior.",
+          "icono": "rule"
+        }
+      ],
+      "notas": "ESCENARIO: cambiar la cerradura sin dejar a nadie fuera. Primer clic: agregas una versión con el valor nuevo. Segundo: las aplicaciones que piden latest la reciben sin redeploy. Tercero: la caché de 15 minutos de cada app hace que el cambio sea gradual y sin caída. Cuarto: desactivas la versión anterior cuando todas migraron. DICCIONARIO: no fijes un número de versión en el código si quieres rotar sin desplegar. Guarda en el secreto solo lo que cambia, para no romper aplicaciones que aún cachean el usuario viejo. Secret Manager también puede avisar con temas de Pub/Sub para rotar. Documentación: https://cloud.google.com/secret-manager/docs/secret-rotation"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-secret-delivery",
+      "subtema": "Entrega al contenedor",
+      "titular": "Variable de entorno o [[volumen]]: cada modo lee el secreto distinto",
+      "encabezados": [
+        "Modo",
+        "Cuándo lee el valor",
+        "Mejor para"
+      ],
+      "col_destacada": 2,
+      "filas": [
+        [
+          "Variable de entorno",
+          "Una vez, al iniciar la instancia",
+          "Valores que casi no cambian"
+        ],
+        [
+          "Volumen montado",
+          "Cada vez que se lee el archivo",
+          "Secretos con rotación frecuente"
+        ]
+      ],
+      "notas": "ESCENARIO: tienes dos formas de entregar la contraseña a un servicio de Cloud Run. Primer clic: variable de entorno, como un papel que lees al llegar a trabajar y no vuelves a mirar. Segundo: volumen montado, un archivo que se abre cada vez que lo necesitas y por eso refleja versiones nuevas. DICCIONARIO: en Cloud Run se usa la opción set-secrets, por ejemplo DB_PASSWORD=db-password:latest para variable y /secrets/db=db-password:latest para volumen. Con una variable fijada a latest se necesita una instancia nueva para ver el cambio. La cuenta del servicio necesita secretAccessor. Documentación: https://cloud.google.com/run/docs/configuring/services/secrets"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-kms-separation",
+      "subtema": "Cloud KMS",
+      "titular": "En [[Cloud KMS]] quien administra las llaves no puede usarlas",
+      "idea_clave": {
+        "etiqueta": "Separación de funciones",
+        "texto": "Aloja las llaves en su propio proyecto y no asignes propietario a ese proyecto."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Qué es",
+          "titulo": "Cloud KMS",
+          "detalle": "Crea y gestiona llaves de cifrado para tus datos.",
+          "color_hex": "#4285F4",
+          "icono": "key"
+        },
+        {
+          "etiqueta": "Para qué",
+          "titulo": "Llaves del cliente",
+          "detalle": "Cumple una política de cifrar con llaves propias (CMEK).",
+          "color_hex": "#34A853",
+          "icono": "encrypted"
+        },
+        {
+          "etiqueta": "Cómo",
+          "titulo": "Proyecto aparte",
+          "detalle": "Las llaves viven fuera del proyecto que las usa.",
+          "color_hex": "#1A73E8",
+          "icono": "folder"
+        }
+      ],
+      "notas": "ESCENARIO: en un banco, quien guarda la llave de la bóveda no es quien decide qué dinero entra. Eso es separación de funciones. Primer clic: Cloud KMS crea y custodia llaves. Segundo: las llaves del cliente, abreviadas CMEK, cifran tus datos en otros servicios. Tercero: el proyecto de KMS es distinto del proyecto de las aplicaciones y no tiene Owner. DICCIONARIO: otorga el rol cloudkms.admin a un equipo de seguridad y cloudkms.cryptoKeyEncrypterDecrypter a las cuentas que cifran. Secret Manager puede cifrar con KMS. Documentación: https://cloud.google.com/kms/docs/separation-of-duties"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-web-security-scanner",
+      "subtema": "Análisis de seguridad",
+      "titular": "[[Web Security Scanner]] busca XSS y bibliotecas vulnerables en tu aplicación",
+      "idea_clave": {
+        "etiqueta": "Nombre anterior",
+        "texto": "Antes se llamaba Cloud Security Scanner. Es una función de Security Command Center."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Dónde",
+          "titulo": "Aplicaciones desplegadas",
+          "detalle": "Revisa App Engine, GKE y Compute Engine.",
+          "color_hex": "#4285F4",
+          "icono": "web"
+        },
+        {
+          "etiqueta": "Qué detecta",
+          "titulo": "XSS y más",
+          "detalle": "Scripts inyectados, contenido mixto y bibliotecas desactualizadas.",
+          "color_hex": "#EA4335",
+          "icono": "bug_report"
+        },
+        {
+          "etiqueta": "Cómo",
+          "titulo": "Rastrea tu sitio",
+          "detalle": "Recorre los enlaces como un usuario y reporta hallazgos.",
+          "color_hex": "#34A853",
+          "icono": "search"
+        }
+      ],
+      "notas": "ESCENARIO: heredaste una aplicación web y no sabes si es vulnerable. Web Security Scanner la recorre como un visitante curioso y te dice qué puertas están mal cerradas. Primer clic: revisa aplicaciones ya desplegadas. Segundo: detecta XSS, contenido mixto y bibliotecas con vulnerabilidades conocidas. Tercero: rastrea los enlaces. DICCIONARIO: XSS es cross-site scripting. No lo confundas con Cloud Armor, que filtra tráfico, ni con Error Reporting o Debugger, que sirven para fallos en ejecución. Para el examen, relaciona XSS con este servicio. Documentación: https://cloud.google.com/security-command-center/docs/concepts-web-security-scanner-overview"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c04-review-end",
+      "subtema": "Repaso final",
+      "titular": "Repaso rápido: ¿qué método de acceso eliges en cada caso?",
+      "preguntas": [
+        {
+          "pregunta": "Aplicación en una VM que llama a otra API de Google",
+          "respuesta": "Cuenta de servicio adjunta y ADC."
+        },
+        {
+          "pregunta": "Aplicación en GKE que lee Cloud Storage",
+          "respuesta": "Workload Identity, sin llaves."
+        },
+        {
+          "pregunta": "Empleados de la empresa entran a una app interna",
+          "respuesta": "IAP con un grupo autorizado."
+        },
+        {
+          "pregunta": "Cambiar la contraseña de un secreto sin caída",
+          "respuesta": "Agrega una versión y lee latest."
+        }
+      ],
+      "notas": "ESCENARIO: último repaso del capítulo. Lee cada situación, deja que el grupo conteste y revela la respuesta con un clic. Si dudas en una, la regla general es evitar llaves, dar el mínimo acceso y guardar secretos en Secret Manager. DICCIONARIO: las cuatro respuestas resumen el capítulo: cuenta adjunta con ADC, Workload Identity en GKE, IAP para aplicaciones web internas y versiones con latest para rotar. Después de este repaso comienzan las 32 preguntas tipo examen. Anota cuál respuesta dudaste y repasa su lámina. Documentación: https://cloud.google.com/docs/authentication"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 145,
+      "titular": "¿Cómo das acceso a varios equipos siguiendo buenas prácticas?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El escenario pide dar acceso eficiente a varios equipos. La opción C asigna roles a grupos, así que sumar o quitar personas no obliga a tocar cada permiso, y entrega el ID del proyecto, que es el identificador legible que usan la consola y los comandos. A y B asignan roles persona por persona. B y D usan el número del proyecto, que es un valor interno.",
+      "referencias": [
+        "c04-least-privilege",
+        "c04-iam-roles"
+      ],
+      "notas": "Pregunta primero qué conviene asignar, personas o grupos, y qué identificador usan los comandos.",
+      "evidencia": "https://cloud.google.com/iam/docs/using-iam-securely"
+    },
+    {
+      "numero": 123,
+      "titular": "¿Cómo limitas a cada usuario a su propio tema de Pub/Sub?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Cada usuario debe publicar y leer solo en su tema y su suscripción. La opción A concede los roles Publisher y Subscriber directamente sobre esos recursos, que es el mínimo privilegio. B los da en el proyecto y permitiría acceder a todos los temas. C da permisos de creación, no de uso. D usa una sola cuenta de servicio y no distingue entre usuarios.",
+      "referencias": [
+        "c04-role-examples",
+        "c04-hierarchy"
+      ],
+      "notas": "Recuerda que un rol dado más arriba se hereda hacia todos los recursos de abajo.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/access-control"
+    },
+    {
+      "numero": 65,
+      "titular": "¿Qué roles necesita una cuenta que consulta BigQuery desde la CLI?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "La consulta lee datos y además crea un trabajo de consulta, así que la cuenta necesita BigQuery Data Viewer para leer y BigQuery Job User para ejecutar. B incluye Data Editor, que permite modificar datos y excede lo necesario, y no trae permiso para crear trabajos. C y D cambian la estructura de datos sin corregir el permiso que falta.",
+      "referencias": [
+        "c04-role-examples",
+        "c04-least-privilege"
+      ],
+      "notas": "Pide que nombren los dos permisos: leer los datos y crear el trabajo.",
+      "evidencia": "https://cloud.google.com/bigquery/docs/access-control"
+    },
+    {
+      "numero": 105,
+      "titular": "¿Qué rol mínimo necesita la VM que usa Cloud SQL Auth Proxy?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El proxy solo necesita conectarse a la instancia con la cuenta de servicio de la VM. Cloud SQL Client incluye exactamente ese permiso, por eso cumple el mínimo privilegio. Editor y Owner de proyecto son roles básicos, muy amplios. Cloud SQL Editor permite administrar instancias, algo que una aplicación no necesita para conectarse.",
+      "referencias": [
+        "c04-role-examples",
+        "c04-iam-roles"
+      ],
+      "notas": "Pregunta si la aplicación administra la base o solo se conecta.",
+      "evidencia": "https://cloud.google.com/sql/docs/mysql/roles-and-permissions"
+    },
+    {
+      "numero": 310,
+      "titular": "¿Qué permiso mínimo usa el proxy de Cloud SQL en Windows?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Con una cuenta personalizada y mínimo privilegio, un rol personalizado con cloudsql.instances.connect basta para conectar, y el proxy se inicia con el nombre de conexión de la instancia. B falla porque los sockets Unix no existen en Windows. C da permisos de edición innecesarios. D, con rol de solo lectura, no incluye el permiso de conexión.",
+      "referencias": [
+        "c04-role-examples",
+        "c04-iam-roles"
+      ],
+      "notas": "La clave está en el sistema operativo y en el permiso exacto, no en el rol más conocido.",
+      "evidencia": "https://cloud.google.com/sql/docs/mysql/connect-auth-proxy"
+    },
+    {
+      "numero": 30,
+      "titular": "¿Cómo limitas cada departamento a sus propias filas en BigQuery?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Se pide el menor número de pasos. La opción C crea una vista por departamento dentro del dataset Master y da acceso solo a esa vista, sin copiar datos. A añade datasets y vistas autorizadas, más trabajo. B copia datos con una canalización por departamento y D separa tablas, lo que duplica información. Hoy también existen políticas de acceso por filas.",
+      "referencias": [
+        "c04-role-examples",
+        "c04-least-privilege"
+      ],
+      "notas": "Esta pregunta toca datos. Pide comparar pasos de configuración y datos duplicados.",
+      "evidencia": "https://cloud.google.com/bigquery/docs/row-level-security-intro"
+    },
+    {
+      "numero": 69,
+      "titular": "¿Cómo entregas credenciales de forma segura a una VM?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Una VM puede obtener credenciales de su cuenta de servicio adjunta mediante ADC, sin guardar ningún archivo. C copia una llave a mano y D sube un JSON al repositorio, dos formas de filtrar credenciales. A, los enlaces firmados, dan acceso temporal a objetos, no autentican una cuenta de servicio ante los productos.",
+      "referencias": [
+        "c04-attached-sa",
+        "c04-adc-order"
+      ],
+      "notas": "Pregunta cuál opción no deja ningún archivo con credenciales en el disco.",
+      "evidencia": "https://cloud.google.com/docs/authentication/application-default-credentials"
+    },
+    {
+      "numero": 77,
+      "titular": "¿Cómo publica una VM del proyecto A en un tema del B?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La VM usa una cuenta de servicio del proyecto A y esa cuenta recibe el rol Publisher sobre el tema, que está en el proyecto B. Así no se comparten llaves. A y C conceden el rol en el proyecto equivocado. C y D usan una llave privada como credencial, algo que se evita con una cuenta adjunta.",
+      "referencias": [
+        "c04-cross-project",
+        "c04-attached-sa"
+      ],
+      "notas": "Dibuja los dos proyectos y pregunta dónde vive la cuenta y dónde se concede el permiso.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/access-control"
+    },
+    {
+      "numero": 159,
+      "titular": "¿Qué causa un 403 desde una aplicación local hacia Cloud Storage?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un 403 significa que la solicitud llegó identificada pero sin permiso. Lo más coherente es que cambiaron los permisos del rol de la cuenta de servicio, opción B. Una llave rotada y no actualizada falla al autenticar y suele dar un error de credenciales, no 403. Una ruta cambiada devuelve 404 y una caída del Interconnect produce errores de conexión.",
+      "referencias": [
+        "c04-http-errors",
+        "c04-service-accounts"
+      ],
+      "notas": "La fuente marcaba la llave rotada. Verifica con los códigos 401, 403 y 404. Queda cierta ambigüedad en el enunciado.",
+      "evidencia": "https://cloud.google.com/storage/docs/json_api/v1/status-codes"
+    },
+    {
+      "numero": 200,
+      "titular": "¿Cómo despliegas con Terraform desde tu laptop sin llaves?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Tu usuario ya tiene el rol Service Account Token Creator, así que puede actuar como la cuenta de servicio con tokens de corta duración, sin llaves. B usa esa suplantación. A descarga una llave JSON a disco. C usa tus credenciales personales, no la cuenta de servicio exigida. D sigue guardando una llave, ahora en Vault.",
+      "referencias": [
+        "c04-impersonation",
+        "c04-sa-key-risks"
+      ],
+      "notas": "Hazles ver que el rol de Token Creator es la pista central del enunciado.",
+      "evidencia": "https://cloud.google.com/iam/docs/service-account-impersonation"
+    },
+    {
+      "numero": 104,
+      "titular": "¿Cómo da una aplicación de GKE acceso a Spanner sin llaves?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Workload Identity deja que los Pods actúen como una cuenta de servicio de Google con tokens temporales, sin llaves y casi sin cambios de código porque ADC lo resuelve. B guarda credenciales en Secrets y exige rotarlas. C conecta la red, pero no autentica. D usa KMS, que cifra llaves y no entrega identidad.",
+      "referencias": [
+        "c04-workload-identity",
+        "c04-gke-options"
+      ],
+      "notas": "Pregunta qué elimina el almacenamiento de credenciales dentro del clúster.",
+      "evidencia": "https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+    },
+    {
+      "numero": 115,
+      "titular": "¿Cómo accede un Pod de GKE a servicios de Google Cloud?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La práctica recomendada es ejecutar el Pod con una cuenta de servicio de Google mediante Workload Identity, así no hay llaves de larga vida. A da a todos los Pods del nodo los permisos de la cuenta del nodo. C guarda una llave en un Secret. D usa el control de acceso de Kubernetes, que gobierna el clúster y no las APIs de Google Cloud.",
+      "referencias": [
+        "c04-workload-identity",
+        "c04-gke-options"
+      ],
+      "notas": "Compara el alcance de la cuenta del nodo con el de una cuenta por aplicación.",
+      "evidencia": "https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+    },
+    {
+      "numero": 148,
+      "titular": "¿Qué dos pasos configuran la autenticación en un clúster de GKE?",
+      "respuesta": [
+        "B",
+        "E"
+      ],
+      "explicacion": "Se necesitan activar Workload Identity en el clúster y vincular la cuenta de Kubernetes con la cuenta de Google mediante el rol de usuario de Workload Identity. A usa la cuenta del nodo, demasiado amplia. C y D guardan llaves en un servicio de secretos, justo lo que se quiere evitar. El rol real se llama iam.workloadIdentityUser.",
+      "referencias": [
+        "c04-workload-identity",
+        "c04-gke-options"
+      ],
+      "notas": "El nombre del rol en la opción E está abreviado en la fuente, pero la idea es la vinculación.",
+      "evidencia": "https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+    },
+    {
+      "numero": 191,
+      "titular": "¿Cómo usa un Pod las credenciales con rotación automática?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Se pide configurar una sola vez, con llaves que rotan solas y guardadas de forma cifrada. Workload Identity entrega tokens temporales a los Pods y no usa archivos de llave, así que cumple todo. B y C exportan una llave, que hay que rotar a mano y se guarda en un Secret o en el código. D mueve la llave a otro almacén sin eliminarla.",
+      "referencias": [
+        "c04-workload-identity",
+        "c04-key-responsibility"
+      ],
+      "notas": "Pregunta cuál opción no requiere exportar ninguna llave.",
+      "evidencia": "https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+    },
+    {
+      "numero": 214,
+      "titular": "¿Cómo das a un clúster de GKE acceso a BigQuery?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "La práctica de Google es crear una cuenta de servicio de Google, una de Kubernetes, activar Workload Identity y referenciar la cuenta de Kubernetes en el Deployment. A, B y C usan una llave JSON, ya sea en Secret Manager o en un Secret, y obligan a rotarla y protegerla manualmente.",
+      "referencias": [
+        "c04-workload-identity",
+        "c04-gke-options"
+      ],
+      "notas": "Aunque la llave esté en Secret Manager, sigue siendo una llave que hay que custodiar.",
+      "evidencia": "https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+    },
+    {
+      "numero": 337,
+      "titular": "¿Cómo lee un microservicio de GKE objetos de Cloud Storage?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "La opción D describe Workload Identity: una cuenta de Kubernetes vinculada por política a la cuenta de servicio de IAM y anotada con su nombre. A da los permisos a todo el grupo de nodos. B y C guardan una llave, cifrada o en base64, que aún debe protegerse y rotarse. Con D no hay llaves y el acceso es mínimo.",
+      "referencias": [
+        "c04-workload-identity",
+        "c04-gke-options"
+      ],
+      "notas": "Comparen alcance y llaves entre las cuatro opciones.",
+      "evidencia": "https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+    },
+    {
+      "numero": 327,
+      "titular": "¿Cómo autentica Terraform Cloud en Google Cloud con más seguridad?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Terraform Cloud corre fuera de Google Cloud, por lo que la federación de identidad de cargas de trabajo es lo más seguro: intercambia un token externo por acceso temporal y no hay llaves. A y B montan infraestructura nueva en Google Cloud. D importa una llave de cuenta de servicio, que es un secreto de larga vida.",
+      "referencias": [
+        "c04-workload-federation",
+        "c04-key-responsibility"
+      ],
+      "notas": "Pregunta dónde corre Terraform Cloud y qué evita la federación.",
+      "evidencia": "https://cloud.google.com/iam/docs/workload-identity-federation"
+    },
+    {
+      "numero": 308,
+      "titular": "¿Cómo entran los empleados a la consola con su proveedor externo?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Workforce Identity Federation permite iniciar sesión en la consola con un proveedor de identidad externo y el mapeo de atributos trae nombre y foto. B usa cuentas de servicio, que son para máquinas. C usa federación de cargas de trabajo, pensada para aplicaciones. D obliga a crear cuentas de Google duplicadas.",
+      "referencias": [
+        "c04-workforce-federation",
+        "c04-workload-federation"
+      ],
+      "notas": "Distingue federación de personas y de cargas de trabajo.",
+      "evidencia": "https://cloud.google.com/iam/docs/workforce-identity-federation"
+    },
+    {
+      "numero": 27,
+      "titular": "¿Cómo escribe una app en el Drive de cada usuario?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "La aplicación actúa en nombre de cada usuario, así que necesita un ID de cliente OAuth y el ámbito drive.file para obtener un token por usuario. B y D usan delegación de dominio, que opera dentro de un solo dominio de Workspace. C y D usan la cuenta de App Engine, y la aplicación corre en Compute Engine y necesita permiso individual.",
+      "referencias": [
+        "c04-oauth-flow",
+        "c04-api-keys"
+      ],
+      "notas": "Pregunta quién debe dar el permiso, la aplicación o cada usuario.",
+      "evidencia": "https://cloud.google.com/docs/authentication/end-user"
+    },
+    {
+      "numero": 134,
+      "titular": "¿Qué credencial necesita una web para guardar en Drive de usuarios?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Para pedir permiso a cada usuario y guardar archivos en su Drive se crea un ID de cliente OAuth. Una API key solo identifica el proyecto. Un token SAML sirve para inicio de sesión federado, no para autorizar la API de Drive. Una cuenta de servicio no puede actuar en nombre de usuarios concretos.",
+      "referencias": [
+        "c04-oauth-flow",
+        "c04-api-keys"
+      ],
+      "notas": "Recuerda la tabla de credenciales: quién representa cada una.",
+      "evidencia": "https://cloud.google.com/docs/authentication/end-user"
+    },
+    {
+      "numero": 218,
+      "titular": "¿Qué flujo usa un servidor web para llamar APIs en nombre del usuario?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El servidor debe actuar en nombre de cada usuario con su identidad de Google. El flujo OAuth 2.0 de código de autorización lleva al usuario a la pantalla de consentimiento, recibe un código y lo cambia en el servidor por un [[token de acceso]]. Pedir la contraseña viola el modelo, y el código solo no sirve para llamar la API.",
+      "referencias": [
+        "c04-oauth-flow"
+      ],
+      "notas": "Los cuatro pasos de cada opción son largos, por eso la pregunta usa tres láminas: enunciado, alternativas en dos columnas y respuesta. Pide al grupo que encuentre el paso que falla en A, B y C antes de revelar."
+    },
+    {
+      "numero": 78,
+      "titular": "¿Cómo verificas que un empleado pertenece a Finanzas?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "IAP, con restricción a un grupo de Google, autentica al usuario y comprueba su pertenencia. Tu aplicación valida el JWT que IAP añade a cada solicitud. B pide certificados de cliente, innecesarios. C y D usan Cloud Armor, que filtra por IP pero no identifica usuarios ni grupos. G Suite hoy se llama Google Workspace.",
+      "referencias": [
+        "c04-iap-web",
+        "c04-principals"
+      ],
+      "notas": "Pide distinguir quién eres, que lo hace IAP, de desde dónde llegas, que filtra Cloud Armor.",
+      "evidencia": "https://cloud.google.com/iap/docs/concepts-overview"
+    },
+    {
+      "numero": 99,
+      "titular": "¿Cómo autentican desde cualquier lugar los empleados de la empresa?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Con un balanceador de carga web e IAP restringido al dominio de la empresa, cualquier empleado entra con su cuenta de Google Workspace desde donde esté. A depende de una IP corporativa y C de una red privada virtual, que obligan a estar en la red. D usa un nombre secreto, que no autentica a nadie.",
+      "referencias": [
+        "c04-iap-web",
+        "c04-principals"
+      ],
+      "notas": "Resalta la frase desde cualquier lugar y descarta lo que depende de la red.",
+      "evidencia": "https://cloud.google.com/iap/docs/concepts-overview"
+    },
+    {
+      "numero": 128,
+      "titular": "¿Cómo proteges una app interna para empleados que viajan?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "IAP protege la aplicación en su dirección pública, autentica a los empleados y casi no obliga a cambiar el código. A exige programar la autenticación en cada solicitud. C y D construyen un proxy propio en Compute Engine, más complejo y con más piezas que mantener.",
+      "referencias": [
+        "c04-iap-web",
+        "c04-choose-method"
+      ],
+      "notas": "Pregunta cuál opción cambia menos la aplicación.",
+      "evidencia": "https://cloud.google.com/iap/docs/concepts-overview"
+    },
+    {
+      "numero": 267,
+      "titular": "¿Cómo evitas programar login y gestionar certificados en GKE?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "IAP con Cloud Load Balancing aporta la autenticación gestionada y los certificados administrados por Google se encargan del cifrado del tráfico, sin escribir ese código. A y B dependen de componentes que tú debes operar, como un controlador Ingress propio o cert-manager. C usa Cloud Endpoints, que gestiona APIs, no el acceso de usuarios a una web.",
+      "referencias": [
+        "c04-iap-web",
+        "c04-attached-sa"
+      ],
+      "notas": "Busca la opción que cubre las dos necesidades con servicios administrados.",
+      "evidencia": "https://cloud.google.com/iap/docs/enabling-kubernetes-howto"
+    },
+    {
+      "numero": 101,
+      "titular": "¿Cómo das SSH a VMs privadas según las buenas prácticas?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Las VMs sin IP pública quedan tras un balanceador HTTP(S) para el tráfico web, y el SSH de mantenimiento entra por el reenvío de IAP, sin abrir el puerto 22 a internet. A no cubre el tráfico web seguro. B expone todas las VMs. D agrega un bastión público que hay que mantener y proteger.",
+      "referencias": [
+        "c04-iap-tcp",
+        "c04-iap-web"
+      ],
+      "notas": "Pregunta qué opción evita exponer el puerto 22.",
+      "evidencia": "https://cloud.google.com/iap/docs/using-tcp-forwarding"
+    },
+    {
+      "numero": 356,
+      "titular": "¿Cómo pruebas contra Cloud SQL sin IP externa, de forma segura?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Cloud SQL ya no tiene IP externa, así que una VM en la misma red, accesible con el reenvío de IAP y con Cloud SQL Auth Proxy, permite probar con datos actuales y sin exponer puertos. A copia datos y no son los más recientes. B monta una red privada virtual costosa. C autoriza una IP pública que ya no existe.",
+      "referencias": [
+        "c04-iap-tcp",
+        "c04-role-examples"
+      ],
+      "notas": "Une dos ideas: túnel por IAP y conexión con el proxy de Cloud SQL.",
+      "evidencia": "https://cloud.google.com/sql/docs/mysql/connect-auth-proxy"
+    },
+    {
+      "numero": 230,
+      "titular": "¿Cómo entregas un secreto a un contenedor de GKE de forma segura?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "La opción D guarda el secreto en Secret Manager y usa Workload Identity para que el Pod lo lea con su cuenta, sin llaves. A usa un Secret de Kubernetes, que solo está codificado. B cifra Secrets pero sigue en el clúster. C guarda el secreto en Cloud KMS, que es para llaves, y exporta una llave JSON.",
+      "referencias": [
+        "c04-secret-manager",
+        "c04-workload-identity"
+      ],
+      "notas": "Pregunta dónde se guarda el secreto y cómo se autentica el Pod.",
+      "evidencia": "https://cloud.google.com/secret-manager/docs/overview"
+    },
+    {
+      "numero": 335,
+      "titular": "¿Cómo rotas un secreto de Cloud Run sin caída?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Se guarda solo la contraseña nueva y las aplicaciones leen la versión latest, que cacheada 15 minutos se actualiza sin redeploy. A también cambia el usuario, lo que rompe a las aplicaciones que aún cachean el valor viejo. B solo lee al inicio. D fija una versión y exige redeploy en una ventana de mantenimiento.",
+      "referencias": [
+        "c04-secret-rotation",
+        "c04-secret-delivery"
+      ],
+      "notas": "Fíjate en el detalle de la caché de 15 minutos y en qué parte del secreto cambia.",
+      "evidencia": "https://cloud.google.com/secret-manager/docs/secret-rotation"
+    },
+    {
+      "numero": 173,
+      "titular": "¿Cómo separas funciones al usar Cloud KMS con llaves propias?",
+      "respuesta": [
+        "A",
+        "B"
+      ],
+      "explicacion": "Para separar funciones, Cloud KMS se aprovisiona en su propio proyecto y ese proyecto no tiene propietario, de modo que nadie controla todo el material criptográfico. C lo coloca en el proyecto que usa las llaves. D y E dan administración a propietarios del proyecto que usa las llaves, y se pierde la separación.",
+      "referencias": [
+        "c04-kms-separation",
+        "c04-secret-manager"
+      ],
+      "notas": "Recuerda: proyecto aparte y sin Owner.",
+      "evidencia": "https://cloud.google.com/kms/docs/separation-of-duties"
+    },
+    {
+      "numero": 58,
+      "titular": "¿Qué servicio busca XSS en una app de App Engine heredada?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Web Security Scanner, antes Cloud Security Scanner, rastrea aplicaciones desplegadas y detecta XSS, contenido mixto y bibliotecas vulnerables. Cloud Armor, que aparece como Cloud Amor, filtra tráfico. Debugger y Error Reporting, antes de Stackdriver, ayudan con fallos en ejecución, no analizan vulnerabilidades.",
+      "referencias": [
+        "c04-web-security-scanner"
+      ],
+      "notas": "Menciona el nombre anterior del servicio para que lo reconozcan en exámenes antiguos.",
+      "evidencia": "https://cloud.google.com/security-command-center/docs/concepts-web-security-scanner-overview"
+    },
+    {
+      "numero": 184,
+      "titular": "¿Qué servicio revisa XSS y bibliotecas vulnerables en GKE?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Web Security Scanner rastrea la aplicación en ejecución y detecta XSS y bibliotecas con vulnerabilidades conocidas, también en GKE. Cloud Armor es un firewall de aplicaciones web. Debugger y Error Reporting analizan comportamiento y errores, no seguridad. Web Security Scanner es la opción que cubre esa revisión dentro de Security Command Center.",
+      "referencias": [
+        "c04-web-security-scanner"
+      ],
+      "notas": "Cierra el capítulo conectando el nombre del servicio con la tarea.",
+      "evidencia": "https://cloud.google.com/security-command-center/docs/concepts-web-security-scanner-overview"
+    }
+  ]
+}

@@ -23,10 +23,10 @@ python scripts/build_decks.py
 
 | Deck | Source | Status |
 |---|---|---|
-| Overview of the certification and the path | `content/00-overview/` | Draft |
-| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | Draft |
+| Overview of the certification and the path | `content/00-overview/` | 43 slides, five chapters |
+| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 697 slides, nine chapters, 242 questions |
 
-Each quiz slide shows the question in English, as in the exam. Click 1 marks the right answer, click 2 shows the Spanish explanation and a button to the slide that teaches the concept. When the source of the question marked another answer, the slide says so, and `docs/reports/` lists every case for review.
+Each quiz slide shows the question in English, as in the exam. Click 1 marks the right answer, click 2 shows the Spanish explanation and a button to the slide that teaches the concept. When the source of the question marked another answer, the slide says so, and `docs/reports/01-foundations-quiz.md` lists every case for review with the slide of each question.
 
 ## How it works
 
