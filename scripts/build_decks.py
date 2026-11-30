@@ -180,6 +180,25 @@ def badges(lam: dict[str, Any], caso: dict[str, Any] | None, where: str, errors:
     return slide
 
 
+DIFFICULTY_WORDS = {"fácil", "media", "medio", "difícil", "baja", "bajo", "alta", "alto"}
+
+
+def semaforo_errors(lam: dict[str, Any], source: str) -> list[str]:
+    """A tabla cell, card text or option that is only a difficulty or intensity word needs a semaforo cell."""
+    found: list[tuple[str, Any]] = []
+    for r, row in enumerate(lam.get("filas") or [], 1):
+        if isinstance(row, list):
+            found += [(f"celda de tabla fila {r}, columna {c}", cell) for c, cell in enumerate(row, 1)]
+    for c, card in enumerate(lam.get("tarjetas") or [], 1):
+        if isinstance(card, dict):
+            found += [(f"tarjeta {c}, campo '{k}'", v) for k, v in card.items() if k in ("titulo", "detalle", "texto")]
+    for o, option in enumerate(lam.get("opciones") or [], 1):
+        found.append((f"opción {o}", option.get("texto") if isinstance(option, dict) else option))
+    form = '{"semaforo": "verde|amarillo|rojo", "texto": "..."}'
+    return [f"{source} lámina '{lam.get('id') or lam.get('titular', '-')}': {element} dice solo '{text}', usa una celda semáforo {form}"
+            for element, text in found if isinstance(text, str) and text.strip().lower().rstrip(".") in DIFFICULTY_WORDS]
+
+
 def cadence_errors(deck: str, archivo: str, slides: list[dict[str, Any]], k: int) -> list[str]:
     """Report a run of k + 2 slides from the chapter without a prediccion, once per run."""
     errors: list[str] = []
@@ -221,6 +240,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     def push(lam: dict[str, Any]) -> None:
         nonlocal estudio
         laminas.append(lam)
+        errors.extend(semaforo_errors(lam, origin["archivo"]))
         if origins is not None:
             origins.append(dict(origin))
         estudio += SLIDE_MINUTES.get(lam["tipo"], 1.0)
