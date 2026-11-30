@@ -5,20 +5,8 @@
   "notas": "MAPA: bloque 3 de 8. ESCENARIO: Eventarc es la segunda herramienta de coreografía. Verás de dónde vienen sus eventos, cómo se declara un disparador y cuándo conviene sobre Pub/Sub. DICCIONARIO: las láminas con la marca Más allá del curso cubren filtros, comandos y audit logs, que el examen sí pregunta. Referencia: https://cloud.google.com/eventarc/docs/overview",
   "terminos": [
     {
-      "termino": "Eventarc",
-      "definicion": "Servicio gestionado que lleva eventos de un origen a un destino."
-    },
-    {
       "termino": "Cloud Audit Logs",
       "definicion": "Registro de las llamadas a las API de Google Cloud."
-    },
-    {
-      "termino": "API",
-      "definicion": "Interfaz para que un programa use otro servicio."
-    },
-    {
-      "termino": "HTTP",
-      "definicion": "Protocolo con el que se piden y envían datos en la web."
     },
     {
       "termino": "CloudEvents",
@@ -35,18 +23,6 @@
     {
       "termino": "methodName",
       "definicion": "Nombre del método de API que se llamó."
-    },
-    {
-      "termino": "Cloud Run",
-      "definicion": "Servicio de Google Cloud que ejecuta contenedores sin servidores."
-    },
-    {
-      "termino": "Cloud Storage",
-      "definicion": "Servicio de Google Cloud que guarda archivos en buckets."
-    },
-    {
-      "termino": "bucket",
-      "definicion": "Contenedor de archivos dentro de Cloud Storage."
     }
   ],
   "laminas": [
@@ -147,7 +123,7 @@
           "detalle": "Entrega un CloudEvent"
         }
       ],
-      "notas": "ESCENARIO: Eventarc es el portero que aplica una regla y manda el aviso por el canal correcto. Por dentro usa Pub/Sub por su fiabilidad y su observabilidad, pero crea y administra los temas y las suscripciones por ti. Tu servicio solo debe aceptar peticiones HTTP. Cada clic muestra un paso. DICCIONARIO: un disparador, o trigger, es una regla con origen, filtros y destino. Referencia: https://cloud.google.com/eventarc/docs/overview"
+      "notas": "ESCENARIO: piensa en una tienda en línea que contrata a un operador logístico. Tú defines la regla del envío y el operador usa sus propios camiones. Eventarc hace lo mismo con Pub/Sub, por su fiabilidad y su observabilidad, y crea y administra los temas y las suscripciones por ti. Tu servicio solo debe aceptar peticiones HTTP. Cada clic muestra un paso. DICCIONARIO: un disparador, o trigger, es una regla con origen, filtros y destino. Referencia: https://cloud.google.com/eventarc/docs/overview"
     },
     {
       "tipo": "prediccion",
@@ -179,20 +155,20 @@
       "kpis": [
         {
           "valor": "1 formato",
-          "etiqueta": "CloudEvents",
+          "etiqueta": "Para todos los orígenes",
           "evidencia": "Describe cualquier evento de la misma forma",
           "color": "azul"
         },
         {
-          "valor": "7+ lenguajes",
-          "etiqueta": "SDKs disponibles",
+          "valor": "Varios",
+          "etiqueta": "Lenguajes con SDK",
           "evidencia": "Python, JavaScript, Java, Go, Ruby y más",
           "color": "verde"
         },
         {
-          "valor": "0 lectores",
-          "etiqueta": "Código extra por origen",
-          "evidencia": "El mismo manejo para todo evento",
+          "valor": "v1.0",
+          "etiqueta": "Versión de la especificación",
+          "evidencia": "Estándar de la CNCF, no solo de Google",
           "color": "oscuro"
         }
       ],
@@ -233,7 +209,7 @@
       "id": "c03-eventarc-filters",
       "subtema": "Filtros",
       "mas_alla": true,
-      "titular": "Los [[filtros]] limitan qué eventos llegan a tu servicio",
+      "titular": "El disparador directo de [[Cloud Storage]] filtra por bucket, no por archivo",
       "tarjetas": [
         {
           "etiqueta": "type",
@@ -250,21 +226,14 @@
           "icono": "storage"
         },
         {
-          "etiqueta": "resourceName",
+          "etiqueta": "Audit logs",
           "titulo": "Un archivo concreto",
-          "detalle": "En audit logs, con un patrón de ruta.",
+          "detalle": "Usa resourceName con un patrón de ruta.",
           "color_hex": "#FBBC04",
           "icono": "description"
-        },
-        {
-          "etiqueta": "Cuenta de servicio",
-          "titulo": "Identidad del disparador",
-          "detalle": "Necesita eventReceiver y llamar a Cloud Run.",
-          "color_hex": "#EA4335",
-          "icono": "key"
         }
       ],
-      "notas": "ESCENARIO: sin filtros tu servicio recibiría un aviso por cada objeto de cada bucket. Con filtros solo suena el timbre cuando importa. Cada clic muestra un filtro. DICCIONARIO: los filtros se pasan como pares atributo igual valor. El atributo type fija la clase del evento y bucket elige el bucket. En disparadores de audit logs, resourceName admite un patrón de ruta para apuntar a un archivo. La cuenta de servicio del disparador necesita el rol roles/eventarc.eventReceiver y permiso run.invoker sobre el destino. Referencia: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-gcloud"
+      "notas": "ESCENARIO: sin filtros tu servicio recibiría un aviso por cada objeto de cada bucket. Con filtros solo suena el timbre cuando importa. Cada clic muestra un filtro. DICCIONARIO: los filtros se pasan como pares atributo igual valor. En un disparador directo de Cloud Storage solo filtras por type y bucket. Para apuntar a un archivo hay que usar un disparador de audit logs y filtrar resourceName con un patrón de ruta. La cuenta de servicio del disparador se ve en la lámina del comando. Referencia: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-gcloud"
     },
     {
       "tipo": "codigo_paso",
@@ -347,7 +316,7 @@
       "tipo": "arbol_decision",
       "id": "c03-eventarc-choose-source",
       "subtema": "Elegir el origen",
-      "titular": "Elige cómo reaccionar a un evento según su [[origen]]",
+      "titular": "Prefiere el evento [[directo]] y usa audit logs cuando el servicio no lo envía",
       "arbol": {
         "pregunta": "¿El servicio envía eventos directos?",
         "si": {
@@ -381,24 +350,24 @@
     },
     {
       "tipo": "prediccion",
-      "id": "c03-predict-audit-trigger",
+      "id": "c03-predict-secret-access",
       "subtema": "Predice",
-      "titular": "Predice: ¿cómo etiquetas cada máquina virtual nueva sin cambiar su creación?",
+      "titular": "Predice: ¿cómo reaccionas cuando alguien lee un secreto en Secret Manager?",
       "consigna": "Piensa tu respuesta antes del clic.",
       "opciones": [
         {
-          "texto": "Disparador de Audit Logs hacia una función",
+          "texto": "Disparador de Audit Logs sobre esa lectura",
           "correcta": true
         },
         {
-          "texto": "Script de Cloud Scheduler que revisa todo"
+          "texto": "Disparador directo filtrado por type"
         },
         {
-          "texto": "Revisión manual en la consola"
+          "texto": "Revisar los logs a mano cada día"
         }
       ],
-      "explicacion": "El disparador reacciona a cada creación y solo toca lo nuevo. El script llega tarde y revisa todo, y la revisión manual no escala.",
-      "notas": "ESCENARIO: es como un detector en la puerta que avisa en el momento exacto en que alguien entra, en vez de contar a todos cada hora. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: el disparador usa el methodName v1.compute.instances.insert y no cambia el proceso actual de consola y gcloud. Referencia: https://cloud.google.com/eventarc/docs/reference/supported-events"
+      "explicacion": "Leer un secreto es una llamada de API y queda en Audit Logs. Esos registros de acceso a datos hay que activarlos antes de crear el disparador.",
+      "notas": "ESCENARIO: es como la alarma de una caja fuerte. Suena cuando alguien la abre, no cuando pasa el tiempo. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: los registros Admin Activity están siempre activos, pero los de Data Access, que incluyen la lectura de un secreto, se habilitan por separado. Referencia: https://cloud.google.com/eventarc/docs/reference/supported-events"
     }
   ],
   "quiz": [
@@ -408,7 +377,7 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El escenario pide activar la app solo cuando cambia un archivo concreto, con disparadores intercambiables y configuración simple. La opción B crea un disparador de Eventarc con filtros de bucket y archivo que apunta a Cloud Run, y su tipo de evento se edita después con facilidad. A usa Cloud Build, que sirve para construir y no para ejecutar la aplicación. C y D reaccionan a todos los objetos del bucket y atan la app a un solo tipo de disparador.",
+      "explicacion": "El escenario pide activar la app solo cuando cambia un archivo concreto, con disparadores intercambiables y configuración simple. La opción B usa Eventarc con destino Cloud Run. Los eventos directos de Cloud Storage filtran solo por bucket, así que para un archivo se usa un disparador de audit logs con un patrón de ruta en resourceName. A usa Cloud Build, que construye y no ejecuta la app. C y D reaccionan a todos los objetos del bucket.",
       "referencias": [
         "c03-eventarc-filters"
       ],
@@ -420,7 +389,7 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El escenario pide que Cloud Run reciba un aviso lo más rápido posible al crearse un bucket, con buenas prácticas de Google. La opción B usa un disparador de Eventarc sobre el método storage.buckets.create del audit log y envía el evento directo a Cloud Run. A, C y D pasan por métricas basadas en logs o por alertas, que son más lentas y sirven para avisar a personas, no para entregar eventos a una app.",
+      "explicacion": "El escenario pide que Cloud Run reciba un aviso lo más rápido posible al crearse un bucket, con buenas prácticas de Google. La opción B usa un disparador de Eventarc sobre storage.buckets.create y entrega el evento directo a Cloud Run. A y C usan alertas con webhook. D sí llega a Cloud Run por un tema Pub/Sub con push, pero agrega pasos y demora, y depende de alertas pensadas para operadores, no para entregar eventos a una app.",
       "referencias": [
         "c03-eventarc-audit-logs"
       ],
@@ -428,7 +397,7 @@
     },
     {
       "numero": 313,
-      "titular": "¿Cómo etiquetas cada máquina virtual nueva sin cambiar el proceso?",
+      "titular": "¿Cómo etiquetas cada máquina nueva sin cambiar el proceso?",
       "respuesta": [
         "A"
       ],
