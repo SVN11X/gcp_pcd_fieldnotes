@@ -27,6 +27,23 @@
   ],
   "laminas": [
     {
+      "tipo": "origen",
+      "id": "c03-workflows-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[Workflows]] nació en 2020 para dar un director a funciones sueltas",
+      "año": 2020,
+      "nombre": "Filip Knapik",
+      "rol": "Group Product Manager",
+      "organizacion": "Google Cloud",
+      "problema": "Encadenar funciones con Pub/Sub limitaba el tiempo y el seguimiento de fallos.",
+      "casos": [
+        "Pic-a-Daily, app de ejemplo de Google, pasó a Workflows en 2021.",
+        "La consola muestra qué ejecución falló y en qué paso."
+      ],
+      "imagen": "assets/photos/collected/wikimedia-googleplex-hq.jpg",
+      "notas": "ESCENARIO: imagina una estación de tren sin jefe de estación. Cada tren sale cuando cree que toca y, si uno se atrasa, nadie sabe cuál fue. Eso pasaba al encadenar funciones con Pub/Sub. Workflows puso al jefe de estación. Entra solo la tarjeta de Filip Knapik, el problema y la foto de la sede de Google. Cada clic muestra un caso real: Pic-a-Daily y lo que ganó. DICCIONARIO: Workflows salió en beta el 25 de agosto de 2020 y en disponibilidad general el 25 de enero de 2021. Según su blog de diciembre de 2020, las funciones corrían como máximo nueve minutos y seguir el estado exigía un modelo propio. Los autores de Pic-a-Daily migraron en febrero de 2021. Fuentes: https://docs.cloud.google.com/workflows/docs/release-notes, https://cloud.google.com/blog/products/application-development/get-to-know-google-cloud-workflows y https://cloud.google.com/blog/topics/developers-practitioners/orchestrating-pic-daily-serverless-app-workflows. Foto: sede de Google en Mountain View, autor Asoundd, licencia CC BY-SA 4.0."
+    },
+    {
       "tipo": "tarjetas",
       "id": "c03-workflows-what",
       "subtema": "Qué es",
@@ -144,6 +161,35 @@
         }
       ],
       "notas": "ESCENARIO: es el marcador de un partido. Los jugadores cambian, pero el marcador recuerda lo que pasó y todos lo consultan. En Comanda, Workflows pide el cobro a Pagos y la respuesta queda en una variable. Más tarde llama a Cocina y reutiliza ese dato sin volver a preguntar. Cada clic muestra un movimiento. DICCIONARIO: ese estado vive durante la ejecución y se ve en el registro de cada ejecución. En una coreografía no existe un lugar así. Aquí solo se añade la memoria entre pasos. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/variables"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-workflows-executions",
+      "subtema": "Ejecuciones",
+      "titular": "La consola lista cada [[ejecución]] de un workflow con su estado",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-docs-workflows-executions.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "Una fila por ejecución",
+          "detalle": "La pestaña EXECUTIONS lista todas las que corrieron.",
+          "icono": "list_alt"
+        },
+        {
+          "titulo": "Estado a la vista",
+          "detalle": "Ves cuáles siguen corriendo y cuáles terminaron.",
+          "icono": "visibility"
+        },
+        {
+          "titulo": "Registros aparte",
+          "detalle": "La pestaña LOGS guarda lo que escribió cada ejecución.",
+          "icono": "description"
+        }
+      ],
+      "hallazgo": "para depurar un proceso abres su ejecución, no buscas en cada servicio.",
+      "notas": "ESCENARIO: es el tablero de pedidos de la cocina. Cada ticket es una ejecución y se ve cuál está en curso. En la captura aparece la página de un workflow con sus pestañas METRICS, EXECUTIONS, LOGS, DETAILS, TRIGGERS, SOURCE y PERMISSIONS. Al primer clic se marca la lista, al segundo el estado y al tercero los registros. DICCIONARIO: el identificador de cada ejecución es un UUID. Los registros se consultan en Cloud Logging. Captura: Google Cloud documentation, https://docs.cloud.google.com/workflows/docs/tutorials/buffer-workflows-executions, licencia CC BY 4.0. Más sobre registros: https://cloud.google.com/workflows/docs/log-workflow"
     },
     {
       "tipo": "codigo_paso",
@@ -329,6 +375,35 @@
         }
       ],
       "notas": "ESCENARIO: es como llamar a un restaurante que no contesta. Insistes tras un segundo, luego dos, luego cuatro, y si no hay respuesta avisas al cliente. try envuelve la llamada, retry define la insistencia y except el plan B. Cada clic ilumina una parte. DICCIONARIO: el predicado http.default_retry trata los errores temporales de HTTP como reintentables. max_retries limita los intentos y backoff espacia las esperas. Es la forma de dar fiabilidad al proceso cuando una API responde con errores. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax/catching-errors"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-workflows-try-graph",
+      "subtema": "Fallos en la consola",
+      "titular": "La consola dibuja el [[intento]] fallido y el [[except]] que lo atrapó",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-docs-workflows-execution-graph.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "El intento falla",
+          "detalle": "tryStep.try aparece en rojo en la visualización.",
+          "icono": "error"
+        },
+        {
+          "titulo": "Entra el except",
+          "detalle": "tryStep.except corre y aparece en verde.",
+          "icono": "check_circle"
+        },
+        {
+          "titulo": "El flujo sigue",
+          "detalle": "Tras el except, el workflow llega a END.",
+          "icono": "flag"
+        }
+      ],
+      "hallazgo": "ves en qué paso falló y qué plan B tomó, sin leer código.",
+      "notas": "ESCENARIO: es el replay de una jugada. La cámara muestra dónde falló el pase y cómo se recuperó el equipo. En la captura, a la izquierda están los cinco pasos y a la derecha el gráfico con START, tryStep.try en rojo, tryStep.except en verde y END. Cada clic marca una parte. DICCIONARIO: esta vista es el historial de pasos de una ejecución, disponible desde diciembre de 2023. Captura: Google Cloud documentation, https://docs.cloud.google.com/workflows/docs/debug-steps, licencia CC BY 4.0."
     },
     {
       "tipo": "prediccion",
