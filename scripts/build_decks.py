@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -358,6 +359,29 @@ def lint(template: Path, pptx: Path) -> list[str]:
     return errors
 
 
+PRINT_ALL = 12
+
+
+def print_problems(problems: list[str], name: str) -> None:
+    """Print every problem when there are few. With many, print the count per rule with 3 examples each and save
+    the full list to a temporary file, so a broken template does not flood the terminal."""
+    if len(problems) <= PRINT_ALL:
+        for p in problems:
+            print(f"  ERROR {p}")
+        return
+    by_rule: dict[str, list[str]] = {}
+    for p in problems:
+        m = re.search(r"\[([RW]\d+)\]", p)
+        by_rule.setdefault(m.group(1) if m else "otros", []).append(p)
+    full = Path(tempfile.gettempdir()) / f"{name}-lint.txt"
+    full.write_text("\n".join(problems) + "\n", encoding="utf-8", newline="\n")
+    for rule, items in sorted(by_rule.items()):
+        print(f"  {rule}: {len(items)} errores, por ejemplo:")
+        for p in items[:3]:
+            print(f"    ERROR {p}")
+    print(f"  lista completa: {full}")
+
+
 def check_bank_usage(all_index: list[dict[str, Any]], bank: dict[int, dict[str, Any]]) -> list[str]:
     seen: dict[int, int] = {}
     errors = []
@@ -411,8 +435,7 @@ def main() -> int:
         prs.save(str(out))
         problems = lint(template, out)
         print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {len(prs.slides)} láminas, {len(quiz_index)} preguntas, {len(problems)} errores")
-        for p in problems:
-            print(f"  ERROR {p}")
+        print_problems(problems, name)
         failed += len(problems)
         if not args.chapter and not args.no_report and quiz_index:
             report = write_report(deck_dir.name, spec["titulo_presentacion"], prs, quiz_index, load_json(deck_dir / "deck.json")["capitulos"])

@@ -41,7 +41,15 @@ python scripts/build_decks.py --check
 python scripts/build_decks.py
 ```
 
-The second command prints the errors of each deck and exits with 1 when there are any.
+The second command prints the errors of each deck and exits with 1 when there are any. With more than 12 errors it prints the count per rule with 3 examples each, and the path of a temporary file with the full list.
+
+The static checks cannot see what the audience sees between clicks. To check the animations of a few slides in the real slideshow, on Windows with PowerPoint:
+
+```bash
+python ../gcp-pptx-template/scripts/snap_slideshow.py decks/01-foundations.pptx --slides 8,36 --out <folder>
+```
+
+It writes one strip per slide with its state before the first click and after each click.
 
 ## Not covered
 
