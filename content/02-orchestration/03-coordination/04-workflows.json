@@ -170,32 +170,26 @@
         {
           "desde": 1,
           "hasta": 3,
-          "titulo": "Entrada y lista de pasos",
-          "detalle": "main recibe parámetros y agrupa los pasos que corren en orden."
+          "titulo": "Entrada y pasos",
+          "detalle": "main recibe parámetros y agrupa los pasos en orden."
         },
         {
           "desde": 4,
           "hasta": 5,
           "titulo": "Un paso con nombre",
-          "detalle": "call elige qué hacer, aquí una petición POST a otro servicio."
+          "detalle": "call elige la acción, aquí un POST a otro servicio."
         },
         {
           "desde": 6,
-          "hasta": 9,
-          "titulo": "Argumentos de la llamada",
-          "detalle": "args lleva la dirección y el cuerpo. Las expresiones van en dólar y llaves."
-        },
-        {
-          "desde": 10,
           "hasta": 10,
-          "titulo": "Guarda la respuesta",
-          "detalle": "result deja la respuesta en una variable para los pasos siguientes."
+          "titulo": "Argumentos y respuesta",
+          "detalle": "args lleva dirección y cuerpo, result guarda la respuesta en pago."
         },
         {
           "desde": 11,
           "hasta": 12,
           "titulo": "Devuelve un valor",
-          "detalle": "return termina la ejecución y entrega el resultado."
+          "detalle": "return termina y entrega el resultado."
         }
       ],
       "notas": "ESCENARIO: una receta de cocina numerada. Cada paso tiene un nombre y una acción. Primero define la entrada, después el paso cobrar que llama a Pagos, guarda la respuesta y al final devuelve el resultado. Cada clic ilumina un grupo de líneas. DICCIONARIO: los pasos de un workflow se ejecutan en el orden escrito. call: http.post y http.get llaman a cualquier servicio HTTP. args lleva url, body y auth. result guarda la respuesta en una variable. assign crea variables. La dirección del ejemplo es inventada. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax"
@@ -265,25 +259,19 @@
           "desde": 9,
           "hasta": 10,
           "titulo": "Condición sobre la salida",
-          "detalle": "switch evalúa expresiones en orden y usa la primera verdadera."
+          "detalle": "switch evalúa en orden y usa la primera verdadera."
         },
         {
           "desde": 11,
-          "hasta": 11,
-          "titulo": "Salto si se cumple",
-          "detalle": "next manda la ejecución al paso llamado cocinar."
-        },
-        {
-          "desde": 12,
           "hasta": 12,
-          "titulo": "Salto por defecto",
-          "detalle": "Si ninguna condición se cumple, sigue el next del paso."
+          "titulo": "Los dos saltos",
+          "detalle": "Si se cumple va a cocinar, si no sigue el next del paso."
         },
         {
           "desde": 13,
           "hasta": 16,
           "titulo": "Los dos destinos",
-          "detalle": "Cada rama termina con su propio resultado."
+          "detalle": "Cada rama termina con su resultado."
         }
       ],
       "notas": "ESCENARIO: son las flechas de un tablero de juego. Si sacas seis, avanzas. Si no, te quedas. El paso decidir mira la salida de Pagos y salta a cocinar o a cancelar. Cada clic marca una parte. Estos saltos condicionales no agregan espera, por eso la latencia es baja. DICCIONARIO: el examen pide orquestar varias funciones usando la salida de cada una para decidir el flujo con la menor latencia. La respuesta es Workflows con saltos condicionales, o sea switch con next. Los callbacks esperan a un sistema externo y añaden demora. Composer está pensado para pipelines de datos. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax/conditions"
@@ -301,7 +289,6 @@
         "      call: http.post",
         "      args:",
         "        url: https://cocina-abc.a.run.app/preparar",
-        "      result: cocina",
         "    retry:",
         "      predicate: ${http.default_retry}",
         "      max_retries: 5",
@@ -318,25 +305,25 @@
       "focos": [
         {
           "desde": 2,
-          "hasta": 6,
+          "hasta": 5,
           "titulo": "Lo que se intenta",
           "detalle": "try envuelve la llamada que puede fallar."
         },
         {
-          "desde": 7,
-          "hasta": 8,
+          "desde": 6,
+          "hasta": 7,
           "titulo": "Cuándo reintentar",
-          "detalle": "predicate decide qué errores se repiten. El valor por defecto cubre los típicos de HTTP."
+          "detalle": "predicate elige qué errores se repiten. El de fábrica cubre los típicos de HTTP."
         },
         {
-          "desde": 9,
-          "hasta": 13,
+          "desde": 8,
+          "hasta": 12,
           "titulo": "Cuántas veces y cuánto esperar",
-          "detalle": "El tiempo entre intentos crece con el multiplicador hasta el máximo."
+          "detalle": "La espera crece con el multiplicador hasta el máximo."
         },
         {
-          "desde": 14,
-          "hasta": 18,
+          "desde": 13,
+          "hasta": 17,
           "titulo": "Si todo falla",
           "detalle": "except atrapa el error y corre pasos de salida."
         }
@@ -439,7 +426,7 @@
           "desde": 8,
           "hasta": 8,
           "titulo": "Espera y guarda",
-          "detalle": "El workflow espera a que el trabajo termine y guarda el resultado."
+          "detalle": "Espera el final del trabajo y guarda el resultado."
         },
         {
           "desde": 9,

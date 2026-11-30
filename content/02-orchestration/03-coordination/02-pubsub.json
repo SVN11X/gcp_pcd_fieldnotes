@@ -35,41 +35,36 @@
   ],
   "laminas": [
     {
-      "tipo": "tarjetas",
+      "tipo": "concepto_visual",
       "id": "c03-pubsub-parts",
       "subtema": "Las piezas",
       "titular": "[[Pub/Sub]] mueve mensajes entre servicios con cuatro piezas",
-      "tarjetas": [
+      "notas": "ESCENARIO: piensa en una suscripción a una revista. La editorial publica una edición y cada suscriptor recibe su propio ejemplar en su casa. Si no está, el ejemplar espera. Al clic aparece cada pieza. DICCIONARIO: Pub/Sub es un servicio gestionado de mensajería en tiempo real. Un publicador envía a un tema y cada suscripción del tema recibe una copia, con su propia cola. Referencia: https://cloud.google.com/pubsub/docs/overview",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-long-row-of-mail-boxes-sitting-next-to-each-other.jpg"
+      },
+      "pasos": [
         {
-          "etiqueta": "Envía",
           "titulo": "Publicador",
           "detalle": "Tu app o un servicio de Google que manda el mensaje.",
-          "color_hex": "#4285F4",
           "icono": "send"
         },
         {
-          "etiqueta": "Guarda",
           "titulo": "Tema",
           "detalle": "Recibe el mensaje y lo reparte a las suscripciones.",
-          "color_hex": "#34A853",
           "icono": "hub"
         },
         {
-          "etiqueta": "Espera",
           "titulo": "Suscripción",
           "detalle": "Tiene su propia cola con una copia de cada mensaje.",
-          "color_hex": "#FBBC04",
           "icono": "inbox"
         },
         {
-          "etiqueta": "Procesa",
           "titulo": "Suscriptor",
           "detalle": "Lee la copia, la procesa y la confirma.",
-          "color_hex": "#EA4335",
           "icono": "mark_email_read"
         }
-      ],
-      "notas": "ESCENARIO: piensa en una suscripción a una revista. La editorial publica una edición y cada suscriptor recibe su propio ejemplar en su casa. Si no está, el ejemplar espera. Al clic aparece cada pieza. DICCIONARIO: Pub/Sub es un servicio gestionado de mensajería en tiempo real. Un publicador envía a un tema y cada suscripción del tema recibe una copia, con su propia cola. Referencia: https://cloud.google.com/pubsub/docs/overview"
+      ]
     },
     {
       "tipo": "flujo_eventos",
@@ -264,32 +259,27 @@
       "nodos": [
         {
           "id": "bucket",
-          "titulo": "Bucket",
-          "detalle": "Cloud Storage",
+          "titulo": "Cloud Storage",
           "icono": "storage"
         },
         {
           "id": "tema",
-          "titulo": "Tema",
-          "detalle": "Pub/Sub",
+          "titulo": "Pub/Sub",
           "icono": "hub"
         },
         {
           "id": "resize",
           "titulo": "Redimensión",
-          "detalle": "Cloud Run",
           "icono": "image"
         },
         {
           "id": "confirma",
           "titulo": "Confirmación",
-          "detalle": "Cloud Run",
           "icono": "check_circle"
         },
         {
           "id": "firestore",
           "titulo": "Firestore",
-          "detalle": "Estado",
           "icono": "database"
         }
       ],
@@ -317,12 +307,6 @@
           "hasta": "firestore",
           "evento": "subida.ok",
           "detalle": "Guarda que terminó"
-        },
-        {
-          "desde": "resize",
-          "hasta": "firestore",
-          "evento": "estado",
-          "detalle": "Guarda el avance"
         }
       ],
       "notas": "ESCENARIO: este es el ejemplo del curso. Una app sube una imagen al bucket y el bucket publica solo un mensaje en el tema. Dos servicios de Cloud Run reaccionan, uno redimensiona y otro confirma la subida, y ambos actualizan Firestore. Cada clic muestra un evento. DICCIONARIO: la notificación se configura sin código con gcloud storage buckets notifications create gs://BUCKET --topic=TEMA y puede limitarse con --event-types, por ejemplo OBJECT_FINALIZE. Referencia: https://cloud.google.com/storage/docs/pubsub-notifications"
