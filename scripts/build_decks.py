@@ -151,6 +151,49 @@ def check_entry(entry: dict[str, Any], question: dict[str, Any] | None, where: s
         errors.append(f"{where}: agrega al menos una 'referencias' a la lámina que explica el concepto")
 
 
+SLIDE_MINUTES = {"concepto_visual": 1.5, "codigo_paso": 2.0, "flujo_eventos": 1.5, "arbol_decision": 1.5, "tabla": 1.5,
+                 "quiz": 1.5, "prediccion": 1.0, "mapa_progreso": 0.5, "portadilla_capitulo": 0.3, "pausa": 0.0}
+PAUSE_TITLES = ["Pausa corta: el cerebro guarda lo que acabas de ver", "Pausa: levántate antes de seguir",
+                "Pausa activa para volver con la mente fresca"]
+PAUSE_ACTIONS = [
+    [{"texto": "Párate y estira la espalda", "icono": "self_improvement"}, {"texto": "Toma un vaso de agua", "icono": "water_drop"},
+     {"texto": "Mira lejos durante 20 segundos", "icono": "visibility"}],
+    [{"texto": "Camina un minuto", "icono": "directions_walk"}, {"texto": "Di en voz alta la última idea", "icono": "psychology"},
+     {"texto": "Respira lento tres veces", "icono": "self_improvement"}],
+    [{"texto": "Prepara un café o un té", "icono": "local_cafe"}, {"texto": "Anota una duda en un papel", "icono": "edit_note"},
+     {"texto": "Vuelve cuando suene la alarma", "icono": "alarm"}]]
+
+
+def badges(lam: dict[str, Any], caso: dict[str, Any] | None, where: str, errors: list[str]) -> dict[str, Any]:
+    """Move the mas_alla and caso flags to visible badges. Más allá del curso goes first."""
+    slide = dict(lam)
+    insignias: list[dict[str, Any]] = []
+    if slide.pop("mas_alla", False):
+        insignias.append({"texto": "Más allá del curso", "icono": "explore", "color": "amarillo"})
+    if slide.pop("caso", False):
+        if caso:
+            insignias.append({"texto": f"Caso {caso['nombre']}", "icono": caso.get("icono", "storefront"), "color": "azul"})
+        else:
+            errors.append(f"{where}: la lámina pide 'caso' pero deck.json no define 'caso'")
+    if insignias:
+        slide["insignias"] = insignias + list(slide.get("insignias", []))
+    return slide
+
+
+def cadence_errors(deck: str, archivo: str, slides: list[dict[str, Any]], k: int) -> list[str]:
+    """Report a run of k + 2 slides from the chapter without a prediccion, once per run."""
+    errors: list[str] = []
+    run = 0
+    for lam in slides:
+        if lam.get("tipo") == "prediccion":
+            run = 0
+            continue
+        run += 1
+        if run == k + 2:
+            errors.append(f"{deck}/{archivo}: {run} láminas seguidas sin 'prediccion' antes de '{lam.get('titular')}' (máximo {k + 1})")
+    return errors
+
+
 def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, Any], only_chapter: int | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
     """Return the template spec, the quiz index and the content errors of one deck."""
     meta = load_json(deck_dir / "deck.json")
@@ -160,15 +203,79 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos")}
     spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k != "archivo"} for i in selected]
     terms: dict[str, dict[str, Any]] = {t["termino"]: t for t in meta.get("terminos", [])}
-    laminas: list[dict[str, Any]] = [dict(lam) for lam in meta.get("inicio", [])]
+    caso = meta.get("caso")
+    ritmo = meta.get("ritmo") or {}
+    pausa_cada = ritmo.get("pausa_cada_minutos")
+    minutos_pausa = ritmo.get("minutos_pausa", 0)
+    prediccion_cada = ritmo.get("prediccion_cada")
+    laminas: list[dict[str, Any]] = []
     quiz_index: list[dict[str, Any]] = []
+    estudio = 0.0
+    pausas = 0
+
+    def push(lam: dict[str, Any]) -> None:
+        nonlocal estudio
+        laminas.append(lam)
+        estudio += SLIDE_MINUTES.get(lam["tipo"], 1.0)
+
+    def pausa(new_number: int, al_volver: str) -> None:
+        nonlocal estudio, pausas
+        i = pausas
+        push({
+            "tipo": "pausa",
+            "capitulo": new_number,
+            "subtema": "Pausa",
+            "titular": PAUSE_TITLES[i % 3],
+            "minutos": minutos_pausa,
+            "acciones": PAUSE_ACTIONS[i % 3],
+            "al_volver": al_volver,
+            "notas": f"PAUSA de {minutos_pausa} minutos. Llevas cerca de {round(estudio)} minutos de estudio. Haz las acciones y vuelve con {al_volver}.",
+        })
+        pausas += 1
+        estudio = 0.0
+
+    for lam in meta.get("inicio", []):
+        push(badges(lam, caso, f"{deck_dir.name}/deck.json", errors))
     for new_number, i in enumerate(selected, 1):
         chapter = chapters[i - 1]
         data = load_json(deck_dir / chapter["archivo"])
-        laminas.append({"tipo": "portadilla_capitulo", "capitulo": new_number, "notas": data.get("notas_portadilla") or f"PORTADILLA: {chapter['titulo']}. {chapter.get('resumen', '')}"})
-        for lam in data.get("laminas", []):
-            laminas.append({**lam, "capitulo": new_number})
+        archivo = chapter["archivo"]
+        source = f"{deck_dir.name}/{archivo}"
+        push({"tipo": "portadilla_capitulo", "capitulo": new_number, "notas": data.get("notas_portadilla") or f"PORTADILLA: {chapter['titulo']}. {chapter.get('resumen', '')}"})
+        chapter_slides: list[dict[str, Any]] = []
+        if "bloques" in data:
+            bloques = data["bloques"]
+            total = len(bloques)
+            for b, block in enumerate(bloques, 1):
+                titulo = block["titulo"]
+                if b > 1 and pausa_cada and estudio >= pausa_cada:
+                    pausa(new_number, f"bloque {b}, {titulo}")
+                push({
+                    "tipo": "mapa_progreso",
+                    "capitulo": new_number,
+                    "subtema": titulo,
+                    "titular": f"Bloque {b} de {total}: {titulo}",
+                    "bloques": [{"titulo": x["titulo"], **({"icono": x["icono"]} if x.get("icono") else {})} for x in bloques],
+                    "actual": b,
+                    "meta": block["meta"],
+                    "progreso": {"actual": b, "total": total},
+                    "notas": block.get("notas") or f"MAPA: bloque {b} de {total}, {titulo}. Meta: {block['meta']}.",
+                })
+                for lam in block.get("laminas", []):
+                    slide = {**lam, "capitulo": new_number, "progreso": {"actual": b, "total": total}}
+                    if not slide.get("subtema"):
+                        slide["subtema"] = titulo
+                    slide = badges(slide, caso, source, errors)
+                    chapter_slides.append(slide)
+                    push(slide)
+        else:
+            for lam in data.get("laminas", []):
+                slide = badges({**lam, "capitulo": new_number}, caso, source, errors)
+                chapter_slides.append(slide)
+                push(slide)
         entries = data.get("quiz", [])
+        if entries and pausa_cada and estudio >= pausa_cada:
+            pausa(new_number, "el quiz del capítulo")
         for k, entry in enumerate(entries, 1):
             where = f"{deck_dir.name}/{chapter['archivo']} quiz {k} (pregunta {entry.get('numero')})"
             question = bank.get(entry.get("numero"))
@@ -176,12 +283,15 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
             check_entry(entry, question, where, errors)
             if len(errors) > before:
                 continue
-            laminas.append(quiz_slide(entry, question, assets, k, len(entries), new_number))
+            push(badges(quiz_slide(entry, question, assets, k, len(entries), new_number), caso, source, errors))
             quiz_index.append({"numero": question["number"], "capitulo": i, "archivo": chapter["archivo"], "respuesta": sorted(entry["respuesta"]), "fuente": sorted(c["letter"] for c in question["choices"] if c["is_correct"]), "evidencia": entry.get("evidencia", ""), "referencias": entry.get("referencias", [])})
+        if prediccion_cada:
+            errors += cadence_errors(deck_dir.name, archivo, chapter_slides, prediccion_cada)
         for t in data.get("terminos", []):
             terms.setdefault(t["termino"], t)
     for lam in meta.get("final", []):
-        laminas.append({**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam))
+        slide = {**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam)
+        push(badges(slide, caso, f"{deck_dir.name}/deck.json", errors))
     if only_chapter:
         known = {lam["id"] for lam in laminas if lam.get("id")}
         for lam in laminas:
@@ -199,7 +309,8 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
 # Terms across chapters
 # ---------------------------------------------------------------------------
 
-HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo"}
+HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo",
+               "desde", "hasta", "disposicion", "mas_alla", "caso", "progreso", "correcta", "actual", "total", "minutos"}
 
 
 def visible_text(lam: dict[str, Any]) -> str:
