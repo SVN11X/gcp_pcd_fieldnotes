@@ -1,0 +1,404 @@
+{
+  "titulo": "Cloud Tasks",
+  "icono": "low_priority",
+  "meta": "usar una cola para entregar trabajo a un servicio a un ritmo controlado",
+  "notas": "ESCENARIO: Cloud Tasks es la fila de la panadería. Cada cliente es una tarea y la cola decide a qué ritmo pasa al mostrador. Quien crea la tarea elige el destino y puede fijar la hora. Este bloque muestra qué controla una cola, cómo reintenta y cuándo conviene frente a Pub/Sub. DICCIONARIO: Cloud Tasks entrega tareas a un servicio HTTP con control de ritmo, reintentos y hora programada. Documentación: https://cloud.google.com/tasks/docs/dual-overview",
+  "terminos": [
+    {
+      "termino": "Cloud Tasks",
+      "definicion": "Cola administrada que entrega trabajo a un servicio a ritmo controlado."
+    },
+    {
+      "termino": "HTTP",
+      "definicion": "Protocolo con el que un servicio recibe peticiones por la red."
+    },
+    {
+      "termino": "SMS",
+      "definicion": "Mensaje de texto que llega al teléfono."
+    },
+    {
+      "termino": "OIDC",
+      "definicion": "OpenID Connect: token firmado que prueba quién hace la llamada."
+    },
+    {
+      "termino": "backoff",
+      "definicion": "Espera que crece entre un reintento y el siguiente."
+    },
+    {
+      "termino": "idempotente",
+      "definicion": "Que repetir la operación deja el mismo resultado."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c03-tasks-what",
+      "subtema": "Qué es",
+      "titular": "Una [[cola]] entrega cada tarea a un servicio HTTP y mira el resultado",
+      "idea_clave": {
+        "etiqueta": "Recuerda",
+        "texto": "El código de estado de la respuesta decide si la tarea termina o se reintenta."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Trabajo",
+          "titulo": "Tarea",
+          "detalle": "Una pieza de trabajo que se procesa por separado.",
+          "color_hex": "#4285F4",
+          "icono": "task_alt"
+        },
+        {
+          "etiqueta": "Fila",
+          "titulo": "Cola",
+          "detalle": "Guarda las tareas y las envía sola.",
+          "color_hex": "#FBBC04",
+          "icono": "low_priority"
+        },
+        {
+          "etiqueta": "Destino",
+          "titulo": "Servicio HTTP",
+          "detalle": "Recibe la tarea como una petición.",
+          "color_hex": "#34A853",
+          "icono": "dns"
+        },
+        {
+          "etiqueta": "Resultado",
+          "titulo": "Código de estado",
+          "detalle": "Un éxito cierra la tarea, un fallo la reintenta.",
+          "color_hex": "#EA4335",
+          "icono": "check_circle"
+        }
+      ],
+      "notas": "ESCENARIO: piensa en la fila de una panadería. Cada cliente es una tarea, la fila es la cola y el mostrador es tu servicio. Primer clic: la tarea, un trabajo que puede hacerse solo. Segundo: la cola que lo guarda. Tercero: el servicio HTTP que lo recibe como una petición. Cuarto: el código de estado, que cuenta como éxito o como reintento. DICCIONARIO: una respuesta 2xx cierra la tarea y cualquier otro código la reintenta según la configuración de la cola. Un servicio lento se descarga así de trabajo pesado. Documentación: https://cloud.google.com/tasks/docs/dual-overview"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c03-tasks-case",
+      "subtema": "Caso Comanda",
+      "caso": true,
+      "titular": "Avisos manda SMS a un proveedor que acepta solo [[5 por segundo]]",
+      "pregunta": "¿Cómo envías miles de SMS sin pasarte del límite del proveedor?",
+      "kpis": [
+        {
+          "valor": "5 por segundo",
+          "etiqueta": "Límite del proveedor",
+          "evidencia": "Más rápido se rechazan envíos",
+          "color": "rojo"
+        },
+        {
+          "valor": "1 cola",
+          "etiqueta": "Guarda los avisos",
+          "evidencia": "Pedidos crea una tarea por SMS",
+          "color": "azul"
+        },
+        {
+          "valor": "5 por segundo",
+          "etiqueta": "Ritmo de la cola",
+          "evidencia": "La cola respeta el tope",
+          "color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: Comanda avisa por SMS cuando el pedido está listo, pero el proveedor externo rechaza más de 5 mensajes por segundo. Es como un cajero que atiende a un cliente a la vez aunque la sala esté llena. Primer clic: el límite del proveedor. Segundo: la cola que guarda cada aviso como tarea. Tercero: la cola entrega a ese mismo ritmo, así nadie se pasa. DICCIONARIO: este es el caso típico de Cloud Tasks, un servicio externo con tope de peticiones. El ritmo se configura con max dispatches per second en la cola. Documentación: https://cloud.google.com/tasks/docs/configuring-queues"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-tasks-controls",
+      "subtema": "Controles",
+      "titular": "Cada cola controla [[ritmo]], [[concurrencia]] y reintentos",
+      "encabezados": [
+        "Control",
+        "Qué decide",
+        "Ejemplo en Comanda"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Hora programada",
+          "Cuándo sale la tarea",
+          "SMS de recordatorio mañana"
+        ],
+        [
+          "Ritmo máximo",
+          "Envíos por segundo",
+          "5 por segundo al proveedor"
+        ],
+        [
+          "Concurrencia máxima",
+          "Envíos a la vez",
+          "2 llamadas abiertas"
+        ],
+        [
+          "Intentos máximos",
+          "Cuántas veces se reintenta",
+          "5 intentos por SMS"
+        ],
+        [
+          "Espera entre intentos",
+          "Pausa que crece con backoff",
+          "10 s, luego más"
+        ]
+      ],
+      "notas": "ESCENARIO: la cola es un semáforo con cinco perillas. Primer clic: la hora programada, una tarea puede esperar hasta cierto momento. Segundo: el ritmo, cuántas salen por segundo. Tercero: la concurrencia, cuántas pueden estar en vuelo a la vez. Cuarto: los intentos máximos. Quinto: la espera entre intentos, que crece con backoff. DICCIONARIO: los controles de ritmo y concurrencia protegen al servicio destino. En la API se llaman maxDispatchesPerSecond y maxConcurrentDispatches. Documentación: https://cloud.google.com/tasks/docs/configuring-queues"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-tasks-flow",
+      "subtema": "Recorrido",
+      "caso": true,
+      "titular": "Un [[500]] hace que la cola reintente y un [[200]] cierra la tarea",
+      "disposicion": "fila",
+      "nodos": [
+        {
+          "id": "pedidos",
+          "titulo": "Pedidos",
+          "detalle": "crea tarea",
+          "icono": "restaurant"
+        },
+        {
+          "id": "cola",
+          "titulo": "Cola",
+          "detalle": "avisos-sms",
+          "icono": "low_priority"
+        },
+        {
+          "id": "avisos",
+          "titulo": "Avisos",
+          "detalle": "Cloud Run",
+          "icono": "notifications"
+        },
+        {
+          "id": "sms",
+          "titulo": "Proveedor SMS",
+          "detalle": "externo",
+          "icono": "smartphone"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "pedidos",
+          "hasta": "cola",
+          "evento": "tarea.creada",
+          "detalle": "SMS de pedido listo"
+        },
+        {
+          "desde": "cola",
+          "hasta": "avisos",
+          "evento": "POST",
+          "detalle": "entrega la tarea"
+        },
+        {
+          "desde": "avisos",
+          "hasta": "cola",
+          "evento": "500",
+          "detalle": "falló, reintenta"
+        },
+        {
+          "desde": "cola",
+          "hasta": "avisos",
+          "evento": "POST",
+          "detalle": "segundo intento"
+        },
+        {
+          "desde": "avisos",
+          "hasta": "cola",
+          "evento": "200",
+          "detalle": "listo, se cierra"
+        }
+      ],
+      "notas": "ESCENARIO: sigue una tarea como un paquete de mensajería. Primer clic: Pedidos deja el paquete en la cola. Segundo: la cola lo entrega a Avisos. Tercero: Avisos responde 500 y el paquete vuelve a la fila. Cuarto: la cola lo intenta otra vez. Quinto: llega un 200 y la tarea se cierra. DICCIONARIO: Avisos corre en Cloud Run y es quien habla con el proveedor de SMS. El primer intento falla, el segundo funciona. La cola reintenta hasta agotar los intentos máximos. Documentación: https://cloud.google.com/tasks/docs/creating-http-target-tasks"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-tasks-predict-rate",
+      "subtema": "Predice",
+      "titular": "Con la cola en 5 por segundo, llegan [[50 tareas]] a la vez",
+      "consigna": "¿Qué hace la cola con las 50 tareas?",
+      "opciones": [
+        {
+          "texto": "Las envía todas al mismo tiempo"
+        },
+        {
+          "texto": "Envía 5 por segundo y el resto espera",
+          "correcta": true
+        },
+        {
+          "texto": "Descarta las 45 que sobran"
+        }
+      ],
+      "explicacion": "La cola guarda las tareas y las entrega al ritmo configurado, unas 5 por segundo. Todas salen en unos 10 segundos y no se pierde ninguna.",
+      "notas": "ESCENARIO: ya conoces los controles, ahora predice. Es el cajero con la sala llena: atiende a su paso y nadie se va. Primero aparecen las opciones una a una. Primer clic marca la correcta. Segundo clic explica que la cola absorbe el pico y entrega despacio. DICCIONARIO: el ritmo máximo se fija con max dispatches per second. La cola no descarta tareas por exceso de ritmo, las retiene hasta poder enviarlas. Documentación: https://cloud.google.com/tasks/docs/configuring-queues"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c03-tasks-delivery",
+      "subtema": "Entrega",
+      "titular": "La entrega es [[al menos una vez]], así que el servicio debe tolerar repeticiones",
+      "columnas": [
+        {
+          "titulo": "Al menos una vez",
+          "color": "#4285F4",
+          "vinetas": [
+            "Una tarea puede llegar dos veces.",
+            "Nunca se pierde en silencio."
+          ],
+          "icono": "replay"
+        },
+        {
+          "titulo": "Nombre explícito",
+          "color": "#FBBC04",
+          "vinetas": [
+            "Pon tu propio nombre a la tarea.",
+            "La cola evita duplicados, sin garantía total."
+          ],
+          "icono": "fingerprint"
+        },
+        {
+          "titulo": "Servicio idempotente",
+          "color": "#34A853",
+          "vinetas": [
+            "Repetir un SMS no debe duplicarlo.",
+            "Guarda el id de la tarea ya hecha."
+          ],
+          "icono": "verified_user"
+        }
+      ],
+      "notas": "ESCENARIO: es como un repartidor que insiste hasta que firmas el recibo. Si la firma se pierde, vuelve a tocar. Primer clic: al menos una vez, la tarea puede llegar repetida. Segundo: dar un nombre explícito a la tarea ayuda a evitar duplicados. Tercero: tu servicio debe ser idempotente, así que repetir no daña. DICCIONARIO: la deduplicación por nombre es de mejor esfuerzo, no una garantía de exactamente una vez. Un nombre ya usado no puede reutilizarse durante un tiempo. Documentación: https://cloud.google.com/tasks/docs/creating-http-target-tasks"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c03-tasks-auth",
+      "subtema": "Autenticación",
+      "titular": "La cola adjunta un token [[OIDC]] de una cuenta de servicio",
+      "fases": [
+        {
+          "fase": "Crear la tarea",
+          "horizonte": "Pedidos",
+          "color_hex": "#4285F4",
+          "entregable": "Indica la cuenta de servicio que firma.",
+          "icono": "send"
+        },
+        {
+          "fase": "Adjuntar token",
+          "horizonte": "La cola",
+          "color_hex": "#FBBC04",
+          "entregable": "Añade el token OIDC a la petición.",
+          "icono": "key"
+        },
+        {
+          "fase": "Validar permiso",
+          "horizonte": "Cloud Run",
+          "color_hex": "#EA4335",
+          "entregable": "Exige el rol run.invoker a esa cuenta.",
+          "icono": "lock"
+        },
+        {
+          "fase": "Ejecutar",
+          "horizonte": "Avisos",
+          "color_hex": "#34A853",
+          "entregable": "Procesa la tarea ya autenticada.",
+          "icono": "task_alt"
+        }
+      ],
+      "notas": "ESCENARIO: es una entrada con pulsera de invitado. Pedidos dice con qué cuenta de servicio entra la tarea, la cola pone la pulsera y Cloud Run revisa que esa cuenta tenga permiso. Cada clic enciende un paso. DICCIONARIO: el servicio destino necesita el rol roles/run.invoker para la cuenta de servicio de la tarea. Con gcloud se usa la opción oidc-service-account-email al crear la tarea. Documentación: https://cloud.google.com/tasks/docs/creating-http-target-tasks"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-tasks-gcloud",
+      "subtema": "Comandos",
+      "mas_alla": true,
+      "titular": "Un solo comando crea la cola con su [[ritmo]] y sus reintentos",
+      "archivo": "Cloud Shell",
+      "lineas": [
+        "gcloud tasks queues create avisos-sms \\",
+        "  --location=us-central1 \\",
+        "  --max-dispatches-per-second=5 \\",
+        "  --max-concurrent-dispatches=2 \\",
+        "  --max-attempts=5 \\",
+        "  --min-backoff=10s \\",
+        "  --max-backoff=300s"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Crear la cola",
+          "detalle": "Nombre de la cola y región donde vive."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Ritmo máximo",
+          "detalle": "Como mucho 5 envíos por segundo."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Concurrencia",
+          "detalle": "Como mucho 2 llamadas abiertas a la vez."
+        },
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "Reintentos",
+          "detalle": "Hasta 5 intentos, con espera entre 10 y 300 segundos."
+        }
+      ],
+      "notas": "ESCENARIO: es la receta de la fila con sus reglas. Primer clic: la primera línea crea la cola y su región. Segundo: el ritmo máximo. Tercero: la concurrencia. Cuarto: los reintentos con su espera mínima y máxima. DICCIONARIO: las opciones max-dispatches-per-second, max-concurrent-dispatches, max-attempts, min-backoff y max-backoff existen en gcloud tasks queues create. Para enviar una tarea se usa gcloud tasks create-http-task. Documentación: https://cloud.google.com/sdk/gcloud/reference/tasks/queues/create"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-tasks-vs-pubsub",
+      "subtema": "Frente a Pub/Sub",
+      "titular": "[[Cloud Tasks]] elige el destino, [[Pub/Sub]] deja elegir a los suscriptores",
+      "criterios": [
+        {
+          "criterio": "Invocación",
+          "actual": "Explícita: el creador elige el destino",
+          "propuesta": "Implícita: el publicador no sabe quién recibe",
+          "delta": "Quién manda",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Hora y ritmo",
+          "actual": "Programa la hora y limita el ritmo",
+          "propuesta": "Entrega los mensajes en cuanto puede",
+          "delta": "Control",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Uso típico",
+          "actual": "Descargar trabajo lento a un servicio concreto",
+          "propuesta": "Avisar a muchos servicios de un hecho",
+          "delta": "Propósito",
+          "delta_color": "amarillo"
+        }
+      ],
+      "notas": "ESCENARIO: Cloud Tasks es enviar una carta a una dirección concreta. Pub/Sub es gritar una noticia en la plaza y que escuche quien quiera. Primer clic: quién elige el destino. Segundo: el control de hora y ritmo. Tercero: el uso típico. DICCIONARIO: ambos pasan mensajes de forma asíncrona. Con Cloud Tasks la aplicación conserva el control de la ejecución, con Pub/Sub las arquitecturas reaccionan a eventos. Documentación: https://cloud.google.com/tasks/docs/comp-pub-sub"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c03-tasks-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué hace [[Cloud Tasks]] en cada caso?",
+      "preguntas": [
+        {
+          "pregunta": "Proveedor externo con tope de peticiones",
+          "respuesta": "Cola con ritmo máximo por segundo."
+        },
+        {
+          "pregunta": "El servicio responde 500",
+          "respuesta": "La cola reintenta con backoff."
+        },
+        {
+          "pregunta": "Una tarea llega dos veces",
+          "respuesta": "El servicio debe ser idempotente."
+        },
+        {
+          "pregunta": "El creador decide destino y hora",
+          "respuesta": "Cloud Tasks, no Pub/Sub."
+        }
+      ],
+      "notas": "ESCENARIO: cierre del bloque como un juego de tarjetas. Lee cada pregunta, deja pensar unos segundos y pulsa para ver la respuesta. Cuatro preguntas, una por clic. Si dudas en alguna, vuelve a la lámina correspondiente y repítela en voz alta. DICCIONARIO: ritmo y concurrencia protegen al destino, intentos y backoff manejan los fallos, el nombre explícito ayuda a evitar duplicados. Documentación: https://cloud.google.com/tasks/docs/dual-overview"
+    }
+  ]
+}
