@@ -199,17 +199,25 @@ def semaforo_errors(lam: dict[str, Any], source: str) -> list[str]:
             for element, text in found if isinstance(text, str) and text.strip().lower().rstrip(".") in DIFFICULTY_WORDS]
 
 
+CONTEXTO_SKIP = ("portada", "agenda", "pausa", "mapa_progreso", "origen")
+
+
 def contexto_errors(deck: str, laminas: list[dict[str, Any]], contexto: list[dict[str, str]]) -> list[str]:
-    """A concept named in deck.json contexto must not appear before the slide whose id is its historia."""
+    """A concept named in deck.json contexto must not appear before the slide whose id is its historia.
+
+    The deck's opening slides (before the first section break) only preview the module, block maps list every block
+    title, and an origin story may name what came after it, so none of them count as a use of the concept.
+    """
     errors: list[str] = []
+    first_section = next((i for i, lam in enumerate(laminas) if lam["tipo"] == "portadilla_capitulo"), 0)
     for item in contexto:
         concepto, historia = item["concepto"], item["historia"]
         origin = next((i for i, lam in enumerate(laminas) if lam.get("id") == historia), None)
         if origin is None:
             errors.append(f"{deck}/deck.json contexto: la historia '{historia}' del concepto '{concepto}' no existe en el mazo")
             continue
-        for lam in laminas[:origin]:
-            if lam["tipo"] not in ("portada", "agenda", "pausa") and mentions(concepto, visible_text(lam)):
+        for lam in laminas[first_section:origin]:
+            if lam["tipo"] not in CONTEXTO_SKIP and mentions(concepto, visible_text(lam)):
                 errors.append(f"{deck}: la lámina '{lam.get('id') or lam.get('titular') or lam['tipo']}' menciona '{concepto}' antes de la lámina '{historia}' que lo introduce")
     return errors
 
