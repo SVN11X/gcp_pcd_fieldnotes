@@ -5,6 +5,10 @@
   "notas": "MAPA: bloque 3 de 8. ESCENARIO: Eventarc es la segunda herramienta de coreografía. Verás de dónde vienen sus eventos, cómo se declara un disparador y cuándo conviene sobre Pub/Sub. DICCIONARIO: las láminas con la marca Más allá del curso cubren filtros, comandos y audit logs, que el examen sí pregunta. Referencia: https://cloud.google.com/eventarc/docs/overview",
   "terminos": [
     {
+      "termino": "CNCF",
+      "definicion": "Fundación que reúne proyectos abiertos de nube."
+    },
+    {
       "termino": "Cloud Audit Logs",
       "definicion": "Registro de las llamadas a las API de Google Cloud."
     },
@@ -26,6 +30,23 @@
     }
   ],
   "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c03-eventarc-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[Eventarc]] nació para unir los eventos de Google Cloud con un solo disparador",
+      "año": 2020,
+      "nombre": "Prashant Gulati",
+      "rol": "Gerente de producto, coautor del anuncio",
+      "organizacion": "Google Cloud",
+      "problema": "Cada servicio emitía eventos a su manera. Conectarlos con Cloud Run exigía código a medida.",
+      "casos": [
+        "Anuncio de 2020: eventos de más de 60 fuentes de Google Cloud hacia Cloud Run",
+        "Demo de Google, no cliente: la app ficticia Cymbal Eats dispara un Workflow"
+      ],
+      "imagen": "assets/photos/collected/wikimedia-googleplex-hq.jpg",
+      "notas": "ESCENARIO: antes de ver Eventarc, imagina un edificio donde cada puerta tiene su propio timbre y su propia campana. El portero tenía que aprender todos. Eventarc pone un solo timbre. Al clic aparece cada caso. DICCIONARIO: la vista previa se anunció el 29 de octubre de 2020, firmada por Prashant Gulati y Mete Atamel. La disponibilidad general tiene dos fechas cercanas, según las notas de versión el 26 de enero de 2021 y según el blog el 28 de enero. No encontré un cliente con nombre, el segundo caso es el codelab de Google Triggering Workflows with Eventarc. Foto: Googleplex, Asoundd, CC BY-SA 4.0, Wikimedia Commons. Fuentes: https://cloud.google.com/blog/products/serverless/build-event-driven-applications-in-cloud-run , https://docs.cloud.google.com/eventarc/docs/release-notes , https://codelabs.developers.google.com/eventarc-workflows-cloud-run"
+    },
     {
       "tipo": "pilares",
       "id": "c03-eventarc-sources",
@@ -120,10 +141,28 @@
           "desde": "pubsub",
           "hasta": "run",
           "evento": "http.post",
-          "detalle": "Entrega un CloudEvent"
+          "detalle": "Entrega el evento"
         }
       ],
       "notas": "ESCENARIO: piensa en una tienda en línea que contrata a un operador logístico. Tú defines la regla del envío y el operador usa sus propios camiones. Eventarc hace lo mismo con Pub/Sub, por su fiabilidad y su observabilidad, y crea y administra los temas y las suscripciones por ti. Tu servicio solo debe aceptar peticiones HTTP. Cada clic muestra un paso. DICCIONARIO: un disparador, o trigger, es una regla con origen, filtros y destino. Referencia: https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-cloudevents-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[CloudEvents]] nació para que todos describan un evento de la misma forma",
+      "año": 2018,
+      "nombre": "Doug Davis",
+      "rol": "Co-chair del grupo Serverless",
+      "organizacion": "CNCF",
+      "problema": "Cada nube y cada broker describía sus eventos distinto. Había que aprender un formato por origen.",
+      "casos": [
+        "Eventarc entrega todos sus eventos en este formato",
+        "Azure Event Grid y Alibaba Cloud EventBridge lo adoptaron",
+        "En 2024 llegó a proyecto graduado de CNCF"
+      ],
+      "imagen": "assets/photos/collected/wikimedia-kubecon-china-2018.jpg",
+      "notas": "ESCENARIO: imagina que cada país usara un enchufe distinto. Un adaptador por país cansa. CloudEvents es el enchufe común del evento. Al clic aparece cada caso. DICCIONARIO: las fechas tienen dos lecturas que no se contradicen. Según Clemens Vasters en InfoQ (abril de 2024), la idea nació a fines de 2017 en una reunión en Seattle. Según CNCF, entró como proyecto Sandbox en mayo de 2018, llegó a la versión 1.0 el 28 de octubre de 2019 y se graduó el 25 de enero de 2024. Doug Davis aparece como co-chair en el anuncio de CNCF de 2019. Los casos salen del anuncio de graduación de CNCF de 2024. Foto: KubeCon + CloudNativeCon China 2018, Cloud Native Computing Foundation, CC BY 2.0, Wikimedia Commons. Fuentes: https://www.cncf.io/announcements/2019/10/28/serverless-specification-cloudevents-reaches-version-1-0/ , https://www.cncf.io/announcements/2024/01/25/cloud-native-computing-foundation-announces-the-graduation-of-cloudevents/ , https://www.infoq.com/news/2024/04/cncf-cloudevents-graduation"
     },
     {
       "tipo": "prediccion",
@@ -280,6 +319,35 @@
         }
       ],
       "notas": "ESCENARIO: aquí el servicio Avisos de Comanda se activa cuando llega un recibo nuevo al bucket. Cada clic ilumina un grupo de líneas. DICCIONARIO: el comando es gcloud eventarc triggers create, con las banderas --event-filters, --destination-run-service y --service-account. Si el disparador escucha un bucket, su ubicación debe coincidir con la del bucket. La cuenta de servicio necesita roles/eventarc.eventReceiver y run.invoker. Referencia: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-gcloud"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-eventarc-trigger-console",
+      "subtema": "En la consola",
+      "mas_alla": true,
+      "titular": "Un [[disparador]] en la consola reúne origen, tipo de evento y destino",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-codelab-eventarc-trigger.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "Proveedor",
+          "detalle": "De dónde viene el evento: Cloud Pub/Sub.",
+          "icono": "cloud"
+        },
+        {
+          "titulo": "Tipo de evento",
+          "detalle": "messagePublished, un mensaje nuevo en el tema.",
+          "icono": "filter_alt"
+        },
+        {
+          "titulo": "Destino",
+          "detalle": "Un workflow de Workflows recibe el evento.",
+          "icono": "flag"
+        }
+      ],
+      "notas": "ESCENARIO: es la ficha de una regla de buzón. Dice quién avisa, qué aviso cuenta y adónde se reenvía. Al clic aparece cada dato. DICCIONARIO: la captura es de un codelab de Google, el disparador new-orders-trigger de la app demo Cymbal Eats, con el tipo google.cloud.pubsub.topic.v1.messagePublished y destino el workflow rewardsWorkflow. Los datos del proyecto se difuminaron. Captura: Google Cloud codelab, CC BY 4.0, https://codelabs.developers.google.com/eventarc-workflows-cloud-run"
     },
     {
       "tipo": "tabla",
