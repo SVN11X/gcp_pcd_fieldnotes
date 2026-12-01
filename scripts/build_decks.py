@@ -151,24 +151,200 @@ def check_entry(entry: dict[str, Any], question: dict[str, Any] | None, where: s
         errors.append(f"{where}: agrega al menos una 'referencias' a la lámina que explica el concepto")
 
 
-def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, Any], only_chapter: int | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
-    """Return the template spec, the quiz index and the content errors of one deck."""
+SLIDE_MINUTES = {"concepto_visual": 1.5, "codigo_paso": 2.0, "flujo_eventos": 1.5, "arbol_decision": 1.5, "tabla": 1.5,
+                 "quiz": 1.5, "prediccion": 1.0, "mapa_progreso": 0.5, "portadilla_capitulo": 0.3, "pausa": 0.0}
+PAUSE_TITLES = ["Pausa corta: el cerebro guarda lo que acabas de ver", "Pausa: levántate antes de seguir",
+                "Pausa activa para volver con la mente fresca"]
+PAUSE_ACTIONS = [
+    [{"texto": "Párate y estira la espalda", "icono": "self_improvement"}, {"texto": "Toma un vaso de agua", "icono": "water_drop"},
+     {"texto": "Mira lejos durante 20 segundos", "icono": "visibility"}],
+    [{"texto": "Camina un minuto", "icono": "directions_walk"}, {"texto": "Di en voz alta la última idea", "icono": "psychology"},
+     {"texto": "Respira lento tres veces", "icono": "self_improvement"}],
+    [{"texto": "Prepara un café o un té", "icono": "local_cafe"}, {"texto": "Anota una duda en un papel", "icono": "edit_note"},
+     {"texto": "Vuelve cuando suene la alarma", "icono": "alarm"}]]
+
+
+def badges(lam: dict[str, Any], caso: dict[str, Any] | None, where: str, errors: list[str]) -> dict[str, Any]:
+    """Move the mas_alla and caso flags to visible badges. Más allá del curso goes first."""
+    slide = dict(lam)
+    insignias: list[dict[str, Any]] = []
+    if slide.pop("mas_alla", False):
+        insignias.append({"texto": "Más allá del curso", "icono": "explore", "color": "amarillo"})
+    if slide.pop("caso", False):
+        if caso:
+            insignias.append({"texto": f"Caso {caso['nombre']}", "icono": caso.get("icono", "storefront"), "color": "azul"})
+        else:
+            errors.append(f"{where}: la lámina pide 'caso' pero deck.json no define 'caso'")
+    if insignias:
+        slide["insignias"] = insignias + list(slide.get("insignias", []))
+    return slide
+
+
+DIFFICULTY_WORDS = {"fácil", "media", "medio", "difícil", "baja", "bajo", "alta", "alto"}
+
+
+def semaforo_errors(lam: dict[str, Any], source: str) -> list[str]:
+    """A tabla cell, card text or option that is only a difficulty or intensity word needs a semaforo cell."""
+    found: list[tuple[str, Any]] = []
+    for r, row in enumerate(lam.get("filas") or [], 1):
+        if isinstance(row, list):
+            found += [(f"celda de tabla fila {r}, columna {c}", cell) for c, cell in enumerate(row, 1)]
+    for c, card in enumerate(lam.get("tarjetas") or [], 1):
+        if isinstance(card, dict):
+            found += [(f"tarjeta {c}, campo '{k}'", v) for k, v in card.items() if k in ("titulo", "detalle", "texto")]
+    for o, option in enumerate(lam.get("opciones") or [], 1):
+        found.append((f"opción {o}", option.get("texto") if isinstance(option, dict) else option))
+    form = '{"semaforo": "verde|amarillo|rojo", "texto": "..."}'
+    return [f"{source} lámina '{lam.get('id') or lam.get('titular', '-')}': {element} dice solo '{text}', usa una celda semáforo {form}"
+            for element, text in found if isinstance(text, str) and text.strip().lower().rstrip(".") in DIFFICULTY_WORDS]
+
+
+CONTEXTO_SKIP = ("portada", "agenda", "pausa", "mapa_progreso", "origen")
+
+
+def contexto_errors(deck: str, laminas: list[dict[str, Any]], contexto: list[dict[str, str]]) -> list[str]:
+    """A concept named in deck.json contexto must not appear before the slide whose id is its historia.
+
+    The deck's opening slides (before the first section break) only preview the module, block maps list every block
+    title, and an origin story may name what came after it, so none of them count as a use of the concept.
+    """
+    errors: list[str] = []
+    first_section = next((i for i, lam in enumerate(laminas) if lam["tipo"] == "portadilla_capitulo"), 0)
+    for item in contexto:
+        concepto, historia = item["concepto"], item["historia"]
+        origin = next((i for i, lam in enumerate(laminas) if lam.get("id") == historia), None)
+        if origin is None:
+            errors.append(f"{deck}/deck.json contexto: la historia '{historia}' del concepto '{concepto}' no existe en el mazo")
+            continue
+        for lam in laminas[first_section:origin]:
+            if lam["tipo"] not in CONTEXTO_SKIP and mentions(concepto, visible_text(lam)):
+                errors.append(f"{deck}: la lámina '{lam.get('id') or lam.get('titular') or lam['tipo']}' menciona '{concepto}' antes de la lámina '{historia}' que lo introduce")
+    return errors
+
+
+def cadence_errors(deck: str, archivo: str, slides: list[dict[str, Any]], k: int) -> list[str]:
+    """Report a run of k + 2 slides from the chapter without a prediccion, once per run."""
+    errors: list[str] = []
+    run = 0
+    for lam in slides:
+        if lam.get("tipo") == "prediccion":
+            run = 0
+            continue
+        run += 1
+        if run == k + 2:
+            errors.append(f"{deck}/{archivo}: {run} láminas seguidas sin 'prediccion' antes de '{lam.get('titular')}' (máximo {k + 1})")
+    return errors
+
+
+def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, Any], only_chapter: int | None = None,
+             origins: list[dict[str, str]] | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
+    """Return the template spec, the quiz index and the content errors of one deck.
+
+    When origins is given, it receives one entry per slide of the spec with its source file and block title.
+    """
     meta = load_json(deck_dir / "deck.json")
     errors: list[str] = []
     chapters = meta["capitulos"]
     selected = [only_chapter] if only_chapter else list(range(1, len(chapters) + 1))
-    spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos")}
+    spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos", "contexto")}
     spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k != "archivo"} for i in selected]
     terms: dict[str, dict[str, Any]] = {t["termino"]: t for t in meta.get("terminos", [])}
-    laminas: list[dict[str, Any]] = [dict(lam) for lam in meta.get("inicio", [])]
+    caso = meta.get("caso")
+    ritmo = meta.get("ritmo") or {}
+    pausa_cada = ritmo.get("pausa_cada_minutos")
+    minutos_pausa = ritmo.get("minutos_pausa", 0)
+    prediccion_cada = ritmo.get("prediccion_cada")
+    laminas: list[dict[str, Any]] = []
     quiz_index: list[dict[str, Any]] = []
+    estudio = 0.0
+    pausas = 0
+    origin = {"archivo": f"{deck_dir.name}/deck.json", "bloque": "", "capitulo": ""}
+
+    def push(lam: dict[str, Any]) -> None:
+        nonlocal estudio
+        laminas.append(lam)
+        errors.extend(semaforo_errors(lam, origin["archivo"]))
+        if origins is not None:
+            origins.append(dict(origin))
+        estudio += SLIDE_MINUTES.get(lam["tipo"], 1.0)
+
+    def pausa(new_number: int, al_volver: str) -> None:
+        nonlocal estudio, pausas
+        i = pausas
+        push({
+            "tipo": "pausa",
+            "capitulo": new_number,
+            "subtema": "Pausa",
+            "titular": PAUSE_TITLES[i % 3],
+            "minutos": minutos_pausa,
+            "acciones": PAUSE_ACTIONS[i % 3],
+            "al_volver": al_volver,
+            "notas": f"PAUSA de {minutos_pausa} minutos. Llevas cerca de {round(estudio)} minutos de estudio. Haz las acciones y vuelve con {al_volver}.",
+        })
+        pausas += 1
+        estudio = 0.0
+
+    for lam in meta.get("inicio", []):
+        push(badges(lam, caso, f"{deck_dir.name}/deck.json", errors))
     for new_number, i in enumerate(selected, 1):
         chapter = chapters[i - 1]
         data = load_json(deck_dir / chapter["archivo"])
-        laminas.append({"tipo": "portadilla_capitulo", "capitulo": new_number, "notas": data.get("notas_portadilla") or f"PORTADILLA: {chapter['titulo']}. {chapter.get('resumen', '')}"})
-        for lam in data.get("laminas", []):
-            laminas.append({**lam, "capitulo": new_number})
-        entries = data.get("quiz", [])
+        archivo = chapter["archivo"]
+        source = f"{deck_dir.name}/{archivo}"
+        origin.update(archivo=source, bloque="", capitulo=chapter["titulo"])
+        push({"tipo": "portadilla_capitulo", "capitulo": new_number, "notas": data.get("notas_portadilla") or f"PORTADILLA: {chapter['titulo']}. {chapter.get('resumen', '')}"})
+        chapter_slides: list[dict[str, Any]] = []
+        block_terms: list[dict[str, Any]] = []
+        block_quiz: list[dict[str, Any]] = []
+        if "bloques" in data:
+            bloques: list[dict[str, Any]] = []
+            block_files: list[str] = []
+            for item in data["bloques"]:
+                if isinstance(item, str):
+                    path = deck_dir / item
+                    if not path.exists():
+                        errors.append(f"{deck_dir.name}/{archivo}: no existe el bloque {item}")
+                        continue
+                    block = load_json(path)
+                else:
+                    block = item
+                bloques.append(block)
+                block_files.append(item if isinstance(item, str) else "")
+                block_terms += block.get("terminos", [])
+                block_quiz += block.get("quiz", [])
+            total = len(bloques)
+            for b, block in enumerate(bloques, 1):
+                titulo = block["titulo"]
+                origin.update(archivo=f"{deck_dir.name}/{block_files[b - 1]}" if block_files[b - 1] else source, bloque=titulo)
+                if b > 1 and pausa_cada and estudio >= pausa_cada:
+                    pausa(new_number, f"bloque {b}, {titulo}")
+                push({
+                    "tipo": "mapa_progreso",
+                    "capitulo": new_number,
+                    "subtema": titulo,
+                    "titular": f"Bloque {b} de {total}: {titulo}",
+                    "bloques": [{"titulo": x["titulo"], **({"icono": x["icono"]} if x.get("icono") else {})} for x in bloques],
+                    "actual": b,
+                    "meta": block["meta"],
+                    "progreso": {"actual": b, "total": total},
+                    "notas": block.get("notas") or f"MAPA: bloque {b} de {total}, {titulo}. Meta: {block['meta']}.",
+                })
+                for lam in block.get("laminas", []):
+                    slide = {**lam, "capitulo": new_number, "progreso": {"actual": b, "total": total}}
+                    if not slide.get("subtema"):
+                        slide["subtema"] = titulo
+                    slide = badges(slide, caso, source, errors)
+                    chapter_slides.append(slide)
+                    push(slide)
+        else:
+            for lam in data.get("laminas", []):
+                slide = badges({**lam, "capitulo": new_number}, caso, source, errors)
+                chapter_slides.append(slide)
+                push(slide)
+        origin.update(archivo=source, bloque="quiz")
+        entries = [*data.get("quiz", []), *block_quiz]
+        if entries and pausa_cada and estudio >= pausa_cada:
+            pausa(new_number, "el quiz del capítulo")
         for k, entry in enumerate(entries, 1):
             where = f"{deck_dir.name}/{chapter['archivo']} quiz {k} (pregunta {entry.get('numero')})"
             question = bank.get(entry.get("numero"))
@@ -176,12 +352,18 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
             check_entry(entry, question, where, errors)
             if len(errors) > before:
                 continue
-            laminas.append(quiz_slide(entry, question, assets, k, len(entries), new_number))
+            push(badges(quiz_slide(entry, question, assets, k, len(entries), new_number), caso, source, errors))
             quiz_index.append({"numero": question["number"], "capitulo": i, "archivo": chapter["archivo"], "respuesta": sorted(entry["respuesta"]), "fuente": sorted(c["letter"] for c in question["choices"] if c["is_correct"]), "evidencia": entry.get("evidencia", ""), "referencias": entry.get("referencias", [])})
-        for t in data.get("terminos", []):
+        if prediccion_cada:
+            errors += cadence_errors(deck_dir.name, archivo, chapter_slides, prediccion_cada)
+        for t in [*data.get("terminos", []), *block_terms]:
             terms.setdefault(t["termino"], t)
+    origin.update(archivo=f"{deck_dir.name}/deck.json", bloque="", capitulo="")
     for lam in meta.get("final", []):
-        laminas.append({**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam))
+        slide = {**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam)
+        push(badges(slide, caso, f"{deck_dir.name}/deck.json", errors))
+    if not only_chapter:
+        errors += contexto_errors(deck_dir.name, laminas, meta.get("contexto", []))
     if only_chapter:
         known = {lam["id"] for lam in laminas if lam.get("id")}
         for lam in laminas:
@@ -199,7 +381,8 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
 # Terms across chapters
 # ---------------------------------------------------------------------------
 
-HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo"}
+HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo",
+               "desde", "hasta", "disposicion", "mas_alla", "caso", "progreso", "correcta", "actual", "total", "minutos"}
 
 
 def visible_text(lam: dict[str, Any]) -> str:
@@ -291,6 +474,97 @@ def template_dir(allow_other_commit: bool) -> Path:
         print(f"gcp-pptx-template está en {head[:12]} y el lock pide {lock['commit'][:12]}. Usa git checkout {lock['commit'][:12]} o --any-template-commit.", file=sys.stderr)
         raise SystemExit(2)
     return path
+
+
+def load_renderer() -> Any:
+    """Import gcp_layouts from the template. Locating and probing slides accepts any template commit."""
+    sys.path.insert(0, str(template_dir(True) / "scripts"))
+    import gcp_layouts as gl  # noqa: E402
+    return gl
+
+
+def numbered_slides(spec: dict[str, Any], origins: list[dict[str, str]], gl: Any) -> list[dict[str, Any]]:
+    """One entry per rendered slide, numbered as the render numbers them. A quiz can take two or three slides."""
+    out: list[dict[str, Any]] = []
+    number = 0
+    for index, (lam, origin) in enumerate(zip(spec["laminas"], origins)):
+        for part in gl.expand_quiz([lam]):
+            number += 1
+            part_name = part.get("_quiz", {}).get("part", "")
+            kind = lam["tipo"] if part_name in ("", "full", "question") else f"{lam['tipo']} ({part_name})"
+            out.append({"numero": number, "indice": index, "lam": lam, "tipo": kind, "id": lam.get("id", ""), **origin})
+    return out
+
+
+def print_where(deck: str, numbers: list[int], slides: list[dict[str, Any]]) -> int:
+    status = 0
+    for n in numbers:
+        if not 1 <= n <= len(slides):
+            print(f"ERROR {deck}: la lámina {n} no existe, el mazo tiene {len(slides)}", file=sys.stderr)
+            status = 1
+            continue
+        s = slides[n - 1]
+        print(f"{deck} #{n} | capítulo: {s['capitulo'] or '-'} | bloque: {s['bloque'] or '-'} | archivo: {s['archivo']} | "
+              f"id: {s['id'] or '-'} | tipo: {s['tipo']} | titular: {s['lam'].get('titular', '-')}")
+    return status
+
+
+PROBE_SKIP = ("portada", "agenda", "portadilla_capitulo", "cierre")
+
+
+def probe_slides(spec: dict[str, Any], slides: list[dict[str, Any]], gl: Any) -> list[str]:
+    """Render each slide alone after the cover, agenda and a chapter break. Return one line per slide that fails."""
+    base = {k: v for k, v in spec.items() if k not in ("laminas", "terminos")}
+    cover = [lam for lam in spec["laminas"] if lam["tipo"] in ("portada", "agenda")]
+    first = {}
+    for s in slides:
+        first.setdefault(s["indice"], s)
+    problems: list[str] = []
+    for index, lam in enumerate(spec["laminas"]):
+        if lam["tipo"] in PROBE_SKIP:
+            continue
+        one = {k: v for k, v in lam.items() if k != "referencias"}
+        brk = {"tipo": "portadilla_capitulo", "capitulo": lam.get("capitulo", 1), "notas": "x"}
+        try:
+            gl.render_deck({**base, "terminos": [], "laminas": [*cover, brk, one]})
+        except Exception as e:  # noqa: BLE001
+            s = first[index]
+            problems.append(f"lámina {s['numero']} | id: {s['id'] or '-'} | tipo: {lam['tipo']} | {' '.join(str(e).split())[:200]}")
+    return problems
+
+
+def partial_spec(spec: dict[str, Any], ids: list[str]) -> tuple[dict[str, Any] | None, list[str]]:
+    """A small spec with the cover, the agenda, one chapter break and the slides with the given ids."""
+    if not ids:
+        return None, ["--only no trae ningún id de lámina"]
+    by_id = {lam["id"]: lam for lam in spec["laminas"] if lam.get("id")}
+    unknown = [i for i in ids if i not in by_id]
+    if unknown:
+        return None, [f"no existe la lámina con id '{i}' en el mazo" for i in unknown]
+    chosen = [by_id[i] for i in ids]
+    known = set(ids)
+    slides = []
+    for lam in chosen:
+        refs = [r for r in lam.get("referencias", []) if r in known]
+        slides.append({**{k: v for k, v in lam.items() if k != "referencias"}, **({"referencias": refs} if refs else {})})
+    cover = [lam for lam in spec["laminas"] if lam["tipo"] in ("portada", "agenda")]
+    brk = {"tipo": "portadilla_capitulo", "capitulo": chosen[0].get("capitulo", 1), "notas": "Vista parcial."}
+    terms, _ = plan_terms([*cover, brk, *slides], spec["terminos"])
+    return {**{k: v for k, v in spec.items() if k not in ("laminas", "terminos")}, "terminos": terms, "laminas": [*cover, brk, *slides]}, []
+
+
+def export_png(template: Path, pptx: Path) -> Path | None:
+    """Export the slides of a pptx to PNG with the template's preview tool. None when the tool is missing."""
+    tool = template / "scripts" / "preview_deck.py"
+    if not tool.exists():
+        print(f"--png omitido: no existe {tool}", file=sys.stderr)
+        return None
+    out = pptx.with_name(f"{pptx.stem}-png")
+    done = subprocess.run([sys.executable, str(tool), str(pptx), "--out", str(out)], capture_output=True, text=True, encoding="utf-8")
+    if done.returncode != 0:
+        print(f"--png falló: {(done.stderr or done.stdout).strip()[-300:]}", file=sys.stderr)
+        return None
+    return out
 
 
 def quiz_slides(prs: Any) -> dict[int, list[int]]:
@@ -398,11 +672,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Genera los mazos .pptx de estudio desde content/.")
     parser.add_argument("--deck", help="Carpeta de content/ a generar, por ejemplo 01-foundations. Por defecto todas.")
     parser.add_argument("--chapter", type=int, help="Genera solo este capítulo (para revisar un capítulo rápido).")
-    parser.add_argument("--out", type=Path, default=ROOT / "decks", help="Carpeta de salida.")
+    parser.add_argument("--out", type=Path, default=None, help="Carpeta de salida. Con --only es el archivo .pptx de salida.")
     parser.add_argument("--check", action="store_true", help="Solo revisa el contenido, sin renderizar.")
     parser.add_argument("--no-report", action="store_true", help="No escribe docs/reports/.")
+    parser.add_argument("--where", help="Localiza láminas por número, por ejemplo 17,42: mazo, capítulo, bloque, archivo, id, tipo y titular. No renderiza.")
+    parser.add_argument("--probe", action="store_true", help="Renderiza cada lámina sola y lista todos los errores de maquetación a la vez. No escribe .pptx.")
+    parser.add_argument("--only", help="Renderiza solo estas láminas por id, por ejemplo c01-a,c01-b, con la portada, la agenda y una portadilla. Requiere --deck y --out.")
+    parser.add_argument("--png", action="store_true", help="Con --only, exporta las láminas a PNG con preview_deck.py de la plantilla.")
     parser.add_argument("--any-template-commit", action="store_true", help="Acepta otro commit de gcp-pptx-template.")
     args = parser.parse_args()
+    if args.only and (not args.deck or not args.out):
+        print("--only necesita --deck y --out <archivo.pptx>.", file=sys.stderr)
+        return 1
+    if args.png and not args.only:
+        print("--png solo se usa con --only.", file=sys.stderr)
+        return 1
+    args.out = args.out or ROOT / "decks"
 
     bank, assets = load_bank()
     dirs = [d for d in deck_dirs() if not args.deck or d.name == args.deck]
@@ -412,6 +697,49 @@ def main() -> int:
     if not dirs:
         print(f"No hay mazo '{args.deck}' en content/.", file=sys.stderr)
         return 1
+    if (args.where or args.probe) and len(dirs) > 1:
+        print("Indica el mazo con --deck: los números de lámina son de un solo mazo.", file=sys.stderr)
+        return 1
+    if args.where:
+        try:
+            numbers = [int(x) for x in args.where.split(",") if x.strip()]
+        except ValueError:
+            print(f"--where espera números separados por comas, recibí '{args.where}'.", file=sys.stderr)
+            return 1
+        origins: list[dict[str, str]] = []
+        spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
+        return print_where(dirs[0].name, numbers, numbered_slides(spec, origins, load_renderer()))
+    if args.only:
+        spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
+        part, missing = partial_spec(spec, [i.strip() for i in args.only.split(",") if i.strip()])
+        for e in [*errors, *missing]:
+            print(f"ERROR {e}")
+        if part is None:
+            return 1
+        template = template_dir(True)
+        sys.path.insert(0, str(template / "scripts"))
+        import gcp_layouts as gl  # noqa: E402
+
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        prs = gl.render_deck(part)
+        prs.save(str(args.out))
+        print(f"{args.out}: {len(prs.slides)} láminas")
+        if args.png:
+            png = export_png(template, args.out)
+            if png:
+                print(f"PNG: {png}")
+        return 1 if errors else 0
+    if args.probe:
+        origins = []
+        spec, _, errors = assemble(dirs[0], bank, assets, args.chapter, origins)
+        for e in errors:
+            print(f"ERROR {e}")
+        gl = load_renderer()
+        problems = probe_slides(spec, numbered_slides(spec, origins, gl), gl)
+        for p in problems:
+            print(f"ERROR {dirs[0].name} {p}")
+        print(f"{len(problems)} láminas con error de maquetación de {len(spec['laminas'])}.")
+        return 1 if problems or errors else 0
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
     if not args.chapter:

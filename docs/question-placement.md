@@ -16,8 +16,19 @@ Where each question of `content/question-bank/` goes. A question goes to the ear
 | 8. Observabilidad | 2, 7, 16, 22, 23, 25, 31, 35, 51, 54, 55, 61, 62, 79, 91, 102, 120, 132, 137, 172, 179, 195, 201, 206, 208, 221, 235, 244, 250, 254, 255, 262, 273, 278, 284, 314, 332, 333, 367, 368 |
 | 9. Repaso integrador (several chapters) | 95, 114, 161, 181, 266, 293, 322, 373 |
 
-## Not placed yet (137 questions)
+## Module 02, Service Orchestration and Choreography (12 questions)
 
-To be placed when their module is written: Cloud Run functions (module 03), Pub/Sub, Eventarc, Workflows and Cloud Tasks (module 02), container tooling (module 04), Cloud Run (modules 05 and 08), Gemini (module 06), GKE objects (module 07), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches.
+| Chapter | Bank numbers |
+|---|---|
+| 1. Introducción a los microservicios | 251 |
+| 2. Aplicaciones orientadas a eventos | 152, 274 |
+| 3. Coreografía y orquestación | 74, 263, 268, 290, 302, 313, 365, 378 |
+| 4. Repaso integrador (several chapters) | 279 |
 
-12, 14, 15, 20, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 70, 74, 80, 81, 82, 83, 85, 88, 94, 96, 97, 106, 107, 111, 113, 116, 117, 125, 126, 129, 131, 135, 139, 143, 146, 151, 152, 153, 155, 157, 158, 166, 167, 168, 169, 171, 174, 175, 176, 177, 178, 180, 183, 186, 187, 188, 189, 192, 194, 197, 198, 199, 203, 204, 207, 209, 211, 212, 213, 215, 216, 217, 219, 222, 224, 225, 233, 236, 239, 240, 241, 243, 246, 247, 249, 251, 253, 256, 258, 261, 263, 265, 268, 271, 274, 275, 276, 277, 279, 280, 281, 290, 291, 294, 301, 302, 303, 305, 306, 307, 309, 313, 317, 320, 324, 328, 331, 336, 339, 343, 347, 348, 352, 357, 361, 362, 363, 364, 365, 372, 375, 376, 378
+A local model (Ollama qwen3.5:4b) classified the 62 unplaced questions that mention these topics and agreed with the reviewer on 42. The 20 differences were settled with the course text. Pub/Sub detail questions (emulator, subscriptions, ordering, exactly-once delivery) wait for module 05, which teaches Pub/Sub, by the owner's choice.
+
+## Not placed yet (125 questions)
+
+To be placed when their module is written: Cloud Run functions (module 03), container tooling (module 04), Pub/Sub details and Cloud Run (modules 05 and 08), Gemini (module 06), GKE objects (module 07), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches.
+
+12, 14, 15, 20, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 88, 94, 96, 97, 106, 107, 111, 113, 116, 117, 125, 126, 129, 131, 135, 139, 143, 146, 151, 153, 155, 157, 158, 166, 167, 168, 169, 171, 174, 175, 176, 177, 178, 180, 183, 186, 187, 188, 189, 192, 194, 197, 198, 199, 203, 204, 207, 209, 211, 212, 213, 215, 216, 217, 219, 222, 224, 225, 233, 236, 239, 240, 241, 243, 246, 247, 249, 253, 256, 258, 261, 265, 271, 275, 276, 277, 280, 281, 291, 294, 301, 303, 305, 306, 307, 309, 317, 320, 324, 328, 331, 336, 339, 343, 347, 348, 352, 357, 361, 362, 363, 364, 372, 375, 376

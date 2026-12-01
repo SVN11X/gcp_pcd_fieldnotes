@@ -1,0 +1,615 @@
+{
+  "titulo": "Orquestación con Workflows",
+  "icono": "account_tree",
+  "meta": "Leer y escribir un workflow con pasos, decisiones y reintentos",
+  "notas": "ESCENARIO: este bloque presenta Workflows, el director de orquesta gestionado de Google Cloud. Primero verás qué hace, luego cómo lo usa Comanda y al final cómo se escribe un workflow paso a paso. DICCIONARIO: Workflows es la pieza de orquestación del módulo. La sintaxis completa está en https://cloud.google.com/workflows/docs/reference/syntax",
+  "terminos": [
+    {
+      "termino": "Workflows",
+      "definicion": "Servicio gestionado que ejecuta pasos en orden y recuerda su estado."
+    },
+    {
+      "termino": "workflow",
+      "definicion": "Receta de pasos que Workflows ejecuta, escrita en YAML."
+    },
+    {
+      "termino": "YAML",
+      "definicion": "Formato de texto con sangrías para describir datos y pasos."
+    },
+    {
+      "termino": "callback",
+      "definicion": "Punto de espera: el workflow se detiene hasta recibir una llamada."
+    },
+    {
+      "termino": "conector",
+      "definicion": "Paso listo para llamar a una API de Google Cloud."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c03-workflows-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[Workflows]] nació en 2020 para dar un director a funciones sueltas",
+      "año": 2020,
+      "nombre": "Filip Knapik",
+      "rol": "Group Product Manager",
+      "organizacion": "Google Cloud",
+      "problema": "Encadenar funciones con Pub/Sub limitaba el tiempo y el seguimiento de fallos.",
+      "casos": [
+        "Pic-a-Daily, app de ejemplo de Google, pasó a Workflows en 2021.",
+        "La consola muestra qué ejecución falló y en qué paso."
+      ],
+      "imagen": "assets/photos/collected/wikimedia-googleplex-hq.jpg",
+      "notas": "ESCENARIO: imagina una estación de tren sin jefe de estación. Cada tren sale cuando cree que toca y, si uno se atrasa, nadie sabe cuál fue. Eso pasaba al encadenar funciones con Pub/Sub. Workflows puso al jefe de estación. Entra solo la tarjeta de Filip Knapik, el problema y la foto de la sede de Google. Cada clic muestra un caso real: Pic-a-Daily y lo que ganó. DICCIONARIO: Workflows salió en beta el 25 de agosto de 2020 y en disponibilidad general el 25 de enero de 2021. Según su blog de diciembre de 2020, las funciones corrían como máximo nueve minutos y seguir el estado exigía un modelo propio. Los autores de Pic-a-Daily migraron en febrero de 2021. Fuentes: https://docs.cloud.google.com/workflows/docs/release-notes, https://cloud.google.com/blog/products/application-development/get-to-know-google-cloud-workflows y https://cloud.google.com/blog/topics/developers-practitioners/orchestrating-pic-daily-serverless-app-workflows. Foto: sede de Google en Mountain View, autor Asoundd, licencia CC BY-SA 4.0."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-workflows-what",
+      "subtema": "Qué es",
+      "titular": "[[Workflows]] ejecuta pasos en orden y recuerda en cuál va",
+      "idea_clave": {
+        "etiqueta": "Recuerda",
+        "texto": "Es el orquestador gestionado: tú describes los pasos, Google lo ejecuta."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Memoria",
+          "titulo": "Con estado",
+          "detalle": "Guarda datos entre pasos.",
+          "color_hex": "#4285F4",
+          "icono": "database"
+        },
+        {
+          "etiqueta": "Registro",
+          "titulo": "Observable",
+          "detalle": "Cada ejecución queda registrada.",
+          "color_hex": "#34A853",
+          "icono": "visibility"
+        },
+        {
+          "etiqueta": "Fallos",
+          "titulo": "Reintentos",
+          "detalle": "Maneja errores de las APIs.",
+          "color_hex": "#FBBC04",
+          "icono": "replay"
+        },
+        {
+          "etiqueta": "Tiempo",
+          "titulo": "Hasta un año",
+          "detalle": "Puede esperar sin perder el hilo.",
+          "color_hex": "#EA4335",
+          "icono": "schedule"
+        }
+      ],
+      "notas": "ESCENARIO: piensa en la libreta de un encargado que anota cada pedido y en qué paso va. Si el cocinero se demora, el encargado no olvida nada y puede insistir. Workflows hace lo mismo con tus servicios. Al primer clic aparece la memoria, luego el registro, los reintentos y la espera de hasta un año. DICCIONARIO: Workflows es una plataforma gestionada de orquestación. Cada ejecución maneja una sola transacción y queda registrada para depurar. Sirve para encadenar microservicios HTTP y para procesar lotes. Documentación: https://cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-workflows-predict-state",
+      "subtema": "Predice",
+      "titular": "Pagos responde en el primer [[paso]]. ¿Cómo usas ese dato tres pasos después?",
+      "consigna": "Piensa y elige antes del clic",
+      "opciones": [
+        {
+          "texto": "Vuelves a llamar a Pagos"
+        },
+        {
+          "texto": "Lo guardas en una variable del workflow",
+          "correcta": true
+        },
+        {
+          "texto": "Lo pides a Cocina"
+        }
+      ],
+      "explicacion": "Cada paso puede guardar su respuesta con result o assign. Esa variable vive en la ejecución y cualquier paso posterior la lee.",
+      "notas": "ESCENARIO: en un partido nadie vuelve a preguntar el resultado al árbitro, se mira el marcador. Pide que respondan en voz alta antes de revelar. Un clic marca la respuesta y el segundo la explica. DICCIONARIO: Workflows conserva las variables de la ejecución mientras corre. result guarda la respuesta de un paso y assign crea valores propios. Las expresiones se escriben como ${variable.campo}. Así un paso tardío reutiliza datos sin llamar otra vez al servicio. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/variables"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-workflows-hub",
+      "subtema": "Estado",
+      "caso": true,
+      "titular": "[[Workflows]] guarda la respuesta de cada paso y la reutiliza después",
+      "nodos": [
+        {
+          "id": "wf",
+          "titulo": "Workflows",
+          "icono": "account_tree"
+        },
+        {
+          "id": "mem",
+          "titulo": "Variables",
+          "detalle": "Estado",
+          "icono": "database"
+        },
+        {
+          "id": "pag",
+          "titulo": "Pagos",
+          "icono": "payments"
+        },
+        {
+          "id": "coc",
+          "titulo": "Cocina",
+          "icono": "restaurant"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "wf",
+          "hasta": "pag",
+          "evento": "cobrar",
+          "detalle": "Pide el cobro"
+        },
+        {
+          "desde": "pag",
+          "hasta": "mem",
+          "evento": "pago.ok",
+          "detalle": "Queda guardado"
+        },
+        {
+          "desde": "wf",
+          "hasta": "coc",
+          "evento": "cocinar",
+          "detalle": "Pide preparar"
+        },
+        {
+          "desde": "mem",
+          "hasta": "coc",
+          "evento": "pago.id",
+          "detalle": "Cocina lo reutiliza"
+        }
+      ],
+      "notas": "ESCENARIO: es el marcador de un partido. Los jugadores cambian, pero el marcador recuerda lo que pasó y todos lo consultan. En Comanda, Workflows pide el cobro a Pagos y la respuesta queda en una variable. Más tarde llama a Cocina y reutiliza ese dato sin volver a preguntar. Cada clic muestra un movimiento. DICCIONARIO: ese estado vive durante la ejecución y se ve en el registro de cada ejecución. En una coreografía no existe un lugar así. Aquí solo se añade la memoria entre pasos. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/variables"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-workflows-executions",
+      "subtema": "Ejecuciones",
+      "titular": "La consola lista cada [[ejecución]] de un workflow con su estado",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-docs-workflows-executions.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "Una fila por ejecución",
+          "detalle": "La pestaña EXECUTIONS lista todas las que corrieron.",
+          "icono": "list_alt"
+        },
+        {
+          "titulo": "Estado a la vista",
+          "detalle": "Ves cuáles siguen corriendo y cuáles terminaron.",
+          "icono": "visibility"
+        },
+        {
+          "titulo": "Registros aparte",
+          "detalle": "La pestaña de registros guarda lo que escribió cada ejecución.",
+          "icono": "description"
+        }
+      ],
+      "hallazgo": "para depurar un proceso abres su ejecución, no buscas en cada servicio.",
+      "notas": "ESCENARIO: es el tablero de pedidos de la cocina. Cada ticket es una ejecución y se ve cuál está en curso. En la captura aparece la página de un workflow con sus pestañas METRICS, EXECUTIONS, LOGS, DETAILS, TRIGGERS, SOURCE y PERMISSIONS. Al primer clic se marca la lista, al segundo el estado y al tercero los registros. DICCIONARIO: el identificador de cada ejecución es un UUID. Los registros se consultan en Cloud Logging. Captura: Google Cloud documentation, https://docs.cloud.google.com/workflows/docs/tutorials/buffer-workflows-executions, licencia CC BY 4.0. Más sobre registros: https://cloud.google.com/workflows/docs/log-workflow"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-workflows-steps",
+      "subtema": "Pasos",
+      "mas_alla": true,
+      "titular": "Un workflow es una lista de [[pasos]] con nombre escritos en YAML",
+      "archivo": "workflow.yaml",
+      "lineas": [
+        "main:",
+        "  params: [pedido]",
+        "  steps:",
+        "    - cobrar:",
+        "        call: http.post",
+        "        args:",
+        "          url: https://pagos-abc.a.run.app/cobrar",
+        "          body:",
+        "            pedido_id: ${pedido.id}",
+        "        result: pago",
+        "    - terminar:",
+        "        return: ${pago.body}"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 3,
+          "titulo": "Entrada y pasos",
+          "detalle": "main recibe parámetros y agrupa los pasos en orden."
+        },
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Un paso con nombre",
+          "detalle": "call elige la acción, aquí un POST a otro servicio."
+        },
+        {
+          "desde": 6,
+          "hasta": 10,
+          "titulo": "Argumentos y respuesta",
+          "detalle": "args lleva dirección y cuerpo, result guarda la respuesta en pago."
+        },
+        {
+          "desde": 11,
+          "hasta": 12,
+          "titulo": "Devuelve un valor",
+          "detalle": "return termina y entrega el resultado."
+        }
+      ],
+      "notas": "ESCENARIO: una receta de cocina numerada. Cada paso tiene un nombre y una acción. Primero define la entrada, después el paso cobrar que llama a Pagos, guarda la respuesta y al final devuelve el resultado. Cada clic ilumina un grupo de líneas. DICCIONARIO: los pasos de un workflow se ejecutan en el orden escrito. call: http.post y http.get llaman a cualquier servicio HTTP. args lleva url, body y auth. result guarda la respuesta en una variable. assign crea variables. La dirección del ejemplo es inventada. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-workflows-branches",
+      "subtema": "Caminos",
+      "caso": true,
+      "titular": "Un workflow elige su [[camino]] según lo que respondió cada servicio",
+      "arbol": {
+        "pregunta": "¿El pago salió aprobado?",
+        "si": {
+          "pregunta": "¿Cocina tiene los insumos?",
+          "si": {
+            "respuesta": "Cocinar pedido",
+            "detalle": "Sigue con Reparto",
+            "icono": "restaurant"
+          },
+          "no": {
+            "respuesta": "Pedir insumos",
+            "detalle": "Y avisar al cliente",
+            "icono": "inventory_2"
+          }
+        },
+        "no": {
+          "respuesta": "Cancelar pedido",
+          "detalle": "Sin pasar a Cocina",
+          "icono": "error"
+        }
+      },
+      "notas": "ESCENARIO: es el mismo árbol que sigue un cajero al recibir una orden. Primero mira si el pago pasó, luego si hay ingredientes. Cada clic abre una pregunta. El curso usa un pedido de productos con inventario en Firestore, un aviso al proveedor y un mensaje a ventas por Slack. Aquí usamos la versión de Comanda. DICCIONARIO: el workflow guarda una condición, como producto agotado, y la usa varios pasos después, también al final. Eso es estado. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/conditions"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-workflows-switch",
+      "subtema": "Decisiones",
+      "mas_alla": true,
+      "titular": "[[switch]] salta a otro paso según la salida del paso anterior",
+      "archivo": "workflow.yaml",
+      "lineas": [
+        "main:",
+        "  steps:",
+        "    - cobrar:",
+        "        call: http.post",
+        "        args:",
+        "          url: https://pagos-abc.a.run.app/cobrar",
+        "        result: pago",
+        "    - decidir:",
+        "        switch:",
+        "          - condition: ${pago.body.estado == \"aprobado\"}",
+        "            next: cocinar",
+        "        next: cancelar",
+        "    - cocinar:",
+        "        return: \"pedido en cocina\"",
+        "    - cancelar:",
+        "        return: \"pedido cancelado\""
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 7,
+          "titulo": "Primero llama a Pagos",
+          "detalle": "La respuesta queda en la variable pago."
+        },
+        {
+          "desde": 9,
+          "hasta": 10,
+          "titulo": "Condición sobre la salida",
+          "detalle": "switch evalúa en orden y usa la primera verdadera."
+        },
+        {
+          "desde": 11,
+          "hasta": 12,
+          "titulo": "Los dos saltos",
+          "detalle": "Si se cumple va a cocinar, si no sigue el next del paso."
+        },
+        {
+          "desde": 13,
+          "hasta": 16,
+          "titulo": "Los dos destinos",
+          "detalle": "Cada rama termina con su resultado."
+        }
+      ],
+      "notas": "ESCENARIO: son las flechas de un tablero de juego. Si sacas seis, avanzas. Si no, te quedas. El paso decidir mira la salida de Pagos y salta a cocinar o a cancelar. Cada clic marca una parte. Estos saltos condicionales no agregan espera, por eso la latencia es baja. DICCIONARIO: el examen pide orquestar varias funciones usando la salida de cada una para decidir el flujo con la menor latencia. La respuesta es Workflows con saltos condicionales, o sea switch con next. Los callbacks esperan a un sistema externo y añaden demora. Composer está pensado para pipelines de datos. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax/conditions"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-workflows-retry",
+      "subtema": "Fallos",
+      "mas_alla": true,
+      "titular": "[[try]] y [[retry]] repiten un paso que falla antes de rendirse",
+      "archivo": "workflow.yaml (un paso)",
+      "lineas": [
+        "- llamar_cocina:",
+        "    try:",
+        "      call: http.post",
+        "      args:",
+        "        url: https://cocina-abc.a.run.app/preparar",
+        "    retry:",
+        "      predicate: ${http.default_retry}",
+        "      max_retries: 5",
+        "      backoff:",
+        "        initial_delay: 1",
+        "        max_delay: 60",
+        "        multiplier: 2",
+        "    except:",
+        "      as: e",
+        "      steps:",
+        "        - avisar_fallo:",
+        "            return: \"cocina no disponible\""
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 5,
+          "titulo": "Lo que se intenta",
+          "detalle": "try envuelve la llamada que puede fallar."
+        },
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "Cuándo reintentar",
+          "detalle": "predicate elige qué errores se repiten. El de fábrica cubre los típicos de HTTP."
+        },
+        {
+          "desde": 8,
+          "hasta": 12,
+          "titulo": "Cuántas veces y cuánto esperar",
+          "detalle": "La espera crece con el multiplicador hasta el máximo."
+        },
+        {
+          "desde": 13,
+          "hasta": 17,
+          "titulo": "Si todo falla",
+          "detalle": "except atrapa el error y corre pasos de salida."
+        }
+      ],
+      "notas": "ESCENARIO: es como llamar a un restaurante que no contesta. Insistes tras un segundo, luego dos, luego cuatro, y si no hay respuesta avisas al cliente. try envuelve la llamada, retry define la insistencia y except el plan B. Cada clic ilumina una parte. DICCIONARIO: el predicado http.default_retry trata los errores temporales de HTTP como reintentables. max_retries limita los intentos y backoff espacia las esperas. Es la forma de dar fiabilidad al proceso cuando una API responde con errores. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax/catching-errors"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-workflows-try-graph",
+      "subtema": "Fallos en la consola",
+      "titular": "La consola dibuja el [[intento]] fallido y el [[except]] que lo atrapó",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-docs-workflows-execution-graph.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "El intento falla",
+          "detalle": "tryStep.try aparece en rojo en la visualización.",
+          "icono": "error"
+        },
+        {
+          "titulo": "Entra el except",
+          "detalle": "tryStep.except corre y aparece en verde.",
+          "icono": "check_circle"
+        },
+        {
+          "titulo": "El flujo sigue",
+          "detalle": "Tras el except, el workflow llega al final sin caerse.",
+          "icono": "flag"
+        }
+      ],
+      "hallazgo": "ves en qué paso falló y qué plan B tomó, sin leer código.",
+      "notas": "ESCENARIO: es el replay de una jugada. La cámara muestra dónde falló el pase y cómo se recuperó el equipo. En la captura, a la izquierda están los cinco pasos y a la derecha el gráfico con START, tryStep.try en rojo, tryStep.except en verde y END. Cada clic marca una parte. DICCIONARIO: esta vista es el historial de pasos de una ejecución, disponible desde diciembre de 2023. Captura: Google Cloud documentation, https://docs.cloud.google.com/workflows/docs/debug-steps, licencia CC BY 4.0."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-workflows-predict-wait",
+      "subtema": "Predice",
+      "mas_alla": true,
+      "titular": "Una app externa tarda días en aprobar. ¿Cómo espera el [[workflow]]?",
+      "consigna": "Piensa y elige antes del clic",
+      "opciones": [
+        {
+          "texto": "Pregunta cada segundo sin parar"
+        },
+        {
+          "texto": "Crea un callback y se detiene",
+          "correcta": true
+        },
+        {
+          "texto": "Termina y empieza de cero después"
+        }
+      ],
+      "explicacion": "Un callback pausa la ejecución hasta que el sistema externo llama a su dirección. La espera puede durar hasta un año.",
+      "notas": "ESCENARIO: cuando pides una pizza no llamas cada segundo, esperas el timbre. El callback es ese timbre. El workflow crea una dirección de callback, la entrega al sistema externo y se queda dormido. Un clic marca la respuesta y el segundo la explica. DICCIONARIO: Workflows puede esperar hasta un año por un evento externo. Se usa con las funciones de callback de la biblioteca estándar, que crean el punto de espera y bloquean hasta recibir la llamada. Documentación: https://cloud.google.com/workflows/docs/creating-callback-endpoints"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-workflows-pieces",
+      "subtema": "Más piezas",
+      "mas_alla": true,
+      "titular": "Cuatro piezas permiten [[reutilizar]], [[paralelizar]] y [[esperar]] en Workflows",
+      "tarjetas": [
+        {
+          "etiqueta": "Reutilizar",
+          "titulo": "Subworkflows",
+          "detalle": "Bloques de pasos que llamas varias veces.",
+          "color_hex": "#4285F4",
+          "icono": "layers"
+        },
+        {
+          "etiqueta": "En paralelo",
+          "titulo": "Pasos paralelos",
+          "detalle": "Varias ramas corren a la vez.",
+          "color_hex": "#34A853",
+          "icono": "call_split"
+        },
+        {
+          "etiqueta": "Esperar",
+          "titulo": "Callbacks",
+          "detalle": "Pausa hasta recibir una llamada.",
+          "color_hex": "#FBBC04",
+          "icono": "timer"
+        },
+        {
+          "etiqueta": "APIs de Google",
+          "titulo": "Conectores",
+          "detalle": "Llaman a Google Cloud sin armar HTTP.",
+          "color_hex": "#EA4335",
+          "icono": "hub"
+        }
+      ],
+      "notas": "ESCENARIO: una caja de herramientas con cuatro piezas. Los subworkflows son recetas dentro de la receta. Los pasos paralelos son varios cocineros a la vez. Los callbacks son el timbre de la puerta. Los conectores son enchufes ya hechos para APIs de Google. Cada clic revela una tarjeta. DICCIONARIO: un subworkflow se define fuera de main y se invoca con call. Los pasos paralelos usan la clave parallel. Los conectores esperan operaciones largas y manejan reintentos. Lista de conectores: https://cloud.google.com/workflows/docs/connectors"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-workflows-connectors",
+      "subtema": "Conectores",
+      "mas_alla": true,
+      "titular": "Un [[conector]] ejecuta un trabajo de Cloud Run y espera su final",
+      "archivo": "workflow.yaml",
+      "lineas": [
+        "main:",
+        "  steps:",
+        "    - correr_trabajo:",
+        "        call: googleapis.run.v1.namespaces.jobs.run",
+        "        args:",
+        "          name: namespaces/comanda/jobs/reporte-ventas",
+        "          location: us-central1",
+        "        result: ejecucion",
+        "    - fin:",
+        "        return: ${ejecucion}"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "El conector de Cloud Run",
+          "detalle": "call apunta a la API de Cloud Run en lugar de una URL."
+        },
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "Qué trabajo y dónde",
+          "detalle": "name lleva el proyecto y el trabajo. location, la región."
+        },
+        {
+          "desde": 8,
+          "hasta": 8,
+          "titulo": "Espera y guarda",
+          "detalle": "Espera el final del trabajo y guarda el resultado."
+        },
+        {
+          "desde": 9,
+          "hasta": 10,
+          "titulo": "Devuelve el resultado",
+          "detalle": "return entrega lo que dejó la ejecución."
+        }
+      ],
+      "notas": "ESCENARIO: es pedir un taxi con una aplicación en lugar de llamar al conductor. El conector conoce la API, tú solo dices qué trabajo correr. Cada clic ilumina una parte. DICCIONARIO: el trabajo de Cloud Run no tiene entrada HTTP ni se suscribe a temas de Pub/Sub. La práctica recomendada es el conector de la API de Cloud Run Admin, googleapis.run.v1.namespaces.jobs.run, que lanza el trabajo y espera su final dentro del workflow. Un trigger de Eventarc no es un paso de workflow. La cuenta de servicio del workflow necesita permiso sobre el trabajo. Documentación: https://cloud.google.com/workflows/docs/connectors y https://cloud.google.com/run/docs/execute/jobs-workflows",
+      "caso": true
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-workflows-when",
+      "subtema": "Cuándo usarlo",
+      "titular": "[[Workflows]] encaja cuando varios pasos van en orden y se registran",
+      "encabezados": [
+        "Situación",
+        "¿Workflows?",
+        "Por qué"
+      ],
+      "col_destacada": 1,
+      "filas": [
+        [
+          "Imagen: reducir, recortar, marcar",
+          "Sí",
+          "Pasos en orden, con registro"
+        ],
+        [
+          "Encadenar servicios HTTP",
+          "Sí",
+          "Estado y reintentos juntos"
+        ],
+        [
+          "Procesar un lote de elementos",
+          "Sí",
+          "Errores controlados por elemento"
+        ],
+        [
+          "Pipelines de datos pesados",
+          "No",
+          "Cloud Composer encaja mejor"
+        ]
+      ],
+      "notas": "ESCENARIO: una checklist para elegir. Si tu proceso son varios pasos en orden y quieres ver cada ejecución, Workflows gana por poco esfuerzo. Cada fila es un caso. DICCIONARIO: para procesar imágenes con reducir, recortar y marcar de agua con el menor esfuerzo, Workflows orquesta las tareas y registra cada ejecución en Cloud Logging, además escala solo. Cloud Composer y Dataproc son pesados para esto. Apigee expone APIs y no orquesta. Cloud Build sirve para compilar, no para flujos de la aplicación. Documentación: https://cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c03-workflows-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué palabra clave usas en cada caso?",
+      "preguntas": [
+        {
+          "pregunta": "Saltar a otro paso según una condición",
+          "respuesta": "switch con next."
+        },
+        {
+          "pregunta": "Repetir una llamada que falló",
+          "respuesta": "try con retry."
+        },
+        {
+          "pregunta": "Pausar hasta que alguien llame",
+          "respuesta": "Un callback."
+        },
+        {
+          "pregunta": "Ejecutar un trabajo de Cloud Run",
+          "respuesta": "Un conector de Google Cloud."
+        }
+      ],
+      "notas": "ESCENARIO: pausa de recuperación. Lee cada situación, deja que respondan y pulsa para revelar. Un clic por respuesta. DICCIONARIO: las cuatro ideas son saltos condicionales con switch y next, reintentos con try y retry, callbacks para esperar eventos externos y conectores para llamar a APIs de Google Cloud y esperar operaciones largas. Si dudas en alguna, vuelve a la lámina de código correspondiente. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 290,
+      "titular": "¿Cómo orquestas funciones usando la salida de cada una?",
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La pregunta pide orquestar funciones, decidir el flujo con la salida de cada una y la menor latencia. Workflows con saltos condicionales, o sea switch y next, lo hace dentro de una sola ejecución. A usa callbacks, que esperan a un sistema externo y añaden demora. C y D usan Cloud Composer, pensado para pipelines de datos, más pesado y lento para iniciar cada tarea.",
+      "referencias": [
+        "c03-workflows-switch"
+      ],
+      "notas": "Pide que nombren la palabra clave que decide el camino antes de revelar. Recuerda que callbacks significa esperar."
+    },
+    {
+      "numero": 302,
+      "titular": "¿Qué usas para automatizar tareas de imagen con poco esfuerzo?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El escenario pide automatizar varias tareas de imagen, monitorear el flujo y escalar con el menor esfuerzo. Workflows ordena las tareas, escala solo y registra cada ejecución en Cloud Logging. A usa Composer y Dataproc, demasiado pesados para esto. B expone una API con Apigee, que no orquesta. D usa Cloud Build, que sirve para compilar y no para flujos de la aplicación.",
+      "referencias": [
+        "c03-workflows-when"
+      ],
+      "notas": "Pregunta qué servicio piensan primero y por qué. Marca la palabra menor esfuerzo."
+    },
+    {
+      "numero": 365,
+      "titular": "¿Cómo ejecutas un trabajo de Cloud Run desde un workflow?",
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "La pregunta pide ejecutar un trabajo de Cloud Run desde un workflow con la práctica recomendada. El conector de la API de Cloud Run Admin lanza el trabajo y espera su final dentro del workflow. A falla porque un trabajo no se suscribe a temas de Pub/Sub. B falla porque un trigger de Eventarc no es un paso del workflow. D falla porque un trabajo no tiene entrada HTTP.",
+      "referencias": [
+        "c03-workflows-connectors"
+      ],
+      "notas": "Pide que recuerden la palabra conector. Descarta primero la opción con HTTP."
+    }
+  ]
+}

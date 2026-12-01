@@ -7,7 +7,7 @@ Status: draft.
 ## From start to finish
 
 1. A deck starts as a folder in `content/`, for example `content/01-foundations/`, with `content/01-foundations/deck.json` and one JSON file per chapter (format in `docs/specs/deck-sources.md`).
-2. `scripts/build_decks.py` reads `deck.json`, adds a section break before each chapter and appends the chapter's slides.
+2. `scripts/build_decks.py` reads `deck.json`, adds a section break before each chapter and appends the chapter's slides. It also expands blocks into a map slide plus their slides, adds footer progress, pauses and badges, and checks the prediction rhythm.
 3. For each quiz entry it takes the question, options and images from `content/question-bank/preguntas.json` by number, marks the verified answer and adds the explanation, the links to concept slides and the speaker notes.
 4. It checks the content: every question exists, appears once, has an explanation and a reference, and an answer that differs from the source has an official link as evidence.
 5. It renders the deck with the gcp-pptx-template commit pinned in `templates/gcp-pptx-template.json`, which draws the 12 masters, the click reveals, the transitions and the term footnotes.
@@ -43,6 +43,20 @@ python scripts/build_decks.py
 
 The second command prints the errors of each deck and exits with 1 when there are any. With more than 12 errors it prints the count per rule with 3 examples each, and the path of a temporary file with the full list.
 
+Four options save tokens when someone reports slide numbers. They need the template, and they accept any template commit. For a deck with one folder in `content/`, `--deck` picks it.
+
+```bash
+python scripts/build_decks.py --deck 02-orchestration --where 17,150
+python scripts/build_decks.py --deck 02-orchestration --probe
+python scripts/build_decks.py --deck 02-orchestration --only c01-esb-hub,c01-challenge-testing --out <folder>/partial.pptx
+python scripts/build_decks.py --deck 02-orchestration --only c01-esb-hub --out <folder>/partial.pptx --png
+```
+
+- `--where` prints, for each number, the chapter, block, source file, slide id, type and headline. It numbers slides as the render does, with quiz answer slides counted, and writes nothing.
+- `--probe` renders each slide alone and lists every layout error at once with the slide number and id. The normal build stops at the first error. A full module takes a few minutes.
+- `--only` with `--out <file.pptx>` renders the cover, the agenda, a chapter break and just those slide ids.
+- `--png` after `--only` exports the slides to PNG with the `preview_deck.py` script of the template, in a folder `<name>-png` next to the output. It needs PowerPoint on Windows and is skipped with a message when the tool is missing.
+
 The static checks cannot see what the audience sees between clicks. To check the animations of a few slides in the real slideshow, on Windows with PowerPoint:
 
 ```bash
@@ -53,5 +67,5 @@ It writes one strip per slide with its state before the first click and after ea
 
 ## Not covered
 
-- The decks of modules 02 to 09 and the cross-module decks are not written yet.
+- The decks of modules 03 to 09 and the cross-module decks are not written yet.
 - The OCR text of question images comes from the export and is not verified. It only goes to the speaker notes.

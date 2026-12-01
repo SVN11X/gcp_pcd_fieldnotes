@@ -1,0 +1,474 @@
+{
+  "titulo": "Cloud Scheduler",
+  "icono": "event_repeat",
+  "meta": "programar un trabajo con cron y elegir su destino",
+  "notas": "ESCENARIO: Cloud Scheduler es el despertador de tus servicios. Tú fijas la hora con una fórmula de cinco campos y él llama al destino sin que nadie lo pida. Este bloque enseña a leer esa fórmula, a elegir la zona horaria y a decidir si el destino es una llamada HTTP o un tema de Pub/Sub. DICCIONARIO: Cloud Scheduler es un cron administrado con un solo panel. Documentación: https://cloud.google.com/scheduler/docs/overview",
+  "terminos": [
+    {
+      "termino": "Cloud Scheduler",
+      "definicion": "Servicio administrado que ejecuta trabajos a la hora programada."
+    },
+    {
+      "termino": "cron",
+      "definicion": "Formato clásico de cinco campos para programar tareas repetidas."
+    },
+    {
+      "termino": "UTC",
+      "definicion": "Hora universal, igual en todo el mundo y sin horario de verano."
+    },
+    {
+      "termino": "ingress",
+      "definicion": "Ajuste que decide de dónde acepta tráfico un servicio de Cloud Run."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c03-cron-origin",
+      "subtema": "De dónde viene",
+      "titular": "El [[cron]] de Unix, atribuido a Ken Thompson, programa tareas desde 1975",
+      "año": "1975",
+      "nombre": "Ken Thompson",
+      "rol": "Atribuido a él",
+      "organizacion": "Bell Labs",
+      "imagen": "assets/photos/collected/wikimedia-ken-thompson-2019.jpg",
+      "problema": "Las rutinas a hora fija se lanzaban a mano. El cron despierta cada minuto y ejecuta lo que toca.",
+      "casos": [
+        "Purdue, 1979: el primer cron multiusuario, con un crontab por persona.",
+        "Cloud Scheduler adoptó el formato cron de Unix para sus horarios."
+      ],
+      "notas": "ESCENARIO: antes de leer una fórmula cron, mira quién la inventó. Es un despertador que revisa la agenda cada minuto. La atribución a Ken Thompson viene de fuentes secundarias, según Wikipedia y la lista TUHS, y no hay un documento firmado por él. El año tampoco es seguro: el código ya está en Version 6 Unix de 1975 y seguro en Version 7 de 1979. Clic 1: Purdue, donde cada usuario tuvo su crontab. Clic 2: Cloud Scheduler, que reutiliza el formato. DICCIONARIO: el nombre cron viene de Chronos, la palabra griega para el tiempo, según Wikipedia. Un crontab es la tabla de horas y comandos. Foto: Ken Thompson, 2019, de A.C.Diller, CC BY-SA 4.0, Wikimedia Commons. Fuentes: https://en.wikipedia.org/wiki/Cron y https://www.tuhs.org/cgi-bin/utree.pl?file=V6/usr/source/s1/cron.c"
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-scheduler-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[Cloud Scheduler]] lleva el cron a un servicio sin servidor propio",
+      "año": 2018,
+      "nombre": "Google Cloud",
+      "rol": "Equipo de Cloud Scheduler",
+      "organizacion": "Google",
+      "imagen": "assets/photos/collected/wikimedia-googleplex-hq.jpg",
+      "problema": "Un cron clásico vive en una máquina: la administras tú y no ves el estado de sus trabajos.",
+      "casos": [
+        "Nomanini envía cada mañana reportes críticos a sus clientes con Cloud Scheduler.",
+        "Un patrón de ahorro: apagar las VM de desarrollo a las 5 pm y encenderlas a las 9 am."
+      ],
+      "notas": "ESCENARIO: es el mismo despertador, pero ahora lo cuida Google y avisa si una alarma no sonó. Clic 1: Nomanini, una empresa sudafricana de pagos. Según el anuncio de Google, su CTO Dave Humby dijo que dependen de Cloud Scheduler para trabajos por lotes que generan reportes críticos cada mañana. Clic 2: según InfoQ, un ingeniero de Google, Romin Irani, compartió el patrón de apagar las VM de desarrollo de noche. DICCIONARIO: Cloud Scheduler salió en beta el 6 de noviembre de 2018 y en disponibilidad general el 4 de marzo de 2019 según las notas de versión, y se anunció en Next 19 en abril. Foto: Googleplex de Asoundd, CC BY-SA 4.0, Wikimedia Commons. Fuentes: https://cloud.google.com/blog/products/application-development/announcing-cloud-scheduler-a-modern-managed-cron-service-for-automated-batch-jobs y https://www.infoq.com/news/2019/06/google-cloud-scheduler-ga"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-scheduler-predict-server",
+      "subtema": "Predice",
+      "titular": "Un cron clásico vive en una máquina que puede [[apagarse]]",
+      "opciones": [
+        {
+          "texto": "Otra máquina lo ejecuta"
+        },
+        {
+          "texto": "El trabajo no corre",
+          "correcta": true
+        },
+        {
+          "texto": "Se ejecuta solo al volver"
+        }
+      ],
+      "explicacion": "Un cron clásico depende de su máquina. Si no está, nadie lanza el trabajo. Cloud Scheduler lo ofrece como servicio administrado.",
+      "notas": "ESCENARIO: es un despertador conectado a un solo enchufe: si cortan la luz, no suena. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Esta pregunta prepara la idea de un cron administrado. DICCIONARIO: según el anuncio de Google, el cron clásico exige administrar la infraestructura, reiniciar a mano los trabajos fallidos y no da visibilidad del estado. Cloud Scheduler conserva el formato cron y lo ejecuta como servicio administrado. Documentación: https://cloud.google.com/scheduler/docs/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-scheduler-what",
+      "subtema": "Qué es",
+      "titular": "[[Cloud Scheduler]] es un cron administrado que llama a tus servicios a su hora",
+      "notas": "ESCENARIO: piensa en un despertador: no hace tu trabajo, solo te avisa a la hora exacta, todos los días. Primer clic: el formato cron fija la hora. Segundo: los destinos posibles, un tema de Pub/Sub, App Engine o un punto HTTP como Cloud Run. Tercero: el token de una cuenta de servicio que prueba quién llama. Cuarto: los reintentos si el trabajo falla. DICCIONARIO: Cloud Scheduler no ejecuta tu código, solo dispara el destino. Documentación: https://cloud.google.com/scheduler/docs/overview",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-round-black-and-white-analog-alarm-clock.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Formato cron",
+          "detalle": "Cinco campos que dicen cuándo se ejecuta.",
+          "icono": "schedule"
+        },
+        {
+          "titulo": "Pub/Sub, App Engine o HTTP",
+          "detalle": "Cloud Run y sus funciones se llaman por HTTP.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Token de cuenta de servicio",
+          "detalle": "Se adjunta a la petición HTTP.",
+          "icono": "key"
+        },
+        {
+          "titulo": "Ejecución con reintentos",
+          "detalle": "Un trabajo fallido puede reintentarse.",
+          "icono": "replay"
+        }
+      ],
+      "hallazgo": "scheduler maneja el tiempo. Cada trabajo se crea y se vigila desde un solo panel."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-scheduler-cron",
+      "subtema": "Cron",
+      "titular": "El formato [[cron]] tiene cinco campos y cuatro símbolos que debes conocer",
+      "archivo": "ejemplos de cron",
+      "lineas": [
+        "# min hora díaMes mes díaSemana(0=domingo)",
+        "15 0 * * *",
+        "0 */2 * * 1-5",
+        "30 8 1,15 * *",
+        "0 9-17 * * 1-5"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Los cinco campos",
+          "detalle": "Minuto, hora, día, mes y día de semana."
+        },
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "Cada día",
+          "detalle": "A las 00:15. El asterisco es todo el rango."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Barra: saltos",
+          "detalle": "Cada 2 horas, lunes a viernes."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Coma: lista",
+          "detalle": "A las 08:30, los días 1 y 15."
+        },
+        {
+          "desde": 5,
+          "hasta": 5,
+          "titulo": "Guion: rango",
+          "detalle": "Cada hora de 9 a 17, lunes a viernes."
+        }
+      ],
+      "notas": "ESCENARIO: la fórmula es una frase con cinco huecos, de izquierda a derecha: minuto, hora, día del mes, mes y día de la semana. Primer clic: la lista de campos. Segundo: el asterisco, que significa todo el rango, así que 15 0 es cada día a las 00:15. Tercero: la barra salta valores. Cuarto: la coma enumera. Quinto: el guion marca un rango inclusivo. DICCIONARIO: el día de la semana va de 0 domingo a 6 sábado. Documentación: https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-scheduler-predict-cron",
+      "subtema": "Predice",
+      "titular": "Lee la fórmula [[0 */2 * * 1-5]] antes de ver la respuesta",
+      "consigna": "¿Cuándo se ejecuta este trabajo?",
+      "opciones": [
+        {
+          "texto": "Cada 2 minutos, todos los días"
+        },
+        {
+          "texto": "Cada 2 horas en punto, de lunes a viernes",
+          "correcta": true
+        },
+        {
+          "texto": "Cada 2 días, a medianoche"
+        }
+      ],
+      "explicacion": "El campo de hora lleva barra 2, así que salta de dos en dos horas, y el minuto es 0. El último campo 1-5 limita la ejecución de lunes a viernes.",
+      "notas": "ESCENARIO: lee la fórmula campo por campo como si fuera una frase. Primero aparecen las opciones. Primer clic marca la correcta. Segundo clic explica cada campo. Es como leer un horario de autobuses. DICCIONARIO: minuto 0, hora asterisco barra 2, cualquier día del mes, cualquier mes y días 1 a 5, de lunes a viernes. El rango del día de la semana es inclusivo. Documentación: https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-scheduler-timezone",
+      "subtema": "Zona horaria",
+      "titular": "Usa [[UTC]] para que el cambio de hora no salte ni repita trabajos",
+      "criterios": [
+        {
+          "criterio": "Zona por defecto",
+          "actual": "Zona local con horario de verano",
+          "propuesta": "UTC, la zona por defecto",
+          "delta": "Recomendado",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Reloj adelantado",
+          "actual": "El trabajo puede saltarse",
+          "propuesta": "Corre a su hora de siempre",
+          "delta": "Sin pérdidas",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Reloj atrasado",
+          "actual": "El trabajo puede correr dos veces",
+          "propuesta": "Corre una sola vez",
+          "delta": "Sin duplicados",
+          "delta_color": "azul"
+        }
+      ],
+      "notas": "ESCENARIO: piensa en el cambio de horario de un reloj de pared. Si adelantan la hora, una cita a las 2:30 deja de existir. Si la atrasan, existe dos veces. Primer clic: UTC es la zona por defecto y la recomendada. Segundo: con horario de verano un trabajo puede saltarse. Tercero: o repetirse. DICCIONARIO: puedes fijar otra zona al crear el trabajo, pero el curso recomienda UTC. Documentación: https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-scheduler-flow",
+      "subtema": "Reporte nocturno",
+      "caso": true,
+      "titular": "Scheduler dispara cada noche el [[reporte de ventas]] de Comanda",
+      "disposicion": "fila",
+      "nodos": [
+        {
+          "id": "sched",
+          "titulo": "Scheduler",
+          "detalle": "0 3 * * *",
+          "icono": "event_repeat"
+        },
+        {
+          "id": "rep",
+          "titulo": "Reportes",
+          "detalle": "Cloud Run",
+          "icono": "bar_chart"
+        },
+        {
+          "id": "fs",
+          "titulo": "Firestore",
+          "detalle": "pedidos",
+          "icono": "dns"
+        },
+        {
+          "id": "gcs",
+          "titulo": "Cloud Storage",
+          "detalle": "informes",
+          "icono": "cloud"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "sched",
+          "hasta": "rep",
+          "evento": "POST",
+          "detalle": "a las 03:00 UTC"
+        },
+        {
+          "desde": "rep",
+          "hasta": "fs",
+          "evento": "lectura",
+          "detalle": "ventas del día"
+        },
+        {
+          "desde": "rep",
+          "hasta": "gcs",
+          "evento": "escritura",
+          "detalle": "guarda el informe"
+        },
+        {
+          "desde": "rep",
+          "hasta": "sched",
+          "evento": "200",
+          "detalle": "trabajo terminado"
+        }
+      ],
+      "notas": "ESCENARIO: es el cierre de caja de un restaurante. Cuando termina el día, alguien suma las ventas sin que nadie lo pida. Primer clic: Scheduler llama a Reportes a las 03:00 UTC. Segundo: Reportes lee las ventas en Firestore. Tercero: guarda el informe en Cloud Storage. Cuarto: responde 200 y el trabajo cuenta como hecho. DICCIONARIO: el servicio Reportes corre en Cloud Run y la llamada lleva un token de cuenta de servicio. Documentación: https://cloud.google.com/scheduler/docs/schedule-run-cron-job"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-scheduler-targets-table",
+      "subtema": "Destinos",
+      "titular": "Un trabajo puede apuntar a [[Pub/Sub]], [[App Engine]] o un punto [[HTTP]]",
+      "encabezados": [
+        "Destino",
+        "Qué recibe",
+        "Caso típico"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Tema de Pub/Sub",
+          "Un mensaje publicado",
+          "Avisar a varios servicios"
+        ],
+        [
+          "App Engine",
+          "Una petición a la aplicación",
+          "Tareas de apps existentes"
+        ],
+        [
+          "Punto HTTP",
+          "Una petición con token opcional",
+          "Cloud Run o sus funciones"
+        ]
+      ],
+      "notas": "ESCENARIO: tres carriles de una autopista por los que puede salir la llamada. Primer clic: un tema de Pub/Sub, ideal cuando varios servicios deben enterarse. Segundo: App Engine. Tercero: un punto HTTP, como un servicio de Cloud Run o una función. DICCIONARIO: para HTTP puedes adjuntar un token OIDC o OAuth de una cuenta de servicio. El tema de Pub/Sub reparte el mensaje a todas sus suscripciones. Documentación: https://cloud.google.com/scheduler/docs/overview"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-scheduler-targets",
+      "subtema": "Ingress de Cloud Run",
+      "mas_alla": true,
+      "titular": "Con ingress [[Internal]], hoy basta el mismo proyecto, pero el examen pide [[Pub/Sub]]",
+      "arbol": {
+        "pregunta": "¿Ingress de Cloud Run es Internal?",
+        "no": {
+          "respuesta": "HTTP con token",
+          "detalle": "y run.invoker",
+          "icono": "language"
+        },
+        "si": {
+          "pregunta": "¿Mismo proyecto y URL run.app?",
+          "si": {
+            "respuesta": "HTTP directo",
+            "detalle": "hoy, mismo proyecto",
+            "icono": "language"
+          },
+          "no": {
+            "respuesta": "Pub/Sub",
+            "detalle": "respuesta del examen",
+            "icono": "hub"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es como una oficina con portería. Con ingress Internal la portería solo deja pasar a quien viene de dentro. Primer clic: la pregunta sobre el ingress. Segundo: si es Internal, ¿la llamada viene del mismo proyecto con la URL run.app? Hoy eso cuenta como interno y Scheduler entra directo. Tercero: si no se cumple, o si la pregunta de examen no lo aclara, la ruta segura es publicar en Pub/Sub y que una suscripción push llame a Cloud Run. DICCIONARIO: la documentación actual trata a Cloud Scheduler, Cloud Tasks, Eventarc, Pub/Sub y Workflows como internos en el mismo proyecto o perímetro de VPC Service Controls con la URL run.app. La pregunta 268 es anterior a eso y espera Pub/Sub. Documentación: https://cloud.google.com/run/docs/securing/ingress"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-scheduler-console",
+      "subtema": "En la consola",
+      "titular": "La lista de [[trabajos]] muestra región, estado, frecuencia y destino",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-codelab-scheduler-jobs.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "Barra de acciones",
+          "detalle": "Crear, editar, pausar y reanudar.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Estado",
+          "detalle": "El trabajo aparece como Enabled.",
+          "icono": "check_circle"
+        },
+        {
+          "titulo": "Frecuencia",
+          "detalle": "Una fórmula cron y su zona horaria.",
+          "icono": "schedule"
+        },
+        {
+          "titulo": "Destino",
+          "detalle": "Aquí, una URL de Cloud Run.",
+          "icono": "link"
+        }
+      ],
+      "hallazgo": "cada fila es un trabajo con su fórmula cron y su zona horaria.",
+      "notas": "ESCENARIO: es la lista de alarmas del despertador. Clic 1: la barra con Create job, Edit, Pause y Resume. Clic 2: el estado Enabled. Clic 3: la frecuencia, aquí cada 5 minutos en Etc/UTC. Clic 4: el destino, una URL de un trabajo de Cloud Run con el proyecto difuminado. DICCIONARIO: la fórmula barra 5 más cuatro asteriscos significa cada 5 minutos. Captura: codelab Cloud Run jobs and Cloud Scheduler de Andrey Shakirov, documentación de Google, CC BY 4.0. Fuente: https://codelabs.developers.google.com/cloud-run-jobs-and-cloud-scheduler"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-scheduler-predict-token",
+      "subtema": "Predice",
+      "titular": "¿Qué prueba [[quién llama]] cuando Scheduler invoca Cloud Run?",
+      "opciones": [
+        {
+          "texto": "Un token de cuenta de servicio",
+          "correcta": true
+        },
+        {
+          "texto": "La hora del cron"
+        },
+        {
+          "texto": "El nombre de la región"
+        }
+      ],
+      "explicacion": "El trabajo adjunta un token de una cuenta de servicio a la petición HTTP. El destino lo usa para comprobar quién llama.",
+      "notas": "ESCENARIO: es la credencial que muestras en la puerta de un edificio: sin ella, el portero no te deja pasar. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Esto se repite al crear el trabajo con gcloud en la lámina siguiente. DICCIONARIO: un trabajo con destino HTTP puede llevar un token OIDC de una cuenta de servicio, y Cloud Run lo valida cuando exige autenticación. Documentación: https://cloud.google.com/scheduler/docs/schedule-run-cron-job"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-scheduler-gcloud",
+      "subtema": "Comandos",
+      "mas_alla": true,
+      "titular": "Un comando fija la hora, la zona y el [[token]] en líneas separadas",
+      "archivo": "Cloud Shell",
+      "lineas": [
+        "gcloud scheduler jobs create http reporte-ventas \\",
+        "  --location=us-central1 \\",
+        "  --schedule=\"0 3 * * *\" \\",
+        "  --time-zone=\"Etc/UTC\" \\",
+        "  --uri=\"https://REPORTES_URL/informe\" \\",
+        "  --http-method=POST \\",
+        "  --oidc-service-account-email=SA_EMAIL"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Crear el trabajo",
+          "detalle": "Tipo http, nombre del trabajo y región."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Hora",
+          "detalle": "Cada día a las 03:00."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Zona horaria",
+          "detalle": "UTC, sin cambio de horario."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "Destino",
+          "detalle": "La dirección de Cloud Run y el método POST."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Token OIDC",
+          "detalle": "Firma una cuenta con run.invoker."
+        }
+      ],
+      "notas": "ESCENARIO: es la ficha de inscripción de una carrera, con una línea por dato. Primer clic: el comando crea un trabajo de tipo http con nombre y región. Segundo: la hora en formato cron. Tercero: la zona UTC. Cuarto: la dirección del destino y el método POST. Quinto: la cuenta de servicio que firma el token OIDC. DICCIONARIO: para un tema de Pub/Sub se usa gcloud scheduler jobs create pubsub con la opción topic. La cuenta de servicio necesita roles/run.invoker en el servicio destino. Documentación: https://cloud.google.com/sdk/gcloud/reference/scheduler/jobs/create/http"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c03-scheduler-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué haces con [[Cloud Scheduler]] en cada caso?",
+      "preguntas": [
+        {
+          "pregunta": "Ejecutar algo cada noche a las 3",
+          "respuesta": "Trabajo con cron 0 3 * * *."
+        },
+        {
+          "pregunta": "Evitar saltos por cambio de hora",
+          "respuesta": "Usar la zona UTC."
+        },
+        {
+          "pregunta": "Llamar a Cloud Run con seguridad",
+          "respuesta": "Token OIDC y rol run.invoker."
+        },
+        {
+          "pregunta": "Ingress Internal y 403 en el examen",
+          "respuesta": "Scheduler a Pub/Sub con push."
+        }
+      ],
+      "notas": "ESCENARIO: cierre del bloque como un juego de tarjetas. Lee cada pregunta, piensa la respuesta y pulsa para verla. Cuatro preguntas, una por clic. Si dudas, vuelve a la lámina del cron, de la zona o del ingress. DICCIONARIO: Scheduler maneja el tiempo y Cloud Tasks maneja el ritmo. La respuesta del ingress es la que pide el examen, aunque hoy el mismo proyecto también entra directo. Documentación: https://cloud.google.com/scheduler/docs/overview"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 268,
+      "titular": "¿Cómo programas Cloud Run con ingress Internal y un 403?",
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El escenario programa tareas en un Cloud Run con ingress Internal y recibe un 403 aunque la cuenta tiene run.invoker. La opción D publica desde Scheduler en Pub/Sub y una suscripción push llama a Cloud Run como origen interno. Hoy el mismo proyecto con la URL run.app también entra directo, pero la pregunta es anterior y espera D. A falla porque run.developer no añade permiso de invocación. B depende de un cron en máquinas virtuales propias. C cambia el ingress en vez de usar un origen interno.",
+      "referencias": [
+        "c03-scheduler-targets"
+      ],
+      "notas": "Pregunta qué cambia cuando el ingress es Internal. Aviso: la pregunta es anterior a la documentación actual, que ya trata a Cloud Scheduler como interno en el mismo proyecto con la URL run.app. Hoy ese camino directo funciona, pero en el examen elige D, la única opción que pasa por un origen interno. Documentación: https://cloud.google.com/run/docs/securing/ingress"
+    }
+  ]
+}

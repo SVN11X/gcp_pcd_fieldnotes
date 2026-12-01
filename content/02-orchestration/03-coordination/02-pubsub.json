@@ -1,0 +1,383 @@
+{
+  "titulo": "Coreografía con Pub/Sub",
+  "icono": "mark_email_read",
+  "meta": "seguir un mensaje desde el publicador hasta cada suscriptor",
+  "notas": "MAPA: bloque 2 de 8. ESCENARIO: Pub/Sub es la primera herramienta de coreografía. Seguirás un mensaje desde que alguien lo publica hasta que cada suscriptor lo confirma. DICCIONARIO: los detalles finos, como orden de mensajes, dead letters, entrega exactamente una vez y el emulador, se ven en el módulo 05. Referencia: https://cloud.google.com/pubsub/docs/overview",
+  "terminos": [
+    {
+      "termino": "broker",
+      "definicion": "Programa que recibe mensajes y los reparte."
+    },
+    {
+      "termino": "pull",
+      "definicion": "El suscriptor pide los mensajes cada cierto tiempo."
+    },
+    {
+      "termino": "HTTPS",
+      "definicion": "HTTP cifrado: protocolo seguro para llamadas entre servicios web."
+    },
+    {
+      "termino": "acknowledge",
+      "definicion": "Aviso del suscriptor de que terminó con el mensaje."
+    },
+    {
+      "termino": "Cloud Storage",
+      "definicion": "Servicio de Google Cloud que guarda archivos en buckets."
+    },
+    {
+      "termino": "bucket",
+      "definicion": "Contenedor de archivos dentro de Cloud Storage."
+    },
+    {
+      "termino": "Cloud Run",
+      "definicion": "Servicio de Google Cloud que ejecuta contenedores sin servidores."
+    },
+    {
+      "termino": "Firestore",
+      "definicion": "Base de datos de documentos administrada por Google Cloud."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-pubsub-parts",
+      "subtema": "Las piezas",
+      "titular": "[[Pub/Sub]] mueve mensajes entre servicios con cuatro piezas",
+      "notas": "ESCENARIO: piensa en una suscripción a una revista. La editorial publica una edición y cada suscriptor recibe su propio ejemplar en su casa. Si no está, el ejemplar espera. Al clic aparece cada pieza. DICCIONARIO: Pub/Sub es un servicio gestionado de mensajería en tiempo real. Un publicador envía a un tema y cada suscripción del tema recibe una copia, con su propia cola. Referencia: https://cloud.google.com/pubsub/docs/overview",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-long-row-of-mail-boxes-sitting-next-to-each-other.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Publicador",
+          "detalle": "Tu app o un servicio de Google que manda el mensaje.",
+          "icono": "send"
+        },
+        {
+          "titulo": "Tema",
+          "detalle": "Recibe el mensaje y lo reparte a las suscripciones.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Suscripción",
+          "detalle": "Tiene su propia cola con una copia de cada mensaje.",
+          "icono": "inbox"
+        },
+        {
+          "titulo": "Suscriptor",
+          "detalle": "Lee la copia, la procesa y la confirma.",
+          "icono": "mark_email_read"
+        }
+      ]
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-pubsub-fanout",
+      "subtema": "Una suscripción por consumidor",
+      "caso": true,
+      "disposicion": "estrella",
+      "titular": "Cada [[suscripción]] recibe una copia y sus trabajadores se reparten el trabajo",
+      "nodos": [
+        {
+          "id": "tema",
+          "titulo": "Tema pedidos",
+          "detalle": "Pub/Sub",
+          "icono": "hub"
+        },
+        {
+          "id": "pedidos",
+          "titulo": "Pedidos",
+          "detalle": "Publica",
+          "icono": "receipt_long"
+        },
+        {
+          "id": "avisos",
+          "titulo": "Avisos",
+          "detalle": "Su suscripción",
+          "icono": "notifications"
+        },
+        {
+          "id": "analitica",
+          "titulo": "Analítica",
+          "detalle": "Su suscripción",
+          "icono": "analytics"
+        },
+        {
+          "id": "cocina",
+          "titulo": "Cocina",
+          "detalle": "2 trabajadores",
+          "icono": "restaurant"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "pedidos",
+          "hasta": "tema",
+          "evento": "pedido.creado",
+          "detalle": "Publica y sigue"
+        },
+        {
+          "desde": "tema",
+          "hasta": "avisos",
+          "evento": "pedido.creado",
+          "detalle": "Copia completa"
+        },
+        {
+          "desde": "tema",
+          "hasta": "analitica",
+          "evento": "pedido.creado",
+          "detalle": "Otra copia completa"
+        },
+        {
+          "desde": "tema",
+          "hasta": "cocina",
+          "evento": "pedido.creado",
+          "detalle": "Una copia, repartida"
+        }
+      ],
+      "notas": "ESCENARIO: como viste en el capítulo 2, un mensaje puede llegar a consumidores nuevos sin tocar al productor. Aquí va el detalle de Pub/Sub. Cada consumidor tiene su propia suscripción y recibe todos los mensajes. Cocina tiene dos trabajadores en la misma suscripción: se reparten los mensajes, y cada mensaje lo procesa uno solo. Cada clic muestra un paso. DICCIONARIO: una suscripción nueva es un consumidor nuevo. Varios trabajadores en una suscripción dan escala, no copias. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-no-subscription",
+      "subtema": "Predice",
+      "titular": "Predice: publicas un mensaje en un tema que aún no tiene suscripciones",
+      "consigna": "Piensa tu respuesta antes del clic.",
+      "opciones": [
+        {
+          "texto": "Espera en el tema hasta que alguien se suscriba"
+        },
+        {
+          "texto": "Se acepta, pero nadie recibe una copia",
+          "correcta": true
+        },
+        {
+          "texto": "Pub/Sub rechaza la publicación con un error"
+        }
+      ],
+      "explicacion": "La publicación tiene éxito, pero Pub/Sub copia el mensaje solo a las suscripciones que existen. Una suscripción creada después no lo recibe.",
+      "notas": "ESCENARIO: es como una radio que transmite un partido. Solo oyen quienes ya sintonizaron, y quien llega tarde no escucha lo que pasó. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: crea las suscripciones antes de publicar. Existe una retención opcional de mensajes en el tema, pero no viene activa por defecto. Referencia: https://cloud.google.com/pubsub/docs/overview"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-pubsub-decouple",
+      "subtema": "Desacoplar",
+      "caso": true,
+      "titular": "Con [[Pub/Sub]] en medio, la caída de un servicio no tumba al resto",
+      "criterios": [
+        {
+          "criterio": "Servicio caído",
+          "actual": "La llamada falla y el pedido se pierde",
+          "propuesta": "El mensaje espera en la suscripción",
+          "delta": "Sin pérdidas",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Pico de pedidos",
+          "actual": "Cocina recibe todo de golpe y se satura",
+          "propuesta": "La cola absorbe el pico y Cocina lee a su ritmo",
+          "delta": "Amortigua",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Ritmo",
+          "actual": "Pedidos espera cada respuesta",
+          "propuesta": "Pedidos publica y sigue",
+          "delta": "Asíncrono",
+          "delta_color": "azul"
+        }
+      ],
+      "notas": "ESCENARIO: compara entregar en mano con usar un casillero de consigna en una estación. Si el destinatario no está, la entrega en mano falla. En el casillero dejas el paquete y se recoge cuando llegue. Pub/Sub es ese casillero entre servicios. Cada clic compara un criterio. DICCIONARIO: la suscripción retiene los mensajes sin confirmar, siete días por defecto, y puede cambiarse. Asíncrono significa que quien publica no espera respuesta. Referencia: https://cloud.google.com/pubsub/docs/subscription-properties"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-pull-push",
+      "subtema": "Pull y push",
+      "titular": "En Pub/Sub, [[pull]] confirma con acknowledge y [[push]] con la respuesta HTTPS",
+      "encabezados": [
+        "Tipo",
+        "Quién inicia",
+        "Cómo confirma",
+        "Úsala cuando"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Pull",
+          "Tu código, con la biblioteca cliente",
+          "Llama a acknowledge",
+          "Quieres controlar tu ritmo"
+        ],
+        [
+          "Push",
+          "Pub/Sub, a tu dirección HTTPS",
+          "Con la respuesta del endpoint",
+          "El destino ya atiende peticiones web"
+        ]
+      ],
+      "notas": "ESCENARIO: ya conoces pull y push del capítulo 2. Aquí importa cómo los usa Pub/Sub. Con pull tu código pide mensajes y llama a acknowledge al terminar. Con push Pub/Sub llama a tu dirección HTTPS y tu respuesta hace de confirmación. Con el clic se resalta cada fila. DICCIONARIO: en push, la URL se configura en la suscripción y debe ser HTTPS. En pull usas la biblioteca cliente. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c03-pubsub-lifecycle",
+      "subtema": "Ciclo del mensaje",
+      "titular": "Un mensaje vive cuatro etapas y [[confirmarlo]] lo saca de la suscripción",
+      "fases": [
+        {
+          "fase": "Publicar",
+          "horizonte": "Paso 1",
+          "color": "#4285F4",
+          "entregable": "El publicador lo envía al tema.",
+          "icono": "send"
+        },
+        {
+          "fase": "Guardar",
+          "horizonte": "Paso 2",
+          "color": "#34A853",
+          "entregable": "Copia en cada suscripción, hasta 7 días.",
+          "icono": "inbox"
+        },
+        {
+          "fase": "Entregar",
+          "horizonte": "Paso 3",
+          "color": "#FBBC04",
+          "entregable": "Llega por pull o por push.",
+          "icono": "download"
+        },
+        {
+          "fase": "Confirmar",
+          "horizonte": "Paso 4",
+          "color": "#EA4335",
+          "entregable": "El acknowledge lo borra. Sin él, se reenvía.",
+          "icono": "check_circle"
+        }
+      ],
+      "notas": "ESCENARIO: como viste en el capítulo 2, la entrega es al menos una vez y exige idempotencia. Aquí ves las etapas en Pub/Sub. Piensa en un relevo de natación: el turno termina cuando el compañero toca la pared. Sin ese toque, el nadador no cuenta. Avanza una fase por clic. DICCIONARIO: sin confirmar, Pub/Sub retiene el mensaje siete días por defecto. El plazo de confirmación es de 10 segundos por defecto. Orden, dead letters y exactamente una vez se estudian en el módulo 05. Referencia: https://cloud.google.com/pubsub/docs/subscriber"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-pubsub-monitor",
+      "subtema": "En la consola",
+      "mas_alla": true,
+      "titular": "En la consola ves la salud de la [[entrega]] de cada suscripción",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-docs-pubsub-delivery-latency.png",
+        "ajuste": "contener"
+      },
+      "pasos": [
+        {
+          "titulo": "ack_latency",
+          "detalle": "Cuánto tarda el suscriptor en confirmar.",
+          "icono": "timer"
+        },
+        {
+          "titulo": "expired_ack_deadlines",
+          "detalle": "Mensajes que vencieron sin confirmar.",
+          "icono": "hourglass_empty"
+        },
+        {
+          "titulo": "nack_requests",
+          "detalle": "Mensajes que el suscriptor rechazó.",
+          "icono": "close"
+        }
+      ],
+      "notas": "ESCENARIO: es el tablero de un restaurante que muestra cuánto tarda cada plato en salir. Si la confirmación se demora, los mensajes se acumulan. Al clic aparece cada gráfico. DICCIONARIO: la página de monitoreo de Pub/Sub muestra además seek_requests y utilization. Un acknowledge tardío hace que el mensaje se reenvíe. Captura: Google Cloud documentation, CC BY 4.0, https://docs.cloud.google.com/pubsub/docs/monitoring"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-gcs-pubsub-notifications",
+      "subtema": "Notificaciones sin código",
+      "disposicion": "fila",
+      "titular": "[[Cloud Storage]] publica en Pub/Sub sin que escribas código",
+      "nodos": [
+        {
+          "id": "bucket",
+          "titulo": "Cloud Storage",
+          "icono": "storage"
+        },
+        {
+          "id": "tema",
+          "titulo": "Pub/Sub",
+          "icono": "hub"
+        },
+        {
+          "id": "resize",
+          "titulo": "Redimensión",
+          "icono": "image"
+        },
+        {
+          "id": "confirma",
+          "titulo": "Confirmación",
+          "icono": "check_circle"
+        },
+        {
+          "id": "firestore",
+          "titulo": "Firestore",
+          "icono": "database"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "bucket",
+          "hasta": "tema",
+          "evento": "imagen.nueva",
+          "detalle": "Notificación sin código"
+        },
+        {
+          "desde": "tema",
+          "hasta": "resize",
+          "evento": "imagen.nueva",
+          "detalle": "Copia para redimensionar"
+        },
+        {
+          "desde": "tema",
+          "hasta": "confirma",
+          "evento": "imagen.nueva",
+          "detalle": "Copia para confirmar"
+        },
+        {
+          "desde": "confirma",
+          "hasta": "firestore",
+          "evento": "subida.ok",
+          "detalle": "Guarda que terminó"
+        }
+      ],
+      "notas": "ESCENARIO: este es el ejemplo del curso. Una app sube una imagen al bucket y el bucket publica solo un mensaje en el tema. Dos servicios de Cloud Run reaccionan, uno redimensiona y otro confirma la subida, y ambos actualizan Firestore. Cada clic muestra un evento. DICCIONARIO: la notificación se configura sin código con gcloud storage buckets notifications create gs://BUCKET --topic=TEMA y puede limitarse con --event-types, por ejemplo OBJECT_FINALIZE. Referencia: https://cloud.google.com/storage/docs/pubsub-notifications"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-push-ack",
+      "subtema": "Predice",
+      "titular": "Predice: ¿qué respuesta de tu endpoint push da el mensaje por entregado?",
+      "consigna": "Piensa tu respuesta antes del clic.",
+      "opciones": [
+        {
+          "texto": "Cualquier respuesta, incluso un error"
+        },
+        {
+          "texto": "Un código de éxito, como 200 o 204",
+          "correcta": true
+        },
+        {
+          "texto": "Solo una llamada aparte a acknowledge"
+        }
+      ],
+      "explicacion": "En push no hay acknowledge aparte. Una respuesta de éxito confirma el mensaje. Un error o un tiempo agotado hace que Pub/Sub lo reenvíe.",
+      "notas": "ESCENARIO: es como un portal de entrega con sello automático. El paquete cuenta como recibido cuando el sello marca éxito, no cuando alguien lo promete. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: los códigos de éxito en push son 102, 200, 201, 202 y 204. Cualquier otra respuesta cuenta como rechazo y Pub/Sub reintenta. Referencia: https://cloud.google.com/pubsub/docs/push"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 74,
+      "titular": "¿Cómo publicas en Pub/Sub cuando se sube un archivo al bucket?",
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El escenario pide publicar en Pub/Sub cuando se sube un informe a un bucket, con el menor esfuerzo. La opción A usa las notificaciones de Pub/Sub para Cloud Storage, que publican en un tema al cambiar un objeto y solo necesitan configuración. B y D obligan a construir y operar una aplicación nueva que reciba el archivo. C funciona, pero escribe y mantiene una función que la notificación integrada hace innecesaria.",
+      "referencias": [
+        "c03-gcs-pubsub-notifications"
+      ],
+      "notas": "Pregunta primero qué opción no exige escribir ni operar código nuevo."
+    }
+  ]
+}

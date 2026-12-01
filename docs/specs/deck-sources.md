@@ -12,7 +12,19 @@ content/01-foundations/
   09-module-review.json     questions that need several chapters
 ```
 
-`deck.json` keys: `titulo_presentacion`, `pie_marca`, `modo_uso` (`aprendizaje_gcp`), `tesis_central`, `transiciones`, `capitulos` (each with `titulo`, `resumen`, `icono` and `archivo`), `inicio` (slides before chapter 1) and `final` (the closing slide). Its slides follow the gcp-pptx-template schema (`ai/esquema-presentacion.json` in the template).
+Module 02 splits its longest chapter into one file per block:
+
+```
+content/02-orchestration/
+  deck.json
+  01-microservices.json
+  02-event-driven.json
+  03-coordination.json      chapter 3, lists its blocks as paths
+  03-coordination/          one file per block, 01-coordinate.json ... 08-lab.json
+  04-module-review.json
+```
+
+`deck.json` keys: `titulo_presentacion`, `pie_marca`, `modo_uso` (`aprendizaje_gcp`), `tesis_central`, `transiciones`, `capitulos` (each with `titulo`, `resumen`, `icono` and `archivo`), `inicio` (slides before chapter 1) and `final` (the closing slide), `caso` (`{"nombre", "icono"}`, the running case of the deck) and `ritmo` (`{"pausa_cada_minutos", "minutos_pausa", "prediccion_cada"}`). Its slides follow the gcp-pptx-template schema (`ai/esquema-presentacion.json` in the template).
 
 A chapter file:
 
@@ -39,9 +51,17 @@ A chapter file:
 
 The build adds `capitulo` to every slide, the section break before the chapter, and one quiz slide per entry after the chapter's slides, with the pill `Quiz k de N`.
 
+## Blocks, rhythm and badges
+
+- A chapter can hold `bloques` instead of `laminas`. A block is `{"titulo", "icono", "meta", "notas", "terminos", "laminas", "quiz"}`. An item of `bloques` can also be a path to a JSON file with one block, relative to the deck folder, so several people write one long chapter at once. Block terms and quiz entries join the chapter's.
+- The build adds a `mapa_progreso` slide before each block, titled "Bloque b de m: titulo", with the block goal. It sets `progreso` on every slide of the block (a bar in the footer) and uses the block title as the default `subtema`.
+- With `ritmo`, the build estimates the study minutes of each slide type (`SLIDE_MINUTES` in `scripts/build_decks.py`) and adds a `pausa` slide before the next block, or before the chapter quiz, once `pausa_cada_minutos` have passed. It reports an error when more than `prediccion_cada` + 1 slides of a chapter pass without a `prediccion` slide.
+- `"mas_alla": true` on a slide adds the badge "Más allá del curso". Use it for content the course does not cover, and cite the official page in its DICCIONARIO. `"caso": true` adds the badge "Caso <nombre>".
+- A full module build shows a map per block. `docs/reports/02-orchestration-quiz.md` is the quiz map of module 02.
+
 ## Slides
 
-- Use the learning types of gcp-pptx-template: `concepto_visual` (photo or `gcloud` terminal with 2 to 4 steps revealed per click), `tarjetas`, `tabla`, `arquitectura`, `capas`, `matriz_capas`, `pilares`, `antes_despues`, `hoja_de_ruta`, `kpi_heroe` and `repaso`.
+- Use the learning types of gcp-pptx-template: `concepto_visual` (photo or `gcloud` terminal with 2 to 4 steps revealed per click), `tarjetas`, `tabla`, `arquitectura`, `capas`, `matriz_capas`, `pilares`, `antes_despues`, `hoja_de_ruta`, `kpi_heroe` and `repaso`. Newer types are `prediccion` (a quick question of the author's own, answered with a click), `flujo_eventos` (events travel between services one per click, layouts `fila` and `estrella`, with an event log), `arbol_decision` (a yes or no tree that opens one question per click) and `codigo_paso` (code with one highlighted block per click). `mapa_progreso` and `pausa` are added by the build and not written by hand.
 - Every slide has `notas` with a full teaching script: ESCENARIO (what to say, an analogy for a beginner, what appears on each click) and DICCIONARIO (exam details, limits, commands and the official documentation URL).
 - One idea per slide. Title of 14 words at most that states a conclusion, with 1 to 3 key words marked `[[like this]]`. Body of 65 words at most.
 - Give an `id` to every slide a quiz can point to, `cNN-short-name` in English kebab-case, for example `c03-gcs-signed-urls`.
@@ -49,6 +69,9 @@ The build adds `capitulo` to every slide, the section break before the chapter, 
 - Acronyms and English concepts go in `terminos` with a short Spanish definition. The template prints each one as a footnote the first time it appears, at most 3 new terms per slide. A term that never appears on a slide is dropped by the build.
 - Photos must be registered in gcp-pptx-template (`assets/photos/manifest.json`). Their credits go to the notes and `CREDITS.md` automatically.
 - Original text only. Explain the course in your own words. Do not paste transcripts.
+
+- A `tabla` cell, a card text or an option must not be only a difficulty or intensity word. The words are Fácil, Media, Medio, Difícil, Baja, Bajo, Alta and Alto, in any case. Write a semaforo cell instead: `{"semaforo": "verde"|"amarillo"|"rojo", "texto": "Fácil"}`. A longer text such as "Alta disponibilidad" is not flagged, and `--check` names the file, the slide id and the element.
+- `deck.json` can list `"contexto": [{"concepto": "bus de mensajes", "historia": "c01-esb-hub"}]`. `concepto` is a word or phrase and `historia` is the id of the slide that introduces it. `--check` fails when a slide placed before the `historia` slide shows the concepto, and when the `historia` id does not exist. The `historia` slide and the ones after it may use it. Without the key nothing changes.
 
 ## Quiz entries
 
@@ -65,6 +88,11 @@ The build adds `capitulo` to every slide, the section break before the chapter, 
 python scripts/build_decks.py --check                           # content only
 python scripts/build_decks.py --deck 01-foundations --chapter 3 --out <folder>   # one chapter, fast
 python scripts/build_decks.py                                   # every deck into decks/ and reports
+python scripts/build_decks.py --deck 02-orchestration --where 17,150   # locate slides by number, no render
+python scripts/build_decks.py --deck 02-orchestration --probe          # every layout error at once
+python scripts/build_decks.py --deck 02-orchestration --only c01-esb-hub --out <folder>/partial.pptx [--png]
 ```
+
+`--where`, `--probe` and `--only` need `--deck`, use the numbering of the render (quiz answer slides count) and accept any template commit.
 
 A chapter is done when its build reports 0 errors. The lint applies the template rules: footnotes, acronyms, density, contrast, links, forbidden characters, click timing (no quiz answer before its click, no automatic step waiting for a click) and one-line text (footnotes in at most two lines, no word wider than its box). The verbatim exam text is outside those rules.

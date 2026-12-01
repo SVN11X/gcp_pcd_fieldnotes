@@ -1,0 +1,352 @@
+{
+  "titulo": "Coordinar servicios",
+  "icono": "groups",
+  "meta": "explicar coreografía y orquestación con sus ventajas y riesgos",
+  "notas": "MAPA: bloque 1 de 8. ESCENARIO: aquí aprendes las dos formas de coordinar servicios. En una coreografía cada servicio reacciona solo. En una orquestación un director marca los pasos. Al final del bloque sabrás explicar las ventajas y los riesgos de cada una. DICCIONARIO: el examen no pide definiciones sueltas, pide elegir el estilo según el escenario. Referencia: https://cloud.google.com/eventarc/docs/overview",
+  "terminos": [
+    {
+      "termino": "coreografía",
+      "definicion": "Cada servicio reacciona a eventos sin un director central."
+    },
+    {
+      "termino": "orquestación",
+      "definicion": "Un orquestador central controla cada paso entre los servicios."
+    },
+    {
+      "termino": "orquestador",
+      "definicion": "Componente central que decide el orden de los pasos."
+    },
+    {
+      "termino": "punto único de falla",
+      "definicion": "Pieza cuya caída detiene todo el proceso."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c03-coordination-problem",
+      "subtema": "El nuevo problema",
+      "titular": "Al dividir la lógica aparece un problema nuevo: [[coordinar]] los servicios",
+      "idea_clave": {
+        "etiqueta": "Recuerda",
+        "texto": "La complejidad no desaparece, se mueve a la comunicación entre servicios."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Ganas",
+          "titulo": "Servicios simples",
+          "detalle": "Cada uno es más pequeño y fácil de cambiar.",
+          "color_hex": "#34A853",
+          "icono": "widgets"
+        },
+        {
+          "etiqueta": "Pierdes",
+          "titulo": "El proceso a la vista",
+          "detalle": "Un pedido ahora pasa por varios servicios.",
+          "color_hex": "#EA4335",
+          "icono": "route"
+        },
+        {
+          "etiqueta": "Decides",
+          "titulo": "Cómo coordinarlos",
+          "detalle": "Coreografía u orquestación.",
+          "color_hex": "#4285F4",
+          "icono": "groups"
+        }
+      ],
+      "notas": "ESCENARIO: imagina construir una casa. El albañil, el electricista y el plomero son expertos, pero alguien debe lograr que trabajen en el orden correcto. Con microservicios pasa igual. Cada servicio es más simple, pero un proceso de negocio cruza varios. Al clic aparecen lo que ganas, lo que pierdes y la decisión que viene. DICCIONARIO: el curso resume la idea así: parte de la complejidad pasa del servicio a la comunicación entre servicios. Referencia: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-dance",
+      "subtema": "Coreografía",
+      "titular": "En la [[coreografía]] cada servicio sabe su parte y nadie lo dirige en escena",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-group-of-people-performing-on-stage.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Ensayo previo",
+          "detalle": "Se acuerda el formato de cada evento.",
+          "icono": "description"
+        },
+        {
+          "titulo": "Cada uno escucha",
+          "detalle": "Un servicio reacciona a los eventos que le importan.",
+          "icono": "notifications"
+        },
+        {
+          "titulo": "Nadie manda",
+          "detalle": "No hay un punto central que dé la orden.",
+          "icono": "groups"
+        }
+      ],
+      "hallazgo": "servicios sueltos y fáciles de cambiar, pero la lógica queda repartida.",
+      "notas": "ESCENARIO: el curso usa la danza para explicar la coreografía. Antes de la función los bailarines ensayan y cada uno aprende su parte. En escena nadie les da órdenes: cada uno reacciona a la música y a sus compañeros. Con servicios pasa igual. Primer clic: el acuerdo previo, que aquí es el formato de cada evento. Segundo clic: cada servicio escucha solo los eventos que le interesan. Tercero: no hay un director. Cierra con el concepto clave: ganas independencia, pierdes una vista central del proceso. DICCIONARIO: en la coreografía cada servicio recibe y envía eventos de forma asíncrona según reglas acordadas. En Google Cloud se arma con Pub/Sub y Eventarc. Referencia: https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-choreography-flow",
+      "subtema": "Coreografía",
+      "caso": true,
+      "disposicion": "fila",
+      "titular": "En la [[coreografía]] cada servicio reacciona a eventos y nadie dirige",
+      "nodos": [
+        {
+          "id": "pedidos",
+          "titulo": "Pedidos",
+          "detalle": "Crea",
+          "icono": "receipt_long"
+        },
+        {
+          "id": "pagos",
+          "titulo": "Pagos",
+          "detalle": "Cobra",
+          "icono": "payments"
+        },
+        {
+          "id": "cocina",
+          "titulo": "Cocina",
+          "detalle": "Prepara",
+          "icono": "restaurant"
+        },
+        {
+          "id": "reparto",
+          "titulo": "Reparto",
+          "detalle": "Entrega",
+          "icono": "local_shipping"
+        },
+        {
+          "id": "avisos",
+          "titulo": "Avisos",
+          "detalle": "Notifica",
+          "icono": "notifications"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "pedidos",
+          "hasta": "pagos",
+          "evento": "pedido.creado",
+          "detalle": "Pagos cobra solo"
+        },
+        {
+          "desde": "pagos",
+          "hasta": "cocina",
+          "evento": "pago.aprobado",
+          "detalle": "Cocina prepara solo"
+        },
+        {
+          "desde": "cocina",
+          "hasta": "reparto",
+          "evento": "pedido.listo",
+          "detalle": "Reparto sale solo"
+        },
+        {
+          "desde": "reparto",
+          "hasta": "avisos",
+          "evento": "pedido.entregado",
+          "detalle": "Avisos notifica solo"
+        }
+      ],
+      "notas": "ESCENARIO: piensa en bailarines que ensayaron su parte. Nadie les dice el siguiente paso, ellos saben cuándo entrar. En Comanda pasa lo mismo. Pedidos publica pedido.creado y Pagos reacciona. Luego Pagos publica pago.aprobado y Cocina reacciona, y así hasta Avisos. Cada clic muestra un evento. DICCIONARIO: los servicios solo comparten el formato de los eventos. Se crean, cambian y escalan por separado. Referencia: https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-choreography",
+      "subtema": "Predice",
+      "titular": "Predice: ¿quién ve el pedido completo en una coreografía?",
+      "consigna": "Piensa tu respuesta antes del clic.",
+      "opciones": [
+        {
+          "texto": "Un director central lo supervisa"
+        },
+        {
+          "texto": "Nadie, la lógica está repartida",
+          "correcta": true
+        },
+        {
+          "texto": "Pedidos, porque empezó todo"
+        }
+      ],
+      "explicacion": "No hay una fuente única de verdad. Cada servicio conoce solo su parte, así que seguir un pedido completo cuesta más.",
+      "notas": "ESCENARIO: pide al grupo que responda en voz alta. Con el primer clic se marca la respuesta correcta. Con el segundo aparece la explicación. Piensa en una cena donde cada cocinero sabe su plato, pero nadie ve la mesa entera. DICCIONARIO: la lógica distribuida es la desventaja clave de la coreografía. Para seguir un proceso hay que reunir eventos y registros de varios servicios. Referencia: https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-orchestra",
+      "subtema": "Orquestación",
+      "titular": "En la [[orquestación]] un director marca a cada servicio cuándo entra",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-group-of-person-playing-violin.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Cada músico sabe tocar",
+          "detalle": "Cada servicio hace bien su tarea.",
+          "icono": "widgets"
+        },
+        {
+          "titulo": "El director coordina",
+          "detalle": "Un orquestador decide el orden y espera respuestas.",
+          "icono": "account_tree"
+        },
+        {
+          "titulo": "Una partitura visible",
+          "detalle": "El proceso entero se lee en un solo lugar.",
+          "icono": "visibility"
+        }
+      ],
+      "hallazgo": "control y visibilidad central, con un punto que no puede fallar.",
+      "notas": "ESCENARIO: la segunda imagen del curso es la orquesta. Cada músico domina su instrumento, pero el director marca cuándo entra cada uno y mantiene el ritmo. Primer clic: cada servicio sabe hacer su parte. Segundo clic: un orquestador central llama a cada servicio en orden y espera su respuesta. Tercero: la partitura completa está en un solo lugar, así que ver, depurar y reintentar es fácil. Cierra con el costo: si el director falta, la función no sigue. DICCIONARIO: en la orquestación un servicio central controla las interacciones y los demás no se conocen entre sí. En Google Cloud el orquestador es Workflows. Referencia: https://cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-orchestration-flow",
+      "subtema": "Orquestación",
+      "caso": true,
+      "disposicion": "estrella",
+      "titular": "En la [[orquestación]] un director central decide cada paso",
+      "nodos": [
+        {
+          "id": "orq",
+          "titulo": "Orquestador",
+          "detalle": "El director",
+          "icono": "account_tree"
+        },
+        {
+          "id": "pedidos",
+          "titulo": "Pedidos",
+          "detalle": "Inicia",
+          "icono": "receipt_long"
+        },
+        {
+          "id": "pagos",
+          "titulo": "Pagos",
+          "detalle": "Cobra",
+          "icono": "payments"
+        },
+        {
+          "id": "cocina",
+          "titulo": "Cocina",
+          "detalle": "Prepara",
+          "icono": "restaurant"
+        },
+        {
+          "id": "reparto",
+          "titulo": "Reparto",
+          "detalle": "Entrega",
+          "icono": "local_shipping"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "pedidos",
+          "hasta": "orq",
+          "evento": "pedido.nuevo",
+          "detalle": "Inicia el proceso"
+        },
+        {
+          "desde": "orq",
+          "hasta": "pagos",
+          "evento": "cobrar",
+          "detalle": "Pide el cobro"
+        },
+        {
+          "desde": "orq",
+          "hasta": "cocina",
+          "evento": "preparar",
+          "detalle": "Pide la comida"
+        },
+        {
+          "desde": "orq",
+          "hasta": "reparto",
+          "evento": "entregar",
+          "detalle": "Pide el envío"
+        }
+      ],
+      "notas": "ESCENARIO: ahora piensa en una orquesta. Cada músico domina su instrumento, pero el director marca cuándo entra cada uno. En Comanda el orquestador recibe el pedido y llama a Pagos, luego a Cocina y luego a Reparto. Los servicios no se hablan entre ellos. Cada clic muestra una orden del director. DICCIONARIO: en Google Cloud el orquestador es Workflows, que verás en el bloque 4. Referencia: https://cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-compare-styles",
+      "subtema": "Comparar",
+      "titular": "Los dos estilos se [[distinguen]] por quién decide el siguiente paso",
+      "encabezados": [
+        "Pregunta",
+        "Coreografía",
+        "Orquestación"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "¿Quién decide?",
+          "Cada servicio, según el evento",
+          "El orquestador central"
+        ],
+        [
+          "¿Se conocen los servicios?",
+          "Solo conocen el formato del evento",
+          "No, solo conocen al orquestador"
+        ],
+        [
+          "¿Dónde vive la lógica?",
+          "Repartida entre los servicios",
+          "En un solo lugar"
+        ],
+        [
+          "¿Cómo sigues un proceso?",
+          "Reuniendo eventos de varios servicios",
+          "Con una vista de alto nivel"
+        ]
+      ],
+      "notas": "ESCENARIO: la tabla responde cuatro preguntas rápidas. Lee cada fila y pide que el grupo adivine las dos columnas antes del clic. La idea que debe quedar es sencilla: en la coreografía manda cada servicio y en la orquestación manda uno solo. DICCIONARIO: en ambos estilos los servicios quedan poco acoplados, se pueden crear, cambiar y escalar por separado. La diferencia está en dónde vive la lógica del proceso. Referencia: https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-orchestrator-down",
+      "subtema": "Predice",
+      "titular": "Predice: ¿qué pasa con los pedidos si el orquestador deja de funcionar?",
+      "consigna": "Piensa tu respuesta antes del clic.",
+      "opciones": [
+        {
+          "texto": "Los servicios siguen solos sin él"
+        },
+        {
+          "texto": "Ningún pedido avanza hasta que vuelva",
+          "correcta": true
+        },
+        {
+          "texto": "Cada servicio toma el mando"
+        }
+      ],
+      "explicacion": "El orquestador es un punto único de falla. Sin él nadie marca el siguiente paso. La coreografía no tiene esa pieza, pero cuesta más seguir el proceso.",
+      "notas": "ESCENARIO: piensa en un partido donde el árbitro se lesiona y el juego se detiene hasta que llega un reemplazo. Los jugadores saben las reglas, pero nadie da el pitazo. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: un punto único de falla es una pieza cuya caída detiene todo el proceso. Se reduce con un servicio gestionado y con reintentos, pero el riesgo existe en toda orquestación. Referencia: https://cloud.google.com/architecture/microservices-architecture-interservice-communication"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c03-review-coordination",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿coreografía u orquestación en cada frase?",
+      "preguntas": [
+        {
+          "pregunta": "Cada servicio reacciona solo a los eventos",
+          "respuesta": "Coreografía."
+        },
+        {
+          "pregunta": "Un director central marca cada paso",
+          "respuesta": "Orquestación."
+        },
+        {
+          "pregunta": "No existe una fuente única de verdad",
+          "respuesta": "Coreografía: la lógica está repartida."
+        },
+        {
+          "pregunta": "Si el director falla, el proceso no corre",
+          "respuesta": "Orquestación: punto único de falla."
+        }
+      ],
+      "notas": "ESCENARIO: pausa de recuperación. Lee cada frase en voz alta, deja que el grupo responda y revela la respuesta con el clic. Si alguien duda, vuelve a la imagen de los bailarines y de la orquesta. DICCIONARIO: en el examen aparecen escenarios con equipos distintos, eventos de Google Cloud o procesos con reintentos. Cada pista apunta a uno de los dos estilos. Referencia: https://cloud.google.com/eventarc/docs/overview"
+    }
+  ]
+}
