@@ -46,6 +46,10 @@
     {
       "termino": "curl",
       "definicion": "Comando que hace una petición HTTP desde la terminal."
+    },
+    {
+      "termino": "Cloud Tasks",
+      "definicion": "Servicio que guarda tareas en una cola y las entrega después a un destino HTTP"
     }
   ],
   "laminas": [
@@ -112,7 +116,8 @@
       "caso": true,
       "titular": "Una función [[HTTP]] recibe su propia URL y sirve para webhooks y APIs",
       "visual": {
-        "imagen": "assets/photos/collected/unsplash-man-programming-using-laptop.jpg"
+        "icono": "http",
+        "color": "azul"
       },
       "pasos": [
         {
@@ -132,7 +137,7 @@
         }
       ],
       "hallazgo": "en Boletería, vender es una función HTTP que responde a la compra de la web.",
-      "notas": "ESCENARIO: una función HTTP es una máquina expendedora con su propia ubicación. Quien conoce la dirección pulsa el botón y espera su respuesta ahí mismo. Clic 1: la URL, el disparador HTTP la asigna al desplegar. Clic 2: la máquina pide tarjeta, es la autenticación por defecto, a menos que digas lo contrario al desplegar. Clic 3: el uso típico, un webhook o una API. Un webhook es un aviso que otro sistema te manda por HTTP cuando algo pasó. DICCIONARIO: Cloud Run authentication overview, cita: By default, each request must include a Google-signed ID token or access token that identifies the caller. https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public (Cloud Run enforces this check by default). Puedes permitir peticiones sin autenticar al desplegar. Caso de uso HTTP del curso: implementar un webhook o una API que atiende peticiones de otros servicios. Foto: hombre programando con un portátil, Unsplash. Documentación del tipo de función: https://docs.cloud.google.com/run/docs/functions/comparison"
+      "notas": "ESCENARIO: una función HTTP es una máquina expendedora con su propia ubicación. Quien conoce la dirección pulsa el botón y espera su respuesta ahí mismo. Clic 1: la URL, el disparador HTTP la asigna al desplegar. Clic 2: la máquina pide tarjeta, es la autenticación por defecto, a menos que digas lo contrario al desplegar. Clic 3: el uso típico, un webhook o una API. Un webhook es un aviso que otro sistema te manda por HTTP cuando algo pasó. DICCIONARIO: Cloud Run authentication overview, cita: By default, each request must include a Google-signed ID token or access token that identifies the caller. https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public (Cloud Run enforces this check by default). Puedes permitir peticiones sin autenticar al desplegar. Caso de uso HTTP del curso: implementar un webhook o una API que atiende peticiones de otros servicios. Documentación del tipo de función: https://docs.cloud.google.com/run/docs/functions/comparison"
     },
     {
       "tipo": "codigo_paso",
@@ -200,21 +205,20 @@
         "    return \"Compra recibida\""
       ],
       "error": {
-        "desde": 11,
+        "desde": 10,
         "hasta": 12,
         "titulo": "El hilo queda suelto",
         "detalle": "La función responde sin esperarlo. Si no termina antes, puede no completarse."
       },
       "arreglo": {
         "lineas": [
-          "    hilo.start()",
-          "    hilo.join()",
+          "    enviar_correo(pedido)",
           "    return \"Compra recibida\""
         ],
-        "titulo": "Espera al hilo",
-        "detalle": "join() detiene la función hasta que el hilo termine y luego responde."
+        "titulo": "Termina antes de responder",
+        "detalle": "Una sola tarea va directo, sin hilo. Para no hacer esperar al comprador, deja el correo en una cola de [[Cloud Tasks]]."
       },
-      "notas": "ESCENARIO: es como pedirle a un mensajero que lleve una carta y cerrar la tienda sin esperar a que vuelva. Primero deja que busquen el error con la pista. Clic 1: marca el inicio del hilo y la respuesta inmediata. Clic 2: la corrección, esperar con join antes de responder. DICCIONARIO: la documentación oficial indica que las tareas en segundo plano, como hilos, futures, promesas, callbacks y procesos, deben terminarse o resolverse antes de enviar la respuesta HTTP. Las tareas sin terminar antes de la respuesta pueden no completarse y causar comportamiento indefinido. El curso lo repite para funciones HTTP. El código es un ejemplo propio en Python. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+      "notas": "ESCENARIO: es como pedirle a un mensajero que lleve una carta y cerrar la tienda sin esperar a que vuelva. Primero deja que busquen el error con la pista. Clic 1: marca el inicio del hilo y la respuesta inmediata. Clic 2: la corrección. Una sola tarea va directo, sin hilo, y termina antes de responder. Crear un hilo para esperarlo enseguida con join no gana nada, join sirve si lanzas varias tareas en paralelo. Si el comprador no debe esperar el correo, la función deja una tarea en una cola de Cloud Tasks y responde. Otro servicio envía el correo después. DICCIONARIO: la documentación oficial indica que las tareas en segundo plano, como hilos, futures, promesas, callbacks y procesos, deben terminarse o resolverse antes de enviar la respuesta HTTP. Las tareas sin terminar antes de la respuesta pueden no completarse y causar comportamiento indefinido. El curso lo repite para funciones HTTP. El código es un ejemplo propio en Python. Documentación: https://docs.cloud.google.com/functions/docs/writing Cloud Tasks, cita: Offloading that detail as a task lets you return from the request more quickly. Su destino puede ser Cloud Run functions. https://docs.cloud.google.com/tasks/docs/dual-overview"
     },
     {
       "tipo": "flujo_eventos",
@@ -331,7 +335,9 @@
           "delta_color": "verde"
         }
       ],
-      "notas": "ESCENARIO: es pasar de recibir cartas en cien formatos distintos a un solo sobre estándar. Las funciones background son el estilo viejo y las CloudEvent son el actual. Las filas entran con un clic cada una. DICCIONARIO: el curso explica que las funciones CloudEvent se basan en el estándar CloudEvents y se registran con el Functions Framework. Lo usan Cloud Run functions con todos los lenguajes y la primera generación con .NET, Ruby y PHP. Las funciones background son el estilo antiguo de la primera generación con Node.js, Python, Go y Java. El estándar CloudEvents se explicó en la lámina 127 del módulo 02. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+      "notas": "ESCENARIO: es pasar de recibir cartas en cien formatos distintos a un solo sobre estándar. Las funciones background son el estilo viejo y las CloudEvent son el actual. Las filas entran con un clic cada una. DICCIONARIO: el curso explica que las funciones CloudEvent se basan en el estándar CloudEvents y se registran con el Functions Framework. Lo usan Cloud Run functions con todos los lenguajes y la primera generación con .NET, Ruby y PHP. Las funciones background son el estilo antiguo de la primera generación con Node.js, Python, Go y Java. El estándar CloudEvents se explicó en la lámina 127 del módulo 02. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison",
+      "etiqueta_actual": "Estilo anterior (1st gen)",
+      "etiqueta_propuesta": "Estándar actual (CloudEvents)"
     },
     {
       "tipo": "capas",
@@ -445,17 +451,26 @@
       "caso": true,
       "titular": "El [[punto de entrada]] es la función con la que empieza cada invocación",
       "visual": {
-        "imagen": "assets/photos/collected/gcp-docs-cloud-shell-editor.png"
+        "codigo": [
+          "import functions_framework",
+          "",
+          "@functions_framework.http",
+          "def vender(request):",
+          "    return \"Entrada reservada\"",
+          "",
+          "# Al desplegar: --function vender"
+        ],
+        "archivo": "main.py"
       },
       "pasos": [
         {
           "titulo": "Lo defines",
-          "detalle": "En tu archivo principal, por ejemplo vender en main.py.",
+          "detalle": "En main.py, la función vender.",
           "icono": "code"
         },
         {
           "titulo": "Lo declaras",
-          "detalle": "Al desplegar le dices su nombre al servicio.",
+          "detalle": "Al desplegar, con --function vender.",
           "icono": "rocket_launch"
         },
         {
@@ -465,7 +480,7 @@
         }
       ],
       "hallazgo": "según el lenguaje, el punto de entrada es una función o una clase.",
-      "notas": "ESCENARIO: es la puerta de entrada de un edificio con muchas puertas. Aunque tu archivo tenga diez funciones, el servicio solo abre la que tú marcaste. Clic 1: la escribes en tu archivo principal. Clic 2: la nombras al desplegar, el bloque de despliegue enseña cómo. Clic 3: cada invocación entra por ahí. La imagen es el editor de Cloud Shell, donde puedes escribir tu archivo. DICCIONARIO: según el curso, tu código debe definir un punto de entrada en el archivo principal o en el paquete raíz, y lo indicas al desplegar. Según el lenguaje, es una función o una clase. Captura de la documentación de Cloud Shell. Curso: https://partner.skills.google/paths/82/course_templates/505 y documentación https://docs.cloud.google.com/functions/docs/writing"
+      "notas": "ESCENARIO: es la puerta de entrada de un edificio con muchas puertas. Aunque tu archivo tenga diez funciones, el servicio solo abre la que tú marcaste. Clic 1: la escribes en tu archivo principal. Clic 2: la nombras al desplegar, el bloque de despliegue enseña cómo. Clic 3: cada invocación entra por ahí. La tarjeta muestra main.py con vender y, al final, cómo la nombras al desplegar. DICCIONARIO: según el curso, tu código debe definir un punto de entrada en el archivo principal o en el paquete raíz, y lo indicas al desplegar. Según el lenguaje, es una función o una clase. El comando del curso usa --entry-point vender para lo mismo. Curso: https://partner.skills.google/paths/82/course_templates/505 y documentación https://docs.cloud.google.com/functions/docs/writing"
     },
     {
       "tipo": "arbol_decision",

@@ -51,6 +51,10 @@ A chapter file:
 
 The build adds `capitulo` to every slide, the section break before the chapter, and one quiz slide per entry after the chapter's slides, with the pill `Quiz k de N`.
 
+A quiz entry can also carry `resumen` (one Spanish line of up to 25 words that sums up the English scenario, shown as "En corto") and `claves` (up to 3 phrases copied exactly from the English stem that decide the answer, shown blue and underlined from the start). Both help a learner with little English. The owner chose to show them before the answer.
+
+Review tools: `--show 12,34` prints where each slide comes from and its source fields without the notes. `--answers` lists the answer and the start of the explanation of every prediction, question anatomy and quiz, to check they match. `--check` also warns when one photo appears on two slides of a deck.
+
 ## Blocks, rhythm and badges
 
 - A chapter can hold `bloques` instead of `laminas`. A block is `{"titulo", "icono", "meta", "notas", "terminos", "laminas", "quiz"}`. An item of `bloques` can also be a path to a JSON file with one block, relative to the deck folder, so several people write one long chapter at once. Block terms and quiz entries join the chapter's.

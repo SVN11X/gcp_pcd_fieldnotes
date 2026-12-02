@@ -117,6 +117,9 @@ def quiz_slide(entry: dict[str, Any], question: dict[str, Any], assets: dict[str
     }
     if verified != source:
         lam["respuesta_fuente"] = source
+    for key in ("claves", "resumen"):
+        if entry.get(key):
+            lam[key] = entry[key]
     plain = re.sub(r"\[\[(.+?)\]\]|\{\{(.+?)\}\}", lambda m: m.group(1) or m.group(2), entry["explicacion"])
     notes = [
         f"QUIZ {k} DE {total}. Pregunta {question['number']} del banco de práctica (id {question['id']}), enunciado en inglés como en el examen.",
