@@ -302,49 +302,51 @@
       "archivo": "index.js",
       "lineas": [
         "functions.cloudEvent('updateCustomer', async cloudEvent => {",
-        "  const doc = DocumentEventData.decode(cloudEvent.data).value;",
-        "  const ref = firestore.doc(doc.name.split('/documents/')[1]);",
-        "  // Fullname already exists, so don't update again",
-        "  // to avoid infinite loop.",
-        "  if (doc.fields.hasOwnProperty('fullname')) {",
-        "    console.log('Fullname is already present in document.');",
+        "  const firestoreReceived =",
+        "    DocumentEventData.decode(cloudEvent.data);",
+        "  const resource = firestoreReceived.value.name;",
+        "  const affectedDoc =",
+        "    firestore.doc(resource.split('/documents/')[1]);",
+        "  if (firestoreReceived.value.fields.hasOwnProperty('fullname')) {",
         "    return;",
         "  }",
-        "  if (doc.fields.hasOwnProperty('lastname')) {",
-        "    const lname = doc.fields.lastname.stringValue;",
-        "    const fname = doc.fields.firstname.stringValue;",
+        "  if (firestoreReceived.value.fields.hasOwnProperty('lastname')) {",
+        "    const lname =",
+        "      firestoreReceived.value.fields.lastname.stringValue;",
+        "    const fname =",
+        "      firestoreReceived.value.fields.firstname.stringValue;",
         "    const fullname = `${fname} ${lname}`",
-        "    await ref.update({ fullname: fullname });",
+        "    await affectedDoc.update({ fullname: fullname });",
         "  }",
         "});"
       ],
       "focos": [
         {
           "desde": 2,
-          "hasta": 3,
+          "hasta": 6,
           "titulo": "El documento",
           "detalle": "Decodifica el evento y apunta al documento."
         },
         {
-          "desde": 4,
+          "desde": 7,
           "hasta": 9,
           "titulo": "El guardián",
           "detalle": "Si fullname ya existe, termina con return."
         },
         {
           "desde": 10,
-          "hasta": 13,
+          "hasta": 15,
           "titulo": "El cálculo",
           "detalle": "Une firstname y lastname en un fullname."
         },
         {
-          "desde": 14,
-          "hasta": 15,
+          "desde": 16,
+          "hasta": 16,
           "titulo": "La escritura",
           "detalle": "Actualiza el mismo documento."
         }
       ],
-      "notas": "ESCENARIO: es la función que acabas de cazar en el bloque anterior, ahora con su guardián. Clic 1: decodificas el evento y obtienes una referencia al documento que despertó la función. Clic 2: si fullname ya existe, terminas y evitas el bucle infinito. Clic 3: si hay lastname, armas el nombre completo. Clic 4: lo escribes en el mismo documento. Esa escritura dispara otro updated, pero ahora el guardián corta el ciclo. El código real carga data.proto antes de decodificar, igual que newCustomer, aquí lo omitimos para que quepa. DICCIONARIO: código de la tarea 4 del laboratorio 621697, sin las líneas que cargan data.proto, con los nombres de variables acortados y los comentarios partidos para que quepan. Usa @google-cloud/firestore con el proyecto de la variable GOOGLE_CLOUD_PROJECT. El laboratorio recomienda un directorio por función, con sus propios archivos de configuración, para reducir dependencias y memoria. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+      "notas": "ESCENARIO: es la función que acabas de cazar en el bloque anterior, ahora con su guardián. Clic 1: decodificas el evento y obtienes una referencia al documento que despertó la función. Clic 2: si fullname ya existe, terminas y evitas el bucle infinito. Clic 3: si hay lastname, armas el nombre completo. Clic 4: lo escribes en el mismo documento. Esa escritura dispara otro updated, pero ahora el guardián corta el ciclo. El código real carga data.proto antes de decodificar, igual que newCustomer, aquí lo omitimos para que quepa. DICCIONARIO: código de la tarea 4 del laboratorio 621697 con sus mismos nombres de variables. Para que quepa partimos las líneas largas, juntamos la llamada a update en una línea y omitimos las líneas que cargan data.proto, los console.log y el comentario del laboratorio que explica el guardián contra el bucle infinito. Usa @google-cloud/firestore con el proyecto de la variable GOOGLE_CLOUD_PROJECT. El laboratorio recomienda un directorio por función, con sus propios archivos de configuración, para reducir dependencias y memoria. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
     },
     {
       "tipo": "antes_despues",
