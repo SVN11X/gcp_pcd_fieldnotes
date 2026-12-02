@@ -1,0 +1,112 @@
+{
+  "notas_portadilla": "PORTADILLA: Bases de datos. ESCENARIO: una función rara vez trabaja sola, casi siempre lee o escribe datos. Este capítulo conecta funciones con una estantería de datos rápidos, con un cuaderno que suena cuando alguien escribe, con una caja fuerte para claves y con bases SQL donde esperan unos taxis. Verás Memorystore, Firestore, Secret Manager, el laboratorio de Firestore, Cloud SQL y las funciones remotas de BigQuery. DICCIONARIO: Spanner y Bigtable solo se nombran en el curso y no se enseñan aquí. El curso dedica este módulo a Memorystore, Firestore y secretos, y manda a la documentación para el resto.",
+  "terminos": [
+    {
+      "termino": "VPN",
+      "definicion": "Túnel cifrado que une dos redes a través de internet."
+    },
+    {
+      "termino": "KMS",
+      "definicion": "Servicio de Google Cloud que administra las llaves de cifrado."
+    },
+    {
+      "termino": "VPC",
+      "definicion": "Red privada virtual dentro de Google Cloud."
+    },
+    {
+      "termino": "IAM",
+      "definicion": "Roles que definen quién hace qué en cada recurso."
+    },
+    {
+      "termino": "QR",
+      "definicion": "Código de barras cuadrado que una cámara o un escáner lee en un instante."
+    }
+  ],
+  "bloques": [
+    "04-databases/01-memorystore.json",
+    "04-databases/02-firestore.json",
+    "04-databases/03-secrets.json",
+    "04-databases/04-lab.json",
+    "04-databases/05-sql-bigquery.json"
+  ],
+  "quiz": [
+    {
+      "numero": 117,
+      "titular": "¿Cómo mantienes privado el tráfico entre Cloud Run y PostgreSQL?",
+      "resumen": "Una app nueva en Cloud Run con PostgreSQL debe mantener todo el tráfico privado con servicios administrados.",
+      "claves": [
+        "all traffic is kept private",
+        "use managed services",
+        "Google-recommended best practices"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Se pide tráfico privado, servicios administrados y buenas prácticas. A lo cumple: Cloud SQL es la base administrada, tiene IP privada con private services access y Cloud Run llega por un conector de Serverless VPC Access. B y D instalan PostgreSQL en una máquina virtual, que no es administrada. C separa los proyectos y suma una VPN que nada exige. Hoy Direct VPC egress reemplaza al conector, pero ninguna opción lo ofrece.",
+      "referencias": [
+        "c04-sql-private",
+        "c04-sql-psc-vs-psa"
+      ],
+      "notas": "Pregunta primero qué piezas son administradas y cuáles no. Luego pregunta cómo llega Cloud Run a una IP privada: con salida a la VPC. Hoy esa salida es Direct VPC egress y el conector es la alternativa que usa la opción A. Descarta las opciones con VPN y con máquina virtual.",
+      "evidencia": "https://docs.cloud.google.com/sql/docs/postgres/connect-run#private-ip"
+    },
+    {
+      "numero": 241,
+      "titular": "¿Cómo conectas Cloud Run con Cloud SQL por su IP interna?",
+      "resumen": "Una app Java en Cloud Run debe usar la IP interna de Cloud SQL por requisitos regulatorios.",
+      "claves": [
+        "must use its internal IP address",
+        "Google-recommended best practices"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La IP interna solo se alcanza desde dentro de la red, así que Cloud Run necesita un camino de salida a la VPC. B lo da con un conector de Serverless VPC Access. Hoy Google recomienda Direct VPC egress, y el conector queda como alternativa. A es la ruta de IP pública con el Auth Proxy. C, el conector de Java, elige la IP privada pero no crea la ruta de red. D suma un proxy que operar sin ganar nada.",
+      "referencias": [
+        "c04-sql-private",
+        "c04-sql-two-paths"
+      ],
+      "notas": "Traduce internal IP como necesito salida a la VPC. Con esa idea, A y D usan el proxy de la ruta pública, C solo elige la IP y B da el camino. Menciona que hoy el método recomendado es Direct VPC egress y que el examen aún puede nombrar el conector.",
+      "evidencia": "https://docs.cloud.google.com/sql/docs/postgres/connect-run#private-ip"
+    },
+    {
+      "numero": 361,
+      "titular": "¿Cómo llega Cloud Run a una base de otro proyecto sin IP pública?",
+      "resumen": "Cloud Run debe llegar a una base de Cloud SQL de otro proyecto, en una red aislada y sin IP pública.",
+      "claves": [
+        "in a separate project",
+        "isolated network dedicated to multiple databases",
+        "without a public IP"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "La base vive en otro proyecto, en una red aislada y sin IP pública. A usa un endpoint de Private Service Connect en tu red, un conector que da salida a Cloud Run y los conectores de lenguaje, que admiten ese tipo de IP. B falla porque el peering de VPC no es transitivo. C falla porque private services access solo conecta una VPC. D solo añade una subred sin enlace con la red aislada.",
+      "referencias": [
+        "c04-sql-psc",
+        "c04-sql-psc-vs-psa"
+      ],
+      "notas": "El banco marca D, la documentación actual respalda A. Explica por qué: Private Service Connect existe para llegar a una instancia desde varias redes o proyectos, y D no conecta nada con la red aislada. Muestra la tabla de private services access contra Private Service Connect y deja claro que el examen puede traer la clave antigua.",
+      "evidencia": "https://docs.cloud.google.com/sql/docs/postgres/about-private-service-connect"
+    },
+    {
+      "numero": 188,
+      "titular": "¿Cómo proteges credenciales de MySQL guardadas en texto plano?",
+      "resumen": "Las credenciales de MySQL están en texto plano en discos y hay que reducir el riesgo de que las roben.",
+      "claves": [
+        "stored in plain text on persistent disks",
+        "reduce the risk of these credentials being stolen"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Las credenciales no deben vivir en texto plano en un disco. D usa Secret Manager, el servicio hecho para guardar contraseñas y claves, y da a la cuenta de servicio el rol Secret Accessor para leerlas sin guardar nada en el disco. A y B descargan una llave de cuenta de servicio, que es un riesgo nuevo, y añaden KMS sin necesidad. C impersona una cuenta y usa Cloud SQL Proxy, que sirve para Cloud SQL y no guarda ninguna credencial.",
+      "referencias": [
+        "c04-secret-safe",
+        "c04-secret-access"
+      ],
+      "notas": "Pregunta dónde debe vivir una credencial y quién la lee. La caja fuerte de Secret Manager guarda el valor y el rol Secret Accessor da la llave solo a la cuenta que lo necesita. Descarta las opciones que descargan llaves de cuenta de servicio.",
+      "evidencia": "https://docs.cloud.google.com/secret-manager/docs/overview"
+    }
+  ]
+}

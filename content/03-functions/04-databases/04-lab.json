@@ -1,0 +1,492 @@
+{
+  "titulo": "Laboratorio",
+  "icono": "science",
+  "meta": "construir dos funciones de Firestore y leer un secreto en el laboratorio",
+  "terminos": [
+    {
+      "termino": "APIs",
+      "definicion": "Servicios de Google Cloud que debes activar antes de usarlos."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c04-lab-map",
+      "subtema": "Mapa",
+      "titular": "El laboratorio tiene [[cinco tareas]] y cuatro puntos de control",
+      "fases": [
+        {
+          "fase": "Entorno",
+          "horizonte": "Tarea 1",
+          "color_hex": "#4285F4",
+          "entregable": "Variables y ocho APIs activas.",
+          "icono": "tune"
+        },
+        {
+          "fase": "Firestore",
+          "horizonte": "Tarea 2",
+          "color_hex": "#34A853",
+          "entregable": "Base creada en la consola.",
+          "icono": "database"
+        },
+        {
+          "fase": "newCustomer",
+          "horizonte": "Tarea 3",
+          "color_hex": "#FBBC04",
+          "entregable": "Función con evento created.",
+          "icono": "bolt"
+        },
+        {
+          "fase": "updateCustomer",
+          "horizonte": "Tarea 4",
+          "color_hex": "#EA4335",
+          "entregable": "Función con evento updated.",
+          "icono": "sync"
+        },
+        {
+          "fase": "Secretos",
+          "horizonte": "Tarea 5",
+          "color_hex": "#1A73E8",
+          "entregable": "Secreto leído por la función.",
+          "icono": "lock"
+        }
+      ],
+      "notas": "ESCENARIO: antes de tocar nada, mira el plano completo. Es un camino de cinco paradas. Primero preparas el terreno, luego creas el cuaderno, que es la base de Firestore. Después escribes dos funciones que reaccionan a ese cuaderno y al final les das una llave de la caja fuerte. Cada clic muestra una tarea. El laboratorio usa Node.js. DICCIONARIO: laboratorio Integrate Cloud Run Functions with Firestore, curso 505 de la ruta 82. Objetivos: crear una base de Firestore, desarrollar y desplegar una función que registre información cuando se crea un documento, otra que actualice el contenido del documento, usar secretos con Cloud Run functions y ver los registros en la consola. Tiene cuatro puntos de control, en las tareas 2 a 5. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-lab-predict-first",
+      "subtema": "Predice",
+      "titular": "Antes de desplegar las funciones del laboratorio, ¿qué debe existir?",
+      "opciones": [
+        {
+          "texto": "La base de datos de Firestore",
+          "correcta": true
+        },
+        {
+          "texto": "El secreto api-cred"
+        },
+        {
+          "texto": "El documento de Lucas"
+        }
+      ],
+      "explicacion": "Firestore debe estar listo antes de desplegar, por eso la tarea 2 crea la base. El secreto y el documento llegan después.",
+      "notas": "ESCENARIO: no puedes instalar el timbre si el cuaderno no existe. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: el laboratorio dice que para usar Cloud Run functions con Firestore debes configurar Firestore antes de desplegar las funciones. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-lab-env",
+      "subtema": "Tarea 1",
+      "titular": "La tarea 1 guarda cuatro valores y activa ocho [[APIs]]",
+      "nota_salida": "Comandos del laboratorio, sin salida impresa",
+      "pasos": [
+        {
+          "comando": [
+            "PROJECT_ID=$(gcloud config get-value project)",
+            "REGION=<región que da el laboratorio>"
+          ],
+          "titulo": "Proyecto y región",
+          "detalle": "Dos variables de la terminal."
+        },
+        {
+          "comando": [
+            "PROJECT_NUMBER=$(gcloud projects describe \"$PROJECT_ID\" \\",
+            "  --format=\"value(projectNumber)\")"
+          ],
+          "titulo": "Número de proyecto",
+          "detalle": "Lo usarás en las cuentas de servicio."
+        },
+        {
+          "comando": "gcloud config set functions/region <región que da el laboratorio>",
+          "titulo": "Región por defecto",
+          "detalle": "Las funciones se crean en ella."
+        },
+        {
+          "comando": [
+            "gcloud services enable \\",
+            "  artifactregistry.googleapis.com cloudfunctions.googleapis.com \\",
+            "  cloudbuild.googleapis.com eventarc.googleapis.com \\",
+            "  run.googleapis.com logging.googleapis.com \\",
+            "  storage.googleapis.com pubsub.googleapis.com"
+          ],
+          "titulo": "Activar APIs",
+          "detalle": "Una sola orden para las ocho."
+        }
+      ],
+      "notas": "ESCENARIO: es la preparación de la cocina antes de cocinar. Clic 1: guardas el proyecto y la región. La región la entrega el laboratorio al empezar, aquí aparece como un texto entre ángulos. Clic 2: guardas el número de proyecto. Clic 3: eliges la región por defecto de las funciones. Clic 4: activas las ocho APIs de una vez. Los comandos están en el laboratorio una API por línea, aquí van de dos en dos para que quepan. DICCIONARIO: tarea 1 del laboratorio 621697. Las ocho APIs son Artifact Registry, Cloud Functions, Cloud Build, Eventarc, Cloud Run, Logging, Cloud Storage y Pub/Sub. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "maqueta",
+      "id": "c04-lab-firestore-setup",
+      "subtema": "Tarea 2",
+      "titular": "En la consola, Firestore pide [[cuatro ajustes]] antes de crear la base",
+      "ventana": "Firestore, Create a database",
+      "menu": [
+        "Firestore",
+        "Firestore Studio"
+      ],
+      "paneles": [
+        {
+          "titulo": "Standard Edition",
+          "icono": "database",
+          "detalle": "Elige la edición Standard"
+        },
+        {
+          "titulo": "Security rules",
+          "icono": "lock",
+          "detalle": "Opción Open"
+        },
+        {
+          "titulo": "Location type",
+          "icono": "hub",
+          "detalle": "Region, la del laboratorio"
+        },
+        {
+          "titulo": "Create Database",
+          "icono": "check_circle",
+          "detalle": "Deja el resto por defecto"
+        }
+      ],
+      "notas": "ESCENARIO: la consola de Firestore es como el formulario para abrir el cuaderno. Esta maqueta está hecha con formas, no es una captura real, porque la documentación no trae capturas actuales de este formulario. La ventana entra sola. Clic 1: eliges la edición Standard. Clic 2: en las reglas de seguridad eliges Open. Clic 3: en el tipo de ubicación eliges Region y la región que dio el laboratorio. Clic 4: dejas lo demás y pulsas Create Database. Después pulsa Check my progress, 20 puntos. DICCIONARIO: tarea 2 del laboratorio 621697. Ruta: barra de búsqueda de la consola, escribir Firestore, Create a Firestore database. Si la lista de regiones no carga, refresca el navegador o repite el asistente desde el menú de la consola. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-lab-code-new",
+      "subtema": "Tarea 3",
+      "titular": "La función [[newCustomer]] decodifica el evento y muestra el documento",
+      "archivo": "index.js",
+      "lineas": [
+        "const functions = require('@google-cloud/functions-framework');",
+        "const protobuf = require('protobufjs');",
+        "functions.cloudEvent('newCustomer', async cloudEvent => {",
+        "  console.log(",
+        "    `Function triggered by event on: ${cloudEvent.source}`);",
+        "  console.log(`Event type: ${cloudEvent.type}`);",
+        "  const root = await protobuf.load('data.proto');",
+        "  const DocumentEventData = root.lookupType(",
+        "    'google.events.cloud.firestore.v1.DocumentEventData');",
+        "  const firestoreReceived =",
+        "    DocumentEventData.decode(cloudEvent.data);",
+        "  console.log(JSON.stringify(firestoreReceived.value, null, 2));",
+        "  const documentData = firestoreReceived.value.fields;",
+        "  console.log('Document data:', documentData);",
+        "});"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 3,
+          "titulo": "Registro",
+          "detalle": "Una función de CloudEvent llamada newCustomer."
+        },
+        {
+          "desde": 4,
+          "hasta": 6,
+          "titulo": "Quién llamó",
+          "detalle": "Registra la fuente y el tipo del evento."
+        },
+        {
+          "desde": 7,
+          "hasta": 11,
+          "titulo": "Decodificar",
+          "detalle": "Carga data.proto y decodifica los datos."
+        },
+        {
+          "desde": 12,
+          "hasta": 14,
+          "titulo": "El documento",
+          "detalle": "Registra el documento nuevo y sus campos."
+        }
+      ],
+      "notas": "ESCENARIO: es el timbre que, al sonar, lee la página nueva en voz alta. Clic 1: registras una función de CloudEvent, y newCustomer es el entry point que usarás al desplegar. Clic 2: registras de dónde vino el evento y de qué tipo. Clic 3: cargas el diccionario data.proto y decodificas los datos, tal como viste en las láminas de protobuf. Clic 4: registras el documento nuevo y sus campos. Antes copiaste con un comando la carpeta firestore_functions, que trae los archivos .proto. DICCIONARIO: código de la tarea 3 del laboratorio 621697, sin su comentario de cabecera, sin tres líneas de registro de progreso y con algunas líneas partidas para que quepan. El archivo package.json lleva functions-framework ^3.1.3, protobufjs ^7.2.2 y @google-cloud/firestore ^6.0.0. El laboratorio dice que las funciones de Firestore se invocan con una estructura cloudevents que se decodifica con protobuf.js. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-lab-deploy-new",
+      "subtema": "Tarea 3",
+      "titular": "Un permiso y un despliegue ponen a [[newCustomer]] a escuchar a Firestore",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": "SERVICE_ACCOUNT=service-$PROJECT_NUMBER@gcf-admin-robot.iam.gserviceaccount.com",
+          "titulo": "Cuenta del servicio",
+          "detalle": "El service agent de Cloud Run functions."
+        },
+        {
+          "comando": [
+            "gcloud projects add-iam-policy-binding $PROJECT_ID \\",
+            "  --member serviceAccount:$SERVICE_ACCOUNT \\",
+            "  --role roles/artifactregistry.reader --condition=None"
+          ],
+          "titulo": "Dar el rol",
+          "detalle": "Puede leer imágenes de Artifact Registry."
+        },
+        {
+          "comando": [
+            "gcloud functions deploy newCustomer --gen2 \\",
+            "  --runtime=<runtime> --region=<región> --trigger-location=<región> \\",
+            "  --source=. --entry-point=newCustomer \\",
+            "  --trigger-event-filters=type=google.cloud.firestore.document.v1.created \\",
+            "  --trigger-event-filters=database='(default)' \\",
+            "  --trigger-event-filters-path-pattern=document='customers/{name}'"
+          ],
+          "salida": [
+            "...",
+            "  state: ACTIVE"
+          ],
+          "titulo": "Desplegar",
+          "detalle": "Escucha el evento created en customers."
+        }
+      ],
+      "notas": "ESCENARIO: es instalar el timbre. Clic 1: guardas la cuenta del service agent, que es la identidad con la que la plataforma trabaja por ti. Clic 2: le das el rol que le permite leer imágenes de Artifact Registry. Clic 3: despliegas con el evento created y el patrón customers/{name}, que vigila todos los documentos de la colección customers. El laboratorio muestra al final el estado ACTIVE y la URL, recortamos la salida. Si hay un error al desplegar, espera unos minutos, porque los permisos de Eventarc pueden tardar en propagarse. Este comando junta en uno el despliegue y el disparador, la documentación actual los separa, como viste antes. DICCIONARIO: tarea 3 del laboratorio 621697. Las banderas de runtime y región las rellena el laboratorio al empezar. El laboratorio explica que Firestore admite los eventos created, updated, deleted y written, que se indican con la opción de filtro del comando de despliegue. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "maqueta",
+      "id": "c04-lab-test-new",
+      "subtema": "Tarea 3",
+      "titular": "Un documento de [[customers]] con firstname Lucas despierta a la función",
+      "ventana": "Firestore Studio y Cloud Run",
+      "menu": [
+        "Firestore Studio",
+        "Cloud Run"
+      ],
+      "paneles": [
+        {
+          "titulo": "Start collection",
+          "icono": "folder",
+          "detalle": "Collection ID: customers"
+        },
+        {
+          "titulo": "Document ID",
+          "icono": "badge",
+          "detalle": "Haz clic para generarlo"
+        },
+        {
+          "titulo": "firstname",
+          "icono": "description",
+          "detalle": "string, valor Lucas"
+        },
+        {
+          "titulo": "Logs de newCustomer",
+          "icono": "search",
+          "detalle": "Cloud Run, nombre, Logs"
+        }
+      ],
+      "notas": "ESCENARIO: escribes la primera página del cuaderno y compruebas que el timbre sonó. Esta maqueta no es una captura real. Clic 1: creas la colección customers. Clic 2: dejas que se genere el ID del documento. Clic 3: agregas el campo firstname de tipo string con el valor Lucas y guardas. Clic 4: en Cloud Run abres newCustomer, pestaña Logs, y buscas las entradas con los datos del documento. Quizá debas pulsar Refresh. Después pulsa Check my progress, 20 puntos. DICCIONARIO: tarea 3 del laboratorio 621697, subtarea de prueba. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-lab-predict-update",
+      "subtema": "Predice",
+      "titular": "Agregas lastname al documento de Lucas. ¿Qué evento recibe updateCustomer?",
+      "opciones": [
+        {
+          "texto": "created"
+        },
+        {
+          "texto": "updated",
+          "correcta": true
+        },
+        {
+          "texto": "deleted"
+        }
+      ],
+      "explicacion": "El documento ya existía y ahora cambia un valor. Eso dispara updated, el evento con el que se despliega updateCustomer.",
+      "notas": "ESCENARIO: añades una anotación a una página que ya existía, no escribes una página nueva. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: el laboratorio despliega updateCustomer con google.cloud.firestore.document.v1.updated. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-lab-code-update",
+      "subtema": "Tarea 4",
+      "titular": "La función [[updateCustomer]] agrega fullname y sale si ya existe",
+      "archivo": "index.js",
+      "lineas": [
+        "functions.cloudEvent('updateCustomer', async cloudEvent => {",
+        "  const doc = DocumentEventData.decode(cloudEvent.data).value;",
+        "  const ref = firestore.doc(doc.name.split('/documents/')[1]);",
+        "  // Fullname already exists, so don't update again",
+        "  // to avoid infinite loop.",
+        "  if (doc.fields.hasOwnProperty('fullname')) {",
+        "    console.log('Fullname is already present in document.');",
+        "    return;",
+        "  }",
+        "  if (doc.fields.hasOwnProperty('lastname')) {",
+        "    const lname = doc.fields.lastname.stringValue;",
+        "    const fname = doc.fields.firstname.stringValue;",
+        "    const fullname = `${fname} ${lname}`",
+        "    await ref.update({ fullname: fullname });",
+        "  }",
+        "});"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "El documento",
+          "detalle": "Decodifica el evento y apunta al documento."
+        },
+        {
+          "desde": 4,
+          "hasta": 9,
+          "titulo": "El guardián",
+          "detalle": "Si fullname ya existe, termina con return."
+        },
+        {
+          "desde": 10,
+          "hasta": 13,
+          "titulo": "El cálculo",
+          "detalle": "Une firstname y lastname en un fullname."
+        },
+        {
+          "desde": 14,
+          "hasta": 15,
+          "titulo": "La escritura",
+          "detalle": "Actualiza el mismo documento."
+        }
+      ],
+      "notas": "ESCENARIO: es la función que acabas de cazar en el bloque anterior, ahora con su guardián. Clic 1: decodificas el evento y obtienes una referencia al documento que despertó la función. Clic 2: si fullname ya existe, terminas y evitas el bucle infinito. Clic 3: si hay lastname, armas el nombre completo. Clic 4: lo escribes en el mismo documento. Esa escritura dispara otro updated, pero ahora el guardián corta el ciclo. El código real carga data.proto antes de decodificar, igual que newCustomer, aquí lo omitimos para que quepa. DICCIONARIO: código de la tarea 4 del laboratorio 621697, sin las líneas que cargan data.proto, con los nombres de variables acortados y los comentarios partidos para que quepan. Usa @google-cloud/firestore con el proyecto de la variable GOOGLE_CLOUD_PROJECT. El laboratorio recomienda un directorio por función, con sus propios archivos de configuración, para reducir dependencias y memoria. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c04-lab-test-update",
+      "subtema": "Tarea 4",
+      "titular": "Al agregar lastname, [[updateCustomer]] escribe fullname en el mismo documento",
+      "etiqueta_actual": "Antes de agregar lastname",
+      "etiqueta_propuesta": "Unos segundos después",
+      "criterios": [
+        {
+          "criterio": "firstname",
+          "actual": "Lucas",
+          "propuesta": "Lucas",
+          "delta": "Igual",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "lastname",
+          "actual": "No existe",
+          "propuesta": "Sherman",
+          "delta": "Lo agregas tú",
+          "delta_color": "amarillo"
+        },
+        {
+          "criterio": "fullname",
+          "actual": "No existe",
+          "propuesta": "Lucas Sherman",
+          "delta": "Lo agrega la función",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: es la página del cuaderno antes y después. Fila 1: firstname no cambia. Fila 2: tú agregas lastname con el valor Sherman y guardas. Fila 3: tras unos segundos aparece un campo nuevo, fullname, escrito por la función. Si lo ves, updateCustomer se invocó. Para confirmarlo, abre Cloud Run, updateCustomer, Logs. Pulsa después Check my progress, 30 puntos. DICCIONARIO: tarea 4 del laboratorio 621697. El valor de fullname sale del código, que une firstname y lastname con un espacio. El laboratorio dice que el nuevo campo indica que updateCustomer se invocó al actualizar el documento. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-lab-secret-redeploy",
+      "subtema": "Tarea 5",
+      "titular": "Redesplegar con [[--set-secrets]] monta el secreto en la función",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud functions deploy newCustomer --gen2 \\",
+            "  --runtime=<runtime> --region=<región> --trigger-location=<región> \\",
+            "  --source=. --entry-point=newCustomer \\",
+            "  --trigger-event-filters=type=google.cloud.firestore.document.v1.created \\",
+            "  --trigger-event-filters=database='(default)' --trigger-event-filters-path-pattern=document='customers/{name}' \\",
+            "  --set-secrets '/etc/secrets/api_cred/latest=api-cred:latest'"
+          ],
+          "titulo": "Redesplegar",
+          "detalle": "El mismo despliegue más el secreto."
+        },
+        {
+          "comando": "gcloud functions describe newCustomer",
+          "salida": [
+            "secretVolumes:",
+            "- mountPath: /etc/secrets/api_cred",
+            "  secret: api-cred",
+            "  versions:",
+            "  - path: /latest",
+            "    version: latest"
+          ],
+          "titulo": "Comprobar",
+          "detalle": "Muestra el secreto montado."
+        }
+      ],
+      "notas": "ESCENARIO: entregas la llave de la caja fuerte a la función que ya existía. Clic 1: repites el despliegue de newCustomer con el mismo evento y añades la opción de secretos. Clic 2: describes la función y buscas la sección de volúmenes de secretos, con la carpeta, el nombre del secreto y la versión latest. Después agrega otro documento desde Firestore Studio, abre los Logs de newCustomer y busca la línea secret: secret_api_key. El laboratorio avisa que registrar un secreto no es una práctica general, solo lo hacen para confirmar el acceso. Pulsa Check my progress, 30 puntos. DICCIONARIO: tarea 5 del laboratorio 621697. Al hacer referencia a un secreto como volumen, la función accede al valor más reciente cada vez que lee el archivo. El laboratorio añade que una función también puede acceder a una versión concreta como variable de entorno. Salida recortada: el laboratorio imprime además el ID del proyecto. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-lab-logs",
+      "subtema": "Registros",
+      "titular": "Lee los registros de cada función en [[Cloud Run]], pestaña Logs",
+      "visual": {
+        "icono": "search",
+        "color": "amarillo"
+      },
+      "pasos": [
+        {
+          "titulo": "Abre Cloud Run",
+          "detalle": "Desde el menú de navegación.",
+          "icono": "cloud"
+        },
+        {
+          "titulo": "Elige la función",
+          "detalle": "Haz clic en su nombre.",
+          "icono": "functions"
+        },
+        {
+          "titulo": "Abre Logs",
+          "detalle": "Busca las líneas de tu código.",
+          "icono": "description"
+        },
+        {
+          "titulo": "Refresca",
+          "detalle": "Puede tardar unos segundos.",
+          "icono": "sync"
+        }
+      ],
+      "hallazgo": "Una función es un servicio de Cloud Run: sus registros viven ahí.",
+      "notas": "ESCENARIO: es mirar el diario de la función. Lo usas tres veces en el laboratorio, con newCustomer, con updateCustomer y de nuevo con newCustomer para ver el secreto. Clic 1: abres Cloud Run. Clic 2: eliges la función. Clic 3: abres Logs. Clic 4: si no ves nada, refresca. DICCIONARIO: pasos tomados de las tareas 3, 4 y 5 del laboratorio 621697. Las funciones desplegadas quedan como servicios de Cloud Run. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-lab-checklist",
+      "subtema": "Hazlo tú",
+      "titular": "Haz el laboratorio real en este [[orden]] y marca cuatro puntos",
+      "idea_clave": {
+        "etiqueta": "Antes de empezar",
+        "texto": "No uses tu cuenta personal. No hay pausa."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Tarea 2",
+          "titulo": "Set up Firestore",
+          "detalle": "20 puntos.",
+          "color_hex": "#4285F4",
+          "icono": "database"
+        },
+        {
+          "etiqueta": "Tarea 3",
+          "titulo": "Develop an event-driven function for new Firestore documents",
+          "detalle": "20 puntos.",
+          "color_hex": "#34A853",
+          "icono": "bolt"
+        },
+        {
+          "etiqueta": "Tarea 4",
+          "titulo": "Develop an event-driven function for Firestore to update a document",
+          "detalle": "30 puntos.",
+          "color_hex": "#FBBC04",
+          "icono": "sync"
+        },
+        {
+          "etiqueta": "Tarea 5",
+          "titulo": "Use Secrets with Cloud Run functions",
+          "detalle": "30 puntos.",
+          "color_hex": "#EA4335",
+          "icono": "lock"
+        }
+      ],
+      "notas": "ESCENARIO: cierra el bloque con tu lista para el laboratorio real en Google Skills. Cada tarjeta es un punto de control, con su nombre en inglés y sus puntos tal como los muestra el laboratorio. Sigue el orden de las tareas, una tras otra. En cada punto pulsa Check my progress. El laboratorio usa credenciales temporales y no se puede pausar. DICCIONARIO: los cuatro puntos de control y su valor salen de la página del laboratorio 621697: Set up Firestore, 20. Develop an event-driven function for new Firestore documents, 20. Develop an event-driven function for Firestore to update a document, 30. Use Secrets with Cloud Run functions, 30. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+    }
+  ]
+}

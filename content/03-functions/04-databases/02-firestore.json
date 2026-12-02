@@ -1,0 +1,618 @@
+{
+  "titulo": "Firestore",
+  "icono": "database",
+  "meta": "hacer que un cambio en un documento de Firestore despierte una función",
+  "terminos": [
+    {
+      "termino": "NoSQL",
+      "definicion": "Base de datos que no usa tablas y filas como SQL."
+    },
+    {
+      "termino": "protobuf",
+      "definicion": "Formato binario compacto para enviar datos entre sistemas."
+    },
+    {
+      "termino": "patrón de ruta",
+      "definicion": "Dirección con comodines que elige qué documentos vigila un disparador."
+    },
+    {
+      "termino": "Datastore",
+      "definicion": "Modo de Firestore para servidores, que guarda entidades en lugar de documentos."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c04-firestore-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[Firestore]] nació en 2017 como base de documentos para apps",
+      "año": 2017,
+      "nombre": "Alex Dufetel",
+      "rol": "Product Manager que presentó Firestore",
+      "organizacion": "Firebase y Google Cloud",
+      "problema": "La base anterior de Firebase guardaba JSON y se quedaba corta para datos complejos, consultas y escala.",
+      "casos": [
+        "Beta del 3 de octubre de 2017, con documentos, colecciones y sincronización en tiempo real.",
+        "Los disparadores para funciones llegaron a disponibilidad general en septiembre de 2021."
+      ],
+      "notas": "ESCENARIO: antes de usar el cuaderno que suena cuando alguien escribe, mira cómo nació. Firebase ya tenía una base de datos para apps, pero se llenaba de límites cuando los datos se complicaban. Firestore la reemplaza con documentos ordenados en colecciones. Clic 1: la beta de 2017 y lo que ofrecía. Clic 2: años después, las funciones ya podían despertar con un cambio de Firestore de forma estable. DICCIONARIO: Alex Dufetel, Product Manager, presentó Cloud Firestore el 3 de octubre de 2017 en el blog de Firebase como una base de documentos NoSQL totalmente administrada para apps móviles y web, en beta. La entrada dice que se inspira en Firebase Realtime Database y corrige sus límites de estructura de datos, consultas y escalado. Las notas de la versión de Firestore dicen que los disparadores para Cloud Functions pasaron a disponibilidad general el 9 de septiembre de 2021. Fuentes: https://firebase.blog/posts/2017/10/introducing-cloud-firestore/ y https://docs.cloud.google.com/firestore/docs/release-notes"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-firestore-model",
+      "subtema": "Modelo de datos",
+      "titular": "[[Firestore]] guarda documentos con pares clave y valor dentro de colecciones",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Colección",
+            "icono": "folder",
+            "nota": "customers"
+          },
+          {
+            "texto": "Documento",
+            "icono": "description",
+            "nota": "Un ID propio"
+          },
+          {
+            "texto": "Campos",
+            "icono": "tune",
+            "nota": "Clave y valor"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Sin tablas ni filas",
+          "detalle": "Es una base NoSQL de documentos.",
+          "icono": "database"
+        },
+        {
+          "titulo": "Documentos",
+          "detalle": "Cada uno guarda pares de clave y valor.",
+          "icono": "description"
+        },
+        {
+          "titulo": "Colecciones",
+          "detalle": "Agrupan los documentos.",
+          "icono": "folder"
+        }
+      ],
+      "hallazgo": "Como un cuaderno: las páginas son documentos y las secciones, colecciones.",
+      "notas": "ESCENARIO: la analogía es un cuaderno con secciones. Cada sección es una colección y cada página es un documento con sus datos. Y este cuaderno puede sonar cuando alguien escribe, que es lo que usarás en este bloque. Clic 1: no hay tablas ni filas como en SQL. Clic 2: cada documento guarda pares de clave y valor. Clic 3: los documentos se organizan en colecciones. El módulo 01 ya cubrió este modelo, aquí solo lo recuerdas. DICCIONARIO: la documentación dice que Firestore es una base de datos NoSQL orientada a documentos: a diferencia de una base SQL, no hay tablas ni filas, guardas datos en documentos organizados en colecciones, y cada documento contiene un conjunto de pares clave y valor. Fuente: https://docs.cloud.google.com/firestore/native/docs/data-model"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c04-firestore-trigger-flow",
+      "subtema": "Cómo despierta",
+      "caso": true,
+      "titular": "Un documento nuevo en [[Firestore]] despierta una función por Eventarc",
+      "nodos": [
+        {
+          "id": "vender",
+          "titulo": "vender",
+          "icono": "confirmation_number"
+        },
+        {
+          "id": "fs",
+          "titulo": "Firestore",
+          "icono": "database"
+        },
+        {
+          "id": "ea",
+          "titulo": "Eventarc",
+          "icono": "bolt"
+        },
+        {
+          "id": "fn",
+          "titulo": "confirmar-pedido",
+          "icono": "functions"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "vender",
+          "hasta": "fs",
+          "evento": "Crea un documento",
+          "detalle": "uno por cada pedido"
+        },
+        {
+          "desde": "fs",
+          "hasta": "ea",
+          "evento": "Cambio detectado",
+          "detalle": "documento escrito"
+        },
+        {
+          "desde": "ea",
+          "hasta": "fn",
+          "evento": "Evento created",
+          "detalle": "llega a la función"
+        }
+      ],
+      "notas": "ESCENARIO: recuerda el cuaderno que suena. Boletería guarda cada pedido como un documento. Cuando aparece uno nuevo, el cuaderno suena y despierta a la función confirmar-pedido, sin que nadie la llame. Clic 1: vender crea el documento. Clic 2: Firestore avisa que hubo un cambio. Clic 3: Eventarc entrega el evento created a la función. Boletería es un caso ficticio. Eventarc ya lo conoces del capítulo 2 y del módulo 02. DICCIONARIO: Firestore se integra con Cloud Run functions mediante Eventarc. La función recibe eventos cuando un documento se crea, actualiza o borra. La documentación del flujo: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-firestore-events",
+      "subtema": "Eventos",
+      "titular": "Firestore ofrece [[cuatro eventos]]: created, updated, deleted y written",
+      "encabezados": [
+        "Evento",
+        "Cuándo se dispara"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "created (el de siempre)",
+          "Un documento se escribe por primera vez."
+        ],
+        [
+          "updated",
+          "Un documento que ya existía cambia algún valor."
+        ],
+        [
+          "deleted",
+          "Se borra un documento que tenía datos."
+        ],
+        [
+          "written",
+          "Se crea, se actualiza o se borra."
+        ]
+      ],
+      "notas": "ESCENARIO: en el cuaderno, created suena al escribir una página nueva, updated al cambiar una página, deleted al arrancarla y written suena en los tres casos. Cada fila es un evento. Para elegir, pregúntate qué cambio te interesa y escoge el más estrecho. created es el valor por defecto. Cada tipo también tiene una variante withAuthContext que suma información de autenticación. DICCIONARIO: los tipos completos son google.cloud.firestore.document.v1.created, updated, deleted y written. El curso dice que se pasan con la opción de filtro de eventos al desplegar. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions#event_types"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-event",
+      "subtema": "Predice",
+      "titular": "Quieres avisar solo cuando llega un pedido nuevo. ¿Qué evento eliges?",
+      "opciones": [
+        {
+          "texto": "created",
+          "correcta": true
+        },
+        {
+          "texto": "written"
+        },
+        {
+          "texto": "updated"
+        }
+      ],
+      "explicacion": "created suena solo cuando el documento se escribe por primera vez. written también suena con cambios y borrados, y updated solo con cambios.",
+      "notas": "ESCENARIO: elige el aviso más estrecho. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Si eliges written, tu función despertaría también cuando cambie o desaparezca un pedido. DICCIONARIO: created se dispara cuando un documento se escribe por primera vez. written se dispara con creación, actualización o borrado. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions#event_types"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-firestore-path",
+      "subtema": "Ruta del documento",
+      "titular": "El [[patrón de ruta]] debe apuntar a documentos y no lleva barra final",
+      "encabezados": [
+        "Resultado",
+        "Qué ocurre",
+        "Patrón"
+      ],
+      "col_destacada": 2,
+      "filas": [
+        [
+          {
+            "semaforo": "verde",
+            "texto": "Válido"
+          },
+          "Vigila todos los documentos de users.",
+          "users/{username}"
+        ],
+        [
+          {
+            "semaforo": "verde",
+            "texto": "Válido"
+          },
+          "Suma los documentos de las subcolecciones.",
+          "users/{user=**}"
+        ],
+        [
+          {
+            "semaforo": "rojo",
+            "texto": "Inválido"
+          },
+          "Apunta a una subcolección y no a un documento.",
+          "users/{username}/addresses"
+        ],
+        [
+          {
+            "semaforo": "rojo",
+            "texto": "Inválido"
+          },
+          "La ruta no puede terminar en barra.",
+          "users/{username}/"
+        ]
+      ],
+      "notas": "ESCENARIO: la ruta es la dirección de la página en el cuaderno. Las llaves son comodines: {username} acepta cualquier valor en ese tramo. Fila 1: vigila cada documento de users. Fila 2: el doble asterisco suma también las subcolecciones. Fila 3: addresses es una subcolección y no un documento, por eso no vale. Fila 4: el curso avisa que no debe haber una barra al final. DICCIONARIO: el disparador se define a nivel de documento. No puedes crear un disparador que reaccione a un campo concreto ni a una colección como tal. La documentación usa estos mismos ejemplos de rutas y el curso añade la regla de la barra final. En el laboratorio verás customers/{name}. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions#event_types"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-firestore-limits",
+      "subtema": "Límites",
+      "titular": "Los disparadores de Firestore tienen [[cuatro límites]] que debes recordar",
+      "idea_clave": {
+        "etiqueta": "Idea",
+        "texto": "Tu código debe tolerar eventos repetidos y desordenados."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Alcance",
+          "titulo": "Un documento",
+          "detalle": "No hay disparador por campo.",
+          "color_hex": "#4285F4",
+          "icono": "description"
+        },
+        {
+          "etiqueta": "Base",
+          "titulo": "Una sola base",
+          "detalle": "Cada disparador mira una base.",
+          "color_hex": "#34A853",
+          "icono": "database"
+        },
+        {
+          "etiqueta": "Orden",
+          "titulo": "Sin orden",
+          "detalle": "Cambios rápidos llegan mezclados.",
+          "color_hex": "#FBBC04",
+          "icono": "history"
+        },
+        {
+          "etiqueta": "Entrega",
+          "titulo": "Al menos una vez",
+          "detalle": "Un evento puede llegar repetido.",
+          "color_hex": "#EA4335",
+          "icono": "sync"
+        }
+      ],
+      "notas": "ESCENARIO: como en el cuaderno: puede sonar dos veces por la misma anotación y dos anotaciones seguidas pueden sonar al revés. Clic 1: el disparador mira un documento, no un campo. Clic 2: está ligado a una sola base de datos. Clic 3: el orden no está garantizado. Clic 4: la entrega es al menos una vez, así que un evento puede despertar la función varias veces. Por eso la función debe poder repetirse sin dañar nada. A esa propiedad se le llama idempotencia y el capítulo 5 la explica. DICCIONARIO: la documentación dice que el orden no está garantizado, que los eventos se entregan al menos una vez aunque un evento puede producir varias invocaciones, que conviene escribir funciones idempotentes y que un disparador se asocia a una sola base de datos. Fuente: https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents#limitations_for_functions"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-firestore-payload",
+      "subtema": "El evento",
+      "titular": "El evento llega en [[protobuf]] y trae el documento antes y después",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "CloudEvent",
+            "icono": "bolt",
+            "nota": "Datos en protobuf"
+          },
+          {
+            "texto": "Decodificar",
+            "icono": "code",
+            "nota": "protobufjs y data.proto"
+          },
+          {
+            "texto": "Antes y después",
+            "icono": "history",
+            "nota": "El documento"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Llega codificado",
+          "detalle": "El CloudEvent trae los datos en protobuf.",
+          "icono": "bolt"
+        },
+        {
+          "titulo": "Se decodifica",
+          "detalle": "En Node.js usas protobufjs y el archivo data.proto.",
+          "icono": "code"
+        },
+        {
+          "titulo": "Lees dos estados",
+          "detalle": "En cambios hay el documento antes y después.",
+          "icono": "history"
+        }
+      ],
+      "hallazgo": "Con el antes y el después sabes qué cambió.",
+      "notas": "ESCENARIO: es como una carta escrita en un código que necesita su diccionario. El diccionario es el archivo data.proto y la herramienta que lo lee es protobufjs. Clic 1: el evento llega con los datos codificados. Clic 2: los decodificas. Clic 3: en eventos de escritura o actualización lees el documento antes y después del cambio. En el laboratorio lo harás con código real. DICCIONARIO: protobuf, o Protocol Buffers, es un formato binario de datos. La documentación pide usar protobufjs e incluir en tu código el data.proto de google.events.cloud.firestore.v1. Para eventos de escritura o actualización, el objeto de datos contiene instantáneas del documento antes y después. Fuente: https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents y https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-loop",
+      "subtema": "Predice",
+      "titular": "Tu función agrega un campo al documento que la despertó. ¿Qué ocurre?",
+      "opciones": [
+        {
+          "texto": "Firestore ignora el cambio"
+        },
+        {
+          "texto": "Un nuevo evento updated la despierta otra vez",
+          "correcta": true
+        },
+        {
+          "texto": "Firestore borra el documento"
+        }
+      ],
+      "explicacion": "Escribir en el documento que dispara la función crea otro evento updated. Puede formarse un bucle infinito si no hay una condición de salida.",
+      "notas": "ESCENARIO: piensa en el cuaderno: si al sonar tú escribes una nota en esa misma página, vuelve a sonar. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. La lámina siguiente muestra el ciclo en un diagrama. DICCIONARIO: la documentación avisa que actualizar el documento que dispara la función puede crear nuevos eventos updated que se encadenen en un bucle infinito. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c04-firestore-loop",
+      "subtema": "El bucle",
+      "titular": "Si la función escribe el [[mismo documento]], el evento la llama otra vez",
+      "nodos": [
+        {
+          "id": "fs",
+          "titulo": "Firestore",
+          "icono": "database"
+        },
+        {
+          "id": "ea",
+          "titulo": "Eventarc",
+          "icono": "bolt"
+        },
+        {
+          "id": "fn",
+          "titulo": "Función",
+          "icono": "functions"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "fs",
+          "hasta": "ea",
+          "evento": "updated",
+          "detalle": "cambia un documento"
+        },
+        {
+          "desde": "ea",
+          "hasta": "fn",
+          "evento": "Entrega el evento",
+          "detalle": "despierta la función"
+        },
+        {
+          "desde": "fn",
+          "hasta": "fs",
+          "evento": "update",
+          "detalle": "escribe el mismo documento"
+        },
+        {
+          "desde": "fs",
+          "hasta": "ea",
+          "evento": "updated otra vez",
+          "detalle": "y vuelve a empezar"
+        }
+      ],
+      "notas": "ESCENARIO: es un timbre que, al sonar, te obliga a pulsar el mismo timbre. Clic 1: un documento cambia y Firestore manda updated. Clic 2: Eventarc entrega el evento y despierta la función. Clic 3: la función escribe en ese mismo documento. Clic 4: esa escritura es otro cambio, así que llega otro updated, y el ciclo no para. La solución está en la lámina siguiente. DICCIONARIO: la documentación propone dos salidas: usar tipos de disparador que ignoren las actualizaciones, como created, o configurar la función para que escriba solo si el valor de fondo cambió. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c04-firestore-loop-fix",
+      "subtema": "Caza el error",
+      "titular": "Esta función de [[updated]] vuelve a dispararse a sí misma",
+      "archivo": "index.js",
+      "pista": "Mira si la función comprueba algo antes de escribir.",
+      "lineas": [
+        "functions.cloudEvent('updateCustomer', async event => {",
+        "  const doc = DocumentEventData.decode(event.data).value;",
+        "  const ref = firestore.doc(doc.name.split('/documents/')[1]);",
+        "  if (doc.fields.hasOwnProperty('lastname')) {",
+        "    const first = doc.fields.firstname.stringValue;",
+        "    const last = doc.fields.lastname.stringValue;",
+        "    await ref.update({ fullname: `${first} ${last}` });",
+        "  }",
+        "});"
+      ],
+      "error": {
+        "desde": 4,
+        "hasta": 8,
+        "titulo": "Escribe sin comprobar",
+        "detalle": "Cada update dispara otro updated y lastname sigue existiendo."
+      },
+      "arreglo": {
+        "lineas": [
+          "  if (doc.fields.fullname) {",
+          "    return;",
+          "  }"
+        ],
+        "titulo": "Sal si fullname ya existe",
+        "detalle": "Pon este bloque antes del if de lastname. La segunda llamada termina ahí."
+      },
+      "notas": "ESCENARIO: busca primero tú. La función agrega fullname al documento cuando existe lastname. El problema es que lastname sigue existiendo después de escribir, así que el nuevo evento vuelve a entrar al if. Clic 1: marca en rojo el bloque que escribe sin comprobar nada. Clic 2: la salida es mirar si fullname ya existe y terminar con return. Es el mismo guardián que usa el código del laboratorio. DICCIONARIO: versión simplificada del código del laboratorio 621697, tarea 4, sin su guardián. El laboratorio lo explica con el comentario que dice que si fullname ya existe no se actualiza de nuevo para evitar un bucle infinito. La documentación sugiere escribir solo si el valor cambió. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-firestore-deploy-terminal",
+      "subtema": "Despliegue actual",
+      "mas_alla": true,
+      "titular": "Hoy primero despliegas la función y después creas el [[disparador]]",
+      "nota_salida": "Comandos de la documentación oficial, sin salida impresa",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud run deploy FUNCTION --source . \\",
+            "  --function FUNCTION_ENTRYPOINT \\",
+            "  --base-image BASE_IMAGE_ID --region REGION"
+          ],
+          "titulo": "Desplegar",
+          "detalle": "Sube el código y crea el servicio."
+        },
+        {
+          "comando": [
+            "gcloud eventarc triggers create TRIGGER_NAME \\",
+            "  --location=LOCATION --destination-run-service=FUNCTION \\",
+            "  --destination-run-region=DESTINATION_RUN_REGION \\",
+            "  --event-filters=\"type=EVENT_FILTER_TYPE\" \\",
+            "  --event-filters=database='(default)' \\",
+            "  --event-data-content-type=application/protobuf ..."
+          ],
+          "titulo": "Crear el disparador",
+          "detalle": "Une la función con el evento de Firestore."
+        }
+      ],
+      "notas": "ESCENARIO: primero levantas la casa y después instalas el timbre. Clic 1: despliegas la función desde el código. Clic 2: creas el disparador de Eventarc que la une con Firestore. Las tres líneas finales del comando completo agregan el patrón de ruta con --event-filters-path-pattern=document y la cuenta de servicio con --service-account, que se ven más adelante. El curso y el laboratorio hacen todo con un solo gcloud functions deploy y las banderas de disparador. DICCIONARIO: la documentación dice que al crear una función con la CLI de gcloud debes desplegarla primero y crear el disparador después. La ubicación del disparador debe coincidir con la del servicio que genera los eventos, y la cuenta de servicio del disparador debe poder invocar la función. Por defecto, Cloud Run usa la cuenta de servicio predeterminada de Compute Engine. Fuente: https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-location",
+      "subtema": "Predice",
+      "titular": "Tu base de Firestore está en una región. ¿Dónde creas el disparador?",
+      "opciones": [
+        {
+          "texto": "En cualquier región, da igual"
+        },
+        {
+          "texto": "En la misma ubicación que la base",
+          "correcta": true
+        },
+        {
+          "texto": "Siempre en una multirregión"
+        }
+      ],
+      "explicacion": "La ubicación del disparador debe coincidir con la del servicio que genera los eventos. Así evitas problemas de rendimiento y de residencia de datos.",
+      "notas": "ESCENARIO: el timbre debe estar en el mismo edificio que el cuaderno. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que, para evitar problemas de rendimiento y de residencia de datos, la ubicación debe coincidir con la del servicio de Google Cloud que genera los eventos. Fuente: https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-firestore-trigger-flags",
+      "subtema": "Opciones del disparador",
+      "mas_alla": true,
+      "titular": "Cinco opciones del comando definen qué evento llama a cuál función",
+      "encabezados": [
+        "Dato",
+        "Opción y qué indica"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Ubicación",
+          "--location: dónde vive el disparador, igual que la base."
+        ],
+        [
+          "Destino",
+          "--destination-run-service: la función que recibe el evento."
+        ],
+        [
+          "Evento",
+          "--event-filters con type: el evento de Firestore."
+        ],
+        [
+          "Base",
+          "--event-filters con database: la base que vigilas."
+        ],
+        [
+          "Cuenta",
+          "--service-account: con la que el disparador invoca la función."
+        ]
+      ],
+      "notas": "ESCENARIO: piensa en un formulario con cinco casillas para el timbre. Fila 1: dónde está. Fila 2: a quién avisa. Fila 3: con qué tipo de anotación suena. Fila 4: de qué cuaderno. Fila 5: con qué credencial entra a la función. El comando también lleva el formato de los datos, application/protobuf, y el patrón de ruta, document=users/{username}. DICCIONARIO: las opciones salen del comando de la página de disparadores de Firestore. La referencia de gcloud para eventarc triggers create describe el patrón de ruta solo para eventos de Cloud Audit Logs, mientras que la página de Firestore lo usa con document=. Mostramos el comando de la página de Firestore tal como está. Fuentes: https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents y https://docs.cloud.google.com/sdk/gcloud/reference/eventarc/triggers/create"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c04-order-firestore-function",
+      "subtema": "Ordena",
+      "titular": "Ordena los cinco pasos para que Firestore despierte tu función",
+      "consigna": "Ponles el orden correcto antes del clic.",
+      "pasos": [
+        {
+          "titulo": "Crear la base",
+          "detalle": "Firestore en modo Native.",
+          "icono": "database"
+        },
+        {
+          "titulo": "Desplegar la función",
+          "detalle": "gcloud run deploy.",
+          "icono": "cloud_upload"
+        },
+        {
+          "titulo": "Crear el disparador",
+          "detalle": "gcloud eventarc triggers create.",
+          "icono": "bolt"
+        },
+        {
+          "titulo": "Agregar un documento",
+          "detalle": "Desde la consola.",
+          "icono": "description"
+        },
+        {
+          "titulo": "Mirar los registros",
+          "detalle": "Pestaña Logs del servicio.",
+          "icono": "search"
+        }
+      ],
+      "desorden": [
+        4,
+        1,
+        5,
+        3,
+        2
+      ],
+      "notas": "ESCENARIO: es armar el timbre en el orden correcto. Primero existe el cuaderno, luego la función, luego el timbre que los une. Después pruebas escribiendo una página y miras el registro. Antes del clic, intenta ordenarlos en voz alta. Cada clic pone el número de un paso sobre su tarjeta. La base va primero porque la documentación pide crearla antes de desplegar. Desplegar va antes del disparador porque este apunta a la función. DICCIONARIO: orden según la documentación de disparadores de Firestore. Antes de desplegar debes crear la base. Con la CLI debes desplegar y después crear el disparador. Agregar un documento a la colección crea un documento nuevo y dispara la función, y en la pestaña Logs de Observability buscas el texto de la función. Fuentes: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions y https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-datastore-mode",
+      "subtema": "Modo Datastore",
+      "mas_alla": true,
+      "titular": "Firestore en modo [[Datastore]] ya tiene disparadores con eventos entity",
+      "encabezados": [
+        "Modo",
+        "Eventos",
+        "Dato que cambia"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Native",
+          "google.cloud.firestore.document.v1.*",
+          "Documento"
+        ],
+        [
+          "Datastore",
+          "google.cloud.datastore.entity.v1.*",
+          "Entidad"
+        ]
+      ],
+      "notas": "ESCENARIO: son dos cuadernos con otro nombre para la página: en modo Native se llama documento y en modo Datastore se llama entidad. Fila 1: los eventos que usas en este capítulo. Fila 2: la familia equivalente para el modo Datastore, con created, updated, deleted y written. El curso decía que los disparadores solo existían para el modo Native, la documentación actual ya cubre los dos. DICCIONARIO: Eventarc admite disparadores de Firestore en modo Datastore para crear manejadores de Cloud Run functions, por ejemplo google.cloud.datastore.entity.v1.created, que se dispara cuando una entidad se escribe por primera vez. Fuente: https://docs.cloud.google.com/datastore/docs/extend-with-functions-2nd-gen"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-firestore-takeaways",
+      "subtema": "Resumen",
+      "titular": "Un disparador de Firestore necesita [[tres datos]] y una precaución",
+      "idea_clave": {
+        "etiqueta": "Para el examen",
+        "texto": "Si la función escribe donde la despierta, evita el bucle."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Qué",
+          "titulo": "Evento",
+          "detalle": "created, updated, deleted o written.",
+          "color_hex": "#4285F4",
+          "icono": "bolt"
+        },
+        {
+          "etiqueta": "Dónde",
+          "titulo": "Base y ruta",
+          "detalle": "Una base y un patrón de documentos.",
+          "color_hex": "#34A853",
+          "icono": "database"
+        },
+        {
+          "etiqueta": "Cómo",
+          "titulo": "Protobuf",
+          "detalle": "Decodificas el antes y el después.",
+          "color_hex": "#FBBC04",
+          "icono": "code"
+        },
+        {
+          "etiqueta": "Cuidado",
+          "titulo": "Guardián",
+          "detalle": "Sal si ya hiciste el cambio.",
+          "color_hex": "#EA4335",
+          "icono": "bug_report"
+        }
+      ],
+      "notas": "ESCENARIO: cierra el bloque con el cuaderno que suena. Para que suene necesitas saber qué anotación, en qué cuaderno y cómo leer el aviso. Y una regla: no escribas en la misma página sin comprobar. Cada clic abre una tarjeta. DICCIONARIO: resumen del bloque con las fuentes ya citadas: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions y https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents"
+    }
+  ]
+}
