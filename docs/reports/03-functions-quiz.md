@@ -14,6 +14,6 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 
 | Bank # | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |
 |---|---|---|---|---|---|---|
-| 176 | Introducción a Cloud Run functions | 87-88 | D | D | 46, 43 |  |
-| 216 | Introducción a Cloud Run functions | 89-90 | D | D | 47, 76 |  |
-| 233 | Introducción a Cloud Run functions | 91-92-93 | C | C | 32 |  |
+| 176 | Introducción a Cloud Run functions | 88-89 | D | D | 46, 43 |  |
+| 216 | Introducción a Cloud Run functions | 90-91 | D | D | 47, 77 |  |
+| 233 | Introducción a Cloud Run functions | 92-93-94 | C | C | 32 |  |
