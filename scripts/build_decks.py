@@ -606,6 +606,24 @@ def repeated_images(deck: str, spec: dict[str, Any]) -> list[str]:
     return errors
 
 
+def repeated_terms(deck_dir: Path) -> list[str]:
+    """A term defined in two files: the build keeps the first and drops the other, which parallel writers do not see."""
+    owner: dict[str, str] = {}
+    out = []
+    for f in sorted(deck_dir.rglob("*.json")):
+        data = load_json(f)
+        if not isinstance(data, dict):
+            continue
+        inline = [b for b in data.get("bloques", []) if isinstance(b, dict)]
+        for t in [*data.get("terminos", []), *(t for b in inline for t in b.get("terminos", []))]:
+            key, where = t["termino"].lower(), str(f.relative_to(deck_dir))
+            if key in owner:
+                out.append(f"{deck_dir.name}: el término '{t['termino']}' ya está definido en {owner[key]}, quítalo de {where}")
+            else:
+                owner[key] = where
+    return out
+
+
 PROBE_SKIP = ("portada", "agenda", "portadilla_capitulo", "cierre")
 
 
@@ -851,7 +869,7 @@ def main() -> int:
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
     for d, spec, _, _ in built:
-        for w in repeated_images(d.name, spec):
+        for w in [*repeated_images(d.name, spec), *repeated_terms(d)]:
             print(f"AVISO {w}")
     if not args.chapter:
         errors += check_bank_usage([q for _, _, idx, _ in built for q in idx], bank)
