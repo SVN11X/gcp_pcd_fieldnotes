@@ -38,6 +38,14 @@ Course root: `C:\my_drive\Portafolio\google_skills_pde_extractor\certifications\
 - Code: Python for explanatory examples. The lab walkthrough uses the lab's own language (Node.js in this lab).
 - Terminal outputs: only outputs that appear in the lab text or the official docs, trimmed, with `"nota_salida": "Salida resumida del laboratorio"` or `"Salida resumida de la documentación oficial"`. No documented output, then show the command alone.
 - No real company may look endorsed or imitated. Boletería, its festival and its payment gateway are fictional.
+- Lessons from the pilot review (2026-12-02):
+  - A visual shows what the text says. No unrelated screenshot: use `visual.codigo` with `visual.archivo` for a code file, or an icon.
+  - Never write an authoring remark on a slide, such as why an output is missing. It goes in the notes or nowhere.
+  - `antes_despues` needs `etiqueta_actual` and `etiqueta_propuesta` when the generic labels ("Situación actual", "Propuesta Google Cloud") would call an old method current.
+  - A prediction about a diagram comes before the diagram, and the diagram then shows the answer.
+  - A fix in `caza_error` is the simplest correct code, not a workaround. Offloading work goes to a queue such as Cloud Tasks.
+  - Every quiz entry carries `resumen` and up to 3 `claves` (see deck-sources.md).
+  - Run `--answers` after writing predictions, anatomies and quizzes, and check each answer against its explanation.
 
 ## Slide rules (from deck-sources.md, enforced by the build)
 
