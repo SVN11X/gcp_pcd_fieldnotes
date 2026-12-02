@@ -1,0 +1,125 @@
+{
+  "notas_portadilla": "PORTADILLA: Integración. ESCENARIO: llegaste al final del módulo. Ahora juntas todo en Boletería: cómo viaja una compra, quién puede llamar a cada función, cómo se protegen los datos y qué pasa cuando algo falla. Este capítulo no enseña temas nuevos, mezcla los que ya viste para que los recuerdes mejor.",
+  "terminos": [],
+  "bloques": [
+    "06-integration/01-boleteria.json",
+    "06-integration/02-mixed-review.json",
+    "06-integration/03-exam.json"
+  ],
+  "quiz": [
+    {
+      "id": "m03-c6-q1",
+      "titular": "¿Cómo evitas registros duplicados con eventos repetidos?",
+      "resumen": "Una función de eventos a veces crea registros dobles porque un mismo evento llega más de una vez.",
+      "claves": [
+        "more than once",
+        "least operational effort"
+      ],
+      "pregunta": "An event-driven Cloud Run function writes a record for each new object in a Cloud Storage bucket. Sometimes the same event is delivered more than once, and duplicate records appear. You want to fix this with the least operational effort. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Disable retries on the trigger so that each event runs only once."
+        },
+        {
+          "letra": "B",
+          "texto": "Make the function idempotent by checking whether the event was already processed before writing."
+        },
+        {
+          "letra": "C",
+          "texto": "Set the maximum number of instances of the function to one."
+        },
+        {
+          "letra": "D",
+          "texto": "Replace the trigger with an HTTP function that lists the bucket every minute."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Eventarc entrega cada evento al menos una vez, así que un duplicado es normal. Una función [[idempotente]] revisa si ya procesó el evento antes de escribir y da el mismo resultado aunque llegue dos veces. A no evita entregas repetidas y además pierde reintentos útiles. C limita la escala sin evitar duplicados. D agrega trabajo y costo.",
+      "referencias": [
+        "c05-idempotent-elevator",
+        "c02-retries-flow"
+      ],
+      "notas": "Busca la frase more than once: el problema es la entrega repetida, no la escala.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "id": "m03-c6-q2",
+      "titular": "¿Cómo llega una función a una IP privada con menos costo?",
+      "resumen": "Una función debe conectarse a una base con IP privada en una VPC, con poco mantenimiento y costo.",
+      "claves": [
+        "private IP address",
+        "lowest maintenance and cost"
+      ],
+      "pregunta": "A Cloud Run function must connect to a Memorystore for Redis instance that has only a private IP address in a VPC network. You want the Google-recommended option with the lowest maintenance and cost. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Create a Serverless VPC Access connector and attach it to the function."
+        },
+        {
+          "letra": "B",
+          "texto": "Configure Direct VPC egress on the function with the network and subnet of the instance."
+        },
+        {
+          "letra": "C",
+          "texto": "Give the Redis instance a public IP address and allow it in a firewall rule."
+        },
+        {
+          "letra": "D",
+          "texto": "Route the function traffic through Cloud NAT to reach the instance."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La documentación marca [[Direct VPC egress]] como la forma recomendada: la función sale por una subred de tu VPC sin un conector. A también funciona, pero el conector suma mantenimiento y costo con menos rendimiento. C expone la base y D sirve para salir a internet, no para llegar a una IP privada.",
+      "referencias": [
+        "c02-two-ways",
+        "c04-cache-case"
+      ],
+      "notas": "La frase lowest maintenance and cost separa las dos opciones que funcionan.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "id": "m03-c6-q3",
+      "titular": "¿Qué rol das para que un solo servicio llame a la función?",
+      "resumen": "Solo un servicio interno, con su cuenta de servicio, debe poder llamar a una función HTTP.",
+      "claves": [
+        "only a specific service account",
+        "least privilege"
+      ],
+      "pregunta": "Your team deploys an HTTP Cloud Run function that must be callable by only a specific service account used by another service. You want to follow the principle of least privilege. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Grant the service account the Cloud Run Invoker role on the function and keep authentication required."
+        },
+        {
+          "letra": "B",
+          "texto": "Grant allUsers the Cloud Run Invoker role and check a secret header in the code."
+        },
+        {
+          "letra": "C",
+          "texto": "Grant the service account the Cloud Functions Invoker role on the project."
+        },
+        {
+          "letra": "D",
+          "texto": "Grant the service account the Editor role on the project."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Para llamar a una función privada hoy se usa [[Cloud Run Invoker]], dado solo a esa cuenta y sobre esa función. B la vuelve pública. C usa el rol de la primera generación, que ya no sirve para las funciones actuales, y además sobre todo el proyecto. D da muchos más permisos de los necesarios.",
+      "referencias": [
+        "c03-invoker-by-gen",
+        "c03-matrix-access"
+      ],
+      "notas": "Busca only a specific service account: pide un rol sobre una cuenta concreta, no público.",
+      "evidencia": "https://docs.cloud.google.com/functions/docs/reference/iam/roles"
+    }
+  ]
+}

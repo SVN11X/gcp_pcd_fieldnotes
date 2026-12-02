@@ -1,0 +1,182 @@
+{
+  "titulo": "Boletería completa",
+  "icono": "confirmation_number",
+  "meta": "ver las cuatro funciones de Boletería trabajando juntas",
+  "notas": "Este bloque junta lo que aprendiste en los cinco capítulos anteriores sobre un solo caso.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "flujo_eventos",
+      "id": "c06-boleteria-flow",
+      "subtema": "De punta a punta",
+      "caso": true,
+      "disposicion": "fila",
+      "titular": "Una compra pagada recorre Boletería en [[cuatro saltos]] hasta crear la entrada",
+      "nodos": [
+        {
+          "id": "ven",
+          "titulo": "vender",
+          "detalle": "Desde la web",
+          "icono": "confirmation_number"
+        },
+        {
+          "id": "pas",
+          "titulo": "Pasarela",
+          "detalle": "Pagos ficticia",
+          "icono": "payments"
+        },
+        {
+          "id": "pag",
+          "titulo": "pago-confirmado",
+          "detalle": "Webhook HTTP",
+          "icono": "webhook"
+        },
+        {
+          "id": "gcs",
+          "titulo": "Bucket",
+          "detalle": "Órdenes pagadas",
+          "icono": "cloud_upload"
+        },
+        {
+          "id": "cre",
+          "titulo": "crear-entrada",
+          "detalle": "Función de eventos",
+          "icono": "qr_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "ven",
+          "hasta": "pas",
+          "evento": "cobrar",
+          "detalle": "inicia el cobro"
+        },
+        {
+          "desde": "pas",
+          "hasta": "pag",
+          "evento": "pago.ok",
+          "detalle": "avisa que cobró"
+        },
+        {
+          "desde": "pag",
+          "hasta": "gcs",
+          "evento": "orden",
+          "detalle": "guarda la orden pagada"
+        },
+        {
+          "desde": "gcs",
+          "hasta": "cre",
+          "evento": "finalized",
+          "detalle": "despierta y crea el QR"
+        }
+      ],
+      "notas": "ESCENARIO: es el recorrido completo de una compra en Boletería. Cada clic es un salto. Antes del primer clic, el comprador ya llamó a vender por HTTP desde el sitio. Clic 1: vender pide el cobro a la pasarela. Clic 2: la pasarela avisa a pago-confirmado con un webhook. Clic 3: pago-confirmado guarda la orden pagada en el bucket. Clic 4: el objeto terminado despierta a crear-entrada por Eventarc, que crea el QR. validar-puerta no aparece porque trabaja el día del festival, cuando el lector de la puerta la llama. DICCIONARIO: Boletería y su pasarela son ficticias. Cada salto usa algo que ya viste: función HTTP en el capítulo 1 (lámina c01-http-function), disparador de Cloud Storage en el capítulo 1 (c01-event-function) y Eventarc en el capítulo 2 (c02-event-filters)."
+    },
+    {
+      "tipo": "tabla",
+      "id": "c06-boleteria-map",
+      "subtema": "Quién llama a quién",
+      "caso": true,
+      "titular": "Cada función de Boletería tiene su [[disparador]] y su lista de quién la llama",
+      "encabezados": [
+        "Función",
+        "Disparador",
+        "Quién la llama",
+        "Dónde lo viste"
+      ],
+      "col_destacada": 2,
+      "filas": [
+        [
+          "vender",
+          "HTTP",
+          "Cualquier comprador, es pública",
+          "Capítulo 3"
+        ],
+        [
+          "pago-confirmado",
+          "HTTP, webhook",
+          "La pasarela desde internet",
+          "Capítulo 3"
+        ],
+        [
+          "crear-entrada",
+          "Evento de Cloud Storage",
+          "Eventarc con la cuenta del disparador",
+          "Capítulo 2"
+        ],
+        [
+          "validar-puerta",
+          "HTTP",
+          "Solo la cuenta del lector, con Cloud Run Invoker",
+          "Capítulo 3"
+        ]
+      ],
+      "notas": "ESCENARIO: lee la tabla por filas. Cada función tiene un disparador y una lista distinta de quién puede llamarla. vender es pública porque la usa cualquier comprador. pago-confirmado recibe a la pasarela desde internet, así que su ingress no puede ser solo interno, como mostró la matriz c03-matrix-ingress. crear-entrada no la llama una persona: la despierta Eventarc con la cuenta de servicio del disparador, que necesita sus roles (c02-trigger-roles). validar-puerta solo acepta a la cuenta del lector con el rol Cloud Run Invoker (c03-matrix-access). DICCIONARIO: hoy el rol para llamar a una función es Cloud Run Invoker, roles/run.invoker (c03-invoker-by-gen)."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c06-predict-duplicate",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "La pasarela avisa dos veces el mismo pago. ¿Qué evita [[dos entradas]]?",
+      "consigna": "Piensa en lo que aprendiste sobre eventos que llegan más de una vez.",
+      "opciones": [
+        {
+          "texto": "Más memoria para pago-confirmado"
+        },
+        {
+          "texto": "Revisar si ese pago ya se procesó",
+          "correcta": true
+        },
+        {
+          "texto": "Instancias mínimas en crear-entrada"
+        }
+      ],
+      "explicacion": "Una función idempotente da el mismo resultado aunque la llamen dos veces. Si pago-confirmado guarda el id del pago y revisa si ya lo procesó, el segundo aviso no crea otra orden.",
+      "notas": "ESCENARIO: responde en voz alta antes del clic. Las opciones entran solas. Primer clic: marca la correcta. Segundo clic: la explicación. Es el botón del ascensor del capítulo 5: apretarlo dos veces no llama dos ascensores. DICCIONARIO: la documentación pide escribir funciones idempotentes porque un evento puede entregarse más de una vez (c05-idempotent-elevator y c02-retries-flow). Que la pasarela repita un aviso es parte del caso ficticio. Documentación: https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c06-order-launch",
+      "subtema": "Ordena los pasos",
+      "caso": true,
+      "titular": "Poner en marcha crear-entrada lleva [[cinco pasos]] en un orden fijo",
+      "consigna": "Antes de cada clic, decide qué paso va ahora.",
+      "pasos": [
+        {
+          "titulo": "Crear el bucket",
+          "detalle": "Donde caen las órdenes pagadas.",
+          "icono": "cloud_upload"
+        },
+        {
+          "titulo": "Dar los roles",
+          "detalle": "A las cuentas que llevan el evento.",
+          "icono": "key"
+        },
+        {
+          "titulo": "Desplegar la función",
+          "detalle": "Con su disparador del bucket.",
+          "icono": "rocket_launch"
+        },
+        {
+          "titulo": "Subir una orden",
+          "detalle": "Un archivo de prueba.",
+          "icono": "description"
+        },
+        {
+          "titulo": "Leer el registro",
+          "detalle": "Ver que el evento llegó.",
+          "icono": "search"
+        }
+      ],
+      "desorden": [
+        3,
+        1,
+        5,
+        2,
+        4
+      ],
+      "notas": "ESCENARIO: las tarjetas entran mezcladas. Antes de cada clic, di qué paso va. Clic 1: primero existe el bucket, sin él no hay a quién vigilar. Clic 2: los roles van antes de desplegar, igual que en el laboratorio del capítulo 1, porque sin ellos el evento no llega. Clic 3: despliegas la función con su disparador. Clic 4: subes una orden de prueba. Clic 5: lees el registro y ves el evento. DICCIONARIO: es el orden de la tarea 3 del laboratorio del capítulo 1, aplicado a Boletería (c01-lab-storage-roles y c01-lab-storage-deploy). Los roles de la cuenta del disparador están en c02-trigger-roles. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621681"
+    }
+  ]
+}
