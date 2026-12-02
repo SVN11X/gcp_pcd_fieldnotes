@@ -1,0 +1,435 @@
+{
+  "titulo": "Tu propia llave",
+  "icono": "key",
+  "meta": "cifrar el código y las instancias con una llave que controlas",
+  "terminos": [
+    {
+      "termino": "CMEK",
+      "definicion": "Llave de cifrado que creas y controlas tú en lugar de una de Google."
+    },
+    {
+      "termino": "Cloud KMS",
+      "definicion": "Servicio de Google Cloud donde creas y administras llaves de cifrado."
+    }
+  ],
+  "quiz": [],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-cmek-intro",
+      "subtema": "CMEK",
+      "titular": "Con [[CMEK]] cifras tu función con una llave que tú controlas",
+      "visual": {
+        "icono": "key",
+        "color": "azul"
+      },
+      "pasos": [
+        {
+          "titulo": "Tu propia llave",
+          "detalle": "La creas tú y no la controla Google.",
+          "icono": "key"
+        },
+        {
+          "titulo": "Vive en Cloud KMS",
+          "detalle": "Puede ser de software, de hardware o externa.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Tú la apagas",
+          "detalle": "Si la desactivas, nadie lee esos datos.",
+          "icono": "security"
+        }
+      ],
+      "hallazgo": "Si la llave se desactiva o destruye, nadie accede a los datos, ni tú.",
+      "notas": "ESCENARIO: es poner tu propio candado y guardar tú la llave. Google ya cierra el recinto, pero con este candado solo tú decides quién entra a los datos. Clic 1: una llave propia, administrada por ti. Clic 2: se crea y guarda en Cloud KMS, ya sea como llave de software, en un clúster de módulos de seguridad de hardware, llamados HSM, o de forma externa. Clic 3: tú puedes apagarla, y entonces los datos protegidos quedan ilegibles para todos. DICCIONARIO: el curso describe las llaves de cifrado administradas por el cliente, CMEK, que protegen los datos en reposo de las funciones. Las llaves son propiedad tuya y no las controla Google. Documentación: https://docs.cloud.google.com/functions/docs/securing/cmek y el curso: https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-cmek-what-encrypted",
+      "subtema": "Qué se cifra",
+      "titular": "CMEK cifra el [[código]], la [[imagen]] y cada instancia de la función",
+      "tarjetas": [
+        {
+          "etiqueta": "Código",
+          "titulo": "La fuente subida",
+          "detalle": "Guardada por Google en Cloud Storage.",
+          "color_hex": "#4285F4",
+          "icono": "code"
+        },
+        {
+          "etiqueta": "Construcción",
+          "titulo": "La imagen y las instancias",
+          "detalle": "El resultado de la compilación y cada instancia.",
+          "color_hex": "#34A853",
+          "icono": "deployed_code"
+        },
+        {
+          "etiqueta": "Eventos",
+          "titulo": "El canal interno",
+          "detalle": "Los datos en reposo del transporte de eventos.",
+          "color_hex": "#FBBC04",
+          "icono": "bolt"
+        }
+      ],
+      "notas": "ESCENARIO: tres cajas con tu candado. Clic 1: el código fuente que subes al desplegar y que Google guarda en Cloud Storage. Clic 2: la imagen que arma Cloud Build y cada instancia desplegada. Clic 3: los datos en reposo del canal interno de transporte de eventos, según el curso. Una nota: los metadatos de archivos, como las rutas o las fechas de modificación, no se cifran. DICCIONARIO: la documentación de CMEK dice que cifra el código fuente subido para el despliegue y guardado en Cloud Storage. Fuente: https://docs.cloud.google.com/functions/docs/securing/cmek"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-version",
+      "subtema": "Predice",
+      "titular": "Tu llave tiene varias versiones. ¿Cuál usa Cloud Run functions para [[CMEK]]?",
+      "opciones": [
+        {
+          "texto": "La que elijas al desplegar"
+        },
+        {
+          "texto": "Siempre la versión primaria",
+          "correcta": true
+        },
+        {
+          "texto": "La versión más antigua"
+        }
+      ],
+      "explicacion": "Cloud Run functions usa siempre la versión primaria de la llave. No puedes indicar una versión concreta al activar CMEK.",
+      "notas": "ESCENARIO: una llave puede tener varias copias, pero el recinto solo prueba la que tiene la etiqueta primaria. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: el curso y la documentación dicen que Cloud Run functions siempre usa la versión primaria de una llave para CMEK y que no se puede elegir una versión. Fuente: https://docs.cloud.google.com/functions/docs/securing/cmek"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c03-cmek-numbers",
+      "subtema": "Tres reglas",
+      "titular": "CMEK pide una llave de [[una región]], la [[versión primaria]] y cinco agentes",
+      "pregunta": "¿Qué números hay que recordar al activar CMEK?",
+      "kpis": [
+        {
+          "valor": "1 región",
+          "etiqueta": "La llave es de una sola región",
+          "evidencia": "Se usa para cifrar tus funciones",
+          "color": "azul"
+        },
+        {
+          "valor": "Primaria",
+          "etiqueta": "La versión que se usa",
+          "evidencia": "No puedes elegir otra",
+          "color": "verde"
+        },
+        {
+          "valor": "5",
+          "etiqueta": "Agentes de servicio con acceso",
+          "evidencia": "El curso mencionaba tres",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: tres datos para memorizar como el código de un candado. Clic 1: la llave que cifra tus funciones es de una sola región. Clic 2: se usa la versión primaria. Clic 3: cinco agentes de servicio necesitan acceso a la llave. El curso nombraba tres, Cloud Run functions, Artifact Registry y Cloud Storage, la documentación actual suma Cloud Run y Eventarc. DICCIONARIO: la documentación dice que se debe crear una llave de una sola región para cifrar las funciones y lista cinco agentes. Fuente: https://docs.cloud.google.com/functions/docs/securing/cmek"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-cmek-agents",
+      "subtema": "Agentes de servicio",
+      "titular": "Cinco agentes de servicio necesitan el rol de [[cifrar y descifrar]]",
+      "encabezados": [
+        "Servicio",
+        "Parte de su dirección"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Cloud Run functions",
+          "service-PROJECT_NUMBER@gcf-admin-robot"
+        ],
+        [
+          "Artifact Registry",
+          "@gcp-sa-artifactregistry"
+        ],
+        [
+          "Cloud Storage",
+          "@gs-project-accounts"
+        ],
+        [
+          "Cloud Run",
+          "@serverless-robot-prod"
+        ],
+        [
+          "Eventarc",
+          "@gcp-sa-eventarc"
+        ]
+      ],
+      "notas": "ESCENARIO: cinco empleados de Google que necesitan una copia de tu llave para hacer su trabajo en tu nombre. Clic por fila. Cada uno recibe el rol Cloud KMS CryptoKey Encrypter/Decrypter sobre tu llave. Todas las direcciones terminan en .iam.gserviceaccount.com. El curso nombraba solo tres de ellos. DICCIONARIO: en la documentación, el agente de Cloud Functions es service-PROJECT_NUMBER@gcf-admin-robot y los otros cuatro aparecen con las partes que se muestran. Para dar acceso, cada cuenta se agrega como principal de la llave con el rol Cloud KMS CryptoKey Encrypter/Decrypter. Fuente: https://docs.cloud.google.com/functions/docs/securing/cmek"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-cmek-flow",
+      "subtema": "Cómo se activa",
+      "disposicion": "estrella",
+      "titular": "La [[llave]] se comparte con el repositorio, los agentes y el despliegue",
+      "nodos": [
+        {
+          "id": "kms",
+          "titulo": "Cloud KMS",
+          "detalle": "Llave de una región",
+          "icono": "key"
+        },
+        {
+          "id": "ar",
+          "titulo": "Artifact Registry",
+          "detalle": "Con la llave",
+          "icono": "deployed_code"
+        },
+        {
+          "id": "ag",
+          "titulo": "Agentes",
+          "detalle": "Cinco cuentas",
+          "icono": "badge"
+        },
+        {
+          "id": "fn",
+          "titulo": "Tu función",
+          "detalle": "Despliegue CMEK",
+          "icono": "functions"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "kms",
+          "hasta": "ar",
+          "evento": "misma llave",
+          "detalle": "cifra las imágenes"
+        },
+        {
+          "desde": "kms",
+          "hasta": "ag",
+          "evento": "rol de cifrado",
+          "detalle": "Encrypter y Decrypter"
+        },
+        {
+          "desde": "kms",
+          "hasta": "fn",
+          "evento": "se activa CMEK",
+          "detalle": "con llave y repositorio"
+        }
+      ],
+      "notas": "ESCENARIO: la llave sale del cofre central y se reparte con orden. Clic 1: usas la misma llave para el repositorio de Artifact Registry, es una regla de la documentación. Clic 2: los agentes de servicio reciben el rol de cifrar y descifrar sobre esa llave. Clic 3: despliegas la función indicando la llave y el repositorio. El paso previo es crear la llave de una sola región. DICCIONARIO: la documentación dice que se debe usar la misma llave para el repositorio de Artifact Registry y para activar CMEK en la función. Fuente: https://docs.cloud.google.com/functions/docs/securing/cmek"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-cmek-deploy",
+      "subtema": "El comando",
+      "caso": true,
+      "titular": "Se activa CMEK al desplegar con una llave y un [[repositorio]]",
+      "archivo": "Cloud Shell",
+      "lineas": [
+        "gcloud functions deploy crear-entrada \\",
+        "  --kms-key=KEY \\",
+        "  --docker-repository=REPOSITORY \\",
+        "  --source=YOUR_SOURCE_LOCATION \\",
+        "  FLAGS..."
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "La llave",
+          "detalle": "La llave de Cloud KMS que protege la función."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "El repositorio",
+          "detalle": "Debe estar cifrado con la misma llave."
+        },
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "El resto",
+          "detalle": "El código fuente y las demás banderas de siempre."
+        }
+      ],
+      "notas": "ESCENARIO: el pedido de apertura de crear-entrada, ahora con candado propio. Clic 1: --kms-key apunta a la llave. Clic 2: --docker-repository apunta al repositorio de Artifact Registry, que debe estar cifrado con la misma llave. Clic 3: el código fuente y las banderas normales de un despliegue. KEY, REPOSITORY y YOUR_SOURCE_LOCATION son marcadores. DICCIONARIO: la documentación dice que si se usa la bandera --kms-key, un repositorio de Artifact Registry debe indicarse con --docker-repository y estar cifrado con la misma llave. Fuentes: https://docs.cloud.google.com/functions/docs/securing/cmek y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-disabled",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Desactivas la llave. ¿Qué pasa con una ejecución de crear-entrada [[en curso]]?",
+      "opciones": [
+        {
+          "texto": "Se corta de inmediato"
+        },
+        {
+          "texto": "Termina con normalidad",
+          "correcta": true
+        },
+        {
+          "texto": "Se reinicia con otra llave"
+        }
+      ],
+      "explicacion": "Las ejecuciones ya en curso siguen corriendo y las instancias activas no se apagan. Las ejecuciones nuevas fallan mientras no haya acceso a la llave.",
+      "notas": "ESCENARIO: apagas el candado con alguien ya dentro de la sala. La persona termina su turno, pero nadie nuevo entra. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. La línea de tiempo de la lámina siguiente lo dibuja. DICCIONARIO: la documentación dice que las instancias activas protegidas por la llave no se apagan, que las ejecuciones en curso continúan y que las nuevas fallan mientras Cloud Run functions no tenga acceso a la llave. Fuente: https://docs.cloud.google.com/functions/docs/securing/cmek"
+    },
+    {
+      "tipo": "linea_instancias",
+      "id": "c03-disabled-key",
+      "subtema": "Llave desactivada",
+      "caso": true,
+      "titular": "Con la llave desactivada, la instancia activa sigue y una nueva [[no arranca]]",
+      "eje": "Tiempo relativo",
+      "carriles": [
+        {
+          "id": "a",
+          "titulo": "Instancia activa"
+        },
+        {
+          "id": "b",
+          "titulo": "Instancia nueva"
+        }
+      ],
+      "tramos": [
+        {
+          "carril": "a",
+          "desde": 0,
+          "hasta": 3,
+          "estado": "atiende",
+          "etiqueta": "Con la llave",
+          "detalle": "La instancia atiende a crear-entrada."
+        },
+        {
+          "carril": "a",
+          "desde": 3,
+          "hasta": 6,
+          "estado": "atiende",
+          "etiqueta": "Llave desactivada",
+          "detalle": "La ejecución en curso termina."
+        },
+        {
+          "carril": "b",
+          "desde": 0,
+          "hasta": 3,
+          "estado": "apagada",
+          "etiqueta": "Sin demanda extra",
+          "detalle": "No hace falta otra instancia."
+        },
+        {
+          "carril": "b",
+          "desde": 3,
+          "hasta": 4,
+          "estado": "frio",
+          "etiqueta": "Intenta arrancar",
+          "detalle": "Una instancia nueva necesita la llave."
+        },
+        {
+          "carril": "b",
+          "desde": 4,
+          "hasta": 6,
+          "estado": "apagada",
+          "etiqueta": "No arranca",
+          "detalle": "Falla mientras no haya acceso a la llave."
+        }
+      ],
+      "notas": "ESCENARIO: la llave se desactiva a mitad del turno del festival. Clic 1 y 2: la instancia activa atiende antes y después de desactivar la llave, porque no se apaga. Clic 3 y 4: una instancia nueva no se necesitaba al principio. Clic 5: al desactivar la llave llega más demanda y la instancia nueva intenta arrancar. Clic 6: no consigue arrancar, así que las ejecuciones que requieren una instancia nueva fallan. Solo se usa tiempo relativo. DICCIONARIO: la documentación dice que si una llave se desactiva, la imagen de contenedor no se puede desplegar y las instancias nuevas no pueden arrancar. Fuente: https://docs.cloud.google.com/functions/docs/securing/cmek"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-cmek-bucket-case",
+      "subtema": "Caso con Cloud Storage",
+      "caso": true,
+      "titular": "Un bucket con [[CMEK]] entrega a crear-entrada el archivo ya descifrado",
+      "tarjetas": [
+        {
+          "etiqueta": "1 Bucket",
+          "titulo": "Cifrado con tu llave",
+          "detalle": "La llave puede ser del bucket o de cada objeto.",
+          "color_hex": "#4285F4",
+          "icono": "storage"
+        },
+        {
+          "etiqueta": "2 Evento",
+          "titulo": "Eventarc avisa",
+          "detalle": "Cada cambio de un objeto despierta la función.",
+          "color_hex": "#34A853",
+          "icono": "hub"
+        },
+        {
+          "etiqueta": "3 Lectura",
+          "titulo": "Lee el objeto descifrado",
+          "detalle": "El agente de Storage necesita acceso a la llave.",
+          "color_hex": "#FBBC04",
+          "icono": "key"
+        }
+      ],
+      "notas": "ESCENARIO: los pedidos pagados de Boletería llegan a un bucket que lleva tu candado. Clic 1: puedes usar una llave por objeto o dejar una llave por defecto para todo lo nuevo del bucket. Clic 2: Eventarc despierta a crear-entrada cuando cambia un objeto. Clic 3: la función lee el objeto ya descifrado, siempre que el agente de servicio de Cloud Storage tenga acceso a la llave. También puedes hacer que una función cifre objetos y los suba. DICCIONARIO: caso de uso del curso con Cloud Storage y CMEK. Para usar CMEK en Storage hay que dar acceso a la llave al agente de servicio del proyecto con el rol Cloud KMS CryptoKey Encrypter/Decrypter. Fuente: el curso, https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-keys-vs-secrets",
+      "subtema": "Llave o secreto",
+      "mas_alla": true,
+      "titular": "Una [[llave]] cifra tus datos y un secreto guarda una contraseña",
+      "criterios": [
+        {
+          "criterio": "Qué protege",
+          "actual": "Código, imagen e instancias",
+          "propuesta": "Contraseñas y llaves de API",
+          "delta": "Otro objetivo",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Cómo se usa",
+          "actual": "Cifra en silencio",
+          "propuesta": "Tu código lo lee al correr",
+          "delta": "Otro uso",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Dónde se estudia",
+          "actual": "Aquí, en el capítulo 3",
+          "propuesta": "En el capítulo 4",
+          "delta": "Más adelante",
+          "delta_color": "verde"
+        }
+      ],
+      "etiqueta_actual": "CMEK",
+      "etiqueta_propuesta": "Secretos del capítulo 4",
+      "notas": "ESCENARIO: el candado cierra el cofre, mientras que el secreto es una nota que tu función abre para leer una contraseña. Clic 1: qué protege cada uno. Clic 2: cómo se usan. Clic 3: dónde se estudia. Secret Manager, que guarda contraseñas y llaves de API fuera del código, se enseña en el capítulo 4 y aquí solo queda señalado. DICCIONARIO: el curso enseña Secret Manager en el módulo siguiente, con funciones y bases de datos. Para leer un secreto, la identidad del servicio necesita el rol Secret Manager Secret Accessor, algo que ese capítulo detalla. Fuente: https://docs.cloud.google.com/run/docs/configuring/services/secrets"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c03-anatomy-cmek",
+      "subtema": "Pregunta de práctica",
+      "caso": true,
+      "titular": "Dos frases del enunciado piden una [[llave propia]]",
+      "fuente": "Práctica propia",
+      "enunciado": "A company must encrypt the source code and container images of its functions with a key that it controls and can disable. You want the least operational effort. What should you do?",
+      "pistas": [
+        {
+          "frase": "a key that it controls and can disable",
+          "nota": "Una llave administrada por el cliente."
+        },
+        {
+          "frase": "source code and container images",
+          "nota": "Hay que cifrar el código y la imagen."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Deploy with a Cloud KMS key and a repository that uses the same key."
+        },
+        {
+          "letra": "B",
+          "texto": "Create service account keys and store the code in a private bucket."
+        },
+        {
+          "letra": "C",
+          "texto": "Set the ingress of each function to internal."
+        },
+        {
+          "letra": "D",
+          "texto": "Add the functions to a VPC Service Controls perimeter."
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "CMEK usa una llave de Cloud KMS que tú controlas y puedes desactivar. B y C no cifran con tu llave, y el perímetro de D limita el movimiento de datos, no el cifrado.",
+      "notas": "ESCENARIO: pregunta propia, no del banco oficial. Lee el enunciado y adivina antes del primer clic. Clic 1: a key that it controls and can disable es la definición de CMEK. Clic 2: source code and container images dice qué cifra, y por eso el repositorio también usa la llave. Clic 3: la respuesta A y el porqué. DICCIONARIO: la documentación de CMEK dice que cifra el código fuente y la imagen, y que el repositorio de Artifact Registry debe usar la misma llave. Fuente: https://docs.cloud.google.com/functions/docs/securing/cmek"
+    }
+  ]
+}
