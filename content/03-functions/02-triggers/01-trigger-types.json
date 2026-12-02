@@ -1,0 +1,578 @@
+{
+  "titulo": "Qué es un disparador",
+  "icono": "bolt",
+  "meta": "elegir el disparador que despierta cada función",
+  "terminos": [
+    {
+      "termino": "URL",
+      "definicion": "Dirección web que identifica un recurso, como la de una función."
+    },
+    {
+      "termino": "Cloud Scheduler",
+      "definicion": "Servicio que lanza una tarea a una hora fija, como un despertador."
+    },
+    {
+      "termino": "CORS",
+      "definicion": "Regla del navegador que decide si una página puede llamar a otro dominio."
+    },
+    {
+      "termino": "preflight",
+      "definicion": "Pregunta previa que el navegador hace con OPTIONS antes de enviar la petición real."
+    },
+    {
+      "termino": "balanceador de carga",
+      "definicion": "Servicio que recibe las peticiones de un dominio y las reparte entre destinos."
+    },
+    {
+      "termino": "GET / POST / PUT / DELETE / OPTIONS",
+      "definicion": "Métodos HTTP: pedir, enviar, reemplazar, borrar y preguntar qué se permite."
+    },
+    {
+      "termino": "serverless NEG",
+      "definicion": "Grupo de destinos sin servidor que deja usar una función como backend de un balanceador."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c02-trigger-two",
+      "subtema": "Dos categorías",
+      "titular": "Un [[disparador]] decide cuándo corre la función y hay solo dos categorías",
+      "idea_clave": {
+        "etiqueta": "Recuerda",
+        "texto": "Sin disparador, la función nunca despierta."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Categoría 1",
+          "titulo": "Disparador HTTP",
+          "detalle": "Reacciona a peticiones HTTP. Corresponde a las funciones HTTP.",
+          "color_hex": "#4285F4",
+          "icono": "http"
+        },
+        {
+          "etiqueta": "Categoría 2",
+          "titulo": "Disparador de eventos",
+          "detalle": "Reacciona a eventos de tu proyecto. Corresponde a las funciones de eventos.",
+          "color_hex": "#34A853",
+          "icono": "bolt"
+        }
+      ],
+      "notas": "ESCENARIO: repaso del primer capítulo, lámina c01-two-types. Piensa en una oficina con dos formas de llamar a un empleado. Una es tocar a su puerta con su dirección, eso es HTTP. La otra es dejarle un aviso en su casillero cuando algo pasa, eso es un evento. El disparador es la regla que dice cuál de las dos lo despierta. Cada tarjeta entra con un clic. DICCIONARIO: la documentación define dos categorías, event-driven triggers, que reaccionan a eventos dentro de tu proyecto de Google Cloud y corresponden a funciones de eventos o CloudEvent functions, y HTTP triggers, que reaccionan a peticiones HTTP(S) y corresponden a funciones HTTP. Documentación: https://docs.cloud.google.com/run/docs/function-triggers"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-one-trigger",
+      "subtema": "Una regla",
+      "caso": true,
+      "disposicion": "estrella",
+      "titular": "Un evento puede despertar varias funciones, pero cada función tiene un solo [[disparador]]",
+      "nodos": [
+        {
+          "id": "ev",
+          "titulo": "Pedido pagado",
+          "detalle": "Mismo evento",
+          "icono": "cloud_upload"
+        },
+        {
+          "id": "ce",
+          "titulo": "crear-entrada",
+          "detalle": "Crea la entrada",
+          "icono": "qr_code"
+        },
+        {
+          "id": "co",
+          "titulo": "enviar-correo",
+          "detalle": "Avisa al comprador",
+          "icono": "description"
+        },
+        {
+          "id": "cv",
+          "titulo": "contar-ventas",
+          "detalle": "Suma al panel",
+          "icono": "payments"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "ev",
+          "hasta": "ce",
+          "evento": "mismo aviso",
+          "detalle": "función 1"
+        },
+        {
+          "desde": "ev",
+          "hasta": "co",
+          "evento": "mismo aviso",
+          "detalle": "función 2"
+        },
+        {
+          "desde": "ev",
+          "hasta": "cv",
+          "evento": "mismo aviso",
+          "detalle": "función 3"
+        }
+      ],
+      "notas": "ESCENARIO: es un aviso de correo que llega a tres oficinas a la vez. Cada oficina tiene su propia copia del aviso y la lee por su cuenta. Lo que no puedes hacer es que una sola oficina reciba avisos de dos casilleros distintos. En Boletería, el archivo de un pedido pagado puede despertar a crear-entrada y, si quieres, a otras funciones. enviar-correo y contar-ventas son ejemplos inventados para este caso. Cada clic dibuja una flecha desde el evento hacia una función. DICCIONARIO: cita oficial, You cannot bind the same function to more than one trigger at a time, but you can have the same event cause multiple functions to execute by deploying multiple functions with the same trigger settings. El curso dice lo mismo. Documentación: https://docs.cloud.google.com/run/docs/function-triggers"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-trigger",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "crear-entrada debe correr cuando llega un archivo pagado, ¿qué disparador usa?",
+      "opciones": [
+        {
+          "texto": "Uno HTTP, con una URL"
+        },
+        {
+          "texto": "Uno de eventos, de Cloud Storage",
+          "correcta": true
+        },
+        {
+          "texto": "Ninguno, se llama a mano"
+        }
+      ],
+      "explicacion": "Nadie llama a la función: un archivo nuevo es un evento de tu proyecto. Por eso va un disparador de eventos de Cloud Storage, entregado por Eventarc.",
+      "notas": "ESCENARIO: piensa en el casillero del buzón. Nadie toca la puerta de crear-entrada, el sistema de pagos solo deja un archivo y el aviso llega solo. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: los eventos de tu proyecto, como un objeto nuevo en Cloud Storage, usan disparadores de eventos. Documentación: https://docs.cloud.google.com/run/docs/function-triggers"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-http-trigger",
+      "subtema": "Disparador HTTP",
+      "caso": true,
+      "titular": "El disparador [[HTTP]] da a la función una [[URL]] y acepta cinco métodos",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Sitio de ventas",
+            "icono": "public"
+          },
+          {
+            "texto": "URL de la función",
+            "icono": "http",
+            "nota": "run.app por defecto"
+          },
+          {
+            "texto": "vender",
+            "icono": "confirmation_number"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Una URL",
+          "detalle": "Al elegir HTTP, la función recibe una dirección.",
+          "icono": "http"
+        },
+        {
+          "titulo": "Cinco métodos",
+          "detalle": "GET, POST, PUT, DELETE y OPTIONS.",
+          "icono": "call_split"
+        },
+        {
+          "titulo": "URL por defecto",
+          "detalle": "Una función nueva usa una dirección run.app.",
+          "icono": "link"
+        }
+      ],
+      "hallazgo": "el cliente que llama espera la respuesta en la misma conexión.",
+      "notas": "ESCENARIO: es la dirección de una ventanilla. Quien la conoce se acerca, pide algo y espera su respuesta ahí mismo. Clic 1: al elegir el disparador HTTP, la función recibe su dirección. Clic 2: la ventanilla atiende cinco tipos de petición, cada uno es una forma distinta de pedir. Clic 3: las funciones nuevas usan una dirección run.app, porque son servicios de Cloud Run. En Boletería, vender es esta ventanilla. DICCIONARIO: --trigger-http, supported HTTP request types are POST, PUT, GET, DELETE, and OPTIONS. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy . Cita de la guía de disparadores, By default, all functions deployed on Cloud Run are Cloud Run source-deployed services that have an HTTP endpoint (run.app URL). Una función creada con el comando gcloud functions o la API v2 de Cloud Functions usa por defecto una dirección cloudfunctions.net. https://docs.cloud.google.com/run/docs/function-triggers"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-trigger-flags",
+      "subtema": "Comandos",
+      "caso": true,
+      "titular": "Con [[gcloud functions deploy]] una bandera elige el disparador",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud functions deploy vender --gen2 --runtime=python313 \\",
+            "  --region=$REGION --source=. --entry-point=vender \\",
+            "  --trigger-http"
+          ],
+          "titulo": "HTTP",
+          "detalle": "Bandera trigger-http, la función recibe una URL."
+        },
+        {
+          "comando": [
+            "gcloud functions deploy crear-entrada --gen2 --runtime=python313 \\",
+            "  --region=$REGION --source=. --entry-point=crear_entrada \\",
+            "  --trigger-bucket=$BUCKET --trigger-location=$REGION"
+          ],
+          "titulo": "Bucket",
+          "detalle": "Corre al crear o sobrescribir un objeto."
+        },
+        {
+          "comando": [
+            "gcloud functions deploy addToRedis --runtime=python313 \\",
+            "  --region=$REGION --source=. --entry-point=addToRedis \\",
+            "  --trigger-topic=$TOPIC"
+          ],
+          "titulo": "Tema de Pub/Sub",
+          "detalle": "Cada mensaje publicado dispara la función."
+        }
+      ],
+      "notas": "ESCENARIO: es elegir qué timbre conectas a la función. Los tres comandos son iguales salvo la última bandera. Clic 1: trigger-http crea una URL. Clic 2: trigger-bucket vigila un bucket y corre cuando un objeto se crea o se sobrescribe. Clic 3: trigger-topic corre con cada mensaje publicado en un tema. La documentación no muestra una salida de estos comandos, por eso no se pinta ninguna. DICCIONARIO: la referencia de gcloud functions deploy pide una de estas opciones al crear una función nueva, trigger-topic, trigger-bucket, trigger-http, trigger-event con trigger-resource, o trigger-event-filters. trigger-topic, cita, Every message published in this topic will trigger function execution with message contents passed as input data. trigger-bucket, cita, Trigger the function when an object is created or overwritten in the specified Cloud Storage bucket. La bandera trigger-location, cita, The location of the trigger, which must be a region or multi-region where the relevant events originate. Con gcloud run deploy el disparador de eventos se crea después, con gcloud eventarc triggers create, lo verás en el siguiente bloque. NOTA DEL CURSO: dice que los disparadores se indican al desplegar, y con gcloud run deploy se crean después. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy y https://docs.cloud.google.com/run/docs/function-triggers"
+    },
+    {
+      "tipo": "capas",
+      "id": "c02-eventarc-all",
+      "subtema": "Eventarc",
+      "titular": "Todas las funciones de eventos reciben sus avisos por [[Eventarc]]",
+      "capas": [
+        {
+          "titulo": "Más de 130 proveedores",
+          "detalle": "Cloud Storage, Pub/Sub, Firestore, Audit Logs y más.",
+          "icono": "cloud"
+        },
+        {
+          "titulo": "Eventarc",
+          "detalle": "Centro de clasificación: lleva cada aviso a su destino.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Tu función",
+          "detalle": "Recibe un CloudEvent y hace su trabajo.",
+          "icono": "functions"
+        }
+      ],
+      "notas": "ESCENARIO: piensa en un centro de clasificación de correo. Llegan cartas de cientos de remitentes y el centro las separa por tipo y las envía al buzón correcto. Eventarc hace eso con los eventos. Las capas entran de arriba abajo, empieza por los remitentes, sigue con el centro de clasificación y termina con tu función. Ya viste Eventarc en el módulo 02, láminas 75 y 126. DICCIONARIO: cita oficial, All event-driven functions use Eventarc for event delivery. Pub/Sub triggers and Cloud Storage triggers are implemented as particular types of Eventarc triggers. Eventarc supports events from more than 130 Google providers. NOTA DEL CURSO: habla de más de 90 fuentes, y 90 es la cifra de fuentes por Cloud Audit Logs. Documentación: https://docs.cloud.google.com/run/docs/function-triggers y https://docs.cloud.google.com/eventarc/standard/docs/overview"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c02-recall-eventarc",
+      "subtema": "Repaso del módulo 02",
+      "titular": "Repaso rápido: ¿qué recuerdas de [[Eventarc]] y los eventos?",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué problema resolvió Eventarc? Lámina 75",
+          "respuesta": "Reunir las fuentes de eventos en un solo lugar."
+        },
+        {
+          "pregunta": "¿Cómo viaja un evento? Lámina 126",
+          "respuesta": "De la fuente a Eventarc y de ahí al destino."
+        },
+        {
+          "pregunta": "¿Qué formato tiene el evento? Lámina 127",
+          "respuesta": "El estándar CloudEvents."
+        }
+      ],
+      "notas": "ESCENARIO: juego de tarjetas. Lee la pregunta, responde en voz alta y luego haz clic. Si dudas, vuelve a las láminas 75, 126 y 127 del módulo 02, y a la 77 sobre los corredores de eventos de Google. DICCIONARIO: Eventarc es el servicio que entrega los eventos de todas las funciones de eventos de Cloud Run functions. CloudEvents es la especificación común del formato. Documentación: https://docs.cloud.google.com/eventarc/standard/docs/overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-pubsub-bus",
+      "subtema": "Pub/Sub",
+      "mas_alla": true,
+      "titular": "[[Pub/Sub]] sirve de bus de eventos para servicios que no tienen disparador propio",
+      "tarjetas": [
+        {
+          "etiqueta": "Reloj",
+          "titulo": "Cloud Scheduler",
+          "detalle": "Publica un mensaje a la hora que eliges.",
+          "color_hex": "#4285F4",
+          "icono": "schedule"
+        },
+        {
+          "etiqueta": "Registros",
+          "titulo": "Cloud Logging",
+          "detalle": "Envía los registros que filtras a un tema.",
+          "color_hex": "#34A853",
+          "icono": "search"
+        },
+        {
+          "etiqueta": "Correo",
+          "titulo": "Gmail",
+          "detalle": "Sus notificaciones push llegan a un tema.",
+          "color_hex": "#FBBC04",
+          "icono": "description"
+        },
+        {
+          "etiqueta": "Tareas",
+          "titulo": "Cloud Tasks",
+          "detalle": "Entrega tareas a una función HTTP.",
+          "color_hex": "#EA4335",
+          "icono": "timer"
+        }
+      ],
+      "notas": "ESCENARIO: Pub/Sub es una cartelera comunitaria. Quien tiene algo que decir lo pega, y cualquier función suscrita lo lee. Así los servicios sin disparador propio llegan a tus funciones. Clic 1: Cloud Scheduler publica a una hora fija. Clic 2: Cloud Logging puede enviar registros a un tema. Clic 3: la API de notificaciones push de Gmail manda eventos a un tema. Clic 4: Cloud Tasks no usa Pub/Sub, entrega tareas a una función HTTP que actúa como manejador. Pub/Sub se vio en el módulo 02, lámina 74. DICCIONARIO: el curso dice que puedes integrar cualquier servicio de Google que soporte Pub/Sub como bus de eventos, por ejemplo Cloud Logging y Cloud Scheduler, porque una función puede dispararse con mensajes de un tema. Las funciones HTTP sirven como manejadoras de tareas con Cloud Tasks. Los eventos de Gmail se consumen con la API de notificaciones push. Cloud Tasks: https://docs.cloud.google.com/tasks/docs/dual-overview. Disparadores: https://docs.cloud.google.com/run/docs/function-triggers"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-pubsub-two-styles",
+      "subtema": "Dos estilos",
+      "caso": true,
+      "titular": "Un tema de [[Pub/Sub]] despierta funciones de dos maneras y Google recomienda la directa",
+      "criterios": [
+        {
+          "criterio": "Quién entrega",
+          "actual": "Pub/Sub, con una petición push estándar",
+          "propuesta": "Eventarc, con un evento",
+          "delta": "Elige uno",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Qué se crea",
+          "actual": "Nada extra",
+          "propuesta": "Un tema y una suscripción de transporte",
+          "delta": "Más piezas",
+          "delta_color": "amarillo"
+        },
+        {
+          "criterio": "Tipo de evento",
+          "actual": "No se filtra por tipo",
+          "propuesta": "messagePublished",
+          "delta": "Eventarc",
+          "delta_color": "verde"
+        }
+      ],
+      "etiqueta_actual": "Disparador directo (recomendado)",
+      "etiqueta_propuesta": "Disparador con Eventarc",
+      "notas": "ESCENARIO: es la diferencia entre que el cartero te entregue la carta en mano o que pase primero por el centro de clasificación. Las dos llegan a tu puerta. La primera es más corta y es la que Google recomienda hoy. Las filas entran con un clic cada una. En los dos casos el tema debe estar en el mismo proyecto que el disparador. Si el examen pregunta por mensajes en tiempo real y pago solo por uso, la función con un disparador de Pub/Sub encaja, porque una función sin instancias mínimas no cobra cuando nadie la usa, como viste en la lámina c01-scale-to-zero. NOTA DEL CURSO: dice que los disparadores de Pub/Sub son un tipo de disparador de Eventarc. Hoy la página de Pub/Sub ofrece los dos estilos. DICCIONARIO: cita oficial, Direct Pub/Sub trigger (Recommended): Route messages directly to your service or function using Pub/Sub. Eventarc-based trigger: Route Pub/Sub messages to your service or function using Eventarc. Con el estilo directo, your service or function receives the standard Pub/Sub push request. Con Eventarc, the Pub/Sub transport topic and subscription are automatically created for you. Evento google.cloud.pubsub.topic.v1.messagePublished. The topic must be in the same project as the trigger. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers y https://docs.cloud.google.com/eventarc/docs/retry-events"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-binding",
+      "subtema": "Predice",
+      "titular": "Desplegaste con un disparador y subes un archivo enseguida, ¿corre al instante?",
+      "opciones": [
+        {
+          "texto": "Sí, siempre al instante"
+        },
+        {
+          "texto": "Puede tardar varios minutos en empezar a recibir",
+          "correcta": true
+        },
+        {
+          "texto": "No, hace falta otro despliegue"
+        }
+      ],
+      "explicacion": "El enlace del disparador no es instantáneo. Una función recién desplegada puede tardar varios minutos en empezar a recibir eventos.",
+      "notas": "ESCENARIO: es como conectar una línea de teléfono nueva, el número existe pero tarda un rato en sonar. Si pruebas demasiado pronto, no es un error de tu código. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, Trigger binding does not happen instantaneously. It may take several minutes for a deployed function to start triggering on incoming events. Documentación: https://docs.cloud.google.com/run/docs/function-triggers"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-cors-preflight",
+      "subtema": "CORS",
+      "mas_alla": true,
+      "titular": "El navegador pregunta con [[OPTIONS]] antes de enviar una petición entre dominios",
+      "nodos": [
+        {
+          "id": "pg",
+          "titulo": "Página",
+          "detalle": "www.example.com",
+          "icono": "public"
+        },
+        {
+          "id": "nv",
+          "titulo": "Navegador",
+          "detalle": "Aplica CORS",
+          "icono": "search"
+        },
+        {
+          "id": "fn",
+          "titulo": "Función",
+          "detalle": "fn.example.com",
+          "icono": "functions"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "pg",
+          "hasta": "nv",
+          "evento": "enviar métricas",
+          "detalle": "el script pide un POST"
+        },
+        {
+          "desde": "nv",
+          "hasta": "fn",
+          "evento": "OPTIONS",
+          "detalle": "pregunta previa"
+        },
+        {
+          "desde": "fn",
+          "hasta": "nv",
+          "evento": "204 y cabeceras",
+          "detalle": "dice qué origen acepta"
+        },
+        {
+          "desde": "nv",
+          "hasta": "fn",
+          "evento": "POST",
+          "detalle": "ahora sí envía"
+        }
+      ],
+      "notas": "ESCENARIO: antes de entrar a una casa ajena llamas por el portero y preguntas si te dejan pasar. Si responde que sí, entras. El navegador hace lo mismo con una petición OPTIONS, que se llama preflight. Clic 1: una página de un dominio quiere enviar un POST a la función de otro dominio. Clic 2: el navegador pregunta con OPTIONS. Clic 3: la función responde 204 con las cabeceras que dicen qué origen acepta. Clic 4: el navegador envía el POST. Los dominios son ejemplos del examen. DICCIONARIO: cita oficial, For preflighted cross-origin requests, you must respond to the preflight OPTIONS request with a 204 response code and additional headers. Límite, preflight OPTIONS requests are sent without an Authorization header, so they will be rejected on all HTTP functions that require authentication. Documentación: https://docs.cloud.google.com/run/docs/write-http-functions"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c02-cors-bug",
+      "subtema": "Caza el error",
+      "mas_alla": true,
+      "titular": "Una cabecera con asterisco deja que [[cualquier]] sitio envíe métricas",
+      "archivo": "main.py",
+      "pista": "La función solo debe aceptar a www.example.com. Mira la cabecera.",
+      "lineas": [
+        "import functions_framework",
+        "",
+        "ORIGEN = \"*\"",
+        "",
+        "@functions_framework.http",
+        "def metricas(request):",
+        "    cabeceras = {\"Access-Control-Allow-Origin\": ORIGEN}",
+        "    guardar(request.get_json())",
+        "    return (\"recibido\", 200, cabeceras)"
+      ],
+      "error": {
+        "desde": 3,
+        "hasta": 3,
+        "titulo": "El asterisco abre la puerta",
+        "detalle": "Acepta el origen de cualquier sitio, no solo el de www.example.com."
+      },
+      "arreglo": {
+        "lineas": [
+          "ORIGEN = \"https://www.example.com\""
+        ],
+        "titulo": "Nombra el origen",
+        "detalle": "La cabecera lleva el origen de quien llama, no el de la función."
+      },
+      "notas": "ESCENARIO: es una lista de invitados. El asterisco dice que entra cualquiera, y tú querías solo a los de una casa. Primero deja que busquen el error con la pista. Clic 1: marca la cabecera con el asterisco. Clic 2: el origen exacto de la página que llama. La cabecera nombra el origen de quien llama, no el dominio de la función, y no admite comodines como https://*.example.com. Es la lógica de la pregunta 129 del banco. La función guardar es un nombre de ejemplo. DICCIONARIO: cita oficial, To allow cross-origin requests to your function, set the Access-Control-Allow-Origin header as appropriate on your HTTP response. Valores permitidos según la referencia de MDN, un asterisco, un origen o null. Documentación: https://docs.cloud.google.com/run/docs/write-http-functions y https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-load-balancer",
+      "subtema": "Una URL, varias funciones",
+      "caso": true,
+      "mas_alla": true,
+      "disposicion": "estrella",
+      "titular": "Un [[balanceador de carga]] reparte las rutas de un dominio entre varias funciones",
+      "nodos": [
+        {
+          "id": "lb",
+          "titulo": "Balanceador",
+          "detalle": "Reparte por ruta",
+          "icono": "call_split"
+        },
+        {
+          "id": "ve",
+          "titulo": "vender",
+          "detalle": "Backend propio",
+          "icono": "confirmation_number"
+        },
+        {
+          "id": "pg",
+          "titulo": "ver-cupos",
+          "detalle": "Backend propio",
+          "icono": "payments"
+        },
+        {
+          "id": "va",
+          "titulo": "validar-puerta",
+          "detalle": "Backend propio",
+          "icono": "qr_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "lb",
+          "hasta": "ve",
+          "evento": "ruta /entradas",
+          "detalle": "backend 1"
+        },
+        {
+          "desde": "lb",
+          "hasta": "pg",
+          "evento": "ruta /cupos",
+          "detalle": "backend 2"
+        },
+        {
+          "desde": "lb",
+          "hasta": "va",
+          "evento": "ruta /puerta",
+          "detalle": "backend 3"
+        }
+      ],
+      "notas": "ESCENARIO: es la recepción de un edificio. Todos llegan a la misma puerta y el recepcionista los manda al piso según lo que piden. Boletería tendría un solo dominio y tres rutas, cada ruta con su función. ver-cupos es una función inventada para este ejemplo. Cada función es un backend aparte, conectado con un grupo de destinos sin servidor llamado serverless NEG. Cada clic dibuja una ruta. Las rutas son un ejemplo propio. Esta idea responde la pregunta 212 del banco, tres rutas, tres funciones y un balanceador HTTPS. Tres funciones expuestas sin balanceador tienen tres direcciones distintas y no son tres rutas de un dominio. DICCIONARIO: un serverless NEG permite usar Cloud Run functions como backend de un balanceador de aplicaciones. Cita, URL maps are used by Application Load Balancers to set up URL-based routing of requests to the appropriate backend services. Caso de uso, Map a single URL to multiple serverless functions or services that serve at the same domain. Documentación: https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c02-anatomy-trigger",
+      "subtema": "Pregunta de práctica",
+      "titular": "Dos frases del enunciado señalan el tipo de disparador",
+      "fuente": "Práctica propia",
+      "enunciado": "A function must create a ticket each time a file is uploaded to a Cloud Storage bucket. No client calls it directly. You want the least operational effort. What should you do?",
+      "pistas": [
+        {
+          "frase": "each time a file is uploaded",
+          "nota": "Es un evento de Cloud Storage."
+        },
+        {
+          "frase": "No client calls it directly",
+          "nota": "No hace falta una URL."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Add an HTTP trigger and poll the bucket."
+        },
+        {
+          "letra": "B",
+          "texto": "Add a Cloud Storage event trigger."
+        },
+        {
+          "letra": "C",
+          "texto": "Add a Cloud Scheduler job every minute."
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "Un archivo nuevo es un evento y Eventarc lo entrega a la función sin que nadie llame. A y C revisan el bucket una y otra vez y hacen más trabajo.",
+      "notas": "ESCENARIO: pregunta propia, no del banco oficial. Lee el enunciado y adivina antes del clic. Clic 1: un archivo subido es un evento. Clic 2: nadie llama a la función, así que no necesita URL. Clic 3: respuesta B. Preguntar al bucket cada minuto es trabajo de más. DICCIONARIO: el disparador de Cloud Storage es un disparador de eventos entregado por Eventarc. Fuente: https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-trigger-summary",
+      "subtema": "Resumen",
+      "caso": true,
+      "titular": "Cada disparador responde a algo distinto, y Boletería usa varios",
+      "encabezados": [
+        "Disparador",
+        "Qué lo activa",
+        "En Boletería"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "HTTP",
+          "Una petición con método HTTP",
+          "vender atiende a la web"
+        ],
+        [
+          "Pub/Sub",
+          "Un mensaje en un tema",
+          "Un aviso de venta"
+        ],
+        [
+          "Cloud Storage",
+          "Un objeto nuevo o cambiado",
+          "crear-entrada con el pedido pagado"
+        ],
+        [
+          "Firestore",
+          "Un documento creado o cambiado",
+          "Una orden nueva"
+        ],
+        [
+          "Audit Logs",
+          "Una acción registrada en tu proyecto",
+          "Un cambio de configuración"
+        ]
+      ],
+      "notas": "ESCENARIO: es la hoja de referencia del bloque, una fila por cada timbre que puedes instalar. Cada fila entra sola. Léela de izquierda a derecha y pregúntate cuál usarías. Las dos últimas filas son ejemplos de uso, los eventos de Firestore y de Audit Logs se estudian en el siguiente bloque. DICCIONARIO: el curso describe disparadores HTTP, de Pub/Sub, de Cloud Storage, de Firestore y de Firebase. Los eventos de Cloud Audit Logs aparecen entre las fuentes de Eventarc. Documentación: https://docs.cloud.google.com/run/docs/function-triggers y https://docs.cloud.google.com/eventarc/standard/docs/overview"
+    }
+  ],
+  "quiz": []
+}

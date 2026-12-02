@@ -1,0 +1,599 @@
+{
+  "titulo": "Red privada VPC",
+  "icono": "lan",
+  "meta": "conectar una función con recursos de IP interna",
+  "terminos": [
+    {
+      "termino": "VPC",
+      "definicion": "Red privada virtual dentro de la infraestructura de Google, con subredes por región."
+    },
+    {
+      "termino": "Direct VPC egress",
+      "definicion": "Salida de la función hacia tu red VPC sin necesidad de un conector."
+    },
+    {
+      "termino": "conector",
+      "definicion": "Recurso Serverless VPC Access que lleva el tráfico de tus funciones a tu red VPC."
+    },
+    {
+      "termino": "subred",
+      "definicion": "Tramo de direcciones IP de una red VPC que vive en una región."
+    },
+    {
+      "termino": "egress",
+      "definicion": "Tráfico que sale de tu función hacia otra red."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "capas",
+      "id": "c02-vpc-what",
+      "subtema": "Qué es una VPC",
+      "caso": true,
+      "titular": "Una [[VPC]] es la red privada donde viven tus recursos con IP interna",
+      "capas": [
+        {
+          "titulo": "Red VPC",
+          "detalle": "Un recurso global dentro de la red de Google.",
+          "icono": "cloud"
+        },
+        {
+          "titulo": "Subredes",
+          "detalle": "Tramos regionales de direcciones, unidos por la red de Google.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Recursos internos",
+          "detalle": "Una VM o una caché con IP interna.",
+          "icono": "storage"
+        }
+      ],
+      "notas": "ESCENARIO: imagina un edificio con un pasillo interior. Las oficinas de adentro, tu VM o tu caché, se hablan por el pasillo y la calle no ve ese tráfico. La VPC es ese pasillo. Las capas entran de arriba abajo. En el edificio de Boletería, validar-puerta podría consultar una VM interna del control de acceso, es un ejemplo inventado. DICCIONARIO: según la lectura del curso, una VPC es una versión virtual de una red física implementada dentro de la red de producción de Google. Es un recurso global formado por una lista de subredes regionales en centros de datos, conectadas por una red global de área amplia. Documentación: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-default-street",
+      "subtema": "Por defecto",
+      "caso": true,
+      "titular": "Por defecto tu función sale por la calle y no entra al [[pasillo]] interior",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Función",
+            "icono": "functions"
+          },
+          {
+            "texto": "Internet pública",
+            "icono": "public",
+            "nota": "Sí llega"
+          },
+          {
+            "texto": "VM con IP interna",
+            "icono": "storage",
+            "nota": "No llega"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Sale por la calle",
+          "detalle": "Alcanza IP y URL públicas sin configurar nada.",
+          "icono": "public"
+        },
+        {
+          "titulo": "No ve el pasillo",
+          "detalle": "Una IP interna queda fuera de su alcance.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Tú cambias la salida",
+          "detalle": "Ajustas el egress para pasar por tu VPC.",
+          "icono": "tune"
+        }
+      ],
+      "hallazgo": "para llegar a una IP interna, la salida debe pasar por la VPC.",
+      "notas": "ESCENARIO: en el edificio, tu función es un mensajero que solo sabe salir a la calle. Puede visitar tiendas públicas, pero no sabe usar el pasillo interior hasta que le das la llave. Clic 1: sale por la calle y llega a todo lo público. Clic 2: no entra al pasillo, una IP interna es invisible para ella. Clic 3: tú cambias su salida, el egress. DICCIONARIO: frase del laboratorio, By default, Cloud Run functions can access public external IPs or URLs. You can change this behavior by modifying the function egress settings to route traffic from your function through your VPC network. Documentación: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-internal",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Una función sin red privada llama a una IP interna, ¿qué pasa?",
+      "opciones": [
+        {
+          "texto": "Recibe la página de la VM"
+        },
+        {
+          "texto": "Se agota el tiempo sin respuesta",
+          "correcta": true
+        },
+        {
+          "texto": "Google le asigna acceso solo"
+        }
+      ],
+      "explicacion": "La función no puede alcanzar una IP interna por defecto. La llamada se queda esperando y el laboratorio muestra el error upstream request timeout.",
+      "notas": "ESCENARIO: el mensajero llama a una puerta del pasillo interior desde la calle y nadie le abre. Se queda esperando hasta que se acaba su tiempo. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. En el laboratorio la función tiene un límite de 10 segundos. DICCIONARIO: el laboratorio dice, The function times out after approximately 10 seconds since by default your function cannot access the VM on its internal IP address. Salida mostrada, upstream request timeout. Documentación: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-two-ways",
+      "subtema": "Dos formas",
+      "caso": true,
+      "titular": "[[Direct VPC egress]] es la forma recomendada hoy y el conector es la anterior",
+      "encabezados": [
+        "Aspecto",
+        "Direct VPC egress",
+        "Conector"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Pieza extra",
+          "Ninguna",
+          "Un conector por región"
+        ],
+        [
+          "Costo",
+          {
+            "semaforo": "verde",
+            "texto": "Solo el tráfico"
+          },
+          {
+            "semaforo": "rojo",
+            "texto": "Cargo mensual"
+          }
+        ],
+        [
+          "Subred",
+          "Una de /26 o mayor",
+          "Una /28 propia"
+        ],
+        [
+          "Mantenimiento",
+          {
+            "semaforo": "verde",
+            "texto": "Sin conector"
+          },
+          {
+            "semaforo": "amarillo",
+            "texto": "Más trabajo"
+          }
+        ]
+      ],
+      "notas": "ESCENARIO: son dos puertas al pasillo interior. La puerta nueva, Direct VPC egress, se abre sola y solo cobras el tráfico que pasa. La puerta anterior, el conector, necesita un portero propio que cobra cada mes. Las filas entran solas. NOTA DEL CURSO: enseña solo el conector, llamado Serverless VPC Access. Sigue funcionando y el examen todavía lo menciona, por eso se estudia en las láminas siguientes. DICCIONARIO: la página de conexión a una VPC marca Direct VPC egress como recommended. Del conector dice, Setup requires additional maintenance and cost with lower performance than Direct VPC egress offers. De Direct VPC egress, You only pay for network traffic charges, which scale to zero just like the service itself. You can enable your Cloud Run service, function, job, worker pool, or instance to send traffic to a VPC network by using Direct VPC egress with no Serverless VPC Access connector required. https://docs.cloud.google.com/run/docs/configuring/connecting-vpc y https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-direct-flow",
+      "subtema": "Direct VPC egress",
+      "caso": true,
+      "titular": "Con [[Direct VPC egress]] la función llega a la VM por su subred",
+      "nodos": [
+        {
+          "id": "fn",
+          "titulo": "validar-puerta",
+          "detalle": "Función con egress",
+          "icono": "functions"
+        },
+        {
+          "id": "sn",
+          "titulo": "Subred de la VPC",
+          "detalle": "/26 o mayor",
+          "icono": "hub"
+        },
+        {
+          "id": "vm",
+          "titulo": "VM interna",
+          "detalle": "Solo IP interna",
+          "icono": "storage"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "fn",
+          "hasta": "sn",
+          "evento": "tráfico privado",
+          "detalle": "sale por la subred"
+        },
+        {
+          "desde": "sn",
+          "hasta": "vm",
+          "evento": "IP interna",
+          "detalle": "llega por el pasillo"
+        },
+        {
+          "desde": "vm",
+          "hasta": "fn",
+          "evento": "respuesta",
+          "detalle": "vuelve por el mismo camino"
+        }
+      ],
+      "notas": "ESCENARIO: es una puerta lateral del edificio que conecta directo con el pasillo. El mensajero entra por ahí, sin intermediarios, y la respuesta vuelve por el mismo camino. Clic 1: la función manda tráfico privado a su subred. Clic 2: llega a la VM por la IP interna. Clic 3: la respuesta vuelve. La VM del control de acceso es un ejemplo de Boletería. El tráfico de entrada desde tu VPC hacia Cloud Run no usa este camino, pasa por un balanceador. DICCIONARIO: en el comando se indican la red y la subred, gcloud run deploy FUNCTION_NAME con network, subnet, network-tags, vpc-egress, region y function. Requisito, your subnet IPv4 address range must be /26 or larger. Cita sobre la entrada, Inbound requests sent from your VPC network to Cloud Run route through a custom load balancer, not through Direct VPC egress or Serverless VPC Access connectors. https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc y https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c02-subnet-sizes",
+      "subtema": "Subredes",
+      "mas_alla": true,
+      "titular": "Direct VPC egress pide una subred [[/26]] y el conector una [[/28]] propia",
+      "pregunta": "¿Qué tamaño de subred pide cada forma de salida?",
+      "kpis": [
+        {
+          "valor": "/26",
+          "etiqueta": "Mínimo en Direct VPC egress",
+          "evidencia": "O un rango mayor",
+          "color": "azul"
+        },
+        {
+          "valor": "/28",
+          "etiqueta": "Subred del conector",
+          "evidencia": "Propia, no cambia después",
+          "color": "verde"
+        },
+        {
+          "valor": "1 región",
+          "etiqueta": "Región del conector",
+          "evidencia": "Igual a la de tu servicio",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: son los tamaños de dos puertas. Una barra de /26 deja pasar más tráfico que una /28, que es la más estrecha. Cada tarjeta entra con un clic. La subred /28 del conector es solo suya, nadie más la usa, y no puede cambiarse después de crearla. La del conector debe estar en la misma región que tu servicio. DICCIONARIO: citas oficiales. your subnet IPv4 address range must be /26 or larger. Each Serverless VPC Access connector requires its own dedicated /28 subnet, which cannot be changed after creation. Region, This must match the region of your serverless service. https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc y https://docs.cloud.google.com/run/docs/configuring/vpc-connectors"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-egress-values",
+      "subtema": "Ajuste de salida",
+      "caso": true,
+      "titular": "El ajuste de egress decide qué tráfico pasa por la VPC",
+      "criterios": [
+        {
+          "criterio": "Qué sale por la VPC",
+          "actual": "Solo las direcciones privadas",
+          "propuesta": "Todo el tráfico de salida",
+          "delta": "Más amplio",
+          "delta_color": "amarillo"
+        },
+        {
+          "criterio": "Valor del ajuste",
+          "actual": "private-ranges-only",
+          "propuesta": "all-traffic",
+          "delta": "Dos opciones",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Por defecto",
+          "actual": "Es la opción por defecto",
+          "propuesta": "Hay que pedirla",
+          "delta": "Elige con cuidado",
+          "delta_color": "verde"
+        }
+      ],
+      "etiqueta_actual": "Solo rangos privados",
+      "etiqueta_propuesta": "Todo el tráfico",
+      "notas": "ESCENARIO: es decidir qué mensajes usan el pasillo. Con rangos privados solo van por el pasillo los que van a oficinas internas, y el resto sale por la calle como siempre. Con todo el tráfico, hasta los mensajes a tiendas públicas pasan por el pasillo. Las filas entran con un clic cada una. En gcloud run deploy el ajuste es la bandera vpc-egress. NOTA DEL CURSO: la bandera antigua de gcloud functions deploy se llama egress-settings, con los valores private-ranges-only y all. DICCIONARIO: citas oficiales. private-ranges-only, Default option. Sends outbound traffic to private IP addresses (RFC 1918 and Private Google Access IPs) through Direct VPC egress or the VPC connector. all-traffic, Sends all outbound traffic through Direct VPC egress or the VPC connector. https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c02-complete-egress",
+      "subtema": "Completa el comando",
+      "caso": true,
+      "titular": "Una bandera deja pasar por la VPC solo el tráfico privado",
+      "lineas": [
+        "gcloud run deploy vm-connector \\",
+        "  --source . \\",
+        "  --function connectVM \\",
+        "  --base-image python314 \\",
+        "  --region $REGION \\",
+        "  --network default \\",
+        "  --subnet default \\",
+        "  --vpc-egress ____"
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "private-ranges-only"
+        },
+        {
+          "letra": "B",
+          "texto": "all-traffic"
+        },
+        {
+          "letra": "C",
+          "texto": "internal"
+        },
+        {
+          "letra": "D",
+          "texto": "internal-and-cloud-load-balancing"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "private-ranges-only manda por la VPC solo el tráfico a direcciones privadas. all-traffic manda todo. C y D son valores de la bandera de entrada ingress, no de la de salida.",
+      "notas": "ESCENARIO: es el despliegue de la función que llama a la VM interna, con un hueco en la bandera de salida. Lee el hueco y piensa qué mensajes deben usar el pasillo. Las opciones entran solas. Un clic escribe la respuesta en el hueco, marca la correcta y muestra el porqué. La red y la subred se llaman default, como en el laboratorio. Las banderas de este comando son de la referencia de gcloud run deploy. La imagen base python314 es un ejemplo de la guía de despliegue. DICCIONARIO: private-ranges-only, Default option. Sends outbound traffic to private IP addresses (RFC 1918 and Private Google Access IPs) through Direct VPC egress or the VPC connector. Los valores internal e internal-and-cloud-load-balancing pertenecen a ingress, que se estudia en el capítulo siguiente. If you specify only a network, the subnet uses the same name as the network. https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-cost",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Un conector casi no recibe tráfico este mes, ¿qué pasa con su cobro?",
+      "opciones": [
+        {
+          "texto": "No cobra si nadie lo usa"
+        },
+        {
+          "texto": "Cobra un cargo mensual igualmente",
+          "correcta": true
+        },
+        {
+          "texto": "Solo cobra por cada petición"
+        }
+      ],
+      "explicacion": "Un conector genera un cargo mensual. Además sube con la demanda y no baja, así que sus recursos y su costo se quedan asignados.",
+      "notas": "ESCENARIO: el portero del pasillo cobra sueldo aunque nadie pase. La puerta nueva solo cobra cuando alguien cruza. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, Serverless VPC Access connectors incur a monthly charge. Documentación: https://docs.cloud.google.com/run/docs/configuring/vpc-connectors"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-connector-rules",
+      "subtema": "El conector",
+      "titular": "Un [[conector]] vive en la región de tu servicio y tiene su propia subred",
+      "idea_clave": {
+        "etiqueta": "Pregunta típica",
+        "texto": "Si no conecta, revisa que el conector esté en la misma región."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Región",
+          "titulo": "Igual a la del servicio",
+          "detalle": "Un conector regional no sirve a otra región.",
+          "color_hex": "#4285F4",
+          "icono": "public"
+        },
+        {
+          "etiqueta": "Subred",
+          "titulo": "Una /28 propia",
+          "detalle": "Nadie más la usa y no se cambia después.",
+          "color_hex": "#34A853",
+          "icono": "hub"
+        },
+        {
+          "etiqueta": "Escala",
+          "titulo": "Sube y no baja",
+          "detalle": "Crece con la demanda y mantiene los recursos.",
+          "color_hex": "#FBBC04",
+          "icono": "speed"
+        },
+        {
+          "etiqueta": "Costo",
+          "titulo": "Cargo mensual",
+          "detalle": "Se paga aunque casi no haya tráfico.",
+          "color_hex": "#EA4335",
+          "icono": "payments"
+        }
+      ],
+      "notas": "ESCENARIO: el conector es el portero de la puerta anterior. Solo atiende en su edificio, o sea su región, tiene su propia caseta, la subred, y una vez que contrata ayudantes no los despide. Las tarjetas entran con un clic cada una. El conector se elige por región, no por zona. La pregunta 125 del banco gira alrededor de la primera tarjeta. DICCIONARIO: citas oficiales. Region, This must match the region of your serverless service. Each Serverless VPC Access connector requires its own dedicated /28 subnet, which cannot be changed after creation. Serverless VPC Access connectors scale up automatically to meet traffic demand, but do not scale down. Serverless VPC Access connectors incur a monthly charge. Para App Engine estándar con Memorystore, la guía dice, Make sure you create the connector in the same region as your app, and make sure the connector is attached to the Redis instance authorized VPC network. https://docs.cloud.google.com/run/docs/configuring/vpc-connectors y https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-standard"
+    },
+    {
+      "tipo": "linea_instancias",
+      "id": "c02-connector-scale",
+      "subtema": "Escalado del conector",
+      "mas_alla": true,
+      "titular": "Un conector sube con la demanda pero no baja, y su costo se queda",
+      "eje": "Tiempo relativo",
+      "carriles": [
+        {
+          "id": "a",
+          "titulo": "Conector 1"
+        },
+        {
+          "id": "b",
+          "titulo": "Conector 2"
+        }
+      ],
+      "tramos": [
+        {
+          "carril": "a",
+          "desde": 0,
+          "hasta": 9,
+          "estado": "atiende",
+          "etiqueta": "Trabaja",
+          "detalle": "El primer recurso atiende el tráfico."
+        },
+        {
+          "carril": "b",
+          "desde": 4,
+          "hasta": 6,
+          "estado": "atiende",
+          "etiqueta": "Sube",
+          "detalle": "Con más demanda se suma otro recurso."
+        },
+        {
+          "carril": "b",
+          "desde": 6,
+          "hasta": 9,
+          "estado": "ociosa",
+          "etiqueta": "No baja",
+          "detalle": "Pasa el pico y el recurso sigue y cuesta."
+        }
+      ],
+      "notas": "ESCENARIO: es un portero que contrata un ayudante cuando hay fila y no lo despide cuando la fila se acaba. Clic 1: el primer recurso atiende. Clic 2: sube la demanda y se suma otro. Clic 3: pasa el pico y el ayudante queda sin trabajo, pero sigue ahí y su costo también. El eje es tiempo relativo, no hay cifras reales. Con Direct VPC egress, en cambio, el costo de red escala a cero como el servicio. DICCIONARIO: citas oficiales. Serverless VPC Access connectors scale up automatically to meet traffic demand, but do not scale down. Once scaled, resources and associated costs remain allocated. https://docs.cloud.google.com/run/docs/configuring/vpc-connectors"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-firewall",
+      "subtema": "Reglas de firewall",
+      "mas_alla": true,
+      "titular": "Las reglas de [[firewall]] limitan lo que el conector alcanza en tu VPC",
+      "tarjetas": [
+        {
+          "etiqueta": "Por defecto",
+          "titulo": "Regla implícita",
+          "detalle": "Se crea sola y deja entrar al conector.",
+          "color_hex": "#4285F4",
+          "icono": "lock"
+        },
+        {
+          "etiqueta": "Para bloquear",
+          "titulo": "Prioridad menor a 1000",
+          "detalle": "Una regla de denegar le gana a la implícita.",
+          "color_hex": "#EA4335",
+          "icono": "security"
+        },
+        {
+          "etiqueta": "Para permitir",
+          "titulo": "Una regla más baja",
+          "detalle": "Abre solo el recurso que el conector debe ver.",
+          "color_hex": "#34A853",
+          "icono": "check_circle"
+        },
+        {
+          "etiqueta": "Direct VPC",
+          "titulo": "Etiquetas de red",
+          "detalle": "Se ponen en la revisión del servicio.",
+          "color_hex": "#FBBC04",
+          "icono": "badge"
+        }
+      ],
+      "notas": "ESCENARIO: el pasillo tiene cerraduras. Por defecto el portero del conector pasa por todas. Clic 1: la regla implícita de prioridad 1000 lo deja entrar. Clic 2: una regla de denegar con prioridad menor, que en firewall significa más importante, la anula. Clic 3: otra regla con prioridad aún menor abre solo el recurso que quieres. Clic 4: con Direct VPC egress puedes poner etiquetas de red en las revisiones del servicio para aplicar reglas. En el laboratorio verás una regla default-allow-http que abre el puerto 80 a una VM con la etiqueta http-server. DICCIONARIO: según la documentación, You can restrict access from your connector by using firewall rules and policies. Create an ingress firewall rule with priority lower than 1000 on your VPC network to deny ingress from the connector network tag. This overrides the implicit firewall rule that Serverless VPC Access creates on your VPC network by default. Con Direct VPC egress, You can also add network tags directly on Cloud Run service revisions for more granular network security. https://docs.cloud.google.com/run/docs/configuring/vpc-connectors y https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-shared-vpc",
+      "subtema": "VPC compartida",
+      "mas_alla": true,
+      "titular": "Con una [[VPC compartida]] el conector del proyecto host pide tres permisos",
+      "tarjetas": [
+        {
+          "etiqueta": "Paso 1",
+          "titulo": "Activa Cloud Run",
+          "detalle": "La API en el proyecto de servicio.",
+          "color_hex": "#4285F4",
+          "icono": "rocket_launch"
+        },
+        {
+          "etiqueta": "Paso 2",
+          "titulo": "Serverless VPC Access User",
+          "detalle": "Para el agente de servicio de Cloud Run, en el host.",
+          "color_hex": "#34A853",
+          "icono": "key"
+        },
+        {
+          "etiqueta": "Paso 3",
+          "titulo": "Roles de lectura",
+          "detalle": "Viewer del conector y de red, en el host.",
+          "color_hex": "#FBBC04",
+          "icono": "search"
+        }
+      ],
+      "notas": "ESCENARIO: es un edificio con varias empresas que comparten el mismo pasillo. El conector vive en el piso administrador, el proyecto host, y cada empresa, un proyecto de servicio, pide su llave. Clic 1: activa la API de Cloud Run para el proyecto de servicio. Clic 2: da el rol Serverless VPC Access User al agente de servicio de Cloud Run de ese proyecto, sobre el proyecto host. Clic 3: los roles de lectura se dan en el proyecto host. NOTA DEL CURSO: la lectura escribe Cloud Functions API y Cloud Functions Service Agent y pide Compute Network Viewer en el proyecto de servicio. La documentación actual usa Cloud Run y los roles de lectura en el host. DICCIONARIO: según la guía de proyecto host, enable the Cloud Run API for the service project. Grant the service project Cloud Run Service Agent the Serverless VPC Access User IAM role, roles/vpcaccess.user, on the host project. Serverless VPC Access Viewer es obligatorio y Compute Network Viewer es opcional pero recomendado, ambos en la política del host. https://docs.cloud.google.com/run/docs/configuring/shared-vpc-host-project"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-ingress",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Quieres limitar quién llega a la función desde fuera, ¿qué ajuste cambias?",
+      "opciones": [
+        {
+          "texto": "El de salida, vpc-egress"
+        },
+        {
+          "texto": "El de entrada, ingress",
+          "correcta": true
+        },
+        {
+          "texto": "El tamaño de la subred"
+        }
+      ],
+      "explicacion": "El tráfico que llega a la función se controla con el ajuste de entrada, ingress. El de salida, vpc-egress, solo decide qué tráfico sale por la VPC.",
+      "notas": "ESCENARIO: el pasillo tiene dos puertas. Una controla quién sale, otra quién entra. Para limitar visitas, cierras la de entrada. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la bandera ingress de gcloud run deploy vale all por defecto. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-in-out",
+      "subtema": "Salida y entrada",
+      "caso": true,
+      "titular": "La salida hacia tu VPC y la entrada a tu función son [[ajustes]] distintos",
+      "encabezados": [
+        "Dirección",
+        "Qué controla",
+        "Dónde se estudia"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Salida de la función",
+          "Qué tráfico va por la VPC",
+          "Este capítulo"
+        ],
+        [
+          "Entrada a la función",
+          "Quién puede llegar hasta ella",
+          "Capítulo de seguridad"
+        ]
+      ],
+      "notas": "ESCENARIO: el pasillo tiene dos puertas, una para que el mensajero salga y otra para que alguien entre. Aquí cerramos la de salida. La de entrada tiene tres valores, all, internal e internal-and-cloud-load-balancing, y se estudia en el siguiente capítulo, que enseña quién puede llamar a una función. Las filas entran solas. DICCIONARIO: la bandera ingress de gcloud run deploy vale all por defecto, internal o internal-and-cloud-load-balancing. Con internal, all public internet traffic is blocked before IAM is evaluated, even if the service is configured as public. https://docs.cloud.google.com/run/docs/securing/ingress y https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c02-anatomy-vpc",
+      "subtema": "Pregunta de práctica",
+      "titular": "Dos frases del enunciado señalan la salida correcta",
+      "fuente": "Práctica propia",
+      "enunciado": "A function must call a VM on its internal IP and keep calling public APIs directly. You want to avoid a connector with a monthly charge. What should you do?",
+      "pistas": [
+        {
+          "frase": "internal IP",
+          "nota": "La función necesita salir por la VPC."
+        },
+        {
+          "frase": "avoid a connector with a monthly charge",
+          "nota": "Se descarta el conector."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Use Direct VPC egress with private-ranges-only."
+        },
+        {
+          "letra": "B",
+          "texto": "Create a connector and send all traffic through it."
+        },
+        {
+          "letra": "C",
+          "texto": "Give the VM a public IP address."
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "Direct VPC egress no usa conector y private-ranges-only manda por la VPC solo lo privado. B usa conector y manda todo. C expone la VM y no usa la IP interna.",
+      "notas": "ESCENARIO: pregunta propia, no del banco oficial. Lee el enunciado y adivina antes del clic. Clic 1: una IP interna pide salir por la VPC. Clic 2: evitar el conector deja la salida directa. Clic 3: respuesta A. DICCIONARIO: Direct VPC egress se paga solo por el tráfico y el conector tiene cargo mensual. private-ranges-only envía por la VPC solo el tráfico a direcciones privadas. Fuente: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c02-vpc-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿cómo llega una función a una [[IP interna]]?",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué forma recomienda Google hoy?",
+          "respuesta": "Direct VPC egress, sin conector."
+        },
+        {
+          "pregunta": "¿Qué subred pide un conector?",
+          "respuesta": "Una /28 propia, en la región del servicio."
+        },
+        {
+          "pregunta": "¿Qué valor manda solo lo privado?",
+          "respuesta": "private-ranges-only, el valor por defecto."
+        },
+        {
+          "pregunta": "¿Qué pasa sin salida por la VPC?",
+          "respuesta": "La llamada a una IP interna se agota."
+        }
+      ],
+      "notas": "ESCENARIO: juego de tarjetas. Lee la pregunta, responde en voz alta y luego haz clic. Si dudas, vuelve a las láminas de las dos formas, de las subredes y del ajuste de egress. DICCIONARIO: Direct VPC egress es la forma recomendada. El conector necesita una subred /28 propia y una región igual a la del servicio. private-ranges-only es el valor por defecto. Documentación: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    }
+  ],
+  "quiz": []
+}

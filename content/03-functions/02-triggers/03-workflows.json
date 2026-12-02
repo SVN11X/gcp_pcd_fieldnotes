@@ -1,0 +1,508 @@
+{
+  "titulo": "Orquestar con Workflows",
+  "icono": "hub",
+  "meta": "conectar funciones en orden con un flujo",
+  "terminos": [
+    {
+      "termino": "Workflows",
+      "definicion": "Servicio de Google Cloud que ejecuta pasos en el orden que defines."
+    },
+    {
+      "termino": "OIDC",
+      "definicion": "Estándar de identidad: la llamada lleva un token firmado que prueba quién la hace."
+    },
+    {
+      "termino": "YAML",
+      "definicion": "Formato de texto con sangrías para escribir configuraciones."
+    },
+    {
+      "termino": "JSON",
+      "definicion": "Formato de texto con llaves para describir datos."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c02-recall-workflows",
+      "subtema": "Repaso del módulo 02",
+      "titular": "Repaso rápido: ¿qué recuerdas de [[Workflows]] y la orquestación?",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué problema resolvió Workflows? Lámina 139",
+          "respuesta": "Dar un director a funciones sueltas."
+        },
+        {
+          "pregunta": "¿Qué limitaba encadenar con Pub/Sub?",
+          "respuesta": "El seguimiento de fallos y los tiempos."
+        },
+        {
+          "pregunta": "¿Qué patrón es Workflows?",
+          "respuesta": "Orquestación, con un director central."
+        }
+      ],
+      "notas": "ESCENARIO: juego de tarjetas. Lee la pregunta, responde en voz alta y luego haz clic. Si dudas, vuelve a la lámina 139 del módulo 02, el origen de Workflows. Aquí no se repite esa historia, se usa para conectar funciones. DICCIONARIO: Workflows nació en 2020 según el módulo 02. El curso lo presenta como el orquestador central del patrón de orquestación de servicios. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-workflow",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Un flujo dirige varias funciones, ¿qué puede hacer que un disparador solo no hace?",
+      "opciones": [
+        {
+          "texto": "Guardar estado y esperar hasta un año",
+          "correcta": true
+        },
+        {
+          "texto": "Crear una URL pública para cada función"
+        },
+        {
+          "texto": "Cambiar la región de un bucket"
+        }
+      ],
+      "explicacion": "Un flujo ejecuta pasos en orden, guarda el estado entre ellos, reintenta y puede esperar hasta un año. Un disparador solo despierta una función.",
+      "notas": "ESCENARIO: el timbre avisa que alguien llegó y ahí termina su trabajo. El director de orquesta recuerda qué músico ya tocó, espera y decide quién sigue. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, A workflow can hold state, retry, poll, or wait for up to a year. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-workflows-what",
+      "subtema": "Qué es",
+      "caso": true,
+      "titular": "[[Workflows]] ejecuta tus servicios en el orden que defines, como un director de orquesta",
+      "idea_clave": {
+        "etiqueta": "Idea",
+        "texto": "Tú escribes el orden y Workflows lo cumple."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Orden",
+          "titulo": "Pasos en secuencia",
+          "detalle": "Cada paso llama a un servicio o a una API.",
+          "color_hex": "#4285F4",
+          "icono": "hub"
+        },
+        {
+          "etiqueta": "Memoria",
+          "titulo": "Guarda el estado",
+          "detalle": "Pasa el resultado de un paso al siguiente.",
+          "color_hex": "#34A853",
+          "icono": "database"
+        },
+        {
+          "etiqueta": "Paciencia",
+          "titulo": "Espera hasta un año",
+          "detalle": "Puede reintentar, consultar y esperar.",
+          "color_hex": "#FBBC04",
+          "icono": "schedule"
+        },
+        {
+          "etiqueta": "Historial",
+          "titulo": "Cada ejecución se registra",
+          "detalle": "Ves en qué paso falló.",
+          "color_hex": "#EA4335",
+          "icono": "history"
+        }
+      ],
+      "notas": "ESCENARIO: un director de orquesta no toca ningún instrumento. Dice quién entra, cuándo y con qué ritmo. Workflows hace eso con tus funciones y servicios. Las tarjetas entran con un clic cada una. En Boletería, un flujo de compra podría llamar primero a una función que reserva la entrada y después a otra que cobra. DICCIONARIO: citas oficiales. Workflows is a fully managed orchestration platform that executes services in an order that you define: a workflow. A workflow can hold state, retry, poll, or wait for up to a year. El curso añade que cada ejecución queda registrada y es observable. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c02-workflow-build",
+      "subtema": "Cómo se arma",
+      "titular": "Armar un flujo con funciones lleva [[cuatro etapas]], de las APIs a la ejecución",
+      "fases": [
+        {
+          "fase": "Preparar",
+          "horizonte": "Etapa 1",
+          "color_hex": "#4285F4",
+          "entregable": "Activa las APIs y crea las cuentas de servicio.",
+          "icono": "tune"
+        },
+        {
+          "fase": "Funciones",
+          "horizonte": "Etapa 2",
+          "color_hex": "#34A853",
+          "entregable": "Despliega funciones HTTP, cada una con su URL.",
+          "icono": "functions"
+        },
+        {
+          "fase": "Probar",
+          "horizonte": "Etapa 3",
+          "color_hex": "#FBBC04",
+          "entregable": "Llámalas con curl, mejor antes en local.",
+          "icono": "bug_report"
+        },
+        {
+          "fase": "Flujo",
+          "horizonte": "Etapa 4",
+          "color_hex": "#EA4335",
+          "entregable": "Crea, despliega y ejecuta el flujo.",
+          "icono": "hub"
+        }
+      ],
+      "notas": "ESCENARIO: es una receta de cuatro movimientos y cada uno depende del anterior. No puedes dirigir una orquesta que todavía no tiene músicos. Primero habilitas lo necesario, luego despliegas las funciones, las pruebas una por una y al final escribes el flujo que las conecta. Las etapas entran con un clic cada una. DICCIONARIO: según el curso, el primer paso es habilitar las APIs de Cloud Run functions, de Workflows y de los demás servicios, y crear las cuentas de servicio necesarias. Las funciones son HTTP con disparador HTTP, para obtener las URL con las que se invocan. Es buena práctica probar en local antes de desplegar. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-workflow-yaml",
+      "subtema": "Definición",
+      "caso": true,
+      "titular": "Un flujo en [[YAML]] llama a cada función con un paso y una URL",
+      "archivo": "flujo.yaml",
+      "lineas": [
+        "- reservar:",
+        "    call: http.get",
+        "    args:",
+        "      url: https://us-central1-project.cloudfunctions.net/reservar",
+        "      query:",
+        "        entrada: general",
+        "      auth:",
+        "        type: OIDC",
+        "- cobrar:",
+        "    call: http.post",
+        "    args:",
+        "      url: https://us-central1-project.cloudfunctions.net/cobrar",
+        "      auth:",
+        "        type: OIDC"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Un paso",
+          "detalle": "El nombre del paso y su llamada HTTP con GET."
+        },
+        {
+          "desde": 3,
+          "hasta": 6,
+          "titulo": "Los argumentos",
+          "detalle": "La URL de la función y un parámetro de consulta."
+        },
+        {
+          "desde": 7,
+          "hasta": 8,
+          "titulo": "La identidad",
+          "detalle": "El paso pide un token OIDC para entrar."
+        },
+        {
+          "desde": 9,
+          "hasta": 14,
+          "titulo": "El segundo paso",
+          "detalle": "Llama a cobrar con POST y la misma identidad."
+        }
+      ],
+      "notas": "ESCENARIO: es la partitura del director. Cada paso dice a quién llamar y cómo. Clic 1: un paso tiene un nombre y una llamada, aquí http.get. Clic 2: los argumentos, la dirección de la función y un parámetro de consulta. Clic 3: el bloque auth con type OIDC, sin él la función no sabe quién llama. Clic 4: el segundo paso usa http.post. La misma definición puede escribirse en JSON. Las funciones reservar y cobrar y el parámetro entrada son ejemplos de Boletería. La URL es la forma del ejemplo oficial, con el proyecto como marcador. DICCIONARIO: la página oficial muestra el paso con call http.get, args url y query, y auth con type OIDC, en YAML y en JSON. El parámetro audience es opcional, por defecto vale lo mismo que url. Si la url tiene rutas extra después de la raíz de la función, audience debe ser la URL raíz. Curso, el flujo de ejemplo llama a cfn1 con GET y a cfn2 con POST y pasa el resultado del primero al segundo. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-workflow-http-calls",
+      "subtema": "Llamadas HTTP",
+      "mas_alla": true,
+      "titular": "Workflows llama a una función por [[HTTP]], con atajos para los métodos comunes",
+      "encabezados": [
+        "Llamada",
+        "Qué hace",
+        "Ejemplo"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "http.get",
+          "Pide datos con GET",
+          "reservar"
+        ],
+        [
+          "http.post",
+          "Envía datos con POST",
+          "cobrar"
+        ],
+        [
+          "http.request",
+          "Cualquier método, indicado en method",
+          "Una llamada con DELETE"
+        ]
+      ],
+      "notas": "ESCENARIO: son tres botones del mando del director. Los dos primeros son atajos para lo más común y el tercero sirve para cualquier otro método. Las filas entran solas. Una función se invoca como cualquier servicio, con una petición HTTP. DICCIONARIO: cita oficial, The most common HTTP request methods have a call shortcut (such as http.get and http.post), but you can make any type of HTTP request by setting the call field to http.request and specifying the type of request using the method field. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-role",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Un flujo llama a una función, ¿qué rol necesita su cuenta de servicio?",
+      "opciones": [
+        {
+          "texto": "Cloud Functions Invoker"
+        },
+        {
+          "texto": "Cloud Run Invoker",
+          "correcta": true
+        },
+        {
+          "texto": "Eventarc Event Receiver"
+        }
+      ],
+      "explicacion": "Una función de Cloud Run functions corre como servicio de Cloud Run. La cuenta del flujo necesita Cloud Run Invoker, no el rol de Cloud Functions Invoker.",
+      "notas": "ESCENARIO: el director necesita el pase de entrada correcto para cada sala. Las funciones actuales son salas de Cloud Run y su pase se llama Cloud Run Invoker. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. NOTA DEL CURSO: se escribía en tiempos de Cloud Functions, hoy el rol es el de Cloud Run. DICCIONARIO: cita oficial, If your workflow is invoking a Cloud Run functions service, you do not need to grant the caller service account the Cloud Functions Invoker IAM role. Instead, you must grant the Cloud Run Invoker IAM role. El rol es roles/run.invoker. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-workflow-roles",
+      "subtema": "Permisos",
+      "caso": true,
+      "titular": "El flujo necesita un rol de invocador y cada paso debe pedir [[identidad]]",
+      "idea_clave": {
+        "etiqueta": "Por defecto",
+        "texto": "Las peticiones HTTP de un flujo no llevan identidad."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Rol",
+          "titulo": "Cloud Run Invoker",
+          "detalle": "Se da a la cuenta de servicio del flujo.",
+          "color_hex": "#4285F4",
+          "icono": "key"
+        },
+        {
+          "etiqueta": "Paso",
+          "titulo": "auth con OIDC",
+          "detalle": "Cada paso añade un token firmado a la llamada.",
+          "color_hex": "#34A853",
+          "icono": "badge"
+        },
+        {
+          "etiqueta": "Opcional",
+          "titulo": "audience",
+          "detalle": "Es la URL raíz de la función, por defecto la url.",
+          "color_hex": "#FBBC04",
+          "icono": "link"
+        }
+      ],
+      "notas": "ESCENARIO: el director llega con su pase, el rol, y además debe mostrar su credencial en cada puerta, el bloque auth. Sin una de las dos, el portero no lo deja pasar. Clic 1: el rol se da a la cuenta de servicio con la que corre el flujo. Clic 2: cada paso lleva un token OIDC. Clic 3: audience casi nunca se toca, solo cuando la URL tiene rutas extra. DICCIONARIO: citas oficiales. By default, HTTP requests do not contain identity or access tokens for security reasons. When making requests to Cloud Run functions or Cloud Run, use OIDC to authenticate. Quién puede invocar y cómo se firman los tokens se profundiza en el siguiente capítulo. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c02-workflow-auth-bug",
+      "subtema": "Caza el error",
+      "caso": true,
+      "titular": "Un paso sin [[auth]] llama a la función sin decir quién es",
+      "archivo": "flujo.yaml",
+      "pista": "La función exige identidad. Mira qué le falta al paso.",
+      "lineas": [
+        "- cobrar:",
+        "    call: http.post",
+        "    args:",
+        "      url: https://us-central1-project.cloudfunctions.net/cobrar"
+      ],
+      "error": {
+        "desde": 3,
+        "hasta": 4,
+        "titulo": "Sin identidad",
+        "detalle": "Los argumentos no incluyen auth, y por defecto la petición no lleva token."
+      },
+      "arreglo": {
+        "lineas": [
+          "      auth:",
+          "        type: OIDC"
+        ],
+        "titulo": "Añade el bloque auth",
+        "detalle": "Con type OIDC el paso manda un token de identidad."
+      },
+      "notas": "ESCENARIO: es llegar a una oficina con permiso, pero sin mostrar la credencial. El portero no sabe quién eres. Primero deja que busquen el error. Clic 1: los argumentos solo tienen la URL. Clic 2: el bloque auth con type OIDC. No necesitas decir qué error devuelve la función, basta saber que la petición no se identifica. La función cobrar es un ejemplo de Boletería. DICCIONARIO: la documentación indica que, para llamar a Cloud Run functions o Cloud Run, se usa OIDC para autenticar. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-chain-flow",
+      "subtema": "Encadenar",
+      "caso": true,
+      "titular": "El resultado de la primera función viaja por el [[flujo]] hasta la segunda",
+      "nodos": [
+        {
+          "id": "wf",
+          "titulo": "Workflow",
+          "detalle": "Dirige los pasos",
+          "icono": "hub"
+        },
+        {
+          "id": "re",
+          "titulo": "reservar",
+          "detalle": "Función HTTP",
+          "icono": "confirmation_number"
+        },
+        {
+          "id": "co",
+          "titulo": "cobrar",
+          "detalle": "Función HTTP",
+          "icono": "payments"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "wf",
+          "hasta": "re",
+          "evento": "GET",
+          "detalle": "pide reservar la entrada"
+        },
+        {
+          "desde": "re",
+          "hasta": "wf",
+          "evento": "resultado",
+          "detalle": "devuelve la reserva"
+        },
+        {
+          "desde": "wf",
+          "hasta": "co",
+          "evento": "POST",
+          "detalle": "envía la reserva a cobrar"
+        }
+      ],
+      "notas": "ESCENARIO: el director da la entrada al primer músico, escucha lo que toca y se lo pasa al segundo. Clic 1: el flujo llama a reservar con GET. Clic 2: reservar devuelve su resultado al flujo. Clic 3: el flujo llama a cobrar con POST y le pasa ese resultado. Las funciones y la secuencia son un ejemplo de Boletería, igual que cfn1 y cfn2 del curso. DICCIONARIO: según el curso, las funciones cfn1 y cfn2 se invocan con GET y POST y el resultado de la primera se da como entrada a la segunda. El mismo flujo puede conectar una API externa REST y un servicio de Cloud Run, y el resultado del último es el resultado del flujo. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-timeout",
+      "subtema": "Predice",
+      "titular": "Un paso HTTP del flujo llama a una función lenta, ¿cuánto espera por defecto?",
+      "opciones": [
+        {
+          "texto": "Treinta segundos"
+        },
+        {
+          "texto": "Cinco minutos",
+          "correcta": true
+        },
+        {
+          "texto": "Una hora"
+        }
+      ],
+      "explicacion": "Los pasos HTTP síncronos esperan cinco minutos por defecto. Puedes subir el límite hasta treinta minutos.",
+      "notas": "ESCENARIO: es el tiempo que el director espera a un músico antes de seguir. Cinco minutos por defecto y media hora como máximo. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, synchronous HTTP requests in Workflows default to a 5-minute (300 seconds) timeout, support a maximum timeout of 30 minutes (1,800 seconds), and allow a 2 MB maximum response size. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c02-workflow-limits",
+      "subtema": "Límites",
+      "mas_alla": true,
+      "titular": "Un paso HTTP espera [[5 minutos]] por defecto y acepta respuestas de [[2 MB]]",
+      "pregunta": "¿Cuánto tiempo y cuántos datos soporta un paso HTTP síncrono?",
+      "kpis": [
+        {
+          "valor": "5 min",
+          "etiqueta": "Espera por defecto",
+          "evidencia": "300 segundos",
+          "color": "azul"
+        },
+        {
+          "valor": "30 min",
+          "etiqueta": "Espera máxima",
+          "evidencia": "1800 segundos",
+          "color": "verde"
+        },
+        {
+          "valor": "2 MB",
+          "etiqueta": "Respuesta máxima",
+          "evidencia": "Por paso HTTP síncrono",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: son las tres medidas de una llamada de teléfono del director. Cuánto espera sin respuesta, cuánto como máximo y cuánta información cabe. Cada tarjeta entra con un clic. Para tareas que duran más, el flujo puede esperar hasta un año, pero no con un solo paso síncrono. DICCIONARIO: cita oficial, synchronous HTTP requests (http.get, http.post, http.request) in Workflows default to a 5-minute (300 seconds) timeout, support a maximum timeout of 30 minutes (1,800 seconds), and allow a 2 MB maximum response size (subject to the 512 KB variable memory limit if stored in variables). Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-workflow-vs-trigger",
+      "subtema": "Comparar",
+      "caso": true,
+      "titular": "Un [[disparador]] despierta una función y un flujo dirige varias en orden",
+      "encabezados": [
+        "Aspecto",
+        "Disparador",
+        "Workflows"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Qué hace",
+          "Despierta una función",
+          "Ejecuta pasos en orden"
+        ],
+        [
+          "Memoria",
+          "Cada invocación es aparte",
+          "Guarda estado entre pasos"
+        ],
+        [
+          "Espera",
+          "No espera nada",
+          "Puede esperar hasta un año"
+        ],
+        [
+          "En Boletería",
+          "Archivo pagado crea la entrada",
+          "Reservar y luego cobrar"
+        ]
+      ],
+      "notas": "ESCENARIO: el disparador es el timbre y el flujo es el director. El timbre solo avisa que algo pasó. El director decide el orden de una secuencia entera. Las filas entran solas. Ambos se combinan, un disparador de eventos puede incluso iniciar un flujo, aunque esa unión se ve en el módulo 02. DICCIONARIO: citas oficiales de Workflows, executes services in an order that you define y can hold state, retry, poll, or wait for up to a year. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c02-anatomy-workflows",
+      "subtema": "Pregunta de práctica",
+      "titular": "Dos frases del enunciado señalan la herramienta de orquestación",
+      "fuente": "Práctica propia",
+      "enunciado": "A process must call three HTTP functions in order and pass each result to the next one. It might wait for days between steps. You want the least custom code. What should you do?",
+      "pistas": [
+        {
+          "frase": "call three HTTP functions in order",
+          "nota": "Hace falta una secuencia ordenada."
+        },
+        {
+          "frase": "wait for days between steps",
+          "nota": "Se necesita esperar con estado guardado."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Create a workflow in Workflows."
+        },
+        {
+          "letra": "B",
+          "texto": "Chain the functions with Cloud Scheduler jobs."
+        },
+        {
+          "letra": "C",
+          "texto": "Call each function from the others."
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "Workflows guarda el estado, pasa los resultados y espera hasta un año sin código propio. B y C obligan a escribir y mantener la coordinación a mano.",
+      "notas": "ESCENARIO: pregunta propia, no del banco oficial. Lee el enunciado y adivina antes del clic. Clic 1: una secuencia ordenada pide orquestación. Clic 2: esperar días pide estado guardado. Clic 3: respuesta A. Los otros dos obligan a escribir la coordinación. DICCIONARIO: Workflows can hold state, retry, poll, or wait for up to a year. Fuente: https://docs.cloud.google.com/workflows/docs/overview"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c02-workflows-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué necesita un [[flujo]] para llamar a tus funciones?",
+      "preguntas": [
+        {
+          "pregunta": "¿Cómo se escribe un flujo?",
+          "respuesta": "En YAML o JSON, como una serie de pasos."
+        },
+        {
+          "pregunta": "¿Qué rol necesita su cuenta?",
+          "respuesta": "Cloud Run Invoker."
+        },
+        {
+          "pregunta": "¿Qué pide cada paso?",
+          "respuesta": "El bloque auth con type OIDC."
+        },
+        {
+          "pregunta": "¿Cuánto espera un paso síncrono?",
+          "respuesta": "Cinco minutos, hasta treinta."
+        }
+      ],
+      "notas": "ESCENARIO: juego de tarjetas. Lee la pregunta, responde en voz alta y luego haz clic. Si dudas, vuelve a las láminas del rol, del bloque auth y de los límites. DICCIONARIO: un flujo es una serie de pasos escrita en YAML o JSON. Workflows pide roles/run.invoker y OIDC para invocar Cloud Run functions. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+    }
+  ],
+  "quiz": []
+}

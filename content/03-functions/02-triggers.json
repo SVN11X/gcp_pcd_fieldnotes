@@ -1,0 +1,108 @@
+{
+  "notas_portadilla": "PORTADILLA: Disparadores y conexiones. ESCENARIO: piensa en un edificio con un centro de clasificación de correo en la entrada y un pasillo interior. El centro, Eventarc, separa cada aviso por su tipo y lo lleva a la función correcta. El pasillo es la red privada, por donde una función llega a oficinas que la calle no ve. Este capítulo cuenta qué despierta a una función, cómo se filtran y protegen los eventos, cómo un flujo dirige varias funciones y cómo una función entra a tu red privada. Cierra con un laboratorio en Python y cinco preguntas de examen. DICCIONARIO: curso 505 de la ruta 82, segundo submódulo, Calling and connecting Cloud Run functions. Documentación: https://docs.cloud.google.com/run/docs/function-triggers",
+  "terminos": [],
+  "bloques": [
+    "02-triggers/01-trigger-types.json",
+    "02-triggers/02-eventarc-events.json",
+    "02-triggers/03-workflows.json",
+    "02-triggers/04-private-network.json",
+    "02-triggers/05-lab.json"
+  ],
+  "quiz": [
+    {
+      "numero": 125,
+      "titular": "¿Por qué la app no conecta con Memorystore?",
+      "resumen": "Una aplicación de App Engine con Memorystore devuelve un error 502 porque no logra conectarse a Memorystore.",
+      "claves": [
+        "502 Bad Gateway error",
+        "the application is not connecting to Memorystore"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un conector de acceso es regional y debe estar en la misma región que el servicio sin servidor que lo usa. B describe justo ese fallo. A no explica el error, porque el conector usa direcciones IP privadas y no una pública. C supone un cambio que el enunciado no menciona. D habla de zonas, pero un conector se elige por región y no por zona.",
+      "referencias": [
+        "c02-connector-rules",
+        "c02-subnet-sizes"
+      ],
+      "notas": "Pregunta por qué una app serverless no llega a un recurso con IP interna. Recuerda la regla del conector, misma región que el servicio. Las demás opciones suenan razonables, pero ninguna es una regla del conector. La documentación de Memorystore dice que el conector se crea en la misma región de la app y se une a la red autorizada de la instancia.",
+      "evidencia": "https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-standard"
+    },
+    {
+      "numero": 129,
+      "titular": "¿Qué cabecera deja enviar solo a www.example.com?",
+      "resumen": "Una función HTTP recibe POST de clientes de otro dominio y solo esas sesiones deben poder enviar métricas.",
+      "claves": [
+        "https://fn.example.com",
+        "https://www.example.com",
+        "only those browser and mobile sessions"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "La cabecera Access-Control-Allow-Origin nombra el origen de quien llama, aquí la página en www.example.com. D hace eso. A, con asterisco, deja entrar a cualquier sitio. B usa un comodín de subdominio, que no es un valor válido. C nombra el dominio de la propia función y no el de quien envía.",
+      "referencias": [
+        "c02-cors-preflight",
+        "c02-cors-bug"
+      ],
+      "notas": "Pregunta qué origen debes nombrar. Piensa en quién llama y no en quién responde. Recuerda la lista de invitados de la lámina del asterisco. Los nombres de cabecera no distinguen mayúsculas, por eso la D con origin en minúscula es válida.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/write-http-functions"
+    },
+    {
+      "numero": 212,
+      "titular": "¿Cómo atiendes tres rutas con tres funciones?",
+      "resumen": "Una API tiene tres rutas y cada una debe invocar una función distinta del código.",
+      "claves": [
+        "three different URL paths",
+        "invoke a different function"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Cada ruta necesita su propia función bajo un solo dominio. D pone tres funciones como tres backends detrás de un balanceador HTTPS, que reparte por ruta con un mapa de URL. A usa una sola función para las tres rutas. B expone tres funciones directo, con tres direcciones distintas y no tres rutas de un dominio. C repite el problema de A.",
+      "referencias": [
+        "c02-load-balancer"
+      ],
+      "notas": "Pregunta cómo juntar varias funciones bajo un dominio. Recuerda la recepción del edificio, un balanceador y un grupo de destinos sin servidor por función. Exponer funciones directo da una URL por función.",
+      "evidencia": "https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts"
+    },
+    {
+      "numero": 249,
+      "titular": "¿Cómo procesas mensajes de Pub/Sub pagando solo por uso?",
+      "resumen": "Hay que procesar mensajes de Pub/Sub en tiempo real, sin depender de otros sistemas y pagando solo cuando llegan.",
+      "claves": [
+        "processed in real time",
+        "independent from any other system",
+        "only incur costs when new messages arrive"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Una función con un disparador de Pub/Sub despierta con cada mensaje, no necesita un servidor propio y no cobra cuando no llegan mensajes. D lo cumple. A y C usan una VM o un clúster que corren siempre. B añade una suscripción de tipo pull que el disparador ya hace innecesaria y suma trabajo.",
+      "referencias": [
+        "c02-pubsub-two-styles",
+        "c01-scale-to-zero"
+      ],
+      "notas": "Pregunta por la arquitectura más simple y barata para eventos. Recuerda que el disparador ya entrega cada mensaje y que una función sin instancias mínimas no cobra sin uso. Las opciones con VM o clúster pagan siempre.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers"
+    },
+    {
+      "numero": 339,
+      "titular": "¿Cómo envías un correo al hacer un pedido con poco esfuerzo?",
+      "resumen": "Hay que enviar un correo personalizado cuando un cliente hace un pedido, con el menor esfuerzo de despliegue.",
+      "claves": [
+        "customized email notification",
+        "minimizing deployment effort"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Cada pedido nuevo es un documento nuevo en Firestore. Un disparador de tipo created despierta la función una vez por pedido y ella envía el correo. A cumple con poco esfuerzo. B obliga a mantener una VM. C es una alerta para operadores y no escribe correos al cliente. D no existe, Pub/Sub no envía correos.",
+      "referencias": [
+        "c02-firestore-events"
+      ],
+      "notas": "Pregunta qué evento marca un pedido nuevo. Recuerda la tabla de eventos de Firestore, created se activa cuando un documento se escribe por primera vez. Las alertas y las VM son más trabajo para el mismo resultado.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/triggering/firestore-triggers"
+    }
+  ]
+}
