@@ -1,0 +1,652 @@
+{
+  "titulo": "Tipos y código",
+  "icono": "code",
+  "meta": "escribir una función HTTP y una de eventos",
+  "terminos": [
+    {
+      "termino": "HTTP",
+      "definicion": "Protocolo con el que los navegadores y los servicios se piden datos."
+    },
+    {
+      "termino": "HTTPS",
+      "definicion": "HTTP con cifrado para proteger lo que viaja."
+    },
+    {
+      "termino": "background",
+      "definicion": "Estilo antiguo de función de eventos de la primera generación."
+    },
+    {
+      "termino": "Functions Framework",
+      "definicion": "Biblioteca abierta que convierte tu función en un servidor HTTP."
+    },
+    {
+      "termino": "punto de entrada",
+      "definicion": "Función de tu código que se ejecuta en cada invocación."
+    },
+    {
+      "termino": "vCPU",
+      "definicion": "Procesador virtual que se asigna a una instancia."
+    },
+    {
+      "termino": "GiB",
+      "definicion": "Unidad de memoria de 1024 megabytes."
+    },
+    {
+      "termino": "revisión",
+      "definicion": "Versión inmutable de tu función, creada en cada despliegue."
+    },
+    {
+      "termino": "IoT",
+      "definicion": "Dispositivos físicos conectados que envían datos por internet."
+    },
+    {
+      "termino": "Flask",
+      "definicion": "Biblioteca web de Python que crea la petición y la respuesta."
+    },
+    {
+      "termino": "curl",
+      "definicion": "Comando que hace una petición HTTP desde la terminal."
+    },
+    {
+      "termino": "Cloud Tasks",
+      "definicion": "Servicio que guarda tareas en una cola y las entrega después a un destino HTTP"
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tabla",
+      "id": "c01-two-types",
+      "subtema": "Dos tipos",
+      "caso": true,
+      "titular": "Una función [[HTTP]] espera una llamada y una de [[eventos]] espera un aviso",
+      "encabezados": [
+        "Aspecto",
+        "Función HTTP",
+        "Función de eventos"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Quién la despierta",
+          "Una petición HTTPS",
+          "Un evento de tu entorno cloud"
+        ],
+        [
+          "Ejemplo en Boletería",
+          "vender, que atiende a la web",
+          "crear-entrada, que espera un archivo"
+        ],
+        [
+          "Cómo se entera",
+          "Recibe una URL propia",
+          "Usa un disparador de eventos"
+        ],
+        [
+          "Quién espera respuesta",
+          "Quien llamó, al instante",
+          "Nadie, el evento ya pasó"
+        ]
+      ],
+      "notas": "ESCENARIO: imagina una máquina expendedora. Una función HTTP es el botón: alguien lo pulsa y espera su refresco ahí mismo. Una función de eventos es el timbre del buzón: suena cuando cae un paquete y nadie espera en la puerta. En Boletería, vender es el botón de la web y crear-entrada es el timbre que suena cuando llega un pedido pagado. Las filas entran solas, léelas de izquierda a derecha. DICCIONARIO: el curso define dos tipos de Cloud Run functions, HTTP functions para peticiones HTTP y event-driven functions para eventos de tu entorno cloud. Que nadie espere la respuesta de una función de eventos es una consecuencia de que el evento ya ocurrió. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-auth",
+      "subtema": "Predice",
+      "titular": "Despliegas [[vender]] sin tocar la autenticación y un navegador la llama sin credenciales",
+      "opciones": [
+        {
+          "texto": "Responde a cualquiera"
+        },
+        {
+          "texto": "Rechaza la petición",
+          "correcta": true
+        },
+        {
+          "texto": "Pide una contraseña en pantalla"
+        }
+      ],
+      "explicacion": "Una función HTTP exige autenticación por defecto. Para abrirla al público debes permitir peticiones sin autenticar al desplegar.",
+      "notas": "ESCENARIO: piensa en la máquina expendedora de Boletería. Si la máquina pide tarjeta y llegas sin ella, no te da nada. Primero predice, luego mira la lámina siguiente. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Pregunta típica de examen: una función nueva responde 403 a un navegador. DICCIONARIO: Cloud Run authentication overview, cita: By default, each request must include a Google-signed ID token or access token that identifies the caller. https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public (Cloud Run enforces this check by default). El curso lo dice igual para funciones HTTP, y el módulo de acceso lo detalla más adelante."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-http-function",
+      "subtema": "Función HTTP",
+      "caso": true,
+      "titular": "Una función [[HTTP]] recibe su propia URL y sirve para webhooks y APIs",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Web o webhook",
+            "icono": "public"
+          },
+          {
+            "texto": "URL HTTPS",
+            "icono": "lock",
+            "nota": "Pide identidad por defecto"
+          },
+          {
+            "texto": "vender",
+            "icono": "confirmation_number"
+          },
+          {
+            "texto": "Respuesta inmediata",
+            "icono": "check_circle"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "URL propia",
+          "detalle": "Con un disparador HTTP, la función recibe una dirección.",
+          "icono": "http"
+        },
+        {
+          "titulo": "Pide identidad",
+          "detalle": "Por defecto exige autenticación. Puedes permitir peticiones anónimas.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Webhook o API",
+          "detalle": "Sirve a sistemas externos que te llaman por HTTP.",
+          "icono": "webhook"
+        }
+      ],
+      "hallazgo": "en Boletería, vender es una función HTTP que responde a la compra de la web.",
+      "notas": "ESCENARIO: una función HTTP es una máquina expendedora con su propia ubicación. Quien conoce la dirección pulsa el botón y espera su respuesta ahí mismo. Clic 1: la URL, el disparador HTTP la asigna al desplegar. Clic 2: la máquina pide tarjeta, es la autenticación por defecto, a menos que digas lo contrario al desplegar. Clic 3: el uso típico, un webhook o una API. Un webhook es un aviso que otro sistema te manda por HTTP cuando algo pasó. DICCIONARIO: Cloud Run authentication overview, cita: By default, each request must include a Google-signed ID token or access token that identifies the caller. https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public (Cloud Run enforces this check by default). Puedes permitir peticiones sin autenticar al desplegar. Caso de uso HTTP del curso: implementar un webhook o una API que atiende peticiones de otros servicios. Documentación del tipo de función: https://docs.cloud.google.com/run/docs/functions/comparison El esquema de la izquierda muestra el viaje completo: la web o un webhook llama a la URL HTTPS, el candado recuerda que por defecto se pide identidad, vender atiende y la respuesta vuelve en la misma conexión."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-http-code",
+      "subtema": "Código HTTP",
+      "caso": true,
+      "titular": "Una función [[HTTP]] en Python lleva un decorador y recibe la petición",
+      "archivo": "main.py",
+      "lineas": [
+        "import functions_framework",
+        "",
+        "@functions_framework.http",
+        "def vender(request):",
+        "    entrada = request.args.get(\"entrada\", \"general\")",
+        "    return f\"Reservada: {entrada}\""
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "La biblioteca",
+          "detalle": "Functions Framework conecta tu código con HTTP."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "El decorador",
+          "detalle": "Registra la función como HTTP."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "El manejador",
+          "detalle": "Recibe un objeto de petición de Flask."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "La respuesta",
+          "detalle": "El valor devuelto se vuelve la respuesta HTTP."
+        }
+      ],
+      "notas": "ESCENARIO: es el esqueleto mínimo de vender. El decorador es una etiqueta que le dice al framework que esta función atiende peticiones web. Clic 1: la importación. Clic 2: la etiqueta. Clic 3: el manejador, el nombre vender es el punto de entrada que darás al desplegar. Clic 4: lo que devuelves llega como respuesta. DICCIONARIO: el patrón sale de la documentación oficial, import functions_framework, @functions_framework.http y def my_http_function(request). El manejador recibe una petición de Flask y devuelve un valor que Flask convierte en respuesta. La línea con request.args.get es un ejemplo propio que lee un parámetro de la URL. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c01-background-bug",
+      "subtema": "Caza el error",
+      "caso": true,
+      "titular": "Una tarea en segundo plano sin terminar puede perderse tras la [[respuesta]]",
+      "archivo": "main.py",
+      "pista": "Mira qué pasa con el hilo cuando la función responde.",
+      "lineas": [
+        "import threading",
+        "import functions_framework",
+        "",
+        "def enviar_correo(pedido):",
+        "    print(\"Correo enviado\")",
+        "",
+        "@functions_framework.http",
+        "def vender(request):",
+        "    pedido = request.get_json()",
+        "    hilo = threading.Thread(target=enviar_correo, args=(pedido,))",
+        "    hilo.start()",
+        "    return \"Compra recibida\""
+      ],
+      "error": {
+        "desde": 10,
+        "hasta": 12,
+        "titulo": "El hilo queda suelto",
+        "detalle": "La función responde sin esperarlo. Si no termina antes, puede no completarse."
+      },
+      "arreglo": {
+        "lineas": [
+          "    enviar_correo(pedido)",
+          "    return \"Compra recibida\""
+        ],
+        "titulo": "Termina antes de responder",
+        "detalle": "Una sola tarea va directo, sin hilo. Para no hacer esperar al comprador, deja el correo en una cola de [[Cloud Tasks]]."
+      },
+      "notas": "ESCENARIO: es como pedirle a un mensajero que lleve una carta y cerrar la tienda sin esperar a que vuelva. Primero deja que busquen el error con la pista. Clic 1: marca el inicio del hilo y la respuesta inmediata. Clic 2: la corrección. Una sola tarea va directo, sin hilo, y termina antes de responder. Crear un hilo para esperarlo enseguida con join no gana nada, join sirve si lanzas varias tareas en paralelo. Si el comprador no debe esperar el correo, la función deja una tarea en una cola de Cloud Tasks y responde. Otro servicio envía el correo después. DICCIONARIO: la documentación oficial indica que las tareas en segundo plano, como hilos, futures, promesas, callbacks y procesos, deben terminarse o resolverse antes de enviar la respuesta HTTP. Las tareas sin terminar antes de la respuesta pueden no completarse y causar comportamiento indefinido. El curso lo repite para funciones HTTP. El código es un ejemplo propio en Python. Documentación: https://docs.cloud.google.com/functions/docs/writing Cloud Tasks, cita: Offloading that detail as a task lets you return from the request more quickly. Su destino puede ser Cloud Run functions. https://docs.cloud.google.com/tasks/docs/dual-overview"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c01-event-function",
+      "subtema": "Función de eventos",
+      "caso": true,
+      "disposicion": "fila",
+      "titular": "Un archivo pagado en [[Cloud Storage]] despierta a crear-entrada sin que nadie la llame",
+      "nodos": [
+        {
+          "id": "gcs",
+          "titulo": "Cloud Storage",
+          "detalle": "Bucket de pedidos",
+          "icono": "cloud_upload"
+        },
+        {
+          "id": "ea",
+          "titulo": "Eventarc",
+          "detalle": "Reparte el evento",
+          "icono": "hub"
+        },
+        {
+          "id": "ce",
+          "titulo": "crear-entrada",
+          "detalle": "Crea el QR",
+          "icono": "qr_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "gcs",
+          "hasta": "ea",
+          "evento": "object finalized",
+          "detalle": "llega el archivo del pedido"
+        },
+        {
+          "desde": "ea",
+          "hasta": "ce",
+          "evento": "CloudEvent",
+          "detalle": "entrega el aviso a la función"
+        }
+      ],
+      "notas": "ESCENARIO: es el timbre del buzón de Boletería. Cuando el sistema de pagos deja el archivo de un pedido pagado en el bucket, nadie llama a crear-entrada. El evento la despierta y ella crea la entrada con su código QR. Clic 1: Cloud Storage avisa que el archivo terminó de subirse. Clic 2: Eventarc entrega el evento a la función. Ya viste estos servicios, repasa en el módulo 02 el origen de Eventarc (lámina 75) y el flujo de eventos de Eventarc (lámina 126). DICCIONARIO: el curso dice que las funciones de eventos reaccionan a eventos como un mensaje nuevo de Pub/Sub o un archivo borrado en Cloud Storage. El evento de Cloud Storage cuando termina una subida es google.cloud.storage.object.v1.finalized. Los disparadores se estudian en el siguiente capítulo. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison y https://cloud.google.com/eventarc/docs/reference/supported-events"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-event-code",
+      "subtema": "Código de eventos",
+      "caso": true,
+      "titular": "Una función de eventos usa otro decorador y lee los datos del [[CloudEvent]]",
+      "archivo": "main.py",
+      "lineas": [
+        "import functions_framework",
+        "",
+        "@functions_framework.cloud_event",
+        "def crear_entrada(cloud_event):",
+        "    datos = cloud_event.data",
+        "    archivo = datos[\"name\"]",
+        "    print(f\"Pedido pagado: {archivo}\")"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Otro decorador",
+          "detalle": "cloud_event registra una función de eventos."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Un solo argumento",
+          "detalle": "Recibe el evento completo, no una petición."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "Los datos",
+          "detalle": "cloud_event.data guarda el contenido del evento."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Sin respuesta",
+          "detalle": "Nadie espera un valor de vuelta."
+        }
+      ],
+      "notas": "ESCENARIO: casi igual que la función HTTP, con dos cambios. El decorador es otro y el argumento es el evento, no una petición. Clic 1: el decorador. Clic 2: el evento entra como único argumento. Clic 3: los datos del evento viven en cloud_event.data, para un evento de Cloud Storage incluyen el nombre del archivo en name. Clic 4: no se devuelve respuesta a nadie. DICCIONARIO: la documentación oficial usa @functions_framework.cloud_event, def my_cloudevent_function(cloud_event): y lee los datos en cloud_event.data. El campo name es de los datos de un objeto de Cloud Storage. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-cloudevent-vs-background",
+      "subtema": "Dos estilos",
+      "titular": "Las funciones [[CloudEvent]] reemplazan el estilo antiguo de las funciones [[background]]",
+      "criterios": [
+        {
+          "criterio": "Formato del evento",
+          "actual": "Datos según el tipo de evento",
+          "propuesta": "Estándar CloudEvents",
+          "delta": "Más uniforme",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Dónde vive",
+          "actual": "Primera generación con Node.js, Python, Go y Java",
+          "propuesta": "Cloud Run functions en todos los lenguajes",
+          "delta": "Más amplio",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Código",
+          "actual": "Un lector por origen",
+          "propuesta": "Un solo lector de eventos",
+          "delta": "Menos código",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: es pasar de recibir cartas en cien formatos distintos a un solo sobre estándar. Las funciones background son el estilo viejo y las CloudEvent son el actual. Las filas entran con un clic cada una. DICCIONARIO: el curso explica que las funciones CloudEvent se basan en el estándar CloudEvents y se registran con el Functions Framework. Lo usan Cloud Run functions con todos los lenguajes y la primera generación con .NET, Ruby y PHP. Las funciones background son el estilo antiguo de la primera generación con Node.js, Python, Go y Java. El estándar CloudEvents se explicó en la lámina 127 del módulo 02. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison",
+      "etiqueta_actual": "Estilo anterior (1st gen)",
+      "etiqueta_propuesta": "Estándar actual (CloudEvents)"
+    },
+    {
+      "tipo": "capas",
+      "id": "c01-functions-framework",
+      "subtema": "Functions Framework",
+      "titular": "El [[Functions Framework]] envuelve tu función dentro de un servidor HTTP",
+      "capas": [
+        {
+          "titulo": "Tu función",
+          "detalle": "Solo la lógica de Boletería.",
+          "icono": "functions"
+        },
+        {
+          "titulo": "Functions Framework",
+          "detalle": "Biblioteca abierta que decide cómo entra cada llamada.",
+          "icono": "extension"
+        },
+        {
+          "titulo": "Servidor HTTP",
+          "detalle": "Siempre encendido dentro de la instancia.",
+          "icono": "http"
+        }
+      ],
+      "notas": "ESCENARIO: es un adaptador de enchufe. Tu aparato, la función, solo sabe hacer su trabajo. El adaptador, el framework, lo conecta a la pared, que es el servidor HTTP. Sin él tendrías que escribir el servidor tú. Las capas entran de arriba abajo. DICCIONARIO: según el curso, el Functions Framework es una biblioteca de código abierto que envuelve las funciones del usuario en una aplicación HTTP persistente. Lo usan Cloud Run functions con todos los lenguajes y la primera generación con .NET, Ruby y PHP. Documentación: https://docs.cloud.google.com/run/docs/local-dev-functions"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-port",
+      "subtema": "Predice",
+      "titular": "Corres tu función en tu equipo, ¿en qué [[puerto]] escucha?",
+      "opciones": [
+        {
+          "texto": "80"
+        },
+        {
+          "texto": "8080",
+          "correcta": true
+        },
+        {
+          "texto": "3000"
+        }
+      ],
+      "explicacion": "El Functions Framework escucha en localhost:8080 por defecto, y puedes probarlo con curl desde otra terminal.",
+      "notas": "ESCENARIO: el puerto es como el número de apartamento de un edificio, la dirección es la misma pero cada apartamento recibe en su número. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: según la documentación oficial, la función escucha en localhost:8080 por defecto. La siguiente lámina lo muestra en la terminal. Documentación: https://docs.cloud.google.com/run/docs/local-dev-functions"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-local-framework",
+      "subtema": "Prueba local",
+      "caso": true,
+      "titular": "Prueba tu función en tu equipo con el [[Functions Framework]] antes de desplegar",
+      "titulo": "Terminal del equipo",
+      "pasos": [
+        {
+          "comando": "pip install functions-framework",
+          "titulo": "Instalar",
+          "detalle": "Trae la biblioteca a tu entorno."
+        },
+        {
+          "comando": "functions-framework --target=vender",
+          "titulo": "Arrancar",
+          "detalle": "Sirve la función en localhost:8080."
+        },
+        {
+          "comando": "curl localhost:8080",
+          "titulo": "Llamar",
+          "detalle": "Desde una segunda terminal, prueba la respuesta."
+        },
+        {
+          "comando": "functions-framework --target=crear_entrada --signature-type=cloudevent",
+          "titulo": "Función de eventos",
+          "detalle": "Mismo framework, con el tipo de firma cloudevent."
+        }
+      ],
+      "notas": "ESCENARIO: es el ensayo general de una obra de teatro antes del estreno. Instalas el escenario, subes el telón y llamas a la función como lo haría la web. Clic 1: instalar. Clic 2: arrancar con el nombre de la función en target, aquí vender. Clic 3: en una segunda terminal, curl llama a localhost en el puerto 8080. Clic 4: una función de eventos, como crear-entrada, se ensaya con el mismo framework y el tipo de firma cloudevent. Esto no usa nada de Google Cloud porque corre en tu equipo. El quiz 233 apunta a esta lámina. DICCIONARIO: comandos de la documentación oficial, pip install functions-framework, functions-framework --target=YOUR_FUNCTION_NAME y curl localhost:8080. Escucha en localhost:8080 por defecto. La misma página lista el argumento --signature-type, cita: The signature type used by your function. Can be http (the default) or cloudevent, y afirma que The Functions Framework supports both types of functions supported by Cloud Run functions. La documentación no muestra una salida, por eso no se pinta ninguna, ni una petición de ejemplo para eventos. Documentación: https://docs.cloud.google.com/run/docs/local-dev-functions"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-source-layout",
+      "subtema": "Estructura",
+      "titular": "Cada lenguaje espera su [[archivo principal]] en la raíz de la carpeta",
+      "encabezados": [
+        "Lenguaje",
+        "Archivo principal",
+        "Dependencias"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Python",
+          "main.py en la raíz",
+          "requirements.txt con functions-framework"
+        ],
+        [
+          "Node.js",
+          "index.js, o el campo main de package.json",
+          "package.json con el framework"
+        ],
+        [
+          "Go",
+          "Un paquete Go en la raíz",
+          "go.mod con el framework"
+        ]
+      ],
+      "notas": "ESCENARIO: es una caja de mudanza con etiquetas. El servicio abre la caja y busca cada cosa en su sitio, el archivo principal y la lista de dependencias. Cada fila entra sola. Si el archivo no está donde se espera, el despliegue falla. DICCIONARIO: documentación oficial para Python, main.py en la raíz y un requirements.txt que incluye functions-framework==3.*. Para Node.js, index.js por defecto, el campo main de package.json cambia el archivo y @google-cloud/functions-framework va como dependencia. Para Go, la página oficial dice: Your function must be in a Go package at the root of your project, y el go.mod debe incluir el Functions Framework for Go como dependencia. Otros lenguajes tienen reglas propias. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-entry-point",
+      "subtema": "Punto de entrada",
+      "caso": true,
+      "titular": "El [[punto de entrada]] es la función con la que empieza cada invocación",
+      "visual": {
+        "codigo": [
+          "import functions_framework",
+          "",
+          "@functions_framework.http",
+          "def vender(request):",
+          "    return \"Entrada reservada\"",
+          "",
+          "# Al desplegar: --function vender"
+        ],
+        "archivo": "main.py"
+      },
+      "pasos": [
+        {
+          "titulo": "Lo defines",
+          "detalle": "En main.py, la función vender.",
+          "icono": "code"
+        },
+        {
+          "titulo": "Lo declaras",
+          "detalle": "Al desplegar, con --function vender.",
+          "icono": "rocket_launch"
+        },
+        {
+          "titulo": "Se ejecuta",
+          "detalle": "Cada invocación empieza por esa función.",
+          "icono": "bolt"
+        }
+      ],
+      "hallazgo": "según el lenguaje, el punto de entrada es una función o una clase.",
+      "notas": "ESCENARIO: es la puerta de entrada de un edificio con muchas puertas. Aunque tu archivo tenga diez funciones, el servicio solo abre la que tú marcaste. Clic 1: la escribes en tu archivo principal. Clic 2: la nombras al desplegar, el bloque de despliegue enseña cómo. Clic 3: cada invocación entra por ahí. La tarjeta muestra main.py con vender y, al final, cómo la nombras al desplegar. DICCIONARIO: según el curso, tu código debe definir un punto de entrada en el archivo principal o en el paquete raíz, y lo indicas al desplegar. Según el lenguaje, es una función o una clase. El comando del curso usa --entry-point vender para lo mismo. Curso: https://partner.skills.google/paths/82/course_templates/505 y documentación https://docs.cloud.google.com/functions/docs/writing"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c01-regions",
+      "subtema": "Regiones",
+      "titular": "Elige la [[región]] por cercanía a los usuarios y a tus otros servicios",
+      "arbol": {
+        "pregunta": "¿Tus otros servicios ya viven en una región?",
+        "si": {
+          "respuesta": "Usa esa región",
+          "detalle": "menos latencia y costo",
+          "icono": "hub"
+        },
+        "no": {
+          "pregunta": "¿Casi todos tus usuarios están en una zona?",
+          "si": {
+            "respuesta": "La región más cercana",
+            "detalle": "respuesta rápida",
+            "icono": "speed"
+          },
+          "no": {
+            "respuesta": "Revisa disponibilidad",
+            "detalle": "cada generación varía",
+            "icono": "search"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es elegir dónde abrir una sucursal, cerca de tus clientes y de tus proveedores. Cada clic abre una pregunta. Las dos primeras ramas cubren las consideraciones del curso, latencia y otros servicios. La última, la disponibilidad, que cambia entre Cloud Run functions y su primera generación. La escalera es una ayuda de estudio para ordenar esas consideraciones, no una regla oficial. DICCIONARIO: según el curso, la infraestructura que ejecuta las funciones está en una región y Google la mantiene disponible en todas sus zonas. Al elegir región, tus consideraciones principales son la latencia y la disponibilidad. Usar servicios en varias ubicaciones puede afectar la latencia y el precio. Cloud Run functions y su primera generación tienen disponibilidad regional distinta. Documentación: https://docs.cloud.google.com/run/docs/locations"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-concurrency",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "¿Cuántas peticiones atiende a la vez una instancia de [[primera generación]]?",
+      "opciones": [
+        {
+          "texto": "Una sola",
+          "correcta": true
+        },
+        {
+          "texto": "Diez"
+        },
+        {
+          "texto": "Mil"
+        }
+      ],
+      "explicacion": "La primera generación atiende una petición por instancia. Cloud Run functions llega a mil, y por eso escala con menos instancias.",
+      "notas": "ESCENARIO: es una caja de supermercado con un solo cajero, un cliente a la vez. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Prepara la lámina de límites y la de concurrencia. DICCIONARIO: tabla de comparación oficial, 1 petición por instancia en la primera generación y hasta 1000 en Cloud Run functions. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c01-limits",
+      "subtema": "Límites",
+      "titular": "Cloud Run functions llega a [[16 GiB]], [[60 minutos]] y 1000 peticiones por instancia",
+      "pregunta": "¿Qué tan grande puede ser una instancia de función hoy?",
+      "kpis": [
+        {
+          "valor": "16 GiB",
+          "etiqueta": "Memoria y 4 vCPU",
+          "evidencia": "Primera generación: 8 GB y 2 vCPU",
+          "color": "azul"
+        },
+        {
+          "valor": "60 min",
+          "etiqueta": "Tiempo en funciones HTTP",
+          "evidencia": "Eventos: hasta 9 min. Primera generación: 9 min",
+          "color": "verde"
+        },
+        {
+          "valor": "1000",
+          "etiqueta": "Peticiones a la vez",
+          "evidencia": "Primera generación: 1 por instancia",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: son las tres medidas de un camión. Cuánta carga cabe, cuánto puede tardar el viaje y cuántos pedidos atiende a la vez. Cada tarjeta entra con un clic. NOTA DEL CURSO: el curso habla de 32 GB y de 10 minutos para eventos, la documentación actual dice 16 GiB y 9 minutos, y es lo que aprendes aquí. DICCIONARIO: tabla de comparación oficial. Cloud Run functions, hasta 16 GiB de memoria y 4 vCPU, tiempo de espera HTTP de hasta 60 minutos, tiempo de espera de eventos de hasta 9 minutos para funciones creadas con la API v2 de Cloud Functions, hasta 1000 peticiones simultáneas por instancia. Primera generación, hasta 8 GB y 2 vCPU, 9 minutos y 1 petición por instancia. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-concurrency",
+      "subtema": "Concurrencia",
+      "caso": true,
+      "mas_alla": true,
+      "titular": "Atender varias peticiones por instancia reduce los arranques en frío en un pico",
+      "criterios": [
+        {
+          "criterio": "Peticiones por instancia",
+          "actual": "Una a la vez",
+          "propuesta": "Hasta 1000 a la vez",
+          "delta": "Más capacidad",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Pico de ventas",
+          "actual": "Una instancia nueva por compra",
+          "propuesta": "Una instancia reparte la carga",
+          "delta": "Menos arranques",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Primeros compradores",
+          "actual": "Esperan el arranque",
+          "propuesta": "Instancias mínimas calientes",
+          "delta": "Menos espera",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: la primera generación es una caja con un solo cajero, cada cliente nuevo necesita otra caja. Cloud Run functions es una caja que atiende a varios clientes a la vez. Cuando Boletería abre la venta, vender recibe muchas compras al mismo tiempo y una instancia puede atender varias. Las filas entran con un clic cada una. Las instancias mínimas mantienen listas algunas instancias aunque no haya tráfico, así quien llega primero no espera el arranque. Las revisiones y el reparto de tráfico los enseña el bloque de despliegue. DICCIONARIO: el curso dice que una instancia puede procesar hasta mil peticiones simultáneas, lo que reduce los arranques en frío y mejora la latencia al escalar. La primera generación atiende 1 petición por instancia. Las instancias mínimas, que mantienen un número de instancias calientes, son una opción de Cloud Run que el curso no cubre aquí. Documentación: https://docs.cloud.google.com/run/docs/configuring/concurrency y https://docs.cloud.google.com/run/docs/configuring/min-instances",
+      "etiqueta_actual": "Primera generación (1 por instancia)",
+      "etiqueta_propuesta": "Cloud Run functions (concurrencia)"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-use-cases",
+      "subtema": "Casos de uso",
+      "titular": "Cuatro casos de uso conectan datos, webhooks, móviles y [[IoT]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Datos",
+          "titulo": "Procesar archivos",
+          "detalle": "Valida y transforma lo que llega a Cloud Storage.",
+          "color_hex": "#4285F4",
+          "icono": "cloud_upload"
+        },
+        {
+          "etiqueta": "HTTP",
+          "titulo": "Webhooks y APIs",
+          "detalle": "Atiende llamadas de sistemas externos.",
+          "color_hex": "#34A853",
+          "icono": "webhook"
+        },
+        {
+          "etiqueta": "Móvil",
+          "titulo": "Backend con Firebase",
+          "detalle": "Reacciona a eventos de Firebase y Firestore.",
+          "color_hex": "#FBBC04",
+          "icono": "person"
+        },
+        {
+          "etiqueta": "Dispositivos",
+          "titulo": "IoT con Pub/Sub",
+          "detalle": "Procesa datos que los aparatos envían.",
+          "color_hex": "#1A73E8",
+          "icono": "device_thermostat"
+        }
+      ],
+      "notas": "ESCENARIO: cuatro puertas por las que entra trabajo a una función. En Boletería ya viste dos, crear-entrada procesa archivos y vender atiende una API. Cada tarjeta entra con un clic. Pregunta clave de examen: relaciona el caso con el tipo, los archivos y mensajes piden eventos y las llamadas externas piden HTTP. DICCIONARIO: casos de uso del curso, procesamiento de datos con eventos de Cloud Storage para validar, transformar y procesar imágenes o video, webhooks y APIs con funciones HTTP, backend móvil que responde a eventos de Firebase y Firestore, e IoT que procesa y guarda datos de dispositivos enviados a Pub/Sub. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+    }
+  ],
+  "quiz": []
+}

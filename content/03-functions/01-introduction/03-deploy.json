@@ -1,0 +1,660 @@
+{
+  "titulo": "Despliegue",
+  "icono": "rocket_launch",
+  "meta": "desplegar desde el código y entender qué pasa",
+  "terminos": [
+    {
+      "termino": "Cloud Build",
+      "definicion": "Servicio que construye tu código en la infraestructura de Google Cloud."
+    },
+    {
+      "termino": "Artifact Registry",
+      "definicion": "Servicio que guarda imágenes de contenedor y paquetes en repositorios privados."
+    },
+    {
+      "termino": "buildpacks",
+      "definicion": "Herramienta que arma una imagen a partir de tu código sin que escribas un Dockerfile."
+    },
+    {
+      "termino": "imagen",
+      "definicion": "Paquete con tu código y lo que necesita para ejecutarse."
+    },
+    {
+      "termino": "cuenta de servicio",
+      "definicion": "Identidad que usa una aplicación en lugar de una persona."
+    },
+    {
+      "termino": "actAs",
+      "definicion": "Permiso para ejecutar algo con la identidad de una cuenta de servicio."
+    },
+    {
+      "termino": "entry point",
+      "definicion": "Nombre de la función de tu código que se ejecuta primero."
+    },
+    {
+      "termino": "runtime",
+      "definicion": "Lenguaje y versión en que corre tu función, por ejemplo Python."
+    },
+    {
+      "termino": "IDE",
+      "definicion": "Programa donde escribes código, como VS Code."
+    },
+    {
+      "termino": "stage bucket",
+      "definicion": "Bucket de Cloud Storage donde se sube tu código al desplegar."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-deploy-ways",
+      "subtema": "Cómo se despliega",
+      "titular": "Una función se despliega desde la [[consola]], gcloud, Cloud Build o Cloud Code",
+      "notas": "ESCENARIO: ya sabes qué es una función. Ahora toca subirla a la nube para que otros la usen. Desplegar es ese paso. El curso nombra cuatro puertas de entrada y todas terminan en lo mismo. Clic 1: la consola de Google Cloud, con su editor en línea. Clic 2: Cloud Build, que despliega desde un archivo de configuración. Clic 3: Cloud Code, un complemento del IDE que crea, despliega e invoca funciones sin salir del editor. Clic 4: la CLI gcloud, un comando desde la terminal. Cloud Code solo se menciona, no se enseña aquí. DICCIONARIO: el despliegue toma el código fuente y la configuración y construye una imagen ejecutable que Cloud Run functions administra por ti. Documentación: https://docs.cloud.google.com/run/docs/deploy-functions y el curso: https://partner.skills.google/paths/82/course_templates/505",
+      "visual": {
+        "icono": "cloud_upload",
+        "color": "azul"
+      },
+      "pasos": [
+        {
+          "titulo": "Consola de Google Cloud",
+          "detalle": "Editor en línea, sin instalar nada.",
+          "icono": "cloud"
+        },
+        {
+          "titulo": "Cloud Build",
+          "detalle": "Despliega desde una canalización.",
+          "icono": "build"
+        },
+        {
+          "titulo": "Cloud Code",
+          "detalle": "Despliega desde tu IDE.",
+          "icono": "code"
+        },
+        {
+          "titulo": "CLI gcloud",
+          "detalle": "Un comando desde tu terminal.",
+          "icono": "terminal"
+        }
+      ],
+      "hallazgo": "Las cuatro puertas llevan al mismo proceso de construcción."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-deploy-roles",
+      "subtema": "Permisos",
+      "caso": true,
+      "titular": "Para desplegar necesitas dos roles: [[Developer]] y Service Account User",
+      "tarjetas": [
+        {
+          "etiqueta": "Rol 1",
+          "titulo": "Cloud Functions Developer",
+          "detalle": "Permite crear y actualizar funciones.",
+          "color_hex": "#4285F4",
+          "icono": "badge"
+        },
+        {
+          "etiqueta": "Rol 2",
+          "titulo": "Service Account User",
+          "detalle": "Permite usar la cuenta con la que corre la función.",
+          "color_hex": "#34A853",
+          "icono": "key"
+        },
+        {
+          "etiqueta": "Dónde",
+          "titulo": "En la cuenta de ejecución",
+          "detalle": "El segundo rol se da sobre esa cuenta de servicio.",
+          "color_hex": "#FBBC04",
+          "icono": "verified_user"
+        }
+      ],
+      "notas": "ESCENARIO: la función corre con una credencial, como un gafete de empleado: la cuenta de servicio. Boletería contrata a Marta para desplegar vender. El primer rol le permite crear y actualizar funciones. El segundo, Service Account User, es el permiso para prestarle ese gafete a la función. Sin él, Marta puede escribir la función pero no puede ponerla a trabajar con esa identidad. Clic 1: Cloud Functions Developer. Clic 2: Service Account User. Clic 3: el segundo rol se concede sobre la cuenta de ejecución, no sobre todo el proyecto. DICCIONARIO: roles/cloudfunctions.developer y roles/iam.serviceAccountUser. El permiso que lo permite es iam.serviceAccounts.actAs. El curso dice Cloud Functions developer o un rol con los mismos permisos. Fuentes: https://docs.cloud.google.com/functions/docs/reference/iam/roles y https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-deploy-predict-identity",
+      "subtema": "Predice",
+      "titular": "No eliges cuenta al desplegar. ¿Con qué [[identidad]] corre la función?",
+      "opciones": [
+        {
+          "texto": "Sin identidad, corre anónima"
+        },
+        {
+          "texto": "La cuenta de Compute Engine por defecto",
+          "correcta": true
+        },
+        {
+          "texto": "La cuenta personal de quien despliega"
+        }
+      ],
+      "explicacion": "Sin elegir otra, la función usa la cuenta de Compute Engine por defecto. Google recomienda una propia con mínimos permisos.",
+      "notas": "ESCENARIO: es como llegar a trabajar sin gafete propio y que te den uno genérico de la empresa. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. La lámina siguiente compara ese gafete con uno propio. DICCIONARIO: por defecto la identidad de servicio es la cuenta de Compute Engine. Fuente: https://docs.cloud.google.com/run/docs/reference/iam/roles"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-runtime-identity",
+      "subtema": "Cuenta de ejecución",
+      "mas_alla": true,
+      "titular": "La cuenta de ejecución por defecto da [[más permisos]] de los necesarios",
+      "criterios": [
+        {
+          "criterio": "Cuenta",
+          "actual": "Por defecto: la cuenta de Compute Engine",
+          "propuesta": "Una cuenta creada por ti",
+          "delta": "Tu control",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Permisos",
+          "actual": "Los que traiga el proyecto",
+          "propuesta": "Solo los que la función usa",
+          "delta": "Mínimos",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: si no eliges nada, la función usa el gafete genérico de la cuenta de Compute Engine. Google recomienda un gafete propio con el mínimo de permisos, hecho a la medida de la función. Clic 1: la cuenta. Clic 2: los permisos. Para vender, esa cuenta solo necesitaría hablar con lo que vender usa. DICCIONARIO: se cambia con la opción de cuenta de servicio al desplegar, y quien despliega necesita actAs sobre ella. Fuente: https://docs.cloud.google.com/run/docs/reference/iam/roles",
+      "etiqueta_actual": "Configuración por defecto",
+      "etiqueta_propuesta": "Buena práctica (mínimo privilegio)"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-build-account-roles",
+      "subtema": "Permisos desde Cloud Build",
+      "mas_alla": true,
+      "titular": "Si Cloud Build despliega por ti, su cuenta necesita [[siete roles]]",
+      "encabezados": [
+        "Rol",
+        "Servicio"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Cloud Functions Developer",
+          "Funciones"
+        ],
+        [
+          "Cloud Run Admin",
+          "Cloud Run"
+        ],
+        [
+          "Storage Admin",
+          "Cloud Storage"
+        ],
+        [
+          "Artifact Registry Writer",
+          "Artifact Registry"
+        ],
+        [
+          "Logs Writer",
+          "Cloud Logging"
+        ],
+        [
+          "Cloud Build Editor",
+          "Cloud Build"
+        ],
+        [
+          "Service Account User",
+          "Cuenta de ejecución"
+        ]
+      ],
+      "notas": "ESCENARIO: cuando automatizas el despliegue, quien despliega ya no es Marta sino Cloud Build, con su propio gafete. Ese gafete necesita permisos en cada puerta que cruza: la función, Cloud Run, el bucket, el repositorio de imágenes, los registros y la propia herramienta. La última fila es el permiso de prestar el gafete de la cuenta de ejecución. DICCIONARIO: la lista sale de la guía oficial para desplegar funciones desde Cloud Build. Fuente: https://docs.cloud.google.com/build/docs/deploying-builds/deploy-functions"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-build-tests-gate",
+      "subtema": "Pruebas antes de desplegar",
+      "mas_alla": true,
+      "titular": "Una canalización de [[Cloud Build]] despliega solo si las pruebas pasan",
+      "archivo": "cloudbuild.yaml",
+      "lineas": [
+        "steps:",
+        "- id: pruebas",
+        "  name: python",
+        "  entrypoint: python",
+        "  args: [\"-m\", \"unittest\"]",
+        "- id: desplegar",
+        "  name: gcr.io/google.com/cloudsdktool/cloud-sdk",
+        "  args: [\"gcloud\", \"functions\", \"deploy\", \"vender\",",
+        "          \"--region=us-central1\", \"--source=.\", \"--trigger-http\"]"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 5,
+          "titulo": "Primero las pruebas",
+          "detalle": "Si este paso falla, la construcción se detiene."
+        },
+        {
+          "desde": 6,
+          "hasta": 9,
+          "titulo": "Luego el despliegue",
+          "detalle": "Espera a los pasos anteriores y usa los roles de la cuenta de Cloud Build."
+        }
+      ],
+      "notas": "ESCENARIO: es un guardia en la puerta. Boletería no quiere lanzar una versión rota de vender justo cuando abren las ventas, así que la canalización prueba primero y despliega después. Clic 1: el paso de pruebas, aquí con unittest de Python como ejemplo propio. Clic 2: el paso que ejecuta gcloud functions deploy, con la misma estructura que muestra la documentación. Quien lo ejecuta es la cuenta de servicio de Cloud Build, la que tiene los roles de la lámina anterior. DICCIONARIO: la página de configuración de pasos dice: By default, build steps run sequentially. Y también: If no values are provided for waitFor, the build step waits for all prior build steps in the build request to complete successfully before running. Por eso un paso de pruebas que falla impide el paso de despliegue. El paso de pruebas del ejemplo es de este mazo, no de la documentación. El paso de despliegue sigue el ejemplo de la guía oficial: name gcr.io/google.com/cloudsdktool/cloud-sdk y args que empiezan con gcloud, functions, deploy. Fuentes: https://docs.cloud.google.com/build/docs/deploying-builds/deploy-functions y https://docs.cloud.google.com/build/docs/configuring-builds/configure-build-step-order"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c01-source-where",
+      "subtema": "De dónde sale el código",
+      "titular": "El código fuente puede venir de cuatro [[lugares]]",
+      "arbol": {
+        "pregunta": "¿Lo escribes en la consola?",
+        "si": {
+          "respuesta": "Editor en línea",
+          "detalle": "Sin flag de origen",
+          "icono": "cloud"
+        },
+        "no": {
+          "pregunta": "¿Está en tu máquina?",
+          "si": {
+            "respuesta": "Carpeta local",
+            "detalle": "--source con la ruta raíz",
+            "icono": "folder"
+          },
+          "no": {
+            "pregunta": "¿Es un zip ya subido?",
+            "si": {
+              "respuesta": "Cloud Storage",
+              "detalle": "--source con la ruta al zip",
+              "icono": "storage"
+            },
+            "no": {
+              "respuesta": "Repositorio",
+              "detalle": "--source con su referencia",
+              "icono": "hub"
+            }
+          }
+        }
+      },
+      "notas": "ESCENARIO: tu código puede estar en pantalla, en tu disco, en un zip en la nube o en un repositorio, y cada escalón de la escalera descarta una opción. Clic 1: editor en línea de la consola. Clic 2: carpeta local, el caso de todos los días. Clic 3: un zip en Cloud Storage con los archivos en la raíz del zip. Si nada de eso, un repositorio, que puede indicar una revisión y una subcarpeta. DICCIONARIO: según el curso, el agente de servicio de Cloud Run functions necesita permiso para leer el bucket, y sobre el repositorio necesita el rol Source Reader. En la primera generación, según el curso, quien despliega necesita leer el bucket. El curso nombra Cloud Source Repositories y repositorios de GitHub o Bitbucket a través de él. Estado actual según Google: Effective June 17, 2024, Cloud Source Repositories isn't available to new customers. Fuente: https://docs.cloud.google.com/source-repositories/docs . Curso: https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-source-local",
+      "subtema": "Carpeta local",
+      "caso": true,
+      "titular": "Desde tu carpeta, [[gcloudignore]] deja fuera lo que no debe subir",
+      "tarjetas": [
+        {
+          "etiqueta": "--source",
+          "titulo": "La carpeta raíz",
+          "detalle": "Apunta a donde está main.py o index.js.",
+          "color_hex": "#4285F4",
+          "icono": "folder"
+        },
+        {
+          "etiqueta": "--stage-bucket",
+          "titulo": "Un bucket opcional",
+          "detalle": "Elige dónde se sube tu código.",
+          "color_hex": "#34A853",
+          "icono": "storage"
+        },
+        {
+          "etiqueta": ".gcloudignore",
+          "titulo": "Lista de exclusión",
+          "detalle": "Evita subir archivos que sobran.",
+          "color_hex": "#EA4335",
+          "icono": "description"
+        }
+      ],
+      "notas": "ESCENARIO: Boletería guarda vender en una carpeta con el código, las pruebas y notas personales. No todo debe viajar a la nube. Es como hacer la maleta: llevas lo necesario. Clic 1: --source dice dónde está la carpeta. Clic 2: --stage-bucket permite elegir el bucket de subida. Clic 3: .gcloudignore lista lo que se queda en casa, con una idea parecida a la de .gitignore. DICCIONARIO: el curso menciona estas tres piezas para el despliegue desde la máquina local. Con el comando actual gcloud run deploy, el código sube al bucket run-sources-PROJECT_ID-REGION. Fuentes: https://docs.cloud.google.com/run/docs/deploy-functions y el curso: https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-deploy-predict-build",
+      "subtema": "Predice",
+      "titular": "Tú subes solo código. ¿Quién lo convierte en una [[imagen]] ejecutable?",
+      "opciones": [
+        {
+          "texto": "Tú, con Docker en tu máquina"
+        },
+        {
+          "texto": "Cloud Build, de forma automática",
+          "correcta": true
+        },
+        {
+          "texto": "Cloud Logging al registrar la subida"
+        }
+      ],
+      "explicacion": "Cloud Build construye la imagen sin que escribas un Dockerfile. Tú solo entregas el código.",
+      "notas": "ESCENARIO: es como llevar la masa a una panadería que la hornea por ti. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. Prepara la lámina siguiente, que dibuja el recorrido completo. DICCIONARIO: el curso dice que el proceso de construcción es automático y no requiere acción tuya. Es necesario que la API de Cloud Build esté habilitada en el proyecto. Fuente: https://docs.cloud.google.com/run/docs/deploy-functions"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c01-build-pipeline",
+      "subtema": "Qué pasa al desplegar",
+      "titular": "Al desplegar, tu código viaja por [[cuatro servicios]] hasta Cloud Run",
+      "nodos": [
+        {
+          "id": "src",
+          "titulo": "Tu carpeta",
+          "icono": "folder"
+        },
+        {
+          "id": "gcs",
+          "titulo": "Cloud Storage",
+          "icono": "storage"
+        },
+        {
+          "id": "cb",
+          "titulo": "Cloud Build",
+          "icono": "build"
+        },
+        {
+          "id": "ar",
+          "titulo": "Artifact Registry",
+          "icono": "deployed_code"
+        },
+        {
+          "id": "run",
+          "titulo": "Cloud Run",
+          "icono": "rocket_launch"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "src",
+          "hasta": "gcs",
+          "evento": "sube el código",
+          "detalle": "queda en un bucket"
+        },
+        {
+          "desde": "gcs",
+          "hasta": "cb",
+          "evento": "entrega el código",
+          "detalle": "empieza la construcción"
+        },
+        {
+          "desde": "cb",
+          "hasta": "ar",
+          "evento": "guarda la imagen",
+          "detalle": "con buildpacks"
+        },
+        {
+          "desde": "ar",
+          "hasta": "run",
+          "evento": "entrega la imagen",
+          "detalle": "el servicio la ejecuta"
+        }
+      ],
+      "notas": "ESCENARIO: imagina la cocina de un restaurante. El pedido llega por la impresora de tickets, un cocinero arma el plato y lo deja en la ventanilla, y el mesero lo lleva a la mesa. Aquí el ticket es tu código y el plato es la imagen. Clic 1: tu carpeta sube al bucket run-sources-PROJECT_ID-REGION. Clic 2: Cloud Build toma el código. Clic 3: usa los buildpacks de Google Cloud para armar la imagen y la guarda en Artifact Registry. Clic 4: Cloud Run toma la imagen cuando necesita ejecutar tu función. DICCIONARIO: con gcloud run deploy la imagen queda en el repositorio cloud-run-source-deploy. Los recursos de la construcción corren en tu proyecto y los registros están en Cloud Logging. Fuentes: https://docs.cloud.google.com/run/docs/deploy-functions y el curso: https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-image-repos",
+      "subtema": "Dónde queda la imagen",
+      "mas_alla": true,
+      "titular": "Cada comando de despliegue guarda su imagen en un [[repositorio]] distinto",
+      "criterios": [
+        {
+          "criterio": "Comando",
+          "actual": "gcloud functions deploy",
+          "propuesta": "gcloud run deploy",
+          "delta": "Recomendado",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Repositorio",
+          "actual": "gcf-artifacts",
+          "propuesta": "cloud-run-source-deploy",
+          "delta": "Otro estante",
+          "delta_color": "azul"
+        }
+      ],
+      "notas": "ESCENARIO: dos puertas de entrada, dos estantes distintos. Si un día buscas la imagen de vender en Artifact Registry, mira el estante que corresponde al comando que usaste. Clic 1: el comando heredado de Cloud Functions frente al actual de Cloud Run. Clic 2: el repositorio de cada uno. DICCIONARIO: gcloud functions deploy se mantiene por compatibilidad. Artifact Registry guarda imágenes de contenedor y paquetes de lenguaje en repositorios privados e integra con Cloud Build. Fuentes: https://docs.cloud.google.com/run/docs/deploy-functions y https://docs.cloud.google.com/functions/docs/building",
+      "etiqueta_actual": "Comando heredado (compatibilidad)",
+      "etiqueta_propuesta": "Comando actual recomendado"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-build-logs",
+      "subtema": "Construcción",
+      "titular": "La construcción corre en tu [[proyecto]] y deja registros que puedes leer",
+      "tarjetas": [
+        {
+          "etiqueta": "Requisito",
+          "titulo": "API de Cloud Build",
+          "detalle": "Debe estar habilitada en el proyecto.",
+          "color_hex": "#4285F4",
+          "icono": "build"
+        },
+        {
+          "etiqueta": "Dónde corre",
+          "titulo": "En tu proyecto",
+          "detalle": "Usa recursos de tu propia cuenta.",
+          "color_hex": "#34A853",
+          "icono": "cloud"
+        },
+        {
+          "etiqueta": "Registros",
+          "titulo": "Cloud Logging",
+          "detalle": "Ahí ves cada paso de la construcción.",
+          "color_hex": "#FBBC04",
+          "icono": "search"
+        }
+      ],
+      "notas": "ESCENARIO: si el plato sale mal, quieres ver el ticket de cocina para saber en qué paso falló. Los registros de la construcción cumplen ese papel. Clic 1: sin la API de Cloud Build habilitada, el despliegue no avanza. Clic 2: todo corre en tu proyecto, no en uno de Google. Clic 3: los registros están en Cloud Logging. DICCIONARIO: ante un error de despliegue, revisa primero los registros de Cloud Build. Fuente: el curso, https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-flags",
+      "subtema": "Opciones del curso",
+      "titular": "El curso despliega con [[gcloud functions deploy]] y seis opciones clave",
+      "encabezados": [
+        "Opción",
+        "Qué indica"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "--gen2",
+          "Crea la función de segunda generación"
+        ],
+        [
+          "--region",
+          "Dónde se despliega"
+        ],
+        [
+          "--runtime",
+          "El lenguaje de la función"
+        ],
+        [
+          "--source",
+          "De dónde sale el código"
+        ],
+        [
+          "--entry-point",
+          "La función o clase que se ejecuta"
+        ],
+        [
+          "Trigger flags",
+          "El tipo de disparador"
+        ]
+      ],
+      "notas": "ESCENARIO: es el formulario de inscripción en forma de comando. Cada opción responde una pregunta: cuál generación, dónde, en qué lenguaje, de dónde sale el código, cuál es la puerta de entrada y qué la despierta. Clic por fila. DICCIONARIO: el curso pide --gen2 para Cloud Run functions. Los disparadores se enseñan en el capítulo 2. Fuentes: https://partner.skills.google/paths/82/course_templates/505 y https://docs.cloud.google.com/functions/docs/deploy"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-deploy-terminal",
+      "subtema": "Comandos",
+      "caso": true,
+      "titular": "Desplegar [[vender]] cuesta un comando, nuevo o heredado",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud run deploy vender \\",
+            "  --source=. \\",
+            "  --function vender \\",
+            "  --base-image python314 \\",
+            "  --region us-central1"
+          ],
+          "titulo": "El comando actual",
+          "detalle": "Con --source=. subes la carpeta actual."
+        },
+        {
+          "comando": [
+            "gcloud functions deploy vender \\",
+            "  --gen2 --region us-central1 \\",
+            "  --runtime python314 --source=. \\",
+            "  --entry-point vender --trigger-http"
+          ],
+          "titulo": "El comando del curso",
+          "detalle": "Sigue funcionando por compatibilidad."
+        }
+      ],
+      "notas": "ESCENARIO: Marta abre Cloud Shell, entra a la carpeta de vender y despliega. Clic 1: el comando actual de la documentación. --source=. es la carpeta actual, la documentación lo escribe también como --source . y es lo mismo, --function es el punto de entrada y --base-image elige el lenguaje, por ejemplo python314 o nodejs24. Clic 2: el comando que enseña el curso, con las opciones de la lámina anterior y --trigger-http para una función HTTP. DICCIONARIO: gcloud functions deploy sigue disponible por compatibilidad. El nombre vender y la región us-central1 son ejemplos de Boletería. El identificador python314 aparece como runtime de Cloud Run functions en https://docs.cloud.google.com/functions/docs/runtime-support . Fuentes: https://docs.cloud.google.com/run/docs/deploy-functions y https://docs.cloud.google.com/functions/docs/deploy Sintaxis de la bandera, --source=SOURCE: https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
+    },
+    {
+      "tipo": "maqueta",
+      "id": "c01-deploy-console",
+      "subtema": "Editor en la consola",
+      "titular": "El editor en línea tiene archivos a la izquierda y [[código]] a la derecha",
+      "ventana": "Cloud Run, editor en línea de una función",
+      "menu": [
+        "Archivos",
+        "Código",
+        "Configuración",
+        "Desplegar"
+      ],
+      "paneles": [
+        {
+          "titulo": "Panel de archivos",
+          "icono": "folder",
+          "detalle": "Elige el archivo fuente"
+        },
+        {
+          "titulo": "Panel de edición",
+          "icono": "code",
+          "detalle": "Escribes el código"
+        },
+        {
+          "titulo": "Botón Deploy",
+          "icono": "cloud_upload",
+          "detalle": "Lanza la construcción"
+        }
+      ],
+      "notas": "ESCENARIO: es un cuaderno con índice. Clic 1: a la izquierda ves los archivos de la función, como main.py y requirements.txt. Clic 2: a la derecha editas el archivo elegido. Clic 3: el botón de desplegar lanza el mismo recorrido de construcción de antes. Esta es una maqueta dibujada con formas, no una captura real: la documentación no trae capturas actuales de funciones. DICCIONARIO: el curso describe el editor con un panel izquierdo para ver y elegir archivos y uno derecho para editar. Los nombres exactos de los botones pueden cambiar. Fuente: el curso, https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-revisions",
+      "subtema": "Revisiones",
+      "mas_alla": true,
+      "caso": true,
+      "titular": "Cada despliegue crea una [[revisión]] y tú decides cuánto tráfico recibe",
+      "encabezados": [
+        "Quieres",
+        "Cómo"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Probar vender sin riesgo",
+          "Desplegar con --no-traffic"
+        ],
+        [
+          "Enviar un 5 por ciento",
+          "gcloud run services update-traffic"
+        ],
+        [
+          "Volver a la versión anterior",
+          "Redirigir el tráfico a esa revisión"
+        ]
+      ],
+      "notas": "ESCENARIO: cada despliegue es una edición nueva de un libro. Las ediciones anteriores siguen en la estantería y tú decides cuál reciben los lectores. Boletería cambia vender justo antes de abrir ventas y no quiere que todos reciban la edición nueva de golpe. Clic 1: --no-traffic crea la revisión sin enviarle visitas. Clic 2: update-traffic reparte un porcentaje, por ejemplo 5 por ciento. Clic 3: si falla, vuelves a la edición anterior redirigiendo el tráfico a esa revisión. DICCIONARIO: las funciones corren como servicios de Cloud Run, así que usan sus revisiones. La página oficial de despliegues graduales dice: Rolling back traffic to a revision updates the routing configuration immediately. Cloud Run does not re-run deployment health checks or verify external dependencies before directing traffic to the revision. Por eso conviene probar la revisión antes de volver a ella. Al desplegar desde código con gcloud run deploy, agrega --function. El laboratorio de este capítulo practica revisiones. Fuente: https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-deploy-predict-notraffic",
+      "subtema": "Predice",
+      "titular": "Despliegas con --no-traffic. ¿Cuántas visitas recibe la [[revisión]] nueva?",
+      "opciones": [
+        {
+          "texto": "Todas, reemplaza a la anterior"
+        },
+        {
+          "texto": "Ninguna hasta que le asignes tráfico",
+          "correcta": true
+        },
+        {
+          "texto": "La mitad, por defecto"
+        }
+      ],
+      "explicacion": "Con --no-traffic la revisión existe pero no recibe visitas. Tú decides cuándo y cuánto tráfico le envías.",
+      "notas": "ESCENARIO: es imprimir la edición nueva y dejarla en la bodega, sin enviarla a las librerías. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la bandera --no-traffic aparece en la guía de despliegues graduales de Cloud Run. Fuente: https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c01-deploy-choose",
+      "subtema": "Elegir cómo desplegar",
+      "titular": "Elegir la puerta de despliegue es una escalera de [[tres preguntas]]",
+      "arbol": {
+        "pregunta": "¿Quieres probar sin instalar nada?",
+        "si": {
+          "respuesta": "Editor de la consola",
+          "detalle": "Escribes y despliegas ahí",
+          "icono": "cloud"
+        },
+        "no": {
+          "pregunta": "¿Trabajas dentro de tu IDE?",
+          "si": {
+            "respuesta": "Cloud Code",
+            "detalle": "Despliega sin salir del IDE",
+            "icono": "code"
+          },
+          "no": {
+            "pregunta": "¿Quieres automatizar cada cambio?",
+            "si": {
+              "respuesta": "Cloud Build",
+              "detalle": "Una canalización despliega",
+              "icono": "build"
+            },
+            "no": {
+              "respuesta": "CLI gcloud",
+              "detalle": "Un comando en terminal",
+              "icono": "terminal"
+            }
+          }
+        }
+      },
+      "notas": "ESCENARIO: la escalera baja un escalón con cada No. Clic 1: si quieres probar rápido sin instalar nada, el editor de la consola. Clic 2: si ya vives en tu IDE, Cloud Code. Clic 3: si quieres que cada cambio se despliegue solo, Cloud Build. Si nada de eso, gcloud. DICCIONARIO: esta escalera es una guía práctica de este mazo y no una regla oficial. El curso solo lista las cuatro opciones. Fuente: el curso, https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c01-deploy-actas-question",
+      "subtema": "Pregunta de práctica",
+      "titular": "Dos frases del enunciado señalan el permiso que falta",
+      "fuente": "Práctica propia",
+      "enunciado": "A developer has the Cloud Functions Developer role. Deploying a function fails with a permission error about acting as the runtime service account. You must fix it with the least privilege. What should you do?",
+      "pistas": [
+        {
+          "frase": "acting as the runtime service account",
+          "nota": "Falta el permiso actAs sobre esa cuenta."
+        },
+        {
+          "frase": "least privilege",
+          "nota": "Se da el rol solo sobre esa cuenta."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Grant Owner on the project."
+        },
+        {
+          "letra": "B",
+          "texto": "Grant Service Account User on the runtime account."
+        },
+        {
+          "letra": "C",
+          "texto": "Grant Storage Admin on the bucket."
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "Service Account User incluye actAs. Concederlo solo sobre la cuenta de ejecución cumple el mínimo privilegio. Owner da demasiado y Storage Admin no resuelve actAs.",
+      "notas": "ESCENARIO: pregunta propia, no del banco oficial. Lee el enunciado y adivina antes del clic. Clic 1: el error habla de actuar como la cuenta de ejecución, o sea actAs. Clic 2: mínimo privilegio, así que el rol se da solo sobre esa cuenta. Clic 3: la respuesta B y el porqué. DICCIONARIO: roles/iam.serviceAccountUser contiene iam.serviceAccounts.actAs. Fuente: https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
+    }
+  ],
+  "quiz": []
+}

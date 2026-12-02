@@ -117,6 +117,9 @@ def quiz_slide(entry: dict[str, Any], question: dict[str, Any], assets: dict[str
     }
     if verified != source:
         lam["respuesta_fuente"] = source
+    for key in ("claves", "resumen"):
+        if entry.get(key):
+            lam[key] = entry[key]
     plain = re.sub(r"\[\[(.+?)\]\]|\{\{(.+?)\}\}", lambda m: m.group(1) or m.group(2), entry["explicacion"])
     notes = [
         f"QUIZ {k} DE {total}. Pregunta {question['number']} del banco de práctica (id {question['id']}), enunciado en inglés como en el examen.",
@@ -152,7 +155,8 @@ def check_entry(entry: dict[str, Any], question: dict[str, Any] | None, where: s
 
 
 SLIDE_MINUTES = {"concepto_visual": 1.5, "codigo_paso": 2.0, "flujo_eventos": 1.5, "arbol_decision": 1.5, "tabla": 1.5,
-                 "quiz": 1.5, "prediccion": 1.0, "mapa_progreso": 0.5, "portadilla_capitulo": 0.3, "pausa": 0.0}
+                 "quiz": 1.5, "prediccion": 1.0, "mapa_progreso": 0.5, "portadilla_capitulo": 0.3, "pausa": 0.0,
+                 "caza_error": 2.0, "terminal_paso": 2.0, "linea_instancias": 1.5, "anatomia_pregunta": 2.0}
 PAUSE_TITLES = ["Pausa corta: el cerebro guarda lo que acabas de ver", "Pausa: levántate antes de seguir",
                 "Pausa activa para volver con la mente fresca"]
 PAUSE_ACTIONS = [
@@ -386,8 +390,9 @@ HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "ic
 
 
 def visible_text(lam: dict[str, Any]) -> str:
-    """The text a slide shows, close to what the template draws. The verbatim exam text of a quiz is left out."""
-    skip = HIDDEN_KEYS | ({"pregunta", "alternativas"} if lam["tipo"] == "quiz" else set())
+    """The text a slide shows, close to what the template draws. The verbatim exam text of a quiz or a question anatomy is left out."""
+    exam = {"quiz": {"pregunta", "alternativas"}, "anatomia_pregunta": {"enunciado", "opciones", "frase"}}
+    skip = HIDDEN_KEYS | exam.get(lam["tipo"], set())
     out: list[str] = []
 
     def walk(value: Any) -> None:
@@ -507,6 +512,66 @@ def print_where(deck: str, numbers: list[int], slides: list[dict[str, Any]]) -> 
         print(f"{deck} #{n} | capítulo: {s['capitulo'] or '-'} | bloque: {s['bloque'] or '-'} | archivo: {s['archivo']} | "
               f"id: {s['id'] or '-'} | tipo: {s['tipo']} | titular: {s['lam'].get('titular', '-')}")
     return status
+
+
+def print_show(deck: str, numbers: list[int], slides: list[dict[str, Any]]) -> int:
+    """Where each slide comes from plus its source fields, without the speaker notes, to edit one slide without
+    reading its whole block file."""
+    status = print_where(deck, numbers, slides)
+    for n in numbers:
+        if 1 <= n <= len(slides):
+            lam = slides[n - 1]["lam"]
+            body = {k: v for k, v in lam.items() if k != "notas" and not k.startswith("_")}
+            print(f"#{n} {json.dumps(body, ensure_ascii=False)}")
+            if lam.get("notas"):
+                print(f"#{n} notas: {len(lam['notas'])} caracteres, omitidas")
+    return status
+
+
+def answer_key(slides: list[dict[str, Any]]) -> list[str]:
+    """One line per prediction, question anatomy and quiz: the answer shown and the start of its explanation,
+    so a reviewer can check that each answer matches its explanation letter by letter."""
+    lines = []
+    for s in slides:
+        lam, kind = s["lam"], s["tipo"]
+        if kind == "prediccion":
+            right = [o["texto"] for o in lam.get("opciones", []) if o.get("correcta")]
+            why = lam.get("explicacion", "")
+        elif kind == "anatomia_pregunta":
+            right = [f"{o['letra']}. {o['texto']}" for o in lam["opciones"] if o["letra"] == lam["respuesta"]]
+            why = lam.get("por_que", "")
+        elif kind in ("quiz", "quiz (question)"):
+            right = [f"{o['letra']}. {o.get('texto', '')}" for o in lam.get("alternativas", []) if o.get("correcta")]
+            why = lam.get("explicacion", "")
+        else:
+            continue
+        lines.append(f"#{s['numero']} {kind} {s['id'] or lam.get('titular', '')[:40]} | respuesta: {' / '.join(right)} | explicación: {why[:140]}")
+    return lines
+
+
+def repeated_images(deck: str, spec: dict[str, Any]) -> list[str]:
+    """A photo used on two slides of one deck looks like a copy and teaches nothing new. Printed as a warning,
+    because decks built before this check still repeat some photos."""
+    seen: dict[str, str] = {}
+    errors = []
+
+    def images(o: Any) -> list[str]:
+        if isinstance(o, dict):
+            return [v for k, v in o.items() if k == "imagen" and isinstance(v, str)] + [i for k, v in o.items() if k != "imagen" for i in images(v)]
+        if isinstance(o, list):
+            return [i for v in o for i in images(v)]
+        return []
+
+    for lam in spec["laminas"]:
+        if lam["tipo"] == "quiz":
+            continue
+        where = lam.get("id") or lam.get("titular", lam["tipo"])[:40]
+        for img in dict.fromkeys(images(lam)):
+            if img in seen:
+                errors.append(f"{deck}: la foto {img} se repite en {seen[img]} y {where}, usa otra foto o un esquema")
+            else:
+                seen[img] = where
+    return errors
 
 
 PROBE_SKIP = ("portada", "agenda", "portadilla_capitulo", "cierre")
@@ -676,6 +741,8 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Solo revisa el contenido, sin renderizar.")
     parser.add_argument("--no-report", action="store_true", help="No escribe docs/reports/.")
     parser.add_argument("--where", help="Localiza láminas por número, por ejemplo 17,42: mazo, capítulo, bloque, archivo, id, tipo y titular. No renderiza.")
+    parser.add_argument("--show", help="Como --where, y además imprime los campos fuente de cada lámina sin las notas. No renderiza.")
+    parser.add_argument("--answers", action="store_true", help="Lista la respuesta y el inicio de la explicación de cada predicción, anatomía y quiz del mazo. No renderiza.")
     parser.add_argument("--probe", action="store_true", help="Renderiza cada lámina sola y lista todos los errores de maquetación a la vez. No escribe .pptx.")
     parser.add_argument("--only", help="Renderiza solo estas láminas por id, por ejemplo c01-a,c01-b, con la portada, la agenda y una portadilla. Requiere --deck y --out.")
     parser.add_argument("--png", action="store_true", help="Con --only, exporta las láminas a PNG con preview_deck.py de la plantilla.")
@@ -697,18 +764,26 @@ def main() -> int:
     if not dirs:
         print(f"No hay mazo '{args.deck}' en content/.", file=sys.stderr)
         return 1
-    if (args.where or args.probe) and len(dirs) > 1:
+    if (args.where or args.show or args.answers or args.probe) and len(dirs) > 1:
         print("Indica el mazo con --deck: los números de lámina son de un solo mazo.", file=sys.stderr)
         return 1
-    if args.where:
+    if args.where or args.show:
+        raw = args.where or args.show
         try:
-            numbers = [int(x) for x in args.where.split(",") if x.strip()]
+            numbers = [int(x) for x in raw.split(",") if x.strip()]
         except ValueError:
-            print(f"--where espera números separados por comas, recibí '{args.where}'.", file=sys.stderr)
+            print(f"--where y --show esperan números separados por comas, recibí '{raw}'.", file=sys.stderr)
             return 1
         origins: list[dict[str, str]] = []
         spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
-        return print_where(dirs[0].name, numbers, numbered_slides(spec, origins, load_renderer()))
+        slides = numbered_slides(spec, origins, load_renderer())
+        return print_show(dirs[0].name, numbers, slides) if args.show else print_where(dirs[0].name, numbers, slides)
+    if args.answers:
+        origins = []
+        spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
+        for line in answer_key(numbered_slides(spec, origins, load_renderer())):
+            print(line)
+        return 0
     if args.only:
         spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
         part, missing = partial_spec(spec, [i.strip() for i in args.only.split(",") if i.strip()])
@@ -742,6 +817,9 @@ def main() -> int:
         return 1 if problems or errors else 0
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
+    for d, spec, _, _ in built:
+        for w in repeated_images(d.name, spec):
+            print(f"AVISO {w}")
     if not args.chapter:
         errors += check_bank_usage([q for _, _, idx, _ in built for q in idx], bank)
     if errors or args.check:

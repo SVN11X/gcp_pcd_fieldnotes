@@ -51,6 +51,10 @@ A chapter file:
 
 The build adds `capitulo` to every slide, the section break before the chapter, and one quiz slide per entry after the chapter's slides, with the pill `Quiz k de N`.
 
+A quiz entry can also carry `resumen` (one Spanish line of up to 25 words that sums up the English scenario, shown as "En corto") and `claves` (up to 3 phrases copied exactly from the English stem that decide the answer, shown blue and underlined from the start). Both help a learner with little English. The owner chose to show them before the answer.
+
+Review tools: `--show 12,34` prints where each slide comes from and its source fields without the notes. `--answers` lists the answer and the start of the explanation of every prediction, question anatomy and quiz, to check they match. `--check` also warns when one photo appears on two slides of a deck.
+
 ## Blocks, rhythm and badges
 
 - A chapter can hold `bloques` instead of `laminas`. A block is `{"titulo", "icono", "meta", "notas", "terminos", "laminas", "quiz"}`. An item of `bloques` can also be a path to a JSON file with one block, relative to the deck folder, so several people write one long chapter at once. Block terms and quiz entries join the chapter's.
@@ -61,7 +65,7 @@ The build adds `capitulo` to every slide, the section break before the chapter, 
 
 ## Slides
 
-- Use the learning types of gcp-pptx-template: `concepto_visual` (photo or `gcloud` terminal with 2 to 4 steps revealed per click), `tarjetas`, `tabla`, `arquitectura`, `capas`, `matriz_capas`, `pilares`, `antes_despues`, `hoja_de_ruta`, `kpi_heroe` and `repaso`. Newer types are `prediccion` (a quick question of the author's own, answered with a click), `flujo_eventos` (events travel between services one per click, layouts `fila` and `estrella`, with an event log), `arbol_decision` (a yes or no tree that opens one question per click) and `codigo_paso` (code with one highlighted block per click). `mapa_progreso` and `pausa` are added by the build and not written by hand.
+- Use the learning types of gcp-pptx-template: `concepto_visual` (photo or `gcloud` terminal with 2 to 4 steps revealed per click), `tarjetas`, `tabla`, `arquitectura`, `capas`, `matriz_capas`, `pilares`, `antes_despues`, `hoja_de_ruta`, `kpi_heroe` and `repaso`. Newer types are `prediccion` (a quick question of the author's own, answered with a click), `flujo_eventos` (events travel between services one per click, layouts `fila` and `estrella`, with an event log), `arbol_decision` (a yes or no tree that opens one question per click) and `codigo_paso` (code with one highlighted block per click). Module 03 added `caza_error` (code with a hidden bug: a hint, then the faulty lines and the fix, one click each), `terminal_paso` (one gcloud command per click with its real output), `linea_instancias` (instance states on lanes over relative time, one bar per click) and `anatomia_pregunta` (an exam style stem whose deciding words light up one per click before the answer). Their fields are in the template guide, `docs/guia-usuario.md`. `mapa_progreso` and `pausa` are added by the build and not written by hand.
 - Every slide has `notas` with a full teaching script: ESCENARIO (what to say, an analogy for a beginner, what appears on each click) and DICCIONARIO (exam details, limits, commands and the official documentation URL).
 - One idea per slide. Title of 14 words at most that states a conclusion, with 1 to 3 key words marked `[[like this]]`. Body of 65 words at most.
 - Give an `id` to every slide a quiz can point to, `cNN-short-name` in English kebab-case, for example `c03-gcs-signed-urls`.

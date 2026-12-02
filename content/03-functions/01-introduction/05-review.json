@@ -1,0 +1,167 @@
+{
+  "titulo": "Repaso",
+  "icono": "school",
+  "meta": "leer preguntas de examen y repasar el capítulo",
+  "notas": "MAPA: bloque 5 de 5, Repaso. ESCENARIO: el cierre del capítulo cambia de juego. Primero repasas con tarjetas, luego lees dos preguntas tipo examen como un detective, buscando las frases que deciden la respuesta. Al final viene el quiz del banco.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c01-review-predict-revision",
+      "subtema": "Predice",
+      "titular": "Despliegas otra vez con una variable nueva: ¿qué pasa con la [[revisión]]?",
+      "opciones": [
+        {
+          "texto": "Se edita la revisión que ya corría"
+        },
+        {
+          "texto": "Nace una revisión nueva que recibe el tráfico",
+          "correcta": true
+        },
+        {
+          "texto": "Se borra la función y se crea otra"
+        }
+      ],
+      "explicacion": "Cada despliegue crea una revisión nueva e inmutable. Por defecto la última revisión recibe todo el tráfico, y la anterior queda disponible para volver.",
+      "notas": "ESCENARIO: piensa en las ediciones de un libro: la segunda edición no borra la primera, solo pasa a ser la que se vende. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: según el laboratorio del capítulo, cada despliegue o redespliegue crea automáticamente una revisión nueva del servicio de Cloud Run, las revisiones son inmutables y la última desplegada recibe el 100 por ciento del tráfico. Documentación: https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c01-review-cards",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué haces con una [[función]] en cada caso?",
+      "preguntas": [
+        {
+          "pregunta": "Procesar cada archivo nuevo de un bucket",
+          "respuesta": "Función de eventos con disparador de Cloud Storage."
+        },
+        {
+          "pregunta": "Probar una función sin desplegarla",
+          "respuesta": "Correrla con el Functions Framework en tu máquina."
+        },
+        {
+          "pregunta": "Desplegar con una cuenta de ejecución propia",
+          "respuesta": "Tener Service Account User sobre esa cuenta."
+        },
+        {
+          "pregunta": "Volver a la versión anterior",
+          "respuesta": "Mandar el tráfico a la revisión previa."
+        }
+      ],
+      "notas": "ESCENARIO: juego de tarjetas. Lee la situación, responde en voz alta y recién entonces haz clic. Primer clic: un archivo nuevo es un evento, así que va una función de eventos con disparador de Cloud Storage. Segundo: el Functions Framework corre la función en tu máquina, en el puerto 8080. Tercero: para desplegar con una cuenta de servicio propia necesitas Service Account User sobre ella. Cuarto: cada despliegue crea una revisión, y puedes devolver el tráfico a la anterior. Si dudas, vuelve al bloque de tipos y código o al de despliegue. DICCIONARIO: pruebas locales: https://docs.cloud.google.com/run/docs/local-dev-functions. Permisos de despliegue: https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c01-anatomy-trigger",
+      "subtema": "Anatomía de pregunta",
+      "caso": true,
+      "titular": "Tres frases del enunciado eligen una función de [[eventos]]",
+      "fuente": "Práctica propia",
+      "enunciado": "A ticketing startup stores each paid order as a JSON file in a Cloud Storage bucket. For every new file, it must create a ticket with a QR code. The team wants the least operational effort and to pay only when orders arrive. What should they do?",
+      "pistas": [
+        {
+          "frase": "For every new file",
+          "nota": "Algo pasa en el bucket: es un evento, no una petición de un usuario."
+        },
+        {
+          "frase": "least operational effort",
+          "nota": "Nada de servidores propios: un servicio sin servidor."
+        },
+        {
+          "frase": "pay only when orders arrive",
+          "nota": "Escala a cero: sin pedidos no hay costo."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Run a cron job on a Compute Engine VM that lists the bucket every minute."
+        },
+        {
+          "letra": "B",
+          "texto": "Deploy an HTTP function that the website calls after each upload."
+        },
+        {
+          "letra": "C",
+          "texto": "Deploy an event-driven function with a Cloud Storage trigger."
+        },
+        {
+          "letra": "D",
+          "texto": "Run a GKE deployment that polls the bucket."
+        }
+      ],
+      "respuesta": "C",
+      "por_que": "El disparador de Cloud Storage despierta la función con cada archivo nuevo, sin servidores propios y sin costo mientras no llegan pedidos.",
+      "notas": "ESCENARIO: es la pieza crear-entrada de Boletería escrita como pregunta de examen. Lee el enunciado completo antes del primer clic. Primer clic: For every new file, algo ocurre en el bucket, así que es un evento. Segundo: least operational effort descarta las opciones con máquinas o clústeres que administras tú. Tercero: pay only when orders arrive pide escalar a cero. Cuarto clic: la opción C. A revisa el bucket cada minuto aunque no haya pedidos. B depende de que la web avise y deja huecos si falla. D mantiene un clúster encendido. DICCIONARIO: las funciones de Cloud Storage reaccionan a eventos como finalize, delete, archive y metadata update, según el laboratorio del capítulo. Comparación de funciones: https://docs.cloud.google.com/run/docs/functions/comparison"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c01-anatomy-managed",
+      "subtema": "Anatomía de pregunta",
+      "titular": "A veces la mejor función es la que [[no escribes]]",
+      "fuente": "Banco de preguntas, 25 (módulo 01)",
+      "enunciado": "You want to notify on-call engineers about a service degradation in production while minimizing development time. What should you do?",
+      "pistas": [
+        {
+          "frase": "service degradation in production",
+          "nota": "Medir la salud de un servicio es trabajo de Cloud Monitoring."
+        },
+        {
+          "frase": "minimizing development time",
+          "nota": "Si un producto gestionado ya lo hace, no escribas código."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Use Cloud Function to monitor resources and raise alerts."
+        },
+        {
+          "letra": "B",
+          "texto": "Use Cloud Pub/Sub to monitor resources and raise alerts."
+        },
+        {
+          "letra": "C",
+          "texto": "Use Stackdriver Error Reporting to capture errors and raise alerts."
+        },
+        {
+          "letra": "D",
+          "texto": "Use Stackdriver Monitoring to monitor resources and raise alerts."
+        }
+      ],
+      "respuesta": "D",
+      "por_que": "Cloud Monitoring, antes Stackdriver, mide los recursos y dispara alertas sin escribir código. Una función sería código extra que mantener.",
+      "notas": "ESCENARIO: repaso espaciado. Esta pregunta ya apareció en el quiz del módulo 01, capítulo de observabilidad, y vuelve días después para fijarla. Primer clic: service degradation habla de salud de un servicio, lo que mide Cloud Monitoring. Segundo: minimizing development time pide no programar. Tercer clic: D. A obliga a escribir y mantener una función. B, Pub/Sub, mueve mensajes pero no mide nada. C, Error Reporting, agrupa errores pero no mide la degradación de recursos. La lección del capítulo: una función es código propio, úsala cuando ningún producto gestionado resuelve el problema. DICCIONARIO: Stackdriver es el nombre antiguo de la suite de observabilidad, hoy Cloud Monitoring y Cloud Logging. Alertas: https://cloud.google.com/monitoring/alerts"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-review-takeaways",
+      "subtema": "Lo que te llevas",
+      "titular": "Cuatro ideas del capítulo sostienen todo el [[módulo]]",
+      "tarjetas": [
+        {
+          "titulo": "Una tarea, un evento",
+          "detalle": "Una función hace una sola cosa cuando llega una petición o un evento.",
+          "icono": "functions"
+        },
+        {
+          "titulo": "Corre en Cloud Run",
+          "detalle": "Cada función es un servicio de Cloud Run con revisiones.",
+          "icono": "deployed_code"
+        },
+        {
+          "titulo": "Del código al servicio",
+          "detalle": "Cloud Build arma la imagen y Artifact Registry la guarda.",
+          "icono": "build"
+        },
+        {
+          "titulo": "Prueba antes de subir",
+          "detalle": "El Functions Framework la corre en tu máquina.",
+          "icono": "science"
+        }
+      ],
+      "notas": "ESCENARIO: resumen del video de repaso del submódulo, en cuatro tarjetas que entran con cada clic. Primera: una función tiene un solo propósito y despierta con una petición HTTP o un evento. Segunda: hoy cada función es un servicio de Cloud Run, por eso tiene revisiones y tráfico dividido. Tercera: al desplegar, Cloud Build construye una imagen y Artifact Registry la guarda. Cuarta: pruebas locales con el Functions Framework antes de desplegar. Ahora viene el quiz. DICCIONARIO: el repaso del curso cita además los casos de uso, webhooks, APIs y procesamiento de datos, y los entornos de ejecución de Node.js, Python y Go. Documentación: https://docs.cloud.google.com/run/docs/functions-with-run"
+    }
+  ],
+  "quiz": []
+}
