@@ -387,8 +387,9 @@ HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "ic
 
 
 def visible_text(lam: dict[str, Any]) -> str:
-    """The text a slide shows, close to what the template draws. The verbatim exam text of a quiz is left out."""
-    skip = HIDDEN_KEYS | ({"pregunta", "alternativas"} if lam["tipo"] == "quiz" else set())
+    """The text a slide shows, close to what the template draws. The verbatim exam text of a quiz or a question anatomy is left out."""
+    exam = {"quiz": {"pregunta", "alternativas"}, "anatomia_pregunta": {"enunciado", "opciones", "frase"}}
+    skip = HIDDEN_KEYS | exam.get(lam["tipo"], set())
     out: list[str] = []
 
     def walk(value: Any) -> None:
