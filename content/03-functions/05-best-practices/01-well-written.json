@@ -1,0 +1,502 @@
+{
+  "titulo": "Bien escritas",
+  "icono": "verified_user",
+  "meta": "escribir funciones seguras de repetir, que terminan y dejan rastro",
+  "terminos": [
+    {
+      "termino": "idempotente",
+      "definicion": "Que repetirla da el mismo resultado que hacerla una vez."
+    },
+    {
+      "termino": "ID del evento",
+      "definicion": "Código único que identifica cada evento recibido."
+    },
+    {
+      "termino": "Cloud Logging",
+      "definicion": "Servicio que guarda y busca los registros de tus funciones."
+    },
+    {
+      "termino": "Error Reporting",
+      "definicion": "Servicio que agrupa los errores de tus aplicaciones."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-idempotent-elevator",
+      "subtema": "Idempotencia",
+      "titular": "Una función [[idempotente]] da el mismo resultado aunque la llamen dos veces",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Pulsas el botón",
+            "icono": "person"
+          },
+          {
+            "texto": "Lo pulsas otra vez",
+            "icono": "history"
+          },
+          {
+            "texto": "Un solo viaje",
+            "icono": "check_circle",
+            "nota": "El ascensor ya venía"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Mismo resultado",
+          "detalle": "Dos llamadas dejan el mismo estado final.",
+          "icono": "check_circle"
+        },
+        {
+          "titulo": "Se puede reintentar",
+          "detalle": "Si falla a medias, repites sin miedo.",
+          "icono": "history"
+        },
+        {
+          "titulo": "Llegan duplicados",
+          "detalle": "Un evento puede entregarse más de una vez.",
+          "icono": "call_split"
+        }
+      ],
+      "hallazgo": "como el botón del ascensor: pulsarlo dos veces no llama dos ascensores.",
+      "notas": "ESCENARIO: piensa en el botón del ascensor. Si lo pulsas diez veces, viene un solo ascensor. Una función idempotente se comporta así: llamarla dos veces deja el mismo resultado que llamarla una. Es la primera buena práctica porque los reintentos y los eventos duplicados se apoyan en ella. Clic 1: mismo resultado. Clic 2: gracias a eso puedes reintentar una invocación que falló a medias. Clic 3: en la nube los duplicados ocurren de verdad, las dos láminas siguientes lo muestran. DICCIONARIO: cita oficial, Your functions should produce the same result even if they are called multiple times. This lets you retry an invocation if the previous invocation fails part way through your code. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso la enseña igual en el vídeo de buenas prácticas."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-predict-twice",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "El mismo evento llega dos veces a [[crear-entrada]]. ¿Cuántas entradas debe quedar?",
+      "opciones": [
+        {
+          "texto": "Dos, una por llegada"
+        },
+        {
+          "texto": "Una sola",
+          "correcta": true
+        },
+        {
+          "texto": "Ninguna, se descartan ambas"
+        }
+      ],
+      "explicacion": "El pedido es uno solo. Eventarc entrega al menos una vez, así que la función debe ignorar el segundo aviso.",
+      "notas": "ESCENARIO: en Boletería, crear-entrada se despierta cuando llega el archivo de un pedido pagado. Si el mismo aviso llega dos veces y la función crea dos entradas, alguien paga una y recibe dos. Pide que respondan en voz alta. Clic 1: marca la correcta. Clic 2: explica por qué. DICCIONARIO: cita oficial de Eventarc, Because of at-least-once delivery, your event handler might receive duplicate events. It is a best practice to design your handlers to be idempotent. https://docs.cloud.google.com/eventarc/docs/retry-events"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-idempotent-code",
+      "subtema": "Código",
+      "caso": true,
+      "titular": "El [[ID del evento]] sirve de clave para no crear la entrada dos veces",
+      "archivo": "main.py",
+      "lineas": [
+        "@functions_framework.cloud_event",
+        "def crear_entrada(cloud_event):",
+        "    clave = cloud_event[\"id\"]",
+        "    if ya_procesado(clave):",
+        "        return",
+        "    emitir_entrada(cloud_event.data)",
+        "    marcar_procesado(clave)"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "La clave",
+          "detalle": "Cada evento trae un ID propio."
+        },
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Ya lo vi",
+          "detalle": "Si el ID está guardado, sale sin hacer nada."
+        },
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "Primera vez",
+          "detalle": "Crea la entrada y guarda el ID."
+        }
+      ],
+      "notas": "ESCENARIO: es el portero de Boletería con una lista de pedidos ya atendidos. Antes de crear la entrada mira si el ID del evento ya está en la lista. Clic 1: la clave. Clic 2: si ya estaba, la función termina sin repetir el trabajo. Clic 3: si es nueva, crea la entrada y anota el ID. DICCIONARIO: ya_procesado, emitir_entrada y marcar_procesado son funciones de ejemplo propias que guardarían el ID en una base de datos. Cita oficial, If you are using such an API, you should use the event ID as the idempotency key. https://docs.cloud.google.com/eventarc/docs/retry-events El decorador cloud_event viene del Functions Framework, como en c01-event-code."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-predict-no-response",
+      "subtema": "Predice",
+      "titular": "Una función [[HTTP]] termina su código sin enviar respuesta. ¿Qué pasa con la factura?",
+      "opciones": [
+        {
+          "texto": "Google responde 200 por ti"
+        },
+        {
+          "texto": "Se cobra solo lo que ejecutó el código"
+        },
+        {
+          "texto": "Corre hasta el timeout y se cobra todo",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Sin respuesta, la función sigue activa hasta agotar su tiempo límite. Se cobra el tiempo límite completo.",
+      "notas": "ESCENARIO: es como abrir la caja de una tienda y no cobrar nunca al cliente: la caja queda abierta esperando. Primero predicen, luego ven la tabla siguiente. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, Failing to do so can result in your function executing until timeout. If this occurs, you will be charged for the entire timeout time. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c05-always-end",
+      "subtema": "Terminar bien",
+      "caso": true,
+      "titular": "Cada tipo de función debe [[terminar]] de una forma clara",
+      "encabezados": [
+        "Tipo",
+        "Cómo termina",
+        "Ejemplo en Boletería"
+      ],
+      "col_destacada": 1,
+      "filas": [
+        [
+          "HTTP",
+          "Devuelve una respuesta",
+          "vender devuelve la reserva"
+        ],
+        [
+          "De eventos",
+          "Retorna un valor, o llega al final",
+          "crear-entrada llega al final del código"
+        ],
+        [
+          "Ambas",
+          "Nunca llaman a sys.exit",
+          "Ninguna sale a la fuerza"
+        ]
+      ],
+      "notas": "ESCENARIO: una función bien escrita siempre cierra la puerta al salir. En la HTTP, la puerta es la respuesta. En la de eventos, es el return, que puede ser implícito si el código llega al final. Las filas entran solas, léelas de izquierda a derecha. DICCIONARIO: cita oficial, Do not use sys.exit(). HTTP functions should explicitly return a response as a string, and event-driven functions will exit once they return a value (either implicitly or explicitly). https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso menciona también process.exit en Node.js. La columna de ejemplos es propia."
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c05-sys-exit",
+      "subtema": "Caza el error",
+      "caso": true,
+      "titular": "Salir con [[sys.exit]] no es la forma de terminar una función HTTP",
+      "archivo": "main.py",
+      "pista": "Mira cómo termina la función cuando falta la entrada.",
+      "lineas": [
+        "import sys",
+        "import functions_framework",
+        "",
+        "@functions_framework.http",
+        "def vender(request):",
+        "    entrada = request.args.get(\"entrada\")",
+        "    if entrada is None:",
+        "        sys.exit(1)",
+        "    return f\"Reservada: {entrada}\""
+      ],
+      "error": {
+        "desde": 7,
+        "hasta": 8,
+        "titulo": "Sale a la fuerza",
+        "detalle": "La función no devuelve respuesta. La documentación pide no usar sys.exit."
+      },
+      "arreglo": {
+        "lineas": [
+          "    if entrada is None:",
+          "        return (\"Falta la entrada\", 400)"
+        ],
+        "titulo": "Devuelve una respuesta",
+        "detalle": "Un return con código 400 termina bien y le dice al comprador qué falló."
+      },
+      "notas": "ESCENARIO: es como un cajero que, al ver un billete falso, apaga la tienda entera en vez de decirle al cliente que lo rechaza. Primero deja que busquen. Clic 1: marca el sys.exit. Clic 2: el return con un 400, la respuesta que explica el problema. DICCIONARIO: cita oficial, Do not use sys.exit(). HTTP functions should explicitly return a response as a string. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El código es un ejemplo propio. Elegir el estado 400 es decisión del ejemplo, la página no lo exige."
+    },
+    {
+      "tipo": "linea_instancias",
+      "id": "c05-background-timeline",
+      "subtema": "Segundo plano",
+      "caso": true,
+      "titular": "El trabajo en [[segundo plano]] se congela al responder y despierta después",
+      "eje": "Tiempo relativo",
+      "carriles": [
+        {
+          "id": "a",
+          "titulo": "Instancia de vender"
+        }
+      ],
+      "tramos": [
+        {
+          "carril": "a",
+          "desde": 0,
+          "hasta": 2,
+          "estado": "atiende",
+          "etiqueta": "Invocación 1",
+          "detalle": "Lanza una tarea y responde."
+        },
+        {
+          "carril": "a",
+          "desde": 2,
+          "hasta": 5,
+          "estado": "ociosa",
+          "etiqueta": "Sin CPU",
+          "detalle": "La tarea no avanza tras la respuesta."
+        },
+        {
+          "carril": "a",
+          "desde": 5,
+          "hasta": 7,
+          "estado": "atiende",
+          "etiqueta": "Invocación 2",
+          "detalle": "La tarea despierta y estorba."
+        }
+      ],
+      "notas": "ESCENARIO: es el mensajero de c01-background-bug. Lo mandas con una carta y cierras la tienda: se queda congelado en la puerta. Al abrir otra vez, reanuda su camino en medio de otro cliente. Clic 1: la invocación termina con una tarea suelta. Clic 2: sin CPU, no progresa. Clic 3: la siguiente invocación en el mismo entorno la revive. DICCIONARIO: cita oficial, Any code run after graceful termination cannot access the CPU and will not make any progress. y when a subsequent invocation is executed in the same environment, your background activity resumes, interfering with the new invocation. https://docs.cloud.google.com/run/docs/tips/functions-best-practices Matiz oficial: con facturación basada en instancia puedes hacer trabajo fuera de las peticiones y seguir con CPU, https://docs.cloud.google.com/run/docs/tips/general"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-temp-files",
+      "subtema": "Archivos temporales",
+      "mas_alla": true,
+      "titular": "Los archivos en el directorio temporal gastan la [[memoria]] de la función",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Escribes un archivo",
+            "icono": "description"
+          },
+          {
+            "texto": "Ocupa memoria",
+            "icono": "tune"
+          },
+          {
+            "texto": "Sigue ahí",
+            "icono": "history",
+            "nota": "A veces persiste"
+          },
+          {
+            "texto": "Memoria llena",
+            "icono": "bug_report"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Es memoria",
+          "detalle": "El disco temporal vive en la memoria de la función.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Persiste",
+          "detalle": "Los archivos pueden seguir en la siguiente invocación.",
+          "icono": "history"
+        },
+        {
+          "titulo": "Bórralos",
+          "detalle": "Si no, llega el error de memoria y otro arranque en frío.",
+          "icono": "check_circle"
+        }
+      ],
+      "hallazgo": "borra cada archivo temporal que tu código cree antes de terminar.",
+      "notas": "ESCENARIO: es una pizarra pequeña que compartes con el programa. Cada archivo temporal ocupa un pedazo y, si no lo borras, el siguiente turno lo encuentra. Clic 1: el directorio temporal es memoria. Clic 2: puede sobrevivir entre invocaciones. Clic 3: bórralo. DICCIONARIO: cita oficial, Local disk storage in the temporary directory is an in-memory filesystem. Files that you write consume memory available to your function, and sometimes persist between invocations. Failing to explicitly delete these files may eventually lead to an out-of-memory error and a subsequent cold start. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso lo cuenta igual, con la idea de borrar los archivos que tu código crea."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-myth-basics",
+      "subtema": "Mito o realidad",
+      "titular": "Tres ideas sobre funciones bien escritas que conviene [[revisar]]",
+      "frases": [
+        {
+          "frase": "Escribir en /tmp no gasta memoria, va al disco.",
+          "veredicto": "mito",
+          "motivo": "El directorio temporal es un sistema de archivos en memoria."
+        },
+        {
+          "frase": "Una función HTTP sin respuesta se cobra hasta su timeout.",
+          "veredicto": "realidad",
+          "motivo": "Se cobra el tiempo límite completo."
+        },
+        {
+          "frase": "Una excepción sin capturar causa arranques en frío después.",
+          "veredicto": "realidad",
+          "motivo": "Fuerza instancias nuevas en futuras invocaciones."
+        }
+      ],
+      "notas": "ESCENARIO: tres frases que un principiante cree o duda. Pide que digan mito o realidad antes del clic. Clic 1: /tmp es memoria. Clic 2: sí se cobra todo el timeout. Clic 3: una excepción sin capturar fuerza arranques en frío. DICCIONARIO: citas oficiales, Files that you write consume memory available to your function. Failing to do so can result in your function executing until timeout. If this occurs, you will be charged for the entire timeout time. do not throw uncaught exceptions, because they force cold starts in future invocations. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-handle-errors",
+      "subtema": "Errores",
+      "titular": "Captura la [[excepción]] y responde, en vez de dejar que mate la instancia",
+      "etiqueta_actual": "Qué evitar",
+      "etiqueta_propuesta": "Qué hacer",
+      "criterios": [
+        {
+          "criterio": "Excepción",
+          "actual": "Dejarla sin capturar",
+          "propuesta": "Capturarla y registrarla",
+          "delta": "Sin arranque en frío",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Salida",
+          "actual": "Cerrar con sys.exit",
+          "propuesta": "Devolver o retornar",
+          "delta": "Cierre limpio",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Función HTTP",
+          "actual": "Callar el error",
+          "propuesta": "Responder con un estado HTTP",
+          "delta": "El cliente se entera",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: dos formas de reaccionar a un tropiezo en la tienda. Dejar que el cajero se desplome o atrapar el problema y avisar al cliente. Las filas entran solas. DICCIONARIO: cita oficial, In languages that use exception handling, do not throw uncaught exceptions, because they force cold starts in future invocations. https://docs.cloud.google.com/run/docs/tips/functions-best-practices La tercera fila viene del curso, que pide a las funciones HTTP responder con un estado adecuado al tipo de error. La página vigente que consulté no lo repite, por eso es una recomendación del curso."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-predict-logs",
+      "subtema": "Predice",
+      "titular": "Tu función escribe con [[print]] y no configuraste nada. ¿Dónde aparece el texto?",
+      "opciones": [
+        {
+          "texto": "En ningún lado, hay que instalar un agente"
+        },
+        {
+          "texto": "En Cloud Logging, ya configurado",
+          "correcta": true
+        },
+        {
+          "texto": "Solo en tu correo"
+        }
+      ],
+      "explicacion": "La salida estándar y la de error llegan a Cloud Logging de forma automática, sin configuración.",
+      "notas": "ESCENARIO: la función habla en voz alta y alguien lo anota en un cuaderno sin que lo pidas. Pregunta antes de mostrar el esquema. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, Most developers are expected to write logs using standard output and standard error. https://docs.cloud.google.com/run/docs/logging El curso dice lo mismo: los registros en la salida estándar o de error aparecen solos en la consola."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-logs-flow",
+      "subtema": "Registros",
+      "disposicion": "estrella",
+      "caso": true,
+      "titular": "Los registros y los errores de [[vender]] llegan solos a Google Cloud",
+      "nodos": [
+        {
+          "id": "fn",
+          "titulo": "vender",
+          "detalle": "Tu función",
+          "icono": "confirmation_number"
+        },
+        {
+          "id": "log",
+          "titulo": "Cloud Logging",
+          "detalle": "Todos los registros",
+          "icono": "description"
+        },
+        {
+          "id": "er",
+          "titulo": "Error Reporting",
+          "detalle": "Errores agrupados",
+          "icono": "bug_report"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "fn",
+          "hasta": "log",
+          "evento": "print o stderr",
+          "detalle": "sin configurar nada"
+        },
+        {
+          "desde": "fn",
+          "hasta": "er",
+          "evento": "excepción",
+          "detalle": "con su traza de pila"
+        }
+      ],
+      "notas": "ESCENARIO: la función escribe en un cuaderno con solo hablar. Todo lo que imprime en la salida estándar o de error aparece en Cloud Logging, y las excepciones con traza de pila aparecen en Error Reporting, sin instalar nada. Clic 1: los registros. Clic 2: las excepciones. DICCIONARIO: citas oficiales, Most developers are expected to write logs using standard output and standard error. https://docs.cloud.google.com/run/docs/logging y Cloud Run automatically integrates with Error Reporting with no setup or configuration required. https://docs.cloud.google.com/run/docs/error-reporting"
+    },
+    {
+      "tipo": "maqueta",
+      "id": "c05-error-reporting-console",
+      "subtema": "Consola",
+      "titular": "[[Error Reporting]] agrupa los errores y te avisa cuando ocurren",
+      "ventana": "Error Reporting, errores de funciones",
+      "menu": [
+        "Errores",
+        "Grupos",
+        "Avisos"
+      ],
+      "paneles": [
+        {
+          "titulo": "Excepciones capturadas",
+          "icono": "bug_report",
+          "detalle": "Las que traen traza de pila"
+        },
+        {
+          "titulo": "Se agrupan",
+          "icono": "folder",
+          "detalle": "Un error repetido ocupa un solo grupo"
+        },
+        {
+          "titulo": "Te avisan",
+          "icono": "sensors",
+          "detalle": "Notificación cuando ocurren"
+        }
+      ],
+      "notas": "ESCENARIO: es la bandeja de fallos de Boletería. En vez de revisar mil líneas de registro, ves los errores agrupados y recibes un aviso. La pantalla es una maqueta, no una captura real. Cada panel entra con un clic. DICCIONARIO: el curso dice que las excepciones se agregan y se ven en la consola, y que puedes recibir avisos cuando ocurren. Cita oficial, All exceptions that include a stack trace in Error Reporting-supported languages, and that are sent to stdout, stderr, or to other logs. https://docs.cloud.google.com/run/docs/error-reporting"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c05-local-test",
+      "subtema": "Prueba local",
+      "mas_alla": true,
+      "titular": "Probar en tu equipo es más rápido que desplegar para cada [[prueba]]",
+      "titulo": "Terminal del equipo",
+      "pasos": [
+        {
+          "comando": "pip3 install functions-framework",
+          "titulo": "Instalar",
+          "detalle": "Trae el Functions Framework."
+        },
+        {
+          "comando": "functions-framework --target=vender",
+          "titulo": "Arrancar",
+          "detalle": "Sirve la función en localhost:8080."
+        },
+        {
+          "comando": "curl localhost:8080",
+          "titulo": "Llamar",
+          "detalle": "Desde otra terminal, ve la respuesta."
+        },
+        {
+          "comando": "gcloud functions call vender",
+          "titulo": "Solo para pruebas",
+          "detalle": "Llama a la función ya desplegada."
+        }
+      ],
+      "notas": "ESCENARIO: probar desplegando es como hornear un pastel entero para saber si tiene sal. En tu equipo pruebas en segundos. Es lo mismo de c01-local-framework. Clic 1: instalar. Clic 2: arrancar en el puerto 8080. Clic 3: llamar con curl. Clic 4: gcloud functions call llama a una función desplegada y sirve para pruebas, no para producción. DICCIONARIO: el curso dice que para probar debes desplegar y esperar los registros, y que probar en local es mucho más rápido. Cita oficial, You can develop and test functions locally using Functions Framework. https://docs.cloud.google.com/run/docs/local-dev-functions Sobre gcloud functions call: It is intended for testing and debugging and should not be used in production, y tiene una cuota limitada que no se puede aumentar. https://docs.cloud.google.com/sdk/gcloud/reference/functions/call Recomendación oficial extra, fijar la versión del Functions Framework en tu gestor de paquetes. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c05-recall-written",
+      "subtema": "Repaso",
+      "titular": "Repasa las tres reglas de una función [[bien escrita]]",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué significa idempotente?",
+          "respuesta": "Llamarla dos veces da el mismo resultado."
+        },
+        {
+          "pregunta": "¿Cómo debe terminar una función HTTP?",
+          "respuesta": "Devolviendo siempre una respuesta."
+        },
+        {
+          "pregunta": "¿Dónde ves los errores sin configurar nada?",
+          "respuesta": "En Error Reporting y Cloud Logging."
+        }
+      ],
+      "notas": "ESCENARIO: antes de seguir, tapa la respuesta y contesta de memoria. Es práctica de recuperación: recordar sin mirar fija mejor que releer. Las preguntas entran solas y las respuestas aparecen una a una. DICCIONARIO: resumen del bloque con las citas de las láminas c05-idempotent-elevator, c05-always-end y c05-logs-flow. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    }
+  ],
+  "quiz": []
+}

@@ -1,0 +1,170 @@
+{
+  "notas_portadilla": "PORTADILLA: Buenas prácticas. ESCENARIO: una función bien hecha se parece a un calentador de agua con su llama piloto. Funciona sin que nadie la vigile, no se enciende dos veces por el mismo botón y no gasta de más. Este capítulo reúne los hábitos que separan una función que apenas funciona de una que aguanta el día de ventas de Boletería: escribirla bien, arrancar más rápido, reintentar sin bucles y ajustar recursos y escalado. Al final cierra el curso. DICCIONARIO: las prácticas salen de https://docs.cloud.google.com/run/docs/tips/functions-best-practices y del vídeo del curso. Donde el curso quedó atrás, la nota de cada lámina lo dice en una línea.",
+  "terminos": [
+    {
+      "termino": "QR",
+      "definicion": "Código de barras cuadrado que una cámara o un escáner lee en un instante."
+    }
+  ],
+  "bloques": [
+    "05-best-practices/01-well-written.json",
+    "05-best-practices/02-cold-starts.json",
+    "05-best-practices/03-retries.json",
+    "05-best-practices/04-resources.json",
+    "05-best-practices/05-closing.json"
+  ],
+  "quiz": [
+    {
+      "id": "m03-c5-q1",
+      "titular": "¿Cómo frenas reintentos sin fin mientras arreglas un bug?",
+      "resumen": "Una función de eventos con un bug falla siempre y los reintentos repiten el mismo evento con más costo.",
+      "claves": [
+        "every execution fail",
+        "runaway attempts"
+      ],
+      "pregunta": "A team is developing an event-driven Cloud Run function that is triggered by Eventarc. The function has a bug that makes every execution fail, and retries deliver the same event over and over, which increases cost. You need to stop the runaway attempts while the bug is fixed. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Increase the maximum number of instances of the function."
+        },
+        {
+          "letra": "B",
+          "texto": "Disable retries until the bug is fixed and tested."
+        },
+        {
+          "letra": "C",
+          "texto": "Increase the memory that the function can use."
+        },
+        {
+          "letra": "D",
+          "texto": "Set a minimum number of instances for the function."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un reintento repite el mismo código, así que un [[bug permanente]] vuelve a fallar siempre y suma costo. La documentación recomienda desactivar los reintentos al desarrollar o probar, y corregir los errores permanentes con pruebas antes de activarlos. A y D cambian cuántas instancias hay, no cuántas veces se reintenta. C da más memoria, que no corrige el bug ni frena los intentos.",
+      "referencias": [
+        "c05-retry-brakes",
+        "c05-error-kinds"
+      ],
+      "notas": "Pregunta qué hace un reintento con un bug: repite lo mismo. Las opciones A, C y D son ajustes reales de Cloud Run functions, pero ninguno controla los reintentos. Recuerda los cuatro frenos: probar antes, apagar mientras desarrollas, condición de fin y dead-letter topic.",
+      "evidencia": "https://docs.cloud.google.com/eventarc/docs/retry-events"
+    },
+    {
+      "id": "m03-c5-q2",
+      "titular": "¿Dónde creas un cliente caro para reutilizarlo entre invocaciones?",
+      "resumen": "Una función HTTP crea un cliente de Cloud Storage en cada petición y quieres menos latencia con pocos cambios.",
+      "claves": [
+        "inside its handler on every request",
+        "minimal changes"
+      ],
+      "pregunta": "An HTTP function creates a new Cloud Storage client inside its handler on every request. Latency is higher than needed even on instances that are already running. You want to reduce latency with minimal changes. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Increase the timeout of the function."
+        },
+        {
+          "letra": "B",
+          "texto": "Increase the maximum number of instances."
+        },
+        {
+          "letra": "C",
+          "texto": "Create the client in global scope so later invocations reuse it."
+        },
+        {
+          "letra": "D",
+          "texto": "Delete the temporary files after every request."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Una variable en [[ámbito global]] conserva su valor mientras la instancia sigue activa, así que el cliente se crea una vez y las invocaciones siguientes lo reutilizan. Es un cambio pequeño. A solo alarga el tiempo permitido y B suma instancias, ninguna acorta cada petición. D libera memoria, que no tiene que ver con recrear el cliente.",
+      "referencias": [
+        "c05-client-in-handler",
+        "c05-cold-warm-timeline"
+      ],
+      "notas": "Pregunta qué se repite en cada petición: crear el cliente. La respuesta es moverlo fuera del manejador. Si el cliente casi no se usa, la alternativa es la inicialización perezosa de la lámina siguiente.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "id": "m03-c5-q3",
+      "titular": "¿Cómo detienes reintentos eternos sin apagarlos del todo?",
+      "resumen": "Eventos viejos que nunca tendrán éxito se reintentan sin fin y quieres conservar los reintentos de fallos pasajeros.",
+      "claves": [
+        "old events that can never succeed",
+        "keep retries for temporary failures"
+      ],
+      "pregunta": "An event-driven function with retries enabled keeps failing on old events that can never succeed, so the same events are retried repeatedly. You want to stop these endless retries but keep retries for temporary failures. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Make the function discard events that are older than a set time."
+        },
+        {
+          "letra": "B",
+          "texto": "Set a minimum number of instances for the function."
+        },
+        {
+          "letra": "C",
+          "texto": "Increase the timeout of the function."
+        },
+        {
+          "letra": "D",
+          "texto": "Rewrite the function as an HTTP function."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "La [[condición de fin]] por edad descarta los eventos más viejos que un límite, así el fallo persistente deja de reintentarse y los eventos recientes sí se siguen reintentando. B reduce arranques en frío y C da más tiempo por ejecución, ninguna corta el ciclo. D elimina el reintento automático, que no está disponible para funciones HTTP, y pierdes los reintentos de fallos pasajeros.",
+      "referencias": [
+        "c05-no-end-condition",
+        "c05-retry-brakes"
+      ],
+      "notas": "Pregunta qué debe cambiar: un freno dentro del código, no un ajuste de recursos. La condición de fin se coloca antes del código que procesa el evento.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/tips/function-retries"
+    },
+    {
+      "id": "m03-c5-q4",
+      "titular": "¿Cómo proteges una base con pocas conexiones en un pico?",
+      "resumen": "Los picos hacen que la función abra demasiadas conexiones a una base que admite pocas.",
+      "claves": [
+        "too many connections",
+        "least effort"
+      ],
+      "pregunta": "Traffic spikes make a function open too many connections to a database that supports only a limited number of connections. You must limit the connections with the least effort. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Increase the minimum number of instances."
+        },
+        {
+          "letra": "B",
+          "texto": "Increase the memory of the function."
+        },
+        {
+          "letra": "C",
+          "texto": "Increase the timeout of the function."
+        },
+        {
+          "letra": "D",
+          "texto": "Set a maximum number of instances."
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Un [[máximo de instancias]] limita cuántas instancias hablan con la base a la vez, y es un ajuste de despliegue sin cambiar código. A mantiene más instancias calientes, así que suma conexiones en vez de reducirlas. B y C cambian memoria y tiempo, que no controlan cuántas instancias se crean en el pico.",
+      "referencias": [
+        "c05-max-instances",
+        "c05-floor-ceiling"
+      ],
+      "notas": "Pregunta qué limita las conexiones: el número de instancias. El máximo es el techo. Recuerda que en un pico puede superarse un momento, así que la base debe tolerar un margen.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+    }
+  ]
+}
