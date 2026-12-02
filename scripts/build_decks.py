@@ -93,6 +93,16 @@ def ocr_notes(question: dict[str, Any], assets: dict[str, Any]) -> str:
     return "\nTEXTO DE LAS IMÁGENES (OCR automático sin verificar, revisa la imagen): " + " || ".join(" ".join(t.split()) for t in texts)
 
 
+OWN_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)+$")
+
+
+def own_question(entry: dict[str, Any]) -> dict[str, Any]:
+    """An own exam style question written in the quiz entry, shaped like a bank question. Its answer is the verified one."""
+    right = set(entry.get("respuesta", []))
+    return {"number": entry["id"], "id": entry["id"], "question_text": entry.get("pregunta", ""), "image_refs": [], "own": True,
+            "choices": [{"letter": a.get("letra"), "text": a.get("texto", ""), "is_correct": a.get("letra") in right} for a in entry.get("alternativas", [])]}
+
+
 def quiz_slide(entry: dict[str, Any], question: dict[str, Any], assets: dict[str, Any], k: int, total: int, chapter: int) -> dict[str, Any]:
     source = sorted(c["letter"] for c in question["choices"] if c["is_correct"])
     verified = sorted(entry["respuesta"])
@@ -121,8 +131,10 @@ def quiz_slide(entry: dict[str, Any], question: dict[str, Any], assets: dict[str
         if entry.get(key):
             lam[key] = entry[key]
     plain = re.sub(r"\[\[(.+?)\]\]|\{\{(.+?)\}\}", lambda m: m.group(1) or m.group(2), entry["explicacion"])
+    origin = (f"Pregunta propia {question['id']}, escrita como en el examen y verificada con la documentación oficial."
+              if question.get("own") else f"Pregunta {question['number']} del banco de práctica (id {question['id']}), enunciado en inglés como en el examen.")
     notes = [
-        f"QUIZ {k} DE {total}. Pregunta {question['number']} del banco de práctica (id {question['id']}), enunciado en inglés como en el examen.",
+        f"QUIZ {k} DE {total}. {origin}",
         f"ESCENARIO: {entry['notas']}",
         f"RESPUESTA: {', '.join(verified)}. {plain}",
     ]
@@ -136,6 +148,19 @@ def quiz_slide(entry: dict[str, Any], question: dict[str, Any], assets: dict[str
 # ---------------------------------------------------------------------------
 # Deck assembly
 # ---------------------------------------------------------------------------
+
+def check_own_entry(entry: dict[str, Any], where: str, errors: list[str]) -> None:
+    """An own question has an id instead of a bank number, its English stem and options, and an official link."""
+    if "numero" in entry:
+        errors.append(f"{where}: una pregunta propia lleva 'id' y no 'numero'")
+    if not OWN_ID.match(str(entry.get("id", ""))):
+        errors.append(f"{where}: el 'id' de una pregunta propia es kebab-case, por ejemplo m03-c5-q1")
+    letters = [a.get("letra") for a in entry.get("alternativas", [])]
+    if not str(entry.get("pregunta", "")).strip() or not 2 <= len(letters) <= 6 or len(set(letters)) != len(letters) or not all(str(a.get("texto", "")).strip() for a in entry.get("alternativas", [])):
+        errors.append(f"{where}: escribe 'pregunta' y de 2 a 6 'alternativas' con 'letra' única y 'texto'")
+    if not str(entry.get("evidencia", "")).startswith("https://"):
+        errors.append(f"{where}: una pregunta propia necesita 'evidencia' con un enlace oficial")
+
 
 def check_entry(entry: dict[str, Any], question: dict[str, Any] | None, where: str, errors: list[str]) -> None:
     if question is None:
@@ -156,7 +181,8 @@ def check_entry(entry: dict[str, Any], question: dict[str, Any] | None, where: s
 
 SLIDE_MINUTES = {"concepto_visual": 1.5, "codigo_paso": 2.0, "flujo_eventos": 1.5, "arbol_decision": 1.5, "tabla": 1.5,
                  "quiz": 1.5, "prediccion": 1.0, "mapa_progreso": 0.5, "portadilla_capitulo": 0.3, "pausa": 0.0,
-                 "caza_error": 2.0, "terminal_paso": 2.0, "linea_instancias": 1.5, "anatomia_pregunta": 2.0}
+                 "caza_error": 2.0, "terminal_paso": 2.0, "linea_instancias": 1.5, "anatomia_pregunta": 2.0,
+                 "completa_comando": 2.0, "matriz_permisos": 2.0, "ordena_pasos": 1.5, "mito_realidad": 1.5}
 PAUSE_TITLES = ["Pausa corta: el cerebro guarda lo que acabas de ver", "Pausa: levántate antes de seguir",
                 "Pausa activa para volver con la mente fresca"]
 PAUSE_ACTIONS = [
@@ -350,9 +376,15 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
         if entries and pausa_cada and estudio >= pausa_cada:
             pausa(new_number, "el quiz del capítulo")
         for k, entry in enumerate(entries, 1):
-            where = f"{deck_dir.name}/{chapter['archivo']} quiz {k} (pregunta {entry.get('numero')})"
-            question = bank.get(entry.get("numero"))
+            where = f"{deck_dir.name}/{chapter['archivo']} quiz {k} (pregunta {entry.get('numero', entry.get('id'))})"
             before = len(errors)
+            if "pregunta" in entry:
+                check_own_entry(entry, where, errors)
+                question = own_question(entry) if len(errors) == before else None
+            else:
+                question = bank.get(entry.get("numero"))
+            if len(errors) > before:
+                continue
             check_entry(entry, question, where, errors)
             if len(errors) > before:
                 continue
@@ -636,9 +668,9 @@ def quiz_slides(prs: Any) -> dict[int, list[int]]:
     found: dict[int, list[int]] = {}
     for idx, slide in enumerate(prs.slides, 1):
         notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
-        m = re.match(r"QUIZ \d+ DE \d+\. Pregunta (\d+) del banco", notes)
+        m = re.match(r"QUIZ \d+ DE \d+\. Pregunta (?:(\d+) del banco|propia ([a-z0-9-]+),)", notes)
         if m:
-            found.setdefault(int(m.group(1)), []).append(idx)
+            found.setdefault(int(m.group(1)) if m.group(1) else m.group(2), []).append(idx)
     return found
 
 
@@ -666,7 +698,7 @@ def write_report(deck: str, title: str, prs: Any, quiz_index: list[dict[str, Any
         "",
         "Generated by `python scripts/build_decks.py`. Do not edit by hand.",
         "",
-        f"{len(quiz_index)} questions from the bank. {len(fixes)} answers differ from the source and need the owner's review.",
+        f"{sum(isinstance(q['numero'], int) for q in quiz_index)} questions from the bank and {sum(isinstance(q['numero'], str) for q in quiz_index)} own exam style questions. {len(fixes)} answers differ from the source and need the owner's review.",
         "",
         "## Answers that differ from the source",
         "",
@@ -676,7 +708,7 @@ def write_report(deck: str, title: str, prs: Any, quiz_index: list[dict[str, Any
         "",
         "Slide numbers are 1-based positions in the .pptx. Concept is the slide the explanation links to.",
         "",
-        "| Bank # | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |",
+        "| Bank # or own id | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |",
         "|---|---|---|---|---|---|---|",
         *rows,
         "",
@@ -729,7 +761,8 @@ def check_bank_usage(all_index: list[dict[str, Any]], bank: dict[int, dict[str, 
     for n, count in seen.items():
         if count > 1:
             errors.append(f"la pregunta {n} aparece {count} veces: cada pregunta va en un solo lugar")
-    print(f"Banco: {len(seen)} de {len(bank)} preguntas ubicadas en mazos.")
+    own = sum(1 for n in seen if isinstance(n, str))
+    print(f"Banco: {len(seen) - own} de {len(bank)} preguntas ubicadas en mazos." + (f" Preguntas propias: {own}." if own else ""))
     return errors
 
 
