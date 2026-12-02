@@ -102,6 +102,26 @@
       "notas": "ESCENARIO: imagina una máquina expendedora. Una función HTTP es el botón: alguien lo pulsa y espera su refresco ahí mismo. Una función de eventos es el timbre del buzón: suena cuando cae un paquete y nadie espera en la puerta. En Boletería, vender es el botón de la web y crear-entrada es el timbre que suena cuando llega un pedido pagado. Las filas entran solas, léelas de izquierda a derecha. DICCIONARIO: el curso define dos tipos de Cloud Run functions, HTTP functions para peticiones HTTP y event-driven functions para eventos de tu entorno cloud. Que nadie espere la respuesta de una función de eventos es una consecuencia de que el evento ya ocurrió. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
     },
     {
+      "tipo": "prediccion",
+      "id": "c01-predict-auth",
+      "subtema": "Predice",
+      "titular": "Despliegas [[vender]] sin tocar la autenticación y un navegador la llama sin credenciales",
+      "opciones": [
+        {
+          "texto": "Responde a cualquiera"
+        },
+        {
+          "texto": "Rechaza la petición",
+          "correcta": true
+        },
+        {
+          "texto": "Pide una contraseña en pantalla"
+        }
+      ],
+      "explicacion": "Una función HTTP exige autenticación por defecto. Para abrirla al público debes permitir peticiones sin autenticar al desplegar.",
+      "notas": "ESCENARIO: piensa en la máquina expendedora de Boletería. Si la máquina pide tarjeta y llegas sin ella, no te da nada. Primero predice, luego mira la lámina siguiente. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Pregunta típica de examen: una función nueva responde 403 a un navegador. DICCIONARIO: Cloud Run authentication overview, cita: By default, each request must include a Google-signed ID token or access token that identifies the caller. https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public (Cloud Run enforces this check by default). El curso lo dice igual para funciones HTTP, y el módulo de acceso lo detalla más adelante."
+    },
+    {
       "tipo": "concepto_visual",
       "id": "c01-http-function",
       "subtema": "Función HTTP",
@@ -128,27 +148,7 @@
         }
       ],
       "hallazgo": "en Boletería, vender es una función HTTP que responde a la compra de la web.",
-      "notas": "ESCENARIO: una función HTTP es como una ventanilla con un número propio. Quien conoce la dirección llama y espera su respuesta. Clic 1: la URL, el disparador HTTP la asigna al desplegar. Clic 2: la ventanilla pide credencial a menos que digas lo contrario al desplegar. Clic 3: el uso típico, un webhook o una API. Un webhook es un aviso que otro sistema te manda por HTTP cuando algo pasó. DICCIONARIO: según el curso, las peticiones a funciones HTTP requieren autenticación por defecto y puedes permitir las no autenticadas al desplegar. El curso trata la seguridad en un módulo posterior. Caso de uso HTTP del curso: implementar un webhook o una API que atiende peticiones de otros servicios. Foto: hombre programando con un portátil, Unsplash. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
-    },
-    {
-      "tipo": "prediccion",
-      "id": "c01-predict-auth",
-      "subtema": "Predice",
-      "titular": "Despliegas [[vender]] sin tocar la autenticación y un navegador la llama sin credenciales",
-      "opciones": [
-        {
-          "texto": "Responde a cualquiera"
-        },
-        {
-          "texto": "Rechaza la petición",
-          "correcta": true
-        },
-        {
-          "texto": "Pide una contraseña en pantalla"
-        }
-      ],
-      "explicacion": "Una función HTTP exige autenticación por defecto. Para abrirla al público debes permitir peticiones sin autenticar al desplegar.",
-      "notas": "ESCENARIO: es una puerta con cerradura. Si nadie te dio la llave, no entras, aunque conozcas la dirección. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Pregunta típica de examen: una función nueva responde 403 a un navegador. DICCIONARIO: según el curso, las peticiones a funciones HTTP requieren autenticación por defecto y puedes permitir las no autenticadas al desplegar. El curso trata la seguridad en un módulo posterior. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+      "notas": "ESCENARIO: una función HTTP es una máquina expendedora con su propia ubicación. Quien conoce la dirección pulsa el botón y espera su respuesta ahí mismo. Clic 1: la URL, el disparador HTTP la asigna al desplegar. Clic 2: la máquina pide tarjeta, es la autenticación por defecto, a menos que digas lo contrario al desplegar. Clic 3: el uso típico, un webhook o una API. Un webhook es un aviso que otro sistema te manda por HTTP cuando algo pasó. DICCIONARIO: Cloud Run authentication overview, cita: By default, each request must include a Google-signed ID token or access token that identifies the caller. https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public (Cloud Run enforces this check by default). Puedes permitir peticiones sin autenticar al desplegar. Caso de uso HTTP del curso: implementar un webhook o una API que atiende peticiones de otros servicios. Foto: hombre programando con un portátil, Unsplash. Documentación del tipo de función: https://docs.cloud.google.com/run/docs/functions/comparison"
     },
     {
       "tipo": "codigo_paso",
@@ -320,31 +320,6 @@
       "notas": "ESCENARIO: casi igual que la función HTTP, con dos cambios. El decorador es otro y el argumento es el evento, no una petición. Clic 1: el decorador. Clic 2: el evento entra como único argumento. Clic 3: los datos del evento viven en cloud_event.data, para un evento de Cloud Storage incluyen el nombre del archivo en name. Clic 4: no se devuelve respuesta a nadie. DICCIONARIO: la documentación oficial usa @functions_framework.cloud_event, def my_cloudevent_function(cloud_event): y lee los datos en cloud_event.data. El campo name es de los datos de un objeto de Cloud Storage. Documentación: https://docs.cloud.google.com/functions/docs/writing"
     },
     {
-      "tipo": "repaso",
-      "id": "c01-event-sources-recall",
-      "subtema": "Recuerda el módulo 02",
-      "titular": "Repasa lo que ya sabes de eventos antes de seguir",
-      "preguntas": [
-        {
-          "pregunta": "¿Qué servicio enruta eventos a una función?",
-          "respuesta": "Eventarc, lámina 75 del módulo 02."
-        },
-        {
-          "pregunta": "¿Qué formato común describe los eventos?",
-          "respuesta": "CloudEvents, lámina 127 del módulo 02."
-        },
-        {
-          "pregunta": "¿Qué orígenes tiene Eventarc?",
-          "respuesta": "Servicios de Google y mensajes propios, lámina 125."
-        },
-        {
-          "pregunta": "¿Cómo se ve el viaje de un evento?",
-          "respuesta": "Lámina 126 del módulo 02."
-        }
-      ],
-      "notas": "ESCENARIO: una pausa corta para conectar con lo que ya viste. No aprendes nada nuevo aquí, solo recuperas de memoria. Pregunta cada pregunta antes de mirar la respuesta. El origen de Eventarc, los orígenes de eventos, el flujo y el formato CloudEvents ya están en el módulo 02, láminas 75, 77, 125, 126 y 127. En este módulo los usas como disparadores de funciones. DICCIONARIO: el curso afirma que las funciones de eventos pueden dispararse con Pub/Sub, Cloud Storage, Firestore, Firebase y orígenes de Eventarc, y que cualquier servicio compatible con Pub/Sub como bus de eventos sirve. Los disparadores se tratan en el siguiente capítulo. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
-    },
-    {
       "tipo": "antes_despues",
       "id": "c01-cloudevent-vs-background",
       "subtema": "Dos estilos",
@@ -416,7 +391,7 @@
         }
       ],
       "explicacion": "El Functions Framework escucha en localhost:8080 por defecto, y puedes probarlo con curl desde otra terminal.",
-      "notas": "ESCENARIO: es el número de la puerta de tu casa para las visitas de prueba. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: según la documentación oficial, la función escucha en localhost:8080 por defecto. La siguiente lámina lo muestra en la terminal. Documentación: https://docs.cloud.google.com/run/docs/local-dev-functions"
+      "notas": "ESCENARIO: el puerto es como el número de apartamento de un edificio, la dirección es la misma pero cada apartamento recibe en su número. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: según la documentación oficial, la función escucha en localhost:8080 por defecto. La siguiente lámina lo muestra en la terminal. Documentación: https://docs.cloud.google.com/run/docs/local-dev-functions"
     },
     {
       "tipo": "terminal_paso",
@@ -440,9 +415,14 @@
           "comando": "curl localhost:8080",
           "titulo": "Llamar",
           "detalle": "Desde una segunda terminal, prueba la respuesta."
+        },
+        {
+          "comando": "functions-framework --target=crear_entrada --signature-type=cloudevent",
+          "titulo": "Función de eventos",
+          "detalle": "Mismo framework, con el tipo de firma cloudevent."
         }
       ],
-      "notas": "ESCENARIO: es ensayar la obra antes del estreno. Instalas el escenario, subes el telón y llamas a la función como lo haría la web. Clic 1: instalar. Clic 2: arrancar con el nombre de la función en target, aquí vender. Clic 3: en una segunda terminal, curl llama a localhost en el puerto 8080. Esto no usa nada de Google Cloud porque corre en tu equipo. El quiz 233 apunta a esta lámina. DICCIONARIO: comandos de la documentación oficial, pip install functions-framework, functions-framework --target=YOUR_FUNCTION_NAME y curl localhost:8080. Escucha en localhost:8080 por defecto. La documentación no muestra una salida, por eso no se pinta ninguna. Documentación: https://docs.cloud.google.com/run/docs/local-dev-functions"
+      "notas": "ESCENARIO: es el ensayo general de una obra de teatro antes del estreno. Instalas el escenario, subes el telón y llamas a la función como lo haría la web. Clic 1: instalar. Clic 2: arrancar con el nombre de la función en target, aquí vender. Clic 3: en una segunda terminal, curl llama a localhost en el puerto 8080. Clic 4: una función de eventos, como crear-entrada, se ensaya con el mismo framework y el tipo de firma cloudevent. Esto no usa nada de Google Cloud porque corre en tu equipo. El quiz 233 apunta a esta lámina. DICCIONARIO: comandos de la documentación oficial, pip install functions-framework, functions-framework --target=YOUR_FUNCTION_NAME y curl localhost:8080. Escucha en localhost:8080 por defecto. La misma página lista el argumento --signature-type, cita: The signature type used by your function. Can be http (the default) or cloudevent, y afirma que The Functions Framework supports both types of functions supported by Cloud Run functions. La documentación no muestra una salida, por eso no se pinta ninguna, ni una petición de ejemplo para eventos. Documentación: https://docs.cloud.google.com/run/docs/local-dev-functions"
     },
     {
       "tipo": "tabla",
@@ -472,7 +452,7 @@
           "go.mod con el framework"
         ]
       ],
-      "notas": "ESCENARIO: es una receta con una despensa fija. El servicio busca el archivo principal en un lugar exacto, igual que tú buscas el interruptor en la pared. Cada fila entra sola. Si el archivo no está donde se espera, el despliegue falla. DICCIONARIO: documentación oficial para Python, main.py en la raíz y un requirements.txt que incluye functions-framework==3.*. Para Node.js, index.js por defecto, el campo main de package.json cambia el archivo y @google-cloud/functions-framework va como dependencia. Para Go, el curso indica un paquete Go en la raíz y go.mod con el framework. Otros lenguajes tienen reglas propias en la documentación. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+      "notas": "ESCENARIO: es una caja de mudanza con etiquetas. El servicio abre la caja y busca cada cosa en su sitio, el archivo principal y la lista de dependencias. Cada fila entra sola. Si el archivo no está donde se espera, el despliegue falla. DICCIONARIO: documentación oficial para Python, main.py en la raíz y un requirements.txt que incluye functions-framework==3.*. Para Node.js, index.js por defecto, el campo main de package.json cambia el archivo y @google-cloud/functions-framework va como dependencia. Para Go, la página oficial dice: Your function must be in a Go package at the root of your project, y el go.mod debe incluir el Functions Framework for Go como dependencia. Otros lenguajes tienen reglas propias. Documentación: https://docs.cloud.google.com/functions/docs/writing"
     },
     {
       "tipo": "concepto_visual",
@@ -501,7 +481,7 @@
         }
       ],
       "hallazgo": "según el lenguaje, el punto de entrada es una función o una clase.",
-      "notas": "ESCENARIO: es la puerta de entrada de un edificio con muchas puertas. Aunque tu archivo tenga diez funciones, el servicio solo abre la que tú marcaste. Clic 1: la escribes en tu archivo principal. Clic 2: la nombras al desplegar, con la opción function en gcloud run deploy o entry-point en gcloud functions deploy. Clic 3: cada invocación entra por ahí. La imagen es el editor de Cloud Shell, donde puedes escribir tu archivo. DICCIONARIO: según el curso, tu código debe definir un punto de entrada en el archivo principal o en el paquete raíz, y lo indicas al desplegar. Según el lenguaje, es una función o una clase. Captura de la documentación de Cloud Shell. Documentación: https://docs.cloud.google.com/run/docs/deploy-functions"
+      "notas": "ESCENARIO: es la puerta de entrada de un edificio con muchas puertas. Aunque tu archivo tenga diez funciones, el servicio solo abre la que tú marcaste. Clic 1: la escribes en tu archivo principal. Clic 2: la nombras al desplegar, el bloque de despliegue enseña cómo. Clic 3: cada invocación entra por ahí. La imagen es el editor de Cloud Shell, donde puedes escribir tu archivo. DICCIONARIO: según el curso, tu código debe definir un punto de entrada en el archivo principal o en el paquete raíz, y lo indicas al desplegar. Según el lenguaje, es una función o una clase. Captura de la documentación de Cloud Shell. Curso: https://partner.skills.google/paths/82/course_templates/505 y documentación https://docs.cloud.google.com/functions/docs/writing"
     },
     {
       "tipo": "arbol_decision",
@@ -532,6 +512,27 @@
       "notas": "ESCENARIO: es elegir dónde abrir una sucursal, cerca de tus clientes y de tus proveedores. Cada clic abre una pregunta. Las dos primeras ramas cubren las consideraciones del curso, latencia y otros servicios. La última, la disponibilidad, que cambia entre Cloud Run functions y su primera generación. La escalera es una ayuda de estudio para ordenar esas consideraciones, no una regla oficial. DICCIONARIO: según el curso, la infraestructura que ejecuta las funciones está en una región y Google la mantiene disponible en todas sus zonas. Al elegir región, tus consideraciones principales son la latencia y la disponibilidad. Usar servicios en varias ubicaciones puede afectar la latencia y el precio. Cloud Run functions y su primera generación tienen disponibilidad regional distinta. Documentación: https://docs.cloud.google.com/run/docs/locations"
     },
     {
+      "tipo": "prediccion",
+      "id": "c01-predict-concurrency",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "¿Cuántas peticiones atiende a la vez una instancia de [[primera generación]]?",
+      "opciones": [
+        {
+          "texto": "Una sola",
+          "correcta": true
+        },
+        {
+          "texto": "Diez"
+        },
+        {
+          "texto": "Mil"
+        }
+      ],
+      "explicacion": "La primera generación atiende una petición por instancia. Cloud Run functions llega a mil, y por eso escala con menos instancias.",
+      "notas": "ESCENARIO: es una caja de supermercado con un solo cajero, un cliente a la vez. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Prepara la lámina de límites y la de concurrencia. DICCIONARIO: tabla de comparación oficial, 1 petición por instancia en la primera generación y hasta 1000 en Cloud Run functions. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+    },
+    {
       "tipo": "kpi_heroe",
       "id": "c01-limits",
       "subtema": "Límites",
@@ -557,28 +558,7 @@
           "color": "oscuro"
         }
       ],
-      "notas": "ESCENARIO: son las tres medidas de un camión. Cuánta carga cabe, cuánto puede tardar el viaje y cuántos pedidos atiende a la vez. Cada tarjeta entra con un clic. Para Boletería, una compra HTTP rara vez necesita más de unos segundos, pero crear una entrada con imágenes puede necesitar más memoria. NOTA DEL CURSO: el curso habla de 32 GB y de 10 minutos para eventos, la documentación actual dice 16 GiB y 9 minutos, y es lo que aprendes aquí. DICCIONARIO: tabla de comparación oficial. Cloud Run functions, hasta 16 GiB de memoria y 4 vCPU, tiempo de espera HTTP de hasta 60 minutos, tiempo de espera de eventos de hasta 9 minutos para funciones creadas con la API v2 de Cloud Functions, hasta 1000 peticiones simultáneas por instancia. Primera generación, hasta 8 GB y 2 vCPU, 9 minutos y 1 petición por instancia. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
-    },
-    {
-      "tipo": "prediccion",
-      "id": "c01-predict-concurrency",
-      "subtema": "Predice",
-      "caso": true,
-      "titular": "¿Cuántas peticiones atiende a la vez una instancia de [[primera generación]]?",
-      "opciones": [
-        {
-          "texto": "Una sola",
-          "correcta": true
-        },
-        {
-          "texto": "Diez"
-        },
-        {
-          "texto": "Mil"
-        }
-      ],
-      "explicacion": "La primera generación atiende una petición por instancia. Cloud Run functions llega a mil, y por eso escala con menos instancias.",
-      "notas": "ESCENARIO: es una caja de supermercado con un solo cajero, un cliente a la vez. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Prepara la lámina siguiente. DICCIONARIO: tabla de comparación oficial, 1 petición por instancia en la primera generación y hasta 1000 en Cloud Run functions. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+      "notas": "ESCENARIO: son las tres medidas de un camión. Cuánta carga cabe, cuánto puede tardar el viaje y cuántos pedidos atiende a la vez. Cada tarjeta entra con un clic. NOTA DEL CURSO: el curso habla de 32 GB y de 10 minutos para eventos, la documentación actual dice 16 GiB y 9 minutos, y es lo que aprendes aquí. DICCIONARIO: tabla de comparación oficial. Cloud Run functions, hasta 16 GiB de memoria y 4 vCPU, tiempo de espera HTTP de hasta 60 minutos, tiempo de espera de eventos de hasta 9 minutos para funciones creadas con la API v2 de Cloud Functions, hasta 1000 peticiones simultáneas por instancia. Primera generación, hasta 8 GB y 2 vCPU, 9 minutos y 1 petición por instancia. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
     },
     {
       "tipo": "antes_despues",
@@ -610,43 +590,7 @@
           "delta_color": "verde"
         }
       ],
-      "notas": "ESCENARIO: la primera generación es una caja con un solo mostrador, cada cliente nuevo necesita otra caja. Cloud Run functions es un mostrador con muchas manos. Cuando Boletería abre la venta, vender recibe muchas compras a la vez y una instancia puede atender varias. Las filas entran con un clic cada una. Las instancias mínimas mantienen listas algunas instancias aunque no haya tráfico, así quien llega primero no espera el arranque. DICCIONARIO: el curso dice que una instancia puede procesar hasta mil peticiones simultáneas, lo que reduce los arranques en frío y mejora la latencia al escalar. La primera generación atiende 1 petición por instancia. Las instancias mínimas, que mantienen un número de instancias calientes, son una opción de Cloud Run que el curso no cubre aquí. Documentación: https://docs.cloud.google.com/run/docs/configuring/concurrency y https://docs.cloud.google.com/run/docs/configuring/min-instances"
-    },
-    {
-      "tipo": "pilares",
-      "id": "c01-traffic-split",
-      "subtema": "Revisiones",
-      "titular": "Cada despliegue crea una [[revisión]] y puedes repartir el tráfico entre ellas",
-      "columnas": [
-        {
-          "titulo": "Despliega",
-          "color": "#4285F4",
-          "vinetas": [
-            "Cada despliegue crea una revisión nueva.",
-            "La anterior sigue guardada."
-          ],
-          "icono": "rocket_launch"
-        },
-        {
-          "titulo": "Reparte",
-          "color": "#FBBC04",
-          "vinetas": [
-            "Manda un porcentaje a la nueva.",
-            "Prueba con pocos usuarios."
-          ],
-          "icono": "call_split"
-        },
-        {
-          "titulo": "Vuelve atrás",
-          "color": "#34A853",
-          "vinetas": [
-            "Si falla, devuelve el tráfico.",
-            "No hace falta volver a desplegar."
-          ],
-          "icono": "history"
-        }
-      ],
-      "notas": "ESCENARIO: son las ediciones de un libro. Publicas una nueva y la anterior sigue en la estantería. Decides cuánta gente lee cada una y, si la nueva trae un error, vuelves a la anterior. Cada columna entra con un clic. DICCIONARIO: el curso explica que, con una revisión nueva en cada despliegue, puedes dividir el tráfico entre revisiones o volver a una anterior. La documentación de Cloud Run describe la migración de tráfico, los despliegues graduales y el regreso a una revisión previa, y aclara que los cambios de tráfico no son instantáneos y que las peticiones en curso terminan. Documentación: https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+      "notas": "ESCENARIO: la primera generación es una caja con un solo cajero, cada cliente nuevo necesita otra caja. Cloud Run functions es una caja que atiende a varios clientes a la vez. Cuando Boletería abre la venta, vender recibe muchas compras al mismo tiempo y una instancia puede atender varias. Las filas entran con un clic cada una. Las instancias mínimas mantienen listas algunas instancias aunque no haya tráfico, así quien llega primero no espera el arranque. Las revisiones y el reparto de tráfico los enseña el bloque de despliegue. DICCIONARIO: el curso dice que una instancia puede procesar hasta mil peticiones simultáneas, lo que reduce los arranques en frío y mejora la latencia al escalar. La primera generación atiende 1 petición por instancia. Las instancias mínimas, que mantienen un número de instancias calientes, son una opción de Cloud Run que el curso no cubre aquí. Documentación: https://docs.cloud.google.com/run/docs/configuring/concurrency y https://docs.cloud.google.com/run/docs/configuring/min-instances"
     },
     {
       "tipo": "tarjetas",
@@ -684,27 +628,6 @@
         }
       ],
       "notas": "ESCENARIO: cuatro puertas por las que entra trabajo a una función. En Boletería ya viste dos, crear-entrada procesa archivos y vender atiende una API. Cada tarjeta entra con un clic. Pregunta clave de examen: relaciona el caso con el tipo, los archivos y mensajes piden eventos y las llamadas externas piden HTTP. DICCIONARIO: casos de uso del curso, procesamiento de datos con eventos de Cloud Storage para validar, transformar y procesar imágenes o video, webhooks y APIs con funciones HTTP, backend móvil que responde a eventos de Firebase y Firestore, e IoT que procesa y guarda datos de dispositivos enviados a Pub/Sub. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
-    },
-    {
-      "tipo": "prediccion",
-      "id": "c01-predict-rollback",
-      "subtema": "Predice",
-      "caso": true,
-      "titular": "Una revisión nueva de [[vender]] falla en plena venta, ¿qué haces primero?",
-      "opciones": [
-        {
-          "texto": "Devuelvo el tráfico a la revisión anterior",
-          "correcta": true
-        },
-        {
-          "texto": "Reescribo la función desde cero"
-        },
-        {
-          "texto": "Espero a que se arregle sola"
-        }
-      ],
-      "explicacion": "La revisión anterior sigue guardada. Devolverle el tráfico es rápido y no exige desplegar de nuevo.",
-      "notas": "ESCENARIO: es volver a la edición anterior del libro mientras corriges la nueva. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Cierra el bloque con una decisión de operación real en Boletería. DICCIONARIO: según el curso, con una revisión nueva en cada despliegue puedes dividir el tráfico o volver a una revisión anterior. La documentación de Cloud Run explica el regreso a una revisión previa. Documentación: https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
     }
   ],
   "quiz": []
