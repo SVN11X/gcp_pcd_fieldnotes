@@ -27,8 +27,18 @@ Where each question of `content/question-bank/` goes. A question goes to the ear
 
 A local model (Ollama qwen3.5:4b) classified the 62 unplaced questions that mention these topics and agreed with the reviewer on 42. The 20 differences were settled with the course text. Pub/Sub detail questions (emulator, subscriptions, ordering, exactly-once delivery) wait for module 05, which teaches Pub/Sub, by the owner's choice.
 
-## Not placed yet (125 questions)
+## Module 03, Developing Applications with Cloud Run Functions (pilot: chapter 1)
 
-To be placed when their module is written: Cloud Run functions (module 03), container tooling (module 04), Pub/Sub details and Cloud Run (modules 05 and 08), Gemini (module 06), GKE objects (module 07), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches.
+| Chapter | Bank numbers |
+|---|---|
+| 1. Introducción a Cloud Run functions | 176, 216, 233 |
 
-12, 14, 15, 20, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 88, 94, 96, 97, 106, 107, 111, 113, 116, 117, 125, 126, 129, 131, 135, 139, 143, 146, 151, 153, 155, 157, 158, 166, 167, 168, 169, 171, 174, 175, 176, 177, 178, 180, 183, 186, 187, 188, 189, 192, 194, 197, 198, 199, 203, 204, 207, 209, 211, 212, 213, 215, 216, 217, 219, 222, 224, 225, 233, 236, 239, 240, 241, 243, 246, 247, 249, 253, 256, 258, 261, 265, 271, 275, 276, 277, 280, 281, 291, 294, 301, 303, 305, 306, 307, 309, 317, 320, 324, 328, 331, 336, 339, 343, 347, 348, 352, 357, 361, 362, 363, 364, 372, 375, 376
+The local model (Ollama qwen3.5:4b) classified the 26 unplaced questions that mention functions. It agreed with the reviewer on 19. The course text settled the other 7, for example 176 and 216 go to chapter 1 because its deploy lesson teaches the Cloud Functions Developer role and its lab teaches unit tests before deploying.
+
+Plan for the chapters after the pilot, to confirm when each is written: chapter 2 (triggers and private networking) 125, 129, 212, 249, 339. Chapter 3 (access and security) 42, 96, 126, 183, 243, 352. Chapter 4 (databases) 117, 241, 361. The HipLocal case questions 43, 47, 49 and 187 go to the cross-module deck. 107 and 336 wait for module 09 (APIs), 139 for module 04, 328 for module 07, and 157 for module 05.
+
+## Not placed yet (122 questions)
+
+To be placed when their module is written: Cloud Run functions (module 03, chapters 2 to 6), container tooling (module 04), Pub/Sub details and Cloud Run (modules 05 and 08), Gemini (module 06), GKE objects (module 07), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches.
+
+12, 14, 15, 20, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 88, 94, 96, 97, 106, 107, 111, 113, 116, 117, 125, 126, 129, 131, 135, 139, 143, 146, 151, 153, 155, 157, 158, 166, 167, 168, 169, 171, 174, 175, 177, 178, 180, 183, 186, 187, 188, 189, 192, 194, 197, 198, 199, 203, 204, 207, 209, 211, 212, 213, 215, 217, 219, 222, 224, 225, 236, 239, 240, 241, 243, 246, 247, 249, 253, 256, 258, 261, 265, 271, 275, 276, 277, 280, 281, 291, 294, 301, 303, 305, 306, 307, 309, 317, 320, 324, 328, 331, 336, 339, 343, 347, 348, 352, 357, 361, 362, 363, 364, 372, 375, 376
