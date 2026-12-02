@@ -116,8 +116,25 @@
       "caso": true,
       "titular": "Una función [[HTTP]] recibe su propia URL y sirve para webhooks y APIs",
       "visual": {
-        "icono": "http",
-        "color": "azul"
+        "flujo": [
+          {
+            "texto": "Web o webhook",
+            "icono": "public"
+          },
+          {
+            "texto": "URL HTTPS",
+            "icono": "lock",
+            "nota": "Pide identidad por defecto"
+          },
+          {
+            "texto": "vender",
+            "icono": "confirmation_number"
+          },
+          {
+            "texto": "Respuesta inmediata",
+            "icono": "check_circle"
+          }
+        ]
       },
       "pasos": [
         {
@@ -137,7 +154,7 @@
         }
       ],
       "hallazgo": "en Boletería, vender es una función HTTP que responde a la compra de la web.",
-      "notas": "ESCENARIO: una función HTTP es una máquina expendedora con su propia ubicación. Quien conoce la dirección pulsa el botón y espera su respuesta ahí mismo. Clic 1: la URL, el disparador HTTP la asigna al desplegar. Clic 2: la máquina pide tarjeta, es la autenticación por defecto, a menos que digas lo contrario al desplegar. Clic 3: el uso típico, un webhook o una API. Un webhook es un aviso que otro sistema te manda por HTTP cuando algo pasó. DICCIONARIO: Cloud Run authentication overview, cita: By default, each request must include a Google-signed ID token or access token that identifies the caller. https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public (Cloud Run enforces this check by default). Puedes permitir peticiones sin autenticar al desplegar. Caso de uso HTTP del curso: implementar un webhook o una API que atiende peticiones de otros servicios. Documentación del tipo de función: https://docs.cloud.google.com/run/docs/functions/comparison"
+      "notas": "ESCENARIO: una función HTTP es una máquina expendedora con su propia ubicación. Quien conoce la dirección pulsa el botón y espera su respuesta ahí mismo. Clic 1: la URL, el disparador HTTP la asigna al desplegar. Clic 2: la máquina pide tarjeta, es la autenticación por defecto, a menos que digas lo contrario al desplegar. Clic 3: el uso típico, un webhook o una API. Un webhook es un aviso que otro sistema te manda por HTTP cuando algo pasó. DICCIONARIO: Cloud Run authentication overview, cita: By default, each request must include a Google-signed ID token or access token that identifies the caller. https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public (Cloud Run enforces this check by default). Puedes permitir peticiones sin autenticar al desplegar. Caso de uso HTTP del curso: implementar un webhook o una API que atiende peticiones de otros servicios. Documentación del tipo de función: https://docs.cloud.google.com/run/docs/functions/comparison El esquema de la izquierda muestra el viaje completo: la web o un webhook llama a la URL HTTPS, el candado recuerda que por defecto se pide identidad, vender atiende y la respuesta vuelve en la misma conexión."
     },
     {
       "tipo": "codigo_paso",
@@ -589,7 +606,9 @@
           "delta_color": "verde"
         }
       ],
-      "notas": "ESCENARIO: la primera generación es una caja con un solo cajero, cada cliente nuevo necesita otra caja. Cloud Run functions es una caja que atiende a varios clientes a la vez. Cuando Boletería abre la venta, vender recibe muchas compras al mismo tiempo y una instancia puede atender varias. Las filas entran con un clic cada una. Las instancias mínimas mantienen listas algunas instancias aunque no haya tráfico, así quien llega primero no espera el arranque. Las revisiones y el reparto de tráfico los enseña el bloque de despliegue. DICCIONARIO: el curso dice que una instancia puede procesar hasta mil peticiones simultáneas, lo que reduce los arranques en frío y mejora la latencia al escalar. La primera generación atiende 1 petición por instancia. Las instancias mínimas, que mantienen un número de instancias calientes, son una opción de Cloud Run que el curso no cubre aquí. Documentación: https://docs.cloud.google.com/run/docs/configuring/concurrency y https://docs.cloud.google.com/run/docs/configuring/min-instances"
+      "notas": "ESCENARIO: la primera generación es una caja con un solo cajero, cada cliente nuevo necesita otra caja. Cloud Run functions es una caja que atiende a varios clientes a la vez. Cuando Boletería abre la venta, vender recibe muchas compras al mismo tiempo y una instancia puede atender varias. Las filas entran con un clic cada una. Las instancias mínimas mantienen listas algunas instancias aunque no haya tráfico, así quien llega primero no espera el arranque. Las revisiones y el reparto de tráfico los enseña el bloque de despliegue. DICCIONARIO: el curso dice que una instancia puede procesar hasta mil peticiones simultáneas, lo que reduce los arranques en frío y mejora la latencia al escalar. La primera generación atiende 1 petición por instancia. Las instancias mínimas, que mantienen un número de instancias calientes, son una opción de Cloud Run que el curso no cubre aquí. Documentación: https://docs.cloud.google.com/run/docs/configuring/concurrency y https://docs.cloud.google.com/run/docs/configuring/min-instances",
+      "etiqueta_actual": "Primera generación (1 por instancia)",
+      "etiqueta_propuesta": "Cloud Run functions (concurrencia)"
     },
     {
       "tipo": "tarjetas",
