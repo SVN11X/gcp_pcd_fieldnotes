@@ -4,18 +4,6 @@
   "meta": "recorrer el laboratorio y prepararte para hacerlo",
   "terminos": [
     {
-      "termino": "HOME",
-      "definicion": "Variable de shell con tu carpeta personal en Cloud Shell."
-    },
-    {
-      "termino": "REGION",
-      "definicion": "Variable de shell con la región de Google Cloud del laboratorio."
-    },
-    {
-      "termino": "BUCKET",
-      "definicion": "Variable de shell con la dirección del bucket que creas."
-    },
-    {
       "termino": "Cloud Shell",
       "definicion": "Terminal y editor de Google Cloud que corren en tu navegador."
     },
@@ -191,20 +179,20 @@
       "titular": "La función [[convertTemp]] convierte grados leyendo la URL y una variable",
       "archivo": "index.js",
       "lineas": [
-        "const functions = require(\"@google-cloud/functions-framework\")",
-        "functions.http(\"convertTemp\", (req, res) => {",
-        "  var dirn = req.query.convert",
-        "  var ctemp = (req.query.temp - 32) * 5/9",
-        "  var target_unit = \"Celsius\"",
+        "const functions = require('@google-cloud/functions-framework');",
+        "functions.http('convertTemp', (req, res) => {",
+        "  var dirn = req.query.convert;",
+        "  var ctemp = (req.query.temp - 32) * 5/9;",
+        "  var target_unit = 'Celsius';",
         "  if (dirn === undefined)",
-        "    dirn = process.env.TEMP_CONVERT_TO",
-        "  if (dirn === \"ctof\") {",
-        "    ctemp = (req.query.temp * 9/5) + 32",
-        "    target_unit = \"Fahrenheit\"",
+        "    dirn = process.env.TEMP_CONVERT_TO;",
+        "  if (dirn === 'ctof') {",
+        "    ctemp = (req.query.temp * 9/5) + 32;",
+        "    target_unit = 'Fahrenheit';",
         "  }",
         "  res.send(",
-        "    `Temperature in ${target_unit} is: ${ctemp.toFixed(2)}.`)",
-        "})"
+        "    `Temperature in ${target_unit} is: ${ctemp.toFixed(2)}.`);",
+        "});"
       ],
       "focos": [
         {
@@ -232,7 +220,7 @@
           "detalle": "Envía el texto con dos decimales."
         }
       ],
-      "notas": "ESCENARIO: es una calculadora de bolsillo con una sola tecla. Clic 1: la función se registra con el Functions Framework y el nombre convertTemp es el entry point, el mismo texto que escribiste en el formulario. Clic 2: lee el parámetro temp de la dirección y calcula de Fahrenheit a Celsius, que es el comportamiento por defecto. Clic 3: decide la dirección, primero con el parámetro convert y, si no viene, con la variable de entorno TEMP_CONVERT_TO. Clic 4: responde con dos decimales. La lámina omite el bloque que responde 400 cuando falta temp, porque la siguiente lámina de caza de errores lo estudia. Esta función hace en pequeño lo que `vender` de Boletería hace con una compra: lee datos de la URL y responde. En el laboratorio también reemplazas package.json con el nombre temperature-converter y la dependencia @google-cloud/functions-framework en ^3.0.0, luego pulsas Save and redeploy. DICCIONARIO: tarea 2, código del laboratorio sin cambios salvo el corte de la última línea y sin el bloque del 400. Una función HTTP de Node.js recibe req y res, de Express. El Functions Framework es la biblioteca de código abierto que envuelve tu función en un servidor HTTP. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+      "notas": "ESCENARIO: es una calculadora de bolsillo con una sola tecla. Clic 1: la función se registra con el Functions Framework y el nombre convertTemp es el entry point, el mismo texto que escribiste en el formulario. Clic 2: lee el parámetro temp de la dirección y calcula de Fahrenheit a Celsius, que es el comportamiento por defecto. Clic 3: decide la dirección, primero con el parámetro convert y, si no viene, con la variable de entorno TEMP_CONVERT_TO. Clic 4: responde con dos decimales. La lámina deja fuera el bloque que responde 400 cuando falta temp, porque la siguiente lámina de caza de errores lo estudia. Esta función hace en pequeño lo que `vender` de Boletería hace con una compra: lee datos de la URL y responde. En el laboratorio también reemplazas package.json con el nombre temperature-converter y la dependencia @google-cloud/functions-framework en ^3.0.0, luego pulsas Save and redeploy. DICCIONARIO: tarea 2, código del laboratorio tal como aparece, sin el bloque del 400. Una función HTTP de Node.js recibe req y res, de Express. El Functions Framework es la biblioteca de código abierto que envuelve tu función en un servidor HTTP. Documentación: https://docs.cloud.google.com/functions/docs/writing"
     },
     {
       "tipo": "terminal_paso",
@@ -244,7 +232,7 @@
         {
           "comando": [
             "FUNCTION_URI=$(gcloud run services describe temperature-converter \\",
-            "  --region $REGION --format \"value(status.url)\")"
+            "  --region $REGION --format 'value(status.url)')"
           ],
           "titulo": "Buscar la URL",
           "detalle": "Guarda la dirección del servicio."
@@ -304,16 +292,16 @@
       "archivo": "index.js",
       "pista": "Mira qué ocurre justo después del bloque del 400.",
       "lineas": [
-        "functions.http(\"convertTemp\", (req, res) => {",
-        "  var ctemp = (req.query.temp - 32) * 5/9",
-        "  var target_unit = \"Celsius\"",
+        "functions.http('convertTemp', (req, res) => {",
+        "  var ctemp = (req.query.temp - 32) * 5/9;",
+        "  var target_unit = 'Celsius';",
         "  if (req.query.temp === undefined) {",
-        "    res.status(400)",
-        "    res.send(\"Temperature value not supplied in request.\")",
+        "    res.status(400);",
+        "    res.send('Temperature value not supplied in request.');",
         "  }",
         "  res.send(",
-        "    `Temperature in ${target_unit} is: ${ctemp.toFixed(2)}.`)",
-        "})"
+        "    `Temperature in ${target_unit} is: ${ctemp.toFixed(2)}.`);",
+        "});"
       ],
       "error": {
         "desde": 4,
@@ -323,14 +311,14 @@
       },
       "arreglo": {
         "lineas": [
-          "    res.status(400)",
-          "    res.send(...)",
-          "    return"
+          "    res.status(400);",
+          "    res.send(...);",
+          "    return;"
         ],
         "titulo": "Agrega return",
         "detalle": "Con return, la función se detiene tras el 400."
       },
-      "notas": "ESCENARIO: es como un cajero que te dice no hay saldo y, sin parar, sigue contando billetes. La lámina muestra una parte del código del laboratorio. Primero busca tú. Clic 1: marca en rojo el bloque del 400. Ahí se prepara y se envía el mensaje de error, pero no hay return, así que la ejecución continúa y llega al res.send final. Clic 2: la corrección, una línea return después del envío. Esto no está en el curso, lo notamos nosotros al leer el código. En Boletería, `vender` debe cortar así cuando falta el número de entradas. DICCIONARIO: contenido más allá del curso, a partir del código de la tarea 2. La lámina omite las líneas de dirn para caber. Solo se afirma lo que el código muestra: tras el bloque if no hay return y res.send se ejecuta de nuevo. No se asegura qué mensaje exacto devuelve el entorno. Las pruebas del laboratorio no lo detectan porque la cuarta solo revisa que status se llame con 400. Documentación: https://expressjs.com/en/4x/api.html#res.send"
+      "notas": "ESCENARIO: es como un cajero que te dice no hay saldo y, sin parar, sigue contando billetes. La lámina muestra una parte del código del laboratorio. Primero busca tú. Clic 1: marca en rojo el bloque del 400. Ahí se prepara y se envía el mensaje de error, pero no hay return, así que la ejecución continúa y llega al res.send final. Clic 2: la corrección, una línea return después del envío. Esto no está en el curso, lo notamos nosotros al leer el código. En Boletería, `vender` debe cortar así cuando falta el número de entradas. DICCIONARIO: contenido más allá del curso, a partir del código de la tarea 2. La lámina deja fuera las líneas de dirn. Solo se afirma lo que el código muestra: tras el bloque if no hay return y res.send se ejecuta de nuevo. No se asegura qué mensaje exacto devuelve el entorno. Las pruebas del laboratorio no lo detectan porque la cuarta solo revisa que status se llame con 400. Documentación: https://expressjs.com/en/4x/api.html#res.send"
     },
     {
       "tipo": "tabla",
@@ -367,7 +355,7 @@
         {
           "comando": [
             "export PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID \\",
-            "  --format=\"value(projectNumber)\")"
+            "  --format='value(projectNumber)')"
           ],
           "titulo": "Número",
           "detalle": "Las cuentas de servicio usan el número del proyecto."
@@ -457,15 +445,15 @@
       "titular": "La función de Storage recibe un [[CloudEvent]] y lo escribe en el log",
       "archivo": "temp-data-checker/index.js",
       "lineas": [
-        "const functions = require(\"@google-cloud/functions-framework\")",
-        "functions.cloudEvent(\"checkTempData\", cloudEvent => {",
-        "  console.log(`Event ID: ${cloudEvent.id}`)",
-        "  console.log(`Event Type: ${cloudEvent.type}`)",
-        "  const file = cloudEvent.data",
-        "  console.log(`Bucket: ${file.bucket}`)",
-        "  console.log(`File: ${file.name}`)",
-        "  console.log(`Created: ${file.timeCreated}`)",
-        "})"
+        "const functions = require('@google-cloud/functions-framework');",
+        "functions.cloudEvent('checkTempData', cloudEvent => {",
+        "  console.log(`Event ID: ${cloudEvent.id}`);",
+        "  console.log(`Event Type: ${cloudEvent.type}`);",
+        "  const file = cloudEvent.data;",
+        "  console.log(`Bucket: ${file.bucket}`);",
+        "  console.log(`File: ${file.name}`);",
+        "  console.log(`Created: ${file.timeCreated}`);",
+        "});"
       ],
       "focos": [
         {
@@ -493,7 +481,7 @@
           "detalle": "Toma el bucket, el nombre y la hora de creación."
         }
       ],
-      "notas": "ESCENARIO: la función es un guardia que anota en una libreta quién llegó. Clic 1: importa el Functions Framework. Clic 2: registra una función de evento con el nombre checkTempData, que será el entry point al desplegar. Clic 3: anota el id y el tipo del evento. Clic 4: lee cloudEvent.data, donde viaja la información del archivo, y anota su bucket, su nombre y su fecha. No hace nada más. En Boletería, `crear-entrada` empezaría igual y luego crearía la entrada con su QR. DICCIONARIO: tarea 3, archivo index.js del laboratorio, sin los dos comentarios del original para caber. El package.json de esta carpeta se llama temperature-data-checker, versión 0.0.1, main index.js, con la dependencia @google-cloud/functions-framework en ^2.1.0 (la función HTTP de la tarea 2 usa ^3.0.0). El laboratorio dice que para procesar el archivo se usan las bibliotecas cliente de Cloud Storage. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+      "notas": "ESCENARIO: la función es un guardia que anota en una libreta quién llegó. Clic 1: importa el Functions Framework. Clic 2: registra una función de evento con el nombre checkTempData, que será el entry point al desplegar. Clic 3: anota el id y el tipo del evento. Clic 4: lee cloudEvent.data, donde viaja la información del archivo, y anota su bucket, su nombre y su fecha. No hace nada más. En Boletería, `crear-entrada` empezaría igual y luego crearía la entrada con su QR. DICCIONARIO: tarea 3, archivo index.js del laboratorio, sin los dos comentarios del original. El package.json de esta carpeta se llama temperature-data-checker, versión 0.0.1, main index.js, con la dependencia @google-cloud/functions-framework en ^2.1.0 (la función HTTP de la tarea 2 usa ^3.0.0). El laboratorio dice que para procesar el archivo se usan las bibliotecas cliente de Cloud Storage. Documentación: https://docs.cloud.google.com/functions/docs/writing"
     },
     {
       "tipo": "terminal_paso",
@@ -561,7 +549,7 @@
       "nota_salida": "Salida resumida del laboratorio",
       "pasos": [
         {
-          "comando": "gcloud storage cp $HOME/average-temps.csv $BUCKET/average-temps.csv",
+          "comando": "gcloud storage cp ~/average-temps.csv $BUCKET/average-temps.csv",
           "titulo": "Subir el CSV",
           "detalle": "El archivo nuevo dispara el evento."
         },
@@ -591,22 +579,22 @@
       "archivo": "tests/unit.http.test.js",
       "lineas": [
         "const {getFunction} =",
-        "  require(\"@google-cloud/functions-framework/testing\")",
-        "it(\"convertTemp: should convert a Celsius temp value\", () => {",
-        "  const mocks = getMocks()",
-        "  mocks.req.query = {temp: 21.11, convert: \"ctof\"}",
-        "  const convertTemp = getFunction(\"convertTemp\")",
-        "  convertTemp(mocks.req, mocks.res)",
+        "  require('@google-cloud/functions-framework/testing');",
+        "it('convertTemp: should convert a Celsius temp value', () => {",
+        "  const mocks = getMocks();",
+        "  mocks.req.query = {temp: 21.11, convert: 'ctof'};",
+        "  const convertTemp = getFunction('convertTemp');",
+        "  convertTemp(mocks.req, mocks.res);",
         "  assert.strictEqual(mocks.res.send.calledOnceWith(",
-        "    \"Temperature in Fahrenheit is: 70.00.\"), true)",
-        "})",
-        "it(\"convertTemp: should return an error message\", () => {",
-        "  const mocks = getMocks()",
-        "  const convertTemp = getFunction(\"convertTemp\")",
-        "  convertTemp(mocks.req, mocks.res)",
-        "  assert.strictEqual(mocks.res.status.calledOnce, true)",
-        "  assert.strictEqual(mocks.res.status.firstCall.args[0], 400)",
-        "})"
+        "    'Temperature in Fahrenheit is: 70.00.'), true);",
+        "});",
+        "it('convertTemp: should return an error message', () => {",
+        "  const mocks = getMocks();",
+        "  const convertTemp = getFunction('convertTemp');",
+        "  convertTemp(mocks.req, mocks.res);",
+        "  assert.strictEqual(mocks.res.status.calledOnce, true);",
+        "  assert.strictEqual(mocks.res.status.firstCall.args[0], 400);",
+        "});"
       ],
       "focos": [
         {
@@ -628,7 +616,7 @@
           "detalle": "Sin temp, espera que el estado sea 400."
         }
       ],
-      "notas": "ESCENARIO: una receta de cocina y una prueba de sabor. La receta es tu función. La prueba de sabor corre en tu cocina, antes de servir al cliente. Si falla, corriges en casa y no con el cliente mirando. Clic 1: las herramientas. Mocha ejecuta las pruebas, Sinon crea imitaciones de req y res (mocks) para no necesitar un servidor, y getFunction trae la función registrada. Clic 2: una prueba positiva, con temp 21.11 y convert ctof espera 70.00 Fahrenheit. Clic 3: una prueba negativa, sin temp espera el estado 400. En total el laboratorio tiene cuatro pruebas, tres positivas y una negativa. La lámina muestra dos, y deja fuera por espacio las líneas que importan sinon y assert y la función getMocks, que crea req y res falsos con stubs de Sinon. En Boletería, probarías `vender` así antes de abrir las ventas. DICCIONARIO: tarea 4, Local development and testing. Pasos previos: descargar el código desde la pestaña SOURCE de la función, con Download archive, subirlo a Cloud Shell, descomprimirlo en temp-data-converter y crear tests/unit.http.test.js. package.json agrega scripts (unit-test con mocha tests/unit*test.js --timeout=6000 --exit, y test) y devDependencies mocha ^9.0.0 y sinon ^14.0.0. La pregunta 216 del banco apunta a esta lámina. Documentación: https://docs.cloud.google.com/functions/docs/testing/test-overview"
+      "notas": "ESCENARIO: una receta de cocina y una prueba de sabor. La receta es tu función. La prueba de sabor corre en tu cocina, antes de servir al cliente. Si falla, corriges en casa y no con el cliente mirando. Clic 1: las herramientas. Mocha ejecuta las pruebas, Sinon crea imitaciones de req y res (mocks) para no necesitar un servidor, y getFunction trae la función registrada. Clic 2: una prueba positiva, con temp 21.11 y convert ctof espera 70.00 Fahrenheit. Clic 3: una prueba negativa, sin temp espera el estado 400. En total el laboratorio tiene cuatro pruebas, tres positivas y una negativa. La lámina muestra dos, y deja fuera por espacio las líneas que importan sinon y assert y la función getMocks, que crea req y res falsos con stubs de Sinon. El código de la lámina parte dos líneas largas. En Boletería, probarías `vender` así antes de abrir las ventas. DICCIONARIO: tarea 4, Local development and testing. Pasos previos: descargar el código desde la pestaña SOURCE de la función, con Download archive, subirlo a Cloud Shell, descomprimirlo en temp-data-converter y crear tests/unit.http.test.js. package.json agrega scripts (unit-test con mocha tests/unit*test.js --timeout=6000 --exit, y test) y devDependencies mocha ^9.0.0 y sinon ^14.0.0. La pregunta 216 del banco apunta a esta lámina. Documentación: https://docs.cloud.google.com/functions/docs/testing/test-overview"
     },
     {
       "tipo": "terminal_paso",
@@ -661,7 +649,7 @@
           "detalle": "Corre las cuatro pruebas con Mocha."
         }
       ],
-      "notas": "ESCENARIO: el momento de probar el plato. Clic 1: creas la carpeta y el archivo de pruebas. Clic 2: npm install baja Mocha, Sinon y el Functions Framework. Clic 3: npm test corre Mocha y la salida lista cuatro pruebas con su marca de aprobado y cierra con 4 passing. Si ves eso, tu función se comporta como esperas sin haber desplegado nada. Aquí no hay punto de control, pero es lo que más te servirá en el examen. DICCIONARIO: tarea 4, subtarea Run the unit tests. Salida del laboratorio, recortada (se omiten las líneas de encabezado de npm). npm es el administrador de paquetes de Node.js. Mocha es el framework de pruebas de JavaScript que corre en Node.js. Las pruebas, según el laboratorio, son tres positivas y una negativa. Documentación: https://docs.cloud.google.com/functions/docs/testing/test-overview"
+      "notas": "ESCENARIO: el momento de probar el plato. Clic 1: creas la carpeta y el archivo de pruebas. Clic 2: npm install baja Mocha, Sinon y el Functions Framework. Clic 3: npm test corre Mocha y la salida lista cuatro pruebas con su marca de aprobado y cierra con 4 passing. Si ves eso, tu función se comporta como esperas sin haber desplegado nada. Aquí no hay punto de control, pero es lo que más te servirá en el examen. DICCIONARIO: tarea 4, subtarea Run the unit tests. Salida del laboratorio, recortada. npm es el administrador de paquetes de Node.js. Mocha es el framework de pruebas de JavaScript que corre en Node.js. Las pruebas, según el laboratorio, son tres positivas y una negativa. Documentación: https://docs.cloud.google.com/functions/docs/testing/test-overview"
     },
     {
       "tipo": "tabla",
