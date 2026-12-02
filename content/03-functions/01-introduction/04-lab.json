@@ -87,7 +87,7 @@
           "icono": "history"
         }
       ],
-      "notas": "ESCENARIO: antes de tocar nada, mira el mapa completo, como el plano de un recorrido. El laboratorio es un solo camino de cinco paradas. Primero preparas el terreno activando APIs. Luego creas una función HTTP desde la consola, una función que reacciona a un archivo nuevo en un bucket desde la terminal, le escribes pruebas y al final despliegas una segunda revisión. Los puntos de control puntúan las tareas 2, 3 y 5. La tarea 4 no tiene punto propio, pero te enseña lo que más cae en el examen sobre pruebas. DICCIONARIO: laboratorio Develop and Deploy Cloud Run Functions, curso 505 de la ruta 82. Objetivos del laboratorio: función HTTP en la consola, función de Cloud Storage desde Cloud Shell, pruebas unitarias con prueba local, varias revisiones y prueba de la última. Las ocho APIs de la tarea 1 son Artifact Registry, Cloud Functions, Cloud Build, Eventarc, Cloud Run, Logging, Cloud Storage y Pub/Sub. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621681"
+      "notas": "ESCENARIO: antes de tocar nada, mira el mapa completo, como el plano de un recorrido. El laboratorio es un solo camino de cinco paradas. Primero preparas el terreno activando APIs. Luego creas una función HTTP desde la consola, una función que reacciona a un archivo nuevo en un bucket desde la terminal, le escribes pruebas y al final despliegas una segunda revisión. Los puntos de control puntúan las tareas 2, 3 y 5. La tarea 4 no tiene punto propio, pero te enseña a probar antes de desplegar. DICCIONARIO: laboratorio Develop and Deploy Cloud Run Functions, curso 505 de la ruta 82. Objetivos del laboratorio: función HTTP en la consola, función de Cloud Storage desde Cloud Shell, pruebas unitarias con prueba local, varias revisiones y prueba de la última. Las ocho APIs de la tarea 1 son Artifact Registry, Cloud Functions, Cloud Build, Eventarc, Cloud Run, Logging, Cloud Storage y Pub/Sub. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621681"
     },
     {
       "tipo": "prediccion",
@@ -111,32 +111,45 @@
       "notas": "ESCENARIO: pausa corta, responde en voz alta antes del clic. Acabas de ver el mapa de las cinco tareas. Las opciones entran solas. Primer clic: marca la correcta. Segundo clic: explica por qué las pruebas no puntúan y aun así importan. Es una pregunta propia. DICCIONARIO: los puntos de control del laboratorio son Create an HTTP function (35), Create a Cloud Storage function (35) y Create function revisions (30). La tarea 4 no tiene Check my progress. Fuente: laboratorio 621681. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621681"
     },
     {
-      "tipo": "terminal_paso",
+      "tipo": "tarjetas",
       "id": "c01-lab-enable-apis",
       "subtema": "Tarea 1",
       "titular": "Un solo comando [[activa]] las ocho APIs del laboratorio",
-      "pasos": [
+      "idea_clave": {
+        "etiqueta": "Un comando",
+        "texto": "gcloud services enable las activa todas de una vez."
+      },
+      "tarjetas": [
         {
-          "comando": [
-            "PROJECT_ID=$(gcloud config get-value project)",
-            "REGION=REGION_DEL_LAB"
-          ],
-          "titulo": "Dos variables",
-          "detalle": "Guardan el proyecto y la región para los comandos siguientes."
+          "etiqueta": "Construir",
+          "titulo": "Cloud Build y Artifact Registry",
+          "detalle": "Arman y guardan la imagen de tu función.",
+          "color_hex": "#4285F4",
+          "icono": "build"
         },
         {
-          "comando": [
-            "gcloud services enable \\",
-            "  artifactregistry.googleapis.com cloudfunctions.googleapis.com \\",
-            "  cloudbuild.googleapis.com eventarc.googleapis.com \\",
-            "  run.googleapis.com logging.googleapis.com \\",
-            "  storage.googleapis.com pubsub.googleapis.com"
-          ],
-          "titulo": "Activar APIs",
-          "detalle": "Una API apagada hace fallar el despliegue."
+          "etiqueta": "Ejecutar",
+          "titulo": "Cloud Run y Cloud Functions",
+          "detalle": "Corren y administran la función.",
+          "color_hex": "#34A853",
+          "icono": "rocket_launch"
+        },
+        {
+          "etiqueta": "Eventos",
+          "titulo": "Eventarc y Pub/Sub",
+          "detalle": "Llevan el aviso del bucket a la función.",
+          "color_hex": "#FBBC04",
+          "icono": "bolt"
+        },
+        {
+          "etiqueta": "Datos",
+          "titulo": "Cloud Storage y Logging",
+          "detalle": "Guardan el archivo y los registros.",
+          "color_hex": "#EA4335",
+          "icono": "folder"
         }
       ],
-      "notas": "ESCENARIO: imagina un edificio nuevo donde cada servicio es una oficina con la luz apagada. Antes de que alguien trabaje, enciendes las luces de las ocho oficinas que vas a usar. Clic 1: dos variables, una con el proyecto y otra con la región que el laboratorio te asigna al empezar. Clic 2: un solo comando enciende las ocho APIs. Si aparece una ventana pidiendo permiso, pulsas Authorize. En Boletería, esto sería lo primero que haría el equipo en un proyecto nuevo, antes de subir `vender`. DICCIONARIO: tarea 1 del laboratorio, Enable APIs. En el laboratorio la región es un valor que se fija al iniciar, por eso aquí se escribe REGION_DEL_LAB como marcador. El laboratorio no muestra salida para este comando. APIs: artifactregistry, cloudfunctions, cloudbuild, eventarc, run, logging, storage y pubsub (.googleapis.com). Documentación: https://docs.cloud.google.com/service-usage/docs/enable-disable"
+      "notas": "ESCENARIO: imagina un edificio nuevo donde cada servicio es una oficina con la luz apagada. Antes de que alguien trabaje, enciendes las luces de las ocho oficinas que vas a usar. Las tarjetas las agrupan por oficio: construir, ejecutar, eventos y datos. En Cloud Shell escribes primero PROJECT_ID=$(gcloud config get-value project) y la región que el laboratorio te asigna al empezar, y luego gcloud services enable con las ocho APIs. Si aparece una ventana pidiendo permiso, pulsas Authorize. En Boletería, esto sería lo primero que haría el equipo en un proyecto nuevo, antes de subir `vender`. DICCIONARIO: tarea 1 del laboratorio, Enable APIs. Las APIs son artifactregistry, cloudfunctions, cloudbuild, eventarc, run, logging, storage y pubsub, todas con el sufijo .googleapis.com. Una API apagada hace fallar el despliegue. Documentación: https://docs.cloud.google.com/service-usage/docs/enable-disable. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621681"
     },
     {
       "tipo": "maqueta",
@@ -170,7 +183,7 @@
           "detalle": "Maximum number of instances: 1"
         }
       ],
-      "notas": "ESCENARIO: la consola de Cloud Run es como un formulario de inscripción. Este dibujo es una maqueta hecha con formas, no una captura real, porque la documentación oficial no trae capturas actuales de este formulario. La ventana y el menú entran solos. Clic 1: el nombre del servicio, que en el laboratorio es temperature-converter, y la región. Clic 2: el runtime, que es la versión del lenguaje donde corre tu código. Clic 3: la autenticación. Dejas Require authentication, así nadie llama a la función sin identidad. Clic 4: en Containers, Networking, Security fijas un máximo de una instancia, para no gastar de más en el laboratorio. Después pulsas Create y el formulario te pide el entry point, convertTemp, y el código. DICCIONARIO: tarea 2 del laboratorio, Create an HTTP function. Ruta: Navigation menu, Cloud Run, Services, Write a Function. Si Cloud Run no aparece en el menú, se busca en View All Products, sección Serverless. El resto de ajustes queda por defecto. Una función es un servicio de Cloud Run por debajo. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+      "notas": "ESCENARIO: la consola de Cloud Run es como un formulario de inscripción. Este dibujo es una maqueta hecha con formas, no una captura real, porque la documentación oficial no trae capturas actuales de este formulario. La ventana y el menú entran solos. Clic 1: el nombre del servicio, que en el laboratorio es temperature-converter, y la región. Clic 2: el runtime, que es la versión del lenguaje donde corre tu código. Clic 3: la autenticación. Dejas Require authentication, así nadie llama a la función sin identidad. Clic 4: en Containers, Networking, Security fijas un máximo de una instancia, para no gastar de más en el laboratorio. Después pulsas Create y el formulario te pide el entry point, convertTemp, y el código. DICCIONARIO: tarea 2 del laboratorio, Create an HTTP function. Ruta: Navigation menu, Cloud Run, Services, Write a Function. Si Cloud Run no aparece en el menú, se busca en View All Products, sección Serverless. El resto de ajustes queda por defecto. Una función es un servicio de Cloud Run por debajo. Documentación: https://docs.cloud.google.com/run/docs/quickstarts/functions/deploy-functions-console y el laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621681"
     },
     {
       "tipo": "codigo_paso",
@@ -344,99 +357,41 @@
           "Un archivo nuevo en un bucket"
         ]
       ],
-      "notas": "ESCENARIO: el laboratorio usa temperaturas, pero la forma es la de Boletería. La función de conversión es el molde de `vender`: la web llama por HTTP, la función lee datos y responde. La función del bucket es el molde de `crear-entrada`: llega un archivo de orden pagada, la función despierta y crea la entrada con su código QR. Cuando hagas el laboratorio, piensa en cada función con esa etiqueta. DICCIONARIO: Boletería es un caso ficticio de este mazo. En el laboratorio, la tarea 2 crea una función HTTP y la tarea 3 una función disparada por Cloud Storage. Estas dos formas se estudian en la lámina de tipos de función del capítulo. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+      "notas": "ESCENARIO: el laboratorio usa temperaturas, pero la forma es la de Boletería. La función de conversión es el molde de `vender`: la web llama por HTTP, la función lee datos y responde. La función del bucket es el molde de `crear-entrada`: llega un archivo de orden pagada, la función despierta y crea la entrada con su código QR. Cuando hagas el laboratorio, piensa en cada función con esa etiqueta. DICCIONARIO: Boletería es un caso ficticio de este mazo. En el laboratorio, la tarea 2 crea una función HTTP y la tarea 3 una función disparada por Cloud Storage. Estas dos formas se estudian en la lámina de tipos de función del capítulo. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621681"
     },
     {
-      "tipo": "terminal_paso",
-      "id": "c01-lab-storage-setup",
+      "tipo": "tarjetas",
+      "id": "c01-lab-storage-roles",
       "subtema": "Tarea 3",
-      "titular": "Antes de crear la función de Storage, [[tres permisos]] dejan pasar el evento",
-      "pasos": [
+      "titular": "Antes de desplegar, el laboratorio da [[tres roles]] para que pase el evento",
+      "idea_clave": {
+        "etiqueta": "Sin roles",
+        "texto": "El evento del bucket no llegaría a la función."
+      },
+      "tarjetas": [
         {
-          "comando": [
-            "export PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID \\",
-            "  --format='value(projectNumber)')"
-          ],
-          "titulo": "Número",
-          "detalle": "Las cuentas de servicio usan el número del proyecto."
-        },
-        {
-          "comando": [
-            "gcloud projects add-iam-policy-binding $PROJECT_ID \\",
-            "  --member=\"serviceAccount:$PROJECT_NUMBER-compute@developer.gserviceaccount.com\" \\",
-            "  --role=\"roles/eventarc.eventReceiver\""
-          ],
-          "titulo": "Recibir eventos",
-          "detalle": "La cuenta de Compute Engine puede recibir de Eventarc."
-        },
-        {
-          "comando": [
-            "gcloud beta services identity create \\",
-            "  --service=storage.googleapis.com --project=$PROJECT_ID",
-            "gcloud projects add-iam-policy-binding $PROJECT_ID \\",
-            "  --member=\"serviceAccount:service-$PROJECT_NUMBER@gs-project-accounts.iam.gserviceaccount.com\" \\",
-            "  --role=\"roles/pubsub.publisher\""
-          ],
-          "titulo": "Publicar avisos",
-          "detalle": "El service agent de Storage publica en Pub/Sub."
-        },
-        {
-          "comando": "gcloud storage cp gs://cloud-training/CBL491/data/average-temps.csv .",
-          "titulo": "Archivo de prueba",
-          "detalle": "Copia un CSV de temperaturas a Cloud Shell."
-        }
-      ],
-      "notas": "ESCENARIO: piensa en la portería de un teatro. El evento es un mensajero que quiere entrar con un aviso. Necesita dos pases, uno para quien recibe y otro para quien avisa. Clic 1: guardas el número del proyecto. Clic 2: das a la cuenta de Compute Engine el rol de receptor de eventos. Clic 3: creas el service agent de Cloud Storage y le das el rol para publicar en Pub/Sub. Clic 4: copias el archivo que subirás más tarde. En Boletería, sin esto el archivo de orden pagada llegaría al bucket y nadie despertaría a `crear-entrada`. DICCIONARIO: tarea 3, sección Setup. Las funciones de Cloud Storage se basan en notificaciones de Pub/Sub y admiten los eventos finalize, delete, archive y metadata update. Roles: roles/eventarc.eventReceiver y roles/pubsub.publisher. Por defecto la identidad de servicio es la cuenta de Compute Engine, y Google recomienda una cuenta administrada por el usuario con los permisos mínimos. Documentación: https://docs.cloud.google.com/run/docs/reference/iam/roles"
-    },
-    {
-      "tipo": "flujo_eventos",
-      "id": "c01-lab-storage-flow",
-      "subtema": "Tarea 3",
-      "titular": "Un archivo nuevo en el bucket [[despierta]] la función de Storage",
-      "disposicion": "fila",
-      "nodos": [
-        {
-          "id": "bucket",
-          "titulo": "Bucket",
-          "icono": "cloud_upload"
-        },
-        {
-          "id": "arc",
-          "titulo": "Eventarc",
+          "etiqueta": "Eventarc, cuenta de Compute Engine",
+          "titulo": "eventReceiver",
+          "detalle": "La cuenta por defecto puede recibir eventos de Eventarc.",
+          "color_hex": "#4285F4",
           "icono": "bolt"
         },
         {
-          "id": "fn",
-          "titulo": "checkTempData",
-          "icono": "functions"
+          "etiqueta": "Pub/Sub, service agent de Storage",
+          "titulo": "publisher",
+          "detalle": "Puede publicar los avisos del bucket en Pub/Sub.",
+          "color_hex": "#34A853",
+          "icono": "hub"
         },
         {
-          "id": "logs",
-          "titulo": "Cloud Logging",
-          "icono": "description"
+          "etiqueta": "Eventarc, service agent de Storage",
+          "titulo": "serviceAgent",
+          "detalle": "Lo da el laboratorio justo antes de desplegar.",
+          "color_hex": "#FBBC04",
+          "icono": "key"
         }
       ],
-      "eventos": [
-        {
-          "desde": "bucket",
-          "hasta": "arc",
-          "evento": "object.finalized",
-          "detalle": "llega el CSV"
-        },
-        {
-          "desde": "arc",
-          "hasta": "fn",
-          "evento": "CloudEvent",
-          "detalle": "entrega el evento"
-        },
-        {
-          "desde": "fn",
-          "hasta": "logs",
-          "evento": "console.log",
-          "detalle": "deja el rastro"
-        }
-      ],
-      "notas": "ESCENARIO: es un timbre. Alguien sube un archivo, el timbre suena y la función abre la puerta. Clic 1: el archivo queda completo en el bucket. Clic 2: Eventarc entrega el evento como un CloudEvent a la función. Clic 3: la función escribe en el log y Cloud Logging lo guarda. Es la forma de `crear-entrada` en Boletería. Para el origen de Eventarc recuerda la lámina 75 del módulo 02, y para CloudEvents la 127. DICCIONARIO: el tipo de evento del laboratorio es google.cloud.storage.object.v1.finalized. El laboratorio dice que el trigger-bucket hace que cada cambio en los archivos del bucket dispare la función. El runtime recoge console.log de stdout y lo manda a Cloud Logging. Documentación: https://docs.cloud.google.com/functions/docs/calling/cloud-storage"
+      "notas": "ESCENARIO: son tres llaves que el laboratorio entrega antes de abrir el bucket al mundo. Clic a clic: primero la cuenta de Compute Engine recibe el rol de receptor de eventos. Luego el service agent de Cloud Storage recibe el rol para publicar en Pub/Sub, y más tarde un tercer rol, serviceAgent, justo antes del despliegue. En el laboratorio todo esto se hace con gcloud projects add-iam-policy-binding, usando el número del proyecto, que se guarda con export PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)'). El service agent se crea con gcloud beta services identity create --service=storage.googleapis.com. También copias el archivo de prueba con gcloud storage cp gs://cloud-training/CBL491/data/average-temps.csv . En Boletería, sin esto el archivo de orden pagada llegaría al bucket y nadie despertaría a `crear-entrada`. DICCIONARIO: tarea 3, sección Setup y paso 3 de Deploy the function. Las funciones de Cloud Storage se basan en notificaciones de Pub/Sub y admiten los eventos finalize, delete, archive y metadata update. Por defecto la identidad de servicio es la cuenta de Compute Engine, y Google recomienda una cuenta administrada por el usuario con los permisos mínimos: https://docs.cloud.google.com/run/docs/reference/iam/roles. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621681"
     },
     {
       "tipo": "codigo_paso",
@@ -481,13 +436,14 @@
           "detalle": "Toma el bucket, el nombre y la hora de creación."
         }
       ],
-      "notas": "ESCENARIO: la función es un guardia que anota en una libreta quién llegó. Clic 1: importa el Functions Framework. Clic 2: registra una función de evento con el nombre checkTempData, que será el entry point al desplegar. Clic 3: anota el id y el tipo del evento. Clic 4: lee cloudEvent.data, donde viaja la información del archivo, y anota su bucket, su nombre y su fecha. No hace nada más. En Boletería, `crear-entrada` empezaría igual y luego crearía la entrada con su QR. DICCIONARIO: tarea 3, archivo index.js del laboratorio, sin los dos comentarios del original. El package.json de esta carpeta se llama temperature-data-checker, versión 0.0.1, main index.js, con la dependencia @google-cloud/functions-framework en ^2.1.0 (la función HTTP de la tarea 2 usa ^3.0.0). El laboratorio dice que para procesar el archivo se usan las bibliotecas cliente de Cloud Storage. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+      "notas": "ESCENARIO: la función es lo que pasa cuando suena el timbre: abre y anota en una libreta quién llamó. Clic 1: importa el Functions Framework. Clic 2: registra una función de evento con el nombre checkTempData, que será el entry point al desplegar. Clic 3: anota el id y el tipo del evento. Clic 4: lee cloudEvent.data, donde viaja la información del archivo, y anota su bucket, su nombre y su fecha. No hace nada más. En Boletería, `crear-entrada` empezaría igual y luego crearía la entrada con su QR. DICCIONARIO: tarea 3, archivo index.js del laboratorio, sin los dos comentarios del original. El package.json de esta carpeta se llama temperature-data-checker, versión 0.0.1, main index.js, con la dependencia @google-cloud/functions-framework en ^2.1.0 (la función HTTP de la tarea 2 usa ^3.0.0). El laboratorio dice que para procesar el archivo se usan las bibliotecas cliente de Cloud Storage. Documentación: https://docs.cloud.google.com/functions/docs/writing"
     },
     {
       "tipo": "terminal_paso",
       "id": "c01-lab-storage-deploy",
       "subtema": "Tarea 3",
       "titular": "El flag [[trigger-bucket]] ata la función a un bucket",
+      "nota_salida": "Salida resumida del laboratorio",
       "pasos": [
         {
           "comando": [
@@ -499,15 +455,6 @@
         },
         {
           "comando": [
-            "gcloud projects add-iam-policy-binding $PROJECT_ID \\",
-            "  --member=\"serviceAccount:service-$PROJECT_NUMBER@gs-project-accounts.iam.gserviceaccount.com\" \\",
-            "  --role=\"roles/eventarc.serviceAgent\""
-          ],
-          "titulo": "Rol de Eventarc",
-          "detalle": "Da al service agent el rol serviceAgent."
-        },
-        {
-          "comando": [
             "gcloud functions deploy temperature-data-checker \\",
             "  --gen2 --runtime RUNTIME_DEL_LAB --entry-point checkTempData \\",
             "  --source . --region $REGION \\",
@@ -516,9 +463,27 @@
           ],
           "titulo": "Desplegar",
           "detalle": "Sube la carpeta y crea la función con su trigger."
+        },
+        {
+          "comando": "gcloud storage cp ~/average-temps.csv $BUCKET/average-temps.csv",
+          "titulo": "Subir el CSV",
+          "detalle": "El archivo nuevo dispara el evento."
+        },
+        {
+          "comando": [
+            "gcloud functions logs read temperature-data-checker \\",
+            "  --region $REGION --gen2 --limit=100 --format \"value(log)\""
+          ],
+          "salida": [
+            "File: average-temps.csv",
+            "Bucket: gcf-temperature-data-cf-project",
+            "Event Type: google.cloud.storage.object.v1.finalized"
+          ],
+          "titulo": "Leer el log",
+          "detalle": "Puede tardar un minuto en aparecer."
         }
       ],
-      "notas": "ESCENARIO: ahora sí construyes el timbre. Clic 1: creas el bucket en tu región. Clic 2: das un último rol al service agent. Clic 3: el comando de despliegue, que es el que más cae en el examen. Cada bandera cuenta algo: --gen2 pide la segunda generación, --runtime el lenguaje, --entry-point la función a llamar, --source la carpeta actual, --trigger-bucket el bucket que vigilas y --max-instances 1 limita las instancias. Ejecútalo dentro de la carpeta temp-data-checker. Si ves un error de permisos, espera unos minutos y repite, porque las APIs tardan en activarse. DICCIONARIO: tarea 3, subtarea Deploy the function. El laboratorio escribe el runtime como un marcador de Node.js, aquí RUNTIME_DEL_LAB. El curso usa gcloud functions deploy con --gen2. Hoy la documentación recomienda gcloud run deploy con --function y --base-image, y deja gcloud functions deploy por compatibilidad. Con gcloud functions deploy la imagen va al repositorio gcf-artifacts de Artifact Registry. Documentación: https://docs.cloud.google.com/run/docs/deploy-functions y https://docs.cloud.google.com/functions/docs/building"
+      "notas": "ESCENARIO: ahora sí instalas el timbre y lo pruebas. Clic 1: creas el bucket en tu región. Clic 2: el comando de despliegue. Cada bandera cuenta algo: --gen2 pide la segunda generación, --runtime el lenguaje, --entry-point la función a llamar, --source la carpeta actual, --trigger-bucket el bucket que vigilas y --max-instances 1 limita las instancias. Ejecútalo dentro de la carpeta temp-data-checker. Si ves un error de permisos, espera unos minutos y repite, porque las APIs tardan en activarse. Clic 3: subes el CSV, que es como apretar el timbre. Clic 4: lees el log y aparecen el id del evento, su tipo, el bucket, el archivo y la hora de creación. Al terminar pulsa Check my progress del segundo punto de control, 35 puntos. DICCIONARIO: tarea 3, subtareas Deploy y Test the function. El laboratorio escribe el runtime como una variable de plantilla de Node.js, aquí RUNTIME_DEL_LAB, y la región se fija al iniciar. La salida es el ejemplo del laboratorio, recortado, con valores de ese ejemplo: tu bucket, tu hora y tu id serán distintos. El Event Type google.cloud.storage.object.v1.finalized es el evento de objeto terminado de Cloud Storage. El curso usa gcloud functions deploy con --gen2. Hoy la documentación recomienda gcloud run deploy con --function y --base-image, y deja gcloud functions deploy por compatibilidad. Con gcloud functions deploy la imagen va al repositorio gcf-artifacts de Artifact Registry. Documentación: https://docs.cloud.google.com/run/docs/deploy-functions y https://docs.cloud.google.com/functions/docs/building"
     },
     {
       "tipo": "prediccion",
@@ -540,36 +505,6 @@
       ],
       "explicacion": "--trigger-bucket nombra el bucket que vigila la función. --source es la carpeta del código y --entry-point es la función que se llama.",
       "notas": "ESCENARIO: pausa corta, responde en voz alta antes del clic. Acabas de ver el comando de despliegue. Las opciones entran solas. Primer clic: marca la correcta. Segundo clic: explica qué hace cada bandera. Es una pregunta propia. DICCIONARIO: en el laboratorio, trigger-bucket hace que cada cambio en los archivos del bucket dispare la función, y trigger-location fija la ubicación del trigger. Fuente: tarea 3 del laboratorio. Documentación: https://docs.cloud.google.com/functions/docs/calling/cloud-storage"
-    },
-    {
-      "tipo": "terminal_paso",
-      "id": "c01-lab-storage-test",
-      "subtema": "Tarea 3",
-      "titular": "Subir un archivo y leer los logs [[prueba]] la función",
-      "nota_salida": "Salida resumida del laboratorio",
-      "pasos": [
-        {
-          "comando": "gcloud storage cp ~/average-temps.csv $BUCKET/average-temps.csv",
-          "titulo": "Subir el CSV",
-          "detalle": "El archivo nuevo dispara el evento."
-        },
-        {
-          "comando": [
-            "gcloud functions logs read temperature-data-checker \\",
-            "  --region $REGION --gen2 --limit=100 --format \"value(log)\""
-          ],
-          "salida": [
-            "Created: 2024-08-28T13:18:34.980Z",
-            "File: average-temps.csv",
-            "Bucket: gcf-temperature-data-cf-project",
-            "Event Type: google.cloud.storage.object.v1.finalized",
-            "Event ID: 5834307012388233"
-          ],
-          "titulo": "Leer el log",
-          "detalle": "Puede tardar un minuto en aparecer."
-        }
-      ],
-      "notas": "ESCENARIO: tocas el timbre y miras la libreta del guardia. Clic 1: subes el archivo CSV al bucket. Clic 2: lees el log de la función, y aparecen el id del evento, su tipo, el bucket, el archivo y la hora de creación. Si no sale nada, espera un minuto y repite. Al terminar pulsa Check my progress del segundo punto de control, 35 puntos. DICCIONARIO: tarea 3, subtarea Test the function. La salida es el ejemplo del laboratorio, recortado, con valores de ese ejemplo: tu bucket, tu hora y tu id serán distintos. El Event Type google.cloud.storage.object.v1.finalized es el evento de objeto terminado de Cloud Storage. Documentación: https://docs.cloud.google.com/functions/docs/calling/cloud-storage"
     },
     {
       "tipo": "codigo_paso",
@@ -649,7 +584,7 @@
           "detalle": "Corre las cuatro pruebas con Mocha."
         }
       ],
-      "notas": "ESCENARIO: el momento de probar el plato. Clic 1: creas la carpeta y el archivo de pruebas. Clic 2: npm install baja Mocha, Sinon y el Functions Framework. Clic 3: npm test corre Mocha y la salida lista cuatro pruebas con su marca de aprobado y cierra con 4 passing. Si ves eso, tu función se comporta como esperas sin haber desplegado nada. Aquí no hay punto de control, pero es lo que más te servirá en el examen. DICCIONARIO: tarea 4, subtarea Run the unit tests. Salida del laboratorio, recortada. npm es el administrador de paquetes de Node.js. Mocha es el framework de pruebas de JavaScript que corre en Node.js. Las pruebas, según el laboratorio, son tres positivas y una negativa. Documentación: https://docs.cloud.google.com/functions/docs/testing/test-overview"
+      "notas": "ESCENARIO: el momento de probar el plato. Clic 1: creas la carpeta y el archivo de pruebas. Clic 2: npm install baja Mocha, Sinon y el Functions Framework. Clic 3: npm test corre Mocha y la salida lista cuatro pruebas con su marca de aprobado y cierra con 4 passing. Si ves eso, tu función se comporta como esperas sin haber desplegado nada. Aquí no hay punto de control, pero ves la función probada sin desplegarla. DICCIONARIO: tarea 4, subtarea Run the unit tests. Salida del laboratorio, recortada. npm es el administrador de paquetes de Node.js. Mocha es el framework de pruebas de JavaScript que corre en Node.js. Las pruebas, según el laboratorio, son tres positivas y una negativa. Documentación: https://docs.cloud.google.com/functions/docs/testing/test-overview"
     },
     {
       "tipo": "tabla",
