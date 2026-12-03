@@ -53,7 +53,7 @@ The build adds `capitulo` to every slide, the section break before the chapter, 
 
 A quiz entry can also carry `resumen` (one Spanish line of up to 25 words that sums up the English scenario, shown as "En corto") and `claves` (up to 3 phrases copied exactly from the English stem that decide the answer, shown blue and underlined from the start). Both help a learner with little English. The owner chose to show them before the answer.
 
-Review tools: `--show 12,34` prints where each slide comes from and its source fields without the notes. `--answers` lists the answer and the start of the explanation of every prediction, question anatomy and quiz, to check they match. `--check` also warns when one photo appears on two slides of a deck.
+Review and editing tools: `--show 12,34` prints where each slide comes from and its source fields without the notes. `--answers` lists the answer and the start of the explanation of every prediction, question anatomy and quiz, to check they match. `--changed` renders only slides modified since `HEAD` (or `--since <ref>`) onto one PNG sheet. `--wraps` compares command lines against the exported PDF to list only commands that split across lines. `scripts/edit_slide.py` updates one field by slide id, and `scripts/review_check.py` checks pasted review points against the deck, git history and PDF. `--check` also warns on repeated photos, repeated terms, dangling ids and hardcoded slide numbers like `lámina 75`.
 
 ## Blocks, rhythm and badges
 
@@ -69,7 +69,7 @@ Review tools: `--show 12,34` prints where each slide comes from and its source f
 - Every slide has `notas` with a full teaching script: ESCENARIO (what to say, an analogy for a beginner, what appears on each click) and DICCIONARIO (exam details, limits, commands and the official documentation URL).
 - One idea per slide. Title of 14 words at most that states a conclusion, with 1 to 3 key words marked `[[like this]]`. Body of 65 words at most.
 - Give an `id` to every slide a quiz can point to, `cNN-short-name` in English kebab-case, for example `c03-gcs-signed-urls`.
-- To send the reader to another slide, write `lámina {lamina:c03-gcs-signed-urls}` in the slide text or the notes. The build prints the slide number there. A bare slide id in slide text fails `--check`, since it would print as is.
+- To send the reader to another slide, write `lámina {lamina:c03-gcs-signed-urls}` in the slide text or the notes, or `lámina {lamina:02-orchestration:c02-eventarc-origin}` for a slide in another deck. The build prints the slide number there. A bare slide id in slide text fails `--check`, since it would print as is, and writing a slide number by hand (such as `lámina 75`) prints a warning.
 - Spanish, active voice, no exclamation marks. Never use `;`, `—`, `•`, `·`, `~`, single quotes or the word "cómputo" on a slide. Keep official product names in English.
 - Acronyms and English concepts go in `terminos` with a short Spanish definition. The template prints each one as a footnote the first time it appears, at most 3 new terms per slide. A term that never appears on a slide is dropped by the build.
 - Photos must be registered in gcp-pptx-template (`assets/photos/manifest.json`). Their credits go to the notes and `CREDITS.md` automatically.
