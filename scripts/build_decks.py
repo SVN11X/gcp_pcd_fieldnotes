@@ -923,6 +923,84 @@ def export_png(
     return out
 
 
+def source_command_lines(lam: dict[str, Any]) -> list[str]:
+    """Return every command line authored in a terminal_paso, completa_comando or concepto_visual slide."""
+    out: list[str] = []
+    kind = lam.get("tipo")
+    if kind == "terminal_paso":
+        for step in lam.get("pasos") or []:
+            cmd = step.get("comando", [])
+            out.extend(cmd.splitlines() if isinstance(cmd, str) else list(cmd))
+    elif kind == "completa_comando":
+        resp = lam.get("respuesta")
+        right = resp[0] if isinstance(resp, list) and resp else resp
+        ans = ""
+        for opt in lam.get("opciones") or []:
+            if isinstance(opt, dict) and opt.get("letra") == right:
+                ans = str(opt.get("texto", ""))
+                break
+        for ln in lam.get("lineas") or []:
+            out.append(ln.replace("____", ans) if "____" in ln else ln)
+    elif kind == "concepto_visual" and isinstance(lam.get("visual"), dict):
+        term = lam["visual"].get("terminal")
+        if isinstance(term, str):
+            out.extend(term.splitlines())
+        elif isinstance(term, list):
+            out.extend(term)
+    return [ln.strip() for ln in out if isinstance(ln, str) and ln.strip()]
+
+
+def find_wrapped_commands(slides: list[dict[str, Any]], pdf_pages: list[str]) -> list[dict[str, Any]]:
+    """Compare authored command lines against extracted PDF lines and return only commands split across lines."""
+    def strip_prompt(text: str) -> str:
+        s = text.strip()
+        return s[2:].strip() if s.startswith("$ ") else s
+
+    def norm_ws(text: str) -> str:
+        return re.sub(r"\s+", " ", text).strip()
+
+    def matches(target: str, lines: list[str]) -> bool:
+        if len(lines) == 1:
+            return target in norm_ws(strip_prompt(lines[0]))
+        candidates = [lines[0].strip()]
+        for nxt in lines[1:]:
+            part = nxt.strip()
+            candidates = [f"{c}{sep}{part}" for c in candidates for sep in ("", " ")]
+        return any(target in norm_ws(strip_prompt(c)) for c in candidates)
+
+    wraps: list[dict[str, Any]] = []
+    for s in slides:
+        if not 1 <= s["numero"] <= len(pdf_pages):
+            continue
+        cmd_lines = source_command_lines(s["lam"])
+        if not cmd_lines:
+            continue
+        raw_lines = [ln for ln in pdf_pages[s["numero"] - 1].splitlines() if ln.strip()]
+        single_norm = [norm_ws(strip_prompt(ln)) for ln in raw_lines]
+        for src in cmd_lines:
+            target = norm_ws(strip_prompt(src))
+            if not target or any(target in pn for pn in single_norm):
+                continue
+            found: list[str] | None = None
+            for k in (2, 3, 4):
+                for i in range(len(raw_lines) - k + 1):
+                    chunk = raw_lines[i : i + k]
+                    if matches(target, chunk) and not matches(target, chunk[1:]) and not matches(target, chunk[:-1]):
+                        found = [c.strip() for c in chunk]
+                        break
+                if found:
+                    break
+            if found:
+                wraps.append({
+                    "numero": s["numero"],
+                    "id": s["id"],
+                    "archivo": s["archivo"],
+                    "fuente": src,
+                    "pdf": found,
+                })
+    return wraps
+
+
 def quiz_slides(prs: Any) -> dict[int, list[int]]:
     found: dict[int, list[int]] = {}
     for idx, slide in enumerate(prs.slides, 1):
@@ -1042,6 +1120,8 @@ def main() -> int:
     parser.add_argument("--since", default="HEAD", help="Referencia de git para comparar con --changed. Por defecto HEAD.")
     parser.add_argument("--png", action="store_true", help="Con --only, exporta las láminas a PNG con preview_deck.py de la plantilla.")
     parser.add_argument("--no-png", action="store_true", help="Con --changed, omite la exportación a PNG.")
+    parser.add_argument("--wraps", action="store_true", help="Lista solo las líneas de comando que se parten en dos en el PDF exportado. Requiere --deck.")
+    parser.add_argument("--pptx", type=Path, default=None, help="Archivo .pptx para --wraps. Por defecto decks/<mazo>.pptx.")
     parser.add_argument("--any-template-commit", action="store_true", help="Acepta otro commit de gcp-pptx-template.")
     args = parser.parse_args()
     if args.only and (not args.deck or not args.out):
@@ -1064,7 +1144,7 @@ def main() -> int:
     if not dirs:
         print(f"No hay mazo '{args.deck}' en content/.", file=sys.stderr)
         return 1
-    if (args.where or args.show or args.answers or args.probe or args.terms or args.changed) and len(dirs) > 1:
+    if (args.where or args.show or args.answers or args.probe or args.terms or args.changed or args.wraps) and len(dirs) > 1:
         print("Indica el mazo con --deck: los números de lámina son de un solo mazo.", file=sys.stderr)
         return 1
     if args.where or args.show:
@@ -1088,6 +1168,35 @@ def main() -> int:
         origins = []
         spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
         return print_terms(dirs[0].name, spec, numbered_slides(spec, origins, load_renderer()))
+    if args.wraps:
+        pptx = args.pptx or (ROOT / "decks" / f"{dirs[0].name}.pptx")
+        if not pptx.exists():
+            print(f"No existe {pptx}. Genera el mazo o indica --pptx.", file=sys.stderr)
+            return 1
+        origins = []
+        spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
+        template = template_dir(True)
+        sys.path.insert(0, str(template / "scripts"))
+        import gcp_layouts as gl  # noqa: E402
+        import pdf_text  # noqa: E402
+        from pypdf import PdfReader  # noqa: E402
+
+        slides = numbered_slides(spec, origins, gl)
+        reader = PdfReader(str(pdf_text.export_pdf(pptx)))
+        if len(reader.pages) != len(slides):
+            print(
+                f"ERROR {pptx.name} tiene {len(reader.pages)} páginas y content/{dirs[0].name} tiene {len(slides)} láminas. Regenera el mazo.",
+                file=sys.stderr,
+            )
+            return 1
+        wraps = find_wrapped_commands(slides, [p.extract_text() or "" for p in reader.pages])
+        for w in wraps:
+            print(f"#{w['numero']} {w['id'] or '-'} ({w['archivo']}) | fuente: {w['fuente']} | pdf: {' // '.join(w['pdf'])}")
+        if wraps:
+            print(f"{len(wraps)} líneas de comando partidas en {len({w['numero'] for w in wraps})} láminas.")
+        else:
+            print("Ningún comando se parte en dos.")
+        return 1 if wraps else 0
     if args.only:
         spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
         template = template_dir(True)
