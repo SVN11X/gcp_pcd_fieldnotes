@@ -1,0 +1,131 @@
+{
+  "notas_portadilla": "PORTADILLA: Fundamentos de Cloud Run. ESCENARIO: en este primer capítulo aprenderás desde cero qué es Cloud Run, la diferencia entre Services y Jobs, el modelo de recursos, los cinco estados del contenedor, el autoescalado y las puertas de acceso por IAM y red.",
+  "terminos": [],
+  "bloques": [
+    "01-fundamentals/01-overview-services-jobs.json",
+    "01-fundamentals/02-resource-model.json",
+    "01-fundamentals/03-container-lifecycle.json",
+    "01-fundamentals/04-autoscaling.json",
+    "01-fundamentals/05-access-network-vpc.json"
+  ],
+  "quiz": [
+    {
+      "numero": 204,
+      "titular": "¿Cómo cumples residencia de datos por país en Cloud Run al mínimo costo?",
+      "resumen": "Tu app en Cloud Run crece a tres países con leyes que exigen guardar datos en cada país y quieres minimizar costos.",
+      "claves": [
+        "data residency requirements",
+        "minimize the cost",
+        "in each region"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Cloud Run y Cloud Storage son recursos regionales: desplegar un servicio de Cloud Run y un bucket en cada [[región]] requerida mantiene los datos dentro del país exigido y evita tarifas de salida entre regiones (A). B deja Cloud Run en Singapur, sacando datos del país y pagando transferencia entre regiones. C y D usan buckets multirregión, que no garantizan residencia en un único país.",
+      "referencias": [
+        "c01-region-residency",
+        "c01-regions-zones"
+      ],
+      "notas": "Recuerda que cada servicio de Cloud Run vive en una sola región y conviene ubicarlo junto a su almacenamiento.",
+      "evidencia": "https://cloud.google.com/run/docs/resource-model"
+    },
+    {
+      "numero": 301,
+      "titular": "¿Por qué falla y se vuelve lento un servicio público bajo carga alta?",
+      "resumen": "Tu servicio en Cloud Run responde bien con poco tráfico, pero bajo prueba de carga alta se vuelve lento y devuelve errores.",
+      "claves": [
+        "light traffic",
+        "runs slowly and returns error messages",
+        "high loads"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Cuando el servicio alcanza el límite configurado en [[max-instances]], Cloud Run deja de crear más contenedores y las nuevas solicitudes hacen cola o fallan (D). A sugiere traffic splitting hacia una revisión vieja, lo que no agrega capacidad. B sube min-instances, que solo reduce arranques en frío iniciales pero no aumenta el techo máximo. C desactiva políticas de seguridad sin causa.",
+      "referencias": [
+        "c01-scaling-knobs",
+        "c01-predict-max-instances"
+      ],
+      "notas": "En el examen distingue siempre: arranque en frío = min-instances, techo bajo carga alta = max-instances.",
+      "evidencia": "https://cloud.google.com/run/docs/configuring/max-instances"
+    },
+    {
+      "id": "m05-c1-q1",
+      "titular": "¿Qué ocurre cuando un contenedor de Cloud Run queda sin tráfico por defecto?",
+      "resumen": "Tu servicio usa facturación por solicitud y quieres ejecutar tareas continuas en segundo plano tras responder al usuario.",
+      "claves": [
+        "request-based billing",
+        "background threads",
+        "no incoming requests"
+      ],
+      "pregunta": "A Cloud Run service using default request-based billing spawns a background thread to upload telemetry after returning an HTTP 200 response. During low traffic, telemetry uploads fail or stall. What is the most direct cause and recommended fix?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Cloud Run throttles CPU almost to zero after 100 ms of idle time; switch to instance-based billing or offload work to Cloud Tasks."
+        },
+        {
+          "letra": "B",
+          "texto": "Cloud Run blocks all outbound network connections for services unless Direct VPC egress is enabled."
+        },
+        {
+          "letra": "C",
+          "texto": "Cloud Run deletes the container image from Artifact Registry as soon as the HTTP 200 response is sent."
+        },
+        {
+          "letra": "D",
+          "texto": "Startup probes kill any container that stays idle for more than 10 seconds."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Con facturación por solicitud, tras 100 ms sin peticiones activas el contenedor pasa a inactivo y su [[CPU]] se limita casi a cero, congelando hilos en segundo plano. Pasar a [[instance-based]] o mover el trabajo a Cloud Tasks resuelve el bloqueo (A). B es falso porque la salida a internet funciona por defecto. C es falso porque Cloud Run copia la imagen internamente. D confunde startup probes con SIGTERM.",
+      "referencias": [
+        "c01-lifecycle-states",
+        "c01-billing-models"
+      ],
+      "notas": "Pregunta propia de repaso sobre ciclo de vida y modelos de facturación vigentes en Cloud Run.",
+      "evidencia": "https://cloud.google.com/run/docs/configuring/billing-settings"
+    },
+    {
+      "id": "m05-c1-q2",
+      "titular": "¿Cómo conectas Cloud Run a una base interna con mínima operación y costo?",
+      "resumen": "Tu servicio en Cloud Run debe consultar una base privada en tu VPC sin mantener VMs puente ni pagar instancias en reposo.",
+      "claves": [
+        "private IP in your VPC",
+        "lowest operational overhead",
+        "no idle connector VM charges"
+      ],
+      "pregunta": "Your Cloud Run service needs to query an internal service that only has a private IP in your VPC network. You want the lowest latency, zero idle connector VM charges, and Google's currently recommended networking option. Which approach should you choose?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Configure a Serverless VPC Access connector with e2-micro VMs and attach it with --vpc-connector."
+        },
+        {
+          "letra": "B",
+          "texto": "Configure Direct VPC egress by specifying --network and --subnet directly on the Cloud Run service."
+        },
+        {
+          "letra": "C",
+          "texto": "Set ingress to Internal on the Cloud Run service so outbound traffic stays inside the VPC."
+        },
+        {
+          "letra": "D",
+          "texto": "Assign a public IP to the internal service and allow allUsers to invoke Cloud Run."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "[[Direct VPC egress]] envía el tráfico saliente directo a tu red privada sin crear ni pagar máquinas virtuales intermedias y es la recomendación vigente de Google Cloud (B). A describe Serverless VPC Access, opción heredada que cobra VMs conectoras en reposo. C confunde ingreso hacia Cloud Run con salida hacia la VPC. D expone un recurso privado a internet.",
+      "referencias": [
+        "c01-direct-vpc",
+        "c01-vpc-duel"
+      ],
+      "notas": "Pregunta propia actualizada con Direct VPC egress según la documentación oficial vigente.",
+      "evidencia": "https://cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+    }
+  ]
+}

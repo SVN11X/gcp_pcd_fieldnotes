@@ -1,0 +1,217 @@
+{
+  "titulo": "Acceso, red y VPC",
+  "icono": "security",
+  "meta": "combinar IAM, control de ingreso y salida directa a VPC sin VMs puente",
+  "notas": "BLOQUE 5: enseña las dos capas de entrada (IAM e ingress) y actualiza la salida privada al método vigente Direct VPC egress frente a Serverless VPC Access.",
+  "terminos": [
+    {
+      "termino": "IAM",
+      "definicion": "Servicio que autentica identidades y autoriza permisos sobre recursos de Google Cloud."
+    },
+    {
+      "termino": "VPC",
+      "definicion": "Red privada virtual aislada dentro de la infraestructura de Google Cloud."
+    },
+    {
+      "termino": "Direct VPC egress",
+      "definicion": "Ruta directa y vigente de Cloud Run hacia la VPC sin máquinas puente."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "matriz_permisos",
+      "id": "c01-iam-invoker-gate",
+      "subtema": "Puerta IAM",
+      "caso": true,
+      "titular": "Solo quien tiene el rol [[Cloud Run Invoker]] puede llamar a cada servicio",
+      "identidades": [
+        "allUsers (internet)",
+        "Cuenta cierre-sa"
+      ],
+      "destinos": [
+        "rastreo-publico",
+        "pagos-interno"
+      ],
+      "celdas": [
+        {
+          "identidad": "allUsers (internet)",
+          "destino": "rastreo-publico",
+          "valor": "si",
+          "motivo": "--allow-unauthenticated asigna invoker a allUsers."
+        },
+        {
+          "identidad": "allUsers (internet)",
+          "destino": "pagos-interno",
+          "valor": "no",
+          "motivo": "--no-allow-unauthenticated exige token IAM válido."
+        },
+        {
+          "identidad": "Cuenta cierre-sa",
+          "destino": "rastreo-publico",
+          "valor": "si",
+          "motivo": "El servicio está abierto a todo público."
+        },
+        {
+          "identidad": "Cuenta cierre-sa",
+          "destino": "pagos-interno",
+          "valor": "si",
+          "motivo": "Recibió roles/run.invoker sobre pagos-interno."
+        }
+      ],
+      "notas": "ESCENARIO: primera capa de defensa: identidad con IAM. Por defecto solo Owner, Editor o Cloud Run Admin pueden desplegar, y para invocar un servicio privado necesitas roles/run.invoker. Hacerlo público asigna roles/run.invoker al miembro especial allUsers. DICCIONARIO: https://cloud.google.com/run/docs/securing/managing-access"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c01-ingress-settings",
+      "subtema": "Puerta de red",
+      "titular": "El ajuste de [[ingress]] filtra desde qué red aceptas tráfico entrante",
+      "pregunta": "¿Quién debe alcanzar la URL del servicio en red?",
+      "ramas": [
+        {
+          "respuesta": "Todo internet",
+          "pregunta": "¿Usas balanceador externo propio?",
+          "ramas": [
+            {
+              "respuesta": "No",
+              "resultado": "all: abre la URL *.run.app y dominio propio a internet",
+              "icono": "public"
+            },
+            {
+              "respuesta": "Sí",
+              "resultado": "internal-and-cloud-load-balancing: solo balanceador externo e internos",
+              "icono": "shield"
+            }
+          ]
+        },
+        {
+          "respuesta": "Solo red interna",
+          "resultado": "internal: solo VPC, balanceador interno, Pub/Sub, Tasks, Workflows y Eventarc",
+          "icono": "lock"
+        }
+      ],
+      "notas": "ESCENARIO: segunda capa de defensa, independiente de IAM: el control de ingreso de red (ingress). Con internal bloqueas la URL *.run.app desde internet, pero servicios internos de Google Cloud en el mismo proyecto o perímetro VPC Service Controls (Pub/Sub, Cloud Tasks, Workflows, Eventarc) siguen pudiendo invocarlo por la red privada de Google. DICCIONARIO: https://cloud.google.com/run/docs/securing/ingress"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-ingress-vs-iam",
+      "titular": "Antes del clic: pones ingress [[internal]] pero dejas allUsers en IAM. ¿Entra alguien desde casa?",
+      "consigna": "Recuerda que ingreso de red e IAM actúan como dos filtros en serie",
+      "opciones": [
+        {
+          "texto": "Sí, porque allUsers en IAM anula el filtro de red"
+        },
+        {
+          "texto": "No, la puerta de red bloquea peticiones directas de internet antes de evaluar IAM",
+          "correcta": true
+        },
+        {
+          "texto": "Solo si usa HTTP en lugar de HTTPS"
+        }
+      ],
+      "explicacion": "El filtro de ingress evalúa el origen de red antes de entregar la solicitud: desde internet directo se rechaza aunque IAM tenga allUsers. Para defensa en profundidad conviene usar ambos filtros juntos.",
+      "notas": "ESCENARIO: pregunta trampa clásica. Nunca dependas solo de una capa: combina ingress restrictivo con IAM sin allUsers en servicios privados."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-direct-vpc",
+      "subtema": "Salida a VPC",
+      "titular": "Usa [[Direct VPC egress]] para alcanzar recursos privados sin VMs conectoras",
+      "visual": {
+        "foto": "assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg",
+        "leyenda": "Tu servicio entra directo a la subred de tu VPC con menor latencia y sin costo fijo."
+      },
+      "pasos": [
+        {
+          "titulo": "Método recomendado hoy",
+          "detalle": "Integra la salida dentro de Cloud Run usando --network y --subnet."
+        },
+        {
+          "titulo": "Cero VMs en reposo",
+          "detalle": "Evitas pagar máquinas conectoras 24/7 y ganas hasta 1 Gbps por instancia."
+        },
+        {
+          "titulo": "DNS e IP internos",
+          "detalle": "Alcanza Memorystore, Cloud SQL o VMs sin salir nunca a internet."
+        }
+      ],
+      "notas": "ESCENARIO: actualización crítica frente al material antiguo del curso. El curso hablaba de Serverless VPC Access como única vía; hoy Google Cloud recomienda Direct VPC egress como estándar porque no requiere crear ni pagar instancias e2-micro conectoras, soporta spend caps y ofrece menor latencia. DICCIONARIO: comando vigente: gcloud run deploy svc --network=mi-vpc --subnet=mi-subred. Fuente oficial: https://cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+    },
+    {
+      "tipo": "duelo_plataformas",
+      "id": "c01-vpc-duel",
+      "subtema": "Comparativa VPC 2026",
+      "mas_alla": true,
+      "titular": "Elige [[Direct VPC egress]] salvo que tengas escasez extrema de IPs en la VPC",
+      "escenario": "Un servicio en Cloud Run debe conectarse por IP privada a Memorystore con mínimo costo y máxima velocidad.",
+      "candidatos": [
+        {
+          "nombre": "Salida pública por defecto",
+          "icono": "public",
+          "gana": false,
+          "motivo": "No resuelve IPs privadas ni DNS interno dentro de tu VPC."
+        },
+        {
+          "nombre": "Direct VPC egress (Vigente)",
+          "icono": "bolt",
+          "gana": true,
+          "motivo": "Sin VMs conectoras ni costo fijo en reposo, hasta 1 Gbps por instancia."
+        },
+        {
+          "nombre": "Serverless VPC Access (Heredado)",
+          "icono": "router",
+          "gana": false,
+          "motivo": "Cobra VMs e2-micro 24/7; solo conviene si falta rango IP /26 o con Cloud NAT crítico."
+        }
+      ],
+      "regla": "Usa Direct VPC egress por defecto; reserva Serverless VPC Access (/28) para redes con pocas IPs libres.",
+      "notas": "ESCENARIO: explica con total claridad el matiz oficial para examen y producción: en preguntas viejas del examen puede aparecer Serverless VPC Access, mientras que la recomendación actual es Direct VPC egress (requiere subred suficientemente amplia, por ejemplo /26 o mayor, porque asigna IPs por instancia). DICCIONARIO: https://cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c01-region-residency",
+      "subtema": "Residencia y costos",
+      "caso": true,
+      "titular": "Ubica servicio y bucket en la [[misma región]] para cumplir leyes y bajar egresos",
+      "columnas": [
+        {
+          "titulo": "Soberanía legal",
+          "icono": "gavel",
+          "detalle": "Si la ley exige datos en un país, usa bucket regional allí."
+        },
+        {
+          "titulo": "Cercanía de ejecución",
+          "icono": "cloud",
+          "detalle": "Despliega un servicio Cloud Run en esa misma región."
+        },
+        {
+          "titulo": "Cero salida cruzada",
+          "icono": "savings",
+          "detalle": "Evitas latencia y cargos de red entre regiones distintas."
+        }
+      ],
+      "nota": "Multirregión no garantiza permanencia en un solo país específico.",
+      "notas": "ESCENARIO: si RutaExpress abre operaciones en países con leyes estrictas de residencia de datos, no basta con dejar el servicio en Iowa y crear un bucket en Asia. Cada país recibe su bucket regional y su propio servicio regional de Cloud Run junto a él. DICCIONARIO: https://cloud.google.com/run/docs/resource-model"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c01-ch1-cheatsheet",
+      "subtema": "Antes del quiz",
+      "titular": "Tres respuestas rápidas antes de pasar a las preguntas tipo examen",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué diferencia a un Service de un Job en Cloud Run?",
+          "respuesta": "Service escucha TCP para peticiones web; Job corre tareas paralelas y sale con 0."
+        },
+        {
+          "pregunta": "¿Qué parámetro protege una base de datos cuando sube el tráfico?",
+          "respuesta": "--max-instances limita el número total de contenedores en paralelo."
+        },
+        {
+          "pregunta": "¿Cuál es la vía vigente recomendada para salir hacia una VPC privada?",
+          "respuesta": "Direct VPC egress con --network y --subnet, sin VMs conectoras en reposo."
+        }
+      ],
+      "notas": "ESCENARIO: pausa de recuperación activa antes del quiz del capítulo 1. Invita a responder cada pregunta en voz alta antes del clic."
+    }
+  ]
+}

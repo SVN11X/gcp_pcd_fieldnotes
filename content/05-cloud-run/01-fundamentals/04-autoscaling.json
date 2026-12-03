@@ -1,0 +1,208 @@
+{
+  "titulo": "Autoescalado",
+  "icono": "speed",
+  "meta": "controlar arranque en frío, tope máximo y concurrencia sin saturar destinos",
+  "notas": "BLOQUE 4: enseña cómo escala Cloud Run automáticamente y cómo usar min-instances, max-instances y concurrency.",
+  "terminos": [
+    {
+      "termino": "concurrencia",
+      "definicion": "Cantidad máxima de peticiones simultáneas que atiende una sola instancia."
+    },
+    {
+      "termino": "arranque en frío",
+      "definicion": "Demora inicial al encender el primer contenedor tras escalar a cero."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-autoscaling-intro",
+      "subtema": "Escala automática",
+      "caso": true,
+      "titular": "Un balanceador interno abre carriles de contenedores según [[tráfico y CPU]]",
+      "visual": {
+        "foto": "assets/photos/collected/unsplash-heavy-traffic-on-a-multi-lane-highway-during-golden-hou.jpg",
+        "leyenda": "Cuando todos los carriles se llenan, Cloud Run agrega más instancias."
+      },
+      "pasos": [
+        {
+          "titulo": "Tasa y CPU",
+          "detalle": "Escala por solicitudes en fila y busca mantener CPU cerca del 60 %."
+        },
+        {
+          "titulo": "Topes por defecto",
+          "detalle": "Sube hasta 100 instancias por revisión (ampliable por cuota a 1000+)."
+        },
+        {
+          "titulo": "Bajada rápida",
+          "detalle": "Al caer la demanda retira tráfico de sobrantes y las apaga."
+        }
+      ],
+      "notas": "ESCENARIO: analogía de una autopista inteligente: si a las 18 h llegan miles de clientes a RutaExpress, se abren carriles nuevos automáticamente; si a las 3 a. m. no hay coches, se cierran todos. DICCIONARIO: un servicio tiene tope por defecto de 100 instancias máximas configurables hasta 1000 (o más pidiendo aumento de cuota), guiado por concurrencia y un objetivo de utilización de CPU del 60 %. Fuente: https://cloud.google.com/run/docs/configuring/max-instances"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c01-cold-start-queue",
+      "subtema": "Escala a cero",
+      "disposicion": "fila",
+      "titular": "Tras escalar a cero, las primeras peticiones esperan en [[cola]] el arranque en frío",
+      "nodos": [
+        {
+          "id": "cliente",
+          "titulo": "Primera petición",
+          "detalle": "Llega sin instancias activas",
+          "icono": "person"
+        },
+        {
+          "id": "cola",
+          "titulo": "Cola temporal",
+          "detalle": "Retiene sin soltar conexión",
+          "icono": "hourglass_empty"
+        },
+        {
+          "id": "instancia",
+          "titulo": "Nuevo contenedor",
+          "detalle": "Arranca y vacía la cola",
+          "icono": "rocket_launch"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "cliente",
+          "hasta": "cola",
+          "texto": "Espera mientras Cloud Run crea la instancia"
+        },
+        {
+          "desde": "cola",
+          "hasta": "instancia",
+          "texto": "Atiende al abrir el puerto 8080"
+        }
+      ],
+      "notas": "ESCENARIO: si no hay tráfico no pagas nada (scale to zero). Pero la primera petición tras una madrugada tranquila espera un par de segundos en cola mientras el contenedor arranca: ese es el arranque en frío (cold start). DICCIONARIO: https://cloud.google.com/run/docs/configuring/min-instances"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-scaling-knobs",
+      "subtema": "Tres palancas",
+      "titular": "Tres banderas de escalado equilibran [[latencia]], costo y carga aguas abajo",
+      "encabezados": [
+        "Ajuste",
+        "Por defecto",
+        "Para qué sirve",
+        "Cuidado"
+      ],
+      "filas": [
+        [
+          "--min-instances",
+          "0 (escala a cero)",
+          "Evita arranque en frío",
+          {
+            "semaforo": "amarillo",
+            "texto": "Cobra reposo"
+          }
+        ],
+        [
+          "--max-instances",
+          "100 por revisión",
+          "Frena costo y protege bases",
+          {
+            "semaforo": "rojo",
+            "texto": "Rechaza si satura"
+          }
+        ],
+        [
+          "--concurrency",
+          "80 (hasta 1000)",
+          "Reusa una instancia para varios",
+          {
+            "semaforo": "amarillo",
+            "texto": "Sube RAM usada"
+          }
+        ]
+      ],
+      "notas": "ESCENARIO: esta tabla vale oro en el examen. Cada bandera resuelve un problema distinto: min-instances ataca latencia inicial, max-instances protege presupuesto y bases de datos como Cloud SQL, y concurrency aprovecha memoria/CPU de cada contenedor. DICCIONARIO: https://cloud.google.com/run/docs/configuring/concurrency"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-max-instances",
+      "titular": "En carga alta tu servicio responde lento y devuelve errores. ¿Qué tope revisas?",
+      "consigna": "Distingue entre arranque inicial y techo de capacidad bajo tráfico sostenido",
+      "opciones": [
+        {
+          "texto": "Subir min-instances para evitar el arranque en frío"
+        },
+        {
+          "texto": "Revisar si alcanzó max-instances y subir ese techo si el backend aguanta",
+          "correcta": true
+        },
+        {
+          "texto": "Bajar la concurrencia a 1 sin cambiar el límite de instancias"
+        }
+      ],
+      "explicacion": "Si funciona bien con poca carga y falla solo bajo picos sostenidos, llegó al techo de max-instances y las peticiones sobrantes hacen cola o fallan. Subir min-instances no agrega capacidad pico.",
+      "notas": "ESCENARIO: conecta directo con una pregunta típica del examen PCD. Recuerda que bajar concurrencia a 1 con un max-instances fijo en realidad empeora el techo total del servicio. DICCIONARIO: https://cloud.google.com/run/docs/configuring/max-instances"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c01-complete-scaling-cmd",
+      "caso": true,
+      "titular": "Qué bandera protege la base de datos de RutaExpress poniendo un techo de instancias",
+      "lineas": [
+        "gcloud run services update rastreo-api \\",
+        "  --region us-central1 --____ 25"
+      ],
+      "pista": "Queremos limitar el máximo total de contenedores simultáneos.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "min-instances"
+        },
+        {
+          "letra": "B",
+          "texto": "max-instances"
+        },
+        {
+          "letra": "C",
+          "texto": "concurrency"
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "--max-instances pone un límite superior de contenedores para no saturar bases de datos ni disparar costos.",
+      "notas": "ESCENARIO: ejemplo práctico sobre RutaExpress. Si tu base PostgreSQL soporta 1000 conexiones y cada instancia abre 40, limitar a 25 instancias evita tumbar la base durante un pico."
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c01-bug-concurrency-memory",
+      "titular": "Esta configuración dispara errores de memoria y satura la base en picos",
+      "archivo": "service.yaml",
+      "lineas": [
+        "annotations:",
+        "  autoscaling.knative.dev/minScale: '0'",
+        "  autoscaling.knative.dev/maxScale: '500'",
+        "spec:",
+        "  containerConcurrency: 1000",
+        "  containers:",
+        "  - resources:",
+        "      limits: { memory: 512Mi }"
+      ],
+      "pista": "Cada petición genera un PDF pesado en memoria y abre conexión a Cloud SQL.",
+      "error": {
+        "desde": 5,
+        "hasta": 5,
+        "titulo": "Concurrencia extrema",
+        "detalle": "1000 peticiones pesadas a la vez agotan 512 MiB."
+      },
+      "arreglo": {
+        "titulo": "Bajar concurrencia y subir memoria",
+        "detalle": "Usa 1 o pocas peticiones por instancia cuando cada llamada consume mucha RAM o usa estado global.",
+        "lineas": [
+          "  containerConcurrency: 1",
+          "  containers:",
+          "  - resources:",
+          "      limits: { memory: 2Gi }"
+        ]
+      },
+      "notas": "ESCENARIO: demuestra cuándo usar --concurrency 1: si tu código consume mucha CPU/RAM por solicitud o guarda estado global no seguro para hilos simultáneos, baja la concurrencia a 1 (o un número pequeño probado con pruebas de carga). DICCIONARIO: https://cloud.google.com/run/docs/configuring/concurrency"
+    }
+  ]
+}
