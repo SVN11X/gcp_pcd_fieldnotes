@@ -61,21 +61,21 @@
       "id": "c03-predict-gateway",
       "subtema": "Predice",
       "caso": true,
-      "titular": "pago-confirmado usa ingress internal. ¿Entra la pasarela de pagos desde [[internet]]?",
+      "titular": "La pasarela llama a pago-confirmado desde internet. ¿Qué [[ingress]] conserva?",
       "opciones": [
         {
-          "texto": "Sí, porque la función es pública"
+          "texto": "internal, el más restrictivo"
         },
         {
-          "texto": "No, internal deja fuera a internet",
+          "texto": "all, el valor por defecto",
           "correcta": true
         },
         {
-          "texto": "Sí, si manda un token válido"
+          "texto": "Solo con balanceador"
         }
       ],
-      "explicacion": "Internal es la opción más restrictiva. Las peticiones de otras fuentes, incluido internet, no llegan al servicio, aunque la función sea pública.",
-      "notas": "ESCENARIO: la pasarela de pagos es un visitante externo que llega por la calle. Si solo existe la puerta de personal, no puede entrar por muy buenos papeles que traiga. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. Esto prepara la matriz que viene después. DICCIONARIO: la documentación dice que internal es la más restrictiva y que las peticiones de otras fuentes, incluido internet, no pueden llegar al servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
+      "explicacion": "La pasarela llega desde internet a la URL run.app. Internal la dejaría fuera y el valor con balanceador solo admite el balanceador externo.",
+      "notas": "ESCENARIO: la pasarela de pagos es un visitante externo que llega por la calle, y pago-confirmado es su webhook. Si cerramos la puerta a la calle, no puede entrar por muy buenos papeles que traiga, así que esa función conserva all. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. Esto prepara la matriz que viene después. DICCIONARIO: la documentación dice que internal es la más restrictiva y que las peticiones de otras fuentes, incluido internet, no pueden llegar al servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
       "tipo": "tabla",
@@ -121,7 +121,7 @@
       "id": "c03-matrix-ingress",
       "subtema": "Quién llega",
       "caso": true,
-      "titular": "Con [[internal]] la pasarela de pagos queda fuera de pago-confirmado",
+      "titular": "Si pago-confirmado usara [[internal]], la pasarela quedaría fuera",
       "identidades": [
         "Internet",
         "Balanceador",
@@ -169,19 +169,18 @@
           "motivo": "También acepta interno."
         }
       ],
-      "notas": "ESCENARIO: pago-confirmado es pública, así que aquí solo decide la puerta de red. Tres visitantes y dos puertas. Clics 1 y 2: la pasarela llamando directo a la URL run.app desde internet no entra en ninguna de las dos. Clics 3 y 4: la pasarela llamando por el balanceador externo de Boletería no entra con internal, y sí con internal-and-cloud-load-balancing. Clics 5 y 6: Workflows del mismo proyecto entra en las dos. La lección es que internal dejaría fuera a la pasarela real, que es quien debe llamar al webhook. Con all, todas las filas serían Sí. DICCIONARIO: la columna Con balanceador es el valor internal-and-cloud-load-balancing. Las filas son la pasarela llamando directo a run.app, la pasarela llamando por el balanceador externo y Workflows del mismo proyecto. La documentación dice que un servicio de Google como Workflows cuenta como interno si está en el mismo proyecto o perímetro y usa la URL run.app por defecto, no un dominio propio. Y que la autenticación de IAM sigue aplicándose. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
+      "notas": "ESCENARIO: es un ejemplo hipotético, pago-confirmado real conserva all. Es pública, así que aquí solo decide la puerta de red. Tres visitantes y dos puertas. Clics 1 y 2: la pasarela llamando directo a la URL run.app desde internet no entra en ninguna de las dos. Clics 3 y 4: la pasarela llamando por el balanceador externo de Boletería no entra con internal, y sí con internal-and-cloud-load-balancing. Clics 5 y 6: Workflows del mismo proyecto entra en las dos. La lección es que internal dejaría fuera a la pasarela real, y por eso pago-confirmado no lo usa. Con all, todas las filas serían Sí. DICCIONARIO: la columna Con balanceador es el valor internal-and-cloud-load-balancing. Las filas son la pasarela llamando directo a run.app, la pasarela llamando por el balanceador externo y Workflows del mismo proyecto. La documentación dice que un servicio de Google como Workflows cuenta como interno si está en el mismo proyecto o perímetro y usa la URL run.app por defecto, no un dominio propio. Y que la autenticación de IAM sigue aplicándose. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
       "tipo": "terminal_paso",
       "id": "c03-ingress-flags",
       "subtema": "Las banderas",
-      "caso": true,
       "titular": "El mismo ajuste de ingress tiene [[dos nombres]] según el comando",
       "pasos": [
         {
           "comando": [
-            "gcloud run deploy pago-confirmado \\",
-            "  --source=. --function pago_confirmado \\",
+            "gcloud run deploy mi-funcion \\",
+            "  --source=. --function mi_funcion \\",
             "  --ingress internal-and-cloud-load-balancing"
           ],
           "titulo": "Con gcloud run",
@@ -189,7 +188,7 @@
         },
         {
           "comando": [
-            "gcloud functions deploy pago-confirmado \\",
+            "gcloud functions deploy mi-funcion \\",
             "  --gen2 --trigger-http \\",
             "  --ingress-settings internal-and-gclb"
           ],
@@ -197,7 +196,7 @@
           "detalle": "Otra bandera y otro valor."
         }
       ],
-      "notas": "ESCENARIO: es el mismo candado con dos manuales de instrucciones. Clic 1: en gcloud run deploy la bandera se llama --ingress y el valor completo es internal-and-cloud-load-balancing, con all por defecto. Clic 2: en gcloud functions deploy la bandera es --ingress-settings y los valores son all, internal-only e internal-and-gclb. El nombre del examen puede venir de cualquiera de los dos. DICCIONARIO: pago_confirmado es el punto de entrada de ejemplo. Los otros flags del comando son los de los capítulos anteriores. Fuentes: https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
+      "notas": "ESCENARIO: es el mismo ajuste con dos manuales de instrucciones. Clic 1: en gcloud run deploy la bandera se llama --ingress y el valor completo es internal-and-cloud-load-balancing, con all por defecto. Clic 2: en gcloud functions deploy la bandera es --ingress-settings y los valores son all, internal-only e internal-and-gclb. El nombre del examen puede venir de cualquiera de los dos. DICCIONARIO: mi-funcion es un nombre de ejemplo. Los otros flags del comando son los de los capítulos anteriores. Fuentes: https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
     },
     {
       "tipo": "tarjetas",
@@ -230,6 +229,26 @@
       "notas": "ESCENARIO: la lista de quién se considera personal del recinto. Clic 1: las redes de tu proyecto, aunque el equipo que llama tenga una dirección pública. Clic 2: el balanceador de aplicaciones interno, incluida una red compartida entre proyectos. Clic 3: productos como Workflows, Cloud Scheduler, Cloud Tasks, Eventarc, Pub/Sub y BigQuery si están en el mismo proyecto o perímetro y llaman a la URL run.app por defecto. Un dominio propio no cuenta. DICCIONARIO: el curso dice que el tráfico interno es el de Workflows y de redes de VPC del mismo proyecto o perímetro de VPC Service Controls. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
+      "tipo": "prediccion",
+      "id": "c03-predict-iam-stays",
+      "subtema": "Predice",
+      "titular": "Una función privada tiene ingress all. ¿Sigue pidiendo [[token]]?",
+      "opciones": [
+        {
+          "texto": "No, ingress all abre todo"
+        },
+        {
+          "texto": "Sí, IAM sigue aplicando",
+          "correcta": true
+        },
+        {
+          "texto": "Solo si viene de tu proyecto"
+        }
+      ],
+      "explicacion": "El ingress solo decide desde qué red se llega. La autenticación de IAM sigue aplicándose a las peticiones que llegan.",
+      "notas": "ESCENARIO: la puerta a la calle está abierta, pero el guardia del documento sigue en su sitio. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que la autenticación de IAM sigue aplicándose a las peticiones que llegan a los puntos de acceso del servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
+    },
+    {
       "tipo": "capas",
       "id": "c03-ingress-iam",
       "subtema": "Dos candados",
@@ -254,67 +273,28 @@
       "notas": "ESCENARIO: dos guardias seguidos. El primero mira por qué puerta llegas. El segundo mira tu documento y la lista de invitados. Clic 1: el ingress. Clic 2: IAM, que sigue aplicando aunque el ingress te deje llegar. Clic 3: solo entonces corre tu función. Una función pública con ingress internal sigue cerrada a internet, y una función privada con ingress all sigue pidiendo token. DICCIONARIO: la documentación dice que la autenticación de IAM sigue aplicándose a las peticiones que llegan a los puntos de acceso del servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
-      "tipo": "prediccion",
-      "id": "c03-predict-egress",
-      "subtema": "Predice",
-      "titular": "Tu función llama a tu red privada. ¿Qué ajuste controla ese [[viaje]]?",
-      "opciones": [
-        {
-          "texto": "Ingress, que cuida lo que entra"
-        },
-        {
-          "texto": "Egress, que cuida lo que sale",
-          "correcta": true
-        },
-        {
-          "texto": "El rol de invocador"
-        }
-      ],
-      "explicacion": "Egress controla cómo salen las peticiones de la función hacia afuera. Ingress mira solo las que llegan.",
-      "notas": "ESCENARIO: los visitantes que entran pasan por la puerta de entrada y los empleados que salen de compras pasan por la de salida. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: el curso dice que los ajustes de egress controlan el enrutamiento de las peticiones HTTP salientes de una función. Fuente: https://partner.skills.google/paths/82/course_templates/505"
-    },
-    {
       "tipo": "concepto_visual",
       "id": "c03-ingress-vs-egress",
       "subtema": "Entrada y salida",
-      "titular": "El ingress mira lo que [[entra]] y el egress lo que [[sale]]",
+      "titular": "El [[egress]], la salida, se estudia en el capítulo 2",
       "visual": {
-        "flujo": [
-          {
-            "texto": "Internet",
-            "icono": "public"
-          },
-          {
-            "texto": "Función",
-            "icono": "functions",
-            "nota": "Ingress la protege"
-          },
-          {
-            "texto": "Red privada",
-            "icono": "hub",
-            "nota": "Egress la alcanza"
-          }
-        ]
+        "icono": "route",
+        "color": "azul"
       },
       "pasos": [
         {
-          "titulo": "Ingress",
+          "titulo": "Ingress, aquí",
           "detalle": "Quién puede llegar a la función.",
           "icono": "lock"
         },
         {
-          "titulo": "Egress",
+          "titulo": "Egress, capítulo 2",
           "detalle": "Cómo salen sus llamadas hacia tu red.",
           "icono": "cloud_upload"
-        },
-        {
-          "titulo": "Se enseña en el capítulo 2",
-          "detalle": "Direct VPC egress es la opción recomendada.",
-          "icono": "route"
         }
       ],
-      "hallazgo": "Aquí solo cuidas la entrada. La salida se configura en el capítulo 2.",
-      "notas": "ESCENARIO: la puerta de entrada del recinto y el pasillo interior que lleva al almacén. Este capítulo cuida la puerta de entrada. El pasillo interior, o egress, se configura en el capítulo 2. Clic 1: ingress, quién llega. Clic 2: egress, cómo salen las llamadas hacia tu red. Clic 3: dónde se estudia el egress, con Direct VPC egress como camino recomendado. El curso enseñaba que para el egress había que conectar la función con un conector de acceso a VPC sin servidor. Hoy Direct VPC egress es la opción recomendada y los conectores necesitan más mantenimiento y costo. DICCIONARIO: la documentación marca Direct VPC egress como recomendado. Fuentes: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc y el curso: https://partner.skills.google/paths/82/course_templates/505"
+      "hallazgo": "Repasa la lámina c02-egress-values antes de seguir.",
+      "notas": "ESCENARIO: este capítulo cuida la entrada del recinto. La salida hacia el pasillo interior, o egress, se enseña en el capítulo 2, en la lámina c02-egress-values. Clic 1: ingress, quién llega. Clic 2: egress, cómo salen las llamadas hacia tu red. El curso enseñaba un conector de acceso a VPC sin servidor. DICCIONARIO: Direct VPC egress es hoy la opción recomendada. Fuente: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
     },
     {
       "tipo": "concepto_visual",
@@ -347,7 +327,7 @@
         }
       ],
       "hallazgo": "No puedes activar IAP en el balanceador y en el servicio a la vez.",
-      "notas": "ESCENARIO: es poner un guardia que pide iniciar sesión en la puerta de personal, para que solo entren las personas de la organización. Clic 1: pensado para personas de tu organización. Clic 2: cada persona recibe el rol roles/iap.httpsResourceAccessor. Clic 3: la protección cubre todas las rutas de entrada, la URL run.app por defecto y los balanceadores. Este material no está en el curso. DICCIONARIO: la documentación dice que al activar IAP directamente en Cloud Run se protege el tráfico desde todas las rutas de entrada, y que no se puede configurar IAP en el balanceador y en el servicio al mismo tiempo. Para autenticar usuarios internos se usa Identity-Aware Proxy. Fuente: https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run"
+      "notas": "ESCENARIO: es una pantalla de inicio de sesión delante del servicio, para que solo entren las personas de la organización. Clic 1: pensado para personas de tu organización. Clic 2: cada persona recibe el rol roles/iap.httpsResourceAccessor. Clic 3: la protección cubre todas las rutas de entrada, la URL run.app por defecto y los balanceadores. Este material no está en el curso. DICCIONARIO: la documentación dice que al activar IAP directamente en Cloud Run se protege el tráfico desde todas las rutas de entrada, y que no se puede configurar IAP en el balanceador y en el servicio al mismo tiempo. Para autenticar usuarios internos se usa Identity-Aware Proxy. Fuente: https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run"
     },
     {
       "tipo": "concepto_visual",
@@ -443,7 +423,7 @@
       "encabezados": [
         "Política",
         "Qué controla",
-        "Valor recomendado"
+        "Valor que fija"
       ],
       "col_destacada": 0,
       "filas": [
@@ -455,19 +435,18 @@
         [
           "run.allowedVPCEgress",
           "La salida hacia la red",
-          "all-traffic"
+          "all-traffic, el valor que se puede forzar"
         ]
       ],
-      "notas": "ESCENARIO: las reglas de la valla, escritas una vez para todos los edificios del recinto. Clic 1: run.allowedIngress controla el ingress y se recomienda internal o internal-and-cloud-load-balancing. Clic 2: run.allowedVPCEgress controla la salida, y se recomienda permitir solo all-traffic, o sea que todo el tráfico saliente pase por tu red. Con eso, las revisiones nuevas deben usar Direct VPC egress o un conector. El curso hablaba de políticas como cloudfunctions.allowedIngressSettings y requireVPCConnector, que hoy pertenecen a la guía de primera generación. DICCIONARIO: la documentación dice que run.allowedIngress controla los ajustes de ingress y que run.allowedVPCEgress controla el egress, con el valor all-traffic. Fuentes: https://docs.cloud.google.com/run/docs/securing/using-vpc-service-controls y https://docs.cloud.google.com/functions/1stgendocs/securing/using-vpc-service-controls"
+      "notas": "ESCENARIO: las reglas de la valla, escritas una vez para todos los edificios del recinto. Clic 1: run.allowedIngress controla el ingress y se recomienda internal o internal-and-cloud-load-balancing. Clic 2: run.allowedVPCEgress controla la salida, y la política puede forzar el valor all-traffic, o sea que todo el tráfico saliente pase por tu red. all-traffic no es el valor por defecto, es lo que una política de la organización puede exigir. Con eso, las revisiones nuevas deben usar Direct VPC egress o un conector. El curso hablaba de políticas como cloudfunctions.allowedIngressSettings y requireVPCConnector, que hoy pertenecen a la guía de primera generación. DICCIONARIO: la documentación dice que run.allowedIngress controla los ajustes de ingress y que run.allowedVPCEgress controla el egress, con el valor all-traffic. Fuentes: https://docs.cloud.google.com/run/docs/securing/using-vpc-service-controls y https://docs.cloud.google.com/functions/1stgendocs/securing/using-vpc-service-controls"
     },
     {
       "tipo": "anatomia_pregunta",
       "id": "c03-anatomy-ingress",
       "subtema": "Pregunta de práctica",
-      "caso": true,
       "titular": "Dos frases del enunciado apuntan al valor de [[ingress]]",
       "fuente": "Práctica propia",
-      "enunciado": "The pago-confirmado function must be reachable only through the company external load balancer, never directly from the run.app URL on the internet. You want the least operational effort. What should you do?",
+      "enunciado": "A function must be reachable only through the company external load balancer, never directly from the run.app URL on the internet. You want the least operational effort. What should you do?",
       "pistas": [
         {
           "frase": "only through the company external load balancer",

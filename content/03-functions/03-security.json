@@ -13,12 +13,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El 403 dice que la identidad que escribe en el bucket del proyecto B no tiene permiso. El rol [[roles/storage.objectCreator]] se da a la cuenta de la función sobre ese bucket. A lo da a tu usuario y B te da actAs, y ninguno cambia la identidad del código. D habilita una API que ya funciona. C nombra el agente de servicio. Hoy el código corre con la cuenta de ejecución, pero C es la opción más cercana.",
+      "explicacion": "El 403 dice que quien escribe en el bucket del proyecto B no tiene permiso. A y B dan permisos a una persona, y D habilita una API que ya funciona. C es la única que da [[roles/storage.objectCreator]] sobre el bucket a una cuenta de servicio de la función, que es la idea correcta. El examen nombra el agente de Cloud Functions por su nombre de la época. Hoy el código corre con la cuenta de ejecución.",
       "referencias": [
-        "c03-runtime-vs-agent",
+        "c03-runtime-sa",
         "c03-cross-project-flow"
       ],
-      "notas": "Piensa en quién hace la llamada de escritura. La respuesta del banco nombra el agente gcf-admin-robot, que en realidad solo administra funciones. La explicación del propio banco habla de la cuenta de Compute Engine por defecto. Enseña C como la más cercana y di que la cuenta correcta hoy es la de ejecución.",
+      "notas": "Piensa en quién hace la llamada de escritura: la identidad de la función, no una persona. Las opciones nombran el agente gcf-admin-robot por el nombre que usaba el examen. Elige C porque da el rol a una cuenta de servicio, y recuerda que hoy esa cuenta es la de ejecución.",
       "evidencia": "https://docs.cloud.google.com/functions/docs/concepts/iam"
     },
     {
@@ -128,8 +128,8 @@
       ],
       "explicacion": "D separa los servicios públicos de los restringidos, activa IAP solo en los restringidos y usa un ingress que no acepta llamadas directas de internet. A suma un microservicio extra que mantener. B usa allAuthenticatedUsers, que significa cualquier cuenta de Google y no el público. C cambia a Cloud Endpoints con reglas de Firebase, mucho más trabajo que los ajustes que Cloud Run ya trae.",
       "referencias": [
-        "c03-ingress-table",
-        "c03-allusers-vs-authenticated"
+        "c03-iap-direct",
+        "c03-ingress-table"
       ],
       "notas": "Dos trampas: allAuthenticatedUsers no es público y un servicio extra de control suma complejidad. El ingress con balanceador cierra la URL run.app directa. Hoy IAP también se puede activar directo sobre el servicio.",
       "evidencia": "https://docs.cloud.google.com/run/docs/securing/ingress"
@@ -147,8 +147,7 @@
       ],
       "explicacion": "Las instancias de Cloud Run exponen un servidor de metadatos que entrega el ID del proyecto y la región. Se consulta con HTTP a metadata.google.internal con la cabecera [[Metadata-Flavor: Google]]. B copia valores a mano en variables, C los escribe en un sistema de archivos en memoria y D llama a Cloud Asset Inventory, una API externa más lenta y compleja.",
       "referencias": [
-        "c03-metadata-server",
-        "c03-s2s-flow"
+        "c03-metadata-server"
       ],
       "notas": "La palabra que decide es performant: el servidor de metadatos es local a la instancia, sin llamadas de red a APIs. Es el mismo servidor que entrega el token de ID en las llamadas entre funciones.",
       "evidencia": "https://docs.cloud.google.com/run/docs/container-contract"

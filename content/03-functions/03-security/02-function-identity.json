@@ -36,8 +36,8 @@
           "icono": "verified_user"
         }
       ],
-      "hallazgo": "Usa la cuenta por defecto solo para probar y desarrollar.",
-      "notas": "ESCENARIO: el gafete de empleado. Cuando vender necesita leer un bucket o escribir en una base de datos, no entra como una persona, entra con su gafete. Ese gafete es su cuenta de ejecución, o runtime service account. Clic 1: es la identidad de la función. Clic 2: si no eliges otra, usa la cuenta de Compute Engine por defecto, y en primera generación la de App Engine. Clic 3: en producción conviene una cuenta propia con los permisos mínimos. Esto recuerda la lámina c01-runtime-identity del capítulo 1. DICCIONARIO: el curso dice que la cuenta por defecto es solo para pruebas y desarrollo. La documentación dice que Cloud Run functions usa por defecto la cuenta de Compute Engine y que Google recomienda una cuenta administrada por el usuario con el mínimo de permisos. Fuentes: https://docs.cloud.google.com/functions/docs/concepts/iam y https://docs.cloud.google.com/run/docs/reference/iam/roles"
+      "hallazgo": "Ya lo viste en el capítulo 1: la cuenta por defecto es solo para probar.",
+      "notas": "ESCENARIO: el gafete de empleado. Cuando vender necesita leer un bucket o escribir en una base de datos, no entra como una persona, entra con su gafete. Ese gafete es su cuenta de ejecución, o runtime service account. Clic 1: es la identidad de la función. Clic 2: si no eliges otra, usa la cuenta de Compute Engine por defecto, y en primera generación la de App Engine. Clic 3: en producción conviene una cuenta propia con los permisos mínimos. Es un repaso de c01-runtime-identity, la lámina del capítulo 1: nómbrala en voz alta antes de seguir. DICCIONARIO: el curso dice que la cuenta por defecto es solo para pruebas y desarrollo. La documentación dice que Cloud Run functions usa por defecto la cuenta de Compute Engine y que Google recomienda una cuenta administrada por el usuario con el mínimo de permisos. Fuentes: https://docs.cloud.google.com/functions/docs/concepts/iam y https://docs.cloud.google.com/run/docs/reference/iam/roles"
     },
     {
       "tipo": "repaso",
@@ -253,8 +253,8 @@
     {
       "tipo": "tarjetas",
       "id": "c03-actas-deployer",
-      "subtema": "Quien despliega",
-      "titular": "Quien despliega necesita [[actAs]] sobre la cuenta de ejecución",
+      "subtema": "Repaso del capítulo 1",
+      "titular": "Repaso: quien despliega necesita [[actAs]] sobre la cuenta",
       "tarjetas": [
         {
           "etiqueta": "Permiso",
@@ -278,27 +278,27 @@
           "icono": "lock"
         }
       ],
-      "notas": "ESCENARIO: Marta, quien despliega, necesita permiso para prestar el gafete a la función. Es distinto de llamar a la función. Clic 1: el permiso que lo hace posible es actAs, con nombre completo iam.serviceAccounts.actAs. Clic 2: el rol que lo contiene, Service Account User, se da sobre esa cuenta y no sobre todo el proyecto. Clic 3: usar una cuenta de otro proyecto está bloqueado por defecto. Esto recuerda c01-deploy-roles. DICCIONARIO: la documentación dice que iam.serviceAccounts.actAs es necesario para adjuntar una cuenta de servicio al servicio o a la revisión, y que el rol roles/iam.serviceAccountUser lo da. Para usar una cuenta de otro proyecto, la política iam.disableCrossProjectServiceAccountUsage debe estar en false o sin aplicar, y por defecto es true. Fuente: https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
+      "notas": "ESCENARIO: Marta, quien despliega, necesita permiso para prestar el gafete a la función. Es distinto de llamar a la función. Clic 1: el permiso que lo hace posible es actAs, con nombre completo iam.serviceAccounts.actAs. Clic 2: el rol que lo contiene, Service Account User, se da sobre esa cuenta y no sobre todo el proyecto. Clic 3: usar una cuenta de otro proyecto está bloqueado por defecto. Es un repaso corto de c01-deploy-roles, la lámina del capítulo 1. Solo la tercera tarjeta es nueva. DICCIONARIO: la documentación dice que iam.serviceAccounts.actAs es necesario para adjuntar una cuenta de servicio al servicio o a la revisión, y que el rol roles/iam.serviceAccountUser lo da. Para usar una cuenta de otro proyecto, la política iam.disableCrossProjectServiceAccountUsage debe estar en false o sin aplicar, y por defecto es true. Fuente: https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
     },
     {
       "tipo": "prediccion",
       "id": "c03-predict-grant",
       "subtema": "Predice",
-      "titular": "vender llamará a validar-puerta, que es privada. ¿A quién das [[Invoker]]?",
+      "titular": "El lector llamará a validar-puerta, que es privada. ¿A quién das [[Invoker]]?",
       "opciones": [
         {
           "texto": "A allUsers, para que nadie falle"
         },
         {
-          "texto": "A la cuenta de ejecución de vender",
+          "texto": "A sa-escaner, la cuenta del lector",
           "correcta": true
         },
         {
           "texto": "A la cuenta de quien despliega"
         }
       ],
-      "explicacion": "Quien llama es la cuenta con la que corre vender. Ella recibe el rol de invocador sobre validar-puerta, la función que recibe.",
-      "notas": "ESCENARIO: vender es una empleada que debe entrar a otra oficina. El permiso se da a su gafete en la oficina que recibe. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: el curso dice que para que una función receptora acepte a una función concreta, se da el rol de invocador a la cuenta de servicio de la función que llama. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+      "explicacion": "Quien llama es sa-escaner. Ella recibe el rol de invocador sobre validar-puerta, la función que recibe.",
+      "notas": "ESCENARIO: El lector de la puerta es una empleada que debe entrar a la oficina de validar-puerta. El permiso se da a su gafete, sa-escaner, en la oficina que recibe. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: el curso dice que para que una función receptora acepte a una función concreta, se da el rol de invocador a la cuenta de servicio de la función que llama. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
     },
     {
       "tipo": "tarjetas",
@@ -329,7 +329,7 @@
           "icono": "http"
         }
       ],
-      "notas": "ESCENARIO: para que vender entre a validar-puerta necesita estar en la lista, llevar su pulsera firmada y mostrarla en la puerta. Clic 1: sobre validar-puerta se da Cloud Run Invoker a la cuenta de vender, con gcloud run services add-iam-policy-binding. Clic 2: vender pide un ID token firmado por Google. Clic 3: lo manda en la cabecera Authorization: Bearer. DICCIONARIO: la documentación dice que se configura la llamada para añadir un ID token OpenID Connect firmado por Google. También existe la cabecera X-Serverless-Authorization, y si se mandan las dos, solo se revisa esa. Para primera generación el curso nombra el rol Cloud Functions Invoker, hoy el rol es Cloud Run Invoker. Comando: gcloud run services add-iam-policy-binding RECEIVING_SERVICE --member='serviceAccount:CALLING_SERVICE_IDENTITY' --role='roles/run.invoker'. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+      "notas": "ESCENARIO: para que el lector entre a validar-puerta necesita estar en la lista, llevar su pulsera firmada y mostrarla en la puerta. Clic 1: sobre validar-puerta se da Cloud Run Invoker a sa-escaner, con gcloud run services add-iam-policy-binding. Clic 2: sa-escaner pide un ID token firmado por Google. Clic 3: lo manda en la cabecera Authorization: Bearer. DICCIONARIO: la documentación dice que se configura la llamada para añadir un ID token OpenID Connect firmado por Google. También existe la cabecera X-Serverless-Authorization, y si se mandan las dos, solo se revisa esa. Para primera generación el curso nombra el rol Cloud Functions Invoker, hoy el rol es Cloud Run Invoker. Comando: gcloud run services add-iam-policy-binding RECEIVING_SERVICE --member='serviceAccount:CALLING_SERVICE_IDENTITY' --role='roles/run.invoker'. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
     },
     {
       "tipo": "flujo_eventos",
@@ -337,7 +337,7 @@
       "subtema": "El recorrido",
       "caso": true,
       "disposicion": "fila",
-      "titular": "vender pide su token al servidor de [[metadatos]] y lo manda",
+      "titular": "sa-escaner pide su token a [[metadatos]] y lo manda",
       "nodos": [
         {
           "id": "meta",
@@ -346,45 +346,45 @@
           "icono": "verified_user"
         },
         {
-          "id": "vender",
-          "titulo": "vender",
+          "id": "esc",
+          "titulo": "sa-escaner",
           "detalle": "Quien llama",
-          "icono": "shopping_cart"
+          "icono": "qr_code"
         },
         {
           "id": "puerta",
           "titulo": "validar-puerta",
           "detalle": "Quien recibe",
-          "icono": "qr_code"
+          "icono": "lock"
         }
       ],
       "eventos": [
         {
-          "desde": "vender",
+          "desde": "esc",
           "hasta": "meta",
           "evento": "pide un token",
           "detalle": "aud es la URL"
         },
         {
           "desde": "meta",
-          "hasta": "vender",
+          "hasta": "esc",
           "evento": "entrega el token",
           "detalle": "firmado por Google"
         },
         {
-          "desde": "vender",
+          "desde": "esc",
           "hasta": "puerta",
           "evento": "llama con Bearer",
           "detalle": "lleva el token"
         },
         {
           "desde": "puerta",
-          "hasta": "vender",
+          "hasta": "esc",
           "evento": "responde",
           "detalle": "si hay Invoker"
         }
       ],
-      "notas": "ESCENARIO: es el mismo viaje de Ana, pero ahora la que pide la pulsera es una función. Dentro de Google Cloud, la función no necesita llaves: le pregunta a un servidor interno de metadatos quién es. Clic 1: vender pide un token e indica que va dirigido a la URL de validar-puerta. Clic 2: el servidor se lo entrega firmado. Clic 3: vender llama con la cabecera Bearer. Clic 4: validar-puerta responde porque la cuenta de vender tiene Invoker. DICCIONARIO: la documentación dice que si no puedes usar las bibliotecas de autenticación, puedes pedir el ID token al servidor de metadatos de Compute con la ruta .../instance/service-accounts/default/identity?audience=AUDIENCE. Ese método no funciona fuera de Google Cloud. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+      "notas": "ESCENARIO: es el mismo viaje de Ana, pero ahora quien pide la pulsera es la cuenta del lector de la puerta, que suponemos corriendo dentro de Google Cloud. Fuera de Google Cloud conviene Workload Identity Federation. Dentro de Google Cloud, la función no necesita llaves: le pregunta a un servidor interno de metadatos quién es. Clic 1: sa-escaner pide un token e indica que va dirigido a la URL de validar-puerta. Clic 2: el servidor se lo entrega firmado. Clic 3: sa-escaner llama con la cabecera Bearer. Clic 4: validar-puerta responde porque sa-escaner tiene Invoker. DICCIONARIO: la documentación dice que si no puedes usar las bibliotecas de autenticación, puedes pedir el ID token al servidor de metadatos de Compute con la ruta .../instance/service-accounts/default/identity?audience=AUDIENCE. Ese método no funciona fuera de Google Cloud. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
     },
     {
       "tipo": "prediccion",
@@ -458,7 +458,7 @@
         "DOMINIO = \"https://puerta.boleteria.example\"",
         "",
         "@functions_framework.http",
-        "def vender(request):",
+        "def escanear(request):",
         "    cab = {\"Metadata-Flavor\": \"Google\"}",
         "    datos = {\"audience\": DOMINIO}",
         "    r = requests.get(META + RUTA, params=datos, headers=cab)",
@@ -478,7 +478,7 @@
         "titulo": "Usa la URL del servicio",
         "detalle": "El token queda dirigido a validar-puerta."
       },
-      "notas": "ESCENARIO: vender escribe mal el destinatario en el sobre. El código usa la dirección del servidor de metadatos y la cabecera Metadata-Flavor, tal como lo cuenta la documentación. Antes del clic, busca qué dirección usa para la audiencia. Clic 1: línea 11, pide el token para DOMINIO, un dominio propio, y eso no se admite como aud. Clic 2: la corrección usa PUERTA, la URL del servicio receptor, y el resto del código queda igual. DICCIONARIO: el nombre validar-puerta-abc123.a.run.app y puerta.boleteria.example son ejemplos inventados. En la práctica, las bibliotecas de autenticación hacen estos pasos por ti. La documentación dice que los dominios personalizados no se admiten en aud y que el servidor de metadatos exige la cabecera Metadata-Flavor: Google. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/service-to-service y https://docs.cloud.google.com/run/docs/container-contract"
+      "notas": "ESCENARIO: El código del lector, escanear, escribe mal el destinatario en el sobre. El código usa la dirección del servidor de metadatos y la cabecera Metadata-Flavor, tal como lo cuenta la documentación. Antes del clic, busca qué dirección usa para la audiencia. Clic 1: línea 11, pide el token para DOMINIO, un dominio propio, y eso no se admite como aud. Clic 2: la corrección usa PUERTA, la URL del servicio receptor, y el resto del código queda igual. DICCIONARIO: el nombre validar-puerta-abc123.a.run.app y puerta.boleteria.example son ejemplos inventados. En la práctica, las bibliotecas de autenticación hacen estos pasos por ti. La documentación dice que los dominios personalizados no se admiten en aud y que el servidor de metadatos exige la cabecera Metadata-Flavor: Google. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/service-to-service y https://docs.cloud.google.com/run/docs/container-contract"
     },
     {
       "tipo": "antes_despues",

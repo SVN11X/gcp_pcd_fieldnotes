@@ -14,6 +14,10 @@
     {
       "termino": "IAP",
       "definicion": "Servicio que deja entrar a tu aplicación solo a personas autorizadas con su cuenta de Google."
+    },
+    {
+      "termino": "Identity Platform",
+      "definicion": "Servicio de Google Cloud que da inicio de sesión a los usuarios de tu aplicación."
     }
   ],
   "quiz": [],
@@ -185,9 +189,8 @@
       "tipo": "flujo_eventos",
       "id": "c03-token-flow",
       "subtema": "El recorrido",
-      "caso": true,
       "disposicion": "fila",
-      "titular": "El [[ID token]] se pide a Google y viaja en cada llamada",
+      "titular": "Al probar, Ana pide un [[ID token]] a Google y lo manda",
       "nodos": [
         {
           "id": "goog",
@@ -234,7 +237,7 @@
           "detalle": "si tiene permiso"
         }
       ],
-      "notas": "ESCENARIO: es pedir una pulsera en la entrada del recinto. Primero vas a la taquilla de Google, te piden tu identificación y te dan una pulsera con tu nombre y una hora de caducidad. Después te la muestras al guardia de la puerta cada vez que entras. Clic 1: Ana pide un token. Clic 2: Google se lo entrega, firmado. Clic 3: Ana llama a validar-puerta y manda el token en la cabecera Authorization. Clic 4: la función responde si Ana tiene el permiso. DICCIONARIO: la cabecera es Authorization: Bearer ID_TOKEN. Los tokens de ID son JSON Web Tokens que caducan aproximadamente una hora después de crearse. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/service-to-service y el curso: https://partner.skills.google/paths/82/course_templates/505"
+      "notas": "ESCENARIO: esto no es parte del flujo de Boletería, es una prueba de Ana como desarrolladora. Es pedir una pulsera en la entrada del recinto. Primero vas a la taquilla de Google, te piden tu identificación y te dan una pulsera con tu nombre y una hora de caducidad. Después te la muestras al guardia de la puerta cada vez que entras. Clic 1: Ana pide un token. Clic 2: Google se lo entrega, firmado. Clic 3: Ana llama a validar-puerta y manda el token en la cabecera Authorization. Clic 4: la función responde si Ana tiene el permiso. DICCIONARIO: la cabecera es Authorization: Bearer ID_TOKEN. Los tokens de ID son JSON Web Tokens que caducan aproximadamente una hora después de crearse. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/service-to-service y el curso: https://partner.skills.google/paths/82/course_templates/505"
     },
     {
       "tipo": "prediccion",
@@ -265,7 +268,7 @@
       "pasos": [
         {
           "comando": [
-            "gcloud functions add-invoker-policy-binding vender \\",
+            "gcloud functions add-invoker-policy-binding validar-puerta \\",
             "  --member=user:ana@example.com"
           ],
           "titulo": "Darle el permiso",
@@ -280,12 +283,12 @@
           "detalle": "gcloud crea el token y curl lo manda."
         },
         {
-          "comando": "gcloud run services proxy vender --project PROJECT-ID",
+          "comando": "gcloud run services proxy validar-puerta --project PROJECT-ID",
           "titulo": "O usar un proxy",
           "detalle": "El proxy pone el token por ella."
         }
       ],
-      "notas": "ESCENARIO: Ana quiere probar vender cuando todavía es privada. Primero alguien le da el permiso de invocar. Luego ella genera un token con gcloud y lo manda con curl, o abre un proxy local que lo añade solo. Clic 1: el comando que da el rol de invocador al miembro indicado. Clic 2: curl con la cabecera Authorization y el token que imprime gcloud. Clic 3: gcloud run services proxy, que reenvía las llamadas con su identidad. DICCIONARIO: ana@example.com es un correo de ejemplo, SERVICE_URL y PROJECT-ID son marcadores. El comando add-invoker-policy-binding pone el rol correcto según la generación. La documentación para desarrolladores dice que se debe conceder Cloud Run Invoker al desarrollador o grupo. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/developers y https://docs.cloud.google.com/sdk/gcloud/reference/functions/add-invoker-policy-binding"
+      "notas": "ESCENARIO: Ana quiere probar validar-puerta, que es privada. Primero alguien le da el permiso de invocar. Luego ella genera un token con gcloud y lo manda con curl, o abre un proxy local que lo añade solo. Clic 1: el comando que da el rol de invocador al miembro indicado. Clic 2: curl con la cabecera Authorization y el token que imprime gcloud. Clic 3: gcloud run services proxy, que reenvía las llamadas con su identidad. DICCIONARIO: ana@example.com es un correo de ejemplo, SERVICE_URL y PROJECT-ID son marcadores. El comando add-invoker-policy-binding pone el rol correcto según la generación. La documentación para desarrolladores dice que se debe conceder Cloud Run Invoker al desarrollador o grupo. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/developers y https://docs.cloud.google.com/sdk/gcloud/reference/functions/add-invoker-policy-binding"
     },
     {
       "tipo": "tabla",
