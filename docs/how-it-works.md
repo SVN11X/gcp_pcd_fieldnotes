@@ -55,6 +55,8 @@ python scripts/build_decks.py --deck 02-orchestration --only c01-esb-hub --out <
 ```
 
 - `--where` prints, for each number, the chapter, block, source file, slide id, type and headline. It numbers slides as the render does, with quiz answer slides counted, and writes nothing.
+- `--terms` prints one line per footnote term, in slide order: the slide where its note appears, the slide id and the definition. It writes nothing.
+- `python scripts/which_build.py "phrase" ...` lists the commits whose committed deck shows every phrase, to know which build a review read before changing anything.
 - `--show` prints the same line as `--where` and then the source fields of each slide as one JSON line, without the speaker notes, so one slide can be fixed without reading its whole block file.
 - `--answers` prints one line per prediction, question anatomy and quiz: the answer shown and the start of its explanation, to check that they match letter by letter.
 - `--probe` renders each slide alone and lists every layout error at once with the slide number and id. The normal build stops at the first error. A full module takes a few minutes.

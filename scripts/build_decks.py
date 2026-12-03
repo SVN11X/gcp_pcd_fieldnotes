@@ -468,6 +468,12 @@ def plan_terms(laminas: list[dict[str, Any]], terms: list[dict[str, Any]]) -> tu
     lint requires it) and the extra plain-word terms are dropped from the deck. Too many acronyms on one
     slide is reported as an error to fix by hand.
     """
+    kept, problems, _ = place_terms(laminas, terms)
+    return kept, problems
+
+
+def place_terms(laminas: list[dict[str, Any]], terms: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[str], dict[str, int]]:
+    """Keep at most 3 new footnotes per slide and return the index of the slide where each kept term starts."""
     kept: list[dict[str, Any]] = []
     seen: set[str] = set()
     for t in terms:
@@ -480,6 +486,7 @@ def plan_terms(laminas: list[dict[str, Any]], terms: list[dict[str, Any]]) -> tu
     defined: list[str] = []
     dropped: set[str] = set()
     problems: list[str] = []
+    first: dict[str, int] = {}
     for i, lam in enumerate(laminas, 1):
         if lam["tipo"] in ("portada", "cierre"):
             continue
@@ -493,8 +500,9 @@ def plan_terms(laminas: list[dict[str, Any]], terms: list[dict[str, Any]]) -> tu
             new = (acronyms + words)[:3] if len(acronyms) <= 3 else acronyms[:3]
             dropped.update(n for n in words if n not in new)
         defined.extend(new)
+        first.update((n, i - 1) for n in new)
     used = set(defined)
-    return [t for t in kept if t["termino"] in used], problems
+    return [t for t in kept if t["termino"] in used], problems, first
 
 
 # ---------------------------------------------------------------------------
@@ -559,6 +567,18 @@ def print_show(deck: str, numbers: list[int], slides: list[dict[str, Any]]) -> i
             if lam.get("notas"):
                 print(f"#{n} notas: {len(lam['notas'])} caracteres, omitidas")
     return status
+
+
+def print_terms(deck: str, spec: dict[str, Any], slides: list[dict[str, Any]]) -> int:
+    """One line per footnote term, in slide order, with the slide where its note appears and its definition."""
+    _, _, first = place_terms(spec["laminas"], spec["terminos"])
+    by_index: dict[int, dict[str, Any]] = {}
+    for s in slides:
+        by_index.setdefault(s["indice"], s)
+    rows = [(by_index[first[t["termino"]]], t) for t in spec["terminos"] if t["termino"] in first]
+    for s, t in sorted(rows, key=lambda row: row[0]["numero"]):
+        print(f"{deck} #{s['numero']} | {s['id'] or '-'} | {t['termino']}: {t['definicion']}")
+    return 0
 
 
 def answer_key(slides: list[dict[str, Any]]) -> list[str]:
@@ -849,6 +869,7 @@ def main() -> int:
     parser.add_argument("--show", help="Como --where, y además imprime los campos fuente de cada lámina sin las notas. No renderiza.")
     parser.add_argument("--answers", action="store_true", help="Lista la respuesta y el inicio de la explicación de cada predicción, anatomía y quiz del mazo. No renderiza.")
     parser.add_argument("--probe", action="store_true", help="Renderiza cada lámina sola y lista todos los errores de maquetación a la vez. No escribe .pptx.")
+    parser.add_argument("--terms", action="store_true", help="Lista cada término con la lámina donde sale su nota al pie y su definición. No renderiza.")
     parser.add_argument("--only", help="Renderiza solo estas láminas por id, por ejemplo c01-a,c01-b, con la portada, la agenda y una portadilla. Requiere --deck y --out.")
     parser.add_argument("--png", action="store_true", help="Con --only, exporta las láminas a PNG con preview_deck.py de la plantilla.")
     parser.add_argument("--any-template-commit", action="store_true", help="Acepta otro commit de gcp-pptx-template.")
@@ -869,7 +890,7 @@ def main() -> int:
     if not dirs:
         print(f"No hay mazo '{args.deck}' en content/.", file=sys.stderr)
         return 1
-    if (args.where or args.show or args.answers or args.probe) and len(dirs) > 1:
+    if (args.where or args.show or args.answers or args.probe or args.terms) and len(dirs) > 1:
         print("Indica el mazo con --deck: los números de lámina son de un solo mazo.", file=sys.stderr)
         return 1
     if args.where or args.show:
@@ -889,6 +910,10 @@ def main() -> int:
         for line in answer_key(numbered_slides(spec, origins, load_renderer())):
             print(line)
         return 0
+    if args.terms:
+        origins = []
+        spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
+        return print_terms(dirs[0].name, spec, numbered_slides(spec, origins, load_renderer()))
     if args.only:
         spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
         template = template_dir(True)
