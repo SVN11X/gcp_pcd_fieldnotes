@@ -624,6 +624,20 @@ def repeated_terms(deck_dir: Path) -> list[str]:
     return out
 
 
+SLIDE_ID_MENTION = re.compile(r"\bc\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\b")
+
+
+def dangling_ids(deck: str, spec: dict[str, Any]) -> list[str]:
+    """A slide id named in another slide's text or notes that no slide has, for example after a writer removed it."""
+    ids = {lam["id"] for lam in spec["laminas"] if lam.get("id")}
+    out = []
+    for lam in spec["laminas"]:
+        text = json.dumps({k: v for k, v in lam.items() if k != "id"}, ensure_ascii=False)
+        for name in sorted(set(SLIDE_ID_MENTION.findall(text)) - ids):
+            out.append(f"{deck}: {lam.get('id') or lam.get('titular', lam['tipo'])[:40]} cita la lámina {name}, que no existe")
+    return out
+
+
 PROBE_SKIP = ("portada", "agenda", "portadilla_capitulo", "cierre")
 
 
@@ -869,7 +883,7 @@ def main() -> int:
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
     for d, spec, _, _ in built:
-        for w in [*repeated_images(d.name, spec), *repeated_terms(d)]:
+        for w in [*repeated_images(d.name, spec), *repeated_terms(d), *([] if args.chapter else dangling_ids(d.name, spec))]:
             print(f"AVISO {w}")
     if not args.chapter:
         errors += check_bank_usage([q for _, _, idx, _ in built for q in idx], bank)

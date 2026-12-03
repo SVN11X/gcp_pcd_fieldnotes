@@ -41,3 +41,8 @@ with tempfile.TemporaryDirectory() as tmp:
     (deck / "01.json").write_text(json.dumps(chapter), encoding="utf-8")
     check = fx.run_build("--check", content_dir=tmp)
     assert "AVISO 99-test: el término 'vpc' ya está definido en 01.json" in check.stdout, check.stdout
+
+with tempfile.TemporaryDirectory() as tmp:
+    fx.write_deck(tmp, [fx.card_slide("s1", notas="Mira c09-falta.")])
+    check = fx.run_build("--check", content_dir=tmp)
+    assert "AVISO 99-test: s1 cita la lámina c09-falta, que no existe" in check.stdout, check.stdout
