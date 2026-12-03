@@ -1,0 +1,232 @@
+{
+  "titulo": "GKE",
+  "icono": "hub",
+  "meta": "entender plano de control, nodos, Pods, Deployments, Services, Volumes y flujo GKE",
+  "terminos": [
+    {
+      "termino": "Kubernetes",
+      "definicion": "Sistema abierto de orquestación que automatiza despliegue, escalado y reparación de contenedores."
+    },
+    {
+      "termino": "CNCF",
+      "definicion": "Cloud Native Computing Foundation: fundación abierta que mantiene Kubernetes, Buildpacks y proyectos afines."
+    },
+    {
+      "termino": "clúster",
+      "definicion": "Conjunto de máquinas de trabajo y un plano de control que operan como una sola plataforma."
+    },
+    {
+      "termino": "nodo",
+      "definicion": "Máquina virtual de Compute Engine dentro de un clúster GKE donde corren los contenedores."
+    },
+    {
+      "termino": "Pod",
+      "definicion": "Unidad mínima desplegable en Kubernetes: uno o más contenedores que comparten red y almacenamiento."
+    },
+    {
+      "termino": "Deployment",
+      "definicion": "Objeto declarativo de Kubernetes que mantiene cuántas réplicas de un Pod deben estar activas."
+    },
+    {
+      "termino": "ReplicaSet",
+      "definicion": "Controlador gestionado por un Deployment para conservar el número deseado de Pods."
+    },
+    {
+      "termino": "Service",
+      "definicion": "Abstracción de red en Kubernetes que da una IP fija y balanceo sobre Pods efímeros."
+    },
+    {
+      "termino": "Volume",
+      "definicion": "Directorio montado en un Pod para compartir datos entre contenedores o guardar estado durable."
+    },
+    {
+      "termino": "YAML",
+      "definicion": "Formato legible de texto usado para escribir manifiestos declarativos de Kubernetes."
+    },
+    {
+      "termino": "kubectl",
+      "definicion": "Herramienta de línea de comandos para administrar recursos dentro de un clúster Kubernetes."
+    },
+    {
+      "termino": "Cloud Code",
+      "definicion": "Extensión de IDE de Google para desarrollar, depurar y desplegar en Kubernetes y Cloud Run."
+    },
+    {
+      "termino": "Cloud Deploy",
+      "definicion": "Servicio gestionado para promover lanzamientos paso a paso entre entornos como staging y producción."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c02-gke-origin",
+      "subtema": "Origen",
+      "titular": "Google creó [[Kubernetes]] en 2014 y lo donó a la [[CNCF]]",
+      "año": "2014",
+      "nombre": "Google y Kubernetes",
+      "rol": "Basado en Borg / CNCF",
+      "organizacion": "Google y CNCF",
+      "problema": "Operar miles de contenedores distribuidos exigía programar máquinas, reiniciar fallas y escalar automáticamente.",
+      "casos": [
+        "Google diseñó Kubernetes en 2014 para la CNCF.",
+        "GKE ofrece Kubernetes gestionado sobre Compute Engine.",
+        "Incluye autoescalado y autorreparación de nodos."
+      ],
+      "notas": "ESCENARIO: historia breve del documento 14. Aquí se introduce Kubernetes por primera vez para cumplir la regla de contexto de deck.json."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-gke-architecture",
+      "subtema": "Anatomía del clúster",
+      "titular": "Un clúster [[GKE]] une un plano de control con varios [[nodos]] llenos de Pods",
+      "visual": {
+        "imagen": "assets/photos/collected/wikimedia-container-cranes-at-the-port-of-oakland.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Plano de control",
+          "detalle": "Expone kube-apiserver (zonal o regional) y decide dónde corre cada carga.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Nodos de trabajo",
+          "detalle": "Son VMs de Compute Engine con kubelet que arrancan contenedores.",
+          "icono": "dns"
+        },
+        {
+          "titulo": "Pods efímeros",
+          "detalle": "Agrupan uno o más contenedores con red y almacenamiento compartidos.",
+          "icono": "inventory_2"
+        }
+      ],
+      "hallazgo": "El plano de control dirige todo el puerto, los nodos son las grúas y cada Pod es una carga temporal.",
+      "notas": "ESCENARIO: explica la arquitectura del clúster del documento 14 (control plane + nodes + pods). DICCIONARIO: clúster zonal tiene un plano de control en una zona y el regional lo replica en varias zonas."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-k8s-deployment",
+      "subtema": "Estado deseado en YAML",
+      "caso": true,
+      "titular": "Un [[Deployment]] declara en [[YAML]] cuántos Pods de FotoLab deben existir siempre",
+      "archivo": "deployment.yaml",
+      "lineas": [
+        "kind: Deployment",
+        "metadata:",
+        "  name: fotolab-web",
+        "spec:",
+        "  replicas: 4",
+        "  selector:",
+        "    role: web",
+        "  template:",
+        "    spec:",
+        "      containers:",
+        "      - name: fotolab",
+        "        image: fotolab:0.2"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 3,
+          "titulo": "Recurso Deployment",
+          "detalle": "Declara el estado deseado sin dar órdenes manuales."
+        },
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "ReplicaSet y selector",
+          "detalle": "Mantiene siempre 4 Pods que coincidan con role: web."
+        },
+        {
+          "desde": 10,
+          "hasta": 12,
+          "titulo": "Plantilla del contenedor",
+          "detalle": "Indica qué imagen corre dentro de cada Pod creado."
+        }
+      ],
+      "notas": "ESCENARIO: cubre los objetos declarativos Deployment y ReplicaSet del documento 14. Si un Pod muere, el controlador crea otro hasta volver a 4."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-k8s-network-storage",
+      "subtema": "Red y almacenamiento",
+      "titular": "Un [[Service]] da IP fija sobre Pods efímeros y un [[Volume]] conserva datos",
+      "tarjetas": [
+        {
+          "titulo": "Service (IP fija)",
+          "detalle": "Apunta a Pods por selector y balancea tráfico aunque los Pods cambien de IP.",
+          "icono": "lan"
+        },
+        {
+          "titulo": "Tres tipos de Service",
+          "detalle": "ClusterIP (interno), NodePort (puerto en nodo) y LoadBalancer (acceso externo).",
+          "icono": "public"
+        },
+        {
+          "titulo": "Volume efímero",
+          "detalle": "ConfigMaps y Secrets viven mientras el Pod existe.",
+          "icono": "folder"
+        },
+        {
+          "titulo": "PersistentVolume",
+          "detalle": "Almacenamiento durable que sobrevive cuando el Pod se borra o recrea.",
+          "icono": "storage"
+        }
+      ],
+      "notas": "ESCENARIO: resume las páginas 7, 8 y 9 del documento 14. También menciona brevemente DaemonSet, StatefulSet y Jobs como otros tipos de carga que verás en el módulo 07."
+    },
+    {
+      "tipo": "pipeline_cicd",
+      "id": "c02-gke-workflow",
+      "subtema": "Flujo completo en GKE",
+      "titular": "Cinco herramientas de Google conectan tu código con producción en [[GKE]]",
+      "etapas": [
+        {
+          "titulo": "Escribir",
+          "servicio": "Cloud Code",
+          "salida": "Código + YAML en repo",
+          "icono": "code"
+        },
+        {
+          "titulo": "Compilar y probar",
+          "servicio": "Cloud Build",
+          "salida": "Imagen en Artifact Registry",
+          "icono": "build"
+        },
+        {
+          "titulo": "Promover a staging",
+          "servicio": "Cloud Deploy",
+          "salida": "Despliega en GKE staging",
+          "icono": "rocket_launch"
+        },
+        {
+          "titulo": "Aprobar producción",
+          "servicio": "Cloud Deploy + kubectl",
+          "salida": "Promueve a GKE prod",
+          "icono": "verified_user"
+        }
+      ],
+      "nota_pipeline": "Después del despliegue, Cloud Monitoring y Cloud Logging observan el rendimiento del clúster.",
+      "notas": "ESCENARIO: traduce directamente el diagrama de página 11 del documento 14 usando pipeline_cicd."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-k8s-service",
+      "subtema": "Predice",
+      "titular": "Un Pod muere y cambia de IP. ¿Cómo siguen conectando otros Pods?",
+      "opciones": [
+        {
+          "texto": "Porque el Pod recupera siempre la misma IP"
+        },
+        {
+          "texto": "Porque llaman a un Service con IP fija y balanceo",
+          "correcta": true
+        },
+        {
+          "texto": "Porque el Dockerfile guarda las IP de otros Pods"
+        }
+      ],
+      "explicacion": "Los Pods son efímeros y su IP cambia. El Service da una IP fija y balancea hacia los Pods activos por selector.",
+      "notas": "ESCENARIO: pregunta clave de comprensión del modelo de red en Kubernetes."
+    }
+  ]
+}

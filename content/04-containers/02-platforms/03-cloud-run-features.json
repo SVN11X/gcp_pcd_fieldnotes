@@ -1,0 +1,217 @@
+{
+  "titulo": "Producción",
+  "icono": "speed",
+  "meta": "usar revisiones, división de tráfico, autoescalado, balanceo global y portabilidad Knative",
+  "terminos": [
+    {
+      "termino": "REST",
+      "definicion": "Estilo de diseño de APIs web que intercambia recursos sobre peticiones HTTP."
+    },
+    {
+      "termino": "CDN",
+      "definicion": "Red de distribución de contenido que guarda copias en caché cerca de los usuarios."
+    },
+    {
+      "termino": "gRPC",
+      "definicion": "Protocolo rápido de llamadas entre servicios sobre HTTP/2 con mensajes compactos."
+    },
+    {
+      "termino": "revisión",
+      "definicion": "Instantánea inmutable de un servicio Cloud Run que combina una imagen y su configuración."
+    },
+    {
+      "termino": "concurrencia",
+      "definicion": "Cantidad máxima de peticiones simultáneas que atiende una sola instancia de contenedor."
+    },
+    {
+      "termino": "CPU",
+      "definicion": "Unidad central de procesamiento asignada al contenedor."
+    },
+    {
+      "termino": "Knative",
+      "definicion": "Proyecto abierto compatible con la API de Cloud Run para correr cargas serverless sobre Kubernetes."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c02-cr-grpc",
+      "subtema": "Casos de uso",
+      "caso": true,
+      "titular": "[[Cloud Run]] cubre APIs REST y gRPC, sitios, eventos y horarios",
+      "tarjetas": [
+        {
+          "titulo": "APIs REST y gRPC",
+          "detalle": "Microservicios comunicados directo o por Pub/Sub push sin mantener servidores.",
+          "icono": "api"
+        },
+        {
+          "titulo": "Sitios web y tiendas",
+          "detalle": "Se combina con Cloud CDN, Cloud Armor, Cloud SQL y Memorystore Redis.",
+          "icono": "public"
+        },
+        {
+          "titulo": "Flujos con eventos",
+          "detalle": "Reacciona a archivos nuevos en Cloud Storage, Eventarc o Pub/Sub.",
+          "icono": "bolt"
+        },
+        {
+          "titulo": "Tareas programadas",
+          "detalle": "Cloud Scheduler llama un endpoint seguro de Cloud Run a hora fija.",
+          "icono": "schedule"
+        }
+      ],
+      "notas": "ESCENARIO: cubre los casos de uso del documento 13 y la pregunta 309 (API gRPC + Pub/Sub con mínimo mantenimiento). DICCIONARIO: nunca programes esperas largas dentro del contenedor porque fuera de una petición puede apagarse, usa Cloud Scheduler."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-cr-revisions",
+      "subtema": "Actualizaciones sin caída",
+      "caso": true,
+      "disposicion": "fila",
+      "titular": "Cada despliegue crea una [[revisión]] inmutable y puedes repartir el tráfico antes de migrar",
+      "nodos": [
+        {
+          "id": "usr",
+          "titulo": "Tráfico web",
+          "detalle": "100 % clientes",
+          "icono": "public"
+        },
+        {
+          "id": "svc",
+          "titulo": "Cloud Run",
+          "detalle": "Reparte porcentajes",
+          "icono": "cloud"
+        },
+        {
+          "id": "r1",
+          "titulo": "Revisión v1",
+          "detalle": "Imagen estable (90 %)",
+          "icono": "verified_user"
+        },
+        {
+          "id": "r2",
+          "titulo": "Revisión v2",
+          "detalle": "Imagen nueva (10 %)",
+          "icono": "rocket_launch"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "usr",
+          "hasta": "svc",
+          "evento": "HTTPS",
+          "detalle": "Llega a la misma URL del servicio"
+        },
+        {
+          "desde": "svc",
+          "hasta": "r1",
+          "evento": "90 % tráfico",
+          "detalle": "La mayoría sigue en la versión estable"
+        },
+        {
+          "desde": "svc",
+          "hasta": "r2",
+          "evento": "10 % tráfico",
+          "detalle": "Valida v2 y permite volver atrás rápido"
+        }
+      ],
+      "notas": "ESCENARIO: muestra el tráfico dividido entre revisiones inmutables (cubre Q357). Si v2 va bien subes al 100 %, si falla devuelves el 100 % a v1 en segundos. DICCIONARIO: una revisión combina imagen de contenedor más variables de entorno y límites de memoria."
+    },
+    {
+      "tipo": "capas",
+      "id": "c02-cr-autoscaling",
+      "subtema": "Autoescalado y límites",
+      "titular": "El [[autoescalado]] de Cloud Run mira tráfico, 60 % de CPU, concurrencia y límites",
+      "capas": [
+        {
+          "titulo": "Concurrencia",
+          "detalle": "Un contenedor atiende varias peticiones hasta su tope.",
+          "icono": "speed"
+        },
+        {
+          "titulo": "Objetivo de 60 % CPU",
+          "detalle": "Si CPU pasa de 60 % o falta concurrencia, agrega instancias.",
+          "icono": "memory"
+        },
+        {
+          "titulo": "Límites de escala",
+          "detalle": "Fija un máximo de instancias para cuidar presupuesto y base.",
+          "icono": "tune"
+        }
+      ],
+      "notas": "ESCENARIO: cubre los controles de escalado del documento 13. Cuidado con el desajuste de escala: si Cloud Run escala rápido a 200 instancias, tu base de datos Cloud SQL atrás puede saturarse si no fijas un máximo."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-cr-build-static",
+      "subtema": "Velocidad en picos",
+      "mas_alla": true,
+      "caso": true,
+      "titular": "Empaquetar archivos [[estáticos]] en la imagen acelera FotoLab durante los picos",
+      "etiqueta_actual": "Leer de la base al arrancar",
+      "etiqueta_propuesta": "Empaquetar en la imagen",
+      "criterios": [
+        {
+          "criterio": "Tiempo de arranque",
+          "actual": "Cada instancia nueva consulta la base al nacer",
+          "propuesta": "Los archivos ya vienen listos en el disco local",
+          "delta": "Menos latencia",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Picos de tráfico",
+          "actual": "Cientos de arranques golpean la base a la vez",
+          "propuesta": "Escala sin sobrecargar conexiones de datos",
+          "delta": "Más estable",
+          "delta_color": "azul"
+        }
+      ],
+      "notas": "ESCENARIO: responde directo a la pregunta 151 del banco. Cuando Cloud Run abre instancias nuevas bajo pico de tráfico, tener configuración y activos estáticos dentro de la imagen evita viajes de red en el arranque."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-cr-global-lb",
+      "subtema": "Disponibilidad global y portabilidad",
+      "titular": "Un [[balanceador global]] da dominio propio y múltiples regiones, y [[Knative]] da portabilidad",
+      "tarjetas": [
+        {
+          "titulo": "Alta disponibilidad zonal",
+          "detalle": "Cada servicio regional reparte contenedores entre tres o más zonas.",
+          "icono": "dns"
+        },
+        {
+          "titulo": "Balanceador externo global",
+          "detalle": "Una IP global con dominio propio enruta al Cloud Run más cercano (Q364).",
+          "icono": "public"
+        },
+        {
+          "titulo": "Compatible con Knative",
+          "detalle": "Permite llevar cargas serverless de Cloud Run a Kubernetes sin reescribir.",
+          "icono": "sync"
+        }
+      ],
+      "notas": "ESCENARIO: cubre regiones/zonas, el Global External Application Load Balancer para dominios propios y eventos globales (cubre Q364), y la compatibilidad Knative del documento 13."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-traffic-split",
+      "subtema": "Predice",
+      "titular": "La revisión v2 falla al 10 % de usuarios. ¿Cómo te recuperas rápido?",
+      "opciones": [
+        {
+          "texto": "Recompilar el código de v1 desde cero en Cloud Build"
+        },
+        {
+          "texto": "Enviar el 100 % del tráfico de vuelta a la revisión v1 estable",
+          "correcta": true
+        },
+        {
+          "texto": "Borrar el servicio completo y volver a crearlo"
+        }
+      ],
+      "explicacion": "Las revisiones anteriores permanecen guardadas de forma inmutable en Cloud Run, por lo que devolver el 100 % del tráfico a v1 tarda segundos.",
+      "notas": "ESCENARIO: refuerza por qué las revisiones inmutables hacen seguro el despliegue progresivo."
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "titulo": "Comparativa",
+  "icono": "balance",
+  "meta": "conocer Container-Optimized OS y comparar plataformas de contenedores",
+  "terminos": [
+    {
+      "termino": "Container-Optimized OS",
+      "definicion": "Imagen de sistema operativo de Google para VMs de Compute Engine optimizada para contenedores Docker."
+    },
+    {
+      "termino": "VM",
+      "definicion": "Máquina virtual de Compute Engine con sistema operativo completo gestionado por ti."
+    },
+    {
+      "termino": "kernel",
+      "definicion": "Núcleo del sistema operativo que gestiona memoria, procesos, red y hardware."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-cos-limits",
+      "subtema": "Container-Optimized OS",
+      "titular": "[[Container-Optimized OS]] corre contenedores en una [[VM]] mínima y bloqueada",
+      "visual": {
+        "imagen": "assets/photos/collected/wikimedia-1u-rack-mount-server-cooling-system-fan-heat-sink.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Listo al nacer",
+          "detalle": "Basado en Chromium OS con Docker y cloud-init, arranca el contenedor al crear la VM.",
+          "icono": "play_circle"
+        },
+        {
+          "titulo": "Seguridad por defecto",
+          "detalle": "Huella mínima, firewall bloqueado y actualizaciones automáticas semanales.",
+          "icono": "shield"
+        },
+        {
+          "titulo": "Límites claros",
+          "detalle": "Sin gestor de paquetes, sin drivers externos de kernel y solo en Google Cloud.",
+          "icono": "warning"
+        }
+      ],
+      "hallazgo": "Si necesitas depurar dentro de la VM sin gestor de paquetes, Container-Optimized OS ofrece CoreOS toolbox.",
+      "notas": "ESCENARIO: cubre todo el documento 15 sobre Container-Optimized OS (cubre m04-c2-q1). DICCIONARIO: recuerda las cuatro limitaciones: sin package manager, sin apps no contenerizadas, kernel bloqueado sin módulos de terceros y solo dentro de Google Cloud."
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-platform-table",
+      "subtema": "Comparativa",
+      "titular": "El [[control]] y el estado separan Cloud Run, GKE y Container-Optimized OS",
+      "encabezados": [
+        "Criterio",
+        "Cloud Run",
+        "GKE",
+        "Container-Optimized OS"
+      ],
+      "col_destacada": 1,
+      "filas": [
+        [
+          "Administración",
+          "Sin clústeres ni VMs",
+          "Clúster y nodos gestionados",
+          "Tú operas cada VM"
+        ],
+        [
+          "Tipo de carga",
+          "Web y trabajos sin estado",
+          "Microservicios y apps con estado",
+          "Contenedor único por VM"
+        ],
+        [
+          "Control de red y SO",
+          "Mínimo, foco en el código",
+          "Total sobre red, almacenamiento y pods",
+          "Control de VM con kernel bloqueado"
+        ]
+      ],
+      "notas": "ESCENARIO: compara las tres plataformas del módulo 04 antes de los duelos prácticos."
+    },
+    {
+      "tipo": "duelo_plataformas",
+      "id": "c02-duel-stateless-api",
+      "subtema": "Duelo de examen 1",
+      "caso": true,
+      "titular": "Para una API web sin estado ni equipo de clústeres, gana [[Cloud Run]]",
+      "escenario": "FotoLab publica una API REST con escala a cero y foco en velocidad.",
+      "candidatos": [
+        {
+          "nombre": "GKE",
+          "icono": "hub",
+          "gana": false,
+          "motivo": "Exige clúster, YAML y nodos de más."
+        },
+        {
+          "nombre": "Cloud Run",
+          "icono": "cloud",
+          "gana": true,
+          "motivo": "Despliega directo con HTTPS y escala a cero."
+        },
+        {
+          "nombre": "Container-Optimized OS",
+          "icono": "dns",
+          "gana": false,
+          "motivo": "Corre en VM fija sin escalado automático."
+        }
+      ],
+      "regla": "API web sin estado que escala a cero pide Cloud Run.",
+      "notas": "ESCENARIO: primer duelo de plataformas usando la mecánica nueva. Deja que descarten dos antes de revelar la ganadora."
+    },
+    {
+      "tipo": "duelo_plataformas",
+      "id": "c02-duel-stateful-control",
+      "subtema": "Duelo de examen 2",
+      "titular": "Cuando exigen almacenamiento persistente y control total de red, gana [[GKE]]",
+      "escenario": "Tu app usa volúmenes compartidos en red y políticas de red Kubernetes.",
+      "candidatos": [
+        {
+          "nombre": "Cloud Run",
+          "icono": "cloud",
+          "gana": false,
+          "motivo": "No ofrece políticas de Kubernetes ni almacenamiento durable."
+        },
+        {
+          "nombre": "GKE",
+          "icono": "hub",
+          "gana": true,
+          "motivo": "Trae PersistentVolume, Network Policies y control total."
+        },
+        {
+          "nombre": "Container-Optimized OS",
+          "icono": "dns",
+          "gana": false,
+          "motivo": "Es un SO por VM sin orquestación."
+        }
+      ],
+      "regla": "Red avanzada, datos persistentes y ecosistema CNCF piden GKE.",
+      "notas": "ESCENARIO: segundo duelo, esta vez ganando GKE."
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c02-platform-tree",
+      "subtema": "Árbol rápido",
+      "titular": "Dos preguntas deciden qué plataforma del módulo 04 elegir",
+      "arbol": {
+        "pregunta": "¿Necesitas control de Kubernetes o cargas con estado?",
+        "si": {
+          "respuesta": "Usa GKE",
+          "detalle": "Red, volúmenes y Kubernetes",
+          "icono": "hub"
+        },
+        "no": {
+          "pregunta": "¿Tu app atiende peticiones web o tareas sin controlar la VM?",
+          "si": {
+            "respuesta": "Usa Cloud Run",
+            "detalle": "Serverless y escala a cero",
+            "icono": "cloud"
+          },
+          "no": {
+            "respuesta": "Container-Optimized OS",
+            "detalle": "VM mínima para Docker",
+            "icono": "dns"
+          }
+        }
+      },
+      "notas": "ESCENARIO: árbol de decisión visual de cierre del submódulo 2. Recuerda además que Cloud Run y GKE trabajan bien juntos y puedes cambiar de rumbo con poco esfuerzo gracias a los contenedores."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-cos-driver",
+      "subtema": "Predice",
+      "titular": "Un contenedor pide instalar un driver de kernel. ¿Sirve Container-Optimized OS?",
+      "opciones": [
+        {
+          "texto": "Sí, basta usar apt-get en el script de inicio"
+        },
+        {
+          "texto": "No, su kernel está bloqueado y no tiene gestor de paquetes",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, si corre fuera de Google Cloud"
+        }
+      ],
+      "explicacion": "Su kernel está bloqueado, rechaza módulos externos y no trae gestor de paquetes. Para eso usa otra imagen de VM.",
+      "notas": "ESCENARIO: comprueba las limitaciones de Container-Optimized OS del documento 15."
+    }
+  ]
+}

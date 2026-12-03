@@ -1,0 +1,159 @@
+{
+  "titulo": "Cloud Run",
+  "icono": "cloud",
+  "meta": "entender cómo Cloud Run ejecuta, expone en web segura y factura contenedores serverless",
+  "terminos": [
+    {
+      "termino": "serverless",
+      "definicion": "Modelo sin servidores que administres: Google opera las máquinas y cobra según el uso."
+    },
+    {
+      "termino": "HTTPS",
+      "definicion": "HTTP cifrado con TLS para proteger el tráfico web."
+    },
+    {
+      "termino": "TLS",
+      "definicion": "Protocolo de cifrado que protege el tráfico HTTPS con certificados digitales."
+    },
+    {
+      "termino": "vCPU",
+      "definicion": "Unidad virtual de procesamiento asignada a un contenedor o máquina."
+    },
+    {
+      "termino": "arranque en frío",
+      "definicion": "Espera inicial mientras Cloud Run levanta un contenedor desde cero al llegar una petición."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c02-cr-what",
+      "subtema": "Qué es Cloud Run",
+      "caso": true,
+      "titular": "[[Cloud Run]] ejecuta cualquier contenedor Linux de 64 bits sin servidores que administrar",
+      "tarjetas": [
+        {
+          "titulo": "Cualquier lenguaje",
+          "detalle": "Si compila a binario Linux de 64 bits en un contenedor, corre en Cloud Run.",
+          "icono": "code"
+        },
+        {
+          "titulo": "HTTPS automático",
+          "detalle": "Entrega una URL .run.app con certificado TLS listo y puerto 8080 por defecto.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Servicios y trabajos",
+          "detalle": "Servicios atienden tráfico o eventos y Jobs ejecutan una tarea puntual.",
+          "icono": "bolt"
+        },
+        {
+          "titulo": "Puerto configurable",
+          "detalle": "Tu app escucha en el puerto 8080 sin montar certificado.",
+          "icono": "lan"
+        }
+      ],
+      "notas": "ESCENARIO: abre el capítulo 2 con Cloud Run. FotoLab ya tiene su imagen, y al subirla a Cloud Run Google pone la URL HTTPS, el certificado TLS y el escalado automático. DICCIONARIO: Cloud Run también se despliega con Terraform o archivos YAML declarativos."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-cr-source",
+      "subtema": "Dos flujos de despliegue",
+      "titular": "En Cloud Run despliegas una [[imagen]] ya compilada o tu [[código fuente]] directo",
+      "etiqueta_actual": "Basado en contenedor (--image)",
+      "etiqueta_propuesta": "Basado en código (--source)",
+      "criterios": [
+        {
+          "criterio": "Qué entregas",
+          "actual": "Imagen OCI en Artifact Registry",
+          "propuesta": "Carpeta local con el código fuente",
+          "delta": "Control vs rapidez",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Quién compila",
+          "actual": "Tú con Docker o Cloud Build antes",
+          "propuesta": "Buildpacks en Cloud Run al instante",
+          "delta": "Sin Dockerfile",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Lenguajes",
+          "actual": "Cualquier binario Linux 64 bits",
+          "propuesta": "Go, Node, Python, Java o Ruby",
+          "delta": "Rápido",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: muestra los dos caminos del documento 11. Con --image controlas cada archivo y capa, mientras con --source entregas la carpeta y Buildpacks hace el empaquetado por ti (cubre Q363)."
+    },
+    {
+      "tipo": "linea_instancias",
+      "id": "c02-cr-pricing-timeline",
+      "subtema": "Ciclo de vida y cobro",
+      "titular": "Por defecto, Cloud Run cobra solo mientras el contenedor [[atiende]] peticiones",
+      "eje": "Ciclo de una instancia",
+      "carriles": [
+        {
+          "id": "inst1",
+          "titulo": "Contenedor 1"
+        }
+      ],
+      "tramos": [
+        {
+          "carril": "inst1",
+          "desde": 0,
+          "hasta": 1.5,
+          "estado": "frio",
+          "etiqueta": "Arranque",
+          "detalle": "Arranque en frío facturable al recibir la primera petición."
+        },
+        {
+          "carril": "inst1",
+          "desde": 1.5,
+          "hasta": 4.0,
+          "estado": "atiende",
+          "etiqueta": "Atiende",
+          "detalle": "Procesa peticiones web y cobra vCPU y memoria usadas."
+        },
+        {
+          "carril": "inst1",
+          "desde": 4.0,
+          "hasta": 6.0,
+          "estado": "ociosa",
+          "etiqueta": "Inactiva",
+          "detalle": "Sin tráfico y sin cobro por defecto tras terminar."
+        },
+        {
+          "carril": "inst1",
+          "desde": 6.0,
+          "hasta": 7.5,
+          "estado": "apagada",
+          "etiqueta": "Apagado",
+          "detalle": "Escala a cero tras el cierre ordenado."
+        }
+      ],
+      "notas": "ESCENARIO: usa linea_instancias para explicar el modelo de cobro de Cloud Run del documento 11. Por defecto pagas arranque, atención y cierre, no el tiempo ocioso. También existe la opción de CPU siempre asignada para cargas constantes o trabajo en segundo plano."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-port-tls",
+      "subtema": "Predice",
+      "titular": "FotoLab quiere servir HTTPS en Cloud Run. ¿Necesita certificado TLS propio?",
+      "opciones": [
+        {
+          "texto": "Sí, el contenedor debe abrir el puerto 443 con certificado propio"
+        },
+        {
+          "texto": "No, el proxy de Cloud Run termina TLS y reenvía HTTP al puerto 8080",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, salvo que uses Buildpacks"
+        }
+      ],
+      "explicacion": "El proxy de Cloud Run entrega el certificado TLS, recibe HTTPS del cliente y reenvía HTTP limpio al puerto configurado (8080 por defecto).",
+      "notas": "ESCENARIO: quita una duda clásica de principiantes que intentan configurar certificados dentro del Dockerfile."
+    }
+  ]
+}

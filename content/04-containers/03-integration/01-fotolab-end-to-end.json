@@ -1,0 +1,187 @@
+{
+  "titulo": "FotoLab",
+  "icono": "photo_camera",
+  "meta": "integrar imagen multi-stage, Cloud Build, escaneo y Cloud Run en FotoLab",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "capas_imagen",
+      "id": "c03-fotolab-layers",
+      "subtema": "Imagen final FotoLab",
+      "caso": true,
+      "titular": "La imagen final de [[FotoLab]] combina caché rápida, Distroless y usuario sin privilegios",
+      "capas_imagen": [
+        {
+          "instruccion": "FROM node:20 AS build",
+          "detalle": "Compila activos y bibliotecas nativas solo en esta etapa.",
+          "tamano": "920 MB",
+          "estado": "descartada"
+        },
+        {
+          "instruccion": "FROM gcr.io/distroless/nodejs20-debian12",
+          "detalle": "Base mínima sin shell ni gestor de paquetes.",
+          "tamano": "75 MB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "COPY --from=build /app/node_modules ./node_modules",
+          "detalle": "Copia dependencias antes que el código fuente.",
+          "tamano": "18 MB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "COPY --from=build /app/dist ./dist",
+          "detalle": "Solo reconstruye esta capa cuando cambia FotoLab.",
+          "tamano": "1 MB",
+          "estado": "nueva"
+        }
+      ],
+      "resumen": "FotoLab pasa de 920 MB a 94 MB manteniendo rápida cada compilación.",
+      "notas": "ESCENARIO: integra todas las buenas prácticas de Dockerfile en el caso FotoLab."
+    },
+    {
+      "tipo": "pipeline_cicd",
+      "id": "c03-fotolab-pipeline",
+      "subtema": "Entrega segura FotoLab",
+      "caso": true,
+      "titular": "El [[pipeline]] de FotoLab frena vulnerabilidades antes de publicar en Cloud Run",
+      "etapas": [
+        {
+          "titulo": "Push a GitHub",
+          "servicio": "Cloud Build Trigger",
+          "salida": "Dispara cloudbuild.yaml",
+          "icono": "code"
+        },
+        {
+          "titulo": "Compilar y probar",
+          "servicio": "Cloud Build",
+          "salida": "Imagen multi-stage lista",
+          "icono": "build"
+        },
+        {
+          "titulo": "Escanear CVE",
+          "servicio": "Artifact Analysis",
+          "salida": "Bloquea fallo crítico",
+          "icono": "verified_user",
+          "estado": "bloqueo"
+        },
+        {
+          "titulo": "Despliegue gradual",
+          "servicio": "Cloud Run",
+          "salida": "10 % a v2 en producción",
+          "icono": "cloud"
+        }
+      ],
+      "nota_pipeline": "El escaneo bajo demanda frena la subida y Cloud Run divide el tráfico entre revisiones.",
+      "notas": "ESCENARIO: conecta el capítulo 1 (Cloud Build + escaneo) con el capítulo 2 (Artifact Registry + Cloud Run traffic splitting)."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-fotolab-prod-flow",
+      "subtema": "Arquitectura FotoLab",
+      "caso": true,
+      "disposicion": "fila",
+      "titular": "En producción, un [[balanceador global]] entrega dominio propio y FotoLab escala por tráfico",
+      "nodos": [
+        {
+          "id": "cli",
+          "titulo": "Cliente web",
+          "detalle": "fotolab.example.com",
+          "icono": "public"
+        },
+        {
+          "id": "lb",
+          "titulo": "Load Balancer",
+          "detalle": "IP global y TLS",
+          "icono": "shield"
+        },
+        {
+          "id": "cr",
+          "titulo": "Cloud Run",
+          "detalle": "Puerto 8080",
+          "icono": "cloud"
+        },
+        {
+          "id": "gcs",
+          "titulo": "Cloud Storage",
+          "detalle": "Guarda fotos editadas",
+          "icono": "storage"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "cli",
+          "hasta": "lb",
+          "evento": "HTTPS",
+          "detalle": "Entra al dominio propio sin ver .run.app"
+        },
+        {
+          "desde": "lb",
+          "hasta": "cr",
+          "evento": "HTTP 8080",
+          "detalle": "Enruta a la región cercana y autoescala"
+        },
+        {
+          "desde": "cr",
+          "hasta": "gcs",
+          "evento": "Guarda salida",
+          "detalle": "Persiste fotos fuera del disco efímero"
+        }
+      ],
+      "notas": "ESCENARIO: muestra por qué los archivos de salida van a Cloud Storage y no al disco efímero del contenedor, y cómo el balanceador global da el dominio propio."
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c03-fotolab-bug",
+      "subtema": "Caza el error",
+      "caso": true,
+      "titular": "Este Dockerfile de FotoLab arranca lento y pierde [[peticiones]] al escalar abajo",
+      "archivo": "Dockerfile",
+      "pista": "Mira el usuario, el orden de copia y el shell que tapa a PID 1.",
+      "lineas": [
+        "FROM node:20",
+        "COPY . .",
+        "RUN npm install --production",
+        "USER root",
+        "CMD /bin/sh -c \"node server.js\""
+      ],
+      "error": {
+        "desde": 2,
+        "hasta": 5,
+        "titulo": "Caché rota, root y shell en PID 1",
+        "detalle": "La caché falla en cada commit, corre como root y sh oculta SIGTERM."
+      },
+      "arreglo": {
+        "lineas": [
+          "USER nonroot",
+          "COPY --from=build /app /app",
+          "CMD [\"node\", \"server.js\"]"
+        ],
+        "titulo": "Distroless, nonroot y forma exec",
+        "detalle": "node recibe PID 1 y SIGTERM, sin root ni capas pesadas."
+      },
+      "notas": "ESCENARIO: ejercicio integrador de caza de errores combinando cuatro lecciones del capítulo 1."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-ephemeral",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "FotoLab guarda fotos en /tmp dentro del contenedor. ¿Qué pasa al apagarse?",
+      "opciones": [
+        {
+          "texto": "Las fotos siguen disponibles para cualquier otra instancia nueva"
+        },
+        {
+          "texto": "Se pierden porque el sistema de archivos del contenedor es efímero",
+          "correcta": true
+        },
+        {
+          "texto": "Cloud Run las respalda automáticamente en Artifact Registry"
+        }
+      ],
+      "explicacion": "El disco del contenedor muere al apagarse. Guarda archivos durables en Cloud Storage o base externa.",
+      "notas": "ESCENARIO: conecta el concepto de contenedor efímero del capítulo 1 con el diseño real de Cloud Run."
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "titulo": "Duelos",
+  "icono": "balance",
+  "meta": "practicar decisiones de examen entre plataformas, parches y mitos del módulo",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "duelo_plataformas",
+      "id": "c03-duel-gke-vs-run",
+      "subtema": "Duelo mixto 1",
+      "titular": "Para una API gRPC con Pub/Sub y mínima operación, gana [[Cloud Run]]",
+      "escenario": "Expones una API gRPC que publica en Pub/Sub y tu equipo no quiere operar clústeres ni servidores.",
+      "candidatos": [
+        {
+          "nombre": "GKE",
+          "icono": "hub",
+          "gana": false,
+          "motivo": "Agrega operación de clúster y nodos que no necesitas aquí."
+        },
+        {
+          "nombre": "Cloud Run",
+          "icono": "cloud",
+          "gana": true,
+          "motivo": "Soporta gRPC nativo, escala solo y se integra directo con Pub/Sub."
+        },
+        {
+          "nombre": "Container-Optimized OS",
+          "icono": "dns",
+          "gana": false,
+          "motivo": "Requiere mantener VMs de Compute Engine manualmente."
+        }
+      ],
+      "regla": "gRPC + eventos + cero administración de clústeres = Cloud Run.",
+      "notas": "ESCENARIO: refuerza Q309 con la mecánica visual de duelo."
+    },
+    {
+      "tipo": "duelo_plataformas",
+      "id": "c03-duel-cos-vs-run",
+      "subtema": "Duelo mixto 2",
+      "titular": "Para un contenedor aislado en una VM cerrada, gana [[Container-Optimized OS]]",
+      "escenario": "Corres un contenedor Docker en una VM sin paquetes extra.",
+      "candidatos": [
+        {
+          "nombre": "Cloud Run",
+          "icono": "cloud",
+          "gana": false,
+          "motivo": "No da acceso directo a una VM."
+        },
+        {
+          "nombre": "Container-Optimized OS",
+          "icono": "dns",
+          "gana": true,
+          "motivo": "Trae Docker, firewall cerrado y parches semanales."
+        },
+        {
+          "nombre": "GKE",
+          "icono": "hub",
+          "gana": false,
+          "motivo": "Es demasiado para una sola VM."
+        }
+      ],
+      "regla": "Un contenedor en VM con mínima superficie = Container-Optimized OS.",
+      "notas": "ESCENARIO: entrena cuándo sí gana Container-Optimized OS."
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c03-order-patching",
+      "subtema": "Parcheo automatizado",
+      "titular": "Parchear una imagen vulnerable en producción sigue cinco pasos automáticos",
+      "consigna": "Ordena el ciclo de remediación antes de cada clic.",
+      "pasos": [
+        {
+          "titulo": "Escanear en registro",
+          "detalle": "Artifact Registry analiza al subir."
+        },
+        {
+          "titulo": "Recibir aviso",
+          "detalle": "Pub/Sub o consulta lee el CVE."
+        },
+        {
+          "titulo": "Recompilar",
+          "detalle": "Cloud Build aplica el parche."
+        },
+        {
+          "titulo": "Probar en staging",
+          "detalle": "Valida la imagen corregida."
+        },
+        {
+          "titulo": "Subir a producción",
+          "detalle": "Despliega con riesgo mínimo."
+        }
+      ],
+      "desorden": [
+        3,
+        1,
+        5,
+        2,
+        4
+      ],
+      "notas": "ESCENARIO: ordena los 5 pasos exactos de Automated Patching del documento 08."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c03-mito-mix",
+      "subtema": "Verdadero o mito",
+      "titular": "Tres afirmaciones del módulo 04 que separan [[intuición]] de [[regla]]",
+      "frases": [
+        {
+          "frase": "Sin Dockerfile debes usar Compute Engine porque Cloud Run no compila.",
+          "veredicto": "mito",
+          "motivo": "Cloud Run --source compila con Buildpacks."
+        },
+        {
+          "frase": "Tras 30 días sin pull en Artifact Registry, el escaneo queda obsoleto.",
+          "veredicto": "realidad",
+          "motivo": "Un pull o push reactiva el análisis."
+        },
+        {
+          "frase": "Cloud Run te ata con un formato propietario.",
+          "veredicto": "mito",
+          "motivo": "Usa OCI y compatibilidad Knative."
+        }
+      ],
+      "notas": "ESCENARIO: mezcla conceptos de ambos submódulos en una ronda final de mitos."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-source-vs-image",
+      "subtema": "Predice",
+      "titular": "Quieres probar rápido una API Python tras Apigee sin Dockerfile. ¿Qué comando usas?",
+      "opciones": [
+        {
+          "texto": "docker build, docker push y luego gcloud run deploy --image"
+        },
+        {
+          "texto": "gcloud run deploy --source desde la carpeta del código",
+          "correcta": true
+        },
+        {
+          "texto": "Crear un clúster GKE con kubectl apply"
+        }
+      ],
+      "explicacion": "gcloud run deploy --source compila con Buildpacks, guarda la imagen en Artifact Registry y despliega el servicio en un solo comando.",
+      "notas": "ESCENARIO: refuerza Q363 antes del bloque final."
+    }
+  ]
+}

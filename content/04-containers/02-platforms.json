@@ -1,0 +1,141 @@
+{
+  "notas_portadilla": "PORTADILLA: Cloud Run, GKE y Container-Optimized OS. ESCENARIO: ya tienes la imagen de FotoLab guardada y escaneada en Artifact Registry. Ahora toca decidir dónde corre. Este capítulo recorre Cloud Run, su laboratorio guiado, sus funciones de producción, Google Kubernetes Engine (GKE), Container-Optimized OS y los criterios para elegir entre ellos.",
+  "terminos": [],
+  "bloques": [
+    "02-platforms/01-cloud-run-intro.json",
+    "02-platforms/02-lab-cloud-run.json",
+    "02-platforms/03-cloud-run-features.json",
+    "02-platforms/04-gke-intro.json",
+    "02-platforms/05-cos-and-comparison.json",
+    "02-platforms/06-review.json"
+  ],
+  "quiz": [
+    {
+      "numero": 151,
+      "titular": "¿Cómo aceleras el arranque de Cloud Run en picos de tráfico?",
+      "resumen": "Tu sitio en Cloud Run responde lento durante picos de tráfico. Quieres mejorar la experiencia del usuario.",
+      "claves": [
+        "responds too slowly during traffic spikes",
+        "Cloud Run-hosted website"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Cuando un pico abre nuevas instancias de Cloud Run, consultar una base de datos en cada arranque frena las primeras respuestas. Empaquetar configuración y datos estáticos dentro de la [[imagen de contenedor]] al compilar elimina ese viaje de red. A empeora los arranques en frío. C procesa después sin acelerar la respuesta inicial. D reinicia instancias y genera aún más arranques.",
+      "referencias": [
+        "c02-cr-build-static"
+      ],
+      "notas": "Pregunta 151: menos llamadas externas al arrancar significa instancias listas en menos tiempo.",
+      "evidencia": "https://cloud.google.com/run/docs/tips/general"
+    },
+    {
+      "numero": 309,
+      "titular": "¿Cómo expones una API gRPC con mínima operación de infraestructura?",
+      "resumen": "Necesitas publicar una API con interfaz gRPC que publica mensajes asíncronos reduciendo la carga operativa.",
+      "claves": [
+        "using a gRPC interface",
+        "minimizing infrastructure management overhead"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "[[Cloud Run]] soporta tráfico gRPC de forma nativa, escala automáticamente sin administrar servidores ni clústeres y se integra directo con Pub/Sub. A (App Engine) no ofrece soporte gRPC estándar igual ni tanta portabilidad de contenedor. C y D exigen mantener clústeres de Kubernetes, máquinas virtuales y Kafka.",
+      "referencias": [
+        "c02-cr-grpc"
+      ],
+      "notas": "gRPC + serverless + mínimo mantenimiento apunta directo a Cloud Run + Pub/Sub.",
+      "evidencia": "https://cloud.google.com/run/docs/triggering/pubsub-push"
+    },
+    {
+      "numero": 357,
+      "titular": "¿Cómo despliegas una versión nueva de Cloud Run con mínimo riesgo?",
+      "resumen": "Un servicio Cloud Run con mucho tráfico necesita actualizarse minimizando caídas según las prácticas de Google.",
+      "claves": [
+        "minimize the risk of downtime",
+        "large volume of traffic"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Las revisiones inmutables de Cloud Run permiten dividir el tráfico ([[traffic splitting]]) enviando primero un porcentaje pequeño a la revisión nueva y subiendo al 100 % si todo va bien. A prueba solo en local. B corta al 100 % de golpe. C mantiene dos servicios separados y un balanceador innecesario.",
+      "referencias": [
+        "c02-cr-revisions"
+      ],
+      "notas": "Cada despliegue crea una revisión nueva en el mismo servicio Cloud Run, lo que hace el rollback instantáneo.",
+      "evidencia": "https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "numero": 363,
+      "titular": "¿Cómo despliegas y pruebas rápido una API Python tras un proxy Apigee?",
+      "resumen": "Quieres probar lo antes posible tu API Python en Cloud Run integrada con un proxy de Apigee ya desplegado.",
+      "claves": [
+        "Cloud Run service sits behind an Apigee proxy",
+        "as quickly as possible"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Ejecutar [[gcloud run deploy --source]] directamente desde la carpeta del código compila la imagen con Buildpacks, la sube y crea la revisión de Cloud Run en un solo paso, lista para apuntar desde Apigee. A agrega un paso manual en Cloud Storage. B deja el servicio solo local, inaccesible para Apigee en la nube. C añade compilación y push manual.",
+      "referencias": [
+        "c02-cr-source"
+      ],
+      "notas": "El detalle entre A y D: --source lee la carpeta local directo, sin comprimir ni subir manualmente a un bucket.",
+      "evidencia": "https://cloud.google.com/run/docs/deploying-from-source"
+    },
+    {
+      "numero": 364,
+      "titular": "¿Cómo usas un dominio propio ante Cloud Run en un evento global?",
+      "resumen": "Tu portal global en Cloud Run debe responder bajo un dominio propio como servicio.example.com en vez de la URL por defecto.",
+      "claves": [
+        "global event",
+        "custom domain URL pattern"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Para tráfico global con dominio personalizado en Cloud Run, Google recomienda poner un [[Global External Application Load Balancer]] delante del servicio y apuntar el dominio a su IP. A usa Cloud Armor para redirigir, algo que no hace. B opera proxies manuales en máquinas virtuales. D falla con certificados TLS al apuntar directo con un alias.",
+      "referencias": [
+        "c02-cr-global-lb"
+      ],
+      "notas": "Recuerda: evento global + dominio propio en Cloud Run = Global External Application Load Balancer + DNS.",
+      "evidencia": "https://cloud.google.com/run/docs/mapping-custom-domains"
+    },
+    {
+      "id": "m04-c2-q1",
+      "titular": "¿Cuándo conviene Container-Optimized OS y cuándo queda corto?",
+      "resumen": "Un equipo quiere correr un contenedor Docker único en una VM con mínima superficie de ataque, sin instalar paquetes extra ni drivers de kernel.",
+      "claves": [
+        "minimal attack surface",
+        "no dependencies on third-party kernel modules"
+      ],
+      "pregunta": "You need to run a single Docker container on a Compute Engine VM with minimal setup, automatic weekly updates, and a minimal attack surface. The container has no dependencies on third-party kernel modules or extra host packages. Which operating system image should you choose?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Container-Optimized OS, because it includes Docker preinstalled, a locked-down firewall, and automatic updates."
+        },
+        {
+          "letra": "B",
+          "texto": "Container-Optimized OS, because its built-in apt-get package manager lets you install custom host drivers at boot."
+        },
+        {
+          "letra": "C",
+          "texto": "A standard Debian VM image, because Container-Optimized OS cannot launch containers when the VM is created."
+        },
+        {
+          "letra": "D",
+          "texto": "Cloud Run, because Container-Optimized OS runs only outside Google Cloud."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "[[Container-Optimized OS]] viene pensado justo para ese caso: imagen basada en Chromium OS con Docker y cloud-init incluidos, firewall cerrado por defecto y actualizaciones automáticas semanales. B es falsa porque no trae gestor de paquetes ni permite módulos de kernel externos. C es falsa porque sí lanza contenedores al crear la VM. D invierte el hecho: solo funciona en Google Cloud.",
+      "referencias": [
+        "c02-cos-limits"
+      ],
+      "notas": "Fija los límites exactos de COS: sin gestor de paquetes, sin apps sin contenerizar, sin drivers externos y solo en Google Cloud.",
+      "evidencia": "https://cloud.google.com/container-optimized-os/docs/concepts/features-and-benefits"
+    }
+  ]
+}
