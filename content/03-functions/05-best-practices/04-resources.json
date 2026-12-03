@@ -129,7 +129,7 @@
           "300 segundos"
         ]
       ],
-      "notas": "ESCENARIO: el mismo producto tiene dos puertas de entrada con ajustes de fábrica distintos. Si no conoces la puerta, no sabes qué valor tienes. Las filas entran solas. DICCIONARIO: gcloud functions deploy, By default, a new function is limited to 256MB of memory. y Defaults to original value for existing function or 60 seconds for new functions. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy Cloud Run, 1 by default y 512 MiB by default https://docs.cloud.google.com/run/docs/container-contract y The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds). https://docs.cloud.google.com/run/docs/configuring/request-timeout Las funciones de eventos creadas con la API v2 llegan hasta 9 minutos, https://docs.cloud.google.com/run/docs/functions/comparison"
+      "notas": "ESCENARIO: la referencia de gcloud functions deploy no distingue la generación en estos valores. El mismo producto tiene dos puertas de entrada con ajustes de fábrica distintos. Si no conoces la puerta, no sabes qué valor tienes. Las filas entran solas. DICCIONARIO: gcloud functions deploy, By default, a new function is limited to 256MB of memory. y Defaults to original value for existing function or 60 seconds for new functions. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy Cloud Run, 1 by default y 512 MiB by default https://docs.cloud.google.com/run/docs/container-contract y The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds). https://docs.cloud.google.com/run/docs/configuring/request-timeout Las funciones de eventos creadas con la API v2 llegan hasta 9 minutos, https://docs.cloud.google.com/run/docs/functions/comparison"
     },
     {
       "tipo": "prediccion",
@@ -152,57 +152,32 @@
       "notas": "ESCENARIO: es dar un margen para llegar a una cita. Si llegas justo, cualquier retraso te hace tarde. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, To prevent timeouts, set a timeout higher than your expected execution time. https://docs.cloud.google.com/run/docs/configuring/request-timeout El curso lo dice con la palabra slightly, un poco por encima. La parte final de la explicación, frenar una función atascada, es razonamiento propio."
     },
     {
-      "tipo": "concepto_visual",
-      "id": "c05-concurrency",
+      "tipo": "repaso",
+      "id": "c05-recall-concurrency",
       "subtema": "Concurrencia",
-      "caso": true,
-      "titular": "Con [[concurrencia]], una instancia atiende varias peticiones a la vez",
-      "visual": {
-        "flujo": [
-          {
-            "texto": "Compra 1",
-            "icono": "shopping_cart"
-          },
-          {
-            "texto": "Compra 2",
-            "icono": "shopping_cart"
-          },
-          {
-            "texto": "Una instancia",
-            "icono": "functions"
-          },
-          {
-            "texto": "Respuestas",
-            "icono": "check_circle"
-          }
-        ]
-      },
-      "pasos": [
+      "titular": "Repasa la [[concurrencia]] y suma la regla del procesador",
+      "preguntas": [
         {
-          "titulo": "Hasta 1000",
-          "detalle": "Cloud Run functions admite 1000 por instancia. La primera generación, una.",
-          "icono": "group"
+          "pregunta": "¿Cuántas peticiones por instancia admite una función?",
+          "respuesta": "Hasta 1000 en Cloud Run functions."
         },
         {
-          "titulo": "Menos arranques",
-          "detalle": "Una instancia ya caliente atiende más peticiones.",
-          "icono": "speed"
+          "pregunta": "¿Y con menos de un procesador virtual?",
+          "respuesta": "La concurrencia máxima debe ser 1."
         },
         {
-          "titulo": "Código seguro",
-          "detalle": "Las peticiones comparten memoria, protégela.",
-          "icono": "lock"
+          "pregunta": "¿Qué pasa si la limitas mucho?",
+          "respuesta": "Hay más arranques en frío."
         }
       ],
-      "hallazgo": "como un profesor que atiende varias preguntas a la vez, pero con la pizarra compartida.",
-      "notas": "ESCENARIO: un profesor que responde a varios alumnos a la vez. Con concurrencia uno, atiende de uno en uno. Con más, atiende a varios y no necesita otro profesor tan pronto. Boletería lo aprovecha el día de ventas. Clic 1: el máximo de peticiones. Clic 2: menos arranques en frío. Clic 3: el código debe ser seguro, lo ves en la siguiente lámina. El curso dice que por defecto una instancia atiende una petición a la vez. Eso es de la primera generación. Un matiz: con menos de 1 vCPU, la concurrencia máxima debe ser 1. DICCIONARIO: Up to 1000 concurrent requests per function instance frente a 1 concurrent request per function instance. https://docs.cloud.google.com/run/docs/functions/comparison Limiting concurrency limits how existing instances can be leveraged, therefore incurring more cold starts. https://docs.cloud.google.com/run/docs/tips/functions-best-practices Si usas menos de 1 vCPU, Maximum concurrency must be set to 1. https://docs.cloud.google.com/run/docs/configuring/services/cpu Servicios de Cloud Run desplegados con gcloud usan 80 veces los vCPU por defecto. https://docs.cloud.google.com/run/docs/about-concurrency"
+      "notas": "ESCENARIO: la concurrencia ya se enseñó con la caja de supermercado en c01-concurrency y c01-predict-concurrency. Aquí solo se añaden dos reglas. Tapa la respuesta y contesta. El curso dice que por defecto una instancia atiende una petición, que es de la primera generación. DICCIONARIO: Up to 1000 concurrent requests per function instance. https://docs.cloud.google.com/run/docs/functions/comparison Si usas menos de 1 vCPU, Maximum concurrency must be set to 1. https://docs.cloud.google.com/run/docs/configuring/services/cpu Limiting concurrency limits how existing instances can be leveraged, therefore incurring more cold starts. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
     },
     {
       "tipo": "caza_error",
       "id": "c05-race-condition",
       "subtema": "Caza el error",
       "caso": true,
-      "titular": "Con concurrencia, una variable global compartida necesita un [[candado]]",
+      "titular": "Con concurrencia, una variable global compartida necesita un [[bloqueo]]",
       "archivo": "main.py",
       "pista": "Dos compras pueden entrar a la vez. ¿Qué comparten?",
       "lineas": [
@@ -230,9 +205,9 @@
           "    return f\"Entrada {numero}\""
         ],
         "titulo": "Protege el cambio",
-        "detalle": "Con un candado global, una petición a la vez cambia el contador."
+        "detalle": "Con un bloqueo global, una petición a la vez cambia el contador."
       },
-      "notas": "ESCENARIO: dos cajeros anotan en el mismo cuaderno al mismo tiempo y escriben el mismo número de entrada. Un candado hace que solo uno escriba a la vez. Primero deja que busquen. Clic 1: marca el contador compartido. Clic 2: lo protege con un candado. DICCIONARIO: cita oficial, If you use mutable global variables in a service that serves multiple requests at the same time, make sure to use locks or mutexes to prevent race conditions. https://docs.cloud.google.com/run/docs/tips/general El curso dice que con concurrencia tu código debe ser seguro, porque Cloud Run functions no aísla las peticiones. Un contador en memoria vale solo para esa instancia, así que es un ejemplo de la técnica y no un diseño de numeración real. En el ejemplo se omiten el import de threading y la línea candado = threading.Lock() junto a la variable global."
+      "notas": "ESCENARIO: recuerda la caja de supermercado del capítulo 1. Si dos clientes pagan a la vez y la caja mezcla sus cuentas, el total sale mal. Un bloqueo, o lock, hace que solo una petición toque el contador a la vez. Primero deja que busquen. Clic 1: marca el contador compartido. Clic 2: lo protege con un candado. DICCIONARIO: cita oficial, If you use mutable global variables in a service that serves multiple requests at the same time, make sure to use locks or mutexes to prevent race conditions. https://docs.cloud.google.com/run/docs/tips/general El curso dice que con concurrencia tu código debe ser seguro, porque Cloud Run functions no aísla las peticiones. Un contador en memoria vale solo para esa instancia, así que es un ejemplo de la técnica y no un diseño de numeración real. En el ejemplo se omiten el import de threading y la línea candado = threading.Lock() junto a la variable global."
     },
     {
       "tipo": "tabla",
@@ -331,7 +306,7 @@
       "tipo": "mito_realidad",
       "id": "c05-myth-scaling",
       "subtema": "Mito o realidad",
-      "titular": "Tres ideas sobre escalado y revisiones que conviene [[revisar]]",
+      "titular": "Tres ideas sobre escalado que conviene [[revisar]]",
       "frases": [
         {
           "frase": "Con un máximo de 10 nunca habrá más de 10 instancias.",
@@ -344,147 +319,38 @@
           "motivo": "Cloud Run lo exige por debajo de un procesador."
         },
         {
-          "frase": "Una revisión desplegada ya no se puede modificar.",
-          "veredicto": "realidad",
-          "motivo": "Las revisiones son inmutables, redespliegas para cambiar."
+          "frase": "Una función mantiene instancias listas aunque no lo pidas.",
+          "veredicto": "mito",
+          "motivo": "El mínimo por defecto es cero."
         }
       ],
-      "notas": "ESCENARIO: tres frases, pide mito o realidad. Clic 1: el máximo es una guía fuerte. Clic 2: la regla de menos de 1 vCPU. Clic 3: las revisiones son inmutables. DICCIONARIO: citas oficiales, this maximum setting can be exceeded for a brief period due to circumstances such as traffic spikes. https://docs.cloud.google.com/run/docs/configuring/max-instances Si usas menos de 1 vCPU, Maximum concurrency must be set to 1. https://docs.cloud.google.com/run/docs/configuring/services/cpu When you deploy to a service or change the configuration of a service, an immutable revision is created. https://docs.cloud.google.com/run/docs/managing/revisions"
+      "notas": "ESCENARIO: tres frases, pide mito o realidad. Clic 1: el máximo es una guía fuerte. Clic 2: la regla de menos de 1 vCPU. Clic 3: el mínimo por defecto es cero. DICCIONARIO: citas oficiales, this maximum setting can be exceeded for a brief period due to circumstances such as traffic spikes. https://docs.cloud.google.com/run/docs/configuring/max-instances Si usas menos de 1 vCPU, Maximum concurrency must be set to 1. https://docs.cloud.google.com/run/docs/configuring/services/cpu When you deploy to a service or change the configuration of a service, an immutable revision is created. https://docs.cloud.google.com/run/docs/managing/revisions"
     },
     {
-      "tipo": "prediccion",
-      "id": "c05-predict-traffic",
-      "subtema": "Predice",
-      "caso": true,
-      "titular": "Despliegas una revisión nueva de [[vender]] sin tocar el tráfico. ¿A dónde va?",
-      "opciones": [
-        {
-          "texto": "A la revisión anterior, hasta que lo cambies"
-        },
-        {
-          "texto": "Todo a la revisión más reciente",
-          "correcta": true
-        },
-        {
-          "texto": "Mitad y mitad entre las dos"
-        }
-      ],
-      "explicacion": "Por defecto, todo el tráfico va a la última revisión. Para repartirlo defines una configuración de tráfico.",
-      "notas": "ESCENARIO: una nueva edición del programa del festival reemplaza a la vieja en todas las mesas, salvo que digas lo contrario. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: el curso dice que por defecto todo el tráfico va a la última revisión y que puedes definir una configuración propia para repartirlo o volver atrás. https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c05-revisions",
+      "tipo": "repaso",
+      "id": "c05-recall-revisions",
       "subtema": "Revisiones",
-      "caso": true,
-      "titular": "Cada despliegue crea una [[revisión]] y puedes repartir el tráfico entre ellas",
-      "visual": {
-        "flujo": [
-          {
-            "texto": "Despliegas",
-            "icono": "cloud_upload"
-          },
-          {
-            "texto": "Nueva revisión",
-            "icono": "history"
-          },
-          {
-            "texto": "Reparto",
-            "icono": "call_split"
-          },
-          {
-            "texto": "Todo o vuelta atrás",
-            "icono": "check_circle"
-          }
-        ]
-      },
-      "pasos": [
+      "titular": "Repasa las [[revisiones]] y el reparto de tráfico",
+      "preguntas": [
         {
-          "titulo": "Inmutable",
-          "detalle": "Para cambiar algo, despliegas otra revisión.",
-          "icono": "lock"
+          "pregunta": "¿Qué crea cada despliegue?",
+          "respuesta": "Una revisión inmutable."
         },
         {
-          "titulo": "Por defecto, la última",
-          "detalle": "Todo el tráfico va a la revisión más reciente.",
-          "icono": "rocket_launch"
+          "pregunta": "¿A dónde va el tráfico por defecto?",
+          "respuesta": "A la revisión más reciente."
         },
         {
-          "titulo": "Reparte o vuelve",
-          "detalle": "Mandas un porcentaje, o regresas a una anterior.",
-          "icono": "call_split"
+          "pregunta": "¿Cómo vuelves a una anterior?",
+          "respuesta": "Mandándole el 100 por ciento del tráfico."
         }
       ],
-      "hallazgo": "prueba con una parte de los compradores y, si falla, vuelve a la revisión buena.",
-      "notas": "ESCENARIO: en Boletería publicas una nueva versión de vender. En vez de lanzarla para todos, la ofreces al cinco por ciento de compradores. Si va bien, subes. Si falla, vuelves a la anterior. Clic 1: las revisiones no cambian. Clic 2: por defecto la última recibe todo. Clic 3: el reparto y el regreso. Repasa c01-lab-revisions, ahora con reparto de tráfico. DICCIONARIO: cita oficial, When you deploy to a service or change the configuration of a service, an immutable revision is created. https://docs.cloud.google.com/run/docs/managing/revisions El examen incluye Using traffic splitting strategies (e.g., gradual rollouts, rollbacks, A/B testing) on a new service on Cloud Run or GKE. https://services.google.com/fh/files/misc/professional_cloud_developer_exam_guide_english.pdf"
-    },
-    {
-      "tipo": "terminal_paso",
-      "id": "c05-traffic-split",
-      "subtema": "Tráfico",
-      "caso": true,
-      "mas_alla": true,
-      "titular": "Tres comandos reparten, devuelven o completan el [[tráfico]] de una revisión",
-      "titulo": "Cloud Shell",
-      "pasos": [
-        {
-          "comando": "gcloud run services update-traffic vender --to-revisions REVISION=5",
-          "titulo": "Un 5 por ciento",
-          "detalle": "Prueba la nueva revisión con pocos."
-        },
-        {
-          "comando": "gcloud run services update-traffic vender --to-revisions REVISION=100",
-          "titulo": "Volver atrás",
-          "detalle": "REVISION es la buena y recibe todo."
-        },
-        {
-          "comando": "gcloud run services update-traffic vender --to-latest",
-          "titulo": "A la más reciente",
-          "detalle": "Todo el tráfico a la última."
-        }
-      ],
-      "notas": "ESCENARIO: es el mando de tráfico de Boletería. Clic 1: da un cinco por ciento a la nueva revisión, el valor de ejemplo de la documentación. Clic 2: para volver atrás, mandas el cien por ciento a la revisión anterior. Clic 3: cuando estás conforme, todo a la más reciente. Reemplaza REVISION por el nombre de la revisión. No se muestra salida, la documentación no la imprime. Una función de Cloud Run functions es un servicio de Cloud Run, por eso este comando sirve. DICCIONARIO: https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration El curso dice que puedes dividir el tráfico entre revisiones o volver a una anterior."
-    },
-    {
-      "tipo": "anatomia_pregunta",
-      "id": "c05-rollback-question",
-      "subtema": "Pregunta de práctica",
-      "titular": "Dos frases del enunciado piden volver a la revisión anterior",
-      "fuente": "Práctica propia",
-      "enunciado": "A new revision of a function causes errors for users right after a deployment. You must restore the previous behavior as quickly as possible without changing the code. What should you do?",
-      "pistas": [
-        {
-          "frase": "as quickly as possible",
-          "nota": "Pide la acción más rápida, sin compilar de nuevo."
-        },
-        {
-          "frase": "without changing the code",
-          "nota": "Se resuelve con tráfico, no con código."
-        }
-      ],
-      "opciones": [
-        {
-          "letra": "A",
-          "texto": "Route 100 percent of traffic to the previous revision."
-        },
-        {
-          "letra": "B",
-          "texto": "Set the minimum number of instances to zero."
-        },
-        {
-          "letra": "C",
-          "texto": "Increase the memory of the new revision."
-        }
-      ],
-      "respuesta": "A",
-      "por_que": "Las revisiones anteriores siguen disponibles, así que mover todo el tráfico a ellas es inmediato. Instancias mínimas y memoria no arreglan errores de código.",
-      "notas": "ESCENARIO: lee el enunciado en inglés y busca las frases que deciden. Clic 1: urgencia. Clic 2: sin tocar código. Clic 3: la respuesta. DICCIONARIO: el comando de regreso está en https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration, update-traffic con --to-revisions REVISION=100."
+      "notas": "ESCENARIO: las revisiones ya se vieron en c01-revisions, c01-lab-revisions y c01-review-predict-revision. No son tema de este capítulo, solo se repasan. Tapa la respuesta y contesta. DICCIONARIO: When you deploy to a service or change the configuration of a service, an immutable revision is created. https://docs.cloud.google.com/run/docs/managing/revisions Comandos en https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration La guía del examen incluye Using traffic splitting strategies (e.g., gradual rollouts, rollbacks, A/B testing) on a new service on Cloud Run or GKE. https://services.google.com/fh/files/misc/professional_cloud_developer_exam_guide_english.pdf"
     },
     {
       "tipo": "repaso",
       "id": "c05-recall-identity",
       "subtema": "Repaso",
-      "caso": true,
       "titular": "Antes de cerrar, recuerda qué [[identidad]] usa cada función",
       "preguntas": [
         {
@@ -493,14 +359,14 @@
         },
         {
           "pregunta": "¿Qué cuenta recomienda Google en producción?",
-          "respuesta": "Una administrada por ti, de mínimo privilegio."
+          "respuesta": "Una administrada por ti, con permisos mínimos."
         },
         {
-          "pregunta": "¿Qué funciones puede llamar cada una?",
-          "respuesta": "Solo un subconjunto, no todas."
+          "pregunta": "¿Dónde lo repasas?",
+          "respuesta": "En c03-runtime-sa y c01-runtime-identity."
         }
       ],
-      "notas": "ESCENARIO: el tema vive en el capítulo 3, aquí solo se repasa como práctica. Piensa en un gafete: cada función con el suyo y solo con las puertas que necesita. Por ejemplo, la de login llama a la de perfil de usuario, pero no a la de búsqueda. Tapa la respuesta y contesta. DICCIONARIO: citas oficiales, If not provided, the function will use the project's default service account for Compute Engine. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy User-managed service account (recommended): You manually create this service account and determine the most minimal set of permissions that the service account needs. https://docs.cloud.google.com/run/docs/securing/service-identity"
+      "notas": "ESCENARIO: la cuenta de ejecución no es tema de este capítulo, solo se repasa. Está en c03-runtime-sa y c01-runtime-identity. Tapa la respuesta y contesta. DICCIONARIO: citas oficiales, If not provided, the function will use the project's default service account for Compute Engine. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy User-managed service account (recommended): You manually create this service account and determine the most minimal set of permissions that the service account needs. https://docs.cloud.google.com/run/docs/securing/service-identity"
     }
   ],
   "quiz": []

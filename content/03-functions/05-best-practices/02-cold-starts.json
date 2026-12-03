@@ -23,9 +23,9 @@
   "laminas": [
     {
       "tipo": "concepto_visual",
-      "id": "c05-cold-start-heater",
+      "id": "c05-cold-start-bulb",
       "subtema": "Arranque en frío",
-      "titular": "Un arranque en frío es esperar a que el agua del calentador se caliente",
+      "titular": "Un arranque en frío es la bombilla que tarda en encender tras estar apagada",
       "visual": {
         "flujo": [
           {
@@ -63,57 +63,8 @@
           "icono": "speed"
         }
       ],
-      "hallazgo": "con el agua ya caliente nadie espera: es el entorno ya iniciado.",
-      "notas": "ESCENARIO: abres la ducha por la mañana. Si el calentador estaba apagado, esperas a que el agua caliente. Eso es un arranque en frío: la primera petición espera mientras Google crea e inicia el entorno. El resto del bloque trata de dos cosas, hacer esa espera más corta y evitar que ocurra. El término arranque en frío ya se definió en el capítulo 1. Clic 1: el entorno nuevo. Clic 2: lo que importas se carga. Clic 3: solo el primero espera. DICCIONARIO: cita oficial, Functions are stateless, and the execution environment is often initialized from scratch, which is called a cold start. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
-    },
-    {
-      "tipo": "linea_instancias",
-      "id": "c05-cold-warm-timeline",
-      "subtema": "Reutilización",
-      "caso": true,
-      "titular": "La primera compra de [[vender]] espera el arranque y la siguiente reutiliza la instancia",
-      "eje": "Tiempo relativo",
-      "carriles": [
-        {
-          "id": "a",
-          "titulo": "Instancia de vender"
-        }
-      ],
-      "tramos": [
-        {
-          "carril": "a",
-          "desde": 0,
-          "hasta": 2,
-          "estado": "frio",
-          "etiqueta": "Arranque en frío",
-          "detalle": "La primera compra espera a que inicie."
-        },
-        {
-          "carril": "a",
-          "desde": 2,
-          "hasta": 4,
-          "estado": "atiende",
-          "etiqueta": "Atiende",
-          "detalle": "Responde y deja sus variables globales."
-        },
-        {
-          "carril": "a",
-          "desde": 4,
-          "hasta": 5,
-          "estado": "ociosa",
-          "etiqueta": "Espera",
-          "detalle": "La instancia sigue lista sin tráfico."
-        },
-        {
-          "carril": "a",
-          "desde": 5,
-          "hasta": 7,
-          "estado": "atiende",
-          "etiqueta": "Reutilizada",
-          "detalle": "Sin arranque y con lo global a mano."
-        }
-      ],
-      "notas": "ESCENARIO: es el calentador de agua. La primera ducha espera. Si te duchas otra vez enseguida, el agua ya está caliente. Clic 1: el arranque en frío. Clic 2: la instancia atiende. Clic 3: queda lista sin tráfico. Clic 4: la siguiente compra la reutiliza y se ahorra el arranque. Esto es lo que permite a las variables globales guardar su valor. DICCIONARIO: cita oficial, If you declare a variable in global scope, its value can be reused in subsequent invocations without having to be recomputed. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso lo dice igual, el entorno de la invocación anterior suele reciclarse. Un entorno no se reutiliza siempre, por eso la lámina dice reutiliza y no promete."
+      "hallazgo": "si la bombilla ya está encendida, nadie espera: es el entorno ya iniciado.",
+      "notas": "ESCENARIO: recuerda la bombilla con sensor de movimiento del capítulo 1. Tras un rato apagada, la primera persona espera un instante a que encienda. Eso es un arranque en frío: la primera petición espera mientras Google crea e inicia el entorno. El resto del bloque trata de dos cosas, hacer esa espera más corta y evitar que ocurra. El término arranque en frío ya se definió en el capítulo 1. Clic 1: el entorno nuevo. Clic 2: lo que importas se carga. Clic 3: solo el primero espera. DICCIONARIO: cita oficial, Functions are stateless, and the execution environment is often initialized from scratch, which is called a cold start. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
     },
     {
       "tipo": "prediccion",
@@ -136,39 +87,25 @@
       "notas": "ESCENARIO: es como llenar la mochila con todos los libros del colegio aunque hoy solo uses dos. Aun así los cargas hasta la puerta. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, If your functions import modules, the load time for those modules can add to the invocation latency during a cold start. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso recomienda no cargar las dependencias que la función no usa, así baja también el tiempo de despliegue."
     },
     {
-      "tipo": "caza_error",
-      "id": "c05-client-in-handler",
-      "subtema": "Caza el error",
-      "caso": true,
-      "titular": "Crear el [[cliente]] dentro del manejador lo rehace en cada invocación",
-      "archivo": "main.py",
-      "pista": "Mira dónde se crea el cliente de Cloud Storage.",
-      "lineas": [
-        "from google.cloud import storage",
-        "import functions_framework",
-        "",
-        "@functions_framework.http",
-        "def validar_puerta(request):",
-        "    cliente = storage.Client()",
-        "    bucket = cliente.bucket(\"entradas-boleteria\")",
-        "    return \"Puerta lista\""
+      "tipo": "repaso",
+      "id": "c05-recall-global-pool",
+      "subtema": "Repaso",
+      "titular": "Repasa por qué lo caro se crea en el [[ámbito global]]",
+      "preguntas": [
+        {
+          "pregunta": "¿Dónde vive un cliente caro de crear?",
+          "respuesta": "En el ámbito global, no en el manejador."
+        },
+        {
+          "pregunta": "¿Qué pasa en una instancia reutilizada?",
+          "respuesta": "El valor global sigue ahí."
+        },
+        {
+          "pregunta": "¿Qué lámina lo mostró con una base de datos?",
+          "respuesta": "El pool de conexiones del capítulo 4."
+        }
       ],
-      "error": {
-        "desde": 6,
-        "hasta": 6,
-        "titulo": "Cliente en cada llamada",
-        "detalle": "Cada invocación crea un cliente nuevo y repite un trabajo caro."
-      },
-      "arreglo": {
-        "lineas": [
-          "cliente = storage.Client()",
-          "",
-          "def validar_puerta(request):"
-        ],
-        "titulo": "Un cliente global",
-        "detalle": "Se crea una vez al cargar y las invocaciones siguientes lo reutilizan."
-      },
-      "notas": "ESCENARIO: es como sacar y guardar el mismo taladro cada vez que arreglas algo, en vez de dejarlo sobre la mesa de trabajo. Clic 1: marca la línea que crea el cliente en cada invocación. Clic 2: lo mueve al ámbito global, donde la instancia lo conserva. DICCIONARIO: cita oficial, It is particularly important to cache network connections, library references, and API client objects in global scope. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso lo repite: crea el objeto cliente de Google en el ámbito global para evitar conexiones y consultas DNS innecesarias. El nombre del bucket y el código son un ejemplo propio."
+      "notas": "ESCENARIO: ya lo viste con el pool de conexiones de Cloud SQL en c04-sql-global-pool y c04-predict-pool. Aquí es la misma regla para cualquier cliente. Tapa la respuesta y contesta. DICCIONARIO: cita oficial, If you declare a variable in global scope, its value can be reused in subsequent invocations without having to be recomputed. y It is particularly important to cache network connections, library references, and API client objects in global scope. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
     },
     {
       "tipo": "prediccion",

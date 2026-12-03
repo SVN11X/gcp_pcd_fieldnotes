@@ -209,45 +209,25 @@
       "notas": "ESCENARIO: es como un cajero que, al ver un billete falso, apaga la tienda entera en vez de decirle al cliente que lo rechaza. Primero deja que busquen. Clic 1: marca el sys.exit. Clic 2: el return con un 400, la respuesta que explica el problema. DICCIONARIO: cita oficial, Do not use sys.exit(). HTTP functions should explicitly return a response as a string. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El código es un ejemplo propio. Elegir el estado 400 es decisión del ejemplo, la página no lo exige."
     },
     {
-      "tipo": "linea_instancias",
-      "id": "c05-background-timeline",
-      "subtema": "Segundo plano",
-      "caso": true,
-      "titular": "El trabajo en [[segundo plano]] se congela al responder y despierta después",
-      "eje": "Tiempo relativo",
-      "carriles": [
+      "tipo": "repaso",
+      "id": "c05-recall-background",
+      "subtema": "Repaso",
+      "titular": "Repasa por qué el trabajo en [[segundo plano]] se pierde tras responder",
+      "preguntas": [
         {
-          "id": "a",
-          "titulo": "Instancia de vender"
-        }
-      ],
-      "tramos": [
-        {
-          "carril": "a",
-          "desde": 0,
-          "hasta": 2,
-          "estado": "atiende",
-          "etiqueta": "Invocación 1",
-          "detalle": "Lanza una tarea y responde."
+          "pregunta": "¿Qué pasa con una tarea suelta al responder?",
+          "respuesta": "Se queda sin CPU y puede no terminar."
         },
         {
-          "carril": "a",
-          "desde": 2,
-          "hasta": 5,
-          "estado": "ociosa",
-          "etiqueta": "Sin CPU",
-          "detalle": "La tarea no avanza tras la respuesta."
+          "pregunta": "¿Cuándo vuelve a avanzar?",
+          "respuesta": "En la siguiente invocación, y estorba."
         },
         {
-          "carril": "a",
-          "desde": 5,
-          "hasta": 7,
-          "estado": "atiende",
-          "etiqueta": "Invocación 2",
-          "detalle": "La tarea despierta y estorba."
+          "pregunta": "¿Cómo se evita?",
+          "respuesta": "Terminando todo antes de responder."
         }
       ],
-      "notas": "ESCENARIO: es el mensajero de c01-background-bug. Lo mandas con una carta y cierras la tienda: se queda congelado en la puerta. Al abrir otra vez, reanuda su camino en medio de otro cliente. Clic 1: la invocación termina con una tarea suelta. Clic 2: sin CPU, no progresa. Clic 3: la siguiente invocación en el mismo entorno la revive. DICCIONARIO: cita oficial, Any code run after graceful termination cannot access the CPU and will not make any progress. y when a subsequent invocation is executed in the same environment, your background activity resumes, interfering with the new invocation. https://docs.cloud.google.com/run/docs/tips/functions-best-practices Matiz oficial: con facturación basada en instancia puedes hacer trabajo fuera de las peticiones y seguir con CPU, https://docs.cloud.google.com/run/docs/tips/general"
+      "notas": "ESCENARIO: el tema ya se enseñó en c01-background-bug. Tapa la respuesta y contesta de memoria. DICCIONARIO: cita oficial, Any code run after graceful termination cannot access the CPU and will not make any progress. https://docs.cloud.google.com/run/docs/tips/functions-best-practices Matiz: con facturación basada en instancia puedes trabajar fuera de las peticiones y seguir con CPU, https://docs.cloud.google.com/run/docs/tips/general"
     },
     {
       "tipo": "concepto_visual",
@@ -370,7 +350,7 @@
         }
       ],
       "explicacion": "La salida estándar y la de error llegan a Cloud Logging de forma automática, sin configuración.",
-      "notas": "ESCENARIO: la función habla en voz alta y alguien lo anota en un cuaderno sin que lo pidas. Pregunta antes de mostrar el esquema. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, Most developers are expected to write logs using standard output and standard error. https://docs.cloud.google.com/run/docs/logging El curso dice lo mismo: los registros en la salida estándar o de error aparecen solos en la consola."
+      "notas": "ESCENARIO: piensa en dónde queda lo que imprime tu función. Pregunta antes de mostrar el esquema. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, Most developers are expected to write logs using standard output and standard error. https://docs.cloud.google.com/run/docs/logging El curso dice lo mismo: los registros en la salida estándar o de error aparecen solos en la consola."
     },
     {
       "tipo": "flujo_eventos",
@@ -413,7 +393,7 @@
           "detalle": "con su traza de pila"
         }
       ],
-      "notas": "ESCENARIO: la función escribe en un cuaderno con solo hablar. Todo lo que imprime en la salida estándar o de error aparece en Cloud Logging, y las excepciones con traza de pila aparecen en Error Reporting, sin instalar nada. Clic 1: los registros. Clic 2: las excepciones. DICCIONARIO: citas oficiales, Most developers are expected to write logs using standard output and standard error. https://docs.cloud.google.com/run/docs/logging y Cloud Run automatically integrates with Error Reporting with no setup or configuration required. https://docs.cloud.google.com/run/docs/error-reporting"
+      "notas": "ESCENARIO: la función solo imprime. Todo lo que imprime en la salida estándar o de error aparece en Cloud Logging, y las excepciones con traza de pila aparecen en Error Reporting, sin instalar nada. Clic 1: los registros. Clic 2: las excepciones. DICCIONARIO: citas oficiales, Most developers are expected to write logs using standard output and standard error. https://docs.cloud.google.com/run/docs/logging y Cloud Run automatically integrates with Error Reporting with no setup or configuration required. https://docs.cloud.google.com/run/docs/error-reporting"
     },
     {
       "tipo": "maqueta",
@@ -446,35 +426,25 @@
       "notas": "ESCENARIO: es la bandeja de fallos de Boletería. En vez de revisar mil líneas de registro, ves los errores agrupados y recibes un aviso. La pantalla es una maqueta, no una captura real. Cada panel entra con un clic. DICCIONARIO: el curso dice que las excepciones se agregan y se ven en la consola, y que puedes recibir avisos cuando ocurren. Cita oficial, All exceptions that include a stack trace in Error Reporting-supported languages, and that are sent to stdout, stderr, or to other logs. https://docs.cloud.google.com/run/docs/error-reporting"
     },
     {
-      "tipo": "terminal_paso",
-      "id": "c05-local-test",
+      "tipo": "repaso",
+      "id": "c05-recall-local",
       "subtema": "Prueba local",
-      "mas_alla": true,
-      "titular": "Probar en tu equipo es más rápido que desplegar para cada [[prueba]]",
-      "titulo": "Terminal del equipo",
-      "pasos": [
+      "titular": "Repasa la prueba local y suma dos datos nuevos sobre [[pruebas]]",
+      "preguntas": [
         {
-          "comando": "pip3 install functions-framework",
-          "titulo": "Instalar",
-          "detalle": "Trae el Functions Framework."
+          "pregunta": "¿Cómo pruebas sin desplegar?",
+          "respuesta": "Con el Functions Framework en localhost:8080."
         },
         {
-          "comando": "functions-framework --target=vender",
-          "titulo": "Arrancar",
-          "detalle": "Sirve la función en localhost:8080."
+          "pregunta": "¿Para qué sirve gcloud functions call?",
+          "respuesta": "Solo para pruebas, con cuota limitada."
         },
         {
-          "comando": "curl localhost:8080",
-          "titulo": "Llamar",
-          "detalle": "Desde otra terminal, ve la respuesta."
-        },
-        {
-          "comando": "gcloud functions call vender",
-          "titulo": "Solo para pruebas",
-          "detalle": "Llama a la función ya desplegada."
+          "pregunta": "¿Qué conviene fijar en el gestor de paquetes?",
+          "respuesta": "La versión del Functions Framework."
         }
       ],
-      "notas": "ESCENARIO: probar desplegando es como hornear un pastel entero para saber si tiene sal. En tu equipo pruebas en segundos. Es lo mismo de c01-local-framework. Clic 1: instalar. Clic 2: arrancar en el puerto 8080. Clic 3: llamar con curl. Clic 4: gcloud functions call llama a una función desplegada y sirve para pruebas, no para producción. DICCIONARIO: el curso dice que para probar debes desplegar y esperar los registros, y que probar en local es mucho más rápido. Cita oficial, You can develop and test functions locally using Functions Framework. https://docs.cloud.google.com/run/docs/local-dev-functions Sobre gcloud functions call: It is intended for testing and debugging and should not be used in production, y tiene una cuota limitada que no se puede aumentar. https://docs.cloud.google.com/sdk/gcloud/reference/functions/call Recomendación oficial extra, fijar la versión del Functions Framework en tu gestor de paquetes. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+      "notas": "ESCENARIO: la prueba local ya se vio en c01-local-framework. Aquí solo se añaden dos datos. Tapa la respuesta y contesta. DICCIONARIO: You can develop and test functions locally using Functions Framework. https://docs.cloud.google.com/run/docs/local-dev-functions Sobre gcloud functions call: It is intended for testing and debugging and should not be used in production, y su cuota no se puede aumentar. https://docs.cloud.google.com/sdk/gcloud/reference/functions/call Y we recommend that you include the Functions Framework library in your package manager and pin the dependency to a specific version of Functions Framework. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso dice que para probar hay que desplegar y esperar los registros, y que en local es más rápido."
     },
     {
       "tipo": "repaso",

@@ -1,5 +1,5 @@
 {
-  "notas_portadilla": "PORTADILLA: Buenas prácticas. ESCENARIO: una función bien hecha se parece a un calentador de agua con su llama piloto. Funciona sin que nadie la vigile, no se enciende dos veces por el mismo botón y no gasta de más. Este capítulo reúne los hábitos que separan una función que apenas funciona de una que aguanta el día de ventas de Boletería: escribirla bien, arrancar más rápido, reintentar sin bucles y ajustar recursos y escalado. Al final cierra el curso. DICCIONARIO: las prácticas salen de https://docs.cloud.google.com/run/docs/tips/functions-best-practices y del vídeo del curso. Donde el curso quedó atrás, la nota de cada lámina lo dice en una línea.",
+  "notas_portadilla": "PORTADILLA: Buenas prácticas. ESCENARIO: una función bien hecha funciona sin que nadie la vigile, no actúa dos veces por el mismo botón y no gasta de más. Este capítulo reúne los hábitos que separan una función que apenas funciona de una que aguanta el día de ventas de Boletería: escribirla bien, arrancar más rápido, reintentar sin bucles y ajustar recursos y escalado. Al final cierra el curso. DICCIONARIO: las prácticas salen de https://docs.cloud.google.com/run/docs/tips/functions-best-practices y del vídeo del curso. Donde el curso quedó atrás, la nota de cada lámina lo dice en una línea.",
   "terminos": [],
   "bloques": [
     "05-best-practices/01-well-written.json",
@@ -11,78 +11,78 @@
   "quiz": [
     {
       "id": "m03-c5-q1",
-      "titular": "¿Cómo frenas reintentos sin fin mientras arreglas un bug?",
-      "resumen": "Una función de eventos con un bug falla siempre y los reintentos repiten el mismo evento con más costo.",
+      "titular": "¿Cómo evitas el arranque lento tras un rato sin tráfico?",
+      "resumen": "Una función sensible a la latencia es lenta en las primeras peticiones tras estar inactiva y aceptas un costo extra.",
       "claves": [
-        "every execution fail",
-        "runaway attempts"
+        "latency-sensitive",
+        "additional cost"
       ],
-      "pregunta": "A team is developing an event-driven Cloud Run function that is triggered by Eventarc. The function has a bug that makes every execution fail, and retries deliver the same event over and over, which increases cost. You need to stop the runaway attempts while the bug is fixed. What should you do?",
+      "pregunta": "A latency-sensitive function is slow for the first requests after it has been idle, because every request waits for a new instance to start. You can accept additional cost and you do not want to change the code. What should you do?",
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Increase the maximum number of instances of the function."
+          "texto": "Enable retries on the Eventarc trigger."
         },
         {
           "letra": "B",
-          "texto": "Disable retries until the bug is fixed and tested."
+          "texto": "Set a minimum number of instances."
         },
         {
           "letra": "C",
-          "texto": "Increase the memory that the function can use."
+          "texto": "Configure a dead-letter topic for the trigger."
         },
         {
           "letra": "D",
-          "texto": "Set a minimum number of instances for the function."
+          "texto": "Initialize the client lazily inside the handler."
         }
       ],
       "respuesta": [
         "B"
       ],
-      "explicacion": "Un reintento repite el mismo código, así que un [[bug permanente]] vuelve a fallar siempre y suma costo. La documentación recomienda desactivar los reintentos al desarrollar o probar, y corregir los errores permanentes con pruebas antes de activarlos. A y D cambian cuántas instancias hay, no cuántas veces se reintenta. C da más memoria, que no corrige el bug ni frena los intentos.",
+      "explicacion": "Las [[instancias mínimas]] mantienen instancias listas, así que la primera petición no espera un arranque en frío. Se facturan, y el enunciado acepta ese costo. A y C son opciones de los eventos y no afectan al arranque. D cambia el código y solo difiere trabajo, no evita que una instancia nueva tenga que iniciar.",
       "referencias": [
-        "c05-retry-brakes",
-        "c05-error-kinds"
+        "c05-min-instances",
+        "c05-predict-min-cost"
       ],
-      "notas": "Pregunta qué hace un reintento con un bug: repite lo mismo. Las opciones A, C y D son ajustes reales de Cloud Run functions, pero ninguno controla los reintentos. Recuerda los cuatro frenos: probar antes, apagar mientras desarrollas, condición de fin y dead-letter topic.",
-      "evidencia": "https://docs.cloud.google.com/eventarc/docs/retry-events"
+      "notas": "Pregunta qué hace lenta la primera petición: iniciar una instancia. La solución es tener instancias listas y la restricción dice que no se toca el código y se acepta el costo.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
     },
     {
       "id": "m03-c5-q2",
-      "titular": "¿Dónde creas un cliente caro para reutilizarlo entre invocaciones?",
-      "resumen": "Una función HTTP crea un cliente de Cloud Storage en cada petición y quieres menos latencia con pocos cambios.",
+      "titular": "¿Cuándo conviene crear un cliente de forma perezosa?",
+      "resumen": "Un cliente se crea al cargar, pero solo una de cada diez peticiones lo usa y el arranque es lento.",
       "claves": [
-        "inside its handler on every request",
-        "minimal changes"
+        "only one in ten requests",
+        "reduce startup time"
       ],
-      "pregunta": "An HTTP function creates a new Cloud Storage client inside its handler on every request. Latency is higher than needed even on instances that are already running. You want to reduce latency with minimal changes. What should you do?",
+      "pregunta": "A function creates a payment client when its module loads, but only one in ten requests uses that client. Cold starts are slow. You want to reduce startup time without changing what the function does. What should you do?",
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Increase the timeout of the function."
+          "texto": "Set a minimum number of instances."
         },
         {
           "letra": "B",
-          "texto": "Increase the maximum number of instances."
+          "texto": "Create the client again on every request."
         },
         {
           "letra": "C",
-          "texto": "Create the client in global scope so later invocations reuse it."
+          "texto": "Create the client lazily on first use."
         },
         {
           "letra": "D",
-          "texto": "Delete the temporary files after every request."
+          "texto": "Lower the maximum number of instances."
         }
       ],
       "respuesta": [
         "C"
       ],
-      "explicacion": "Una variable en [[ámbito global]] conserva su valor mientras la instancia sigue activa, así que el cliente se crea una vez y las invocaciones siguientes lo reutilizan. Es un cambio pequeño. A solo alarga el tiempo permitido y B suma instancias, ninguna acorta cada petición. D libera memoria, que no tiene que ver con recrear el cliente.",
+      "explicacion": "La [[inicialización perezosa]] crea el objeto solo cuando una petición lo necesita, así el arranque no paga por algo que casi nunca se usa. A mantiene instancias pero se factura y no acorta el arranque de las nuevas. B rehace el trabajo en cada petición. D limita el escalado y no acelera ningún arranque.",
       "referencias": [
-        "c05-client-in-handler",
-        "c05-cold-warm-timeline"
+        "c05-lazy-init",
+        "c05-global-or-lazy"
       ],
-      "notas": "Pregunta qué se repite en cada petición: crear el cliente. La respuesta es moverlo fuera del manejador. Si el cliente casi no se usa, la alternativa es la inicialización perezosa de la lámina siguiente.",
+      "notas": "Pregunta qué se paga sin necesitarlo: crear el cliente al cargar. Si casi nadie lo usa, se crea al primer uso.",
       "evidencia": "https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
     },
     {
@@ -97,25 +97,25 @@
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Make the function discard events that are older than a set time."
+          "texto": "Drop events older than a set age in the code."
         },
         {
           "letra": "B",
-          "texto": "Set a minimum number of instances for the function."
+          "texto": "Switch off all retries on the Eventarc trigger."
         },
         {
           "letra": "C",
-          "texto": "Increase the timeout of the function."
+          "texto": "Keep a minimum number of instances warm."
         },
         {
           "letra": "D",
-          "texto": "Rewrite the function as an HTTP function."
+          "texto": "Allow a higher maximum number of instances."
         }
       ],
       "respuesta": [
         "A"
       ],
-      "explicacion": "La [[condición de fin]] por edad descarta los eventos más viejos que un límite, así el fallo persistente deja de reintentarse y los eventos recientes sí se siguen reintentando. B reduce arranques en frío y C da más tiempo por ejecución, ninguna corta el ciclo. D elimina el reintento automático, que no está disponible para funciones HTTP, y pierdes los reintentos de fallos pasajeros.",
+      "explicacion": "La [[condición de fin]] por edad descarta los eventos más viejos que un límite, así el fallo persistente deja de reintentarse y los eventos recientes sí se siguen reintentando. B apaga también los reintentos útiles. C reduce arranques en frío y D sube el techo de instancias, ninguna corta el ciclo.",
       "referencias": [
         "c05-no-end-condition",
         "c05-retry-brakes"
@@ -135,19 +135,19 @@
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Increase the minimum number of instances."
+          "texto": "Keep more instances warm with a higher minimum."
         },
         {
           "letra": "B",
-          "texto": "Increase the memory of the function."
+          "texto": "Give each instance a larger amount of memory."
         },
         {
           "letra": "C",
-          "texto": "Increase the timeout of the function."
+          "texto": "Lengthen the request timeout of the function."
         },
         {
           "letra": "D",
-          "texto": "Set a maximum number of instances."
+          "texto": "Cap the instances with a maximum value."
         }
       ],
       "respuesta": [
