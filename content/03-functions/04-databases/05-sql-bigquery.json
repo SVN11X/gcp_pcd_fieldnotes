@@ -305,31 +305,31 @@
       "id": "c04-sql-pool-size",
       "subtema": "Tamaño del pool",
       "mas_alla": true,
-      "titular": "Un pool de [[una conexión]] solo vale con una petición a la vez",
+      "titular": "Dimensiona el pool con hasta [[1000]] peticiones y un tope de 100 conexiones",
       "encabezados": [
         "Dato",
-        "Página de Cloud SQL para funciones",
         "Cloud Run functions hoy"
       ],
-      "col_destacada": 2,
+      "col_destacada": 1,
       "filas": [
         [
           "Peticiones por instancia",
-          "Una a la vez",
-          "Hasta 1000"
+          "Hasta 1000 a la vez."
         ],
         [
-          "Conexiones del pool",
-          "Máximo 1, por esa regla",
-          "Pocas, sin pasar de 100"
+          "Tope hacia Cloud SQL",
+          "100 conexiones por instancia."
         ],
         [
-          "Cuándo crear el pool",
-          "Al primer uso",
-          "Igual, solo donde se usa"
+          "Tamaño del pool",
+          "Pequeño, pensando en ese tope."
+        ],
+        [
+          "Cuándo crearlo",
+          "Al primer uso, solo donde se usa."
         ]
       ],
-      "notas": "ESCENARIO: una regla pensada para una puerta con un solo cliente a la vez deja de servir cuando entran muchos. Fila 1: la página de Cloud SQL para funciones supone una petición por instancia, y Cloud Run functions hoy admite hasta 1000. Fila 2: poner el máximo en 1 solo tiene sentido con concurrencia 1, y con más peticiones en paralelo conviene un pool pequeño que no pase de las 100 conexiones por instancia. Fila 3: crea el pool de forma perezosa y solo en las funciones que lo necesitan. El capítulo 5 explica la inicialización perezosa y la concurrencia. DICCIONARIO: la página Connect to Cloud SQL from Cloud Run functions dice que se recomienda un pool con un máximo de 1 conexión porque Cloud Run functions limita las ejecuciones concurrentes a una por instancia. La página de comparación de Cloud Run functions dice hasta 1000 peticiones concurrentes por instancia y 1 en la primera generación. El tope de 100 conexiones sale de la página de Cloud Run. Esa página aún usa un conector de Serverless VPC Access para la IP privada. Enseñamos desde las páginas de Cloud Run. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-limits , https://docs.cloud.google.com/run/docs/functions/comparison y https://docs.cloud.google.com/sql/docs/postgres/connect-run#connection-limits"
+      "notas": "ESCENARIO: es una puerta con varios clientes a la vez y un aforo fijo de 100 conexiones. Fila 1: una instancia atiende hasta 1000 peticiones a la vez. Fila 2: cada instancia puede abrir hasta 100 conexiones a una base de Cloud SQL. Fila 3: por eso el pool es pequeño. Fila 4: créalo de forma perezosa y solo en las funciones que lo usan. El capítulo 5 explica la inicialización perezosa y la concurrencia. Versión antigua en una línea: la página Connect to Cloud SQL from Cloud Run functions aún recomienda un máximo de 1 conexión porque dice que cada instancia ejecuta una petición a la vez, regla que solo vale con concurrencia 1. DICCIONARIO: la página Connect to Cloud SQL from Cloud Run functions dice que se recomienda un pool con un máximo de 1 conexión porque Cloud Run functions limita las ejecuciones concurrentes a una por instancia. La página de comparación de Cloud Run functions dice hasta 1000 peticiones concurrentes por instancia y 1 en la primera generación. El tope de 100 conexiones sale de la página de Cloud Run. Esa página aún usa un conector de Serverless VPC Access para la IP privada. Enseñamos desde las páginas de Cloud Run. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-limits , https://docs.cloud.google.com/run/docs/functions/comparison y https://docs.cloud.google.com/sql/docs/postgres/connect-run#connection-limits"
     },
     {
       "tipo": "concepto_visual",
@@ -809,7 +809,7 @@
           "icono": "hub"
         }
       ],
-      "notas": "ESCENARIO: cierra el capítulo con las cuatro ideas. En Memorystore la clave es el camino de red. En Firestore, evitar el bucle. En Secret Manager, dar el rol Accessor y elegir bien entre volumen y variable. En Cloud SQL, el pool en ámbito global, y en BigQuery, la cuenta de la conexión con Cloud Run Invoker. Cada clic abre una tarjeta. Sigue el cuestionario del capítulo. DICCIONARIO: resumen del capítulo con las fuentes ya citadas en cada bloque."
+      "notas": "ESCENARIO: cierra el capítulo con las cuatro ideas. En Memorystore la clave es el camino de red. En Firestore, evitar el bucle. En Secret Manager, dar el rol Accessor y elegir bien entre volumen y variable. En Cloud SQL, el pool en ámbito global, y en BigQuery, la cuenta de la conexión con Cloud Run Invoker. Cada clic abre una tarjeta. Sigue el cuestionario del capítulo. DICCIONARIO: resumen del capítulo con las fuentes ya citadas en cada bloque. Recapitula las láminas de cada bloque, que citan sus páginas oficiales: https://docs.cloud.google.com/memorystore/docs, https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions, https://docs.cloud.google.com/run/docs/configuring/services/secrets, https://docs.cloud.google.com/sql/docs/postgres/connect-run y https://docs.cloud.google.com/bigquery/docs/remote-functions"
     }
   ]
 }

@@ -85,13 +85,12 @@
       "tipo": "flujo_eventos",
       "id": "c04-firestore-trigger-flow",
       "subtema": "Cómo despierta",
-      "caso": true,
       "titular": "Un documento nuevo en [[Firestore]] despierta una función por Eventarc",
       "nodos": [
         {
           "id": "vender",
-          "titulo": "vender",
-          "icono": "confirmation_number"
+          "titulo": "Tu app",
+          "icono": "code"
         },
         {
           "id": "fs",
@@ -105,7 +104,7 @@
         },
         {
           "id": "fn",
-          "titulo": "confirmar-pedido",
+          "titulo": "Tu función",
           "icono": "functions"
         }
       ],
@@ -129,7 +128,7 @@
           "detalle": "llega a la función"
         }
       ],
-      "notas": "ESCENARIO: recuerda el cuaderno que suena. Boletería guarda cada pedido como un documento. Cuando aparece uno nuevo, el cuaderno suena y despierta a la función confirmar-pedido, sin que nadie la llame. Clic 1: vender crea el documento. Clic 2: Firestore avisa que hubo un cambio. Clic 3: Eventarc entrega el evento created a la función. Boletería es un caso ficticio. Eventarc ya lo conoces del capítulo 2 y del módulo 02. DICCIONARIO: Firestore se integra con Cloud Run functions mediante Eventarc. La función recibe eventos cuando un documento se crea, actualiza o borra. La documentación del flujo: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
+      "notas": "ESCENARIO: recuerda el cuaderno que suena. Imagina una app que guarda cada pedido como un documento. Cuando aparece uno nuevo, el cuaderno suena y despierta a tu función, sin que nadie la llame. Clic 1: tu app crea el documento. Clic 2: Firestore avisa que hubo un cambio. Clic 3: Eventarc entrega el evento created a la función. El ejemplo es genérico. Eventarc ya lo conoces del capítulo 2 y del módulo 02. DICCIONARIO: Firestore se integra con Cloud Run functions mediante Eventarc. La función recibe eventos cuando un documento se crea, actualiza o borra. La documentación del flujo: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
     },
     {
       "tipo": "tabla",
@@ -391,32 +390,40 @@
       "archivo": "index.js",
       "pista": "Mira si la función comprueba algo antes de escribir.",
       "lineas": [
-        "functions.cloudEvent('updateCustomer', async event => {",
-        "  const doc = DocumentEventData.decode(event.data).value;",
-        "  const ref = firestore.doc(doc.name.split('/documents/')[1]);",
-        "  if (doc.fields.hasOwnProperty('lastname')) {",
-        "    const first = doc.fields.firstname.stringValue;",
-        "    const last = doc.fields.lastname.stringValue;",
-        "    await ref.update({ fullname: `${first} ${last}` });",
+        "functions.cloudEvent('updateCustomer', async cloudEvent => {",
+        "  const firestoreReceived =",
+        "    DocumentEventData.decode(cloudEvent.data);",
+        "  const resource = firestoreReceived.value.name;",
+        "  const affectedDoc =",
+        "    firestore.doc(resource.split('/documents/')[1]);",
+        "  if (firestoreReceived.value.fields.hasOwnProperty('lastname')) {",
+        "    const lname =",
+        "      firestoreReceived.value.fields.lastname.stringValue;",
+        "    const fname =",
+        "      firestoreReceived.value.fields.firstname.stringValue;",
+        "    await affectedDoc.update({",
+        "      fullname: `${fname} ${lname}`",
+        "    });",
         "  }",
         "});"
       ],
       "error": {
-        "desde": 4,
-        "hasta": 8,
+        "desde": 7,
+        "hasta": 15,
         "titulo": "Escribe sin comprobar",
         "detalle": "Cada update dispara otro updated y lastname sigue existiendo."
       },
       "arreglo": {
         "lineas": [
-          "  if (doc.fields.fullname) {",
+          "  if (firestoreReceived.value.fields",
+          "      .hasOwnProperty('fullname')) {",
           "    return;",
           "  }"
         ],
         "titulo": "Sal si fullname ya existe",
         "detalle": "Pon este bloque antes del if de lastname. La segunda llamada termina ahí."
       },
-      "notas": "ESCENARIO: busca primero tú. La función agrega fullname al documento cuando existe lastname. El problema es que lastname sigue existiendo después de escribir, así que el nuevo evento vuelve a entrar al if. Clic 1: marca en rojo el bloque que escribe sin comprobar nada. Clic 2: la salida es mirar si fullname ya existe y terminar con return. Es el mismo guardián que usa el código del laboratorio. DICCIONARIO: versión simplificada del código del laboratorio 621697, tarea 4, sin su guardián. El laboratorio lo explica con el comentario que dice que si fullname ya existe no se actualiza de nuevo para evitar un bucle infinito. La documentación sugiere escribir solo si el valor cambió. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
+      "notas": "ESCENARIO: busca primero tú. La función agrega fullname al documento cuando existe lastname. El problema es que lastname sigue existiendo después de escribir, así que el nuevo evento vuelve a entrar al if. Clic 1: marca en rojo el bloque que escribe sin comprobar nada. Clic 2: la salida es mirar si fullname ya existe y terminar con return. Es el mismo guardián que usa el código del laboratorio. DICCIONARIO: código del laboratorio 621697, tarea 4, sin su guardián. El laboratorio lo explica con el comentario que dice que si fullname ya existe no se actualiza de nuevo para evitar un bucle infinito. La documentación sugiere escribir solo si el valor cambió. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions Las líneas largas se parten para que quepan y se omite la carga de data.proto."
     },
     {
       "tipo": "terminal_paso",

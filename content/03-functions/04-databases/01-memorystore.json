@@ -297,8 +297,9 @@
         },
         {
           "comando": [
-            "gcloud run deploy --image IMAGE \\",
-            "  --allow-unauthenticated --region REGION \\",
+            "gcloud run deploy FUNCTION --source . \\",
+            "  --function FUNCTION_ENTRYPOINT \\",
+            "  --base-image BASE_IMAGE_ID --region REGION \\",
             "  --network NETWORK --subnet SUBNET \\",
             "  --set-env-vars REDISHOST=REDIS_IP,REDISPORT=REDIS_PORT"
           ],
@@ -306,7 +307,7 @@
           "detalle": "Une la función a la red y pasa el host y el puerto."
         }
       ],
-      "notas": "ESCENARIO: son los dos comandos que vuelven real el pasillo interior. Clic 1: pides la red autorizada de la instancia y guardas el nombre. Clic 2: despliegas con --network y --subnet de esa red, y con --set-env-vars pasas el host y el puerto como variables. La subred debe ser /26 o mayor. La documentación no imprime una salida para estos comandos, así que no la mostramos. El ejemplo oficial usa --allow-unauthenticated para probar con un GET, en producción el capítulo 3 enseña a no abrir la función a todos. DICCIONARIO: comandos tomados de la documentación de Memorystore para Redis. IMAGE es la ruta de la imagen en Artifact Registry, REDIS_IP y REDIS_PORT salen de la instancia. El curso construye un conector de Serverless VPC Access en la misma región, lo conecta a la red autorizada, espera a que esté listo y lo indica al desplegar. Hoy la documentación usa Direct VPC egress. Fuente: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions"
+      "notas": "ESCENARIO: son los dos comandos que vuelven real el pasillo interior. Clic 1: pides la red autorizada de la instancia y guardas el nombre. Clic 2: despliegas con --network y --subnet de esa red, y con --set-env-vars pasas el host y el puerto como variables. La subred debe ser /26 o mayor. La documentación no imprime una salida para estos comandos, así que no la mostramos. No usamos --allow-unauthenticated: la función queda privada por defecto y el capítulo 3 enseña a llamarla con identidad. DICCIONARIO: comandos tomados de la documentación de Memorystore para Redis. IMAGE es la ruta de la imagen en Artifact Registry, REDIS_IP y REDIS_PORT salen de la instancia. El curso construye un conector de Serverless VPC Access en la misma región, lo conecta a la red autorizada, espera a que esté listo y lo indica al desplegar. Hoy la documentación usa Direct VPC egress. Fuente: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions Este despliegue junta las banderas de despliegue de función de la página de disparadores y las de red de la página de Memorystore. El ejemplo oficial de Memorystore despliega una imagen ya construida y usa --allow-unauthenticated para probar con un GET."
     },
     {
       "tipo": "concepto_visual",
@@ -335,7 +336,7 @@
         }
       ],
       "hallazgo": "Cada variable pertenece a una sola función y a su ciclo de vida.",
-      "notas": "ESCENARIO: imagina la etiqueta de una caja con la dirección de entrega. La caja es tu función, la etiqueta se pega al desplegar y el código la lee cuando necesita saber adónde ir. Clic 1: las fijas al desplegar. Clic 2: el código las lee al ejecutar. Clic 3: puedes guardarlas en un archivo YAML dentro del control de versiones y dar su nombre al desplegar. DICCIONARIO: según el curso, las variables de entorno son pares clave y valor definidos al desplegar. Se leen al ejecutar o sirven de configuración para el sistema de buildpacks. Se guardan en el backend de Cloud Run functions, están ligadas a una sola función y existen durante su mismo ciclo de vida. En Python se leen con el módulo os, las demás runtimes tienen muestras en la documentación. Documentación del curso: Cloud Run functions, variables de entorno."
+      "notas": "ESCENARIO: imagina la etiqueta de una caja con la dirección de entrega. La caja es tu función, la etiqueta se pega al desplegar y el código la lee cuando necesita saber adónde ir. Clic 1: las fijas al desplegar. Clic 2: el código las lee al ejecutar. Clic 3: puedes guardarlas en un archivo YAML dentro del control de versiones y dar su nombre al desplegar. DICCIONARIO: según el curso, las variables de entorno son pares clave y valor definidos al desplegar. Se leen al ejecutar o sirven de configuración para el sistema de buildpacks. Se guardan en el backend de Cloud Run functions, están ligadas a una sola función y existen durante su mismo ciclo de vida. En Python se leen con el módulo os, las demás runtimes tienen muestras en la documentación. Documentación del curso: Cloud Run functions, variables de entorno. Fuente: https://docs.cloud.google.com/run/docs/configuring/services/environment-variables y https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions"
     },
     {
       "tipo": "tabla",
@@ -365,7 +366,7 @@
           "Se entrega solo a quien tiene permiso."
         ]
       ],
-      "notas": "ESCENARIO: una dirección es como la calle de una tienda y una credencial es la llave de la puerta. La calle puede estar en una etiqueta. La llave va en la caja fuerte, y eso es Secret Manager, el tema de un bloque más adelante. Cada fila te da un ejemplo: host y puerto, clave de API, usuario y contraseña. DICCIONARIO: el curso dice que la información sensible, como un usuario y una contraseña de base de datos o una clave de API, debe guardarse de forma segura con Secret Manager y accederse cuando la función se ejecuta. Dos bloques más adelante verás cómo."
+      "notas": "ESCENARIO: una dirección es como la calle de una tienda y una credencial es la llave de la puerta. La calle puede estar en una etiqueta. La llave va en la caja fuerte, y eso es Secret Manager, el tema de un bloque más adelante. Cada fila te da un ejemplo: host y puerto, clave de API, usuario y contraseña. DICCIONARIO: el curso dice que la información sensible, como un usuario y una contraseña de base de datos o una clave de API, debe guardarse de forma segura con Secret Manager y accederse cuando la función se ejecuta. Dos bloques más adelante verás cómo. Fuente: https://docs.cloud.google.com/run/docs/configuring/services/secrets y https://docs.cloud.google.com/secret-manager/docs/overview"
     },
     {
       "tipo": "codigo_paso",
@@ -468,7 +469,7 @@
           "icono": "code"
         }
       ],
-      "notas": "ESCENARIO: cierra el bloque con tres piezas. La red, para que la función llegue. Las variables, para saber adónde. El cliente en ámbito global, para no reconectar en cada llamada. Cada clic abre una tarjeta. Recuerda también que Memcached va en retirada. DICCIONARIO: resumen del bloque con las fuentes ya citadas: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions"
+      "notas": "ESCENARIO: cierra el bloque con tres piezas. La red, para que la función llegue. Las variables, para saber adónde. El cliente en ámbito global, para no reconectar en cada llamada. Cada clic abre una tarjeta. Recuerda también que Memcached va en retirada. DICCIONARIO: resumen del bloque con las fuentes ya citadas: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions Fuente: https://docs.cloud.google.com/run/docs/configuring/services/environment-variables y https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions"
     }
   ]
 }
