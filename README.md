@@ -27,7 +27,7 @@ python scripts/build_decks.py
 | Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 697 slides, nine chapters, 242 questions |
 | Module 02: Application Development, Orchestration and Events | `content/02-orchestration/` | 242 slides, four chapters, 4 questions |
 | Module 03: Developing Serverless Applications with Cloud Run Functions | `content/03-functions/` | 485 slides, six chapters, 27 questions |
-| Module 04: Developing Containerized Applications on Google Cloud | `content/04-containers/` | 152 slides, three chapters, 18 questions |
+| Module 04: Developing Containerized Applications on Google Cloud | `content/04-containers/` | 156 slides, three chapters, 18 questions |
 
 Each quiz slide shows the question in English, as in the exam. Click 1 marks the right answer, click 2 shows the Spanish explanation and a button to the slide that teaches the concept. When the source of the question marked another answer, the slide says so, and each `docs/reports/<deck>-quiz.md` report lists every case for review with the slide of each question.
 

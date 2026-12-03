@@ -26,6 +26,14 @@
     {
       "termino": "GKE",
       "definicion": "Google Kubernetes Engine: clústeres gestionados en Google Cloud."
+    },
+    {
+      "termino": "VM",
+      "definicion": "Máquina virtual con sistema operativo completo y hardware virtualizado."
+    },
+    {
+      "termino": "kernel",
+      "definicion": "Núcleo del sistema operativo que gestiona memoria, procesos, red y hardware."
     }
   ],
   "laminas": [
@@ -136,6 +144,38 @@
       "notas": "ESCENARIO: esta distinción cae en preguntas básicas y en todo el módulo. La imagen es el molde guardado, el contenedor es el programa corriendo ahora mismo. Si no hay procesos corriendo, no hay contenedor. DICCIONARIO: una imagen incluye bibliotecas del sistema, programas ejecutables, código fuente y recursos como imágenes o archivos HTML."
     },
     {
+      "tipo": "antes_despues",
+      "id": "c01-vm-vs-container",
+      "subtema": "VM vs contenedor",
+      "titular": "Una [[VM]] carga un sistema entero y un [[contenedor]] comparte el [[kernel]]",
+      "etiqueta_actual": "Máquina virtual (VM)",
+      "etiqueta_propuesta": "Contenedor",
+      "criterios": [
+        {
+          "criterio": "Sistema operativo",
+          "actual": "Cada VM incluye su propio SO completo",
+          "propuesta": "Comparten el kernel Linux del anfitrión",
+          "delta": "Menos peso",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Tamaño y arranque",
+          "actual": "Gigabytes y minutos en iniciar",
+          "propuesta": "Megabytes y segundos en arrancar",
+          "delta": "Más rápido",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Qué empaqueta",
+          "actual": "Sistema completo, bibliotecas y app",
+          "propuesta": "Solo la aplicación y sus dependencias",
+          "delta": "Solo lo útil",
+          "delta_color": "azul"
+        }
+      ],
+      "notas": "ESCENARIO: puente de fundamentos para quien parte de cero. A diferencia de una máquina virtual que virtualiza hardware e incluye un sistema operativo completo, los contenedores comparten el kernel del servidor anfitrión, por eso pesan megabytes y arrancan en segundos."
+    },
+    {
       "tipo": "capas",
       "id": "c01-inside-container",
       "subtema": "Qué ocurre al arrancar",
@@ -159,6 +199,26 @@
         }
       ],
       "notas": "ESCENARIO: muestra qué pasa por dentro en el segundo en que ejecutas una imagen. Tres cosas suceden a la vez: su propio disco aislado, su propia tarjeta de red virtual y su proceso arrancado. DICCIONARIO: según el curso, si el contenedor es de Java, el programa ejecutado es la Java Virtual Machine."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-container-stop",
+      "subtema": "Predice",
+      "titular": "Detienes el proceso único dentro de un contenedor de FotoLab. ¿Qué queda?",
+      "opciones": [
+        {
+          "texto": "El contenedor sigue vivo consumiendo memoria en reposo"
+        },
+        {
+          "texto": "El contenedor termina, pero su imagen sigue intacta en disco",
+          "correcta": true
+        },
+        {
+          "texto": "Se borran tanto el contenedor como la imagen del disco"
+        }
+      ],
+      "explicacion": "Un contenedor existe solo mientras corren sus procesos. Al detener el proceso se apaga el contenedor, pero la imagen sigue lista en disco.",
+      "notas": "ESCENARIO: deja que respondan antes del clic. Refuerza la diferencia entre imagen (plantilla persistente) y contenedor (proceso en ejecución)."
     },
     {
       "tipo": "tarjetas",
@@ -188,26 +248,6 @@
         }
       ],
       "notas": "ESCENARIO: muestra el mapa de destinos desde el principio. Docker y Podman en tu laptop, y Compute Engine, Cloud Run y GKE en Google Cloud. El capítulo 2 compara cuándo conviene cada servicio de Google Cloud."
-    },
-    {
-      "tipo": "prediccion",
-      "id": "c01-predict-container-stop",
-      "subtema": "Predice",
-      "titular": "Detienes el proceso único dentro de un contenedor de FotoLab. ¿Qué queda?",
-      "opciones": [
-        {
-          "texto": "El contenedor sigue vivo consumiendo memoria en reposo"
-        },
-        {
-          "texto": "El contenedor termina, pero su imagen sigue intacta en disco",
-          "correcta": true
-        },
-        {
-          "texto": "Se borran tanto el contenedor como la imagen del disco"
-        }
-      ],
-      "explicacion": "Un contenedor existe solo mientras corren sus procesos. Al detener el proceso se apaga el contenedor, pero la imagen sigue lista en disco.",
-      "notas": "ESCENARIO: deja que respondan antes del clic. Refuerza la diferencia entre imagen (plantilla persistente) y contenedor (proceso en ejecución)."
     },
     {
       "tipo": "mito_realidad",
