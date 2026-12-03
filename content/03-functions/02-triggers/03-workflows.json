@@ -46,7 +46,6 @@
       "tipo": "prediccion",
       "id": "c02-predict-workflow",
       "subtema": "Predice",
-      "caso": true,
       "titular": "Un flujo dirige varias funciones, ¿qué puede hacer que un disparador solo no hace?",
       "opciones": [
         {
@@ -67,7 +66,6 @@
       "tipo": "tarjetas",
       "id": "c02-workflows-what",
       "subtema": "Qué es",
-      "caso": true,
       "titular": "[[Workflows]] ejecuta tus servicios en el orden que defines, como un director de orquesta",
       "idea_clave": {
         "etiqueta": "Idea",
@@ -103,7 +101,7 @@
           "icono": "history"
         }
       ],
-      "notas": "ESCENARIO: un director de orquesta no toca ningún instrumento. Dice quién entra, cuándo y con qué ritmo. Workflows hace eso con tus funciones y servicios. Las tarjetas entran con un clic cada una. En Boletería, un flujo de compra podría llamar primero a una función que reserva la entrada y después a otra que cobra. DICCIONARIO: citas oficiales. Workflows is a fully managed orchestration platform that executes services in an order that you define: a workflow. A workflow can hold state, retry, poll, or wait for up to a year. El curso añade que cada ejecución queda registrada y es observable. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+      "notas": "ESCENARIO: un director de orquesta no toca ningún instrumento. Dice quién entra, cuándo y con qué ritmo. Workflows hace eso con tus funciones y servicios. Las tarjetas entran con un clic cada una. Un flujo podría llamar primero a una función y después a otra, pasándose los resultados. DICCIONARIO: citas oficiales. Workflows is a fully managed orchestration platform that executes services in an order that you define: a workflow. A workflow can hold state, retry, poll, or wait for up to a year. El curso añade que cada ejecución queda registrada y es observable. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
     },
     {
       "tipo": "hoja_de_ruta",
@@ -140,28 +138,27 @@
           "icono": "hub"
         }
       ],
-      "notas": "ESCENARIO: es una receta de cuatro movimientos y cada uno depende del anterior. No puedes dirigir una orquesta que todavía no tiene músicos. Primero habilitas lo necesario, luego despliegas las funciones, las pruebas una por una y al final escribes el flujo que las conecta. Las etapas entran con un clic cada una. DICCIONARIO: según el curso, el primer paso es habilitar las APIs de Cloud Run functions, de Workflows y de los demás servicios, y crear las cuentas de servicio necesarias. Las funciones son HTTP con disparador HTTP, para obtener las URL con las que se invocan. Es buena práctica probar en local antes de desplegar. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+      "notas": "ESCENARIO: son cuatro etapas y cada una depende de la anterior. No puedes dirigir una orquesta que todavía no tiene músicos. Primero habilitas lo necesario, luego despliegas las funciones, las pruebas una por una y al final escribes el flujo que las conecta. Las etapas entran con un clic cada una. DICCIONARIO: según el curso, el primer paso es habilitar las APIs de Cloud Run functions, de Workflows y de los demás servicios, y crear las cuentas de servicio necesarias. Las funciones son HTTP con disparador HTTP, para obtener las URL con las que se invocan. Es buena práctica probar en local antes de desplegar. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
     },
     {
       "tipo": "codigo_paso",
       "id": "c02-workflow-yaml",
       "subtema": "Definición",
-      "caso": true,
       "titular": "Un flujo en [[YAML]] llama a cada función con un paso y una URL",
       "archivo": "flujo.yaml",
       "lineas": [
-        "- reservar:",
+        "- fn-a:",
         "    call: http.get",
         "    args:",
-        "      url: https://us-central1-project.cloudfunctions.net/reservar",
+        "      url: https://us-central1-project.cloudfunctions.net/fn-a",
         "      query:",
-        "        entrada: general",
+        "        dato: ejemplo",
         "      auth:",
         "        type: OIDC",
-        "- cobrar:",
+        "- fn-b:",
         "    call: http.post",
         "    args:",
-        "      url: https://us-central1-project.cloudfunctions.net/cobrar",
+        "      url: https://us-central1-project.cloudfunctions.net/fn-b",
         "      auth:",
         "        type: OIDC"
       ],
@@ -188,10 +185,10 @@
           "desde": 9,
           "hasta": 14,
           "titulo": "El segundo paso",
-          "detalle": "Llama a cobrar con POST y la misma identidad."
+          "detalle": "Llama a fn-b con POST y la misma identidad."
         }
       ],
-      "notas": "ESCENARIO: es la partitura del director. Cada paso dice a quién llamar y cómo. Clic 1: un paso tiene un nombre y una llamada, aquí http.get. Clic 2: los argumentos, la dirección de la función y un parámetro de consulta. Clic 3: el bloque auth con type OIDC, sin él la función no sabe quién llama. Clic 4: el segundo paso usa http.post. La misma definición puede escribirse en JSON. Las funciones reservar y cobrar y el parámetro entrada son ejemplos de Boletería. La URL es la forma del ejemplo oficial, con el proyecto como marcador. DICCIONARIO: la página oficial muestra el paso con call http.get, args url y query, y auth con type OIDC, en YAML y en JSON. El parámetro audience es opcional, por defecto vale lo mismo que url. Si la url tiene rutas extra después de la raíz de la función, audience debe ser la URL raíz. Curso, el flujo de ejemplo llama a cfn1 con GET y a cfn2 con POST y pasa el resultado del primero al segundo. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+      "notas": "ESCENARIO: es la partitura del director. Cada paso dice a quién llamar y cómo. Clic 1: un paso tiene un nombre y una llamada, aquí http.get. Clic 2: los argumentos, la dirección de la función y un parámetro de consulta. Clic 3: el bloque auth con type OIDC, sin él la función no sabe quién llama. Clic 4: el segundo paso usa http.post. La misma definición puede escribirse en JSON. Las funciones fn-a y fn-b y el parámetro dato son nombres genéricos de ejemplo. La URL es la forma del ejemplo oficial, con el proyecto como marcador. DICCIONARIO: la página oficial muestra el paso con call http.get, args url y query, y auth con type OIDC, en YAML y en JSON. El parámetro audience es opcional, por defecto vale lo mismo que url. Si la url tiene rutas extra después de la raíz de la función, audience debe ser la URL raíz. Curso, el flujo de ejemplo llama a cfn1 con GET y a cfn2 con POST y pasa el resultado del primero al segundo. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
     },
     {
       "tipo": "tabla",
@@ -209,12 +206,12 @@
         [
           "http.get",
           "Pide datos con GET",
-          "reservar"
+          "fn-a"
         ],
         [
           "http.post",
           "Envía datos con POST",
-          "cobrar"
+          "fn-b"
         ],
         [
           "http.request",
@@ -228,7 +225,6 @@
       "tipo": "prediccion",
       "id": "c02-predict-role",
       "subtema": "Predice",
-      "caso": true,
       "titular": "Un flujo llama a una función, ¿qué rol necesita su cuenta de servicio?",
       "opciones": [
         {
@@ -249,7 +245,6 @@
       "tipo": "tarjetas",
       "id": "c02-workflow-roles",
       "subtema": "Permisos",
-      "caso": true,
       "titular": "El flujo necesita un rol de invocador y cada paso debe pedir [[identidad]]",
       "idea_clave": {
         "etiqueta": "Por defecto",
@@ -284,15 +279,14 @@
       "tipo": "caza_error",
       "id": "c02-workflow-auth-bug",
       "subtema": "Caza el error",
-      "caso": true,
       "titular": "Un paso sin [[auth]] llama a la función sin decir quién es",
       "archivo": "flujo.yaml",
       "pista": "La función exige identidad. Mira qué le falta al paso.",
       "lineas": [
-        "- cobrar:",
+        "- fn-b:",
         "    call: http.post",
         "    args:",
-        "      url: https://us-central1-project.cloudfunctions.net/cobrar"
+        "      url: https://us-central1-project.cloudfunctions.net/fn-b"
       ],
       "error": {
         "desde": 3,
@@ -308,13 +302,12 @@
         "titulo": "Añade el bloque auth",
         "detalle": "Con type OIDC el paso manda un token de identidad."
       },
-      "notas": "ESCENARIO: es llegar a una oficina con permiso, pero sin mostrar la credencial. El portero no sabe quién eres. Primero deja que busquen el error. Clic 1: los argumentos solo tienen la URL. Clic 2: el bloque auth con type OIDC. No necesitas decir qué error devuelve la función, basta saber que la petición no se identifica. La función cobrar es un ejemplo de Boletería. DICCIONARIO: la documentación indica que, para llamar a Cloud Run functions o Cloud Run, se usa OIDC para autenticar. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+      "notas": "ESCENARIO: es llegar a una oficina con permiso, pero sin mostrar la credencial. El portero no sabe quién eres. Primero deja que busquen el error. Clic 1: los argumentos solo tienen la URL. Clic 2: el bloque auth con type OIDC. No necesitas decir qué error devuelve la función, basta saber que la petición no se identifica. La función fn-b es un nombre genérico de ejemplo. DICCIONARIO: la documentación indica que, para llamar a Cloud Run functions o Cloud Run, se usa OIDC para autenticar. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
     },
     {
       "tipo": "flujo_eventos",
       "id": "c02-chain-flow",
       "subtema": "Encadenar",
-      "caso": true,
       "titular": "El resultado de la primera función viaja por el [[flujo]] hasta la segunda",
       "nodos": [
         {
@@ -325,15 +318,15 @@
         },
         {
           "id": "re",
-          "titulo": "reservar",
+          "titulo": "fn-a",
           "detalle": "Función HTTP",
-          "icono": "confirmation_number"
+          "icono": "functions"
         },
         {
           "id": "co",
-          "titulo": "cobrar",
+          "titulo": "fn-b",
           "detalle": "Función HTTP",
-          "icono": "payments"
+          "icono": "functions"
         }
       ],
       "eventos": [
@@ -341,22 +334,22 @@
           "desde": "wf",
           "hasta": "re",
           "evento": "GET",
-          "detalle": "pide reservar la entrada"
+          "detalle": "pide un dato"
         },
         {
           "desde": "re",
           "hasta": "wf",
           "evento": "resultado",
-          "detalle": "devuelve la reserva"
+          "detalle": "devuelve su respuesta"
         },
         {
           "desde": "wf",
           "hasta": "co",
           "evento": "POST",
-          "detalle": "envía la reserva a cobrar"
+          "detalle": "envía ese resultado"
         }
       ],
-      "notas": "ESCENARIO: el director da la entrada al primer músico, escucha lo que toca y se lo pasa al segundo. Clic 1: el flujo llama a reservar con GET. Clic 2: reservar devuelve su resultado al flujo. Clic 3: el flujo llama a cobrar con POST y le pasa ese resultado. Las funciones y la secuencia son un ejemplo de Boletería, igual que cfn1 y cfn2 del curso. DICCIONARIO: según el curso, las funciones cfn1 y cfn2 se invocan con GET y POST y el resultado de la primera se da como entrada a la segunda. El mismo flujo puede conectar una API externa REST y un servicio de Cloud Run, y el resultado del último es el resultado del flujo. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+      "notas": "ESCENARIO: el director da la entrada al primer músico, escucha lo que toca y se lo pasa al segundo. Clic 1: el flujo llama a fn-a con GET. Clic 2: fn-a devuelve su resultado al flujo. Clic 3: el flujo llama a fn-b con POST y le pasa ese resultado. Es la misma secuencia de cfn1 y cfn2 del curso, con nombres genéricos. DICCIONARIO: según el curso, las funciones cfn1 y cfn2 se invocan con GET y POST y el resultado de la primera se da como entrada a la segunda. El mismo flujo puede conectar una API externa REST y un servicio de Cloud Run, y el resultado del último es el resultado del flujo. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
     },
     {
       "tipo": "prediccion",
@@ -411,7 +404,6 @@
       "tipo": "tabla",
       "id": "c02-workflow-vs-trigger",
       "subtema": "Comparar",
-      "caso": true,
       "titular": "Un [[disparador]] despierta una función y un flujo dirige varias en orden",
       "encabezados": [
         "Aspecto",
@@ -436,12 +428,12 @@
           "Puede esperar hasta un año"
         ],
         [
-          "En Boletería",
-          "Archivo pagado crea la entrada",
-          "Reservar y luego cobrar"
+          "Ejemplo",
+          "Un archivo nuevo despierta una función",
+          "Dos funciones, una tras otra"
         ]
       ],
-      "notas": "ESCENARIO: el disparador es el timbre y el flujo es el director. El timbre solo avisa que algo pasó. El director decide el orden de una secuencia entera. Las filas entran solas. Ambos se combinan, un disparador de eventos puede incluso iniciar un flujo, aunque esa unión se ve en el módulo 02. DICCIONARIO: citas oficiales de Workflows, executes services in an order that you define y can hold state, retry, poll, or wait for up to a year. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+      "notas": "ESCENARIO: el disparador es un aviso y el flujo es el director. El aviso solo informa que algo pasó. El director decide el orden de una secuencia entera. Las filas entran solas. Ambos se combinan, un disparador de eventos puede incluso iniciar un flujo, aunque esa unión se ve en el módulo 02. DICCIONARIO: citas oficiales de Workflows, executes services in an order that you define y can hold state, retry, poll, or wait for up to a year. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
     },
     {
       "tipo": "anatomia_pregunta",

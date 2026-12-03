@@ -34,7 +34,7 @@
           "fase": "Redis",
           "horizonte": "Tarea 2",
           "color_hex": "#34A853",
-          "entregable": "Crea la base en memoria.",
+          "entregable": "Crea Memorystore para Redis.",
           "icono": "database"
         },
         {
@@ -194,7 +194,7 @@
             "  --redis-version=redis_6_x"
           ],
           "titulo": "Crear",
-          "detalle": "La opción size=2 da una instancia pequeña. Tarda unos minutos."
+          "detalle": "Una instancia de 2 GiB. Tarda unos minutos."
         },
         {
           "comando": "gcloud redis instances describe $REDIS_INSTANCE --region=$REGION",
@@ -258,8 +258,7 @@
       "archivo": "redis-pubsub/main.py",
       "lineas": [
         "import os, base64, json",
-        "import redis",
-        "import functions_framework",
+        "import redis, functions_framework",
         "",
         "redis_host = os.environ.get(\"REDISHOST\", \"localhost\")",
         "redis_port = int(os.environ.get(\"REDISPORT\", 6379))",
@@ -267,34 +266,34 @@
         "",
         "@functions_framework.cloud_event",
         "def addToRedis(cloud_event):",
-        "    datos = cloud_event.data[\"message\"][\"data\"]",
-        "    json_data_str = base64.b64decode(datos).decode()",
-        "    json_payload = json.loads(json_data_str)",
+        "    texto = base64.b64decode(",
+        "        cloud_event.data[\"message\"][\"data\"]).decode()",
+        "    json_payload = json.loads(texto)",
         "    id = json_payload[\"id\"]",
-        "    redis_client.set(id, json_data_str)"
+        "    redis_client.set(id, texto)"
       ],
       "focos": [
         {
-          "desde": 5,
-          "hasta": 7,
+          "desde": 4,
+          "hasta": 6,
           "titulo": "Dónde está Redis",
           "detalle": "Host y puerto salen de variables de entorno."
         },
         {
-          "desde": 9,
-          "hasta": 10,
+          "desde": 8,
+          "hasta": 9,
           "titulo": "Función de eventos",
           "detalle": "El decorador cloud_event recibe el evento."
         },
         {
-          "desde": 11,
-          "hasta": 13,
+          "desde": 10,
+          "hasta": 12,
           "titulo": "El mensaje",
           "detalle": "Viene en base64, se decodifica y se lee como JSON."
         },
         {
-          "desde": 14,
-          "hasta": 15,
+          "desde": 13,
+          "hasta": 14,
           "titulo": "Guardar",
           "detalle": "Usa el id como clave y el texto como valor."
         }
@@ -588,7 +587,7 @@
           "detalle": "Devuelve la página que dio la VM."
         }
       ],
-      "notas": "ESCENARIO: es un mensajero que toca la puerta de la dirección que le das y trae de vuelta lo que le dicen. Clic 1: es una función HTTP. Clic 2: la IP llega en la URL. Clic 3: hace la petición al servidor web de la VM. Clic 4: devuelve la página. Si le das la IP externa, funciona sola. Si le das la interna, necesita el pasillo. El código está recortado, el laboratorio además atrapa un error al conectar. requirements.txt, functions-framework==3.2.0, Werkzeug==2.3.7, flask==2.1.3 y requests==2.28.1. DICCIONARIO: tarea 6 del laboratorio, carpeta vm-http. Documentación: https://docs.cloud.google.com/functions/docs/writing . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+      "notas": "ESCENARIO: la función llama a la dirección que le das y devuelve lo que responde esa puerta. Clic 1: es una función HTTP. Clic 2: la IP llega en la URL. Clic 3: hace la petición al servidor web de la VM. Clic 4: devuelve la página. Si le das la IP externa, funciona sola. Si le das la interna, necesita entrar por el pasillo interior de la VPC. El código está recortado, el laboratorio además atrapa un error al conectar. requirements.txt, functions-framework==3.2.0, Werkzeug==2.3.7, flask==2.1.3 y requests==2.28.1. DICCIONARIO: tarea 6 del laboratorio, carpeta vm-http. Documentación: https://docs.cloud.google.com/functions/docs/writing . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
     },
     {
       "tipo": "prediccion",
@@ -609,7 +608,7 @@
         }
       ],
       "explicacion": "Por defecto una función llega a direcciones públicas, así que la IP externa responde. La IP interna se agota porque la función no entra a tu red privada.",
-      "notas": "ESCENARIO: el mensajero sale por la calle. Puede tocar la puerta pública de la VM, pero no la del pasillo interior. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: frase del laboratorio, By default, Cloud Run functions can access public external IPs or URLs. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+      "notas": "ESCENARIO: la función solo sale por la calle. Llega a la puerta pública de la VM, pero no a la del pasillo interior. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: frase del laboratorio, By default, Cloud Run functions can access public external IPs or URLs. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
     },
     {
       "tipo": "terminal_paso",
@@ -647,7 +646,7 @@
           "detalle": "Se agota a los 10 segundos."
         }
       ],
-      "notas": "ESCENARIO: primera prueba del mensajero sin la llave del pasillo. Clic 1: despliegas vm-connector sin conector, con un tiempo máximo de 10 segundos. Antes de probar, el laboratorio guarda la URL con FUNCTION_URI=$(gcloud functions describe vm-connector --region $REGION --format=value(url)). Clic 2: con la IP externa la VM responde su página. Clic 3: con la IP interna la llamada se agota y muestra upstream request timeout. Es lo que predijiste. DICCIONARIO: tarea 6 del laboratorio, subtareas Deploy the Cloud Run function y Test the Cloud Run function. Cita del laboratorio, The function times out after approximately 10 seconds since by default your function cannot access the VM on its internal IP address. Las salidas son las del laboratorio. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+      "notas": "ESCENARIO: primera prueba sin entrada al pasillo interior. Clic 1: despliegas vm-connector sin conector, con un tiempo máximo de 10 segundos. Antes de probar, el laboratorio guarda la URL con FUNCTION_URI=$(gcloud functions describe vm-connector --region $REGION --format=value(url)). Clic 2: con la IP externa la VM responde su página. Clic 3: con la IP interna la llamada se agota y muestra upstream request timeout. Es lo que predijiste. DICCIONARIO: tarea 6 del laboratorio, subtareas Deploy the Cloud Run function y Test the Cloud Run function. Cita del laboratorio, The function times out after approximately 10 seconds since by default your function cannot access the VM on its internal IP address. Las salidas son las del laboratorio. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
     },
     {
       "tipo": "terminal_paso",
@@ -717,12 +716,12 @@
         {
           "etiqueta": "Tarea 6",
           "titulo": "Connect to a VM instance from an HTTP function",
-          "detalle": "20 puntos.",
+          "detalle": "20 puntos. Antes de redesplegar, desactiva y reactiva la API de Cloud Functions.",
           "color_hex": "#1A73E8",
           "icono": "storage"
         }
       ],
-      "notas": "ESCENARIO: es tu lista de revisión antes de hacer el laboratorio real en Google Skills. Sigue este orden. Tareas 1 y 2, y pulsa el primer Check my progress. La instancia de Redis tarda unos minutos, mientras tanto haz la tarea 3, y vuelve a las variables de la tarea 2 cuando esté lista. Tarea 3, segundo punto. Tarea 4, tercero. Tarea 5, cuarto. Tarea 6, quinto. Cada punto vale 20 y suman 100. Antes de empezar, entra con una ventana de incógnito y las credenciales del laboratorio. No hay pausa y End Lab borra todo, así que no lo pulses hasta terminar. Si un despliegue falla por permisos, espera unos minutos y repite. En la tarea 6, sigue el texto del laboratorio tal como aparece. DICCIONARIO: los cinco puntos de control, con estos nombres, aparecen en el resumen del laboratorio 621687 y valen 20 cada uno. Última prueba del laboratorio, 11 de noviembre de 2026. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+      "notas": "ESCENARIO: es tu lista de revisión antes de hacer el laboratorio real en Google Skills. Sigue este orden. Tareas 1 y 2, y pulsa el primer Check my progress. La instancia de Redis tarda unos minutos, mientras tanto haz la tarea 3, y vuelve a las variables de la tarea 2 cuando esté lista. Tarea 3, segundo punto. Tarea 4, tercero. Tarea 5, cuarto. Tarea 6, quinto. Cada punto vale 20 y suman 100. Antes de empezar, entra con una ventana de incógnito y las credenciales del laboratorio. No hay pausa y End Lab borra todo, así que no lo pulses hasta terminar. Si un despliegue falla por permisos, espera unos minutos y repite. En la tarea 6, antes de redesplegar con el conector, el laboratorio pide desactivar y volver a activar la API de Cloud Functions. Hazlo tal como está escrito, no es un paso del producto. DICCIONARIO: los cinco puntos de control, con estos nombres, aparecen en el resumen del laboratorio 621687 y valen 20 cada uno. Última prueba del laboratorio, 11 de noviembre de 2026. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
     },
     {
       "tipo": "repaso",

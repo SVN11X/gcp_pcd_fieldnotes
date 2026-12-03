@@ -64,56 +64,55 @@
       "tipo": "flujo_eventos",
       "id": "c02-one-trigger",
       "subtema": "Una regla",
-      "caso": true,
       "disposicion": "estrella",
       "titular": "Un evento puede despertar varias funciones, pero cada función tiene un solo [[disparador]]",
       "nodos": [
         {
           "id": "ev",
-          "titulo": "Pedido pagado",
+          "titulo": "Archivo nuevo",
           "detalle": "Mismo evento",
           "icono": "cloud_upload"
         },
         {
-          "id": "ce",
-          "titulo": "crear-entrada",
-          "detalle": "Crea la entrada",
-          "icono": "qr_code"
+          "id": "fa",
+          "titulo": "Función A",
+          "detalle": "Primer trabajo",
+          "icono": "functions"
         },
         {
-          "id": "co",
-          "titulo": "enviar-correo",
-          "detalle": "Avisa al comprador",
-          "icono": "description"
+          "id": "fb",
+          "titulo": "Función B",
+          "detalle": "Segundo trabajo",
+          "icono": "functions"
         },
         {
-          "id": "cv",
-          "titulo": "contar-ventas",
-          "detalle": "Suma al panel",
-          "icono": "payments"
+          "id": "fc",
+          "titulo": "Función C",
+          "detalle": "Tercer trabajo",
+          "icono": "functions"
         }
       ],
       "eventos": [
         {
           "desde": "ev",
-          "hasta": "ce",
+          "hasta": "fa",
           "evento": "mismo aviso",
-          "detalle": "función 1"
+          "detalle": "disparador de A"
         },
         {
           "desde": "ev",
-          "hasta": "co",
+          "hasta": "fb",
           "evento": "mismo aviso",
-          "detalle": "función 2"
+          "detalle": "disparador de B"
         },
         {
           "desde": "ev",
-          "hasta": "cv",
+          "hasta": "fc",
           "evento": "mismo aviso",
-          "detalle": "función 3"
+          "detalle": "disparador de C"
         }
       ],
-      "notas": "ESCENARIO: es un aviso de correo que llega a tres oficinas a la vez. Cada oficina tiene su propia copia del aviso y la lee por su cuenta. Lo que no puedes hacer es que una sola oficina reciba avisos de dos casilleros distintos. En Boletería, el archivo de un pedido pagado puede despertar a crear-entrada y, si quieres, a otras funciones. enviar-correo y contar-ventas son ejemplos inventados para este caso. Cada clic dibuja una flecha desde el evento hacia una función. DICCIONARIO: cita oficial, You cannot bind the same function to more than one trigger at a time, but you can have the same event cause multiple functions to execute by deploying multiple functions with the same trigger settings. El curso dice lo mismo. Documentación: https://docs.cloud.google.com/run/docs/function-triggers"
+      "notas": "ESCENARIO: es un aviso de correo que llega a tres oficinas a la vez. Cada oficina tiene su propia copia del aviso y la lee por su cuenta. Lo que no puedes hacer es que una sola oficina reciba avisos de dos casilleros distintos. Cada clic dibuja una flecha desde el evento hacia una función. Las tres funciones son genéricas, sirven para cualquier proyecto. DICCIONARIO: cita oficial, You cannot bind the same function to more than one trigger at a time, but you can have the same event cause multiple functions to execute by deploying multiple functions with the same trigger settings. El curso dice lo mismo. Documentación: https://docs.cloud.google.com/run/docs/function-triggers"
     },
     {
       "tipo": "prediccion",
@@ -189,7 +188,7 @@
       "pasos": [
         {
           "comando": [
-            "gcloud functions deploy vender --gen2 --runtime=python313 \\",
+            "gcloud functions deploy vender --gen2 --runtime=python314 \\",
             "  --region=$REGION --source=. --entry-point=vender \\",
             "  --trigger-http"
           ],
@@ -198,7 +197,7 @@
         },
         {
           "comando": [
-            "gcloud functions deploy crear-entrada --gen2 --runtime=python313 \\",
+            "gcloud functions deploy crear-entrada --gen2 --runtime=python314 \\",
             "  --region=$REGION --source=. --entry-point=crear_entrada \\",
             "  --trigger-bucket=$BUCKET --trigger-location=$REGION"
           ],
@@ -207,7 +206,7 @@
         },
         {
           "comando": [
-            "gcloud functions deploy addToRedis --runtime=python313 \\",
+            "gcloud functions deploy addToRedis --runtime=python314 \\",
             "  --region=$REGION --source=. --entry-point=addToRedis \\",
             "  --trigger-topic=$TOPIC"
           ],
@@ -215,7 +214,7 @@
           "detalle": "Cada mensaje publicado dispara la función."
         }
       ],
-      "notas": "ESCENARIO: es elegir qué timbre conectas a la función. Los tres comandos son iguales salvo la última bandera. Clic 1: trigger-http crea una URL. Clic 2: trigger-bucket vigila un bucket y corre cuando un objeto se crea o se sobrescribe. Clic 3: trigger-topic corre con cada mensaje publicado en un tema. La documentación no muestra una salida de estos comandos, por eso no se pinta ninguna. DICCIONARIO: la referencia de gcloud functions deploy pide una de estas opciones al crear una función nueva, trigger-topic, trigger-bucket, trigger-http, trigger-event con trigger-resource, o trigger-event-filters. trigger-topic, cita, Every message published in this topic will trigger function execution with message contents passed as input data. trigger-bucket, cita, Trigger the function when an object is created or overwritten in the specified Cloud Storage bucket. La bandera trigger-location, cita, The location of the trigger, which must be a region or multi-region where the relevant events originate. Con gcloud run deploy el disparador de eventos se crea después, con gcloud eventarc triggers create, lo verás en el siguiente bloque. NOTA DEL CURSO: dice que los disparadores se indican al desplegar, y con gcloud run deploy se crean después. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy y https://docs.cloud.google.com/run/docs/function-triggers"
+      "notas": "ESCENARIO: es elegir qué timbre conectas a la función. Los tres comandos son iguales salvo la última bandera. Clic 1: trigger-http crea una URL. Clic 2: trigger-bucket vigila un bucket y corre cuando un objeto se crea o se sobrescribe. Clic 3: trigger-topic corre con cada mensaje publicado en un tema. La documentación no muestra una salida de estos comandos, por eso no se pinta ninguna. DICCIONARIO: la referencia de gcloud functions deploy pide una de estas opciones al crear una función nueva, trigger-topic, trigger-bucket, trigger-http, trigger-event con trigger-resource, o trigger-event-filters. trigger-topic, cita, Every message published in this topic will trigger function execution with message contents passed as input data. trigger-bucket, cita, Trigger the function when an object is created or overwritten in the specified Cloud Storage bucket. La bandera trigger-location, cita, The location of the trigger, which must be a region or multi-region where the relevant events originate. Con gcloud run deploy el disparador de eventos se crea después, con gcloud eventarc triggers create, como verás en el siguiente bloque. NOTA DEL CURSO: dice que los disparadores se indican al desplegar, y con gcloud run deploy se crean después. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy y https://docs.cloud.google.com/run/docs/function-triggers"
     },
     {
       "tipo": "capas",
@@ -439,13 +438,12 @@
         "titulo": "Nombra el origen",
         "detalle": "La cabecera lleva el origen de quien llama, no el de la función."
       },
-      "notas": "ESCENARIO: es una lista de invitados. El asterisco dice que entra cualquiera, y tú querías solo a los de una casa. Primero deja que busquen el error con la pista. Clic 1: marca la cabecera con el asterisco. Clic 2: el origen exacto de la página que llama. La cabecera nombra el origen de quien llama, no el dominio de la función, y no admite comodines como https://*.example.com. Es la lógica de la pregunta 129 del banco. La función guardar es un nombre de ejemplo. DICCIONARIO: cita oficial, To allow cross-origin requests to your function, set the Access-Control-Allow-Origin header as appropriate on your HTTP response. Valores permitidos según la referencia de MDN, un asterisco, un origen o null. Documentación: https://docs.cloud.google.com/run/docs/write-http-functions y https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin"
+      "notas": "ESCENARIO: el asterisco dice que entra cualquiera, y tú querías aceptar solo a una página. Primero deja que busquen el error con la pista. Clic 1: marca el valor con el asterisco. Clic 2: el origen exacto de la página que llama. La cabecera nombra el origen de quien llama, no el dominio de la función, y no admite comodines como https://*.example.com. Es la lógica de la pregunta 129 del banco. La función guardar es un nombre de ejemplo. DICCIONARIO: cita oficial, To allow cross-origin requests to your function, set the Access-Control-Allow-Origin header as appropriate on your HTTP response. Valores permitidos según la referencia de MDN, un asterisco, un origen o null. Documentación: https://docs.cloud.google.com/run/docs/write-http-functions y https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin"
     },
     {
       "tipo": "flujo_eventos",
       "id": "c02-load-balancer",
       "subtema": "Una URL, varias funciones",
-      "caso": true,
       "mas_alla": true,
       "disposicion": "estrella",
       "titular": "Un [[balanceador de carga]] reparte las rutas de un dominio entre varias funciones",
@@ -457,45 +455,45 @@
           "icono": "call_split"
         },
         {
-          "id": "ve",
-          "titulo": "vender",
+          "id": "st",
+          "titulo": "students",
           "detalle": "Backend propio",
-          "icono": "confirmation_number"
+          "icono": "functions"
         },
         {
-          "id": "pg",
-          "titulo": "ver-cupos",
+          "id": "te",
+          "titulo": "teachers",
           "detalle": "Backend propio",
-          "icono": "payments"
+          "icono": "functions"
         },
         {
-          "id": "va",
-          "titulo": "validar-puerta",
+          "id": "cl",
+          "titulo": "classes",
           "detalle": "Backend propio",
-          "icono": "qr_code"
+          "icono": "functions"
         }
       ],
       "eventos": [
         {
           "desde": "lb",
-          "hasta": "ve",
-          "evento": "ruta /entradas",
+          "hasta": "st",
+          "evento": "ruta /students",
           "detalle": "backend 1"
         },
         {
           "desde": "lb",
-          "hasta": "pg",
-          "evento": "ruta /cupos",
+          "hasta": "te",
+          "evento": "ruta /teachers",
           "detalle": "backend 2"
         },
         {
           "desde": "lb",
-          "hasta": "va",
-          "evento": "ruta /puerta",
+          "hasta": "cl",
+          "evento": "ruta /classes",
           "detalle": "backend 3"
         }
       ],
-      "notas": "ESCENARIO: es la recepción de un edificio. Todos llegan a la misma puerta y el recepcionista los manda al piso según lo que piden. Boletería tendría un solo dominio y tres rutas, cada ruta con su función. ver-cupos es una función inventada para este ejemplo. Cada función es un backend aparte, conectado con un grupo de destinos sin servidor llamado serverless NEG. Cada clic dibuja una ruta. Las rutas son un ejemplo propio. Esta idea responde la pregunta 212 del banco, tres rutas, tres funciones y un balanceador HTTPS. Tres funciones expuestas sin balanceador tienen tres direcciones distintas y no son tres rutas de un dominio. DICCIONARIO: un serverless NEG permite usar Cloud Run functions como backend de un balanceador de aplicaciones. Cita, URL maps are used by Application Load Balancers to set up URL-based routing of requests to the appropriate backend services. Caso de uso, Map a single URL to multiple serverless functions or services that serve at the same domain. Documentación: https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts"
+      "notas": "ESCENARIO: es la recepción de un edificio. Todos llegan a la misma puerta y el recepcionista los manda al piso según lo que piden. Un solo dominio y tres rutas, cada ruta con su función. Cada función es un backend aparte, conectado con un grupo de destinos sin servidor llamado serverless NEG. Cada clic dibuja una ruta. Las rutas son las de la pregunta 212 del banco, tres rutas, tres funciones y un balanceador HTTPS. Tres funciones expuestas sin balanceador tienen tres direcciones distintas y no son tres rutas de un dominio. En Boletería solo vender y pago-confirmado son públicas. validar-puerta es privada y solo la llama la cuenta de servicio del lector de la puerta, por eso no va detrás de una ruta pública. DICCIONARIO: un serverless NEG permite usar Cloud Run functions como backend de un balanceador de aplicaciones. Cita, URL maps are used by Application Load Balancers to set up URL-based routing of requests to the appropriate backend services. Caso de uso, Map a single URL to multiple serverless functions or services that serve at the same domain. Documentación: https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts"
     },
     {
       "tipo": "anatomia_pregunta",
@@ -537,11 +535,11 @@
       "id": "c02-trigger-summary",
       "subtema": "Resumen",
       "caso": true,
-      "titular": "Cada disparador responde a algo distinto, y Boletería usa varios",
+      "titular": "Cada [[disparador]] responde a algo distinto, y Boletería usa dos de ellos",
       "encabezados": [
         "Disparador",
         "Qué lo activa",
-        "En Boletería"
+        "Ejemplo"
       ],
       "col_destacada": 0,
       "filas": [
@@ -553,7 +551,7 @@
         [
           "Pub/Sub",
           "Un mensaje en un tema",
-          "Un aviso de venta"
+          "Un mensaje de aviso"
         ],
         [
           "Cloud Storage",
@@ -563,7 +561,7 @@
         [
           "Firestore",
           "Un documento creado o cambiado",
-          "Una orden nueva"
+          "Un documento de orden nuevo"
         ],
         [
           "Audit Logs",
@@ -571,7 +569,7 @@
           "Un cambio de configuración"
         ]
       ],
-      "notas": "ESCENARIO: es la hoja de referencia del bloque, una fila por cada timbre que puedes instalar. Cada fila entra sola. Léela de izquierda a derecha y pregúntate cuál usarías. Las dos últimas filas son ejemplos de uso, los eventos de Firestore y de Audit Logs se estudian en el siguiente bloque. DICCIONARIO: el curso describe disparadores HTTP, de Pub/Sub, de Cloud Storage, de Firestore y de Firebase. Los eventos de Cloud Audit Logs aparecen entre las fuentes de Eventarc. Documentación: https://docs.cloud.google.com/run/docs/function-triggers y https://docs.cloud.google.com/eventarc/standard/docs/overview"
+      "notas": "ESCENARIO: es la hoja de referencia del bloque, una fila por cada timbre que puedes instalar. Cada fila entra sola. Léela de izquierda a derecha y pregúntate cuál usarías. En Boletería, vender es el ejemplo HTTP y crear-entrada el de Cloud Storage. Las otras filas son ejemplos genéricos, los eventos de Firestore y de Audit Logs se ven en el siguiente bloque. DICCIONARIO: el curso describe disparadores HTTP, de Pub/Sub, de Cloud Storage, de Firestore y de Firebase. Los eventos de Cloud Audit Logs aparecen entre las fuentes de Eventarc. Documentación: https://docs.cloud.google.com/run/docs/function-triggers y https://docs.cloud.google.com/eventarc/standard/docs/overview"
     }
   ],
   "quiz": []
