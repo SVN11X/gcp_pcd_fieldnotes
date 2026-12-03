@@ -199,15 +199,16 @@
       },
       "arreglo": {
         "lineas": [
+          "import threading",
+          "candado = threading.Lock()",
           "    with candado:",
           "        vendidas = vendidas + 1",
-          "        numero = vendidas",
-          "    return f\"Entrada {numero}\""
+          "        return f\"Entrada {vendidas}\""
         ],
         "titulo": "Protege el cambio",
-        "detalle": "Con un bloqueo global, una petición a la vez cambia el contador."
+        "detalle": "Arriba del archivo creas el candado. Dentro de vender, with deja pasar una petición a la vez."
       },
-      "notas": "ESCENARIO: recuerda la caja de supermercado del capítulo 1. Si dos clientes pagan a la vez y la caja mezcla sus cuentas, el total sale mal. Un bloqueo, o lock, hace que solo una petición toque el contador a la vez. Primero deja que busquen. Clic 1: marca el contador compartido. Clic 2: lo protege con un candado. DICCIONARIO: cita oficial, If you use mutable global variables in a service that serves multiple requests at the same time, make sure to use locks or mutexes to prevent race conditions. https://docs.cloud.google.com/run/docs/tips/general El curso dice que con concurrencia tu código debe ser seguro, porque Cloud Run functions no aísla las peticiones. Un contador en memoria vale solo para esa instancia, así que es un ejemplo de la técnica y no un diseño de numeración real. En el ejemplo se omiten el import de threading y la línea candado = threading.Lock() junto a la variable global."
+      "notas": "ESCENARIO: recuerda la caja de supermercado del capítulo 1. Si dos clientes pagan a la vez y la caja mezcla sus cuentas, el total sale mal. Un bloqueo, o lock, hace que solo una petición toque el contador a la vez. Primero deja que busquen. Clic 1: marca el contador compartido. Clic 2: lo protege con un candado. DICCIONARIO: cita oficial, If you use mutable global variables in a service that serves multiple requests at the same time, make sure to use locks or mutexes to prevent race conditions. https://docs.cloud.google.com/run/docs/tips/general El curso dice que con concurrencia tu código debe ser seguro, porque Cloud Run functions no aísla las peticiones. Un contador en memoria vale solo para esa instancia, así que es un ejemplo de la técnica y no un diseño de numeración real. Las dos primeras líneas del arreglo van arriba del archivo, junto a la variable global. El return va dentro del with, así el número que devuelves es el que sumó esta petición."
     },
     {
       "tipo": "tabla",
@@ -363,10 +364,10 @@
         },
         {
           "pregunta": "¿Dónde lo repasas?",
-          "respuesta": "En c03-runtime-sa y c01-runtime-identity."
+          "respuesta": "En las láminas {lamina:c03-runtime-sa} y {lamina:c01-runtime-identity}."
         }
       ],
-      "notas": "ESCENARIO: la cuenta de ejecución no es tema de este capítulo, solo se repasa. Está en c03-runtime-sa y c01-runtime-identity. Tapa la respuesta y contesta. DICCIONARIO: citas oficiales, If not provided, the function will use the project's default service account for Compute Engine. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy User-managed service account (recommended): You manually create this service account and determine the most minimal set of permissions that the service account needs. https://docs.cloud.google.com/run/docs/securing/service-identity"
+      "notas": "ESCENARIO: la cuenta de ejecución no es tema de este capítulo, solo se repasa. Está en las láminas {lamina:c03-runtime-sa} y {lamina:c01-runtime-identity}. Tapa la respuesta y contesta. DICCIONARIO: citas oficiales, If not provided, the function will use the project's default service account for Compute Engine. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy User-managed service account (recommended): You manually create this service account and determine the most minimal set of permissions that the service account needs. https://docs.cloud.google.com/run/docs/securing/service-identity"
     }
   ],
   "quiz": []
