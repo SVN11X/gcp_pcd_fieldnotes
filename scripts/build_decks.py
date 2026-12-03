@@ -420,7 +420,15 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
 # ---------------------------------------------------------------------------
 
 HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo",
-               "desde", "hasta", "disposicion", "mas_alla", "caso", "progreso", "correcta", "actual", "total", "minutos"}
+               "desde", "hasta", "disposicion", "mas_alla", "caso", "progreso", "correcta", "actual", "total", "minutos", "glossary_exclude"}
+
+URL_RE = re.compile(r"https?://\S+")
+PATH_RE = re.compile(r"(?<![A-Za-z0-9_:])/[A-Za-z0-9._/-]+")
+CLOUD_RUN_CONTEXT_RE = re.compile(r"\b(?:Cloud\s+Run|gcloud\s+run|docker\s+run)\b|run\.app", re.IGNORECASE)
+NON_K8S_SERVICE_RE = re.compile(
+    r"\b(?:Cloud\s+Run\s+services?|gcloud\s+(?:run\s+)?services|managed\s+services|self-service)\b",
+    re.IGNORECASE,
+)
 
 
 def visible_text(lam: dict[str, Any]) -> str:
@@ -448,8 +456,29 @@ def term_variants(name: str) -> list[str]:
     return [v.strip() for v in re.split(r"\s*/\s*", name) if v.strip()]
 
 
-def mentions(name: str, text: str) -> bool:
-    return any(re.search(rf"(?<![\w]){re.escape(v)}(?![\w])", text, re.IGNORECASE) for v in term_variants(name))
+def mask_for_term(variant: str, text: str) -> str:
+    """Strip URLs, paths and misleading multi-word phrases before checking a glossary term."""
+    cleaned = URL_RE.sub(" ", text)
+    cleaned = PATH_RE.sub(" ", cleaned)
+    if variant.upper() == "RUN":
+        cleaned = CLOUD_RUN_CONTEXT_RE.sub(" ", cleaned)
+    if variant.lower() == "service":
+        cleaned = NON_K8S_SERVICE_RE.sub(" ", cleaned)
+    return cleaned
+
+
+def mentions(name: str, text: str, excluded: list[str] | tuple[str, ...] | set[str] | None = None) -> bool:
+    variants = term_variants(name)
+    if excluded:
+        excl = {str(e).strip().lower() for e in excluded if str(e).strip()}
+        if name.strip().lower() in excl or any(v.lower() in excl for v in variants):
+            return False
+    for v in variants:
+        cleaned = mask_for_term(v, text)
+        flags = 0 if (v.isupper() and len(v) >= 2) else re.IGNORECASE
+        if re.search(rf"(?<![\w]){re.escape(v)}(?![\w])", cleaned, flags):
+            return True
+    return False
 
 
 def is_acronym_term(name: str) -> bool:
@@ -492,7 +521,8 @@ def place_terms(laminas: list[dict[str, Any]], terms: list[dict[str, Any]]) -> t
         if lam["tipo"] in ("portada", "cierre"):
             continue
         text = visible_text(lam)
-        new = [n for n in order if n not in defined and n not in dropped and mentions(n, text)]
+        excluded = lam.get("glossary_exclude") or []
+        new = [n for n in order if n not in defined and n not in dropped and mentions(n, text, excluded=excluded)]
         if len(new) > 3:
             acronyms = [n for n in new if is_acronym_term(n)]
             words = [n for n in new if n not in acronyms]
@@ -1055,14 +1085,83 @@ def write_report(deck: str, title: str, prs: Any, quiz_index: list[dict[str, Any
     return out
 
 
-def lint(template: Path, pptx: Path) -> list[str]:
+R2_EARLY_RE = re.compile(r"^\[R2\] lámina (\d+): '([^']+)' aparece por primera vez en la lámina (\d+): su nota debe ir allí$")
+
+
+def render_with_context_glossary(gl: Any, spec: dict[str, Any]) -> Any:
+    """Render spec using context-aware glossary matching and slide-level glossary_exclude without altering the template."""
+    orig_fn = getattr(gl, "first_mention_footnotes", None)
+    orig_svt = getattr(gl, "slide_visible_text", None)
+    orig_tit = getattr(gl, "term_in_text", None)
+    if orig_fn is None or orig_svt is None or orig_tit is None:
+        return gl.render_deck(spec)
+    state: dict[str, list[str]] = {"exclude": []}
+    by_slide_id: dict[int, list[str]] = {}
+
+    def wrapped_footnotes(deck: Any) -> Any:
+        by_slide_id.clear()
+        for lam, slide in getattr(deck, "slides", []):
+            by_slide_id[slide.slide_id] = list(lam.get("glossary_exclude") or [])
+        return orig_fn(deck)
+
+    def wrapped_svt(slide: Any, footnotes: bool = True) -> str:
+        state["exclude"] = by_slide_id.get(slide.slide_id, [])
+        return orig_svt(slide, footnotes=footnotes)
+
+    def wrapped_tit(term: str, text: str) -> bool:
+        return mentions(term, text, excluded=state["exclude"])
+
+    gl.first_mention_footnotes = wrapped_footnotes
+    gl.slide_visible_text = wrapped_svt
+    gl.term_in_text = wrapped_tit
+    try:
+        return gl.render_deck(spec)
+    finally:
+        gl.first_mention_footnotes = orig_fn
+        gl.slide_visible_text = orig_svt
+        gl.term_in_text = orig_tit
+
+
+def _filter_false_r2_errors(raw_errors: list[str], prs: Any, ux_lint: Any, gl: Any | None, spec: dict[str, Any] | None) -> list[str]:
+    """Drop R2 false-positive 'first seen' errors caused by URLs, paths, Cloud Run -> RUN, or glossary_exclude."""
+    slide_infos = [ux_lint.SlideInfo(idx, s) for idx, s in enumerate(prs.slides, 1)]
+    excludes: list[list[str]] = []
+    if spec is not None and gl is not None and hasattr(gl, "expand_quiz"):
+        for lam in spec.get("laminas", []):
+            for _ in gl.expand_quiz([lam]):
+                excludes.append(list(lam.get("glossary_exclude") or []))
+    kept: list[str] = []
+    for err in raw_errors:
+        m = R2_EARLY_RE.match(err)
+        if not m:
+            kept.append(err)
+            continue
+        placed_idx, term = int(m.group(1)), m.group(2)
+        first_real = next(
+            (
+                j.idx
+                for j in slide_infos
+                if j.kind != "cover"
+                and j.layout != "M12_Decision_Closure"
+                and mentions(term, j.content_text(), excluded=excludes[j.idx - 1] if j.idx - 1 < len(excludes) else None)
+            ),
+            None,
+        )
+        if first_real == placed_idx:
+            continue
+        kept.append(err)
+    return kept
+
+
+def lint(template: Path, pptx: Path, spec: dict[str, Any] | None = None, gl: Any | None = None) -> list[str]:
     sys.path.insert(0, str(template / "scripts"))
     import ux_lint  # noqa: E402
     import validate_repo  # noqa: E402
     from pptx import Presentation
 
     prs = Presentation(str(pptx))
-    errors = [f"linter UX {e}" for e in ux_lint.lint_presentation(prs, pptx.name).errors]
+    filtered = _filter_false_r2_errors(ux_lint.lint_presentation(prs, pptx.name).errors, prs, ux_lint, gl, spec)
+    errors = [f"linter UX {e}" for e in filtered]
     validate_repo.check_forbidden_slide_chars(prs, pptx, errors)
     validate_repo.check_metatext(prs, pptx, errors)
     return errors
@@ -1110,6 +1209,7 @@ def main() -> int:
     parser.add_argument("--chapter", type=int, help="Genera solo este capítulo (para revisar un capítulo rápido).")
     parser.add_argument("--out", type=Path, default=None, help="Carpeta de salida. Con --only es el archivo .pptx de salida.")
     parser.add_argument("--check", action="store_true", help="Solo revisa el contenido, sin renderizar.")
+    parser.add_argument("--lint", action="store_true", help="Corre el linter estático rápido (lint_deck.py), sin renderizar.")
     parser.add_argument("--no-report", action="store_true", help="No escribe docs/reports/.")
     parser.add_argument("--where", help="Localiza láminas por número, por ejemplo 17,42: mazo, capítulo, bloque, archivo, id, tipo y titular. No renderiza.")
     parser.add_argument("--show", help="Como --where, y además imprime los campos fuente de cada lámina sin las notas. No renderiza.")
@@ -1148,6 +1248,19 @@ def main() -> int:
     if (args.where or args.show or args.answers or args.probe or args.terms or args.changed or args.wraps) and len(dirs) > 1:
         print("Indica el mazo con --deck: los números de lámina son de un solo mazo.", file=sys.stderr)
         return 1
+    if args.lint:
+        import lint_deck as ld  # noqa: E402
+
+        total_errors = 0
+        for d in dirs:
+            errs, warns = ld.lint_deck(d, bank, assets)
+            total_errors += len(errs)
+            for e in errs:
+                print(f"ERROR {e}")
+            for w in warns:
+                print(f"AVISO {w}")
+            print(f"{d.name}: {len(errs)} errores, {len(warns)} avisos.")
+        return 1 if total_errors else 0
     if args.where or args.show:
         raw = args.where or args.show
         try:
@@ -1210,7 +1323,7 @@ def main() -> int:
         if part is None:
             return 1
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        prs = gl.render_deck(part)
+        prs = render_with_context_glossary(gl, part)
         prs.save(str(args.out))
         print(f"{args.out}: {len(prs.slides)} láminas")
         if args.png:
@@ -1240,7 +1353,7 @@ def main() -> int:
         else:
             out_pptx = raw_out / f"{dirs[0].name}-changed.pptx"
         out_pptx.parent.mkdir(parents=True, exist_ok=True)
-        prs = gl.render_deck(part)
+        prs = render_with_context_glossary(gl, part)
         prs.save(str(out_pptx))
         cover_count = sum(1 for lam in spec["laminas"] if lam["tipo"] in ("portada", "agenda"))
         start = cover_count + 2
@@ -1286,9 +1399,10 @@ def main() -> int:
         name = deck_dir.name if not args.chapter else f"{deck_dir.name}-cap{args.chapter:02d}"
         out = args.out / f"{name}.pptx"
         out.parent.mkdir(parents=True, exist_ok=True)
-        prs = gl.render_deck(resolve_slide_refs(spec, gl, bank, assets))
+        resolved_spec = resolve_slide_refs(spec, gl, bank, assets)
+        prs = render_with_context_glossary(gl, resolved_spec)
         prs.save(str(out))
-        problems = lint(template, out)
+        problems = lint(template, out, spec=resolved_spec, gl=gl)
         print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {len(prs.slides)} láminas, {len(quiz_index)} preguntas, {len(problems)} errores")
         print_problems(problems, name)
         failed += len(problems)

@@ -71,7 +71,7 @@ Review and editing tools: `--show 12,34` prints where each slide comes from and 
 - Give an `id` to every slide a quiz can point to, `cNN-short-name` in English kebab-case, for example `c03-gcs-signed-urls`.
 - To send the reader to another slide, write `lámina {lamina:c03-gcs-signed-urls}` in the slide text or the notes, or `lámina {lamina:02-orchestration:c02-eventarc-origin}` for a slide in another deck. The build prints the slide number there. A bare slide id in slide text fails `--check`, since it would print as is, and writing a slide number by hand (such as `lámina 75`) prints a warning.
 - Spanish, active voice, no exclamation marks. Never use `;`, `—`, `•`, `·`, `~`, single quotes or the word "cómputo" on a slide. Keep official product names in English.
-- Acronyms and English concepts go in `terminos` with a short Spanish definition. The template prints each one as a footnote the first time it appears, at most 3 new terms per slide. A term that never appears on a slide is dropped by the build.
+- Acronyms and English concepts go in `terminos` with a short Spanish definition. The template prints each one as a footnote the first time it appears, at most 3 new terms per slide. A term that never appears on a slide is dropped by the build. Matching ignores URLs, HTTP or CLI paths, `Cloud Run` when matching `RUN`, and `Cloud Run service` when matching Kubernetes `Service`. Add `"glossary_exclude": ["Service"]` on a slide to suppress false positives explicitly.
 - Photos must be registered in gcp-pptx-template (`assets/photos/manifest.json`). Their credits go to the notes and `CREDITS.md` automatically.
 - Original text only. Explain the course in your own words. Do not paste transcripts.
 

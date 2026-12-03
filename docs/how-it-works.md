@@ -56,8 +56,14 @@ python scripts/build_decks.py --deck 03-functions --changed
 python scripts/build_decks.py --deck 03-functions --wraps
 python scripts/edit_slide.py c02-trigger-roles titular "texto nuevo"
 python scripts/review_check.py --deck 03-functions --file revision.txt
+python scripts/qb_query.py --ids Q15,Q348
+python scripts/inspect_deck.py --deck 04-containers --index
+python scripts/lint_deck.py --deck 04-containers
 ```
 
+- `scripts/qb_query.py` streams `content/question-bank/para_ia/preguntas.jsonl` line by line to inspect questions by id or keyword without loading large bank files.
+- `scripts/inspect_deck.py` prints a compact deck index (`--index`), fetches a single slide JSON with speaker notes (`--slide`), or searches patterns inside a deck (`--grep`).
+- `scripts/lint_deck.py` (also `build_decks.py --lint`) runs fast static checks before PPTX rendering: leaked `Q###` references, quiz letter coherence, broken CLI flags, Spanish typos, character budgets, and cross-reference integrity.
 - `--where` prints, for each number, the chapter, block, source file, slide id, type and headline. It numbers slides as the render does, with quiz answer slides counted, and writes nothing.
 - `--terms` prints one line per footnote term, in slide order: the slide where its note appears, the slide id and the definition. It writes nothing.
 - `scripts/which_build.py` lists the commits whose committed deck shows every given phrase, to know which build a review read before changing anything.
