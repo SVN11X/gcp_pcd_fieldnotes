@@ -422,7 +422,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
 HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo",
                "desde", "hasta", "disposicion", "mas_alla", "caso", "progreso", "correcta", "actual", "total", "minutos", "glossary_exclude"}
 
-URL_RE = re.compile(r"https?://\S+")
+URL_RE = re.compile(r"(?:https?://|\$[A-Za-z0-9_]+/)\S+")
 PATH_RE = re.compile(r"(?<![A-Za-z0-9_:])/[A-Za-z0-9._/-]+")
 CLOUD_RUN_CONTEXT_RE = re.compile(r"\b(?:Cloud\s+Run|gcloud\s+run|docker\s+run)\b|run\.app", re.IGNORECASE)
 NON_K8S_SERVICE_RE = re.compile(

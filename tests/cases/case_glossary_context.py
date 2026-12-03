@@ -10,6 +10,7 @@ import deck_fixture as fx  # noqa: E402
 assert not fx.bd.mentions("RUN", "Practica Docker, Buildpacks y Cloud Run comando por comando.")
 assert fx.bd.mentions("RUN", "Ejecuta pip install con RUN dentro del Dockerfile.")
 assert not fx.bd.mentions("Service", "curl http://localhost:8080/service/products | jq")
+assert not fx.bd.mentions("Service", "curl $SERVICE_URL/service/products | jq")
 assert not fx.bd.mentions("Service", "Despliega un Cloud Run service regional.")
 assert fx.bd.mentions("Service", "Un Service de Kubernetes entrega IP fija.")
 assert not fx.bd.mentions("Service", "Un Service entrega IP fija.", excluded=["Service"])
