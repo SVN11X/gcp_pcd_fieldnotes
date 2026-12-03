@@ -838,14 +838,85 @@ def partial_spec(spec: dict[str, Any], ids: list[str]) -> tuple[dict[str, Any] |
     return {**{k: v for k, v in spec.items() if k not in ("laminas", "terminos")}, "terminos": terms, "laminas": [*cover, brk, *slides]}, []
 
 
-def export_png(template: Path, pptx: Path) -> Path | None:
+def deck_slides_by_id(deck_dir: Path) -> list[tuple[str, dict[str, Any]]]:
+    """Return (id, slide_dict) pairs in deck order across deck.json, chapters and block files."""
+    meta = load_json(deck_dir / "deck.json")
+    out: list[tuple[str, dict[str, Any]]] = []
+    for lam in meta.get("inicio", []):
+        if lam.get("id"):
+            out.append((lam["id"], lam))
+    for ch in meta.get("capitulos", []):
+        ch_path = deck_dir / ch["archivo"]
+        if not ch_path.exists():
+            continue
+        data = load_json(ch_path)
+        for lam in data.get("laminas", []):
+            if lam.get("id"):
+                out.append((lam["id"], lam))
+        for item in data.get("bloques", []):
+            block = load_json(deck_dir / item) if isinstance(item, str) and (deck_dir / item).exists() else item
+            if isinstance(block, dict):
+                for lam in block.get("laminas", []):
+                    if lam.get("id"):
+                        out.append((lam["id"], lam))
+    for lam in meta.get("final", []):
+        if lam.get("id"):
+            out.append((lam["id"], lam))
+    return out
+
+
+def changed_slide_ids(repo: Path, deck_dir: Path, since: str = "HEAD") -> list[str]:
+    """Return slide ids in deck_dir whose source differs from the git revision `since`."""
+    rel = deck_dir.resolve().relative_to(repo.resolve()).as_posix()
+    listed = subprocess.run(
+        ["git", "-C", str(repo), "ls-tree", "-r", "--name-only", since, "--", rel],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    old_slides: dict[str, dict[str, Any]] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_deck = Path(tmp) / deck_dir.name
+        tmp_deck.mkdir(parents=True)
+        for git_path in listed.stdout.splitlines():
+            if not git_path.endswith(".json"):
+                continue
+            show = subprocess.run(
+                ["git", "-C", str(repo), "show", f"{since}:{git_path}"],
+                capture_output=True,
+                check=True,
+            )
+            sub_rel = Path(git_path).relative_to(rel)
+            target = tmp_deck / sub_rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(show.stdout)
+        if (tmp_deck / "deck.json").exists():
+            old_slides = dict(deck_slides_by_id(tmp_deck))
+    return [sid for sid, lam in deck_slides_by_id(deck_dir) if old_slides.get(sid) != lam]
+
+
+def export_png(
+    template: Path,
+    pptx: Path,
+    slides: list[int] | None = None,
+    per_sheet: int | None = None,
+    cols: int | None = None,
+) -> Path | None:
     """Export the slides of a pptx to PNG with the template's preview tool. None when the tool is missing."""
     tool = template / "scripts" / "preview_deck.py"
     if not tool.exists():
         print(f"--png omitido: no existe {tool}", file=sys.stderr)
         return None
     out = pptx.with_name(f"{pptx.stem}-png")
-    done = subprocess.run([sys.executable, str(tool), str(pptx), "--out", str(out)], capture_output=True, text=True, encoding="utf-8")
+    cmd = [sys.executable, str(tool), str(pptx), "--out", str(out)]
+    if slides:
+        cmd += ["--slides", ",".join(str(n) for n in slides)]
+    if per_sheet is not None:
+        cmd += ["--per-sheet", str(per_sheet)]
+    if cols is not None:
+        cmd += ["--cols", str(cols)]
+    done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8")
     if done.returncode != 0:
         print(f"--png falló: {(done.stderr or done.stdout).strip()[-300:]}", file=sys.stderr)
         return None
@@ -967,15 +1038,22 @@ def main() -> int:
     parser.add_argument("--probe", action="store_true", help="Renderiza cada lámina sola y lista todos los errores de maquetación a la vez. No escribe .pptx.")
     parser.add_argument("--terms", action="store_true", help="Lista cada término con la lámina donde sale su nota al pie y su definición. No renderiza.")
     parser.add_argument("--only", help="Renderiza solo estas láminas por id, por ejemplo c01-a,c01-b, con la portada, la agenda y una portadilla. Requiere --deck y --out.")
+    parser.add_argument("--changed", action="store_true", help="Renderiza y exporta en una hoja de miniaturas solo las láminas cuya fuente cambió. Requiere --deck.")
+    parser.add_argument("--since", default="HEAD", help="Referencia de git para comparar con --changed. Por defecto HEAD.")
     parser.add_argument("--png", action="store_true", help="Con --only, exporta las láminas a PNG con preview_deck.py de la plantilla.")
+    parser.add_argument("--no-png", action="store_true", help="Con --changed, omite la exportación a PNG.")
     parser.add_argument("--any-template-commit", action="store_true", help="Acepta otro commit de gcp-pptx-template.")
     args = parser.parse_args()
     if args.only and (not args.deck or not args.out):
         print("--only necesita --deck y --out <archivo.pptx>.", file=sys.stderr)
         return 1
+    if args.changed and not args.deck:
+        print("--changed necesita --deck.", file=sys.stderr)
+        return 1
     if args.png and not args.only:
         print("--png solo se usa con --only.", file=sys.stderr)
         return 1
+    raw_out = args.out
     args.out = args.out or ROOT / "decks"
 
     bank, assets = load_bank()
@@ -986,7 +1064,7 @@ def main() -> int:
     if not dirs:
         print(f"No hay mazo '{args.deck}' en content/.", file=sys.stderr)
         return 1
-    if (args.where or args.show or args.answers or args.probe or args.terms) and len(dirs) > 1:
+    if (args.where or args.show or args.answers or args.probe or args.terms or args.changed) and len(dirs) > 1:
         print("Indica el mazo con --deck: los números de lámina son de un solo mazo.", file=sys.stderr)
         return 1
     if args.where or args.show:
@@ -1029,6 +1107,41 @@ def main() -> int:
             png = export_png(template, args.out)
             if png:
                 print(f"PNG: {png}")
+        return 1 if errors else 0
+    if args.changed:
+        changed = changed_slide_ids(ROOT, dirs[0], args.since)
+        if not changed:
+            print(f"Sin láminas cambiadas en {dirs[0].name} respecto a {args.since}. Usa --since HEAD~1 si ya hiciste commit.")
+            return 0
+        spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
+        template = template_dir(True)
+        sys.path.insert(0, str(template / "scripts"))
+        import gcp_layouts as gl  # noqa: E402
+
+        part, missing = partial_spec(resolve_slide_refs(spec, gl, bank, assets), changed)
+        for e in [*errors, *missing]:
+            print(f"ERROR {e}")
+        if part is None:
+            return 1
+        if raw_out is None:
+            out_pptx = Path(tempfile.gettempdir()) / f"{dirs[0].name}-changed.pptx"
+        elif raw_out.suffix.lower() == ".pptx":
+            out_pptx = raw_out
+        else:
+            out_pptx = raw_out / f"{dirs[0].name}-changed.pptx"
+        out_pptx.parent.mkdir(parents=True, exist_ok=True)
+        prs = gl.render_deck(part)
+        prs.save(str(out_pptx))
+        cover_count = sum(1 for lam in spec["laminas"] if lam["tipo"] in ("portada", "agenda"))
+        start = cover_count + 2
+        slide_nums = list(range(start, len(prs.slides) + 1))
+        print(f"Cambiadas ({len(changed)}): {', '.join(changed)}")
+        print(f"{out_pptx}: {len(prs.slides)} láminas")
+        if not args.no_png:
+            png = export_png(template, out_pptx, slides=slide_nums, per_sheet=max(1, len(slide_nums)), cols=min(4, max(1, len(slide_nums))))
+            if png:
+                sheet = png / "sheet-1.png"
+                print(f"Hoja: {sheet if sheet.exists() else png}")
         return 1 if errors else 0
     if args.probe:
         origins = []
