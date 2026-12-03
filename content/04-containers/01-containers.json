@@ -1,0 +1,218 @@
+{
+  "notas_portadilla": "PORTADILLA: Introducción a los contenedores. ESCENARIO: este capítulo cubre todo el primer submódulo oficial. Verás qué es un contenedor, cómo se escribe un Dockerfile, cómo empaquetar sin Dockerfile con Buildpacks, cómo automatizar entregas con Skaffold, Cloud Build y Artifact Registry y cómo achicar y proteger tus imágenes.",
+  "terminos": [],
+  "bloques": [
+    "01-containers/01-containers-and-images.json",
+    "01-containers/02-docker-and-dockerfile.json",
+    "01-containers/03-lab-docker.json",
+    "01-containers/04-buildpacks-and-lab.json",
+    "01-containers/05-cicd-tools.json",
+    "01-containers/06-best-practices.json",
+    "01-containers/07-review.json"
+  ],
+  "quiz": [
+    {
+      "numero": 15,
+      "titular": "¿Cómo usas una herramienta propia dentro de Cloud Build?",
+      "resumen": "Tu compilación en Cloud Build necesita una herramienta que no viene incluida por defecto.",
+      "claves": [
+        "requires a build tool not available",
+        "Cloud Build environment"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Cada paso de Cloud Build ejecuta un contenedor llamado builder. Si falta una herramienta, creas una imagen de [[custom cloud builder]] que la incluya y la referencias en tu paso. A descarga binarios en cada corrida, lento e inseguro. C ensucia el repositorio con binarios compilados. D pide esperar un cambio del producto.",
+      "referencias": [
+        "c01-custom-builder"
+      ],
+      "notas": "Recuerda que en cloudbuild.yaml el campo name apunta a la imagen del builder.",
+      "evidencia": "https://cloud.google.com/build/docs/configuring-builds/create-basic-configuration"
+    },
+    {
+      "numero": 139,
+      "titular": "¿Cómo escaneas imágenes Docker sin frenar al equipo?",
+      "resumen": "Necesitas detectar vulnerabilidades CVE en imágenes publicadas usando un servicio gestionado.",
+      "claves": [
+        "scan them for Common Vulnerabilities and Exposures",
+        "managed services where possible"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Activar el escaneo automático de [[vulnerabilidades]] en el registro revisa cada imagen subida sin cambiar los flujos de desarrollo. Hoy se usa Artifact Registry con Artifact Analysis en lugar de Container Registry, pero entre estas opciones A es la respuesta gestionada. B analiza código fuente y no el sistema operativo de la imagen. C limita imágenes base sin escanear. D solo lee registros.",
+      "referencias": [
+        "c01-vuln-scanning"
+      ],
+      "notas": "Pregunta histórica que nombra Container Registry, hoy reemplazado por Artifact Registry.",
+      "evidencia": "https://cloud.google.com/artifact-analysis/docs/os-scanning-overview"
+    },
+    {
+      "numero": 158,
+      "titular": "¿Cómo bloqueas el despliegue si hay fallas críticas?",
+      "resumen": "Quieres impedir que lleguen a GKE imágenes con vulnerabilidades críticas conocidas dentro de tu CI/CD.",
+      "claves": [
+        "prevent the deployment of containers",
+        "known critical vulnerabilities"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Para frenar automáticamente imágenes vulnerables en CI/CD necesitas tres piezas: habilitar la [[API de escaneo]], consultar los hallazgos por programa para firmar una atestación solo si está limpia y exigir esa firma en Binary Authorization. A y B escanean la aplicación web en ejecución, no la imagen. C depende de revisión manual en consola.",
+      "referencias": [
+        "c01-binary-auth"
+      ],
+      "notas": "La clave de CI/CD automatizado es revisar resultados por API antes de emitir la atestación.",
+      "evidencia": "https://cloud.google.com/binary-authorization/docs/overview"
+    },
+    {
+      "numero": 174,
+      "titular": "¿Cómo modernizas una app Java local sin hacer lift-and-shift?",
+      "resumen": "Debes convertir una aplicación Java local en contenedor de forma económica y desplegarla en Google Cloud.",
+      "claves": [
+        "standalone Java application",
+        "converting it to a container"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "[[Jib]] empaqueta código Java directamente en una imagen de contenedor sin escribir Dockerfile ni instalar Docker, la sube a Artifact Registry y queda lista para GKE. A intenta convertir la máquina virtual entera con Migrate for Anthos. B y C copian la máquina virtual sin modernizarla de origen.",
+      "referencias": [
+        "c01-jib-java"
+      ],
+      "notas": "Jib es la herramienta estándar de Google para containerizar Java desde Maven o Gradle.",
+      "evidencia": "https://cloud.google.com/java/getting-started/jib"
+    },
+    {
+      "numero": 213,
+      "titular": "¿Cuál es la práctica recomendada para detectar fallas del SO?",
+      "resumen": "Recibirás actualizaciones diarias de contenedores Linux en GKE y quieres alertas automáticas de fallas del sistema.",
+      "claves": [
+        "alerted to any known OS vulnerabilities",
+        "Google-recommended best practices"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La práctica recomendada une [[Container Analysis]] con Artifact Registry: al subir cada imagen nueva, el escaneo automático detecta vulnerabilidades del sistema operativo antes de desplegar. A y D llaman manualmente a escaneos o APIs sin automatizarlo en el registro. C ignora fallas medias o altas que también importan.",
+      "referencias": [
+        "c01-vuln-scanning"
+      ],
+      "notas": "Revisa la diferencia entre B (todas las vulnerabilidades) y C (solo críticas).",
+      "evidencia": "https://cloud.google.com/artifact-analysis/docs/os-scanning-overview"
+    },
+    {
+      "numero": 219,
+      "titular": "¿Cómo construyes una imagen sin Dockerfile en Google Cloud?",
+      "resumen": "Necesitas crear y guardar en registro una imagen para Cloud Run sin usar Dockerfile (elige dos).",
+      "claves": [
+        "without a Dockerfile",
+        "Choose two."
+      ],
+      "respuesta": [
+        "C",
+        "D"
+      ],
+      "explicacion": "Sin Dockerfile, Google Cloud Buildpacks convierte el código en imagen de dos formas directas: usando la CLI [[pack build]] (C) con el builder oficial o desplegando desde código con [[gcloud run deploy --source]] (D), que construye y sube la imagen a Artifact Registry. A sube código fuente en lugar de imagen. B no indica Buildpacks. E es una bandera inválida.",
+      "referencias": [
+        "c01-buildpacks-what",
+        "c01-lab-buildpacks"
+      ],
+      "notas": "Ambas opciones aparecen paso a paso en el laboratorio de Buildpacks del curso.",
+      "evidencia": "https://cloud.google.com/run/docs/deploying-from-source"
+    },
+    {
+      "numero": 247,
+      "titular": "¿Qué herramientas imitan producción en tu laptop al programar?",
+      "resumen": "Haces cambios frecuentes y quieres compilar y probar contenedores localmente emulando GKE con pocos recursos.",
+      "claves": [
+        "Test frequent local changes automatically",
+        "Local deployment emulates production deployment"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "[[Minikube]] crea un clúster ligero local y [[Skaffold]] detecta cambios para reconstruir y desplegar automáticamente. A no emula un clúster. B aprovisiona máquinas remotas. D sirve para compilar imágenes sin Docker daemon, no para iteración local en clúster.",
+      "referencias": [
+        "c01-skaffold-minikube"
+      ],
+      "notas": "Cuando veas local Kubernetes + auto rebuild on changes, la pareja es Minikube y Skaffold.",
+      "evidencia": "https://cloud.google.com/skaffold/docs"
+    },
+    {
+      "numero": 253,
+      "titular": "¿Cómo agregas escaneo de seguridad a Cloud Build sin romper flujos?",
+      "resumen": "Ya compilas y subes imágenes a Artifact Registry en Cloud Build, y quieres escanear vulnerabilidades con mínimo impacto.",
+      "claves": [
+        "Upload the built image to Artifact Registry",
+        "minimize changes that could disrupt"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Habilitar [[Container Scanning API]] en Artifact Registry activa el análisis automático cada vez que Cloud Build sube una imagen, sin obligar a otros equipos a cambiar sus pasos ni usar herramientas externas. A solo verifica firmas de confianza, no escanea paquetes. B y D envían imágenes fuera de Google Cloud.",
+      "referencias": [
+        "c01-vuln-scanning"
+      ],
+      "notas": "Container Scanning API es el servicio de Artifact Analysis integrado con Artifact Registry.",
+      "evidencia": "https://cloud.google.com/artifact-analysis/docs/os-scanning-overview"
+    },
+    {
+      "numero": 348,
+      "titular": "¿Cómo reactivas los metadatos de escaneo tras 30 días sin uso?",
+      "resumen": "Faltan datos de vulnerabilidades en imágenes de Artifact Registry escaneadas hace más de 30 días.",
+      "claves": [
+        "more than 30 days ago",
+        "access the vulnerability metadata"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Artifact Analysis mantiene actualizado el escaneo continuo solo si la imagen se descarga dentro de una ventana de [[30 días]]. Pasado ese plazo, los metadatos quedan obsoletos hasta que vuelves a hacer pull o push de la imagen en Artifact Registry (C). A solo recibe alertas nuevas. B inventa buckets propios. D revisa trazas de latencia.",
+      "referencias": [
+        "c01-vuln-30days"
+      ],
+      "notas": "La fuente marcaba B, pero Artifact Analysis reactiva metadatos obsoletos al hacer pull o push de la imagen.",
+      "evidencia": "https://cloud.google.com/artifact-analysis/docs/os-scanning-overview"
+    },
+    {
+      "id": "m04-c1-q1",
+      "titular": "¿Cómo reduces tamaño y riesgos de un Dockerfile en producción?",
+      "resumen": "Tu imagen pesa casi 1 GB porque incluye compiladores y corre como root. Quieres reducir tamaño, riesgos y tiempo de build.",
+      "claves": [
+        "almost 1 GB",
+        "running as root",
+        "faster builds"
+      ],
+      "pregunta": "Your Node.js container image is almost 1 GB because it uses a full build base image, and the process is running as root. You also want faster builds when only your application code changes. Which approach follows Google-recommended best practices?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Use a multi-stage build ending in a Distroless image, set USER nonroot, and copy application source files after installing dependencies."
+        },
+        {
+          "letra": "B",
+          "texto": "Copy application source files at the top of the Dockerfile and run apt-get remove inside the same full image."
+        },
+        {
+          "letra": "C",
+          "texto": "Keep the full Node.js base image so debugging tools stay available, and run the container with sudo disabled."
+        },
+        {
+          "letra": "D",
+          "texto": "Move dependency installation after COPY . . so npm install runs every time the code changes."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El diseño [[multi-stage]] con imagen final Distroless elimina compiladores y gestores de paquetes, [[USER nonroot]] evita privilegios de administrador y copiar el código después de instalar dependencias aprovecha la caché de Docker. B invalida la caché en cada cambio y mantiene capas pesadas. C deja superficie de ataque innecesaria. D recompila dependencias en cada edición.",
+      "referencias": [
+        "c01-multistage-layers",
+        "c01-cache-order"
+      ],
+      "notas": "Une las tres reglas de oro de Dockerfiles: multi-stage/Distroless, nonroot y orden de caché.",
+      "evidencia": "https://cloud.google.com/architecture/best-practices-for-building-containers"
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "titulo": "Docker",
+  "icono": "build",
+  "meta": "escribir un Dockerfile con imagen base, copia de archivos, variables y arranque",
+  "terminos": [
+    {
+      "termino": "Dockerfile",
+      "definicion": "Archivo de texto con pasos para armar una imagen de contenedor."
+    },
+    {
+      "termino": "build context",
+      "definicion": "Carpeta local enviada al constructor de Docker al ejecutar COPY."
+    },
+    {
+      "termino": "FROM",
+      "definicion": "Instrucción que descarga la imagen base inicial."
+    },
+    {
+      "termino": "RUN",
+      "definicion": "Ejecuta un comando durante la compilación de la imagen."
+    },
+    {
+      "termino": "COPY",
+      "definicion": "Copia archivos del build context dentro de la imagen."
+    },
+    {
+      "termino": "ENV",
+      "definicion": "Define variables de entorno persistentes en la imagen."
+    },
+    {
+      "termino": "USER",
+      "definicion": "Cambia a un usuario sin privilegios de root."
+    },
+    {
+      "termino": "ENTRYPOINT",
+      "definicion": "Fija el ejecutable principal al iniciar el contenedor."
+    },
+    {
+      "termino": "CMD",
+      "definicion": "Define el comando o argumentos por defecto al arrancar."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "ordena_pasos",
+      "id": "c01-order-package",
+      "subtema": "El proceso",
+      "titular": "Empaquetar FotoLab en una imagen sigue cuatro pasos en orden",
+      "consigna": "Ordena mentalmente qué va primero antes de cada clic.",
+      "pasos": [
+        {
+          "titulo": "Partir de una base",
+          "detalle": "Elige sistema mínimo y runtime con FROM.",
+          "icono": "layers"
+        },
+        {
+          "titulo": "Instalar bibliotecas",
+          "detalle": "Ejecuta paquetes del lenguaje con RUN.",
+          "icono": "build"
+        },
+        {
+          "titulo": "Copiar tu código",
+          "detalle": "Agrega archivos fuente y recursos.",
+          "icono": "code"
+        },
+        {
+          "titulo": "Fijar arranque",
+          "detalle": "Define usuario, puerto y comando inicial.",
+          "icono": "play_circle"
+        }
+      ],
+      "desorden": [
+        3,
+        1,
+        4,
+        2
+      ],
+      "notas": "ESCENARIO: antes de ver sintaxis de Dockerfile, el alumno deduce el orden lógico de armado. Clic 1 a 4 revelan el orden 1 -> 2 -> 3 -> 4."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-docker-vs-buildpacks-intro",
+      "subtema": "Dos caminos",
+      "titular": "[[Docker]] te da control total por guion y [[Buildpacks]] automatiza el empaquetado",
+      "etiqueta_actual": "Docker (con Dockerfile)",
+      "etiqueta_propuesta": "Buildpacks (sin Dockerfile)",
+      "criterios": [
+        {
+          "criterio": "Cómo se define",
+          "actual": "Escribes un Dockerfile usando instrucciones como COPY",
+          "propuesta": "Detecta el lenguaje por heurísticas automáticas",
+          "delta": "Guion manual vs piloto automático",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Control",
+          "actual": "Eliges cada paquete del sistema y capa",
+          "propuesta": "Imagen estándar mantenida por Google o la comunidad",
+          "delta": "Flexibilidad vs rapidez",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: presenta las dos familias que enseña el capítulo. Primero dominamos Docker y luego veremos Buildpacks en el bloque 4. DICCIONARIO: el curso describe Dockerfiles como un enfoque de bajo nivel que da flexibilidad a costa de mayor complejidad."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-fotolab-dockerfile",
+      "subtema": "Ejemplo FotoLab",
+      "caso": true,
+      "titular": "Un [[Dockerfile]] arma la imagen de FotoLab línea por línea",
+      "archivo": "Dockerfile",
+      "lineas": [
+        "FROM node:20-slim",
+        "WORKDIR /app",
+        "COPY package*.json ./",
+        "RUN npm install --production",
+        "COPY . .",
+        "ENV PORT=8080",
+        "CMD [\"node\", \"server.js\"]"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Imagen base",
+          "detalle": "FROM descarga Node.js listo para modificar."
+        },
+        {
+          "desde": 2,
+          "hasta": 4,
+          "titulo": "Carpeta y dependencias",
+          "detalle": "WORKDIR crea /app, trae package.json e instala paquetes."
+        },
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "Código y arranque",
+          "detalle": "Agrega el código, fija el puerto y CMD arranca."
+        }
+      ],
+      "notas": "ESCENARIO: primer contacto real con un Dockerfile completo y limpio. Clic 1: FROM descarga la base. Clic 2: WORKDIR y dependencias. Clic 3: código, variable ENV y CMD de arranque. DICCIONARIO: Docker Build toma el código fuente del build context y ejecuta cada instrucción sobre la imagen en preparación."
+    },
+    {
+      "tipo": "capas_imagen",
+      "id": "c01-dockerfile-layers",
+      "subtema": "Cómo se apilan",
+      "caso": true,
+      "titular": "Cada instrucción del Dockerfile agrega una [[capa]] sobre la anterior",
+      "capas_imagen": [
+        {
+          "instruccion": "FROM node:20-slim",
+          "detalle": "Descarga sistema mínimo y runtime de Node.js.",
+          "tamano": "180 MB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "COPY package*.json ./",
+          "detalle": "Trae solo la lista de dependencias del build context.",
+          "tamano": "4 KB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "RUN npm install --production",
+          "detalle": "Ejecuta npm dentro de la imagen y guarda bibliotecas.",
+          "tamano": "32 MB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "COPY . .",
+          "detalle": "Copia server.js y las plantillas de FotoLab.",
+          "tamano": "200 KB",
+          "estado": "nueva"
+        }
+      ],
+      "resumen": "Cada instrucción (como COPY y RUN) modifica la imagen y apila una capa.",
+      "notas": "ESCENARIO: muestra el concepto de capas de imagen usando la mecánica nueva. Si solo cambias server.js, las tres primeras capas salen de caché y solo se reconstruye la cuarta. DICCIONARIO: el curso enseña que cada instrucción del Dockerfile cambia la imagen en el escenario (stage) en orden."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-build-context",
+      "subtema": "Predice",
+      "titular": "Ejecutas docker build . en carpeta vacía. ¿COPY lee archivos externos?",
+      "opciones": [
+        {
+          "texto": "Sí, COPY busca en todo el disco duro"
+        },
+        {
+          "texto": "No, COPY solo ve los archivos dentro del build context indicado",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, si agregas cd .. antes"
+        }
+      ],
+      "explicacion": "Docker envía únicamente el directorio indicado como build context (.) al constructor, así que COPY no puede leer carpetas externas.",
+      "notas": "ESCENARIO: refuerza el concepto de build context visto en el documento 03."
+    },
+    {
+      "tipo": "tabla",
+      "id": "c01-dockerfile-reference",
+      "subtema": "Instrucciones clave",
+      "titular": "Seis instrucciones del [[Dockerfile]] cubren la mayoría de tus aplicaciones",
+      "encabezados": [
+        "Instrucción",
+        "Qué hace en la imagen"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "FROM",
+          "Descarga la imagen base inicial desde un registro"
+        ],
+        [
+          "WORKDIR",
+          "Fija el directorio de trabajo dentro del contenedor"
+        ],
+        [
+          "COPY",
+          "Copia archivos del build context hacia la imagen"
+        ],
+        [
+          "RUN",
+          "Ejecuta comandos en la imagen durante la compilación"
+        ],
+        [
+          "ENV y USER",
+          "Definen variables de entorno y usuario sin privilegios"
+        ],
+        [
+          "ENTRYPOINT / CMD",
+          "Indican el ejecutable y sus argumentos por defecto"
+        ]
+      ],
+      "notas": "ESCENARIO: tabla de consulta rápida para fijar las seis instrucciones que cubre el curso oficial. DICCIONARIO: ENTRYPOINT apunta al ejecutable principal y CMD da valores por defecto al arrancar."
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c01-bug-copy-before-from",
+      "subtema": "Caza el error",
+      "caso": true,
+      "titular": "Este [[Dockerfile]] falla al compilar porque falta algo esencial",
+      "archivo": "Dockerfile",
+      "pista": "Mira dónde se instala un paquete que solo existe dentro de la carpeta del código.",
+      "lineas": [
+        "FROM python:3.12-slim",
+        "WORKDIR /app",
+        "RUN pip install -r requirements.txt",
+        "COPY . .",
+        "CMD [\"python\", \"app.py\"]"
+      ],
+      "error": {
+        "desde": 3,
+        "hasta": 3,
+        "titulo": "Archivo aún no copiado",
+        "detalle": "RUN solo ve archivos ya copiados a la imagen."
+      },
+      "arreglo": {
+        "lineas": [
+          "COPY requirements.txt .",
+          "RUN pip install -r requirements.txt",
+          "COPY . ."
+        ],
+        "titulo": "Copia primero el manifiesto",
+        "detalle": "Trae requirements.txt antes de ejecutar pip install."
+      },
+      "notas": "ESCENARIO: deja que busquen el fallo antes del clic. Error clásico: RUN solo tiene acceso a los archivos que ya están dentro de la imagen en ese paso. Clic 1 marca la falla. Clic 2 muestra la corrección copiando requirements.txt antes del RUN."
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c01-complete-docker-build",
+      "subtema": "Practica el comando",
+      "caso": true,
+      "titular": "Qué bandera etiqueta la imagen con nombre y versión al construirla",
+      "lineas": [
+        "docker build ____ fotolab:0.1 ."
+      ],
+      "pista": "El punto final indica el build context actual.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "-p"
+        },
+        {
+          "letra": "B",
+          "texto": "-t"
+        },
+        {
+          "letra": "C",
+          "texto": "-e"
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "La bandera -t asigna nombre y etiqueta (tag) a la imagen. -p publica puertos al correr y -e pasa variables de entorno.",
+      "notas": "ESCENARIO: práctica activa de CLI antes del laboratorio real. Clic 1 rellena -t y explica las otras dos banderas."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-entrypoint-cmd",
+      "subtema": "Predice",
+      "titular": "Un Dockerfile solo define qué comando correr al iniciar. ¿Qué instrucción se usa?",
+      "opciones": [
+        {
+          "texto": "RUN porque ejecuta programas"
+        },
+        {
+          "texto": "CMD o ENTRYPOINT porque configuran el inicio al correr",
+          "correcta": true
+        },
+        {
+          "texto": "COPY porque trae el archivo ejecutable"
+        }
+      ],
+      "explicacion": "RUN se ejecuta al construir la imagen. CMD y ENTRYPOINT configuran qué programa arranca cuando la imagen se convierte en contenedor.",
+      "notas": "ESCENARIO: refuerzo clave de examen: distinguir tiempo de compilación (RUN) de tiempo de ejecución (CMD / ENTRYPOINT)."
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "titulo": "CI/CD",
+  "icono": "rocket_launch",
+  "meta": "automatizar compilación, pruebas y publicación con Skaffold, Cloud Build y Artifact Registry",
+  "terminos": [
+    {
+      "termino": "CI/CD",
+      "definicion": "Integración y entrega continua: automatiza compilar, probar y desplegar cada cambio."
+    },
+    {
+      "termino": "Skaffold",
+      "definicion": "Herramienta abierta de Google que automatiza el ciclo de compilar, probar y desplegar contenedores."
+    },
+    {
+      "termino": "Kustomize",
+      "definicion": "Herramienta que adapta manifiestos YAML base por entorno mediante capas (overlays)."
+    },
+    {
+      "termino": "Cloud Build",
+      "definicion": "Servicio gestionado de Google Cloud que ejecuta compilaciones, pruebas y despliegues en contenedores."
+    },
+    {
+      "termino": "webhook",
+      "definicion": "Llamada HTTP automática que avisa a otro servicio cuando ocurre un evento en un repositorio."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "pipeline_cicd",
+      "id": "c01-cicd-pipeline",
+      "subtema": "Panorama CI/CD",
+      "caso": true,
+      "titular": "Un [[pipeline]] automatizado lleva el código de FotoLab a una imagen lista para desplegar",
+      "etapas": [
+        {
+          "titulo": "Editar en local",
+          "servicio": "Skaffold",
+          "salida": "Detecta cambios y reconstruye",
+          "icono": "code"
+        },
+        {
+          "titulo": "Compilar y probar",
+          "servicio": "Cloud Build",
+          "entrada": "cloudbuild.yaml",
+          "salida": "Ejecuta builders y pruebas",
+          "icono": "build"
+        },
+        {
+          "titulo": "Guardar artefacto",
+          "servicio": "Artifact Registry",
+          "salida": "Almacena imagen etiquetada",
+          "icono": "inventory_2"
+        },
+        {
+          "titulo": "Desplegar",
+          "servicio": "Cloud Run o GKE",
+          "salida": "Nueva revisión activa",
+          "icono": "cloud"
+        }
+      ],
+      "nota_pipeline": "Skaffold ayuda en tu equipo y en el pipeline. Cloud Build compila y Artifact Registry guarda la imagen.",
+      "notas": "ESCENARIO: usa la mecánica nueva pipeline_cicd para presentar de un vistazo las cuatro herramientas del submódulo: Skaffold, Cloud Build, Artifact Registry y el destino. Clic 1 a 4 enciende cada etapa y su flecha."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-skaffold-minikube",
+      "subtema": "Iteración local con Skaffold",
+      "titular": "[[Skaffold]] con Minikube imita producción en tu laptop ante cada cambio",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "1. Guardas tu código",
+            "icono": "code"
+          },
+          {
+            "texto": "2. Compila y prueba",
+            "icono": "build",
+            "nota": "Con Dockerfile o Buildpacks"
+          },
+          {
+            "texto": "3. Corre en Minikube",
+            "icono": "hub",
+            "nota": "O directo en GKE y Cloud Run"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "skaffold.yaml",
+          "detalle": "skaffold init configura build, pruebas y despliegue.",
+          "icono": "article"
+        },
+        {
+          "titulo": "Entornos Kustomize",
+          "detalle": "Adapta manifiestos YAML con overlays.",
+          "icono": "layers"
+        },
+        {
+          "titulo": "Ciclo en local",
+          "detalle": "Sincroniza archivos, sigue logs y puertos.",
+          "icono": "autorenew"
+        }
+      ],
+      "hallazgo": "Usa Minikube y Skaffold para emular GKE en tu laptop.",
+      "notas": "ESCENARIO: explica Skaffold en concreto y responde directo a la pregunta 247 del banco. DICCIONARIO: Skaffold puede saltarse el push cuando despliegas en Minikube local."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-artifact-registry",
+      "subtema": "Artifact Registry",
+      "titular": "[[Artifact Registry]] guarda imágenes privadas y paquetes cerca de tus despliegues",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-blue-and-red-cargo-ship-on-sea-during-daytime.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Repositorios privados",
+          "detalle": "Almacena imágenes de contenedor y paquetes (npm, Maven, Python) por región.",
+          "icono": "inventory_2"
+        },
+        {
+          "titulo": "Integración nativa",
+          "detalle": "Recibe imágenes desde Cloud Build y las entrega rápido a Cloud Run y GKE.",
+          "icono": "sync"
+        },
+        {
+          "titulo": "Sucesor oficial",
+          "detalle": "Reemplaza al antiguo Container Registry con permisos granulares por repositorio.",
+          "icono": "verified_user"
+        }
+      ],
+      "hallazgo": "En Google Cloud, Artifact Registry es el registro recomendado para todas tus imágenes.",
+      "notas": "ESCENARIO: muestra el rol del puerto privado donde quedan guardadas las cajas (imágenes) listas para embarcar. DICCIONARIO: Artifact Registry es el sucesor oficial de Container Registry (gcr.io)."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-custom-builder",
+      "subtema": "Cloud Build y cloudbuild.yaml",
+      "caso": true,
+      "titular": "Cada paso de [[cloudbuild.yaml]] ejecuta un contenedor llamado builder",
+      "archivo": "cloudbuild.yaml",
+      "lineas": [
+        "steps:",
+        "- name: 'gcr.io/cloud-builders/docker'",
+        "  args: ['build', '-t', '$_IMG', '.']",
+        "- name: 'gcr.io/cloud-builders/docker'",
+        "  args: ['push', '$_IMG']",
+        "- name: '$_REGION-docker.pkg.dev/$PROJECT_ID/tools/mi-builder'",
+        "  args: ['--check']"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 5,
+          "titulo": "Builders estándar",
+          "detalle": "Docker, gcloud, gradle o maven corren como imágenes listas."
+        },
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "Custom cloud builder",
+          "detalle": "Si falta una herramienta en Cloud Build, empaquétala como imagen propia."
+        }
+      ],
+      "notas": "ESCENARIO: cubre dos preguntas clave. Primera, cómo funcionan steps y args en cloudbuild.yaml. Segunda, qué hacer cuando falta un binario o herramienta en Cloud Build (Q15: crear un custom cloud builder y referenciarlo en name). DICCIONARIO: cada build corre en tu proyecto y manda sus registros a Cloud Logging."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-builds-submit",
+      "subtema": "Lanzar Cloud Build",
+      "titular": "[[gcloud builds submit]] sube el código, compila y guarda la imagen",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud builds submit \\",
+            "  --region=us-central1 --tag $REPO/fotolab ."
+          ],
+          "titulo": "Con Dockerfile o Buildpacks",
+          "detalle": "Sube la carpeta a Cloud Storage, compila en la región y etiqueta la imagen."
+        },
+        {
+          "comando": [
+            "gcloud builds submit \\",
+            "  --region=us-central1 --config=cloudbuild.yaml ."
+          ],
+          "titulo": "Con archivo de pasos",
+          "detalle": "Ejecuta pruebas, compilación y publicación descritas en cloudbuild.yaml."
+        }
+      ],
+      "notas": "ESCENARIO: muestra los dos modos de gcloud builds submit que enseña el curso (con --tag y con --config)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-build-triggers",
+      "subtema": "Disparadores de Cloud Build",
+      "titular": "Cuatro tipos de [[disparadores]] arrancan Cloud Build sin intervención manual",
+      "tarjetas": [
+        {
+          "titulo": "Por repositorio",
+          "detalle": "Al hacer push a una rama, etiqueta o pull request en GitHub o Bitbucket.",
+          "icono": "code"
+        },
+        {
+          "titulo": "Manual",
+          "detalle": "Descarga una rama fija bajo pedido para desplegar a otro entorno.",
+          "icono": "play_circle"
+        },
+        {
+          "titulo": "Por Pub/Sub",
+          "detalle": "Reacciona a avisos de eventos en Artifact Registry o Cloud Storage.",
+          "icono": "bolt"
+        },
+        {
+          "titulo": "Por webhook",
+          "detalle": "Recibe llamadas HTTP autenticadas desde GitLab o sistemas externos.",
+          "icono": "link"
+        }
+      ],
+      "notas": "ESCENARIO: cubre los cuatro tipos de triggers de Cloud Build del documento 07. DICCIONARIO: recuerda conectar primero repositorios externos (GitHub, Bitbucket) antes de crear el trigger."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-custom-builder",
+      "subtema": "Predice",
+      "titular": "Tu pipeline en Cloud Build necesita una CLI ausente. ¿Qué conviene?",
+      "opciones": [
+        {
+          "texto": "Descargar el binario desde internet al inicio de cada compilación"
+        },
+        {
+          "texto": "Construir una imagen de custom cloud builder y referenciarla en steps",
+          "correcta": true
+        },
+        {
+          "texto": "Subir el binario compilado dentro del repositorio Git"
+        }
+      ],
+      "explicacion": "Un custom cloud builder versiona la herramienta en Artifact Registry, evita descargas repetidas al compilar y mantiene limpio el repositorio.",
+      "notas": "ESCENARIO: conecta directo con la pregunta 15 del banco."
+    }
+  ]
+}

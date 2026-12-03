@@ -1,0 +1,313 @@
+{
+  "titulo": "Seguridad",
+  "icono": "verified_user",
+  "meta": "reducir imágenes con multi-stage y Distroless, caché, PID 1, non-root y escaneo CVE",
+  "terminos": [
+    {
+      "termino": "Distroless",
+      "definicion": "Imágenes mínimas de Google que incluyen solo tu aplicación y su runtime, sin shell ni gestores de paquetes."
+    },
+    {
+      "termino": "multi-stage",
+      "definicion": "Dockerfile con varios FROM para compilar en una etapa y copiar solo el resultado final a otra."
+    },
+    {
+      "termino": "PID",
+      "definicion": "Identificador numérico de un proceso en Linux. El inicial recibe PID 1."
+    },
+    {
+      "termino": "SIGTERM",
+      "definicion": "Señal de Linux que pide a un proceso cerrarse con orden antes de forzar su parada."
+    },
+    {
+      "termino": "CVE",
+      "definicion": "Identificador público estándar de una vulnerabilidad de seguridad conocida."
+    },
+    {
+      "termino": "Container Analysis",
+      "definicion": "Servicio de Google Cloud (hoy Artifact Analysis) que escanea imágenes en busca de CVE y guarda sus metadatos."
+    },
+    {
+      "termino": "Binary Authorization",
+      "definicion": "Control de despliegue en GKE y Cloud Run que exige firmas criptográficas (atestaciones) antes de ejecutar."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "antes_despues",
+      "id": "c01-distroless-size",
+      "subtema": "Tamaño y superficie de ataque",
+      "caso": true,
+      "titular": "[[Distroless]] baja FotoLab de 1 GB a menos de 100 MB",
+      "etiqueta_actual": "Imagen completa (950 MB)",
+      "etiqueta_propuesta": "Imagen Distroless (80 MB)",
+      "criterios": [
+        {
+          "criterio": "Contenido",
+          "actual": "Compiladores, apt-get, git, curl, bash y Python",
+          "propuesta": "Solo runtime, bibliotecas esenciales y tu app",
+          "delta": "-90 % peso",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Riesgos",
+          "actual": "Decenas de herramientas expuestas a CVE",
+          "propuesta": "Sin shell ni gestor de paquetes",
+          "delta": "Más segura",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Usuario",
+          "actual": "root con permisos totales en el contenedor",
+          "propuesta": "USER nonroot sin privilegios",
+          "delta": "Mínimo privilegio",
+          "delta_color": "azul"
+        }
+      ],
+      "notas": "ESCENARIO: contrasta el ejemplo exacto del curso (950 MB vs 80 MB). Más pequeña no solo ahorra disco: descarga más rápido al escalar nodos y quita herramientas que un atacante aprovecharía."
+    },
+    {
+      "tipo": "capas_imagen",
+      "id": "c01-multistage-layers",
+      "subtema": "Compilación multi-stage",
+      "caso": true,
+      "titular": "Un Dockerfile [[multi-stage]] descarta las herramientas de compilación antes de publicar",
+      "capas_imagen": [
+        {
+          "instruccion": "FROM node:20 AS build",
+          "detalle": "Etapa 1 con compiladores.",
+          "tamano": "950 MB",
+          "estado": "descartada"
+        },
+        {
+          "instruccion": "RUN npm install --production",
+          "detalle": "Instala paquetes aquí.",
+          "tamano": "35 MB",
+          "estado": "descartada"
+        },
+        {
+          "instruccion": "FROM gcr.io/distroless/nodejs20-debian12",
+          "detalle": "Etapa 2 solo runtime.",
+          "tamano": "75 MB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "COPY --from=build /app /app",
+          "detalle": "Copia app de etapa 1.",
+          "tamano": "5 MB",
+          "estado": "nueva"
+        },
+        {
+          "instruccion": "USER nonroot",
+          "detalle": "Corre sin privilegios.",
+          "tamano": "0 KB",
+          "estado": "cache"
+        }
+      ],
+      "resumen": "Repetir FROM crea etapas, pero solo la última entra en la imagen final.",
+      "notas": "ESCENARIO: muestra visualmente con capas_imagen por qué un multi-stage build desecha la etapa 1 de 950 MB y deja una imagen final de 80 MB."
+    },
+    {
+      "tipo": "capas_imagen",
+      "id": "c01-cache-order",
+      "subtema": "Orden de caché",
+      "titular": "Poner lo que [[cambia seguido]] al final reutiliza todas las capas previas de caché",
+      "capas_imagen": [
+        {
+          "instruccion": "FROM python:3.12-slim",
+          "detalle": "Imagen base común.",
+          "tamano": "45 MB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "COPY requirements.txt .",
+          "detalle": "Cambia solo al agregar bibliotecas.",
+          "tamano": "2 KB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "RUN pip install -r requirements.txt",
+          "detalle": "Reutiliza caché si la lista sigue igual.",
+          "tamano": "40 MB",
+          "estado": "cache"
+        },
+        {
+          "instruccion": "COPY src/ ./src/",
+          "detalle": "Tu código cambia en cada commit.",
+          "tamano": "150 KB",
+          "estado": "nueva"
+        }
+      ],
+      "resumen": "Cambiar una capa invalida las siguientes. Poner el código al final protege la caché.",
+      "notas": "ESCENARIO: fija la regla de caché del documento 08: Docker reutiliza caché solo si ningún paso anterior cambió. Por eso el código fuente va lo más abajo posible."
+    },
+    {
+      "tipo": "capas",
+      "id": "c01-pid1-signals",
+      "subtema": "Señales y cierre ordenado",
+      "titular": "Corre como [[PID 1]] y captura [[SIGTERM]] para cerrar ordenado",
+      "capas": [
+        {
+          "titulo": "1. Arranca con CMD o ENTRYPOINT",
+          "detalle": "Solo PID 1 recibe señales de cierre desde Cloud Run o GKE.",
+          "icono": "play_circle"
+        },
+        {
+          "titulo": "2. Captura señales",
+          "detalle": "Escucha SIGTERM para cerrar conexiones antes de salir.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "3. Non-root y solo lectura",
+          "detalle": "Evita root o sudo y usa archivos de solo lectura.",
+          "icono": "lock"
+        }
+      ],
+      "notas": "ESCENARIO: explica por qué el curso dedica una lámina entera a PID 1 y señales. Si lanzas un shell envolvente que no reenvía señales, o no capturas SIGTERM, la plataforma mata el proceso de golpe tras el tiempo de espera."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-vuln-scanning",
+      "subtema": "Escaneo de vulnerabilidades",
+      "titular": "[[Container Analysis]] escanea tus imágenes en Artifact Registry al subirlas y bajo demanda",
+      "tarjetas": [
+        {
+          "titulo": "Escaneo automático",
+          "detalle": "Habilitar la API escanea cada imagen nueva al subirla al registro.",
+          "icono": "search"
+        },
+        {
+          "titulo": "Escaneo bajo demanda",
+          "detalle": "gcloud artifacts docker images scan revisa en Cloud Build antes de subir.",
+          "icono": "terminal"
+        },
+        {
+          "titulo": "Alertas por Pub/Sub",
+          "detalle": "Avisa al instante cuando sale un CVE nuevo para disparar recompilación.",
+          "icono": "bolt"
+        }
+      ],
+      "notas": "ESCENARIO: cubre Q139, Q213 y Q253. Container Analysis (Artifact Analysis) guarda metadatos de vulnerabilidades del SO y paquetes en Artifact Registry. DICCIONARIO: para escaneo bajo demanda en Cloud Build se otorga el rol roles/ondemandscanning.admin."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-vuln-30days",
+      "subtema": "Ventana de 30 días",
+      "mas_alla": true,
+      "titular": "Tras [[30 días]] sin uso, haz pull o push para reescanear",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Activa (< 30 días)",
+            "icono": "verified_user",
+            "nota": "Escaneo continuo actualizado"
+          },
+          {
+            "texto": "Sin pull en 30 días",
+            "icono": "schedule",
+            "nota": "Metadatos quedan obsoletos"
+          },
+          {
+            "texto": "Haces pull o push",
+            "icono": "sync",
+            "nota": "Reactiva el análisis de CVE"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Por qué ocurre",
+          "detalle": "Artifact Analysis escanea imágenes usadas en 30 días.",
+          "icono": "history"
+        },
+        {
+          "titulo": "Cómo refrescar",
+          "detalle": "Haz pull o push en Artifact Registry. A 90 días archiva.",
+          "icono": "autorenew"
+        }
+      ],
+      "hallazgo": "Tras 30 días sin uso, haz pull o push para actualizar datos.",
+      "notas": "ESCENARIO: enseña el detalle exacto de Artifact Analysis que corrige la pregunta 348 del banco. Documentación: https://cloud.google.com/artifact-analysis/docs/os-scanning-overview"
+    },
+    {
+      "tipo": "pipeline_cicd",
+      "id": "c01-binary-auth",
+      "subtema": "Puerta de seguridad",
+      "mas_alla": true,
+      "titular": "El escaneo por API y [[Binary Authorization]] frenan cualquier imagen con fallas críticas",
+      "etapas": [
+        {
+          "titulo": "Compilar imagen",
+          "servicio": "Cloud Build",
+          "salida": "Imagen candidata",
+          "icono": "build"
+        },
+        {
+          "titulo": "Revisar CVE por API",
+          "servicio": "Container Scanning API",
+          "salida": "Frena si hay CVE crítico",
+          "icono": "verified_user",
+          "estado": "bloqueo"
+        },
+        {
+          "titulo": "Firmar atestación",
+          "servicio": "Cloud KMS",
+          "salida": "Firma imagen limpia",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Validar política",
+          "servicio": "Binary Authorization",
+          "salida": "Solo despliega si está firmada",
+          "icono": "shield"
+        }
+      ],
+      "nota_pipeline": "Sin la firma de atestación, Binary Authorization rechaza el despliegue en GKE o Cloud Run.",
+      "notas": "ESCENARIO: explica con pipeline_cicd cómo funciona Q158 en producción: escanear con la API, consultar resultados por programa para emitir atestación y exigirla con Binary Authorization. DICCIONARIO: documentación oficial: https://cloud.google.com/binary-authorization/docs/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-cache-break",
+      "subtema": "Predice",
+      "titular": "Cambias la capa 2 de un Dockerfile de 4. ¿Cuáles se reconstruyen?",
+      "opciones": [
+        {
+          "texto": "Solo la capa 2, las capas 3 y 4 salen de caché"
+        },
+        {
+          "texto": "La capa 2 y todas las siguientes (capas 2, 3 y 4)",
+          "correcta": true
+        },
+        {
+          "texto": "Solo la capa 4 porque va al final"
+        }
+      ],
+      "explicacion": "La caché de Docker funciona en cadena desde arriba. Cuando una instrucción cambia, invalida esa capa y todas las posteriores.",
+      "notas": "ESCENARIO: refuerza la regla clave de ordenación en Dockerfiles."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c01-mito-best-practices",
+      "subtema": "Mitos de seguridad",
+      "titular": "Tres creencias sobre seguridad en contenedores que debes [[corregir]]",
+      "frases": [
+        {
+          "frase": "Incluir shell y apt-get facilita depurar sin afectar producción.",
+          "veredicto": "mito",
+          "motivo": "Aumenta el peso y deja herramientas a atacantes."
+        },
+        {
+          "frase": "PID 1 recibe las señales de apagado de la plataforma.",
+          "veredicto": "realidad",
+          "motivo": "Usa CMD o ENTRYPOINT y captura SIGTERM."
+        },
+        {
+          "frase": "Como el contenedor corre aislado, usar root da igual.",
+          "veredicto": "mito",
+          "motivo": "Usa USER nonroot para reducir impacto."
+        }
+      ],
+      "notas": "ESCENARIO: cierre ágil del bloque 6 antes del repaso del capítulo."
+    }
+  ]
+}
