@@ -408,6 +408,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
                 if lam["tipo"] == "quiz" and not lam["referencias"]:
                     lam.pop("referencias")
     spec["laminas"] = laminas
+    errors += slide_ref_errors(deck_dir.name, laminas, not only_chapter)
     spec["terminos"], notes = plan_terms(laminas, list(terms.values()))
     errors += notes
     return spec, quiz_index, errors
@@ -625,6 +626,45 @@ def repeated_terms(deck_dir: Path) -> list[str]:
 
 
 SLIDE_ID_MENTION = re.compile(r"\bc\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\b")
+
+
+SLIDE_REF = re.compile(r"\{lamina:(c\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*)\}")
+
+
+def slide_ref_errors(deck: str, laminas: list[dict[str, Any]], whole_deck: bool) -> list[str]:
+    """A slide id in the text a slide shows prints as a slug: cite it as {lamina:id}, which the render turns into the slide number."""
+    ids = {lam["id"] for lam in laminas if lam.get("id")}
+    out = []
+    for lam in laminas:
+        text = visible_text(lam)
+        where = lam.get("id") or lam.get("titular", lam["tipo"])[:40]
+        for name in sorted(set(SLIDE_ID_MENTION.findall(SLIDE_REF.sub("", text)))):
+            out.append(f"{deck}: {where} muestra el id {name}, escríbelo como {{lamina:{name}}} para que salga el número de lámina")
+        if whole_deck:
+            for name in sorted(set(SLIDE_REF.findall(text)) - ids):
+                out.append(f"{deck}: {where} cita {{lamina:{name}}}, pero no hay lámina con ese id")
+    return out
+
+
+def resolve_slide_refs(spec: dict[str, Any], gl: Any) -> dict[str, Any]:
+    """Replace each {lamina:id} with the number of the first slide the render draws for that id, or ? when it is not in this build."""
+    numbers: dict[str, int] = {}
+    count = 0
+    for lam in spec["laminas"]:
+        if lam.get("id"):
+            numbers.setdefault(lam["id"], count + 1)
+        count += len(gl.expand_quiz([lam]))
+
+    def fix(value: Any) -> Any:
+        if isinstance(value, str):
+            return SLIDE_REF.sub(lambda m: str(numbers.get(m.group(1), "?")), value)
+        if isinstance(value, list):
+            return [fix(v) for v in value]
+        if isinstance(value, dict):
+            return {k: fix(v) for k, v in value.items()}
+        return value
+
+    return {**spec, "laminas": fix(spec["laminas"])}
 
 
 def dangling_ids(deck: str, spec: dict[str, Any]) -> list[str]:
@@ -851,15 +891,15 @@ def main() -> int:
         return 0
     if args.only:
         spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
-        part, missing = partial_spec(spec, [i.strip() for i in args.only.split(",") if i.strip()])
-        for e in [*errors, *missing]:
-            print(f"ERROR {e}")
-        if part is None:
-            return 1
         template = template_dir(True)
         sys.path.insert(0, str(template / "scripts"))
         import gcp_layouts as gl  # noqa: E402
 
+        part, missing = partial_spec(resolve_slide_refs(spec, gl), [i.strip() for i in args.only.split(",") if i.strip()])
+        for e in [*errors, *missing]:
+            print(f"ERROR {e}")
+        if part is None:
+            return 1
         args.out.parent.mkdir(parents=True, exist_ok=True)
         prs = gl.render_deck(part)
         prs.save(str(args.out))
@@ -902,7 +942,7 @@ def main() -> int:
         name = deck_dir.name if not args.chapter else f"{deck_dir.name}-cap{args.chapter:02d}"
         out = args.out / f"{name}.pptx"
         out.parent.mkdir(parents=True, exist_ok=True)
-        prs = gl.render_deck(spec)
+        prs = gl.render_deck(resolve_slide_refs(spec, gl))
         prs.save(str(out))
         problems = lint(template, out)
         print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {len(prs.slides)} láminas, {len(quiz_index)} preguntas, {len(problems)} errores")

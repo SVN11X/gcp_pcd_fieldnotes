@@ -69,6 +69,7 @@ Review tools: `--show 12,34` prints where each slide comes from and its source f
 - Every slide has `notas` with a full teaching script: ESCENARIO (what to say, an analogy for a beginner, what appears on each click) and DICCIONARIO (exam details, limits, commands and the official documentation URL).
 - One idea per slide. Title of 14 words at most that states a conclusion, with 1 to 3 key words marked `[[like this]]`. Body of 65 words at most.
 - Give an `id` to every slide a quiz can point to, `cNN-short-name` in English kebab-case, for example `c03-gcs-signed-urls`.
+- To send the reader to another slide, write `lámina {lamina:c03-gcs-signed-urls}` in the slide text or the notes. The build prints the slide number there. A bare slide id in slide text fails `--check`, since it would print as is.
 - Spanish, active voice, no exclamation marks. Never use `;`, `—`, `•`, `·`, `~`, single quotes or the word "cómputo" on a slide. Keep official product names in English.
 - Acronyms and English concepts go in `terminos` with a short Spanish definition. The template prints each one as a footnote the first time it appears, at most 3 new terms per slide. A term that never appears on a slide is dropped by the build.
 - Photos must be registered in gcp-pptx-template (`assets/photos/manifest.json`). Their credits go to the notes and `CREDITS.md` automatically.
