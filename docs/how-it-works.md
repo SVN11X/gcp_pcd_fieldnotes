@@ -81,5 +81,5 @@ It writes one strip per slide with its state before the first click and after ea
 
 ## Not covered
 
-- The decks of modules 03 to 09 and the cross-module decks are not written yet.
+- The decks of modules 05 to 09 and the cross-module decks are not written yet.
 - The OCR text of question images comes from the export and is not verified. It only goes to the speaker notes.
