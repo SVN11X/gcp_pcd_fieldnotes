@@ -34,6 +34,7 @@ import build_decks as bd  # noqa: E402
 LEAKED_Q_RE = re.compile(r"\bQ\d{2,4}\b")
 ATTACHED_DOT_CLI_RE = re.compile(r"(?:^|\s)(--[a-z0-9-]+\.)(?=\s|$|[\"'])")
 ATTACHED_DOT_PROSE_RE = re.compile(r"(?:^|\s)(--[a-z0-9-]+\.)\s+[a-záéíóúüñ]")
+ATTACHED_DOT_PATH_FLAG_RE = re.compile(r"(?:^|\s)(--source\.)(?=\s|$|[\"'),;:])")
 EXPLICIT_RESP_RE = re.compile(r"\bRespuesta\s+([A-E])\b", re.IGNORECASE)
 Y_BEFORE_I_RE = re.compile(r"\by\s+(I(?:[Pp]\b|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,})|i[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)")
 STICKY_PAIR_RE = re.compile(r"\b([A-D])y\s+([A-D])\b")
@@ -148,14 +149,27 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
         if tipo == "anatomia_pregunta":
             opts = lam.get("opciones") or []
             letters = [o.get("letra") for o in opts]
+            expected_letters = [chr(65 + i) for i in range(len(opts))]
             ans = lam.get("respuesta")
+            if letters != expected_letters:
+                errors.append(f"{where}: letras de opciones fuera de orden {letters} (esperado {expected_letters})")
             if ans not in letters:
                 errors.append(f"{where}: respuesta '{ans}' no existe entre opciones {letters}")
             if len(letters) != len(set(letters)):
                 errors.append(f"{where}: letras duplicadas en opciones de anatomia_pregunta")
-            m = EXPLICIT_RESP_RE.search(lam.get("por_que", ""))
+            por_que = str(lam.get("por_que") or "")
+            m = EXPLICIT_RESP_RE.search(por_que)
             if m and m.group(1).upper() != str(ans).upper():
                 errors.append(f"{where}: por_que dice 'Respuesta {m.group(1)}' pero respuesta es '{ans}'")
+            chosen_text = next((str(o.get("texto") or "").strip() for o in opts if o.get("letra") == ans), "")
+            for o in opts:
+                if o.get("letra") == ans:
+                    continue
+                other_text = str(o.get("texto") or "").strip()
+                if len(other_text) >= 12 and other_text in por_que:
+                    errors.append(f"{where}: por_que copia el texto de opción '{o.get('letra')}' pero respuesta es '{ans}'")
+            if lam.get("respuesta_texto") is not None and str(lam.get("respuesta_texto") or "").strip() != chosen_text:
+                errors.append(f"{where}: respuesta_texto no coincide con la opción '{ans}'")
         elif tipo == "quiz":
             alts = lam.get("alternativas") or []
             marked = sorted(c.get("letra") for c in alts if c.get("correcta"))
@@ -178,8 +192,13 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
                     cli_lines.append(cmd)
         for m in ATTACHED_DOT_CLI_RE.finditer("\n".join(cli_lines)):
             errors.append(f"{where}: falta espacio antes del punto en '{m.group(1)}'")
-        for m in ATTACHED_DOT_PROSE_RE.finditer(visible):
-            errors.append(f"{where}: falta espacio antes del punto en '{m.group(1)}'")
+        seen_prose_dots: set[int] = set()
+        for regex in (ATTACHED_DOT_PROSE_RE, ATTACHED_DOT_PATH_FLAG_RE):
+            for m in regex.finditer(visible):
+                if m.start(1) in seen_prose_dots:
+                    continue
+                seen_prose_dots.add(m.start(1))
+                errors.append(f"{where}: falta espacio antes del punto en '{m.group(1)}'")
         if tipo == "completa_comando":
             cmd_text = " ".join(str(x) for x in lam.get("lineas") or [])
             hint = str(lam.get("pista") or "")
@@ -208,8 +227,8 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
         if tipo == "concepto_visual":
             for i_step, step in enumerate(lam.get("pasos") or [], 1):
                 det = str(step.get("detalle") or "")
-                if len(det) > 62:
-                    warnings.append(f"{where}: pasos[{i_step - 1}].detalle mide {len(det)} chars (> 62), riesgo de corte")
+                if len(det) > 55:
+                    warnings.append(f"{where}: pasos[{i_step - 1}].detalle mide {len(det)} chars (> 55), riesgo de corte")
         elif tipo == "origen":
             nombre = str(lam.get("nombre") or "")
             if len(nombre) > 18:
