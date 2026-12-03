@@ -61,7 +61,7 @@
         {
           "titulo": "Escanear CVE",
           "servicio": "Artifact Analysis",
-          "salida": "Bloquea fallo crítico",
+          "salida": "Detecta CVEs y revisa umbral",
           "icono": "verified_user",
           "estado": "bloqueo"
         },
@@ -72,8 +72,8 @@
           "icono": "cloud"
         }
       ],
-      "nota_pipeline": "El escaneo bajo demanda frena la subida y Cloud Run divide el tráfico entre revisiones.",
-      "notas": "ESCENARIO: conecta el capítulo 1 (Cloud Build + escaneo) con el capítulo 2 (Artifact Registry + Cloud Run traffic splitting)."
+      "nota_pipeline": "Tras el escaneo bajo demanda, el siguiente paso consulta los hallazgos para frenar CVEs críticos.",
+      "notas": "ESCENARIO: conecta el capítulo 1 (Cloud Build + escaneo) con el capítulo 2 (Artifact Registry + Cloud Run traffic splitting). DICCIONARIO: gcloud artifacts docker images scan ejecuta el análisis bajo demanda y luego se consultan los resultados (por ejemplo con gcloud artifacts docker images list-vulnerabilities) para fallar el paso si hay CVEs críticos."
     },
     {
       "tipo": "flujo_eventos",
@@ -153,12 +153,14 @@
       },
       "arreglo": {
         "lineas": [
+          "FROM node:20 AS build",
+          "FROM gcr.io/distroless/nodejs20-debian12",
           "USER nonroot",
           "COPY --from=build /app /app",
           "CMD [\"node\", \"server.js\"]"
         ],
-        "titulo": "Distroless, nonroot y forma exec",
-        "detalle": "node recibe PID 1 y SIGTERM, sin root ni capas pesadas."
+        "titulo": "Multi-stage, nonroot y forma exec",
+        "detalle": "Inicia la etapa build, cambia a Distroless sin root y node recibe SIGTERM."
       },
       "notas": "ESCENARIO: ejercicio integrador de caza de errores combinando cuatro lecciones del capítulo 1."
     },
