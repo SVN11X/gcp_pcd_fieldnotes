@@ -1,0 +1,165 @@
+{
+  "notas_portadilla": "PORTADILLA: Buenas prácticas. ESCENARIO: una función bien hecha funciona sin que nadie la vigile, no actúa dos veces por el mismo botón y no gasta de más. Este capítulo reúne los hábitos que separan una función que apenas funciona de una que aguanta el día de ventas de Boletería: escribirla bien, arrancar más rápido, reintentar sin bucles y ajustar recursos y escalado. Al final cierra el curso. DICCIONARIO: las prácticas salen de https://docs.cloud.google.com/run/docs/tips/functions-best-practices y del vídeo del curso. Donde el curso quedó atrás, la nota de cada lámina lo dice en una línea.",
+  "terminos": [],
+  "bloques": [
+    "05-best-practices/01-well-written.json",
+    "05-best-practices/02-cold-starts.json",
+    "05-best-practices/03-retries.json",
+    "05-best-practices/04-resources.json",
+    "05-best-practices/05-closing.json"
+  ],
+  "quiz": [
+    {
+      "id": "m03-c5-q1",
+      "titular": "¿Cómo evitas el arranque lento tras un rato sin tráfico?",
+      "resumen": "Una función sensible a la latencia es lenta en las primeras peticiones tras estar inactiva y aceptas un costo extra.",
+      "claves": [
+        "latency-sensitive",
+        "additional cost"
+      ],
+      "pregunta": "A latency-sensitive function is slow for the first requests after it has been idle, because every request waits for a new instance to start. You can accept additional cost and you do not want to change the code. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Enable retries on the Eventarc trigger."
+        },
+        {
+          "letra": "B",
+          "texto": "Set a minimum number of instances."
+        },
+        {
+          "letra": "C",
+          "texto": "Configure a dead-letter topic for the trigger."
+        },
+        {
+          "letra": "D",
+          "texto": "Initialize the client lazily inside the handler."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Las [[instancias mínimas]] mantienen instancias listas, así que la primera petición no espera un arranque en frío. Se facturan, y el enunciado acepta ese costo. A y C son opciones de los eventos y no afectan al arranque. D cambia el código y solo difiere trabajo, no evita que una instancia nueva tenga que iniciar.",
+      "referencias": [
+        "c05-min-instances",
+        "c05-predict-min-cost"
+      ],
+      "notas": "Pregunta qué hace lenta la primera petición: iniciar una instancia. La solución es tener instancias listas y la restricción dice que no se toca el código y se acepta el costo.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "id": "m03-c5-q2",
+      "titular": "¿Cuándo conviene crear un cliente de forma perezosa?",
+      "resumen": "Un cliente se crea al cargar, pero solo una de cada diez peticiones lo usa y el arranque es lento.",
+      "claves": [
+        "only one in ten requests",
+        "reduce startup time"
+      ],
+      "pregunta": "A function creates a payment client when its module loads, but only one in ten requests uses that client. Cold starts are slow. You want to reduce startup time without changing what the function does. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Set a minimum number of instances."
+        },
+        {
+          "letra": "B",
+          "texto": "Create the client again on every request."
+        },
+        {
+          "letra": "C",
+          "texto": "Create the client lazily on first use."
+        },
+        {
+          "letra": "D",
+          "texto": "Lower the maximum number of instances."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "La [[inicialización perezosa]] crea el objeto solo cuando una petición lo necesita, así el arranque no paga por algo que casi nunca se usa. A mantiene instancias pero se factura y no acorta el arranque de las nuevas. B rehace el trabajo en cada petición. D limita el escalado y no acelera ningún arranque.",
+      "referencias": [
+        "c05-lazy-init",
+        "c05-global-or-lazy"
+      ],
+      "notas": "Pregunta qué se paga sin necesitarlo: crear el cliente al cargar. Si casi nadie lo usa, se crea al primer uso.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "id": "m03-c5-q3",
+      "titular": "¿Cómo detienes reintentos eternos sin apagarlos del todo?",
+      "resumen": "Eventos viejos que nunca tendrán éxito se reintentan sin fin y quieres conservar los reintentos de fallos pasajeros.",
+      "claves": [
+        "old events that can never succeed",
+        "keep retries for temporary failures"
+      ],
+      "pregunta": "An event-driven function with retries enabled keeps failing on old events that can never succeed, so the same events are retried repeatedly. You want to stop these endless retries but keep retries for temporary failures. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Drop events older than a set age in the code."
+        },
+        {
+          "letra": "B",
+          "texto": "Switch off all retries on the Eventarc trigger."
+        },
+        {
+          "letra": "C",
+          "texto": "Keep a minimum number of instances warm."
+        },
+        {
+          "letra": "D",
+          "texto": "Allow a higher maximum number of instances."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "La [[condición de fin]] por edad descarta los eventos más viejos que un límite, así el fallo persistente deja de reintentarse y los eventos recientes sí se siguen reintentando. B apaga también los reintentos útiles. C reduce arranques en frío y D sube el techo de instancias, ninguna corta el ciclo.",
+      "referencias": [
+        "c05-no-end-condition",
+        "c05-retry-brakes"
+      ],
+      "notas": "Pregunta qué debe cambiar: un freno dentro del código, no un ajuste de recursos. La condición de fin se coloca antes del código que procesa el evento.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/tips/function-retries"
+    },
+    {
+      "id": "m03-c5-q4",
+      "titular": "¿Cómo proteges una base con pocas conexiones en un pico?",
+      "resumen": "Los picos hacen que la función abra demasiadas conexiones a una base que admite pocas.",
+      "claves": [
+        "too many connections",
+        "least effort"
+      ],
+      "pregunta": "Traffic spikes make a function open too many connections to a database that supports only a limited number of connections. You must limit the connections with the least effort. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Keep more instances warm with a higher minimum."
+        },
+        {
+          "letra": "B",
+          "texto": "Give each instance a larger amount of memory."
+        },
+        {
+          "letra": "C",
+          "texto": "Lengthen the request timeout of the function."
+        },
+        {
+          "letra": "D",
+          "texto": "Cap the instances with a maximum value."
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Un [[máximo de instancias]] limita cuántas instancias hablan con la base a la vez, y es un ajuste de despliegue sin cambiar código. A mantiene más instancias calientes, así que suma conexiones en vez de reducirlas. B y C cambian memoria y tiempo, que no controlan cuántas instancias se crean en el pico.",
+      "referencias": [
+        "c05-max-instances",
+        "c05-floor-ceiling"
+      ],
+      "notas": "Pregunta qué limita las conexiones: el número de instancias. El máximo es el techo. Recuerda que en un pico puede superarse un momento, así que la base debe tolerar un margen.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/configuring/max-instances"
+    }
+  ]
+}

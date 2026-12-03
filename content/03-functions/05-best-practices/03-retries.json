@@ -1,0 +1,440 @@
+{
+  "titulo": "Reintentos",
+  "icono": "history",
+  "meta": "reintentar solo lo pasajero y frenar los bucles",
+  "terminos": [
+    {
+      "termino": "dead-letter topic",
+      "definicion": "Tema de Pub/Sub donde caen los eventos que no se pudieron entregar."
+    },
+    {
+      "termino": "reintento",
+      "definicion": "Volver a ejecutar una función después de un fallo."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-retries-what",
+      "subtema": "Reintentos",
+      "caso": true,
+      "titular": "Un [[reintento]] vuelve a entregar un evento cuando la función falló",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Llega el evento",
+            "icono": "hub"
+          },
+          {
+            "texto": "La función falla",
+            "icono": "bug_report"
+          },
+          {
+            "texto": "Se reintenta",
+            "icono": "history"
+          },
+          {
+            "texto": "Esta vez funciona",
+            "icono": "check_circle"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Solo con eventos",
+          "detalle": "Las funciones de eventos pueden reintentarse.",
+          "icono": "webhook"
+        },
+        {
+          "titulo": "Falla transitoria",
+          "detalle": "Un servicio ocupado que luego responde.",
+          "icono": "schedule"
+        },
+        {
+          "titulo": "Se activa en el disparador",
+          "detalle": "Hoy los reintentos viven en el disparador de Eventarc.",
+          "icono": "hub"
+        }
+      ],
+      "hallazgo": "en Boletería, si crear-entrada falla por un servicio ocupado, el evento vuelve a llegar.",
+      "notas": "ESCENARIO: en la cocina del festival, si el pedido sale mal por un fallo pasajero, el mesero lo vuelve a pedir. Eso es un reintento. Clic 1: aplica a funciones de eventos. Clic 2: sirve para fallos pasajeros. Clic 3: dónde se activa. El curso dice que el reintento se activa al desplegar la función con la bandera de retry y que viene desactivado. Hoy eso es cierto solo para funciones creadas con la API v2 de Cloud Functions. Para las demás, el reintento es una propiedad del disparador de Eventarc, y el curso habla de hasta siete días, que era la ventana de la primera generación. DICCIONARIO: cita oficial, The retries property is not implemented on the function itself but on the Eventarc trigger that invokes the function. https://docs.cloud.google.com/run/docs/tips/function-retries Con la API v2, For functions created with the Cloud Functions v2 API, you specify retries as part of function deployment with the --retry flag. https://docs.cloud.google.com/run/docs/functions/comparison Automatic retrying is not available for HTTP functions. https://docs.cloud.google.com/functions/1stgendocs/bestpractices/retries"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c05-error-kinds",
+      "subtema": "Dos clases de error",
+      "caso": true,
+      "titular": "Reintenta solo los errores [[transitorios]] y arregla los permanentes con pruebas",
+      "encabezados": [
+        "Clase",
+        "Ejemplo en Boletería",
+        "¿Reintentar?"
+      ],
+      "col_destacada": 2,
+      "filas": [
+        [
+          "Transitorio",
+          "El servicio de pagos tarda y expira",
+          "Sí, suele resolverse"
+        ],
+        [
+          "Permanente",
+          "Un bug lanza siempre la misma excepción",
+          "No, corrige con pruebas"
+        ]
+      ],
+      "notas": "ESCENARIO: si la puerta está atascada por un segundo, volver a empujar funciona. Si la puerta está cerrada con llave, empujar mil veces no sirve. Un error transitorio se resuelve solo. Uno permanente es un bug y se arregla antes. Las filas entran solas. DICCIONARIO: cita oficial, permanent errors like bugs should be eliminated from your code through testing before enabling retries. Retries are best used to handle intermittent or transient failures that have a high likelihood of resolution upon retrying, such as a flaky service endpoint or timeout. https://docs.cloud.google.com/run/docs/tips/function-retries El curso lo dice igual."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-predict-bug-retry",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "[[crear-entrada]] tiene un bug que falla siempre y los reintentos están activos. ¿Qué pasa?",
+      "opciones": [
+        {
+          "texto": "El bug se arregla solo al tercer intento"
+        },
+        {
+          "texto": "Se reintenta una y otra vez, con costo",
+          "correcta": true
+        },
+        {
+          "texto": "Google desactiva los reintentos al primer fallo"
+        }
+      ],
+      "explicacion": "Un reintento ejecuta el mismo bug. La documentación advierte de intentos descontrolados con más costo y recursos.",
+      "notas": "ESCENARIO: es empujar una puerta con llave una y otra vez. Cada intento cuesta y no cambia nada. Pide que respondan antes del clic. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, We recommend disabling retries when developing or testing your code to avoid runaway retry attempts that can lead to increased cost and resource usage. https://docs.cloud.google.com/eventarc/docs/retry-events y permanent errors like bugs should be eliminated from your code through testing before enabling retries. https://docs.cloud.google.com/run/docs/tips/function-retries"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-retry-flow",
+      "subtema": "Cómo reintenta",
+      "caso": true,
+      "mas_alla": true,
+      "titular": "Eventarc reintenta con esperas crecientes y, si falla siempre, descarta o desvía",
+      "nodos": [
+        {
+          "id": "ea",
+          "titulo": "Eventarc",
+          "detalle": "El disparador",
+          "icono": "hub"
+        },
+        {
+          "id": "ce",
+          "titulo": "crear-entrada",
+          "detalle": "La función",
+          "icono": "qr_code"
+        },
+        {
+          "id": "dl",
+          "titulo": "Dead-letter topic",
+          "detalle": "Eventos sin entregar",
+          "icono": "folder"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "ea",
+          "hasta": "ce",
+          "evento": "entrega",
+          "detalle": "el evento llega"
+        },
+        {
+          "desde": "ce",
+          "hasta": "ea",
+          "evento": "error",
+          "detalle": "la función falla"
+        },
+        {
+          "desde": "ea",
+          "hasta": "ce",
+          "evento": "reintento",
+          "detalle": "con espera creciente"
+        },
+        {
+          "desde": "ea",
+          "hasta": "dl",
+          "evento": "tras 24 horas",
+          "detalle": "si lo hay, recibe el evento"
+        }
+      ],
+      "notas": "ESCENARIO: Eventarc es el mesero que vuelve a llevar el pedido a la cocina, esperando un poco más cada vez. Pasadas 24 horas sin éxito, el pedido se tira o va a una bandeja especial si existe. Clic 1: entrega. Clic 2: falla. Clic 3: reintento con espera creciente. Clic 4: pasado el tiempo, va al tema de eventos sin entregar. El recuerdo de Eventarc está en el módulo 02, lámina 126. DICCIONARIO: citas oficiales, The default delay starts at a minimum of 10 seconds and increases with each subsequent failure, up to a maximum of 600 seconds. Eventarc sets the default message retention duration to 24 hours. If an event message can not be successfully delivered within the message retention window, it is discarded unless a dead-letter topic is configured. https://docs.cloud.google.com/eventarc/docs/retry-events El curso hablaba de siete días, que son de la primera generación."
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c05-retry-numbers",
+      "subtema": "Números",
+      "mas_alla": true,
+      "titular": "Eventarc espera de [[10 a 600 segundos]] y guarda el evento [[24 horas]]",
+      "pregunta": "¿Cuánto tiempo reintenta Eventarc por defecto?",
+      "kpis": [
+        {
+          "valor": "10 s",
+          "etiqueta": "Espera mínima entre intentos",
+          "evidencia": "Crece con cada fallo",
+          "color": "azul"
+        },
+        {
+          "valor": "600 s",
+          "etiqueta": "Espera máxima",
+          "evidencia": "El techo del retroceso",
+          "color": "verde"
+        },
+        {
+          "valor": "24 h",
+          "etiqueta": "Retención del evento",
+          "evidencia": "Luego se descarta o se desvía",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: son tres números que conviene recordar. La espera empieza en 10 segundos y sube con cada fallo hasta 600. El evento se guarda 24 horas. Después se descarta, salvo que exista un tema de eventos sin entregar. Las cifras entran solas. DICCIONARIO: cita oficial, The default delay starts at a minimum of 10 seconds and increases with each subsequent failure, up to a maximum of 600 seconds. Eventarc sets the default message retention duration to 24 hours. https://docs.cloud.google.com/eventarc/docs/retry-events El curso dice hasta siete días por defecto, que era el plazo de la primera generación y ya no vale para Cloud Run functions. Retroceso exponencial es el nombre de este patrón de espera creciente y aparece en la guía del examen como Handling errors (e.g., exponential backoff). https://services.google.com/fh/files/misc/professional_cloud_developer_exam_guide_english.pdf"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c05-no-end-condition",
+      "subtema": "Caza el error",
+      "caso": true,
+      "titular": "Sin una [[condición de fin]], un evento viejo se reintenta sin parar",
+      "archivo": "main.py",
+      "pista": "Mira si la función decide alguna vez dejar de intentar.",
+      "lineas": [
+        "import functions_framework",
+        "",
+        "@functions_framework.cloud_event",
+        "def crear_entrada(cloud_event):",
+        "    pedido = cloud_event.data",
+        "    emitir_entrada(pedido)"
+      ],
+      "error": {
+        "desde": 5,
+        "hasta": 6,
+        "titulo": "Nada frena el bucle",
+        "detalle": "Si el pedido siempre falla, cada reintento repite lo mismo."
+      },
+      "arreglo": {
+        "lineas": [
+          "    if edad_en_segundos(cloud_event) > 10:",
+          "        return",
+          "    emitir_entrada(cloud_event.data)"
+        ],
+        "titulo": "Descarta lo viejo",
+        "detalle": "Si el evento tiene más de 10 segundos, termina sin error."
+      },
+      "notas": "ESCENARIO: es un mesero que insiste con un pedido anulado hace una hora. Falta una regla que diga: si el pedido ya es muy viejo, déjalo. Primero deja que busquen. Clic 1: marca que nada detiene el ciclo. Clic 2: añade la comprobación de edad antes de procesar. El valor de 10 segundos viene de las muestras oficiales, tú eliges el tuyo. El curso lo enseña con marcas de tiempo. DICCIONARIO: cita oficial, An effective approach is to discard events with timestamps older than a certain time. https://docs.cloud.google.com/run/docs/tips/function-retries edad_en_segundos es una función de ejemplo propia que resta el atributo time del CloudEvent a la hora actual. En la documentación oficial, las muestras descartan los eventos de más de 10 segundos."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-catch-permanent",
+      "subtema": "Qué reintentar",
+      "caso": true,
+      "titular": "Captura el error permanente para que no [[reintente]] y deja subir el transitorio",
+      "archivo": "main.py",
+      "lineas": [
+        "@functions_framework.cloud_event",
+        "def crear_entrada(cloud_event):",
+        "    try:",
+        "        emitir_entrada(cloud_event.data)",
+        "    except PedidoInvalido:",
+        "        print(\"Pedido inválido, no se reintenta\")",
+        "    except ServicioOcupado:",
+        "        raise"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Lo intenta",
+          "detalle": "Crea la entrada dentro de un try."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "Permanente",
+          "detalle": "Lo registra y termina, sin reintento."
+        },
+        {
+          "desde": 7,
+          "hasta": 8,
+          "titulo": "Transitorio",
+          "detalle": "Lo deja subir para que se reintente."
+        }
+      ],
+      "notas": "ESCENARIO: el mesero decide qué pedidos merecen volver a la cocina. Un pedido mal escrito no se repite. Un fallo del horno ocupado sí. Clic 1: el intento. Clic 2: un error permanente se captura y la función termina bien, así no hay reintento. Clic 3: un error transitorio se relanza para que el disparador lo reintente. DICCIONARIO: cita oficial, If your function has retries enabled, any unhandled error will trigger a retry. Make sure that your code captures any errors that should not result in a retry. https://docs.cloud.google.com/run/docs/tips/function-retries PedidoInvalido y ServicioOcupado son excepciones de ejemplo propias."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-retry-brakes",
+      "subtema": "Frenos",
+      "mas_alla": true,
+      "titular": "Cuatro frenos evitan que los [[reintentos]] se vuelvan un bucle",
+      "idea_clave": {
+        "etiqueta": "Idea",
+        "texto": "Reintenta lo pasajero, no lo roto."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Antes",
+          "titulo": "Prueba tu código",
+          "detalle": "Los bugs se arreglan antes de activar reintentos.",
+          "color_hex": "#4285F4",
+          "icono": "science"
+        },
+        {
+          "etiqueta": "Mientras",
+          "titulo": "Reintentos apagados",
+          "detalle": "Desactívalos al desarrollar para evitar bucles.",
+          "color_hex": "#34A853",
+          "icono": "tune"
+        },
+        {
+          "etiqueta": "En el código",
+          "titulo": "Condición de fin",
+          "detalle": "Descarta eventos más viejos que un límite.",
+          "color_hex": "#FBBC04",
+          "icono": "schedule"
+        },
+        {
+          "etiqueta": "Al final",
+          "titulo": "Dead-letter topic",
+          "detalle": "Guarda los eventos que no se entregaron.",
+          "color_hex": "#EA4335",
+          "icono": "folder"
+        }
+      ],
+      "notas": "ESCENARIO: son cuatro frenos, de antes a después. Léelos de izquierda a derecha. DICCIONARIO: citas oficiales, We recommend disabling retries when developing or testing your code to avoid runaway retry attempts that can lead to increased cost and resource usage. https://docs.cloud.google.com/eventarc/docs/retry-events An effective approach is to discard events with timestamps older than a certain time. https://docs.cloud.google.com/run/docs/tips/function-retries If an event message can not be successfully delivered within the message retention window, it is discarded unless a dead-letter topic is configured. https://docs.cloud.google.com/eventarc/docs/retry-events"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c05-retry-where",
+      "subtema": "Dónde se activa",
+      "mas_alla": true,
+      "titular": "Los reintentos dependen de [[cómo creaste]] el disparador",
+      "encabezados": [
+        "Cómo se creó",
+        "Reintentos por defecto"
+      ],
+      "col_destacada": 1,
+      "filas": [
+        [
+          "gcloud, Terraform o página de Eventarc",
+          "Activados"
+        ],
+        [
+          "Consola, desde la página de Cloud Run",
+          "Desactivados, un solo intento"
+        ],
+        [
+          "API v2 de Cloud Functions, bandera --retry",
+          "Los pides al desplegar"
+        ]
+      ],
+      "notas": "ESCENARIO: el mismo interruptor está en lugares distintos según cómo montaste la función. Las filas entran solas. Es el punto donde el curso quedó atrás: dice que siempre vienen desactivados y que se activan con la bandera de retry. DICCIONARIO: citas oficiales, When you create an Eventarc trigger in the Google Cloud console from the Cloud Run page, this is the default configuration. Otherwise, when creating a trigger using the Google Cloud CLI, Terraform, or in the Google Cloud console from the Eventarc page, retries are enabled by default. https://docs.cloud.google.com/eventarc/docs/retry-events For functions created with the Cloud Functions v2 API, you specify retries as part of function deployment with the --retry flag. https://docs.cloud.google.com/run/docs/functions/comparison"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-predict-http-retry",
+      "subtema": "Predice",
+      "titular": "Una función [[HTTP]] devuelve un error 500. ¿Se reintenta sola?",
+      "opciones": [
+        {
+          "texto": "Sí, siempre, hasta 24 horas"
+        },
+        {
+          "texto": "No, el reintento automático es de eventos",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, pero solo una vez"
+        }
+      ],
+      "explicacion": "El reintento automático existe para funciones de eventos. En una HTTP, quien llama decide si repite.",
+      "notas": "ESCENARIO: si un cliente llama por teléfono y la línea falla, es él quien vuelve a marcar. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial de la primera generación, Automatic retrying is not available for HTTP functions. https://docs.cloud.google.com/functions/1stgendocs/bestpractices/retries La página vigente se limita a eventos, This document describes how to configure retries for event-driven Cloud Run functions. https://docs.cloud.google.com/run/docs/tips/function-retries"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c05-retry-decision",
+      "subtema": "Decide",
+      "titular": "Tres preguntas dicen si activar [[reintentos]] en una función",
+      "arbol": {
+        "pregunta": "¿Es una función de eventos?",
+        "no": {
+          "respuesta": "Sin reintento automático",
+          "detalle": "Los reintentos son de eventos",
+          "icono": "http"
+        },
+        "si": {
+          "pregunta": "¿El código ya se probó y tolera duplicados?",
+          "no": {
+            "respuesta": "Arréglalo antes",
+            "detalle": "Prueba y vuelve idempotente",
+            "icono": "build"
+          },
+          "si": {
+            "respuesta": "Activa reintentos",
+            "detalle": "Con condición de fin",
+            "icono": "history"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es una escalera de decisión. Clic 1: pregunta si es de eventos. Si no, no hay reintento automático. Clic 2: si es de eventos, pregunta si ya probaste y es idempotente. Si no, arréglalo. Si sí, activa reintentos con una condición de fin. DICCIONARIO: la regla resume Automatic retrying is not available for HTTP functions. https://docs.cloud.google.com/functions/1stgendocs/bestpractices/retries y la página vigente de reintentos, que se limita a funciones de eventos, This document describes how to configure retries for event-driven Cloud Run functions. https://docs.cloud.google.com/run/docs/tips/function-retries Que quien llama maneje la repetición es una consecuencia, no una cita."
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c05-duplicate-question",
+      "subtema": "Pregunta de práctica",
+      "titular": "Dos frases del enunciado apuntan a la clave de idempotencia",
+      "fuente": "Práctica propia",
+      "enunciado": "An event-driven function sometimes receives the same event twice and creates a duplicate order. You must prevent duplicates with the smallest code change. What should you do?",
+      "pistas": [
+        {
+          "frase": "receives the same event twice",
+          "nota": "Es entrega al menos una vez: hay duplicados."
+        },
+        {
+          "frase": "smallest code change",
+          "nota": "Basta con una comprobación de clave."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Use the event ID as an idempotency key."
+        },
+        {
+          "letra": "B",
+          "texto": "Increase the memory of the function."
+        },
+        {
+          "letra": "C",
+          "texto": "Set a minimum number of instances."
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "El ID del evento identifica cada aviso. Si ya lo procesaste, lo ignoras. Memoria e instancias mínimas no evitan duplicados.",
+      "notas": "ESCENARIO: lee el enunciado en inglés y busca las frases que deciden. Clic 1: duplicados. Clic 2: el cambio mínimo. Clic 3: la respuesta. DICCIONARIO: If you are using such an API, you should use the event ID as the idempotency key. https://docs.cloud.google.com/eventarc/docs/retry-events"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c05-recall-eventarc",
+      "subtema": "Repaso",
+      "titular": "Repasa [[Eventarc]] y los reintentos antes de ajustar recursos",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué errores merecen reintento?",
+          "respuesta": "Los transitorios, no los bugs."
+        },
+        {
+          "pregunta": "¿Qué frena un bucle de reintentos?",
+          "respuesta": "Una condición de fin por edad."
+        },
+        {
+          "pregunta": "¿Cuánto guarda Eventarc un evento?",
+          "respuesta": "24 horas por defecto."
+        }
+      ],
+      "notas": "ESCENARIO: tapa la respuesta y contesta. Para recordar qué hace Eventarc, repasa el módulo 02: origen de Eventarc, lámina 75, y flujo de eventos, lámina 126. DICCIONARIO: https://docs.cloud.google.com/eventarc/docs/retry-events y https://docs.cloud.google.com/run/docs/tips/function-retries"
+    }
+  ],
+  "quiz": []
+}

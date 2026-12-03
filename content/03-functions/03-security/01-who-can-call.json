@@ -1,0 +1,566 @@
+{
+  "titulo": "Quién llama",
+  "icono": "lock",
+  "meta": "entender quién puede invocar una función y cómo se prueba",
+  "terminos": [
+    {
+      "termino": "IAM",
+      "definicion": "Sistema de Google Cloud que define quién puede hacer qué en cada recurso."
+    },
+    {
+      "termino": "ID token",
+      "definicion": "Token firmado por Google que dice quién está llamando a tu código."
+    },
+    {
+      "termino": "IAP",
+      "definicion": "Servicio que deja entrar a tu aplicación solo a personas autorizadas con su cuenta de Google."
+    },
+    {
+      "termino": "Identity Platform",
+      "definicion": "Servicio de Google Cloud que da inicio de sesión a los usuarios de tu aplicación."
+    }
+  ],
+  "quiz": [],
+  "laminas": [
+    {
+      "tipo": "tabla",
+      "id": "c03-boleteria-access",
+      "subtema": "El caso",
+      "caso": true,
+      "titular": "Cada función de Boletería decide a quién [[deja entrar]]",
+      "encabezados": [
+        "Función",
+        "Quién la llama",
+        "Cómo debería entrar"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "vender",
+          "La web de los compradores",
+          "Pública, sin pedir identidad"
+        ],
+        [
+          "pago-confirmado",
+          "La pasarela de pagos",
+          "Pública, es un webhook de un tercero"
+        ],
+        [
+          "crear-entrada",
+          "Un evento de Cloud Storage",
+          "Solo su origen de eventos"
+        ],
+        [
+          "validar-puerta",
+          "El escáner de la puerta",
+          "Privada, solo su cuenta de servicio"
+        ]
+      ],
+      "notas": "ESCENARIO: Boletería ya tiene sus cuatro funciones y ahora toca decidir quién puede tocar cada una. Imagina un guardia en la puerta del recinto con una lista de invitados. Cada función tiene su propia lista. Clic 1: vender la usa la web de los compradores, así que debe aceptar a cualquiera. Clic 2: pago-confirmado la llama la pasarela de pagos, un tercero que no tiene cuenta de Google. Clic 3: crear-entrada nadie la llama a mano, la despierta su origen de eventos. Clic 4: validar-puerta es la más delicada, solo debe entrar el escáner. Esta tabla es el diseño de Boletería para el capítulo, no una regla oficial. DICCIONARIO: por defecto una función desplegada es privada y exige autenticación, según el curso. Documentación: https://docs.cloud.google.com/functions/docs/securing/authenticating y el curso: https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-auth-vs-authz",
+      "subtema": "Dos controles",
+      "titular": "Primero te [[identifican]] y después revisan qué [[puedes hacer]]",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Llamada",
+            "icono": "http"
+          },
+          {
+            "texto": "Guardia",
+            "icono": "badge",
+            "nota": "¿Quién eres?"
+          },
+          {
+            "texto": "Lista de invitados",
+            "icono": "verified_user",
+            "nota": "¿Puedes pasar?"
+          },
+          {
+            "texto": "Función",
+            "icono": "functions"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Autenticación",
+          "detalle": "Comprueba quién llama con un token.",
+          "icono": "badge"
+        },
+        {
+          "titulo": "Autorización",
+          "detalle": "Revisa los permisos de esa identidad.",
+          "icono": "verified_user"
+        },
+        {
+          "titulo": "Por defecto",
+          "detalle": "La función es privada y pide autenticación.",
+          "icono": "lock"
+        }
+      ],
+      "hallazgo": "Son dos controles distintos y una función privada exige los dos.",
+      "notas": "ESCENARIO: la analogía de este capítulo es un guardia con una lista de invitados. El guardia primero mira tu documento para saber quién eres. Eso es la autenticación. Luego busca tu nombre en la lista para ver si puedes pasar. Eso es la autorización. Clic 1: la autenticación valida la credencial de quien llama. Clic 2: la autorización mira qué permisos tiene esa identidad en IAM. Clic 3: por defecto las funciones se despliegan privadas y exigen autenticación, aunque puedes hacerlas públicas. DICCIONARIO: el curso describe el control de acceso por identidad y por red. IAM evalúa permisos mediante roles, un rol es un grupo de permisos. Documentación: https://docs.cloud.google.com/functions/docs/securing/authenticating y https://docs.cloud.google.com/run/docs/authenticating/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-anon",
+      "subtema": "Predice",
+      "titular": "Despliegas una función sin tocar nada. ¿Qué recibe un visitante [[anónimo]]?",
+      "opciones": [
+        {
+          "texto": "La respuesta normal de la función"
+        },
+        {
+          "texto": "Un rechazo porque falta el token",
+          "correcta": true
+        },
+        {
+          "texto": "Una pantalla de inicio de sesión de Google"
+        }
+      ],
+      "explicacion": "Por defecto cada petición debe llevar un token firmado por Google que identifique a quien llama. Sin él, la llamada se rechaza.",
+      "notas": "ESCENARIO: es llegar al recinto sin documento. El guardia no pregunta quién eres, directamente no te deja pasar. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que por defecto cada petición debe incluir un token de ID o de acceso firmado por Google que identifique a quien llama. Fuente: https://docs.cloud.google.com/run/docs/authenticating/overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-two-identities",
+      "subtema": "Identidades",
+      "titular": "Quien llama es una [[persona]] o una [[cuenta de servicio]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Cuenta de usuario",
+          "titulo": "Una persona",
+          "detalle": "Una cuenta de Google individual o un grupo.",
+          "color_hex": "#4285F4",
+          "icono": "person"
+        },
+        {
+          "etiqueta": "Cuenta de servicio",
+          "titulo": "Algo que no es persona",
+          "detalle": "Una función, una aplicación o una VM.",
+          "color_hex": "#34A853",
+          "icono": "badge"
+        },
+        {
+          "etiqueta": "En Boletería",
+          "titulo": "Ana y el escáner",
+          "detalle": "Ana es usuaria. El escáner usa sa-escaner.",
+          "color_hex": "#FBBC04",
+          "icono": "group"
+        }
+      ],
+      "notas": "ESCENARIO: la cuenta de servicio es como el gafete de un empleado que no es una persona, por ejemplo el gafete de una máquina. Ana, la desarrolladora de Boletería, entra con su documento personal. El escáner de la puerta no tiene documento, entra con su gafete. Clic 1: la cuenta de usuario representa personas. Clic 2: la cuenta de servicio es la identidad de algo que no es una persona. Clic 3: en el caso, Ana es una cuenta de usuario y sa-escaner es una cuenta de servicio que inventamos para el ejemplo. DICCIONARIO: el curso nombra exactamente estos dos tipos de identidad, también llamadas principals. Documentación: https://docs.cloud.google.com/functions/docs/securing/authenticating"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-token-types",
+      "subtema": "Tokens",
+      "titular": "Un token de [[acceso]] llama a APIs y uno de [[ID]] identifica",
+      "encabezados": [
+        "Aspecto",
+        "Token de acceso",
+        "Token de ID"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Para qué sirve",
+          "Llamar a las APIs de Google Cloud",
+          "Mostrar quién llama a tu código"
+        ],
+        [
+          "Ejemplo",
+          "Leer un archivo con la API de Storage",
+          "Una función que llama a otra función"
+        ],
+        [
+          "Cuánto dura",
+          "Como máximo una hora",
+          "Como máximo una hora"
+        ]
+      ],
+      "notas": "ESCENARIO: son dos pases distintos. El de acceso abre las puertas de los servicios de Google. El de ID es un documento que dice quién eres cuando llamas a algo que escribiste tú, como una función. Clic 1: para qué sirve cada uno. Clic 2: un ejemplo de cada uno. Clic 3: los dos caducan pronto, así que si se filtra uno, el daño es limitado. DICCIONARIO: el curso dice que se crean con OAuth 2.0 y OpenID Connect y que los de ID autentican llamadas a código desarrollado por ti. La documentación dice que los de acceso permiten llamadas autenticadas a las APIs de Google Cloud, los de ID identifican al usuario, y ambos caducan como máximo en una hora. Fuente: https://docs.cloud.google.com/docs/authentication/token-types"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-token-flow",
+      "subtema": "El recorrido",
+      "disposicion": "fila",
+      "titular": "Al probar, Ana pide un [[ID token]] a Google y lo manda",
+      "nodos": [
+        {
+          "id": "goog",
+          "titulo": "Google",
+          "detalle": "Firma el token",
+          "icono": "verified_user"
+        },
+        {
+          "id": "ana",
+          "titulo": "Ana",
+          "detalle": "Quien llama",
+          "icono": "person"
+        },
+        {
+          "id": "fn",
+          "titulo": "validar-puerta",
+          "detalle": "Función privada",
+          "icono": "qr_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "ana",
+          "hasta": "goog",
+          "evento": "pide un token",
+          "detalle": "con su cuenta"
+        },
+        {
+          "desde": "goog",
+          "hasta": "ana",
+          "evento": "entrega el token",
+          "detalle": "dura poco"
+        },
+        {
+          "desde": "ana",
+          "hasta": "fn",
+          "evento": "llama con el token",
+          "detalle": "en la cabecera"
+        },
+        {
+          "desde": "fn",
+          "hasta": "ana",
+          "evento": "responde",
+          "detalle": "si tiene permiso"
+        }
+      ],
+      "notas": "ESCENARIO: esto no es parte del flujo de Boletería, es una prueba de Ana como desarrolladora. Es pedir una pulsera en la entrada del recinto. Primero vas a la taquilla de Google, te piden tu identificación y te dan una pulsera con tu nombre y una hora de caducidad. Después te la muestras al guardia de la puerta cada vez que entras. Clic 1: Ana pide un token. Clic 2: Google se lo entrega, firmado. Clic 3: Ana llama a validar-puerta y manda el token en la cabecera Authorization. Clic 4: la función responde si Ana tiene el permiso. DICCIONARIO: la cabecera es Authorization: Bearer ID_TOKEN. Los tokens de ID son JSON Web Tokens que caducan aproximadamente una hora después de crearse. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/service-to-service y el curso: https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-expire",
+      "subtema": "Predice",
+      "titular": "El token de Ana se creó hace dos horas. ¿Todavía [[sirve]]?",
+      "opciones": [
+        {
+          "texto": "Sí, los tokens no caducan"
+        },
+        {
+          "texto": "No, caducan en una hora como máximo",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, mientras ella siga con la sesión abierta"
+        }
+      ],
+      "explicacion": "Un token de ID caduca más o menos una hora después de crearse. Ana debe pedir uno nuevo para seguir llamando.",
+      "notas": "ESCENARIO: es una pulsera de evento con hora de caducidad. Pasada la hora, el guardia ya no la acepta y toca ir a la taquilla por otra. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que los tokens de ID son JWT que caducan aproximadamente una hora después de crearse. El curso explica que la vida limitada reduce el daño si se filtra una credencial. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-dev-terminal",
+      "subtema": "Probar una función privada",
+      "caso": true,
+      "titular": "Ana prueba una función privada con [[tres comandos]]",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud functions add-invoker-policy-binding validar-puerta \\",
+            "  --member=user:ana@example.com"
+          ],
+          "titulo": "Darle el permiso",
+          "detalle": "Ana recibe el rol de invocador."
+        },
+        {
+          "comando": [
+            "curl -H \"Authorization: Bearer $(gcloud auth print-identity-token)\" \\",
+            "  SERVICE_URL"
+          ],
+          "titulo": "Llamar con token",
+          "detalle": "gcloud crea el token y curl lo manda."
+        },
+        {
+          "comando": "gcloud run services proxy validar-puerta --project PROJECT-ID",
+          "titulo": "O usar un proxy",
+          "detalle": "El proxy pone el token por ella."
+        }
+      ],
+      "notas": "ESCENARIO: Ana quiere probar validar-puerta, que es privada. Primero alguien le da el permiso de invocar. Luego ella genera un token con gcloud y lo manda con curl, o abre un proxy local que lo añade solo. Clic 1: el comando que da el rol de invocador al miembro indicado. Clic 2: curl con la cabecera Authorization y el token que imprime gcloud. Clic 3: gcloud run services proxy, que reenvía las llamadas con su identidad. DICCIONARIO: ana@example.com es un correo de ejemplo, SERVICE_URL y PROJECT-ID son marcadores. El comando add-invoker-policy-binding pone el rol correcto según la generación. La documentación para desarrolladores dice que se debe conceder Cloud Run Invoker al desarrollador o grupo. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/developers y https://docs.cloud.google.com/sdk/gcloud/reference/functions/add-invoker-policy-binding"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-iam-roles",
+      "subtema": "Roles de Cloud Functions",
+      "titular": "Cuatro roles de funciones van de [[solo ver]] a [[todo]]",
+      "encabezados": [
+        "Rol",
+        "Qué permite"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Cloud Functions Admin",
+          "Acceso completo a funciones, operaciones y ubicaciones"
+        ],
+        [
+          "Cloud Functions Developer",
+          "Leer y escribir todos los recursos de funciones"
+        ],
+        [
+          "Cloud Functions Viewer",
+          "Solo leer funciones y ubicaciones"
+        ],
+        [
+          "Cloud Functions Invoker",
+          "Invocar funciones HTTP de primera generación"
+        ]
+      ],
+      "notas": "ESCENARIO: son cuatro llaveros distintos. Admin abre todo. Developer puede leer y escribir las funciones. Viewer solo mira desde la ventana. Invoker solo sabe tocar el timbre, es decir, llamar a la función. Clic por fila. DICCIONARIO: roles/cloudfunctions.admin, roles/cloudfunctions.developer, roles/cloudfunctions.viewer y roles/cloudfunctions.invoker. El curso lista estos cuatro como los roles predefinidos. Hoy el invoker de Cloud Functions solo sirve para primera generación, la siguiente lámina lo explica. Fuente: https://docs.cloud.google.com/functions/docs/reference/iam/roles"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-invoker-by-gen",
+      "subtema": "Rol invocador hoy",
+      "titular": "Para llamar a una función hoy el rol es [[Cloud Run Invoker]]",
+      "criterios": [
+        {
+          "criterio": "Rol",
+          "actual": "Cloud Functions Invoker",
+          "propuesta": "Cloud Run Invoker",
+          "delta": "Otro rol",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Identificador",
+          "actual": "roles/cloudfunctions.invoker",
+          "propuesta": "roles/run.invoker",
+          "delta": "Hoy",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Sirve para",
+          "actual": "Solo primera generación",
+          "propuesta": "Cloud Run functions",
+          "delta": "Actual",
+          "delta_color": "verde"
+        }
+      ],
+      "etiqueta_actual": "Primera generación",
+      "etiqueta_propuesta": "Cloud Run functions, hoy",
+      "notas": "ESCENARIO: el timbre de la puerta cambió de modelo. En la primera generación se tocaba el timbre de Cloud Functions Invoker. Hoy cada función es un servicio de Cloud Run y se usa el timbre de Cloud Run Invoker. Clic 1: el nombre del rol. Clic 2: su identificador. Clic 3: a qué generación sirve. El curso dice, un poco desactualizado, que Cloud Functions Invoker es el rol para invocar. DICCIONARIO: la documentación dice que roles/cloudfunctions.invoker es la capacidad de invocar funciones HTTP de primera generación y que las de segunda generación necesitan el rol Cloud Run Invoker. El rol roles/run.invoker puede invocar servicios de Cloud Run. El comando add-invoker-policy-binding aplica el rol correcto según la generación. Fuentes: https://docs.cloud.google.com/functions/docs/reference/iam/roles y https://docs.cloud.google.com/run/docs/reference/iam/roles"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-ana",
+      "subtema": "Predice",
+      "titular": "Ana manda un token válido pero no tiene el rol de invocador. ¿[[Entra]]?",
+      "opciones": [
+        {
+          "texto": "Sí, el token prueba quién es"
+        },
+        {
+          "texto": "No, saber quién es no le da permiso",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, porque es desarrolladora"
+        }
+      ],
+      "explicacion": "El token solo autentica. Para invocar, la cuenta además necesita el permiso, que llega con el rol de invocador.",
+      "notas": "ESCENARIO: el guardia ya vio el documento de Ana y sabe quién es, pero su nombre no está en la lista. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. Esto prepara la matriz de la lámina siguiente, donde Ana aparece otra vez. DICCIONARIO: para invocar una función autenticada hacen falta dos cosas, tener permiso para invocarla y entregar un token de ID. Fuente: https://docs.cloud.google.com/functions/docs/securing/authenticating"
+    },
+    {
+      "tipo": "matriz_permisos",
+      "id": "c03-matrix-access",
+      "subtema": "Quién entra",
+      "caso": true,
+      "titular": "Ana, sin rol de invocador, no entra a la privada y [[sa-escaner]] sí",
+      "identidades": [
+        "allUsers",
+        "Ana",
+        "sa-escaner"
+      ],
+      "destinos": [
+        "Privada",
+        "Pública"
+      ],
+      "celdas": [
+        {
+          "identidad": "allUsers",
+          "destino": "Privada",
+          "valor": "no",
+          "motivo": "Falta token firmado."
+        },
+        {
+          "identidad": "allUsers",
+          "destino": "Pública",
+          "valor": "si",
+          "motivo": "No pide identidad."
+        },
+        {
+          "identidad": "Ana",
+          "destino": "Privada",
+          "valor": "no",
+          "motivo": "Sin permiso, aunque autenticada."
+        },
+        {
+          "identidad": "Ana",
+          "destino": "Pública",
+          "valor": "si",
+          "motivo": "Pública deja pasar."
+        },
+        {
+          "identidad": "sa-escaner",
+          "destino": "Privada",
+          "valor": "si",
+          "motivo": "Tiene Invoker y token."
+        },
+        {
+          "identidad": "sa-escaner",
+          "destino": "Pública",
+          "valor": "si",
+          "motivo": "Pública deja pasar."
+        }
+      ],
+      "notas": "ESCENARIO: una cuadrícula con tres visitantes y dos versiones de validar-puerta. En la versión privada el guardia exige documento y revisa la lista. En la pública, abre la puerta a todos. Los clics destapan una celda cada uno, de arriba abajo. Clics 1 y 2: allUsers, un visitante anónimo sin token, no entra a la privada y sí a la pública. Clics 3 y 4: Ana manda su token pero no tiene el rol, así que la privada la rechaza. Clics 5 y 6: sa-escaner tiene el rol Invoker y manda un token cuyo aud es la URL de validar-puerta, entra en las dos. DICCIONARIO: privada significa que la revisión de Invoker IAM está activa y roles/run.invoker se dio solo a sa-escaner. Pública significa desplegada con --no-invoker-iam-check. Un escáner fuera de Google Cloud debería obtener el token con Workload Identity Federation y no con una llave, porque las llaves de cuentas de servicio son un riesgo si no se administran bien. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/overview https://docs.cloud.google.com/run/docs/authenticating/public y https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-make-public-terminal",
+      "subtema": "Hacer pública una función",
+      "caso": true,
+      "titular": "Hacer pública a [[vender]] se logra de tres maneras",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud run deploy vender \\",
+            "  --source=. --function vender \\",
+            "  --no-invoker-iam-check"
+          ],
+          "titulo": "Apagar la revisión",
+          "detalle": "Es la opción que Google recomienda."
+        },
+        {
+          "comando": [
+            "gcloud run services add-iam-policy-binding vender \\",
+            "  --member=\"allUsers\" \\",
+            "  --role=\"roles/run.invoker\""
+          ],
+          "titulo": "Dar Invoker a todos",
+          "detalle": "El rol va para allUsers."
+        },
+        {
+          "comando": [
+            "gcloud functions deploy vender \\",
+            "  --gen2 --trigger-http \\",
+            "  --allow-unauthenticated"
+          ],
+          "titulo": "La bandera de gcloud functions",
+          "detalle": "Permite llamadas sin autenticar."
+        }
+      ],
+      "notas": "ESCENARIO: vender la usa cualquier comprador desde la web, así que tiene que dejar pasar a todos. Es abrir las puertas del recinto. Clic 1: la forma recomendada es apagar la revisión de Invoker IAM al desplegar. Clic 2: la forma clásica es dar el rol Cloud Run Invoker al miembro especial allUsers. Clic 3: con gcloud functions deploy existe la bandera --allow-unauthenticated. Los tres comandos dejan la función abierta a internet, así que úsalos solo cuando sea lo que quieres. El curso solo dice que una función puede ser pública. DICCIONARIO: la documentación dice que hay dos maneras de crear un servicio público, desactivar la revisión de Invoker IAM, que es la recomendada, o asignar Invoker a allUsers. Los comandos son ejemplos con el nombre vender. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/public https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-allusers-vs-authenticated",
+      "subtema": "Dos miembros especiales",
+      "titular": "[[allUsers]] es cualquiera en internet y [[allAuthenticatedUsers]] es cualquiera con cuenta de Google",
+      "encabezados": [
+        "Miembro",
+        "A quién representa",
+        "Pide identidad"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "allUsers",
+          "Cualquiera en internet, con o sin sesión",
+          "No"
+        ],
+        [
+          "allAuthenticatedUsers",
+          "Toda cuenta de servicio y todo usuario con cuenta de Google",
+          "Sí, pero de cualquiera"
+        ]
+      ],
+      "notas": "ESCENARIO: allUsers es la calle entera frente al recinto. allAuthenticatedUsers es toda la gente de la ciudad que tiene un documento de Google, que sigue siendo muchísima gente. Clic 1: allUsers. Clic 2: allAuthenticatedUsers. La trampa de examen es creer que allAuthenticatedUsers significa solo mis usuarios, pero no es así. DICCIONARIO: la documentación define allUsers como cualquiera en internet, autenticado o no, y allAuthenticatedUsers como todas las cuentas de servicio y todos los usuarios en internet que se autenticaron con una cuenta de Google. Fuente: https://docs.cloud.google.com/iam/docs/principals-overview"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-public-ladder",
+      "subtema": "Elegir la protección",
+      "mas_alla": true,
+      "titular": "Elegir cómo proteger una función es una escalera de [[dos preguntas]]",
+      "arbol": {
+        "pregunta": "¿Solo tus servicios la llaman?",
+        "si": {
+          "respuesta": "Privada con Invoker",
+          "detalle": "Rol para su cuenta",
+          "icono": "lock"
+        },
+        "no": {
+          "pregunta": "¿Son personas de tu organización?",
+          "si": {
+            "respuesta": "IAP",
+            "detalle": "Ingreso con su cuenta",
+            "icono": "badge"
+          },
+          "no": {
+            "respuesta": "Pública con login",
+            "detalle": "Identity Platform en tu app",
+            "icono": "public"
+          }
+        }
+      },
+      "notas": "ESCENARIO: la escalera baja un escalón con cada No. Clic 1: si solo la llaman tus propios servicios, déjala privada y da el rol de invocador a la cuenta de cada uno. Clic 2: si la usan personas de tu organización, IAP les pide iniciar sesión con su cuenta. Si ninguna, es una app para clientes finales, así que el servicio queda público y tu aplicación hace el inicio de sesión con Identity Platform. Este material no está en el curso. DICCIONARIO: la guía de usuarios finales dice que para autenticar usuarios internos se usa Identity-Aware Proxy, y que para usuarios finales externos con Identity Platform se despliega el servicio de forma pública. IAP ya puede activarse directamente sobre un servicio de Cloud Run. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/end-users y https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c03-anatomy-scanner",
+      "subtema": "Pregunta de práctica",
+      "caso": true,
+      "titular": "Tres frases del enunciado señalan [[quién]] recibe el rol",
+      "fuente": "Práctica propia",
+      "enunciado": "A gate scanner calls the validar-puerta function. The function must stay private and the scanner runs with its own service account. You want to give only the access that is needed. What should you do?",
+      "pistas": [
+        {
+          "frase": "must stay private",
+          "nota": "No se puede abrir la función a todos."
+        },
+        {
+          "frase": "its own service account",
+          "nota": "El permiso va a esa cuenta, no a una persona."
+        },
+        {
+          "frase": "only the access that is needed",
+          "nota": "Un rol que solo permita invocar."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Grant Cloud Run Invoker to the scanner service account."
+        },
+        {
+          "letra": "B",
+          "texto": "Grant Owner on the project to the scanner service account."
+        },
+        {
+          "letra": "C",
+          "texto": "Redeploy the function with unauthenticated calls allowed."
+        },
+        {
+          "letra": "D",
+          "texto": "Grant Cloud Functions Viewer to the scanner service account."
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "Cloud Run Invoker permite solo llamar y se da a la cuenta del escáner. Owner da demasiado, abrir la función rompe su privacidad y Viewer solo deja leerla.",
+      "notas": "ESCENARIO: pregunta propia, no del banco oficial. Lee el enunciado y decide antes del primer clic. Clic 1: must stay private descarta hacerla pública. Clic 2: its own service account dice a quién se da el permiso. Clic 3: only the access that is needed pide el rol más pequeño. Clic 4: la respuesta A y el porqué. DICCIONARIO: roles/run.invoker incluye run.routes.invoke. Los roles Owner y Viewer no son el rol de invocador. Fuente: https://docs.cloud.google.com/functions/docs/securing/authenticating y https://docs.cloud.google.com/run/docs/reference/iam/roles"
+    }
+  ]
+}

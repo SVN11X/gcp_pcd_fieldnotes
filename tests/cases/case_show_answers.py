@@ -32,3 +32,17 @@ with tempfile.TemporaryDirectory() as tmp:
     assert check.returncode == 0, check.stdout + check.stderr
     assert f"AVISO 99-test: la foto {photo} se repite en v1 y v2" in check.stdout, check.stdout
     assert not list(Path(tmp).rglob("*.pptx")), "--show and --answers must not write a pptx"
+
+with tempfile.TemporaryDirectory() as tmp:
+    deck = fx.write_deck(tmp, [fx.card_slide("s1")])
+    chapter = json.loads((deck / "01.json").read_text(encoding="utf-8"))
+    chapter["terminos"] = [{"termino": "VPC", "definicion": "Red privada"}]
+    chapter["bloques"][1]["terminos"] = [{"termino": "vpc", "definicion": "Otra"}]
+    (deck / "01.json").write_text(json.dumps(chapter), encoding="utf-8")
+    check = fx.run_build("--check", content_dir=tmp)
+    assert "AVISO 99-test: el término 'vpc' ya está definido en 01.json" in check.stdout, check.stdout
+
+with tempfile.TemporaryDirectory() as tmp:
+    fx.write_deck(tmp, [fx.card_slide("s1", notas="Mira c09-falta.")])
+    check = fx.run_build("--check", content_dir=tmp)
+    assert "AVISO 99-test: s1 cita la lámina c09-falta, que no existe" in check.stdout, check.stdout

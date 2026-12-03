@@ -1,0 +1,109 @@
+{
+  "titulo": "Repaso",
+  "icono": "school",
+  "meta": "repasar las cuatro ideas y resolver las preguntas del banco",
+  "notas": "MAPA: bloque 5 de 5, Repaso. ESCENARIO: el cierre del capítulo cambia de ritmo. Primero una predicción, luego tarjetas de repaso y un resumen de las capas. Al final viene el quiz del banco.",
+  "terminos": [],
+  "quiz": [],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c03-review-predict-role",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "sa-escaner debe llamar a validar-puerta hoy. ¿Qué [[rol]] necesita?",
+      "opciones": [
+        {
+          "texto": "Cloud Functions Viewer"
+        },
+        {
+          "texto": "Cloud Run Invoker",
+          "correcta": true
+        },
+        {
+          "texto": "Service Account User"
+        }
+      ],
+      "explicacion": "Hoy cada función es un servicio de Cloud Run y se invoca con Cloud Run Invoker. Viewer solo lee y Service Account User sirve para desplegar.",
+      "notas": "ESCENARIO: la lista de invitados de validar-puerta con un solo nombre, sa-escaner. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que las funciones de segunda generación necesitan el rol Cloud Run Invoker, que Cloud Functions Invoker es para primera generación y que Viewer es de solo lectura. Fuente: https://docs.cloud.google.com/functions/docs/reference/iam/roles"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c03-review-cards",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué [[ajuste]] usas en cada caso?",
+      "preguntas": [
+        {
+          "pregunta": "Dejar pasar a todos sin identidad",
+          "respuesta": "Apagar la revisión de Invoker IAM al desplegar."
+        },
+        {
+          "pregunta": "Dar a la función solo lo que necesita",
+          "respuesta": "Cuenta de ejecución propia con un rol personalizado."
+        },
+        {
+          "pregunta": "Cerrar el acceso directo desde internet",
+          "respuesta": "Ingress internal-and-cloud-load-balancing."
+        },
+        {
+          "pregunta": "Cifrar con una llave que tú controlas",
+          "respuesta": "CMEK con una llave de Cloud KMS."
+        }
+      ],
+      "notas": "ESCENARIO: juego de tarjetas. Lee la situación, responde en voz alta y recién entonces haz clic. Clic 1: para abrir la función a todos, la opción recomendada apaga la revisión de Invoker IAM. Clic 2: la cuenta de ejecución propia con un rol personalizado da el mínimo privilegio. Clic 3: el ingress con balanceador cierra las llamadas directas desde internet a la URL run.app. Clic 4: CMEK usa una llave en Cloud KMS. Si dudas, vuelve al bloque correspondiente. DICCIONARIO: fuentes https://docs.cloud.google.com/run/docs/authenticating/public https://docs.cloud.google.com/run/docs/securing/ingress y https://docs.cloud.google.com/functions/docs/securing/cmek"
+    },
+    {
+      "tipo": "capas",
+      "id": "c03-review-layers",
+      "subtema": "Capas",
+      "titular": "La seguridad de una función son tres capas: [[red]], [[identidad]] y [[datos]]",
+      "capas": [
+        {
+          "titulo": "Red",
+          "detalle": "Ingress y perímetro: desde dónde llegan las peticiones.",
+          "icono": "security"
+        },
+        {
+          "titulo": "Identidad",
+          "detalle": "Tokens, Invoker y cuenta de ejecución.",
+          "icono": "badge"
+        },
+        {
+          "titulo": "Datos",
+          "detalle": "CMEK cifra el código y las instancias.",
+          "icono": "key"
+        }
+      ],
+      "notas": "ESCENARIO: tres anillos alrededor de la función. Clic 1: la red, con el ingress y el perímetro de VPC Service Controls. Clic 2: la identidad, con tokens de ID, el rol de invocador y la cuenta de ejecución de mínimo privilegio. Clic 3: los datos, protegidos con tu propia llave. Todo junto se ve en Boletería: validar-puerta es privada, el escáner entra con su cuenta, y la llave protege el código de crear-entrada. DICCIONARIO: el repaso del curso cita la identidad, el ingress y el egress, y las llaves de cifrado administradas por el cliente. Fuente: el curso, https://partner.skills.google/paths/82/course_templates/505"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-review-takeaways",
+      "subtema": "Lo que te llevas",
+      "titular": "Cuatro ideas del capítulo sostienen la [[seguridad]] de las funciones",
+      "tarjetas": [
+        {
+          "titulo": "Privada por defecto",
+          "detalle": "Cada llamada lleva un token y el rol Invoker.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Un gafete por función",
+          "detalle": "La cuenta de ejecución lleva el mínimo privilegio.",
+          "icono": "badge"
+        },
+        {
+          "titulo": "Elige la puerta",
+          "detalle": "El ingress decide desde qué red se llega.",
+          "icono": "security"
+        },
+        {
+          "titulo": "Tu propia llave",
+          "detalle": "CMEK protege código, imagen e instancias.",
+          "icono": "key"
+        }
+      ],
+      "notas": "ESCENARIO: resumen del video de repaso del submódulo, en cuatro tarjetas que entran con cada clic. Primera: una función es privada y exige un token con permiso de invocar. Segunda: la cuenta de ejecución es el gafete de la función y debe tener solo lo necesario. Tercera: el ingress y el perímetro controlan por dónde se llega. Cuarta: CMEK cifra con una llave que tú controlas. Ahora viene el quiz. DICCIONARIO: el repaso del curso cita las cuentas de servicio y de usuario con los roles adecuados, la identidad de ejecución para autenticarse en otras funciones y las llaves administradas por el cliente. Fuente: el curso, https://partner.skills.google/paths/82/course_templates/505"
+    }
+  ]
+}

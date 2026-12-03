@@ -1,0 +1,475 @@
+{
+  "titulo": "Caché",
+  "icono": "speed",
+  "meta": "conectar una función a una caché de Memorystore por la red privada",
+  "terminos": [
+    {
+      "termino": "caché",
+      "definicion": "Memoria rápida donde guardas respuestas repetidas para no pedirlas otra vez."
+    },
+    {
+      "termino": "Valkey",
+      "definicion": "Motor de caché en memoria compatible con Redis, que Memorystore ofrece hoy."
+    },
+    {
+      "termino": "Memcached",
+      "definicion": "Motor de caché en memoria más simple que Redis, ahora en retirada en Google Cloud."
+    },
+    {
+      "termino": "variable de entorno",
+      "definicion": "Dato con nombre que fijas al desplegar y tu código lee al ejecutar."
+    },
+    {
+      "termino": "secreto",
+      "definicion": "Dato sensible, como una clave de API o una contraseña, guardado de forma protegida."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c04-redis-origin",
+      "subtema": "De dónde viene",
+      "titular": "[[Redis]] nació en 2009 para guardar datos en memoria y responder rápido",
+      "año": 2009,
+      "nombre": "Salvatore Sanfilippo",
+      "rol": "Creador de Redis",
+      "organizacion": "Proyecto de código abierto",
+      "problema": "Leer de un disco o de una base grande tarda más que leer de la memoria. Redis guarda los datos en memoria.",
+      "casos": [
+        "Sirve como caché, base de datos, agente de mensajes y motor de flujos.",
+        "Memorystore lo ofrece administrado en Google Cloud."
+      ],
+      "notas": "ESCENARIO: antes de conectar nada, mira de dónde viene la idea. Imagina la estantería junto a la caja de una tienda: lo que más se pide está a mano y no hay que ir a la bodega. Redis hace eso con los datos. Clic 1: para qué se usa hoy, como caché y también como base de datos, agente de mensajes y motor de flujos. Clic 2: Google no lo inventó, lo ofrece administrado con el nombre Memorystore. DICCIONARIO: Salvatore Sanfilippo empezó a desarrollar Redis en 2009. Según Wikipedia, su primera versión salió el 26 de febrero de 2009. Redis ofrece lecturas y escrituras de baja latencia, por eso encaja como caché. El curso lo define como almacén de estructuras de datos en memoria, de código abierto, que sirve como base de datos, caché, agente de mensajes y motor de flujos. Redis no es un producto de Google, lo usamos aquí como origen histórico. Fuentes: https://en.wikipedia.org/wiki/Redis y el curso 505 de la ruta 82, módulo 4."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-what-is-memorystore",
+      "subtema": "Qué es",
+      "titular": "[[Memorystore]] es una [[caché]] en memoria que Google administra por ti",
+      "visual": {
+        "icono": "speed",
+        "color": "azul"
+      },
+      "pasos": [
+        {
+          "titulo": "En memoria",
+          "detalle": "Los datos viven a mano para leerlos rápido.",
+          "icono": "speed"
+        },
+        {
+          "titulo": "Administrada",
+          "detalle": "Google provisiona, replica y parchea.",
+          "icono": "cloud"
+        },
+        {
+          "titulo": "Integrada",
+          "detalle": "Usa IAM y se vigila con Cloud Monitoring.",
+          "icono": "verified_user"
+        }
+      ],
+      "hallazgo": "Como la estantería junto a la caja: lo que más se pide está a mano.",
+      "notas": "ESCENARIO: la analogía es la estantería junto a la caja. La bodega es la base de datos, grande y lenta de recorrer. La estantería guarda lo que más se pide. Memorystore es esa estantería, y Google la mantiene. Clic 1: los datos viven en memoria, por eso se leen rápido. Clic 2: Google se encarga de aprovisionar, replicar y parchear. Clic 3: se integra con IAM y con Cloud Monitoring. Recuerda que el módulo 01 ya presentó Memorystore, aquí solo lo conectas a una función. DICCIONARIO: el curso describe Memorystore como un servicio de caché en memoria, altamente disponible, escalable y seguro. Es totalmente administrado y automatiza el aprovisionamiento, la replicación, la conmutación por error y los parches. Se integra con IAM para el acceso y con Cloud Monitoring para vigilar y alertar. Documentación: https://docs.cloud.google.com/memorystore/docs"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-memorystore-managed",
+      "subtema": "Qué hace Google",
+      "titular": "Google hace cuatro tareas por ti en una instancia de [[Memorystore]]",
+      "idea_clave": {
+        "etiqueta": "Idea",
+        "texto": "Tú usas la caché y Google la mantiene viva."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Alta",
+          "titulo": "Provisión",
+          "detalle": "Crea la instancia lista para usar.",
+          "color_hex": "#4285F4",
+          "icono": "deployed_code"
+        },
+        {
+          "etiqueta": "Copias",
+          "titulo": "Replicación",
+          "detalle": "Mantiene copias de los datos.",
+          "color_hex": "#34A853",
+          "icono": "call_split"
+        },
+        {
+          "etiqueta": "Caídas",
+          "titulo": "Failover",
+          "detalle": "Cambia a la copia si falla la principal.",
+          "color_hex": "#FBBC04",
+          "icono": "sync"
+        },
+        {
+          "etiqueta": "Mantenimiento",
+          "titulo": "Parches",
+          "detalle": "Actualiza el software sin tu trabajo.",
+          "color_hex": "#EA4335",
+          "icono": "build"
+        }
+      ],
+      "notas": "ESCENARIO: son las cuatro tareas que harías tú si montaras la caché a mano en un servidor. Con Memorystore no las haces. Cada clic abre una tarjeta. Aprovisionar es crearla, replicar es tener copias, failover es pasar a la copia cuando algo cae y los parches son las actualizaciones de seguridad. DICCIONARIO: el curso las enumera como provisioning, replication, failover y patching. Failover quiere decir conmutación por error. Para la lista completa de funciones, el curso remite a la documentación de Memorystore: https://docs.cloud.google.com/memorystore/docs"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c04-cache-case",
+      "subtema": "Caso",
+      "caso": true,
+      "titular": "[[vender]] consulta el precio de la zona en la caché, no en la base",
+      "nodos": [
+        {
+          "id": "web",
+          "titulo": "Web",
+          "icono": "public"
+        },
+        {
+          "id": "vender",
+          "titulo": "vender",
+          "icono": "confirmation_number"
+        },
+        {
+          "id": "cache",
+          "titulo": "Caché",
+          "icono": "speed"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "web",
+          "hasta": "vender",
+          "evento": "Compra",
+          "detalle": "pide una entrada"
+        },
+        {
+          "desde": "vender",
+          "hasta": "cache",
+          "evento": "Lee el precio",
+          "detalle": "de la zona elegida"
+        },
+        {
+          "desde": "cache",
+          "hasta": "vender",
+          "evento": "Devuelve el precio",
+          "detalle": "sin ir a la base"
+        }
+      ],
+      "notas": "ESCENARIO: Boletería muestra el precio de cada zona a miles de compradores y ese precio cambia poco. Pedirlo a la base de datos cada vez es como ir a la bodega por cada cliente. Con una caché, vender pregunta primero a la estantería. Clic 1: la web pide una compra. Clic 2: vender consulta el precio en Memorystore. Clic 3: la caché responde y vender sigue con la compra. Boletería es un caso ficticio. DICCIONARIO: es un uso típico de una caché: datos que se leen mucho y cambian poco. Este patrón es del caso de estudio y no una regla del curso. Si el dato no está en la caché, la función lo lee de la base y lo guarda. Documentación: https://docs.cloud.google.com/memorystore/docs"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-memorystore-engines",
+      "subtema": "Motores",
+      "mas_alla": true,
+      "titular": "[[Memcached]] está en retirada y Google recomienda migrar a [[Valkey]]",
+      "encabezados": [
+        "Motor",
+        "Estado hoy",
+        "Qué recordar"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Memorystore for Valkey",
+          {
+            "semaforo": "verde",
+            "texto": "Vigente"
+          },
+          "Destino que Google recomienda para migrar desde Memcached."
+        ],
+        [
+          "Memorystore for Redis",
+          {
+            "semaforo": "verde",
+            "texto": "Vigente"
+          },
+          "El motor del ejemplo del curso."
+        ],
+        [
+          "Memorystore for Memcached",
+          {
+            "semaforo": "rojo",
+            "texto": "En retirada"
+          },
+          "No recomendado desde enero de 2026. Cierra en enero de 2029."
+        ]
+      ],
+      "notas": "ESCENARIO: piensa en una calle que cierra al tráfico. Valkey y Redis siguen abiertos. Memcached tiene fecha de cierre, así que no lo elijas para algo nuevo. Fila 1: Valkey. Fila 2: Redis, el que usa el curso en su ejemplo. Fila 3: Memcached, con semáforo rojo. Al final del bloque verás que el camino de red es el mismo para cualquier motor de la lista. DICCIONARIO: el curso dice que Memorystore ofrece Redis y Memcached. Hoy la documentación lista Valkey, Redis y Memcached, y también Redis Cluster. Memcached no es un servicio recomendado desde el 20 de enero de 2026, no admite instancias nuevas en proyectos nuevos desde el 1 de febrero de 2027, y desde el 31 de enero de 2029 no podrás usarlo ni tendrá atención al cliente. Google recomienda migrar a Memorystore for Valkey. Fuentes: https://docs.cloud.google.com/memorystore/docs y https://docs.cloud.google.com/memorystore/docs/memcached/deprecation/memcached"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-engine",
+      "subtema": "Predice",
+      "titular": "¿Qué motor de Memorystore ya no recomienda Google para empezar hoy?",
+      "opciones": [
+        {
+          "texto": "Memorystore for Valkey"
+        },
+        {
+          "texto": "Memorystore for Redis"
+        },
+        {
+          "texto": "Memorystore for Memcached",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Memcached no es recomendado desde el 20 de enero de 2026 y se apaga en enero de 2029. Para una caché nueva usa Valkey o Redis.",
+      "notas": "ESCENARIO: piensa en la calle que cierra. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. El examen todavía puede nombrar Memcached, así que reconócelo, pero no lo elijas para un diseño nuevo. DICCIONARIO: la documentación de Memorystore fija las fechas de retirada de Memcached. Fuente: https://docs.cloud.google.com/memorystore/docs/memcached/deprecation/memcached"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-redis-path",
+      "subtema": "Camino de red",
+      "titular": "La función debe unirse a la [[red autorizada]] de la instancia Redis",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Función",
+            "icono": "functions"
+          },
+          {
+            "texto": "Red autorizada",
+            "icono": "hub",
+            "nota": "La red de la instancia"
+          },
+          {
+            "texto": "Instancia Redis",
+            "icono": "speed"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Busca la red",
+          "detalle": "Pregunta a la instancia cuál es su red autorizada.",
+          "icono": "search"
+        },
+        {
+          "titulo": "Une la función",
+          "detalle": "La función sale hacia esa red, con red y subred.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Pasa la dirección",
+          "detalle": "El host y el puerto llegan como variables.",
+          "icono": "tune"
+        }
+      ],
+      "hallazgo": "Sin ese pasillo interior, la función no alcanza la caché.",
+      "notas": "ESCENARIO: una instancia de Memorystore vive dentro de una red privada, como una sala dentro de un edificio. Tu función está fuera. Necesita el pasillo interior que viste en el capítulo 2. Clic 1: preguntas a la instancia cuál es su red autorizada. Clic 2: unes la función a esa red. Clic 3: le pasas el host y el puerto para que sepa a qué puerta llamar. DICCIONARIO: la documentación dice que para conectar a una instancia Redis tu función debe tener acceso a la red de VPC autorizada de la instancia. Hoy se logra con Direct VPC egress, que Google recomienda sobre los conectores. Fuente: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c04-recall-egress",
+      "subtema": "Repaso",
+      "titular": "Recuerda del capítulo 2 cómo sale una función hacia una [[red privada]]",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué método recomienda Google hoy para llegar a una VPC?",
+          "respuesta": "Direct VPC egress."
+        },
+        {
+          "pregunta": "¿Y si Direct VPC egress no es una opción?",
+          "respuesta": "Un conector de Serverless VPC Access."
+        },
+        {
+          "pregunta": "¿Qué dos datos de red das al desplegar?",
+          "respuesta": "La red y la subred de la VPC."
+        }
+      ],
+      "notas": "ESCENARIO: una pausa corta de memoria antes del comando. En el capítulo 2 (lámina c02-two-ways) viste el pasillo interior de un edificio, que es la red privada. Responde en voz alta cada pregunta y mira la respuesta. Aquí no se enseña de nuevo, solo se usa. DICCIONARIO: Direct VPC egress es el método recomendado para enviar tráfico a una red de VPC desde Cloud Run. Si no es una opción, Serverless VPC Access sigue disponible como conector. El curso solo cuenta la versión con conector. Fuente: https://docs.cloud.google.com/vpc/docs/serverless-vpc-access"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-redis-terminal",
+      "subtema": "Despliegue",
+      "titular": "Dos comandos buscan la red de Redis y despliegan la función en ella",
+      "nota_salida": "Comando de la documentación oficial, sin salida impresa",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud redis instances describe INSTANCE_ID \\",
+            "  --region REGION \\",
+            "  --format \"value(authorizedNetwork)\""
+          ],
+          "titulo": "Buscar la red",
+          "detalle": "Devuelve la red autorizada de la instancia."
+        },
+        {
+          "comando": [
+            "gcloud run deploy FUNCTION --source . \\",
+            "  --function FUNCTION_ENTRYPOINT \\",
+            "  --base-image BASE_IMAGE_ID --region REGION \\",
+            "  --network NETWORK --subnet SUBNET \\",
+            "  --set-env-vars REDISHOST=REDIS_IP,REDISPORT=REDIS_PORT"
+          ],
+          "titulo": "Desplegar",
+          "detalle": "Une la función a la red y pasa el host y el puerto."
+        }
+      ],
+      "notas": "ESCENARIO: son los dos comandos que vuelven real el pasillo interior. Clic 1: pides la red autorizada de la instancia y guardas el nombre. Clic 2: despliegas con --network y --subnet de esa red, y con --set-env-vars pasas el host y el puerto como variables. La subred debe ser /26 o mayor. La documentación no imprime una salida para estos comandos, así que no la mostramos. No usamos --allow-unauthenticated: la función queda privada por defecto y el capítulo 3 enseña a llamarla con identidad. DICCIONARIO: comandos tomados de la documentación de Memorystore para Redis. IMAGE es la ruta de la imagen en Artifact Registry, REDIS_IP y REDIS_PORT salen de la instancia. El curso construye un conector de Serverless VPC Access en la misma región, lo conecta a la red autorizada, espera a que esté listo y lo indica al desplegar. Hoy la documentación usa Direct VPC egress. Fuente: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions Este despliegue junta las banderas de despliegue de función de la página de disparadores y las de red de la página de Memorystore. El ejemplo oficial de Memorystore despliega una imagen ya construida y usa --allow-unauthenticated para probar con un GET."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-env-vars",
+      "subtema": "Variables de entorno",
+      "titular": "Las [[variables de entorno]] llevan el host y el puerto de Redis",
+      "visual": {
+        "icono": "tune",
+        "color": "verde"
+      },
+      "pasos": [
+        {
+          "titulo": "Se fijan al desplegar",
+          "detalle": "Pares clave y valor con gcloud o la consola.",
+          "icono": "cloud_upload"
+        },
+        {
+          "titulo": "Se leen al ejecutar",
+          "detalle": "Tu código las consulta mientras corre.",
+          "icono": "code"
+        },
+        {
+          "titulo": "Pueden vivir en YAML",
+          "detalle": "Un archivo en control de versiones.",
+          "icono": "description"
+        }
+      ],
+      "hallazgo": "Cada variable pertenece a una sola función y a su ciclo de vida.",
+      "notas": "ESCENARIO: imagina la etiqueta de una caja con la dirección de entrega. La caja es tu función, la etiqueta se pega al desplegar y el código la lee cuando necesita saber adónde ir. Clic 1: las fijas al desplegar. Clic 2: el código las lee al ejecutar. Clic 3: puedes guardarlas en un archivo YAML dentro del control de versiones y dar su nombre al desplegar. DICCIONARIO: según el curso, las variables de entorno son pares clave y valor definidos al desplegar. Se leen al ejecutar o sirven de configuración para el sistema de buildpacks. Se guardan en el backend de Cloud Run functions, están ligadas a una sola función y existen durante su mismo ciclo de vida. En Python se leen con el módulo os, las demás runtimes tienen muestras en la documentación. Documentación del curso: Cloud Run functions, variables de entorno. Fuente: https://docs.cloud.google.com/run/docs/configuring/services/environment-variables y https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-env-or-secret",
+      "subtema": "Qué va dónde",
+      "titular": "Una variable guarda direcciones y un [[secreto]] guarda credenciales",
+      "encabezados": [
+        "Dato",
+        "Dónde va",
+        "Por qué"
+      ],
+      "col_destacada": 1,
+      "filas": [
+        [
+          "Host y puerto de Redis",
+          "Variable de entorno",
+          "Dice adónde llamar y no abre ninguna puerta."
+        ],
+        [
+          "Clave de una API",
+          "Secreto",
+          "Es información sensible que se guarda protegida."
+        ],
+        [
+          "Usuario y contraseña de una base",
+          "Secreto",
+          "Se entrega solo a quien tiene permiso."
+        ]
+      ],
+      "notas": "ESCENARIO: una dirección es como la calle de una tienda y una credencial es la llave de la puerta. La calle puede estar en una etiqueta. La llave va en la caja fuerte, y eso es Secret Manager, el tema de un bloque más adelante. Cada fila te da un ejemplo: host y puerto, clave de API, usuario y contraseña. DICCIONARIO: el curso dice que la información sensible, como un usuario y una contraseña de base de datos o una clave de API, debe guardarse de forma segura con Secret Manager y accederse cuando la función se ejecuta. Dos bloques más adelante verás cómo. Fuente: https://docs.cloud.google.com/run/docs/configuring/services/secrets y https://docs.cloud.google.com/secret-manager/docs/overview"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-redis-code",
+      "subtema": "Código",
+      "mas_alla": true,
+      "titular": "Tu código lee el host y el puerto de Redis con el módulo [[os]]",
+      "archivo": "main.py",
+      "lineas": [
+        "import os",
+        "import functions_framework",
+        "import redis",
+        "",
+        "redis_host = os.environ.get(\"REDISHOST\", \"localhost\")",
+        "redis_port = int(os.environ.get(\"REDISPORT\", 6379))",
+        "client = redis.Redis(host=redis_host, port=redis_port)",
+        "",
+        "@functions_framework.http",
+        "def visit_count(request):",
+        "    value = client.incr(\"visits\", 1)",
+        "    return \"Visitas: \" + str(value)"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 3,
+          "titulo": "Importaciones",
+          "detalle": "El módulo os lee variables y redis habla con la caché."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "Host y puerto",
+          "detalle": "Llegan por las variables que fijaste al desplegar."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Cliente global",
+          "detalle": "Se crea una vez y las llamadas lo reutilizan."
+        },
+        {
+          "desde": 9,
+          "hasta": 12,
+          "titulo": "La función",
+          "detalle": "Suma una visita y devuelve el total."
+        }
+      ],
+      "notas": "ESCENARIO: es el contador de visitas del ejemplo oficial, en versión corta. Clic 1: importas os, el módulo que lee el entorno, y el cliente de Redis. Clic 2: lees REDISHOST y REDISPORT, las mismas variables del comando de despliegue. Clic 3: el cliente se crea fuera de la función, en el ámbito global, para que las siguientes llamadas lo reutilicen. Esa idea vuelve en el bloque de Cloud SQL con las conexiones. Clic 4: la función suma una visita y la devuelve. DICCIONARIO: ejemplo propio en Python con la biblioteca redis, basado en la muestra visit-counter de la documentación. El curso indica usar el módulo os para leer variables en Python. Sobre el ámbito global, la documentación dice que es importante guardar en él las conexiones de red, las referencias a bibliotecas y los clientes de API. Fuentes: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions y https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-redis-path",
+      "subtema": "Predice",
+      "titular": "Desplegaste con REDISHOST y REDISPORT, pero sin red. ¿Qué pasa?",
+      "opciones": [
+        {
+          "texto": "Funciona, las variables bastan"
+        },
+        {
+          "texto": "No llega: falta el camino a la red de Redis",
+          "correcta": true
+        },
+        {
+          "texto": "Google crea el camino solo"
+        }
+      ],
+      "explicacion": "Las variables dicen adónde llamar y la red dice cómo llegar. Sin red y subred, la función no alcanza la instancia.",
+      "notas": "ESCENARIO: tienes la dirección de la sala, pero no el pasillo para entrar. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación exige que la función tenga acceso a la red autorizada de la instancia, además de recibir el host y el puerto. Fuente: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-memorystore-takeaways",
+      "subtema": "Resumen",
+      "titular": "Memorystore se conecta con [[tres piezas]]: red, variables y cliente",
+      "idea_clave": {
+        "etiqueta": "Para el examen",
+        "texto": "Camino de red primero, host y puerto después."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Red",
+          "titulo": "Direct VPC egress",
+          "detalle": "El conector queda como alternativa.",
+          "color_hex": "#4285F4",
+          "icono": "hub"
+        },
+        {
+          "etiqueta": "Datos",
+          "titulo": "Variables",
+          "detalle": "REDISHOST y REDISPORT al desplegar.",
+          "color_hex": "#34A853",
+          "icono": "tune"
+        },
+        {
+          "etiqueta": "Código",
+          "titulo": "Cliente global",
+          "detalle": "Se crea una vez y se reutiliza.",
+          "color_hex": "#FBBC04",
+          "icono": "code"
+        }
+      ],
+      "notas": "ESCENARIO: cierra el bloque con tres piezas. La red, para que la función llegue. Las variables, para saber adónde. El cliente en ámbito global, para no reconectar en cada llamada. Cada clic abre una tarjeta. Recuerda también que Memcached va en retirada. DICCIONARIO: resumen del bloque con las fuentes ya citadas: https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions Fuente: https://docs.cloud.google.com/run/docs/configuring/services/environment-variables y https://docs.cloud.google.com/memorystore/docs/redis/connect-redis-instance-functions"
+    }
+  ]
+}

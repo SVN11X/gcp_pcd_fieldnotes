@@ -1,0 +1,815 @@
+{
+  "titulo": "SQL y BigQuery",
+  "icono": "storage",
+  "meta": "conectar una función a Cloud SQL y llamarla desde BigQuery",
+  "terminos": [
+    {
+      "termino": "Cloud SQL",
+      "definicion": "Servicio de Google Cloud que ofrece bases SQL ya administradas."
+    },
+    {
+      "termino": "Cloud SQL Auth Proxy",
+      "definicion": "Programa que cifra la conexión a Cloud SQL y comprueba permisos de IAM."
+    },
+    {
+      "termino": "TCP",
+      "definicion": "Protocolo de red que abre una conexión directa y fiable entre dos puntos."
+    },
+    {
+      "termino": "pool de conexiones",
+      "definicion": "Grupo de conexiones abiertas que tu código reutiliza."
+    },
+    {
+      "termino": "Private Service Connect",
+      "definicion": "Servicio que da a tu red una IP interna hacia un servicio de otro proyecto."
+    },
+    {
+      "termino": "BigQuery",
+      "definicion": "Almacén de datos de Google Cloud que se consulta con SQL."
+    },
+    {
+      "termino": "GoogleSQL",
+      "definicion": "Nombre actual del dialecto SQL de BigQuery."
+    },
+    {
+      "termino": "SQL",
+      "definicion": "Lenguaje para consultar bases de datos con tablas."
+    },
+    {
+      "termino": "IP",
+      "definicion": "Dirección numérica de un equipo en una red."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c04-sql-recall",
+      "subtema": "Repaso",
+      "titular": "Recuerda del módulo 01 qué hace [[Cloud SQL]] antes de conectarlo",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué motores administra Cloud SQL?",
+          "respuesta": "MySQL, PostgreSQL y SQL Server."
+        },
+        {
+          "pregunta": "¿Qué hace Cloud SQL Auth Proxy?",
+          "respuesta": "Conecta con cifrado e IAM, sin listas de IP."
+        },
+        {
+          "pregunta": "¿Qué da a una función salida hacia una IP privada?",
+          "respuesta": "Un camino de salida a la VPC."
+        }
+      ],
+      "notas": "ESCENARIO: una pausa corta de memoria. Cloud SQL es una base SQL ya administrada, y su Auth Proxy es un portero que cifra la conexión. Responde en voz alta y mira la respuesta. El curso apenas nombra Cloud SQL, Spanner y Bigtable y manda a la documentación, por eso lo que sigue sale de ella. Spanner y Bigtable no se enseñan aquí. DICCIONARIO: repaso del módulo 01 de este mazo y del capítulo 2. El curso dice que puedes integrar Cloud Run functions con Firestore, Cloud SQL, Spanner, Bigtable, BigQuery y Memorystore, y solo enseña Memorystore y Firestore. Documentación: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-sql-path",
+      "subtema": "Predice",
+      "titular": "Tu instancia de Cloud SQL solo tiene IP privada. ¿Qué necesita Cloud Run?",
+      "opciones": [
+        {
+          "texto": "Un camino de salida hacia la red privada",
+          "correcta": true
+        },
+        {
+          "texto": "Abrir también una IP pública"
+        },
+        {
+          "texto": "Un rol en la función de Firestore"
+        }
+      ],
+      "explicacion": "Una IP privada solo se alcanza desde dentro de la red. Cloud Run necesita un camino de salida a la VPC, hoy con Direct VPC egress.",
+      "notas": "ESCENARIO: la sala está dentro del edificio y necesitas el pasillo interior. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que si envías todo el tráfico de salida por Direct VPC egress o por un conector de Serverless VPC Access, debes usar una IP privada. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c04-sql-two-paths",
+      "subtema": "Rutas",
+      "mas_alla": true,
+      "titular": "La ruta a [[Cloud SQL]] depende de la IP y de la red",
+      "arbol": {
+        "pregunta": "¿Conectas por la IP pública?",
+        "si": {
+          "respuesta": "Cloud SQL Auth Proxy",
+          "detalle": "socket integrado o conector",
+          "icono": "lock"
+        },
+        "no": {
+          "pregunta": "¿La base está en otro proyecto o red?",
+          "si": {
+            "respuesta": "Private Service Connect",
+            "detalle": "IP interna en tu red",
+            "icono": "hub"
+          },
+          "no": {
+            "respuesta": "TCP por la VPC",
+            "detalle": "salida VPC e IP privada",
+            "icono": "speed"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es una escalera de dos preguntas, como elegir la puerta de un edificio. Pregunta 1: si entras por la puerta pública, usas el Auth Proxy que cifra. Si no, pregunta 2: si la base vive en otro proyecto o red, el camino es Private Service Connect. Si no, llegas por TCP directo a la IP privada con salida a la VPC. Las tres láminas siguientes detallan cada rama. DICCIONARIO: resumen de la página Connect to Cloud SQL from Cloud Run: la ruta de IP pública usa el Auth Proxy y la de IP privada usa TCP sin él. Private Service Connect sirve para llegar desde varias redes y proyectos. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/connect-run y https://docs.cloud.google.com/sql/docs/postgres/about-private-service-connect"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-sql-public",
+      "subtema": "IP pública",
+      "mas_alla": true,
+      "titular": "La ruta pública cifra con [[Cloud SQL Auth Proxy]] de dos maneras",
+      "encabezados": [
+        "Forma",
+        "Cómo se activa",
+        "Qué recordar"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Conexión integrada",
+          "Opción --add-cloudsql-instances",
+          "Habla con el Auth Proxy por un socket Unix."
+        ],
+        [
+          "Conector de lenguaje",
+          "Biblioteca dentro de tu código",
+          "También cifra con el Auth Proxy."
+        ]
+      ],
+      "notas": "ESCENARIO: el Auth Proxy es un portero que cifra la entrada. Fila 1: dejas que Cloud Run lo ponga por ti, con una opción del despliegue que lleva el nombre de conexión de la instancia. Fila 2: lo haces desde tu código con un conector de lenguaje. En la consola de Cloud Run esta opción aparece como una conexión de Cloud SQL del servicio. Las dos son para la IP pública. DICCIONARIO: la documentación dice que para las rutas de IP pública, Cloud Run puede usar el Cloud SQL Auth Proxy para cifrar de dos maneras: con sockets Unix o con un conector de Cloud SQL. Comando: gcloud run deploy --image=IMAGE --add-cloudsql-instances=INSTANCE_CONNECTION_NAME. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-sql-private",
+      "subtema": "IP privada",
+      "mas_alla": true,
+      "titular": "La ruta privada llega por [[TCP]] a la IP privada, sin Auth Proxy",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Función",
+            "icono": "functions"
+          },
+          {
+            "texto": "Salida a la VPC",
+            "icono": "hub",
+            "nota": "Direct VPC egress"
+          },
+          {
+            "texto": "Cloud SQL",
+            "icono": "database",
+            "nota": "IP privada"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Activa la salida",
+          "detalle": "Direct VPC egress o un conector.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Usa la IP privada",
+          "detalle": "Es la que corresponde si todo sale por la VPC.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Conecta por TCP",
+          "detalle": "Directo, sin el Auth Proxy.",
+          "icono": "speed"
+        }
+      ],
+      "hallazgo": "Si la IP es interna, hace falta un camino hacia la VPC.",
+      "notas": "ESCENARIO: es el pasillo interior otra vez. Tu aplicación llega directo a la base por la red privada, sin portero intermedio. Clic 1: activas la salida a la VPC, Direct VPC egress es lo recomendado. Clic 2: la IP que usas es la privada. Clic 3: abres la conexión por TCP. En el examen, cuando el enunciado habla de la IP interna de Cloud SQL, la clave es el camino de salida a la VPC y no el Auth Proxy. DICCIONARIO: la documentación dice que en las rutas de IP privada tu aplicación se conecta directo a la instancia por una red VPC, con TCP y sin Cloud SQL Auth Proxy. Si enrutas todo el tráfico de salida por Direct VPC egress o por un conector, usa una IP privada. Google recomienda Direct VPC egress y deja Serverless VPC Access como alternativa. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/connect-run y https://docs.cloud.google.com/vpc/docs/serverless-vpc-access"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-sql-role-limit",
+      "subtema": "Permiso y límite",
+      "mas_alla": true,
+      "titular": "La cuenta necesita [[Cloud SQL Client]] y cada instancia abre hasta 100 conexiones",
+      "visual": {
+        "icono": "verified_user",
+        "color": "verde"
+      },
+      "pasos": [
+        {
+          "titulo": "Rol Cloud SQL Client",
+          "detalle": "Va en la cuenta de servicio de la función.",
+          "icono": "badge"
+        },
+        {
+          "titulo": "Tope de 100",
+          "detalle": "Conexiones de cada instancia de Cloud Run a una base.",
+          "icono": "speed"
+        },
+        {
+          "titulo": "Pocas conexiones",
+          "detalle": "Un pool pequeño evita agotar el tope.",
+          "icono": "tune"
+        }
+      ],
+      "hallazgo": "El permiso abre la puerta y el pool cuida cuántas puertas abres.",
+      "notas": "ESCENARIO: la cuenta de servicio es el gafete de la función, que viste en el capítulo 3. Sin el rol, la base no la deja pasar. Clic 1: el rol Cloud SQL Client en la cuenta de servicio. Clic 2: cada instancia de Cloud Run tiene un tope de 100 conexiones a una base de Cloud SQL. Clic 3: por eso se usa un pool pequeño, que explica la lámina siguiente. DICCIONARIO: la documentación de Cloud Run dice que, para conectar a Cloud SQL, la cuenta de servicio debe tener el rol de IAM Cloud SQL Client y que las instancias de contenedor de Cloud Run están limitadas a 100 conexiones a una base de Cloud SQL. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-sql-pool-taxi",
+      "subtema": "Pool de conexiones",
+      "mas_alla": true,
+      "titular": "Un [[pool de conexiones]] reutiliza conexiones abiertas, como taxis en una parada",
+      "visual": {
+        "icono": "hub",
+        "color": "amarillo"
+      },
+      "pasos": [
+        {
+          "titulo": "Pocos taxis esperan",
+          "detalle": "El pool abre pocas conexiones y las deja listas.",
+          "icono": "speed"
+        },
+        {
+          "titulo": "Cada viaje usa uno",
+          "detalle": "La petición toma una conexión y la devuelve.",
+          "icono": "sync"
+        },
+        {
+          "titulo": "Se cierran al final",
+          "detalle": "Terminan cuando la instancia se apaga.",
+          "icono": "timer"
+        }
+      ],
+      "hallazgo": "Abrir una conexión nueva en cada llamada es pedir un taxi nuevo cada vez.",
+      "notas": "ESCENARIO: imagina taxis esperando en una parada. Si cada pasajero llamara a un taxi nuevo, la ciudad se llenaría de coches. Con una parada, los taxis se reutilizan. Clic 1: el pool abre pocas conexiones y las deja listas. Clic 2: cada petición toma una y la devuelve al terminar. Clic 3: las conexiones se cierran de forma natural cuando la instancia se apaga por el autoescalado. DICCIONARIO: la documentación de Cloud SQL recomienda un pool de conexiones de ámbito global para aumentar la probabilidad de que la función reutilice la misma conexión en las siguientes invocaciones y para que se cierre sola cuando la instancia se retira. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-pools"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-pool",
+      "subtema": "Predice",
+      "titular": "¿Dónde creas el pool para reutilizarlo entre invocaciones?",
+      "opciones": [
+        {
+          "texto": "Dentro de la función, en cada llamada"
+        },
+        {
+          "texto": "En el ámbito global del archivo",
+          "correcta": true
+        },
+        {
+          "texto": "En un archivo temporal del disco"
+        }
+      ],
+      "explicacion": "Lo que declaras en ámbito global sobrevive entre invocaciones de la misma instancia. Un pool creado dentro de la función nace y se pierde en cada llamada.",
+      "notas": "ESCENARIO: la parada de taxis debe estar fuera del viaje, no ser un taxi nuevo por viaje. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. La lámina siguiente muestra el error en código. DICCIONARIO: la documentación dice que una variable de ámbito global se puede reutilizar en invocaciones posteriores sin recalcularse, y que es importante guardar en él las conexiones de red, las referencias a bibliotecas y los clientes de API. Fuente: https://docs.cloud.google.com/run/docs/tips/functions-best-practices#use_global_variables_to_reuse_objects_in_future_invocations"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c04-sql-global-pool",
+      "subtema": "Caza el error",
+      "mas_alla": true,
+      "caso": true,
+      "titular": "Esta función de [[Boletería]] crea un pool nuevo en cada compra",
+      "archivo": "main.py",
+      "pista": "Mira dónde se crea el pool.",
+      "lineas": [
+        "import sqlalchemy",
+        "import functions_framework",
+        "",
+        "@functions_framework.http",
+        "def vender(request):",
+        "    pool = sqlalchemy.create_engine(DB_URL)",
+        "    with pool.connect() as conn:",
+        "        conn.execute(sqlalchemy.text(\"SELECT 1\"))",
+        "    return \"ok\""
+      ],
+      "error": {
+        "desde": 6,
+        "hasta": 6,
+        "titulo": "Pool dentro de la función",
+        "detalle": "Cada compra abre un pool nuevo y no reutiliza conexiones."
+      },
+      "arreglo": {
+        "lineas": [
+          "pool = sqlalchemy.create_engine(DB_URL)",
+          "",
+          "@functions_framework.http",
+          "def vender(request):",
+          "    with pool.connect() as conn:"
+        ],
+        "titulo": "Crea el pool una vez",
+        "detalle": "En el ámbito global lo reutilizan todas las llamadas."
+      },
+      "notas": "ESCENARIO: busca primero tú. vender debe consultar la base para cada compra. El pool vive dentro de la función, así que es un taxi nuevo por pasajero. Clic 1: marca en rojo la línea que crea el pool en cada llamada, y con muchos compradores a la vez se agotan las conexiones. Clic 2: el pool pasa al ámbito global, arriba del archivo. Esta lámina es la que el capítulo 5 recuerda al hablar de ámbito global e inicialización perezosa. DICCIONARIO: ejemplo propio en Python con SQLAlchemy. DB_URL representa la configuración de conexión, la documentación de Cloud SQL tiene ejemplos completos por lenguaje. Recomendación oficial: un pool de ámbito global, y crearlo de forma perezosa solo en las funciones que lo usan. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-pools"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-sql-pool-size",
+      "subtema": "Tamaño del pool",
+      "mas_alla": true,
+      "titular": "Dimensiona el pool con hasta [[1000]] peticiones y un tope de 100 conexiones",
+      "encabezados": [
+        "Dato",
+        "Cloud Run functions hoy"
+      ],
+      "col_destacada": 1,
+      "filas": [
+        [
+          "Peticiones por instancia",
+          "Hasta 1000 a la vez."
+        ],
+        [
+          "Tope hacia Cloud SQL",
+          "100 conexiones por instancia."
+        ],
+        [
+          "Tamaño del pool",
+          "Pequeño, pensando en ese tope."
+        ],
+        [
+          "Cuándo crearlo",
+          "Al primer uso, solo donde se usa."
+        ]
+      ],
+      "notas": "ESCENARIO: es una puerta con varios clientes a la vez y un aforo fijo de 100 conexiones. Fila 1: una instancia atiende hasta 1000 peticiones a la vez. Fila 2: cada instancia puede abrir hasta 100 conexiones a una base de Cloud SQL. Fila 3: por eso el pool es pequeño. Fila 4: créalo de forma perezosa y solo en las funciones que lo usan. El capítulo 5 explica la inicialización perezosa y la concurrencia. Versión antigua en una línea: la página Connect to Cloud SQL from Cloud Run functions aún recomienda un máximo de 1 conexión porque dice que cada instancia ejecuta una petición a la vez, regla que solo vale con concurrencia 1. DICCIONARIO: la página Connect to Cloud SQL from Cloud Run functions dice que se recomienda un pool con un máximo de 1 conexión porque Cloud Run functions limita las ejecuciones concurrentes a una por instancia. La página de comparación de Cloud Run functions dice hasta 1000 peticiones concurrentes por instancia y 1 en la primera generación. El tope de 100 conexiones sale de la página de Cloud Run. Esa página aún usa un conector de Serverless VPC Access para la IP privada. Enseñamos desde las páginas de Cloud Run. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-limits , https://docs.cloud.google.com/run/docs/functions/comparison y https://docs.cloud.google.com/sql/docs/postgres/connect-run#connection-limits"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-sql-psc",
+      "subtema": "Otro proyecto",
+      "mas_alla": true,
+      "titular": "[[Private Service Connect]] da una IP interna hacia instancias de otros proyectos",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Tu red",
+            "icono": "hub",
+            "nota": "Salida desde Cloud Run"
+          },
+          {
+            "texto": "Endpoint",
+            "icono": "lock",
+            "nota": "IP interna"
+          },
+          {
+            "texto": "Cloud SQL",
+            "icono": "database",
+            "nota": "Otro proyecto"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Crea el endpoint",
+          "detalle": "Una IP interna en tu propia red.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Dale salida a Cloud Run",
+          "detalle": "Con Direct VPC egress o un conector.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Conecta con el conector",
+          "detalle": "El conector de lenguaje admite el tipo de IP de Private Service Connect.",
+          "icono": "code"
+        }
+      ],
+      "hallazgo": "La base sigue sin IP pública.",
+      "notas": "ESCENARIO: tu red es un edificio y la base está en otro. Private Service Connect pone en tu edificio una puerta interior, con una dirección tuya, que lleva a la base del otro. Clic 1: creas el endpoint, una dirección interna asociada a una regla de reenvío que apunta a la instancia. Clic 2: das a Cloud Run salida hacia tu red. Clic 3: tu código usa el conector de lenguaje con el tipo de IP de PSC. Es la clave de la pregunta 361 del banco. DICCIONARIO: la documentación dice que Private Service Connect da conectividad privada a una instancia de Cloud SQL desde varias redes VPC de distintos grupos, equipos, proyectos u organizaciones. Los endpoints son direcciones IP internas asociadas a una regla de reenvío que referencia el service attachment de la instancia. En entornos serverless compatibles se admiten los conectores de lenguaje y las conexiones TCP directas por IP y puerto. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/about-private-service-connect y https://docs.cloud.google.com/sql/docs/postgres/connect-run"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-sql-psc-vs-psa",
+      "subtema": "Comparación",
+      "mas_alla": true,
+      "titular": "Private services access sirve a una sola red y [[Private Service Connect]] a varias",
+      "encabezados": [
+        "Opción",
+        "Redes que llegan",
+        "Qué recordar"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Private services access",
+          {
+            "semaforo": "amarillo",
+            "texto": "Una VPC"
+          },
+          "El peering no es transitivo: una VPC extra no llega."
+        ],
+        [
+          "Private Service Connect",
+          {
+            "semaforo": "verde",
+            "texto": "Varias"
+          },
+          "Google lo recomienda por sus direcciones, escala y seguridad."
+        ]
+      ],
+      "notas": "ESCENARIO: private services access es una escalera de servicio que une dos edificios y nada más. Si hay un tercero, no puede usarla, porque el peering entre redes no se transmite de un edificio a otro. Fila 1: una sola VPC llega. Fila 2: con Private Service Connect varias redes y proyectos llegan, y Google lo recomienda. Esta lámina decide el banco 361 y refuerza el 117. DICCIONARIO: la documentación dice que Private Service Connect se recomienda sobre private services access porque ofrece mejor administración del espacio de IPs, escalabilidad y controles de seguridad. Dice también que private services access solo permite conexiones desde una red VPC y que, como el peering de VPC no es transitivo, una VPC adicional no accede a los recursos de Cloud SQL con la conexión de la VPC original. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/private-ip y https://docs.cloud.google.com/sql/docs/postgres/about-private-services-access"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-bq-what",
+      "subtema": "Funciones remotas",
+      "caso": true,
+      "titular": "Una función remota de [[BigQuery]] ejecuta tu código desde una consulta SQL",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Consulta",
+            "icono": "code",
+            "nota": "GoogleSQL"
+          },
+          {
+            "texto": "BigQuery",
+            "icono": "database"
+          },
+          {
+            "texto": "Función HTTP",
+            "icono": "functions"
+          },
+          {
+            "texto": "Resultado",
+            "icono": "check_circle"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Escribes SQL",
+          "detalle": "Llamas la función como cualquier otra.",
+          "icono": "code"
+        },
+        {
+          "titulo": "BigQuery llama",
+          "detalle": "Envía por HTTP un lote de filas.",
+          "icono": "http"
+        },
+        {
+          "titulo": "Tu código responde",
+          "detalle": "Devuelve un resultado por fila.",
+          "icono": "check_circle"
+        }
+      ],
+      "hallazgo": "Cuando SQL no alcanza, tu función completa la cuenta.",
+      "notas": "ESCENARIO: Boletería quiere calcular el cargo por servicio de cada venta con una regla propia que SQL no trae. Es como pedir a un especialista externo que resuelva una cuenta dentro de tu hoja de cálculo. Clic 1: escribes la consulta. Clic 2: BigQuery llama a tu función por HTTP con un lote de filas. Clic 3: tu código responde. Boletería es un caso ficticio. El módulo 01 ya presentó BigQuery. DICCIONARIO: la documentación dice que las funciones remotas de BigQuery implementan funciones con lenguajes, bibliotecas o servicios que las funciones definidas por el usuario estándar no admiten, y que puedes desplegarlas en Cloud Run o Cloud Run functions para invocarlas desde consultas de GoogleSQL. El documento del curso decía Google Standard SQL, el nombre actual es GoogleSQL. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-bq",
+      "subtema": "Predice",
+      "titular": "¿Qué recurso creas primero para una función remota de BigQuery?",
+      "opciones": [
+        {
+          "texto": "Un tema de Pub/Sub"
+        },
+        {
+          "texto": "Una conexión CLOUD_RESOURCE",
+          "correcta": true
+        },
+        {
+          "texto": "Una copia de la tabla"
+        }
+      ],
+      "explicacion": "Para crear una función remota necesitas una conexión CLOUD_RESOURCE. BigQuery crea con ella una cuenta de servicio propia.",
+      "notas": "ESCENARIO: antes de que BigQuery pueda llamar a la función, necesita una puerta con su gafete. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que para crear una función remota debes crear una conexión de tipo CLOUD_RESOURCE. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c04-bq-order",
+      "subtema": "Ordena",
+      "titular": "Ordena los cuatro pasos que arman una función remota de BigQuery",
+      "consigna": "La función HTTP ya está desplegada. Ordena los pasos antes del clic.",
+      "pasos": [
+        {
+          "titulo": "Crear la conexión",
+          "detalle": "bq mk --connection.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Dar el rol de invocador",
+          "detalle": "A la cuenta de la conexión.",
+          "icono": "verified_user"
+        },
+        {
+          "titulo": "Crear la función",
+          "detalle": "CREATE FUNCTION REMOTE.",
+          "icono": "code"
+        },
+        {
+          "titulo": "Llamarla en una consulta",
+          "detalle": "Con una consulta.",
+          "icono": "search"
+        }
+      ],
+      "desorden": [
+        3,
+        1,
+        4,
+        2
+      ],
+      "notas": "ESCENARIO: es armar el puente entre BigQuery y tu función. Antes del clic, ordena los pasos en voz alta. Cada clic pone un número sobre su tarjeta. La conexión va primero porque crea la cuenta de servicio que luego recibe el permiso y porque la sentencia CREATE FUNCTION la nombra. Llamar la función va al final: la documentación pide haber dado antes el permiso a la cuenta de la conexión. La documentación lista el permiso antes de crear la función, aunque lo imprescindible es que ambos ocurran antes de la consulta. DICCIONARIO: orden según la documentación de funciones remotas de BigQuery. La función HTTP se despliega antes, en Cloud Run functions o en Cloud Run. Para el rol, en una función de segunda generación se elige Cloud Run y el rol Cloud Run Invoker. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-bq-connection",
+      "subtema": "La conexión",
+      "titular": "Dos comandos crean la conexión y muestran su [[cuenta de servicio]]",
+      "nota_salida": "Comandos de la documentación oficial, sin salida impresa",
+      "pasos": [
+        {
+          "comando": [
+            "bq mk --connection --location=REGION \\",
+            "  --project_id=PROJECT_ID \\",
+            "  --connection_type=CLOUD_RESOURCE CONNECTION_ID"
+          ],
+          "titulo": "Crear",
+          "detalle": "BigQuery crea una cuenta de servicio propia."
+        },
+        {
+          "comando": "bq show --connection PROJECT_ID.REGION.CONNECTION_ID",
+          "titulo": "Consultar",
+          "detalle": "Muestra su ID, que copias para el rol."
+        }
+      ],
+      "notas": "ESCENARIO: es pedir el gafete de BigQuery. Clic 1: creas la conexión del tipo CLOUD_RESOURCE y BigQuery genera una cuenta de servicio única, asociada a ella. Clic 2: la consultas y copias el ID de esa cuenta para el paso siguiente. La documentación no imprime una salida para estos comandos aquí, así que no la mostramos. La conexión y la función deben estar en la misma ubicación. DICCIONARIO: comandos tomados de la documentación de funciones remotas de BigQuery. Solo puedes crear una función remota en la misma ubicación que la conexión que uses. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions#grant_permission_on_function"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-bq-invoker",
+      "subtema": "Permiso",
+      "titular": "BigQuery llama con la cuenta de la conexión, que necesita [[Cloud Run Invoker]]",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "BigQuery",
+            "icono": "database"
+          },
+          {
+            "texto": "Cuenta de la conexión",
+            "icono": "badge"
+          },
+          {
+            "texto": "Función",
+            "icono": "functions",
+            "nota": "Cloud Run Invoker"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Copia su ID",
+          "detalle": "La cuenta nació con la conexión.",
+          "icono": "badge"
+        },
+        {
+          "titulo": "Da el rol",
+          "detalle": "En 2nd gen elige Cloud Run y el rol invocador.",
+          "icono": "verified_user"
+        },
+        {
+          "titulo": "Deja la autenticación",
+          "detalle": "No abras la función a todos.",
+          "icono": "lock"
+        }
+      ],
+      "hallazgo": "El guardia solo deja pasar a quien está en su lista de invitados.",
+      "notas": "ESCENARIO: recuerda al guardia con la lista de invitados del capítulo 3 (lámina c03-invoker-by-gen). La función exige identidad, y BigQuery se presenta con el gafete de su conexión. Clic 1: copias el ID de esa cuenta. Clic 2: le das el rol Cloud Run Invoker sobre la función. Clic 3: dejas la autenticación por defecto, no permitas llamadas anónimas. Si olvidas este paso, la consulta falla por permisos. DICCIONARIO: la documentación dice que para una función de Cloud Run functions 2nd gen eliges Cloud Run y luego el rol Cloud Run Invoker, y recomienda mantener la autenticación por defecto en lugar de permitir invocaciones sin autenticar. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions#grant_permission_on_function"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-bq-create",
+      "subtema": "La función",
+      "titular": "[[CREATE FUNCTION]] declara la función remota con su conexión y su URL",
+      "archivo": "remote.sql",
+      "lineas": [
+        "CREATE FUNCTION PROJECT_ID.DATASET_ID.remote_add(x INT64, y INT64)",
+        "RETURNS INT64",
+        "REMOTE WITH CONNECTION PROJECT_ID.LOCATION.CONNECTION_NAME",
+        "OPTIONS (",
+        "  endpoint = 'ENDPOINT_URL'",
+        ")",
+        "",
+        "SELECT val, PROJECT_ID.DATASET_ID.remote_add(val, 2)",
+        "FROM UNNEST([NULL,2,3,5,8]) AS val;"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "La firma",
+          "detalle": "Nombre, argumentos y tipo que devuelve."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "La conexión",
+          "detalle": "La que creaste y a la que diste el rol."
+        },
+        {
+          "desde": 4,
+          "hasta": 6,
+          "titulo": "El endpoint",
+          "detalle": "La URL de tu función HTTP."
+        },
+        {
+          "desde": 8,
+          "hasta": 9,
+          "titulo": "La llamada",
+          "detalle": "Se usa como cualquier función de SQL."
+        }
+      ],
+      "notas": "ESCENARIO: es la ficha del especialista externo: cómo se llama, qué recibe y dónde vive. Clic 1: la firma, con sus tipos. Clic 2: REMOTE WITH CONNECTION nombra la conexión que creaste. Clic 3: en OPTIONS va el endpoint, la URL de la función. Además puedes fijar max_batching_rows para limitar las filas de cada solicitud y evitar que la función agote el tiempo, y user_defined_context para pasarle datos fijos. Clic 4: la consulta de ejemplo. Quien la ejecuta necesita el permiso bigquery.connections.use, por ejemplo con el rol BigQuery Connection User, sobre la conexión. DICCIONARIO: sentencia y consulta tomadas de la documentación de funciones remotas de BigQuery. remote_add suma dos enteros. Solo puedes crear la función en la misma ubicación que su conexión. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-predict-batch",
+      "subtema": "Predice",
+      "titular": "BigQuery envía un lote de tres filas. ¿Qué debe devolver tu función?",
+      "opciones": [
+        {
+          "texto": "Un único resultado con el total"
+        },
+        {
+          "texto": "Una lista de tres resultados",
+          "correcta": true
+        },
+        {
+          "texto": "Cualquier número de resultados"
+        }
+      ],
+      "explicacion": "La respuesta debe traer un resultado por cada fila del lote. El tamaño de la lista de respuestas debe coincidir con el de las llamadas.",
+      "notas": "ESCENARIO: un lote es una caja con varias fichas y devuelves una caja con tantas respuestas como fichas. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. La lámina siguiente muestra la forma exacta. DICCIONARIO: la documentación dice que el tamaño del arreglo de respuestas debe coincidir con el del arreglo de llamadas de la solicitud. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions#input_format"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-bq-protocol",
+      "subtema": "El contrato",
+      "mas_alla": true,
+      "titular": "BigQuery envía un lote en [[calls]] y espera [[replies]] del mismo tamaño",
+      "archivo": "protocolo.json",
+      "lineas": [
+        "// Solicitud de BigQuery, un POST",
+        "{ \"calls\": [ [1, 2], [3, 4] ] }",
+        "// Respuesta de tu función",
+        "{ \"replies\": [ 3, 7 ] }"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "El lote",
+          "detalle": "Cada elemento de calls son los argumentos de una fila."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Las respuestas",
+          "detalle": "Un resultado por llamada, en el mismo orden."
+        }
+      ],
+      "notas": "ESCENARIO: es una caja de fichas y otra de respuestas. Clic 1: la solicitud trae un lote en calls, y cada elemento es la lista de argumentos de una llamada. Clic 2: tu función devuelve replies, con tantos elementos como llamadas y en el mismo orden. Con remote_add, la ficha 1 y 2 devuelve 3 y la ficha 3 y 4 devuelve 7. La solicitud real trae además requestId, caller, sessionUser y userDefinedContext. DICCIONARIO: forma de la solicitud y la respuesta según la documentación de funciones remotas. Los valores son un ejemplo propio. La documentación dice que cada elemento de calls es un arreglo JSON con la lista de argumentos de una llamada y que replies debe tener el mismo tamaño. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions#input_format"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-bq-retries",
+      "subtema": "Reintentos",
+      "mas_alla": true,
+      "titular": "BigQuery [[reintenta]] solo cinco códigos HTTP y nunca guarda el resultado en caché",
+      "encabezados": [
+        "Tema",
+        "Qué hace BigQuery"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Códigos que reintenta",
+          "408, 429, 500, 503 y 504."
+        ],
+        [
+          "Reintentos máximos",
+          "20 intentos."
+        ],
+        [
+          "Caché del resultado",
+          "Nunca, se asume no determinista."
+        ],
+        [
+          "Filas por solicitud",
+          "Las limita max_batching_rows."
+        ]
+      ],
+      "notas": "ESCENARIO: BigQuery es un cliente insistente pero con criterio: reintenta solo cuando el fallo parece pasajero. Fila 1: los cinco códigos. Fila 2: el tope de intentos. Fila 3: como tu función podría devolver otro valor la próxima vez, el resultado nunca se guarda en caché. Fila 4: con max_batching_rows controlas cuántas filas manda en cada llamada. DICCIONARIO: la documentación dice que BigQuery reintenta cuando el código HTTP es 408, 429, 500, 503 o 504 hasta un límite interno y que el valor de retorno siempre se asume no determinista, por lo que el resultado de la consulta no se guarda en caché. Las cuotas indican un máximo de 20 reintentos. Fuentes: https://docs.cloud.google.com/bigquery/docs/remote-functions#input_format y https://docs.cloud.google.com/bigquery/quotas#remote_function_limits"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c04-bq-limits",
+      "subtema": "Límites",
+      "mas_alla": true,
+      "titular": "Una función remota admite [[5 MB]] por fila y [[20 minutos]] por llamada",
+      "pregunta": "¿Qué límites tiene una función remota de BigQuery?",
+      "kpis": [
+        {
+          "valor": "10",
+          "etiqueta": "Consultas a la vez por proyecto",
+          "evidencia": "Solo cuentan las que usan funciones remotas",
+          "color": "azul"
+        },
+        {
+          "valor": "5 MB",
+          "etiqueta": "Entrada de una fila",
+          "evidencia": "La respuesta llega hasta 15 MB",
+          "color": "verde"
+        },
+        {
+          "valor": "20 min",
+          "etiqueta": "Tiempo de cada llamada",
+          "evidencia": "En 2nd gen o Cloud Run. 1st gen: 9 min",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: son tres medidas de un servicio de mensajería. Cuántos pedidos a la vez, cuánto pesa lo que envías y cuánto esperan por tu respuesta. Clic 1: diez consultas con funciones remotas a la vez por proyecto. Clic 2: la suma de los argumentos de una fila pesa hasta 5 MB y tu respuesta, hasta 15 MB. Clic 3: cada llamada dura hasta 20 minutos con funciones de segunda generación o Cloud Run, y 9 minutos en primera generación. DICCIONARIO: cuotas de funciones remotas: diez consultas simultáneas por proyecto, 5 MB de entrada por fila, respuesta de hasta 15 MB en Cloud Run functions 2nd gen o Cloud Run y 10 MB en 1st gen, y 20 minutos de tiempo de invocación HTTP en 2nd gen o Cloud Run frente a 9 minutos en 1st gen. Fuente: https://docs.cloud.google.com/bigquery/quotas#remote_function_limits"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c04-bq-question",
+      "subtema": "Pregunta tipo examen",
+      "titular": "Dos frases del enunciado deciden quién recibe el permiso",
+      "fuente": "Práctica propia",
+      "enunciado": "A BigQuery remote function calls a Cloud Run function and fails with a permission error. The function requires authentication and must not be opened to everyone. What should you do?",
+      "pistas": [
+        {
+          "frase": "requires authentication",
+          "nota": "La función no acepta llamadas anónimas."
+        },
+        {
+          "frase": "must not be opened to everyone",
+          "nota": "No des acceso a allUsers."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Grant Cloud Run Invoker to allUsers."
+        },
+        {
+          "letra": "B",
+          "texto": "Grant Cloud Run Invoker to the connection service account."
+        },
+        {
+          "letra": "C",
+          "texto": "Grant BigQuery Admin to the runtime service account."
+        },
+        {
+          "letra": "D",
+          "texto": "Add a Pub/Sub topic between BigQuery and the function."
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "BigQuery llama con la cuenta de su conexión. Ella necesita el rol invocador y nadie más.",
+      "notas": "ESCENARIO: lee el enunciado y pregunta quién llama a la función. Clic 1: la función exige autenticación, así que quien la llama debe estar en su lista. Clic 2: no puede abrirse a todos, y eso descarta allUsers. Clic 3: marca B. La opción C da un rol a la cuenta equivocada, y la D añade un servicio que nadie pidió. DICCIONARIO: pregunta propia, sin banco de preguntas. Según la documentación, BigQuery crea una cuenta de servicio con la conexión y esa cuenta debe recibir Cloud Run Invoker sobre la función, y se recomienda mantener la autenticación por defecto. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions#grant_permission_on_function"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-databases-takeaways",
+      "subtema": "Resumen del capítulo",
+      "titular": "Cuatro servicios de datos, [[cuatro ideas]] para llevarte al examen",
+      "idea_clave": {
+        "etiqueta": "Para el examen",
+        "texto": "Casi siempre es red, permiso y reutilización de conexiones."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Memorystore",
+          "titulo": "Red y variables",
+          "detalle": "Camino a la red autorizada.",
+          "color_hex": "#4285F4",
+          "icono": "speed"
+        },
+        {
+          "etiqueta": "Firestore",
+          "titulo": "Evento y guardián",
+          "detalle": "No escribas sin comprobar.",
+          "color_hex": "#34A853",
+          "icono": "database"
+        },
+        {
+          "etiqueta": "Secret Manager",
+          "titulo": "Accessor y versión",
+          "detalle": "Volumen para el valor actual.",
+          "color_hex": "#FBBC04",
+          "icono": "lock"
+        },
+        {
+          "etiqueta": "Cloud SQL y BigQuery",
+          "titulo": "Pool global y conexión",
+          "detalle": "Cuenta con el rol invocador.",
+          "color_hex": "#EA4335",
+          "icono": "hub"
+        }
+      ],
+      "notas": "ESCENARIO: cierra el capítulo con las cuatro ideas. En Memorystore la clave es el camino de red. En Firestore, evitar el bucle. En Secret Manager, dar el rol Accessor y elegir bien entre volumen y variable. En Cloud SQL, el pool en ámbito global, y en BigQuery, la cuenta de la conexión con Cloud Run Invoker. Cada clic abre una tarjeta. Sigue el cuestionario del capítulo. DICCIONARIO: resumen del capítulo con las fuentes ya citadas en cada bloque. Recapitula las láminas de cada bloque, que citan sus páginas oficiales: https://docs.cloud.google.com/memorystore/docs, https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions, https://docs.cloud.google.com/run/docs/configuring/services/secrets, https://docs.cloud.google.com/sql/docs/postgres/connect-run y https://docs.cloud.google.com/bigquery/docs/remote-functions"
+    }
+  ]
+}

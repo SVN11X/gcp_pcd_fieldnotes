@@ -1,0 +1,159 @@
+{
+  "titulo": "Repaso mezclado",
+  "icono": "psychology",
+  "meta": "recordar temas de todo el módulo mezclados, sin mirar",
+  "notas": "Mezclar temas cuesta más que repasar uno a la vez, y por eso se recuerda mejor.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c06-mixed-review",
+      "subtema": "Repaso",
+      "titular": "Repaso mezclado: un tema de cada [[capítulo]]",
+      "preguntas": [
+        {
+          "pregunta": "Llamar a una función privada desde otro servicio",
+          "respuesta": "Darle Cloud Run Invoker a su cuenta de servicio."
+        },
+        {
+          "pregunta": "Llegar a una IP interna de tu VPC",
+          "respuesta": "Direct VPC egress, la forma recomendada."
+        },
+        {
+          "pregunta": "Guardar la contraseña de la base",
+          "respuesta": "Secret Manager, con Secret Accessor para la cuenta de ejecución."
+        },
+        {
+          "pregunta": "Un evento que puede llegar dos veces",
+          "respuesta": "Una función idempotente."
+        }
+      ],
+      "notas": "ESCENARIO: responde cada tarjeta antes de su clic, sin volver atrás. Las respuestas aparecen una por clic. DICCIONARIO: Cloud Run Invoker en c03-invoker-by-gen, Direct VPC egress en c02-two-ways, Secret Accessor en c04-secret-access e idempotencia en c05-idempotent-elevator. Documentación: https://docs.cloud.google.com/functions/docs/reference/iam/roles , https://docs.cloud.google.com/run/docs/configuring/connecting-vpc , https://docs.cloud.google.com/secret-manager/docs/access-control y https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c06-myth-mixed",
+      "subtema": "Mito o realidad",
+      "titular": "Tres ideas de todo el módulo que conviene [[revisar]]",
+      "frases": [
+        {
+          "frase": "Una función nueva acepta llamadas de cualquiera si no cambias nada.",
+          "veredicto": "mito",
+          "motivo": "Por defecto exige autenticación."
+        },
+        {
+          "frase": "Un conector es la única forma de llegar a una IP interna.",
+          "veredicto": "mito",
+          "motivo": "Direct VPC egress lo hace sin conector y es lo recomendado."
+        },
+        {
+          "frase": "Eventarc puede entregar el mismo evento más de una vez.",
+          "veredicto": "realidad",
+          "motivo": "Entrega al menos una vez, por eso conviene la idempotencia."
+        }
+      ],
+      "notas": "ESCENARIO: lee cada frase y decide antes del clic. Clic 1 a 3: cada frase se da vuelta con su respuesta. DICCIONARIO: autenticación por defecto en c01-predict-auth, Direct VPC egress en c02-two-ways, entrega al menos una vez en c05-predict-twice. Documentación: https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c06-predict-retry",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "crear-entrada falla siempre por un error de código. ¿Qué hacen los [[reintentos]]?",
+      "consigna": "Piensa en un error permanente.",
+      "opciones": [
+        {
+          "texto": "Se detiene sola al primer error"
+        },
+        {
+          "texto": "Repite y falla hasta que vence el plazo",
+          "correcta": true
+        },
+        {
+          "texto": "Google corrige el código y vuelve a intentar"
+        }
+      ],
+      "explicacion": "Un error permanente falla en cada reintento. Eventarc repite el evento hasta que vence la retención, 24 horas por defecto, y cada intento cuesta.",
+      "notas": "ESCENARIO: responde antes del clic. Primer clic: la correcta. Segundo clic: la explicación. Es el freno de los reintentos del capítulo 5 (c05-retry-brakes y c05-error-kinds). DICCIONARIO: Eventarc fija por defecto la retención del mensaje en 24 horas. Documentación: https://docs.cloud.google.com/eventarc/docs/retry-events"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c06-complete-trigger",
+      "subtema": "Completa el comando",
+      "caso": true,
+      "titular": "Una bandera ata a crear-entrada con el bucket de [[órdenes]]",
+      "lineas": [
+        "gcloud functions deploy crear-entrada \\",
+        "  --gen2 --runtime=python314 \\",
+        "  --region=us-central1 --source=. \\",
+        "  --entry-point=crear_entrada \\",
+        "  --____=ordenes"
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "trigger-bucket"
+        },
+        {
+          "letra": "B",
+          "texto": "trigger-topic"
+        },
+        {
+          "letra": "C",
+          "texto": "trigger-http"
+        },
+        {
+          "letra": "D",
+          "texto": "trigger-location"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "--trigger-bucket une la función a los eventos de un bucket. --trigger-topic es para Pub/Sub, --trigger-http no lleva bucket y --trigger-location solo elige la región del disparador.",
+      "notas": "ESCENARIO: es el despliegue de crear-entrada con el comando del curso. Lee el comando y elige qué falta antes del clic. DICCIONARIO: --trigger-bucket aparece en el laboratorio del capítulo 1 (c01-lab-storage-deploy) y --trigger-topic en el capítulo 2. El nombre ordenes y la región son ejemplos de Boletería. Referencia: https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c06-anatomy-cross",
+      "subtema": "Anatomía de pregunta",
+      "caso": true,
+      "titular": "Tres frases del enunciado cruzan [[seguridad]] y datos",
+      "fuente": "Práctica propia",
+      "enunciado": "A ticketing function must read a database password and call a private gate-check function. The team wants no secrets in code and least privilege. What should they do?",
+      "pistas": [
+        {
+          "frase": "no secrets in code",
+          "nota": "La contraseña va a Secret Manager, no al código."
+        },
+        {
+          "frase": "call a private gate-check function",
+          "nota": "Quien llama necesita el rol de invocador."
+        },
+        {
+          "frase": "least privilege",
+          "nota": "Roles justos sobre recursos concretos, nunca públicos."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Keep the password in an environment variable and make the gate-check function public so any caller works."
+        },
+        {
+          "letra": "B",
+          "texto": "Store the password in Secret Manager and grant the runtime account Secret Accessor and Cloud Run Invoker."
+        },
+        {
+          "letra": "C",
+          "texto": "Put the password in the source code and run the function as the Compute Engine default service account."
+        },
+        {
+          "letra": "D",
+          "texto": "Store the password in a Cloud Storage bucket and grant allUsers the Cloud Run Invoker role on the gate check."
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "Secret Manager guarda la contraseña fuera del código, y la cuenta de ejecución recibe solo los dos roles que necesita.",
+      "notas": "ESCENARIO: lee el enunciado completo antes del primer clic. Clic 1: no secrets in code descarta A y C. Clic 2: llamar a una función privada pide el rol de invocador en quien llama. Clic 3: least privilege descarta allUsers y la cuenta por defecto. Clic 4: la opción B. DICCIONARIO: Secret Accessor permite leer el contenido de un secreto (c04-secret-access). Cloud Run Invoker permite llamar a una función privada (c03-invoker-by-gen). Es un enunciado propio. Documentación: https://docs.cloud.google.com/secret-manager/docs/access-control y https://docs.cloud.google.com/functions/docs/reference/iam/roles"
+    }
+  ]
+}

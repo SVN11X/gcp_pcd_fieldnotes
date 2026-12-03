@@ -1,0 +1,381 @@
+{
+  "titulo": "Eventos con Eventarc",
+  "icono": "hub",
+  "meta": "elegir tipo, filtros y permisos de un disparador de eventos",
+  "terminos": [
+    {
+      "termino": "Cloud Audit Logs",
+      "definicion": "Registros que anotan quién hizo qué en tus recursos de Google Cloud."
+    },
+    {
+      "termino": "filtro de eventos",
+      "definicion": "Condición que un evento debe cumplir para llegar a tu función."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-event-filters",
+      "subtema": "Filtros",
+      "titular": "Eventarc entrega un evento solo si cumple [[todos]] los filtros del disparador",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Evento llega",
+            "icono": "bolt"
+          },
+          {
+            "texto": "Filtro type",
+            "icono": "tune",
+            "nota": "Obligatorio"
+          },
+          {
+            "texto": "Otros filtros",
+            "icono": "search",
+            "nota": "Todos deben coincidir"
+          },
+          {
+            "texto": "Tu función",
+            "icono": "functions"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "El tipo es obligatorio",
+          "detalle": "Sin filtro type no se crea el disparador.",
+          "icono": "check_circle"
+        },
+        {
+          "titulo": "Todos deben coincidir",
+          "detalle": "Un filtro que falla deja el evento fuera.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Sin comodines",
+          "detalle": "Para rutas usas un patrón de ruta aparte.",
+          "icono": "search"
+        }
+      ],
+      "hallazgo": "el tipo del evento no se puede cambiar después de crear el disparador.",
+      "notas": "ESCENARIO: es el centro de clasificación de correo. Cada carta lleva una etiqueta de tipo y el centro solo la manda a tu buzón si coincide con todas las reglas que pusiste. Clic 1: la etiqueta de tipo es obligatoria. Clic 2: si pones más reglas, como un bucket concreto, todas deben cumplirse. Clic 3: no hay comodines ni expresiones regulares, para rutas de recursos existe un patrón de ruta propio. El esquema de la izquierda sigue el viaje del evento. Los filtros pueden incluir nombre del servicio, nombre del método, tipo de evento y más, según el curso. DICCIONARIO: cita oficial, The --event-filters=type=EVENT_FILTER_TYPE flag is required. If no other event filter is set, events for all resources are matched. Only events that match all the filters are sent to the destination. Wildcards and regular expressions are not supported; however, when using the --event-filters-path-pattern flag, you can define a resource path pattern. EVENT_FILTER_TYPE can not be changed after creation. https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-storage-events",
+      "subtema": "Cloud Storage",
+      "caso": true,
+      "titular": "Cloud Storage ofrece cuatro tipos de evento y [[finalized]] cubre los archivos nuevos",
+      "encabezados": [
+        "Evento",
+        "Cuándo ocurre",
+        "Ejemplo"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "finalized",
+          "Se crea o se sobrescribe un objeto",
+          "Llega un pedido pagado"
+        ],
+        [
+          "deleted",
+          "Un objeto se borra suavemente",
+          "Se limpia un pedido"
+        ],
+        [
+          "archived",
+          "La versión viva pasa a no vigente",
+          "Se guarda una versión vieja"
+        ],
+        [
+          "metadataUpdated",
+          "Cambian los metadatos de un objeto",
+          "Se etiqueta un pedido"
+        ]
+      ],
+      "notas": "ESCENARIO: son cuatro timbres distintos del mismo buzón. Cada uno suena por un motivo. Las filas entran solas, léelas de arriba abajo. En Boletería, solo finalized importa para que crear-entrada cree la entrada. El nombre completo lleva un prefijo, por ejemplo google.cloud.storage.object.v1.finalized. Los usos de las otras filas son ejemplos propios. DICCIONARIO: citas oficiales. finalized, Occurs when you create a new object, or overwrite an existing object, and Cloud Storage creates a new generation of that object. deleted, Occurs when an object is soft deleted. archived, Occurs when a live version of an object becomes a noncurrent version. metadataUpdated, Occurs when you change the metadata of an existing object. El servicio y el bucket deben estar en el mismo proyecto de Google Cloud. https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-metadata",
+      "subtema": "Predice",
+      "titular": "Cambias solo la etiqueta de un archivo que ya existe, ¿qué evento llega?",
+      "opciones": [
+        {
+          "texto": "finalized"
+        },
+        {
+          "texto": "metadataUpdated",
+          "correcta": true
+        },
+        {
+          "texto": "deleted"
+        }
+      ],
+      "explicacion": "Cambiar los metadatos de un objeto existente genera metadataUpdated. finalized es para objetos nuevos o sobrescritos, y deleted para borrados.",
+      "notas": "ESCENARIO: es poner una etiqueta nueva a una caja que ya está en el almacén. La caja no es nueva, no la sacaste y no la reemplazaste, solo cambió su ficha. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: metadataUpdated, Occurs when you change the metadata of an existing object. https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c02-complete-storage-type",
+      "subtema": "Completa el comando",
+      "caso": true,
+      "titular": "El tipo de evento decide si un archivo nuevo despierta la función",
+      "lineas": [
+        "gcloud eventarc triggers create TRIGGER_NAME \\",
+        "  --location=LOCATION \\",
+        "  --destination-run-service=FUNCTION \\",
+        "  --destination-run-region=DESTINATION_RUN_REGION \\",
+        "  --event-filters=\"type=____\" \\",
+        "  --event-filters=\"bucket=BUCKET\" \\",
+        "  --service-account=SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com"
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "google.cloud.storage.object.v1.finalized"
+        },
+        {
+          "letra": "B",
+          "texto": "google.cloud.storage.object.v1.metadataUpdated"
+        },
+        {
+          "letra": "C",
+          "texto": "google.cloud.pubsub.topic.v1.messagePublished"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "finalized llega cuando se crea o sobrescribe un objeto. B es para cambios de metadatos y C es un evento de Pub/Sub, no de Cloud Storage.",
+      "notas": "ESCENARIO: es el comando de la guía oficial con un hueco. Primero despliegas la función y después creas el disparador con este comando. Lee el hueco, piensa qué le pasa al bucket cuando llega un archivo y elige. Las opciones entran solas. Un clic escribe la respuesta en el hueco, marca la correcta y muestra el porqué. La línea de la cuenta de servicio usa los marcadores de la documentación. DICCIONARIO: el comando es el de la guía oficial de disparadores de Cloud Storage. finalized, Occurs when you create a new object, or overwrite an existing object, and Cloud Storage creates a new generation of that object. https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-trigger-location",
+      "subtema": "Ubicación",
+      "titular": "La [[ubicación]] del disparador debe coincidir con la del servicio del evento",
+      "idea_clave": {
+        "etiqueta": "Regla",
+        "texto": "Mismo lugar y mismo proyecto que el origen del evento."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Dónde",
+          "titulo": "Misma ubicación",
+          "detalle": "Una región o multirregión donde nacen los eventos.",
+          "color_hex": "#4285F4",
+          "icono": "public"
+        },
+        {
+          "etiqueta": "Quién",
+          "titulo": "Mismo proyecto",
+          "detalle": "El bucket y la función viven en el mismo proyecto.",
+          "color_hex": "#34A853",
+          "icono": "folder"
+        }
+      ],
+      "notas": "ESCENARIO: es como poner un buzón en la misma calle que la casa. Si el buzón está al otro lado del mundo, el correo llega lento y puede cruzar fronteras que no querías. Clic 1: la ubicación del disparador debe ser la del origen. Clic 2: para Cloud Storage, el bucket y el servicio están en el mismo proyecto. En gcloud functions deploy esto es la bandera trigger-location. Con Firestore se practica en el capítulo de bases de datos, lámina c04-predict-location. DICCIONARIO: cita oficial, You should specify the location of the Eventarc trigger to match the location of the Google Cloud service that is generating events and avoid any performance and data residency issues caused by a global trigger. Bandera trigger-location, The location of the trigger, which must be a region or multi-region where the relevant events originate. Para Cloud Storage, the service and the bucket must be in the same Google Cloud project. https://docs.cloud.google.com/eventarc/standard/docs/overview y https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-trigger-roles",
+      "subtema": "Permisos",
+      "caso": true,
+      "titular": "El disparador necesita dos [[roles]], y el agente de Cloud Storage, un tercero",
+      "encabezados": [
+        "Rol",
+        "Dónde se da",
+        "Para qué"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Eventarc Event Receiver",
+          "En el proyecto",
+          "El disparador recibe eventos"
+        ],
+        [
+          "Cloud Run Invoker",
+          "En el servicio de la función",
+          "El disparador llama a la función"
+        ],
+        [
+          "Pub/Sub Publisher",
+          "En el proyecto, para el agente de Cloud Storage",
+          "Publicar el aviso en el tema"
+        ]
+      ],
+      "notas": "ESCENARIO: la cuenta del disparador es el empleado del centro de clasificación. Necesita dos llaves, una para recibir el correo y otra para entrar a la oficina de tu función. Las filas entran solas. Las dos primeras son para cualquier disparador de eventos con una función autenticada. La tercera solo cuando el origen es Cloud Storage. Eventarc Event Receiver es roles/eventarc.eventReceiver. Cloud Run Invoker es roles/run.invoker. Pub/Sub Publisher es roles/pubsub.publisher. Ya viste quién puede invocar en el primer capítulo, el siguiente capítulo lo profundiza. Si falta el rol de invocador, el disparador queda creado y activo, pero no funciona. DICCIONARIO: citas oficiales. Grant the Eventarc Event Receiver role on the project to the service account associated with your Eventarc trigger so that the trigger can receive events from event providers. Si enrutas a un servicio de Cloud Run autenticado, grant the Cloud Run Invoker role on the Cloud Run service to the user-managed service account associated with your Eventarc trigger. Para eventos directos de Cloud Storage, grant the Pub/Sub Publisher role on the project to the Cloud Storage service agent. No hace falta Event Receiver con eventos directos de Pub/Sub. https://docs.cloud.google.com/eventarc/docs/roles-permissions"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-invoker",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Con el disparador activo, la función no corre y el registro dice sin autenticar",
+      "opciones": [
+        {
+          "texto": "Falta Cloud Run Invoker para la cuenta del disparador",
+          "correcta": true
+        },
+        {
+          "texto": "Falta mover el bucket de región"
+        },
+        {
+          "texto": "Hay que desplegar la función otra vez"
+        }
+      ],
+      "explicacion": "El disparador se crea bien, pero sin el rol Cloud Run Invoker su cuenta no puede llamar al servicio. El registro dice que la petición no estaba autenticada.",
+      "notas": "ESCENARIO: el empleado llega a la oficina con el correo, pero el portero no lo deja entrar porque no tiene credencial. El disparador existe y parece sano. El síntoma está en el registro de la función. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, el texto oficial dice que el disparador se crea y queda activo, pero no funciona como se espera, y en los registros aparece un mensaje parecido a: The request was not authenticated. Either allow unauthenticated invocations or set the proper Authorization header. https://docs.cloud.google.com/eventarc/docs/roles-permissions"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-default-account",
+      "subtema": "Cuenta del disparador",
+      "mas_alla": true,
+      "titular": "Crea una cuenta propia para el disparador y no uses la cuenta por defecto",
+      "criterios": [
+        {
+          "criterio": "Qué pasa si no eliges",
+          "actual": "Usa la cuenta por defecto de Compute Engine",
+          "propuesta": "Usas una cuenta que creaste",
+          "delta": "Tú decides",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Permisos",
+          "actual": "Rol básico Editor, muy amplio",
+          "propuesta": "Solo los roles necesarios",
+          "delta": "Menos riesgo",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Bandera en gcloud functions",
+          "actual": "Sin bandera",
+          "propuesta": "trigger-service-account",
+          "delta": "Explícito",
+          "delta_color": "verde"
+        }
+      ],
+      "etiqueta_actual": "Si no eliges cuenta",
+      "etiqueta_propuesta": "Buena práctica",
+      "notas": "ESCENARIO: la cuenta por defecto trae permisos de sobra y una cuenta propia solo los que necesitas. Las filas entran con un clic cada una. En gcloud functions deploy la bandera trigger-service-account indica la cuenta del disparador, que se usa para la invocación autenticada. DICCIONARIO: cita oficial, If you do not specify a service account during the trigger creation, the trigger uses the Compute Engine default service account for its identity. You should not use the default service account since it is automatically granted the highly privileged basic Editor role. Bandera, The email address of the IAM service account associated with the Eventarc trigger for the function. This is used for authenticated invocation. https://docs.cloud.google.com/eventarc/docs/roles-permissions y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-audit-logs",
+      "subtema": "Audit Logs",
+      "mas_alla": true,
+      "titular": "Los [[Cloud Audit Logs]] convierten una acción administrativa en un evento",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Alguien cambia un recurso",
+            "icono": "person"
+          },
+          {
+            "texto": "Cloud Audit Logs",
+            "icono": "description",
+            "nota": "Escribe un registro"
+          },
+          {
+            "texto": "Eventarc",
+            "icono": "hub"
+          },
+          {
+            "texto": "Tu función",
+            "icono": "functions"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Un registro nace",
+          "detalle": "Cada acción en un servicio queda anotada.",
+          "icono": "description"
+        },
+        {
+          "titulo": "Filtras por servicio",
+          "detalle": "serviceName dice qué servicio hizo el cambio.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Filtras por método",
+          "detalle": "methodName dice qué llamada se hizo.",
+          "icono": "search"
+        }
+      ],
+      "hallazgo": "el tipo del evento es google.cloud.audit.log.v1.written.",
+      "notas": "ESCENARIO: es una cámara de seguridad que anota cada acción en el edificio. Si alguien abre una puerta concreta, la cámara avisa a tu función. Clic 1: cada acción escribe un registro. Clic 2: filtras por el servicio que actuó. Clic 3: filtras por el método, la llamada exacta. El esquema de la izquierda muestra el viaje. Sirve cuando el servicio no tiene un evento propio. DICCIONARIO: citas oficiales. You can create filters for Eventarc triggers using the serviceName and methodName values in the audit logs. Eventarc triggers with type=google.cloud.audit.log.v1.written send requests to your service or workflow when an audit log is created that matches the trigger's filter criteria. El curso cuenta las fuentes de Cloud Audit Logs entre las de Eventarc. https://docs.cloud.google.com/eventarc/standard/docs/overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-firestore-events",
+      "subtema": "Firestore",
+      "caso": true,
+      "titular": "Una orden nueva en [[Firestore]] puede despertar una función con el evento created",
+      "tarjetas": [
+        {
+          "etiqueta": "Evento",
+          "titulo": "created",
+          "detalle": "Se escribe un documento por primera vez.",
+          "color_hex": "#4285F4",
+          "icono": "bolt"
+        },
+        {
+          "etiqueta": "Alcance",
+          "titulo": "Por documento",
+          "detalle": "No hay disparador por campo ni por colección.",
+          "color_hex": "#34A853",
+          "icono": "database"
+        }
+      ],
+      "notas": "ESCENARIO: cada orden es un documento. Cuando se escribe por primera vez, Eventarc avisa a la función una vez. Clic 1: el evento created, que es el tipo por defecto. Clic 2: el disparador mira documentos enteros, no un campo ni una colección. Los cuatro tipos de evento y el despliegue completo están en el capítulo de bases de datos, lámina c04-firestore-events. La pregunta 339 del banco usa esta idea. DICCIONARIO: citas oficiales. created, Triggered when a document is written to for the first time. You set triggers at the document level. It is not possible to create a trigger activated by changes to a specific field or collection. https://docs.cloud.google.com/run/docs/triggering/firestore-triggers"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-retries-pointer",
+      "subtema": "Reintentos",
+      "titular": "Un evento puede llegar repetido, y los [[reintentos]] se estudian en buenas prácticas",
+      "tarjetas": [
+        {
+          "etiqueta": "Aviso",
+          "titulo": "Puede repetirse",
+          "detalle": "Tu función debe tolerar el mismo evento dos veces.",
+          "color_hex": "#FBBC04",
+          "icono": "history"
+        },
+        {
+          "etiqueta": "Capítulo 5",
+          "titulo": "Reintentos e idempotencia",
+          "detalle": "Dónde se activan y cómo evitar duplicados.",
+          "color_hex": "#4285F4",
+          "icono": "verified_user"
+        }
+      ],
+      "notas": "ESCENARIO: Eventarc entrega cada evento al menos una vez, así que a veces llega dos. No profundices aquí. El capítulo de buenas prácticas enseña dónde se activan los reintentos, lámina c05-retry-where, y cómo escribir funciones que toleran duplicados, lámina c05-idempotent-elevator. DICCIONARIO: cita oficial, Eventarc Standard supports at-least-once event delivery. https://docs.cloud.google.com/eventarc/docs/retry-events"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c02-events-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: ¿qué decide si un [[evento]] llega a tu función?",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué filtro es obligatorio?",
+          "respuesta": "El filtro type, el tipo de evento."
+        },
+        {
+          "pregunta": "¿Dónde debe estar el disparador?",
+          "respuesta": "En la ubicación del servicio que genera el evento."
+        },
+        {
+          "pregunta": "¿Qué rol falta si no se autentica?",
+          "respuesta": "Cloud Run Invoker para la cuenta del disparador."
+        }
+      ],
+      "notas": "ESCENARIO: juego de tarjetas. Lee la pregunta, responde en voz alta y luego haz clic. Si dudas, vuelve a las láminas de filtros, de ubicación y de roles de este bloque. DICCIONARIO: el filtro type es obligatorio, la ubicación debe coincidir con el origen y la cuenta del disparador necesita roles/eventarc.eventReceiver y roles/run.invoker. https://docs.cloud.google.com/eventarc/docs/roles-permissions"
+    }
+  ],
+  "quiz": []
+}

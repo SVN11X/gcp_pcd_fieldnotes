@@ -1,0 +1,753 @@
+{
+  "titulo": "Laboratorio",
+  "icono": "science",
+  "meta": "recorrer el laboratorio y prepararte para hacerlo",
+  "terminos": [
+    {
+      "termino": "Redis",
+      "definicion": "Base de datos en memoria muy rápida, usada como caché."
+    },
+    {
+      "termino": "CIDR",
+      "definicion": "Forma de escribir un rango de IP, como 10.8.0.0/28."
+    },
+    {
+      "termino": "Memorystore",
+      "definicion": "Servicio de Google Cloud que ofrece Redis administrado."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c02-lab-map",
+      "subtema": "Mapa",
+      "titular": "El laboratorio tiene [[seis tareas]] y cinco puntos de control",
+      "fases": [
+        {
+          "fase": "APIs",
+          "horizonte": "Tarea 1",
+          "color_hex": "#4285F4",
+          "entregable": "Activa nueve APIs con un comando.",
+          "icono": "tune"
+        },
+        {
+          "fase": "Redis",
+          "horizonte": "Tarea 2",
+          "color_hex": "#34A853",
+          "entregable": "Crea Memorystore para Redis.",
+          "icono": "database"
+        },
+        {
+          "fase": "Conector",
+          "horizonte": "Tarea 3",
+          "color_hex": "#FBBC04",
+          "entregable": "Crea el conector de la VPC.",
+          "icono": "hub"
+        },
+        {
+          "fase": "Pub/Sub",
+          "horizonte": "Tarea 4",
+          "color_hex": "#EA4335",
+          "entregable": "Función que guarda en Redis.",
+          "icono": "bolt"
+        },
+        {
+          "fase": "HTTP",
+          "horizonte": "Tarea 5",
+          "color_hex": "#1A73E8",
+          "entregable": "Función que lee de Redis.",
+          "icono": "http"
+        },
+        {
+          "fase": "VM",
+          "horizonte": "Tarea 6",
+          "color_hex": "#188038",
+          "entregable": "Función que llega a una VM interna.",
+          "icono": "storage"
+        }
+      ],
+      "notas": "ESCENARIO: mira el recorrido completo antes de empezar, como el plano de un viaje con seis paradas. Primero activas servicios. Luego creas una base en memoria y el conector que abre el pasillo a tu red privada. Después dos funciones usan ese pasillo para hablar con la base, una escribe y otra lee. Al final, una tercera función llega a una VM por su IP interna. Los puntos de control aparecen en la lámina Hazlo tú. Cada tarea entra con un clic. DICCIONARIO: laboratorio Connect Cloud Run Functions, curso 505 de la ruta 82, última prueba el 11 de noviembre de 2026. Objetivos, crear una instancia de Memorystore para Redis, crear un conector de Serverless VPC Access, escribir una función de eventos de Pub/Sub que guarda el mensaje en Redis, una función HTTP que lo lee y otra que accede a un servidor web en una VM de tu red. El laboratorio usa Python. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-lab-predict-map",
+      "subtema": "Predice",
+      "titular": "Mira el mapa, ¿qué tarea del laboratorio no tiene punto de control?",
+      "opciones": [
+        {
+          "texto": "La tarea 1, activar las APIs",
+          "correcta": true
+        },
+        {
+          "texto": "La tarea 3, el conector"
+        },
+        {
+          "texto": "La tarea 5, la función HTTP"
+        }
+      ],
+      "explicacion": "Los cinco puntos de control van de la tarea 2 a la 6. La tarea 1 solo prepara el terreno y no suma puntos.",
+      "notas": "ESCENARIO: la primera parada es encender las luces del edificio, no se califica. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: el texto del laboratorio pone Check my progress al final de las tareas 2, 3, 4, 5 y 6, y no en la tarea 1. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-lab-architecture",
+      "subtema": "Lo que construyes",
+      "caso": true,
+      "titular": "Dos funciones comparten una base [[Redis]] a través de la red privada",
+      "nodos": [
+        {
+          "id": "tp",
+          "titulo": "Tema add_redis",
+          "detalle": "Pub/Sub",
+          "icono": "hub"
+        },
+        {
+          "id": "ad",
+          "titulo": "addToRedis",
+          "detalle": "Función de eventos",
+          "icono": "bolt"
+        },
+        {
+          "id": "rd",
+          "titulo": "Redis",
+          "detalle": "IP interna",
+          "icono": "database"
+        },
+        {
+          "id": "ge",
+          "titulo": "getFromRedis",
+          "detalle": "Función HTTP",
+          "icono": "http"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "tp",
+          "hasta": "ad",
+          "evento": "mensaje",
+          "detalle": "un cliente lo publica"
+        },
+        {
+          "desde": "ad",
+          "hasta": "rd",
+          "evento": "guarda",
+          "detalle": "por el conector"
+        },
+        {
+          "desde": "ge",
+          "hasta": "rd",
+          "evento": "pide por id",
+          "detalle": "por el conector"
+        },
+        {
+          "desde": "rd",
+          "hasta": "ge",
+          "evento": "devuelve",
+          "detalle": "los datos guardados"
+        }
+      ],
+      "notas": "ESCENARIO: es una casilla de correo compartida en el pasillo interior. Una función deja cartas, otra las recoge. Clic 1: un mensaje llega al tema y despierta a addToRedis. Clic 2: addToRedis guarda el dato en Redis, que solo tiene IP interna, y para llegar usa el conector. Clic 3: getFromRedis pide un dato por su id. Clic 4: Redis lo devuelve. En la tarea 6 se suma una tercera función que llega a una VM. DICCIONARIO: Redis es una base en memoria. Memorystore es el servicio administrado que la ofrece en Google Cloud. El curso la presenta como un servicio completamente administrado para Redis y Memcached. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-enable-apis",
+      "subtema": "Tarea 1",
+      "caso": true,
+      "titular": "Un solo comando [[activa]] las nueve APIs que usa el laboratorio",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "PROJECT_ID=$(gcloud config get-value project)",
+            "REGION=REGION_DEL_LAB"
+          ],
+          "titulo": "Variables",
+          "detalle": "El proyecto y la región que da el laboratorio."
+        },
+        {
+          "comando": [
+            "gcloud services enable artifactregistry.googleapis.com \\",
+            "  cloudfunctions.googleapis.com cloudbuild.googleapis.com \\",
+            "  eventarc.googleapis.com run.googleapis.com \\",
+            "  logging.googleapis.com pubsub.googleapis.com \\",
+            "  redis.googleapis.com vpcaccess.googleapis.com"
+          ],
+          "titulo": "Activar las APIs",
+          "detalle": "Incluye redis y vpcaccess, nuevas en esta tarea."
+        }
+      ],
+      "notas": "ESCENARIO: es encender las luces de nueve oficinas antes de que alguien trabaje. Clic 1: guardas el proyecto y la región en variables, la región la fija el laboratorio al empezar y aquí se escribe REGION_DEL_LAB como marcador. Clic 2: gcloud services enable activa todo de una vez. Dos nombres son nuevos respecto al primer laboratorio, redis para Memorystore y vpcaccess para el conector. La documentación del laboratorio no muestra una salida, por eso no se pinta ninguna. Esta tarea no tiene punto de control. DICCIONARIO: tarea 1 del laboratorio, Enable APIs. Las nueve APIs son artifactregistry, cloudfunctions, cloudbuild, eventarc, run, logging, pubsub, redis y vpcaccess, todas con el sufijo googleapis.com. Documentación: https://docs.cloud.google.com/service-usage/docs/enable-disable . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-redis",
+      "subtema": "Tarea 2",
+      "caso": true,
+      "titular": "Creas la instancia de [[Redis]] y guardas su IP y su puerto en variables",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "REDIS_INSTANCE=customerdb",
+            "gcloud redis instances create $REDIS_INSTANCE \\",
+            "  --size=2 --region=$REGION \\",
+            "  --redis-version=redis_6_x"
+          ],
+          "titulo": "Crear",
+          "detalle": "Una instancia de 2 GiB. Tarda unos minutos."
+        },
+        {
+          "comando": "gcloud redis instances describe $REDIS_INSTANCE --region=$REGION",
+          "titulo": "Revisar",
+          "detalle": "Muestra los detalles cuando termina de crearse."
+        },
+        {
+          "comando": "REDIS_IP=$(gcloud redis instances describe $REDIS_INSTANCE --region=$REGION --format=\"value(host)\"); echo $REDIS_IP",
+          "titulo": "Guardar la IP",
+          "detalle": "La dirección interna de Redis."
+        },
+        {
+          "comando": "REDIS_PORT=$(gcloud redis instances describe $REDIS_INSTANCE --region=$REGION --format=\"value(port)\"); echo $REDIS_PORT",
+          "titulo": "Guardar el puerto",
+          "detalle": "Lo usarás al desplegar las funciones."
+        }
+      ],
+      "notas": "ESCENARIO: reservas la casilla compartida del pasillo. Clic 1: creas la instancia. El laboratorio dice que tarda unos minutos y puedes seguir con la tarea 3 mientras se crea, después vuelves aquí. Clic 2: revisas sus detalles cuando esté lista. Clic 3: guardas la IP del host en una variable. Clic 4: guardas el puerto. Estos dos valores los usarán las funciones para encontrar a Redis. El laboratorio hace echo de las variables, pero no muestra los valores, por eso no se pintan salidas. Al terminar, pulsa Check my progress, Set up a Memorystore for Redis instance, 20 puntos. DICCIONARIO: tarea 2 del laboratorio. Memorystore es un servicio administrado, de alta disponibilidad, escalable y seguro para una caché en memoria con Redis y Memcached. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "maqueta",
+      "id": "c02-lab-connector",
+      "subtema": "Tarea 3",
+      "caso": true,
+      "titular": "En la consola, [[Create Connector]] pide un nombre, una región y un rango",
+      "ventana": "VPC network, Serverless VPC access",
+      "menu": [
+        "VPC network",
+        "Serverless VPC access"
+      ],
+      "paneles": [
+        {
+          "titulo": "Name",
+          "icono": "badge",
+          "detalle": "test-connector"
+        },
+        {
+          "titulo": "Region",
+          "icono": "public",
+          "detalle": "La misma región de tus funciones"
+        },
+        {
+          "titulo": "Subnet",
+          "icono": "hub",
+          "detalle": "Custom IP range"
+        },
+        {
+          "titulo": "IP range",
+          "icono": "tune",
+          "detalle": "10.8.0.0, un /28 sin uso"
+        }
+      ],
+      "notas": "ESCENARIO: es el formulario para contratar al portero del pasillo. Esta lámina es una maqueta hecha con formas, no una captura real. Clic 1: el nombre, test-connector. Clic 2: la región, que debe ser la misma donde viven tus funciones. Clic 3: en Subnet eliges Custom IP range. Clic 4: en IP range escribes 10.8.0.0. El rango debe ser una subred interna /28 sin usar, escrita en notación CIDR, que no choque con ninguna reserva de tu red. Dejas lo demás por defecto y pulsas Create. Aparece una marca verde cuando está listo. Después, en Cloud Shell, verificas con gcloud compute networks vpc-access connectors describe test-connector --region $REGION. Pulsa Check my progress, Set up Serverless VPC Access, 20 puntos. NOTA DEL CURSO: el laboratorio usa un conector. Hoy Google recomienda Direct VPC egress, que no lo necesita. Los conectores siguen funcionando. DICCIONARIO: tarea 3 del laboratorio. Ruta, Navigation menu, Networking, VPC network, Serverless VPC access, Create Connector. Frase del laboratorio, The Region specified for the connector must be the same region where your Cloud Run functions are hosted. Documentación: https://docs.cloud.google.com/run/docs/configuring/vpc-connectors . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-lab-pubsub-code",
+      "subtema": "Tarea 4",
+      "caso": true,
+      "titular": "addToRedis lee el mensaje de Pub/Sub y lo guarda en [[Redis]]",
+      "archivo": "redis-pubsub/main.py",
+      "lineas": [
+        "import os, base64, json",
+        "import redis, functions_framework",
+        "",
+        "redis_host = os.environ.get(\"REDISHOST\", \"localhost\")",
+        "redis_port = int(os.environ.get(\"REDISPORT\", 6379))",
+        "redis_client = redis.StrictRedis(host=redis_host, port=redis_port)",
+        "",
+        "@functions_framework.cloud_event",
+        "def addToRedis(cloud_event):",
+        "    json_data_str = base64.b64decode(",
+        "        cloud_event.data[\"message\"][\"data\"]).decode()",
+        "    json_payload = json.loads(json_data_str)",
+        "    id = json_payload[\"id\"]",
+        "    redis_client.set(id, json_data_str)"
+      ],
+      "focos": [
+        {
+          "desde": 4,
+          "hasta": 6,
+          "titulo": "Dónde está Redis",
+          "detalle": "Host y puerto salen de variables de entorno."
+        },
+        {
+          "desde": 8,
+          "hasta": 9,
+          "titulo": "Función de eventos",
+          "detalle": "El decorador cloud_event recibe el evento."
+        },
+        {
+          "desde": 10,
+          "hasta": 12,
+          "titulo": "El mensaje",
+          "detalle": "Viene en base64, se decodifica y se lee como JSON."
+        },
+        {
+          "desde": 13,
+          "hasta": 14,
+          "titulo": "Guardar",
+          "detalle": "Usa el id como clave y el texto como valor."
+        }
+      ],
+      "notas": "ESCENARIO: es el empleado que recoge cartas del buzón de Pub/Sub y las archiva en la casilla compartida. Clic 1: dónde está Redis, el host y el puerto llegan por variables de entorno que pondrás al desplegar. Clic 2: el decorador cloud_event marca una función de eventos. Clic 3: el mensaje de Pub/Sub viene escondido en base64 dentro de los datos del evento, se decodifica y se lee como JSON. Clic 4: set guarda el texto con el id como clave. El código está recortado, el laboratorio además revisa que el mensaje tenga un id, imprime lo guardado y usa comillas simples. Dependencias en requirements.txt, functions-framework==3.2.0 y redis==4.3.4. DICCIONARIO: tarea 4 del laboratorio, carpeta redis-pubsub, archivos main.py y requirements.txt, editados con Open Editor de Cloud Shell. Documentación: https://docs.cloud.google.com/functions/docs/writing . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-lab-predict-deploy",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Para llegar a Redis, ¿qué dos piezas del despliegue necesita addToRedis?",
+      "opciones": [
+        {
+          "texto": "El conector y las variables con host y puerto",
+          "correcta": true
+        },
+        {
+          "texto": "Solo el nombre del bucket"
+        },
+        {
+          "texto": "Una cuenta de usuario con rol Owner"
+        }
+      ],
+      "explicacion": "El conector abre el camino a la red privada y las variables dicen la IP y el puerto de Redis. Sin una de las dos, la función no encuentra la base.",
+      "notas": "ESCENARIO: para visitar una oficina del pasillo necesitas la llave del portero y la dirección exacta de la puerta. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. La lámina siguiente muestra el comando. DICCIONARIO: el comando de despliegue del laboratorio usa vpc-connector y set-env-vars REDISHOST y REDISPORT. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-pubsub-deploy",
+      "subtema": "Tarea 4",
+      "caso": true,
+      "titular": "Despliegas con el [[tema]], el conector y las variables de Redis",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "TOPIC=add_redis",
+            "gcloud pubsub topics create $TOPIC"
+          ],
+          "titulo": "El tema",
+          "detalle": "Donde se publicarán los mensajes."
+        },
+        {
+          "comando": [
+            "gcloud functions deploy python-pubsub-function \\",
+            "  --runtime=python313 --region=$REGION --source=. \\",
+            "  --entry-point=addToRedis --trigger-topic=$TOPIC \\",
+            "  --vpc-connector projects/$PROJECT_ID/locations/$REGION/connectors/test-connector \\",
+            "  --set-env-vars REDISHOST=$REDIS_IP,REDISPORT=$REDIS_PORT"
+          ],
+          "titulo": "Desplegar",
+          "detalle": "Tema, conector y variables en un comando."
+        },
+        {
+          "comando": [
+            "gcloud pubsub topics publish $TOPIC --message='{\"id\": 1234, \"firstName\": \"Lucas\" ,\"lastName\": \"Sherman\", \"Phone\": \"555-555-5555\"}'"
+          ],
+          "titulo": "Publicar",
+          "detalle": "Despierta la función con un mensaje."
+        }
+      ],
+      "notas": "ESCENARIO: instalas el timbre y lo pruebas. Clic 1: creas el tema donde se publicará. Clic 2: despliegas. Si el comando pregunta si enlazar el rol a la cuenta de servicio, Bind the role to service account, escribe n. Si ves un error de permisos, espera unos minutos y repite. Clic 3: publicas un mensaje de prueba con el id 1234. Después, en la consola abre Cloud Run functions, entra en python-pubsub-function, pulsa Logs y comprueba la entrada que dice que los datos se guardaron en Redis. El laboratorio no muestra una salida de estos comandos, por eso no se pinta ninguna. Pulsa Check my progress, Create an event-driven function for PubSub, 20 puntos. DICCIONARIO: tarea 4 del laboratorio. trigger-topic es la bandera de los disparadores de Pub/Sub de la lámina de tipos. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c02-lab-complete-flag",
+      "subtema": "Completa el comando",
+      "caso": true,
+      "titular": "Una bandera hace que cada mensaje del tema dispare la función",
+      "lineas": [
+        "gcloud functions deploy python-pubsub-function \\",
+        "  --runtime=python313 --region=$REGION --source=. \\",
+        "  --entry-point=addToRedis \\",
+        "  ____=$TOPIC \\",
+        "  --vpc-connector \\",
+        "    projects/$PROJECT_ID/locations/$REGION/connectors/test-connector \\",
+        "  --set-env-vars REDISHOST=$REDIS_IP,REDISPORT=$REDIS_PORT"
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "--trigger-topic"
+        },
+        {
+          "letra": "B",
+          "texto": "--trigger-http"
+        },
+        {
+          "letra": "C",
+          "texto": "--trigger-bucket"
+        },
+        {
+          "letra": "D",
+          "texto": "--topic"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "--trigger-topic dispara la función con cada mensaje publicado en el tema. B crea una URL, C vigila un bucket y D no es una bandera de este comando.",
+      "notas": "ESCENARIO: es el comando del laboratorio con la bandera del disparador tapada. Recuerda la lámina de comandos del primer bloque. Las opciones entran solas. Un clic escribe la respuesta en el hueco, marca la correcta y muestra el porqué. DICCIONARIO: trigger-topic, cita oficial, Every message published in this topic will trigger function execution with message contents passed as input data. La bandera topic no existe en gcloud functions deploy. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-lab-http-code",
+      "subtema": "Tarea 5",
+      "caso": true,
+      "titular": "getFromRedis devuelve el dato que corresponde al [[id]] de la petición",
+      "archivo": "redis-http/main.py",
+      "lineas": [
+        "import os",
+        "import redis",
+        "import functions_framework",
+        "",
+        "redis_host = os.environ.get(\"REDISHOST\", \"localhost\")",
+        "redis_port = int(os.environ.get(\"REDISPORT\", 6379))",
+        "redis_client = redis.StrictRedis(host=redis_host, port=redis_port)",
+        "",
+        "@functions_framework.http",
+        "def getFromRedis(request):",
+        "    id = request.args.get(\"id\")",
+        "    response_data = redis_client.get(id)",
+        "    return response_data"
+      ],
+      "focos": [
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "Mismo cliente",
+          "detalle": "Se conecta a Redis con las mismas variables."
+        },
+        {
+          "desde": 9,
+          "hasta": 10,
+          "titulo": "Función HTTP",
+          "detalle": "El decorador http recibe la petición."
+        },
+        {
+          "desde": 11,
+          "hasta": 11,
+          "titulo": "El id",
+          "detalle": "Sale de la URL, después del signo de interrogación."
+        },
+        {
+          "desde": 12,
+          "hasta": 13,
+          "titulo": "La respuesta",
+          "detalle": "Lee de Redis y devuelve lo guardado."
+        }
+      ],
+      "notas": "ESCENARIO: es el empleado que va a la casilla compartida a buscar la carta con un número que le piden por la ventanilla. Clic 1: se conecta con las mismas variables de entorno. Clic 2: es una función HTTP. Clic 3: el id llega en la URL. Clic 4: busca en Redis y devuelve lo guardado. El código está recortado, el laboratorio además controla el método GET, atrapa un error y convierte un resultado vacío en texto vacío. Dependencias, functions-framework==3.2.0 y redis==4.3.4. El laboratorio recomienda separar las dependencias de cada función, así solo se cargan los módulos que necesita y baja la latencia del arranque en frío. DICCIONARIO: tarea 5 del laboratorio, carpeta redis-http. Documentación: https://docs.cloud.google.com/functions/docs/writing . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-lab-predict-get",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Llamas a getFromRedis con el id 1234 que ya publicaste, ¿qué devuelve?",
+      "opciones": [
+        {
+          "texto": "Una página de error"
+        },
+        {
+          "texto": "El mismo JSON que publicaste",
+          "correcta": true
+        },
+        {
+          "texto": "Solo el número 1234"
+        }
+      ],
+      "explicacion": "addToRedis guardó el texto completo del mensaje con 1234 como clave. getFromRedis lo busca con ese id y devuelve el mismo JSON.",
+      "notas": "ESCENARIO: dejaste una carta en la casilla con un número. Al pedir ese número, te devuelven la carta completa. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: tarea 5 del laboratorio, el texto pide pasar el mismo valor de id que se usó al probar el disparador de Pub/Sub. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-http-deploy",
+      "subtema": "Tarea 5",
+      "caso": true,
+      "titular": "Una función HTTP protegida se llama con un [[token]] y devuelve el dato",
+      "nota_salida": "Salida resumida del laboratorio",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud functions deploy http-get-redis --gen2 \\",
+            "  --runtime python313 --entry-point getFromRedis --source . \\",
+            "  --region $REGION --trigger-http --timeout 600s --max-instances 1 \\",
+            "  --vpc-connector projects/$PROJECT_ID/locations/$REGION/connectors/test-connector \\",
+            "  --set-env-vars REDISHOST=$REDIS_IP,REDISPORT=$REDIS_PORT \\",
+            "  --no-allow-unauthenticated"
+          ],
+          "titulo": "Desplegar",
+          "detalle": "Con conector y sin permitir llamadas anónimas."
+        },
+        {
+          "comando": "FUNCTION_URI=$(gcloud functions describe http-get-redis --gen2 --region $REGION --format \"value(serviceConfig.uri)\"); echo $FUNCTION_URI",
+          "titulo": "La URL",
+          "detalle": "Guarda la dirección de la función."
+        },
+        {
+          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?id=1234\"",
+          "salida": [
+            "{\"id\": 1234, \"firstName\": \"Lucas\" ,\"lastName\": \"Sherman\", \"Phone\": \"555-555-5555\"}"
+          ],
+          "titulo": "Llamar",
+          "detalle": "El token prueba quién llama."
+        }
+      ],
+      "notas": "ESCENARIO: abres una ventanilla que solo atiende con credencial. Clic 1: despliegas http-get-redis con el conector y con no-allow-unauthenticated, así nadie llama sin identidad. Si ves un error de permisos, espera unos minutos y repite. Clic 2: guardas la URL de la función. Clic 3: llamas con un token de identidad y el id 1234, y la salida es el mismo JSON que publicaste. Pulsa Check my progress, Create an HTTP function, 20 puntos. DICCIONARIO: tarea 5 del laboratorio. La salida es la del laboratorio, con los mismos valores de ejemplo. Autenticar con un token de identidad, documentación: https://docs.cloud.google.com/run/docs/authenticating/developers . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-lab-vm",
+      "subtema": "Tarea 6",
+      "caso": true,
+      "titular": "La tarea 6 prepara una [[VM]] con un servidor web dentro de tu red",
+      "tarjetas": [
+        {
+          "etiqueta": "Script",
+          "titulo": "startup.sh",
+          "detalle": "Se copia desde un bucket del laboratorio.",
+          "color_hex": "#4285F4",
+          "icono": "description"
+        },
+        {
+          "etiqueta": "VM",
+          "titulo": "webserver-vm",
+          "detalle": "Tiene la etiqueta http-server y un servidor web.",
+          "color_hex": "#34A853",
+          "icono": "storage"
+        },
+        {
+          "etiqueta": "Firewall",
+          "titulo": "default-allow-http",
+          "detalle": "Deja pasar el puerto tcp 80 hacia la VM.",
+          "color_hex": "#FBBC04",
+          "icono": "security"
+        },
+        {
+          "etiqueta": "Direcciones",
+          "titulo": "Interna y externa",
+          "detalle": "Se guardan en variables para probar.",
+          "color_hex": "#EA4335",
+          "icono": "public"
+        }
+      ],
+      "notas": "ESCENARIO: construyes la oficina a la que querrás llegar por el pasillo. Clic 1: descargas un script de arranque que instala un servidor web sencillo. Clic 2: creas la VM webserver-vm con ese script y la etiqueta http-server. Clic 3: una regla de firewall default-allow-http permite el puerto 80 hacia las VM con esa etiqueta. Clic 4: guardas las dos direcciones de la VM, VM_INT_IP y VM_EXT_IP, para las pruebas. Los comandos exactos y los valores de imagen y zona los fija el laboratorio al iniciar. DICCIONARIO: tarea 6 del laboratorio. gcloud storage cp gs://cloud-training/CBL492/startup.sh . descarga el script. La regla se crea con gcloud compute firewall-rules create default-allow-http con direction INGRESS, priority 1000, network default, action ALLOW, rules tcp:80 y target-tags http-server. Documentación: https://docs.cloud.google.com/run/docs/configuring/vpc-connectors . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-lab-vm-code",
+      "subtema": "Tarea 6",
+      "caso": true,
+      "titular": "connectVM hace una petición [[GET]] a la IP que recibe en la URL",
+      "archivo": "vm-http/main.py",
+      "lineas": [
+        "import functions_framework",
+        "import requests",
+        "",
+        "@functions_framework.http",
+        "def connectVM(request):",
+        "    resp_text = \"\"",
+        "    if request.method == \"GET\":",
+        "        ip = request.args.get(\"ip\")",
+        "        response_data = requests.get(f\"http://{ip}\")",
+        "        resp_text = response_data.text",
+        "    return resp_text"
+      ],
+      "focos": [
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Función HTTP",
+          "detalle": "Se llama connectVM y recibe la petición."
+        },
+        {
+          "desde": 7,
+          "hasta": 8,
+          "titulo": "La IP",
+          "detalle": "Viene en la URL, en el parámetro ip."
+        },
+        {
+          "desde": 9,
+          "hasta": 10,
+          "titulo": "La petición",
+          "detalle": "Hace un GET al servidor web y guarda el texto."
+        },
+        {
+          "desde": 11,
+          "hasta": 11,
+          "titulo": "La respuesta",
+          "detalle": "Devuelve la página que dio la VM."
+        }
+      ],
+      "notas": "ESCENARIO: la función llama a la dirección que le das y devuelve lo que responde esa puerta. Clic 1: es una función HTTP. Clic 2: la IP llega en la URL. Clic 3: hace la petición al servidor web de la VM. Clic 4: devuelve la página. Si le das la IP externa, funciona sola. Si le das la interna, necesita entrar por el pasillo interior de la VPC. El código está recortado, el laboratorio además atrapa un error al conectar. requirements.txt, functions-framework==3.2.0, Werkzeug==2.3.7, flask==2.1.3 y requests==2.28.1. DICCIONARIO: tarea 6 del laboratorio, carpeta vm-http. Documentación: https://docs.cloud.google.com/functions/docs/writing . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-lab-predict-vm",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Despliegas connectVM sin conector, ¿con qué IP de la VM obtiene respuesta?",
+      "opciones": [
+        {
+          "texto": "Con las dos"
+        },
+        {
+          "texto": "Solo con la IP externa",
+          "correcta": true
+        },
+        {
+          "texto": "Solo con la IP interna"
+        }
+      ],
+      "explicacion": "Por defecto una función llega a direcciones públicas, así que la IP externa responde. La IP interna se agota porque la función no entra a tu red privada.",
+      "notas": "ESCENARIO: la función solo sale por la calle. Llega a la puerta pública de la VM, pero no a la del pasillo interior. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: frase del laboratorio, By default, Cloud Run functions can access public external IPs or URLs. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-vm-test",
+      "subtema": "Tarea 6",
+      "caso": true,
+      "titular": "Sin conector, la IP externa responde y la IP [[interna]] se agota",
+      "nota_salida": "Salida resumida del laboratorio",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud functions deploy vm-connector --runtime python313 \\",
+            "  --entry-point connectVM --source . --region $REGION \\",
+            "  --trigger-http --timeout 10s --max-instances 1 \\",
+            "  --no-allow-unauthenticated"
+          ],
+          "titulo": "Desplegar sin conector",
+          "detalle": "Con un tiempo máximo de 10 segundos."
+        },
+        {
+          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?ip=$VM_EXT_IP\"",
+          "salida": [
+            "<html><body><p>Linux startup script from a local file.</p></body></html>"
+          ],
+          "titulo": "IP externa",
+          "detalle": "Responde la página de la VM."
+        },
+        {
+          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?ip=$VM_INT_IP\"",
+          "salida": [
+            "upstream request timeout"
+          ],
+          "titulo": "IP interna",
+          "detalle": "Se agota a los 10 segundos."
+        }
+      ],
+      "notas": "ESCENARIO: primera prueba sin entrada al pasillo interior. Clic 1: despliegas vm-connector sin conector, con un tiempo máximo de 10 segundos. Antes de probar, el laboratorio guarda la URL con FUNCTION_URI=$(gcloud functions describe vm-connector --region $REGION --format=value(url)). Clic 2: con la IP externa la VM responde su página. Clic 3: con la IP interna la llamada se agota y muestra upstream request timeout. Es lo que predijiste. DICCIONARIO: tarea 6 del laboratorio, subtareas Deploy the Cloud Run function y Test the Cloud Run function. Cita del laboratorio, The function times out after approximately 10 seconds since by default your function cannot access the VM on its internal IP address. Las salidas son las del laboratorio. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-vm-connector",
+      "subtema": "Tarea 6",
+      "caso": true,
+      "titular": "Con el [[conector]] la misma llamada a la IP interna sí responde",
+      "nota_salida": "Salida resumida del laboratorio",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud functions deploy vm-connector --runtime python313 \\",
+            "  --entry-point connectVM --source . --region $REGION \\",
+            "  --trigger-http --timeout 10s --max-instances 1 \\",
+            "  --no-allow-unauthenticated \\",
+            "  --vpc-connector projects/$PROJECT_ID/locations/$REGION/connectors/test-connector"
+          ],
+          "titulo": "Redesplegar",
+          "detalle": "Igual que antes, más el conector."
+        },
+        {
+          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?ip=$VM_INT_IP\"",
+          "salida": [
+            "<html><body><p>Linux startup script from a local file.</p></body></html>"
+          ],
+          "titulo": "IP interna",
+          "detalle": "Ahora responde la página de la VM."
+        }
+      ],
+      "notas": "ESCENARIO: segunda prueba, esta vez con la llave del pasillo. Clic 1: redespliegas la misma función añadiendo vpc-connector con el conector de la tarea 3. Si ves un error de permisos, espera unos minutos y repite. Clic 2: la misma llamada a la IP interna que se agotaba ahora devuelve la página de la VM. El único cambio fue la bandera del conector. Pulsa Check my progress, Connect to a VM instance from an HTTP function, 20 puntos. NOTA DEL CURSO: el laboratorio usa un conector. Hoy podrías lograr lo mismo con Direct VPC egress, con gcloud run deploy y las banderas network, subnet y vpc-egress. DICCIONARIO: tarea 6 del laboratorio. Bandera vpc-connector, cita oficial, ID of the connector or fully qualified identifier for the connector. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy y https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc . Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-lab-checklist",
+      "subtema": "Hazlo tú",
+      "titular": "Haz el laboratorio real en este [[orden]] y marca cinco puntos de control",
+      "tarjetas": [
+        {
+          "etiqueta": "Tareas 1 y 2",
+          "titulo": "Set up a Memorystore for Redis instance",
+          "detalle": "20 puntos.",
+          "color_hex": "#4285F4",
+          "icono": "database"
+        },
+        {
+          "etiqueta": "Tarea 3",
+          "titulo": "Set up Serverless VPC Access",
+          "detalle": "20 puntos.",
+          "color_hex": "#34A853",
+          "icono": "hub"
+        },
+        {
+          "etiqueta": "Tarea 4",
+          "titulo": "Create an event-driven function for PubSub",
+          "detalle": "20 puntos.",
+          "color_hex": "#FBBC04",
+          "icono": "bolt"
+        },
+        {
+          "etiqueta": "Tarea 5",
+          "titulo": "Create an HTTP function",
+          "detalle": "20 puntos.",
+          "color_hex": "#EA4335",
+          "icono": "http"
+        },
+        {
+          "etiqueta": "Tarea 6",
+          "titulo": "Connect to a VM instance from an HTTP function",
+          "detalle": "20 puntos. Antes de redesplegar, desactiva y reactiva la API de Cloud Functions.",
+          "color_hex": "#1A73E8",
+          "icono": "storage"
+        }
+      ],
+      "notas": "ESCENARIO: es tu lista de revisión antes de hacer el laboratorio real en Google Skills. Sigue este orden. Tareas 1 y 2, y pulsa el primer Check my progress. La instancia de Redis tarda unos minutos, mientras tanto haz la tarea 3, y vuelve a las variables de la tarea 2 cuando esté lista. Tarea 3, segundo punto. Tarea 4, tercero. Tarea 5, cuarto. Tarea 6, quinto. Cada punto vale 20 y suman 100. Antes de empezar, entra con una ventana de incógnito y las credenciales del laboratorio. No hay pausa y End Lab borra todo, así que no lo pulses hasta terminar. Si un despliegue falla por permisos, espera unos minutos y repite. En la tarea 6, antes de redesplegar con el conector, el laboratorio pide desactivar y volver a activar la API de Cloud Functions. Hazlo tal como está escrito, no es un paso del producto. DICCIONARIO: los cinco puntos de control, con estos nombres, aparecen en el resumen del laboratorio 621687 y valen 20 cada uno. Última prueba del laboratorio, 11 de noviembre de 2026. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c02-lab-review",
+      "subtema": "Repaso del capítulo",
+      "titular": "Repaso del capítulo: ¿qué conecta una función con cada [[recurso]]?",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué despierta una función de eventos?",
+          "respuesta": "Un disparador de Pub/Sub, Cloud Storage u otro."
+        },
+        {
+          "pregunta": "¿Qué dirige varias funciones en orden?",
+          "respuesta": "Workflows, con OIDC y Cloud Run Invoker."
+        },
+        {
+          "pregunta": "¿Cómo llega a una IP interna hoy?",
+          "respuesta": "Con Direct VPC egress, o con un conector."
+        },
+        {
+          "pregunta": "¿Qué región debe tener el conector?",
+          "respuesta": "La misma que tu servicio."
+        }
+      ],
+      "notas": "ESCENARIO: cierre del capítulo, como el repaso de fin de módulo del curso. Lee la pregunta, responde en voz alta y luego haz clic. Los cuatro temas son los que viste, disparadores, Workflows y redes privadas. DICCIONARIO: el repaso del curso resume los disparadores HTTP y de eventos, la conexión de funciones con Workflows y con recursos de una red VPC, y el laboratorio con Memorystore y una VM. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621687"
+    }
+  ],
+  "quiz": []
+}

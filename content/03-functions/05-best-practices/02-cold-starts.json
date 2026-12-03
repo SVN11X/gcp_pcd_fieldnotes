@@ -1,0 +1,411 @@
+{
+  "titulo": "Arranque",
+  "icono": "speed",
+  "meta": "entender el arranque en frío y bajarlo con dependencias, globales e instancias mínimas",
+  "terminos": [
+    {
+      "termino": "instancias mínimas",
+      "definicion": "Cantidad de instancias que Google mantiene listas aunque no haya tráfico."
+    },
+    {
+      "termino": "latencia",
+      "definicion": "Tiempo que pasa entre una petición y su respuesta."
+    },
+    {
+      "termino": "ámbito global",
+      "definicion": "Zona del código fuera de la función, que la instancia conserva entre invocaciones."
+    },
+    {
+      "termino": "inicialización perezosa",
+      "definicion": "Crear un objeto solo cuando se necesita por primera vez."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-cold-start-bulb",
+      "subtema": "Arranque en frío",
+      "titular": "Un arranque en frío es la bombilla que tarda en encender tras estar apagada",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Llega una petición",
+            "icono": "http"
+          },
+          {
+            "texto": "No hay instancia",
+            "icono": "cloud"
+          },
+          {
+            "texto": "Crea e inicia el entorno",
+            "icono": "build"
+          },
+          {
+            "texto": "Corre tu código",
+            "icono": "functions"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Entorno nuevo",
+          "detalle": "El entorno se crea desde cero.",
+          "icono": "cloud"
+        },
+        {
+          "titulo": "Carga lo importado",
+          "detalle": "Cada dependencia suma tiempo.",
+          "icono": "folder"
+        },
+        {
+          "titulo": "Solo el primero espera",
+          "detalle": "Si se reutiliza, los demás no esperan.",
+          "icono": "speed"
+        }
+      ],
+      "hallazgo": "si la bombilla ya está encendida, nadie espera: es el entorno ya iniciado.",
+      "notas": "ESCENARIO: recuerda la bombilla con sensor de movimiento del capítulo 1. Tras un rato apagada, la primera persona espera un instante a que encienda. Eso es un arranque en frío: la primera petición espera mientras Google crea e inicia el entorno. El resto del bloque trata de dos cosas, hacer esa espera más corta y evitar que ocurra. El término arranque en frío ya se definió en el capítulo 1. Clic 1: el entorno nuevo. Clic 2: lo que importas se carga. Clic 3: solo el primero espera. DICCIONARIO: cita oficial, Functions are stateless, and the execution environment is often initialized from scratch, which is called a cold start. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-predict-imports",
+      "subtema": "Predice",
+      "titular": "Tu función importa seis bibliotecas y usa dos. ¿Qué efecto tiene en el [[arranque]]?",
+      "opciones": [
+        {
+          "texto": "Ninguno, lo que no se usa no pesa"
+        },
+        {
+          "texto": "Suma tiempo de carga al arranque en frío",
+          "correcta": true
+        },
+        {
+          "texto": "Solo cuesta memoria, no tiempo"
+        }
+      ],
+      "explicacion": "El tiempo de carga de cada módulo importado se suma a la latencia de un arranque en frío, se use o no.",
+      "notas": "ESCENARIO: es como llenar la mochila con todos los libros del colegio aunque hoy solo uses dos. Aun así los cargas hasta la puerta. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, If your functions import modules, the load time for those modules can add to the invocation latency during a cold start. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso recomienda no cargar las dependencias que la función no usa, así baja también el tiempo de despliegue."
+    },
+    {
+      "tipo": "repaso",
+      "id": "c05-recall-global-pool",
+      "subtema": "Repaso",
+      "titular": "Repasa por qué lo caro se crea en el [[ámbito global]]",
+      "preguntas": [
+        {
+          "pregunta": "¿Dónde vive un cliente caro de crear?",
+          "respuesta": "En el ámbito global, no en el manejador."
+        },
+        {
+          "pregunta": "¿Qué pasa en una instancia reutilizada?",
+          "respuesta": "El valor global sigue ahí."
+        },
+        {
+          "pregunta": "¿Qué lámina lo mostró con una base de datos?",
+          "respuesta": "El pool de conexiones del capítulo 4."
+        }
+      ],
+      "notas": "ESCENARIO: ya lo viste con el pool de conexiones de Cloud SQL en c04-sql-global-pool y c04-predict-pool. Aquí es la misma regla para cualquier cliente. Tapa la respuesta y contesta. DICCIONARIO: cita oficial, If you declare a variable in global scope, its value can be reused in subsequent invocations without having to be recomputed. y It is particularly important to cache network connections, library references, and API client objects in global scope. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-predict-lazy",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Un objeto lo usa una de cada diez compras. ¿Cuándo lo creas?",
+      "opciones": [
+        {
+          "texto": "En cada petición, siempre"
+        },
+        {
+          "texto": "Al cargar, para todas las instancias"
+        },
+        {
+          "texto": "La primera vez que se pide",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Crearlo al cargar hace pagar a todos los arranques por algo que casi no se usa. Crearlo al pedirlo lo evita.",
+      "notas": "ESCENARIO: es la cafetera que solo se prende cuando alguien pide café. Pide que respondan antes del clic. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, Unless you use lazy initialization, you may waste resources on variables that are initialized but never used. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-lazy-init",
+      "subtema": "Inicialización perezosa",
+      "caso": true,
+      "titular": "Si pocas rutas usan un objeto, créalo [[perezosamente]] la primera vez que se pide",
+      "archivo": "main.py",
+      "lineas": [
+        "_cliente_pagos = None",
+        "",
+        "def cliente_pagos():",
+        "    global _cliente_pagos",
+        "    if _cliente_pagos is None:",
+        "        _cliente_pagos = crear_cliente_pagos()",
+        "    return _cliente_pagos"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Vacío al inicio",
+          "detalle": "Cargar el módulo no cuesta nada."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "Solo si hace falta",
+          "detalle": "La primera vez que se pide, se crea."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Luego se reutiliza",
+          "detalle": "Las llamadas siguientes ya lo encuentran."
+        }
+      ],
+      "notas": "ESCENARIO: una cafetera que solo prendes cuando alguien pide café, no por si acaso. Boletería usa el cliente de pagos solo en algunas rutas. Si lo crea al cargar, todas las instancias pagan ese tiempo en su arranque aunque nunca lo usen. Clic 1: empieza vacío. Clic 2: se crea en la primera petición que lo usa. Clic 3: se reutiliza. Recuerda la lámina del capítulo 4 sobre el pool de conexiones creado en el ámbito global: allí conviene crearlo al inicio porque casi toda petición lo usa. DICCIONARIO: cita oficial, Unless you use lazy initialization, you may waste resources on variables that are initialized but never used. https://docs.cloud.google.com/run/docs/tips/functions-best-practices Y, Use lazy initialization for infrequently used objects to defer the time cost and decrease container startup times. https://docs.cloud.google.com/run/docs/tips/general crear_cliente_pagos es una función de ejemplo propia."
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c05-global-or-lazy",
+      "subtema": "Dónde crearlo",
+      "titular": "¿Global al cargar o [[perezoso]]? Depende de cuántas rutas lo usan",
+      "arbol": {
+        "pregunta": "¿Casi todas las peticiones usan el objeto?",
+        "si": {
+          "respuesta": "Global al cargar",
+          "detalle": "Se paga una vez y se reutiliza",
+          "icono": "bolt"
+        },
+        "no": {
+          "pregunta": "¿Solo algunas rutas lo usan?",
+          "si": {
+            "respuesta": "Perezoso",
+            "detalle": "Se crea al primer uso",
+            "icono": "schedule"
+          },
+          "no": {
+            "respuesta": "No lo crees",
+            "detalle": "No se usa en ninguna ruta",
+            "icono": "check_circle"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es una escalera de dos preguntas. Clic 1: abre la primera pregunta y sus dos ramas. Clic 2: abre la segunda. Si casi todas las peticiones usan el objeto, tenerlo listo al cargar compensa porque se paga una vez y se reutiliza en cada invocación. Si solo algunas rutas lo usan, crearlo perezosamente evita que cada arranque pague por él. La regla es una guía de decisión propia a partir de las dos citas oficiales. DICCIONARIO: Unless you use lazy initialization, you may waste resources on variables that are initialized but never used. https://docs.cloud.google.com/run/docs/tips/functions-best-practices El curso dice que la inicialización de variables globales siempre aumenta la latencia del arranque en frío."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-myth-cold",
+      "subtema": "Mito o realidad",
+      "titular": "Tres ideas sobre el [[arranque en frío]] que conviene revisar",
+      "frases": [
+        {
+          "frase": "Las variables globales se recalculan en cada invocación.",
+          "veredicto": "mito",
+          "motivo": "En una instancia reutilizada conservan su valor."
+        },
+        {
+          "frase": "Importar bibliotecas que no uso alarga el arranque en frío.",
+          "veredicto": "realidad",
+          "motivo": "El tiempo de carga se suma a la primera respuesta."
+        },
+        {
+          "frase": "Con instancias mínimas nunca habrá un arranque en frío.",
+          "veredicto": "mito",
+          "motivo": "Mantenerlas calientes es un objetivo de mejor esfuerzo."
+        }
+      ],
+      "notas": "ESCENARIO: tres frases, dos falsas y una verdadera. Pide que digan mito o realidad antes de cada clic. Clic 1: las globales sí se reutilizan. Clic 2: importar de más alarga el arranque. Clic 3: las instancias mínimas ayudan, pero no garantizan. DICCIONARIO: citas oficiales, If you declare a variable in global scope, its value can be reused in subsequent invocations without having to be recomputed. https://docs.cloud.google.com/run/docs/tips/functions-best-practices If your functions import modules, the load time for those modules can add to the invocation latency during a cold start. https://docs.cloud.google.com/run/docs/tips/functions-best-practices Minimum instances are a best-effort target to keep instances warm and ready. https://docs.cloud.google.com/run/docs/configuring/min-instances"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-predict-min-cost",
+      "subtema": "Predice",
+      "caso": true,
+      "titular": "Pides una instancia mínima y nadie compra en toda la noche. ¿Se factura?",
+      "opciones": [
+        {
+          "texto": "No, sin tráfico no hay cobro"
+        },
+        {
+          "texto": "Sí, una instancia mantenida se factura",
+          "correcta": true
+        },
+        {
+          "texto": "Solo si llega una petición"
+        }
+      ],
+      "explicacion": "Las instancias mantenidas con el mínimo generan costo aunque no atiendan peticiones. Es el precio de tenerlas listas.",
+      "notas": "ESCENARIO: la llama piloto gasta gas aunque nadie se duche. Clic 1: marca la correcta. Clic 2: explica. DICCIONARIO: cita oficial, Instances kept running using the minimum instances feature do incur billing costs. https://docs.cloud.google.com/run/docs/configuring/min-instances"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-min-instances",
+      "subtema": "Instancias mínimas",
+      "mas_alla": true,
+      "titular": "Las [[instancias mínimas]] son la llama piloto: siempre lista, pero con costo",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Pides un mínimo",
+            "icono": "tune"
+          },
+          {
+            "texto": "Quedan instancias listas",
+            "icono": "bolt"
+          },
+          {
+            "texto": "Llega la compra",
+            "icono": "shopping_cart"
+          },
+          {
+            "texto": "Responde sin esperar",
+            "icono": "speed"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Por defecto, cero",
+          "detalle": "Sin mínimo, escala a cero y hay arranques en frío.",
+          "icono": "schedule"
+        },
+        {
+          "titulo": "Cuesta dinero",
+          "detalle": "Una instancia mantenida se factura aunque esté ociosa.",
+          "icono": "payments"
+        },
+        {
+          "titulo": "Mejor esfuerzo",
+          "detalle": "Es un objetivo, no una promesa absoluta.",
+          "icono": "tune"
+        }
+      ],
+      "hallazgo": "úsalas donde la latencia importa, como vender el día que abren las ventas.",
+      "notas": "ESCENARIO: la llama piloto del calentador. Pequeña y siempre encendida, así el agua caliente sale al instante. Cuesta un poco de gas todo el día. Con las instancias mínimas pasa igual. Clic 1: el valor por defecto es cero. Clic 2: te cobran por mantenerlas. Clic 3: Google las mantiene lo mejor posible, sin garantía total. DICCIONARIO: citas oficiales, Setting a minimum number of instances reduces cold starts of your application. We recommend setting a minimum number of instances, and completing initialization at load time, if your application is latency-sensitive. https://docs.cloud.google.com/run/docs/tips/functions-best-practices --min-instances=MIN_INSTANCES Sets the minimum number of instances for the function. This is helpful for reducing cold start times. Defaults to zero. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy Instances kept running using the minimum instances feature do incur billing costs. https://docs.cloud.google.com/run/docs/configuring/min-instances El curso dice que fijar un mínimo reduce los arranques en frío y mejora el rendimiento."
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c05-min-flag",
+      "subtema": "Comando",
+      "mas_alla": true,
+      "titular": "Una bandera de [[despliegue]] mantiene una instancia lista para vender",
+      "lineas": [
+        "gcloud functions deploy vender \\",
+        "  --____=1"
+      ],
+      "pista": "Piensa en un suelo.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "min-instances"
+        },
+        {
+          "letra": "B",
+          "texto": "max-instances"
+        },
+        {
+          "letra": "C",
+          "texto": "timeout"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "min-instances fija el suelo de instancias listas. max-instances es un techo.",
+      "notas": "ESCENARIO: el comando completo tiene un hueco. Primero piensa qué quieres: un suelo de instancias listas, no un techo. Clic: escribe la respuesta en el hueco y marca la opción correcta. DICCIONARIO: --min-instances=MIN_INSTANCES Sets the minimum number of instances for the function. This is helpful for reducing cold start times. Defaults to zero. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy La bandera existe en gcloud functions deploy y la tabla de ajustes del siguiente bloque la compara con las demás."
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c05-imports-question",
+      "subtema": "Pregunta de práctica",
+      "titular": "Dos frases del enunciado señalan qué quitar del arranque",
+      "fuente": "Práctica propia",
+      "enunciado": "A function imports many libraries that its code never uses, and its first response after a quiet period is slow. You want to shorten the cold start without extra cost. What should you do?",
+      "pistas": [
+        {
+          "frase": "libraries that its code never uses",
+          "nota": "Dependencias sin uso suman tiempo de carga."
+        },
+        {
+          "frase": "without extra cost",
+          "nota": "Descarta las instancias mínimas, que se facturan."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Remove the unused imports and dependencies."
+        },
+        {
+          "letra": "B",
+          "texto": "Set a minimum number of instances."
+        },
+        {
+          "letra": "C",
+          "texto": "Increase the function timeout."
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "Quitar lo que no se usa acorta la carga del arranque sin costo. Las instancias mínimas ayudan pero se facturan. El timeout no cambia el arranque.",
+      "notas": "ESCENARIO: lee el enunciado en inglés y busca las dos frases que deciden. Clic 1: la primera pista, sobrecarga de imports. Clic 2: la restricción de costo. Clic 3: marca la respuesta. DICCIONARIO: If your functions import modules, the load time for those modules can add to the invocation latency during a cold start. https://docs.cloud.google.com/run/docs/tips/functions-best-practices Instances kept running using the minimum instances feature do incur billing costs. https://docs.cloud.google.com/run/docs/configuring/min-instances"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c05-cold-start-toolbox",
+      "subtema": "Resumen",
+      "mas_alla": true,
+      "titular": "Cuatro herramientas bajan el [[arranque]] o lo evitan",
+      "encabezados": [
+        "Herramienta",
+        "Qué hace",
+        "¿Se factura?"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Menos dependencias",
+          "Acorta la carga inicial",
+          "No"
+        ],
+        [
+          "Cliente global",
+          "Reutiliza conexiones y clientes",
+          "No"
+        ],
+        [
+          "Inicio perezoso",
+          "Difiere lo que casi no se usa",
+          "No"
+        ],
+        [
+          "Instancias mínimas",
+          "Mantiene instancias listas",
+          "Sí"
+        ]
+      ],
+      "notas": "ESCENARIO: es el resumen del bloque, de lo más barato a lo que cuesta. Las filas entran solas, léelas de arriba abajo. DICCIONARIO: las tres primeras son recomendaciones de https://docs.cloud.google.com/run/docs/tips/functions-best-practices y las instancias mínimas se detallan en https://docs.cloud.google.com/run/docs/configuring/min-instances La columna de facturación es una síntesis propia. Recomendación oficial adicional que no cuenta el curso: fijar la versión del Functions Framework, we recommend that you include the Functions Framework library in your package manager and pin the dependency to a specific version of Functions Framework."
+    },
+    {
+      "tipo": "repaso",
+      "id": "c05-recall-cold",
+      "subtema": "Repaso",
+      "titular": "Repasa cómo se acorta el [[arranque en frío]]",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué conviene crear en el ámbito global?",
+          "respuesta": "Clientes y conexiones caras de rehacer."
+        },
+        {
+          "pregunta": "¿Cuándo usar inicio perezoso?",
+          "respuesta": "Cuando pocas rutas usan el objeto."
+        },
+        {
+          "pregunta": "¿Qué cuesta mantener instancias mínimas?",
+          "respuesta": "Se facturan aunque estén ociosas."
+        }
+      ],
+      "notas": "ESCENARIO: tapa la respuesta y contesta de memoria. Las preguntas entran solas y las respuestas aparecen una a una. DICCIONARIO: resumen con las citas de c04-sql-global-pool, c05-lazy-init y c05-min-instances. https://docs.cloud.google.com/run/docs/tips/functions-best-practices"
+    }
+  ],
+  "quiz": []
+}

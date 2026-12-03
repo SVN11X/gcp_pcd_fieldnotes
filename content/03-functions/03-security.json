@@ -1,0 +1,163 @@
+{
+  "notas_portadilla": "PORTADILLA: Acceso y seguridad. ESCENARIO: imagina un guardia con una lista de invitados en la puerta de un recinto. Primero te pide el documento, luego revisa si estás en la lista. Una función funciona igual: pide un token y revisa un rol. Este capítulo cuenta quién puede llamar a una función, con qué identidad corre ella, desde qué redes se puede alcanzar y cómo proteger su código con tu propia llave. Boletería usa estas ideas para que solo el escáner entre a validar-puerta. DICCIONARIO: el curso cubre este tema en el módulo Securing Cloud Run functions. Documentación: https://docs.cloud.google.com/functions/docs/securing/authenticating",
+  "terminos": [],
+  "quiz": [
+    {
+      "numero": 42,
+      "titular": "¿A quién das permiso si la función recibe 403?",
+      "resumen": "Una función en un proyecto escribe en un bucket de otro proyecto y recibe un error 403.",
+      "claves": [
+        "write an object in a Cloud Storage bucket owned by project B",
+        "403 Forbidden"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El 403 dice que quien escribe en el bucket del proyecto B no tiene permiso. A y B dan permisos a una persona, y D habilita una API que ya funciona. C es la única que da [[roles/storage.objectCreator]] sobre el bucket a una cuenta de servicio de la función, que es la idea correcta. El examen nombra el agente de Cloud Functions por su nombre de la época. Hoy el código corre con la cuenta de ejecución.",
+      "referencias": [
+        "c03-runtime-sa",
+        "c03-cross-project-flow"
+      ],
+      "notas": "Piensa en quién hace la llamada de escritura: la identidad de la función, no una persona. Las opciones nombran el agente gcf-admin-robot por el nombre que usaba el examen. Elige C porque da el rol a una cuenta de servicio, y recuerda que hoy esa cuenta es la de ejecución.",
+      "evidencia": "https://docs.cloud.google.com/functions/docs/concepts/iam"
+    },
+    {
+      "numero": 96,
+      "titular": "¿Cómo das mínimo privilegio a una función?",
+      "resumen": "Una función usa otros recursos de Google Cloud y debe seguir el principio de mínimo privilegio.",
+      "claves": [
+        "principle of least privilege"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El mínimo privilegio pide una cuenta de servicio nueva con un [[rol personalizado]] que tenga solo lo necesario, y que quien despliega pueda actuar como ella con actAs. A y C usan Editor, un rol básico muy amplio. B y A dan a quien despliega la opción de obtener un token de acceso, y eso no es lo que hace falta para adjuntar la cuenta a la función.",
+      "referencias": [
+        "c03-least-privilege",
+        "c03-actas-deployer"
+      ],
+      "notas": "Dos decisiones en una sola pregunta: el rol de la cuenta y el permiso de quien despliega. Primero descarta Editor, luego elige entre token y actAs.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
+    },
+    {
+      "numero": 126,
+      "titular": "¿Qué rol deja llamar solo a servicios autorizados?",
+      "resumen": "Una función procesa datos sensibles y solo debe ser invocada por servicios autorizados, con buenas prácticas de Google.",
+      "claves": [
+        "invocations can only happen from authorized services",
+        "Google-recommended best practices for securing functions"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El servicio que llama usa una cuenta de servicio con el rol de invocador. C lo dice con el nombre del banco, Cloud Functions Invoker. Hoy, en una función de Cloud Run functions, ese rol es Cloud Run Invoker. B usa Viewer, que solo lee. D usa un ID de cliente OAuth, y los servicios se identifican con un token de ID. A usa IAP, pensado para personas.",
+      "referencias": [
+        "c03-invoker-by-gen",
+        "c03-s2s-grant"
+      ],
+      "notas": "Quien llama es un servicio, no una persona, así que el candidato es una cuenta de servicio con el rol de invocador. El banco dice que IAP no soporta funciones, pero eso quedó viejo: hoy IAP puede activarse sobre Cloud Run, aunque sigue siendo para personas.",
+      "evidencia": "https://docs.cloud.google.com/functions/docs/reference/iam/roles"
+    },
+    {
+      "numero": 183,
+      "titular": "¿Qué rol das a usuarios finales que llaman a la función?",
+      "resumen": "Usuarios finales inician sesión con Google Sign-In en una app que llama a una función, y los no autorizados deben quedar fuera.",
+      "claves": [
+        "authorized end users to authenticate",
+        "restricting access to unauthorized users"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Los usuarios solo necesitan poder invocar la función, así que el rol es el de invocador, B. Hoy, para Cloud Run functions, equivale a Cloud Run Invoker. A usa Viewer, que no permite invocar. C usa Admin y D usa Developer, que administran funciones y dan más de lo necesario. Desde dónde despliegas es un distractor y no cambia la respuesta.",
+      "referencias": [
+        "c03-invoker-by-gen",
+        "c03-public-ladder"
+      ],
+      "notas": "Ignora la parte de desplegar desde un repositorio o desde tu máquina. Solo busca el rol que invoca y nada más. La guía actual para usuarios finales propone otra cosa, un servicio público con Identity Platform, pero no es lo que pide esta pregunta.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/authenticating/end-users"
+    },
+    {
+      "numero": 243,
+      "titular": "¿Qué cuenta usas al escribir en un bucket ajeno?",
+      "resumen": "Una función en el proyecto A guarda su salida en un bucket del proyecto B con el mínimo privilegio.",
+      "claves": [
+        "saves the output in a Cloud Storage bucket in Project B",
+        "principle of least privilege"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La mejor opción es una cuenta de servicio propia en el proyecto A, la de la función, con [[roles/storage.objectCreator]] solo sobre el bucket del proyecto B. A crea la cuenta en el proyecto B, y usar una cuenta de otro proyecto está bloqueado por defecto. C y D usan la cuenta por defecto de App Engine, que Google aconseja evitar y que puede tener permisos de más.",
+      "referencias": [
+        "c03-dedicated-sa-terminal",
+        "c03-cross-project-flow"
+      ],
+      "notas": "La cuenta va en el proyecto donde corre la función y el permiso va sobre el recurso del otro proyecto. El banco dice que A no se puede desplegar, pero en realidad hace falta relajar una política de la organización, así que sigue siendo peor.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
+    },
+    {
+      "numero": 352,
+      "titular": "¿Cómo despliegas el script sin llaves de cuenta?",
+      "resumen": "Un script procesa archivos de Cloud Storage hacia Bigtable y debe desplegarse con la autenticación recomendada.",
+      "claves": [
+        "writes the information to Bigtable",
+        "Google-recommended practices"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Un disparador de Cloud Storage despierta la función con cada archivo, sin sondear. La autenticación recomendada es adjuntar la cuenta de servicio python-script a la función con un permiso de IAM, sin llaves. B y D crean una llave de cuenta, que Google aconseja evitar. C y D usan Cloud Scheduler cada minuto, que sondea aunque no haya archivos nuevos.",
+      "referencias": [
+        "c03-no-keys",
+        "c03-runtime-sa"
+      ],
+      "notas": "Dos decisiones: qué despierta el código y cómo se autentica. Elige evento en lugar de reloj, y cuenta adjunta en lugar de llave.",
+      "evidencia": "https://docs.cloud.google.com/iam/docs/best-practices-service-accounts"
+    },
+    {
+      "numero": 303,
+      "titular": "¿Cómo separas servicios públicos y restringidos?",
+      "resumen": "Microservicios en Cloud Run, unos públicos y otros solo para identidades de Google, con la opción más segura y simple.",
+      "claves": [
+        "publicly accessible",
+        "most secure approach while minimizing management overhead and complexity"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "D separa los servicios públicos de los restringidos, activa IAP solo en los restringidos y usa un ingress que no acepta llamadas directas de internet. A suma un microservicio extra que mantener. B usa allAuthenticatedUsers, que significa cualquier cuenta de Google y no el público. C cambia a Cloud Endpoints con reglas de Firebase, mucho más trabajo que los ajustes que Cloud Run ya trae.",
+      "referencias": [
+        "c03-iap-direct",
+        "c03-ingress-table"
+      ],
+      "notas": "Dos trampas: allAuthenticatedUsers no es público y un servicio extra de control suma complejidad. El ingress con balanceador cierra la URL run.app directa. Hoy IAP también se puede activar directo sobre el servicio.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/securing/ingress"
+    },
+    {
+      "numero": 199,
+      "titular": "¿Cómo obtiene la app su proyecto y región?",
+      "resumen": "Una app en Cloud Run debe mostrar su ID de proyecto y su región de forma segura y con el mejor rendimiento.",
+      "claves": [
+        "securely obtain the application project ID and region",
+        "most performant approach"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Las instancias de Cloud Run exponen un servidor de metadatos que entrega el ID del proyecto y la región. Se consulta con HTTP a metadata.google.internal con la cabecera [[Metadata-Flavor: Google]]. B copia valores a mano en variables, C los escribe en un sistema de archivos en memoria y D llama a Cloud Asset Inventory, una API externa más lenta y compleja.",
+      "referencias": [
+        "c03-metadata-server"
+      ],
+      "notas": "La palabra que decide es performant: el servidor de metadatos es local a la instancia, sin llamadas de red a APIs. Es el mismo servidor que entrega el token de ID en las llamadas entre funciones.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/container-contract"
+    }
+  ],
+  "bloques": [
+    "03-security/01-who-can-call.json",
+    "03-security/02-function-identity.json",
+    "03-security/03-network-perimeter.json",
+    "03-security/04-keys.json",
+    "03-security/05-review.json"
+  ]
+}
