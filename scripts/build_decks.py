@@ -646,38 +646,107 @@ def repeated_terms(deck_dir: Path) -> list[str]:
 
 
 SLIDE_ID_MENTION = re.compile(r"\bc\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\b")
+SLIDE_REF = re.compile(r"\{lamina:(?:([a-z0-9-]+):)?(c\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*)\}")
+MANUAL_SLIDE_NUM = re.compile(r"\bl[aá]minas?\s+\d+\b", re.IGNORECASE)
 
 
-SLIDE_REF = re.compile(r"\{lamina:(c\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*)\}")
+def deck_slide_ids(deck_dir: Path) -> set[str]:
+    """Return every slide id declared in deck_dir (deck.json, chapters and block files)."""
+    meta = load_json(deck_dir / "deck.json")
+    ids = {lam["id"] for key in ("inicio", "final") for lam in meta.get(key, []) if lam.get("id")}
+    for ch in meta.get("capitulos", []):
+        ch_path = deck_dir / ch["archivo"]
+        if not ch_path.exists():
+            continue
+        data = load_json(ch_path)
+        for lam in data.get("laminas", []):
+            if lam.get("id"):
+                ids.add(lam["id"])
+        for item in data.get("bloques", []):
+            block = load_json(deck_dir / item) if isinstance(item, str) and (deck_dir / item).exists() else item
+            if isinstance(block, dict):
+                for lam in block.get("laminas", []):
+                    if lam.get("id"):
+                        ids.add(lam["id"])
+    return ids
 
 
 def slide_ref_errors(deck: str, laminas: list[dict[str, Any]], whole_deck: bool) -> list[str]:
-    """A slide id in the text a slide shows prints as a slug: cite it as {lamina:id}, which the render turns into the slide number."""
+    """A slide id in visible text prints as a slug; {lamina:id} and {lamina:deck:id} must point to existing slides."""
     ids = {lam["id"] for lam in laminas if lam.get("id")}
-    out = []
+    other_ids: dict[str, set[str] | None] = {}
+    out: list[str] = []
+
+    def get_other_ids(target_deck: str) -> set[str] | None:
+        if target_deck not in other_ids:
+            target_dir = CONTENT / target_deck
+            other_ids[target_deck] = deck_slide_ids(target_dir) if (target_dir / "deck.json").exists() else None
+        return other_ids[target_deck]
+
     for lam in laminas:
         text = visible_text(lam)
         where = lam.get("id") or lam.get("titular", lam["tipo"])[:40]
         for name in sorted(set(SLIDE_ID_MENTION.findall(SLIDE_REF.sub("", text)))):
             out.append(f"{deck}: {where} muestra el id {name}, escríbelo como {{lamina:{name}}} para que salga el número de lámina")
-        if whole_deck:
-            for name in sorted(set(SLIDE_REF.findall(text)) - ids):
-                out.append(f"{deck}: {where} cita {{lamina:{name}}}, pero no hay lámina con ese id")
+        raw = json.dumps({k: v for k, v in lam.items() if k not in ("id", "referencias")}, ensure_ascii=False)
+        seen_refs: set[tuple[str, str]] = set()
+        for m in SLIDE_REF.finditer(raw):
+            target_deck, target_id = m.group(1) or "", m.group(2)
+            if (target_deck, target_id) in seen_refs:
+                continue
+            seen_refs.add((target_deck, target_id))
+            if target_deck:
+                target_set = get_other_ids(target_deck)
+                if target_set is None:
+                    out.append(f"{deck}: {where} cita {{lamina:{target_deck}:{target_id}}}, pero no existe el mazo '{target_deck}'")
+                elif target_id not in target_set:
+                    out.append(f"{deck}: {where} cita {{lamina:{target_deck}:{target_id}}}, pero no existe en {target_deck}")
+            elif whole_deck and target_id not in ids:
+                out.append(f"{deck}: {where} cita {{lamina:{target_id}}}, pero no hay lámina con ese id")
     return out
 
 
-def resolve_slide_refs(spec: dict[str, Any], gl: Any) -> dict[str, Any]:
-    """Replace each {lamina:id} with the number of the first slide the render draws for that id, or ? when it is not in this build."""
-    numbers: dict[str, int] = {}
-    count = 0
-    for lam in spec["laminas"]:
-        if lam.get("id"):
-            numbers.setdefault(lam["id"], count + 1)
-        count += len(gl.expand_quiz([lam]))
+def resolve_slide_refs(
+    spec: dict[str, Any],
+    gl: Any,
+    bank: dict[int, dict[str, Any]] | None = None,
+    assets: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Replace each {lamina:id} or {lamina:deck:id} with its rendered slide number, or ? when absent."""
+    def slide_numbers(target_spec: dict[str, Any]) -> dict[str, int]:
+        out: dict[str, int] = {}
+        count = 0
+        for lam in target_spec["laminas"]:
+            if lam.get("id"):
+                out.setdefault(lam["id"], count + 1)
+            count += len(gl.expand_quiz([lam]))
+        return out
+
+    numbers = slide_numbers(spec)
+    other_cache: dict[str, dict[str, int]] = {}
+    loaded_bank: tuple[dict[int, dict[str, Any]], dict[str, Any]] | None = (bank, assets) if bank is not None and assets is not None else None
+
+    def other_numbers(deck_name: str) -> dict[str, int]:
+        nonlocal loaded_bank
+        if deck_name not in other_cache:
+            target_dir = CONTENT / deck_name
+            if not (target_dir / "deck.json").exists():
+                other_cache[deck_name] = {}
+            else:
+                if loaded_bank is None:
+                    loaded_bank = load_bank()
+                target_spec, _, _ = assemble(target_dir, loaded_bank[0], loaded_bank[1])
+                other_cache[deck_name] = slide_numbers(target_spec)
+        return other_cache[deck_name]
+
+    def replace(m: re.Match[str]) -> str:
+        target_deck, target_id = m.group(1), m.group(2)
+        mapping = other_numbers(target_deck) if target_deck else numbers
+        return str(mapping.get(target_id, "?"))
 
     def fix(value: Any) -> Any:
         if isinstance(value, str):
-            return SLIDE_REF.sub(lambda m: str(numbers.get(m.group(1), "?")), value)
+            return SLIDE_REF.sub(replace, value)
         if isinstance(value, list):
             return [fix(v) for v in value]
         if isinstance(value, dict):
@@ -693,8 +762,35 @@ def dangling_ids(deck: str, spec: dict[str, Any]) -> list[str]:
     out = []
     for lam in spec["laminas"]:
         text = json.dumps({k: v for k, v in lam.items() if k != "id"}, ensure_ascii=False)
+        text = SLIDE_REF.sub(lambda m: "" if m.group(1) else m.group(0), text)
         for name in sorted(set(SLIDE_ID_MENTION.findall(text)) - ids):
             out.append(f"{deck}: {lam.get('id') or lam.get('titular', lam['tipo'])[:40]} cita la lámina {name}, que no existe")
+    return out
+
+
+def hardcoded_slide_numbers(deck: str, spec: dict[str, Any]) -> list[str]:
+    """Warn when slide text or notes write a slide number by hand instead of using {lamina:id}."""
+    skip = {"id", "referencias", "evidencia", "imagen", "archivo"}
+    out: list[str] = []
+
+    def walk_strings(value: Any) -> list[str]:
+        if isinstance(value, str):
+            return [value]
+        if isinstance(value, list):
+            return [s for item in value for s in walk_strings(item)]
+        if isinstance(value, dict):
+            return [s for k, item in value.items() if k not in skip for s in walk_strings(item)]
+        return []
+
+    for lam in spec["laminas"]:
+        where = lam.get("id") or lam.get("titular", lam["tipo"])[:40]
+        seen: list[str] = []
+        for s in walk_strings(lam):
+            for hit in MANUAL_SLIDE_NUM.findall(s):
+                if hit not in seen:
+                    seen.append(hit)
+        for hit in seen:
+            out.append(f"{deck}: {where} escribe '{hit}' a mano, usa {{lamina:id}} o {{lamina:mazo:id}}")
     return out
 
 
@@ -920,7 +1016,7 @@ def main() -> int:
         sys.path.insert(0, str(template / "scripts"))
         import gcp_layouts as gl  # noqa: E402
 
-        part, missing = partial_spec(resolve_slide_refs(spec, gl), [i.strip() for i in args.only.split(",") if i.strip()])
+        part, missing = partial_spec(resolve_slide_refs(spec, gl, bank, assets), [i.strip() for i in args.only.split(",") if i.strip()])
         for e in [*errors, *missing]:
             print(f"ERROR {e}")
         if part is None:
@@ -948,7 +1044,7 @@ def main() -> int:
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
     for d, spec, _, _ in built:
-        for w in [*repeated_images(d.name, spec), *repeated_terms(d), *([] if args.chapter else dangling_ids(d.name, spec))]:
+        for w in [*repeated_images(d.name, spec), *repeated_terms(d), *([] if args.chapter else dangling_ids(d.name, spec)), *hardcoded_slide_numbers(d.name, spec)]:
             print(f"AVISO {w}")
     if not args.chapter:
         errors += check_bank_usage([q for _, _, idx, _ in built for q in idx], bank)
@@ -967,7 +1063,7 @@ def main() -> int:
         name = deck_dir.name if not args.chapter else f"{deck_dir.name}-cap{args.chapter:02d}"
         out = args.out / f"{name}.pptx"
         out.parent.mkdir(parents=True, exist_ok=True)
-        prs = gl.render_deck(resolve_slide_refs(spec, gl))
+        prs = gl.render_deck(resolve_slide_refs(spec, gl, bank, assets))
         prs.save(str(out))
         problems = lint(template, out)
         print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {len(prs.slides)} láminas, {len(quiz_index)} preguntas, {len(problems)} errores")
