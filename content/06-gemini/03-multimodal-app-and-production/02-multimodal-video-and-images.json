@@ -88,31 +88,35 @@
       "pasada": 1,
       "titular": "Image Playground combina visión y [[razonamiento]] sobre paneles, diagramas y fórmulas",
       "visual": {
-        "imagen": "assets/photos/collected/unsplash-black-canon-eos-rebel-series-dslr-camera.jpg"
+        "flujo": [
+          {"texto": "Foto en Bucket", "icono": "cloud_upload", "nota": "Ruta gs://", "color": "blue"},
+          {"texto": "Part.from_uri", "icono": "tune", "nota": "Temp 0.1 fiel", "color": "green"},
+          {"texto": "Lee y razona", "icono": "schema", "nota": "Una llamada", "color": "yellow"}
+        ]
       },
       "pasos": [
         {
-          "titulo": "Recomendación visual",
-          "detalle": "Compara mobiliario o estilo con la foto del cuarto.",
+          "titulo": "Estilo visual",
+          "detalle": "Compara objetos con tu foto.",
           "icono": "photo_camera"
         },
         {
-          "titulo": "Lectura de controles",
-          "detalle": "Ubica botones en la foto de un panel y da pasos.",
+          "titulo": "Lee paneles",
+          "detalle": "Identifica botones y da pasos.",
           "icono": "tune"
         },
         {
-          "titulo": "Documenta diagramas",
-          "detalle": "Extrae entidades y relaciones desde un esquema visual.",
+          "titulo": "Lee diagramas",
+          "detalle": "Extrae entidades y relaciones.",
           "icono": "schema"
         },
         {
-          "titulo": "Razonamiento matemático",
-          "detalle": "Lee ecuaciones escritas y explica cada símbolo.",
+          "titulo": "Lee fórmulas",
+          "detalle": "Explica ecuaciones manuscritas.",
           "icono": "functions"
         }
       ],
-      "hallazgo": "un solo modelo lee texto manuscrito, diagramas técnicos y escenas cotidianas.",
+      "hallazgo": "un modelo lee diagramas, paneles y fórmulas.",
       "notas": "ESCENARIO: en las tareas 9 a 12 del laboratorio el estudiante prueba cuatro escenarios visuales: recomendar muebles según una foto de sala, leer botones de un horno para dar instrucciones, documentar entidades y relaciones de un diagrama ER, y resolver/explicar ecuaciones matemáticas desde una foto. DICCIONARIO: especifica siempre el mime_type exacto como image/png o image/jpeg en Part.from_uri. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
     },
     {
@@ -166,7 +170,7 @@
       "pasada": 2,
       "titular": "Corrige el esquema de URL y el manejo de errores [[429]] en llamadas multimodales",
       "archivo": "vision_worker.py",
-      "pista": "Revisa la URI en Part.from_uri y errores 429.",
+      "pista": "Mira la URI, falta contents en línea 5 y manejo 429.",
       "lineas": [
         "part = types.Part.from_uri(",
         "    file_uri=\"https://storage.cloud.google.com/b/f.jpg\",",
@@ -177,20 +181,20 @@
       "error": {
         "desde": 1,
         "hasta": 5,
-        "titulo": "Enlace web y falta de reintento",
-        "detalle": "Usa enlace web público en lugar de gs:// y no reintenta 429."
+        "titulo": "URI web, falta contents y sin reintento",
+        "detalle": "Usa enlace web en lugar de gs://, omite contents=[part] y no reintenta 429."
       },
       "arreglo": {
-        "titulo": "Usar gs:// y backoff exponencial",
-        "detalle": "Usa esquema gs:// y backoff ante 429.",
+        "titulo": "Usar gs://, contents y backoff propio",
+        "detalle": "Envia gs:// en contents y helper backoff ante 429.",
         "lineas": [
           "part = types.Part.from_uri(",
-          "  file_uri=\"gs://b/f.jpg\",",
-          "  mime_type=\"image/jpeg\")",
+          "  \"gs://b/f.jpg\", \"image/jpeg\")",
+          "# Helper propio con backoff 429",
           "r = call_backoff(client, [part])"
         ]
       },
-      "notas": "ESCENARIO: el laboratorio advierte explícitamente sobre errores 429 RESOURCE_EXHAUSTED cuando muchos usuarios piden inferencias simultáneas. Además, Part.from_uri en Agent Platform requiere URI gs:// (o HTTPS pública accesible), nunca enlaces de consola storage.cloud.google.com. DICCIONARIO: para tráfico alto predecible en producción considera Provisioned Throughput. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
+      "notas": "ESCENARIO: el código con error tiene tres fallos combinados: 1) pasa un enlace de consola storage.cloud.google.com en vez de URI gs:// en Part.from_uri, 2) en la línea 5 llama generate_content sin pasar contents=[part], y 3) no maneja cuotas 429 RESOURCE_EXHAUSTED. En la corrección aclara explícitamente que call_backoff() es una función auxiliar propia con retroceso exponencial (no un método nativo del SDK). DICCIONARIO: para tráfico alto predecible considera Provisioned Throughput. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
     },
     {
       "tipo": "prediccion",

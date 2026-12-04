@@ -6,19 +6,31 @@
   "terminos": [
     {
       "termino": "ADC",
-      "definicion": "Application Default Credentials, búsqueda automática de credenciales según entorno local o nube."
+      "definicion": "Búsqueda automática de credenciales según entorno local o nube."
+    },
+    {
+      "termino": "Cloud Run",
+      "definicion": "Plataforma sin servidores que ejecuta contenedores bajo demanda."
+    },
+    {
+      "termino": "cuenta de servicio",
+      "definicion": "Identidad automática para aplicaciones con roles IAM sin contraseña."
     },
     {
       "termino": "Express Mode",
-      "definicion": "Modo de inicio rápido en Agent Platform que permite probar con API key y endpoint global."
+      "definicion": "Acceso gratuito inicial de Agent Platform para prototipar con API key."
     },
     {
       "termino": "AI Studio",
-      "definicion": "Entorno web para prototipar prompts con la Gemini Developer API fuera de proyectos empresariales."
+      "definicion": "Entorno web para prototipar prompts con Gemini Developer API."
+    },
+    {
+      "termino": "API key",
+      "definicion": "Clave simple para probar prototipos sin reemplazar IAM productivo."
     },
     {
       "termino": "VPC",
-      "definicion": "Virtual Private Cloud, red privada virtual aislada dentro de Google Cloud."
+      "definicion": "Red privada virtual aislada dentro de Google Cloud."
     }
   ],
   "laminas": [
@@ -81,59 +93,65 @@
       "id": "c02-express-api-key",
       "subtema": "Pruebas con API key",
       "pasada": 2,
-      "titular": "Express Mode usa una [[API key]] para prototipos rápidos bajo políticas de proyecto",
+      "titular": "Express Mode acelera prototipos con [[API key]] gratis antes de configurar un proyecto",
       "visual": {
-        "imagen": "assets/photos/collected/unsplash-assorted-metal-keys-on-a-table.jpg"
+        "flujo": [
+          {"texto": "API key rápida", "icono": "key", "nota": "Prueba hasta 90 días", "color": "yellow"},
+          {"texto": "Activa proyecto", "icono": "tune", "nota": "Al subir cuotas", "color": "blue"},
+          {"texto": "Usa ADC e IAM", "icono": "verified_user", "nota": "Sin claves fijas", "color": "green"}
+        ]
       },
       "pasos": [
         {
-          "titulo": "Solo para pruebas",
-          "detalle": "Evita configurar ADC al validar una idea.",
+          "titulo": "Inicio sin factura",
+          "detalle": "90 días con API key gratis.",
           "icono": "speed"
         },
         {
-          "titulo": "Requiere política activa",
-          "detalle": "La organización puede restringir llaves.",
-          "icono": "policy"
+          "titulo": "Cuotas iniciales",
+          "detalle": "Topes bajos en Agent Runtime.",
+          "icono": "tune"
         },
         {
-          "titulo": "Cuenta Express User",
-          "detalle": "Vinculada a una cuenta de servicio dedicada.",
-          "icono": "verified_user"
-        },
-        {
-          "titulo": "Nunca en código fuente",
-          "detalle": "En producción migra a ADC o Secret Manager.",
+          "titulo": "Migra a ADC",
+          "detalle": "En Cloud Run usa IAM.",
           "icono": "lock"
         }
       ],
-      "hallazgo": "una API key identifica al proyecto, pero IAM con ADC da menor privilegio.",
-      "notas": "ESCENARIO: el curso explica que para pruebas puedes crear una API key en Agent Platform asociando una cuenta de servicio con el rol Gemini Enterprise Agent Platform Express User (y ajustando la org policy si bloquea llaves de API en cuentas de servicio). Aclara que en producción sobre Cloud Run es mucho mejor usar ADC e identidad de servicio sin llaves estáticas. DICCIONARIO: en REST la llave Express se envía en el encabezado x-goog-api-key. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
+      "hallazgo": "prototipa rápido y produce con ADC e IAM.",
+      "notas": "ESCENARIO: alineado con la documentación oficial vigente de Express Mode en Gemini Enterprise Agent Platform. Permite probar modelos con una API key y nivel gratuito inicial de 90 días sin configurar cuenta de facturación ni proyecto completo al inicio. Cuando pasas a producción vinculas proyecto/facturación y cambias a ADC con cuenta de servicio e IAM sin llaves estáticas. DICCIONARIO: en REST la API key Express se envía en x-goog-api-key. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
     },
     {
-      "tipo": "matriz_permisos",
+      "tipo": "tabla",
       "id": "c02-iam-roles-matrix",
       "subtema": "Roles IAM",
       "pasada": 2,
       "titular": "Asigna [[roles/aiplatform.user]] a tu servicio y reserva admin para administración",
-      "identidades": [
-        "Cloud Run",
-        "Ing. ML",
-        "Express"
-      ],
-      "destinos": [
+      "encabezados": [
+        "Identidad",
         "Invocar Gemini",
         "Crear tuning"
       ],
-      "celdas": [
-        {"identidad": "Cloud Run", "destino": "Invocar Gemini", "valor": "si", "motivo": "aiplatform.user"},
-        {"identidad": "Cloud Run", "destino": "Crear tuning", "valor": "no", "motivo": "Sin ajuste"},
-        {"identidad": "Ing. ML", "destino": "Invocar Gemini", "valor": "si", "motivo": "aiplatform.user"},
-        {"identidad": "Ing. ML", "destino": "Crear tuning", "valor": "si", "motivo": "aiplatform.admin"},
-        {"identidad": "Express", "destino": "Invocar Gemini", "valor": "si", "motivo": "Express User"},
-        {"identidad": "Express", "destino": "Crear tuning", "valor": "no", "motivo": "Solo prueba"}
+      "col_destacada": 0,
+      "filas": [
+        [
+          "App en Cloud Run",
+          {"semaforo": "verde", "texto": "roles/aiplatform.user"},
+          {"semaforo": "rojo", "texto": "No permitido"}
+        ],
+        [
+          "Ingeniero ML",
+          {"semaforo": "verde", "texto": "roles/aiplatform.user"},
+          {"semaforo": "verde", "texto": "roles/aiplatform.admin"}
+        ],
+        [
+          "Prototipo Express",
+          {"semaforo": "amarillo", "texto": "API key (cuota prueba)"},
+          {"semaforo": "rojo", "texto": "No permitido"}
+        ]
       ],
-      "notas": "ESCENARIO: destapa cada fila por clic. La regla de examen es directa: una aplicación que llama a Gemini solo necesita roles/aiplatform.user sobre el proyecto. Si requiere leer archivos de Cloud Storage (gs://...), suma roles/storage.objectViewer sobre el bucket específico. DICCIONARIO: nunca concedas roles/owner ni roles/editor a una cuenta de aplicación. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+      "nota": "Si tu app lee objetos de Cloud Storage, suma roles/storage.objectViewer solo en el bucket.",
+      "notas": "ESCENARIO: tabla directa de 3 filas x 2 columnas de permisos para lectura instantánea sin cruzar bolitas ni leyendas externas. Una app productiva solo necesita roles/aiplatform.user sobre el proyecto (y roles/storage.objectViewer en su bucket si lee videos o fotos). DICCIONARIO: nunca concedas roles/owner ni roles/editor a una cuenta de aplicación. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
     },
     {
       "tipo": "duelo_plataformas",
