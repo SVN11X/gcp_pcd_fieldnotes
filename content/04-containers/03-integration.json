@@ -1,0 +1,87 @@
+{
+  "notas_portadilla": "PORTADILLA: Integración y elección de plataforma. ESCENARIO: último capítulo del módulo. Aquí juntas todo con el caso FotoLab de punta a punta y entrenas la elección rápida entre Docker, Buildpacks, Cloud Run, GKE y Container-Optimized OS.",
+  "terminos": [],
+  "bloques": [
+    "03-integration/01-fotolab-end-to-end.json",
+    "03-integration/02-platform-duels.json",
+    "03-integration/03-exam-readiness.json"
+  ],
+  "quiz": [
+    {
+      "id": "m04-c3-q1",
+      "titular": "¿Cuándo debes elegir GKE en vez de Cloud Run o Container-Optimized OS?",
+      "resumen": "Debes ejecutar microservicios con almacenamiento durable compartido y políticas estrictas de red entre espacios de nombres.",
+      "claves": [
+        "shared persistent storage",
+        "namespace-level network policies"
+      ],
+      "pregunta": "Your engineering team needs to migrate a stateful container workload that requires shared persistent storage volumes, namespace-level network policies, and full control over Kubernetes orchestration. Which Google Cloud platform should you choose?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Cloud Run, because it manages stateful Kubernetes volumes across clusters."
+        },
+        {
+          "letra": "B",
+          "texto": "Google Kubernetes Engine (GKE), because it provides full Kubernetes orchestration, PersistentVolumes, and network policies."
+        },
+        {
+          "letra": "C",
+          "texto": "Container-Optimized OS on a single Compute Engine VM, because it automatically orchestrates multi-node namespaces."
+        },
+        {
+          "letra": "D",
+          "texto": "Cloud Build, because it hosts stateful production container clusters."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "[[Google Kubernetes Engine (GKE)]] es la opción diseñada para cargas con estado, almacenamiento durable con PersistentVolume y control completo de red y orquestación. A (Cloud Run) se enfoca en cargas sin estado y no expone políticas de Kubernetes. C corre un contenedor en una VM sin orquestación multi-nodo. D es un servicio de compilación CI/CD.",
+      "referencias": [
+        "c02-duel-stateful-control",
+        "c03-duel-gke-vs-run"
+      ],
+      "notas": "Resume el criterio principal de plataforma del submódulo 2.",
+      "evidencia": "https://cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview"
+    },
+    {
+      "id": "m04-c3-q2",
+      "titular": "¿Cómo aseguras cierre ordenado y bloqueas imágenes vulnerables?",
+      "resumen": "Tu servicio en contenedor pierde peticiones al escalar hacia abajo y requiere frenar imágenes con fallas críticas en Cloud Build.",
+      "claves": [
+        "drops active requests during shutdown",
+        "block vulnerable images"
+      ],
+      "pregunta": "A containerized service on Cloud Run drops active requests during shutdown when scaling down, and your security team wants Cloud Build to block vulnerable images before pushing them to Artifact Registry. What two actions should you take?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Launch the app as PID 1 with CMD or ENTRYPOINT handling SIGTERM, then run gcloud artifacts docker images scan and check findings before pushing."
+        },
+        {
+          "letra": "B",
+          "texto": "Run the app inside a bash wrapper without signal handlers, and disable Container Analysis."
+        },
+        {
+          "letra": "C",
+          "texto": "Switch the container user to root, and rely only on runtime logs after deployment."
+        },
+        {
+          "letra": "D",
+          "texto": "Move all static files to a database read at startup, and skip staging tests."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Arrancar la app como [[PID 1]] con CMD o ENTRYPOINT y capturar SIGTERM permite cerrar peticiones abiertas al apagar el contenedor. Ejecutar [[gcloud artifacts docker images scan]] analiza la imagen en Cloud Build y consultar luego sus hallazgos (con list-vulnerabilities) permite detener la subida ante fallas CVE críticas. B y C ignoran señales y seguridad. D empeora el arranque y salta validaciones.",
+      "referencias": [
+        "c01-pid1-signals",
+        "c03-fotolab-pipeline"
+      ],
+      "notas": "Integra buenas prácticas de tiempo de ejecución (PID 1 + SIGTERM) con seguridad en CI/CD.",
+      "evidencia": "https://cloud.google.com/architecture/best-practices-for-operating-containers"
+    }
+  ]
+}

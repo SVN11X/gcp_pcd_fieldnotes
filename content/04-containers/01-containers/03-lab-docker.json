@@ -1,0 +1,182 @@
+{
+  "titulo": "Lab 1: Docker",
+  "icono": "terminal",
+  "meta": "construir, probar, depurar y publicar una imagen Docker en Artifact Registry",
+  "terminos": [
+    {
+      "termino": "Artifact Registry",
+      "definicion": "Servicio gestionado de Google Cloud para guardar imágenes de contenedor y paquetes privados."
+    },
+    {
+      "termino": "tag",
+      "definicion": "Etiqueta de versión de una imagen, como 0.1 o latest."
+    },
+    {
+      "termino": "push",
+      "definicion": "Subir una imagen local hacia un registro remoto como Artifact Registry."
+    },
+    {
+      "termino": "pull",
+      "definicion": "Descargar una imagen desde un registro remoto hacia el equipo local."
+    },
+    {
+      "termino": "localhost",
+      "definicion": "Nombre de red que apunta a tu propio equipo (dirección IP local 127.0.0.1)."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c01-ip-ports-cli-basics",
+      "subtema": "Antes de tu primer comando",
+      "titular": "Cuatro piezas de [[red]] y [[terminal]] explican los comandos del laboratorio",
+      "tarjetas": [
+        {
+          "titulo": "IP y puerto",
+          "detalle": "La IP es el edificio y el puerto es la puerta donde escucha una app.",
+          "icono": "lan"
+        },
+        {
+          "titulo": "Mapeo -p 8080:80",
+          "detalle": "Une la puerta 8080 de localhost con la puerta 80 del contenedor.",
+          "icono": "link"
+        },
+        {
+          "titulo": "El punto (.) y &&",
+          "detalle": ". es carpeta actual y && corre el siguiente paso solo si tuvo éxito.",
+          "icono": "terminal"
+        },
+        {
+          "titulo": "Sustitución $(...)",
+          "detalle": "Ejecuta el comando interno y pasa su salida al comando externo.",
+          "icono": "code"
+        }
+      ],
+      "notas": "ESCENARIO: puente práctico para quien nunca usó redes locales ni terminal Bash antes de arrancar Lab 1. Explica edificio (IP) vs puerta (puerto), mapeo 8080:80, localhost, punto actual, encadenamiento && y subcomandos $(...)."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-docker-build-run",
+      "subtema": "Lab 1, tareas 2 y 3",
+      "titular": "Construye la imagen con [[docker build]] y publícala en un puerto con [[docker run]]",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": "docker build -t my-app:0.1 .",
+          "salida": ["Successfully tagged my-app:0.1"],
+          "titulo": "Construir",
+          "detalle": "Lee el Dockerfile del directorio actual y crea el tag 0.1."
+        },
+        {
+          "comando": "docker run -p 8080:80 --name my-app -d my-app:0.1",
+          "titulo": "Ejecutar en segundo plano",
+          "detalle": "-p une el puerto 8080 de la máquina al 80 del contenedor y -d lo deja corriendo."
+        },
+        {
+          "comando": "curl http://localhost:8080",
+          "salida": ["Hello World!"],
+          "titulo": "Probar y detener",
+          "detalle": "Luego puedes listar con docker ps y parar con docker stop."
+        }
+      ],
+      "notas": "ESCENARIO: primer laboratorio oficial del módulo 04 (Creating and Running Docker Containers). Clic 1 construye. Clic 2 arranca el contenedor en segundo plano exponiendo puerto 8080. Clic 3 comprueba con curl. DICCIONARIO: recuerda que -p host:contenedor mapea el puerto externo al puerto donde escucha la app."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-docker-debug",
+      "subtema": "Lab 1, tarea 5",
+      "titular": "Tres comandos de [[depuración]] revisan registros, entran al contenedor o ven su detalle",
+      "pasos": [
+        {
+          "comando": "docker logs my-app-2",
+          "titulo": "Leer registros",
+          "detalle": "Muestra la salida estándar del contenedor sin entrar en él."
+        },
+        {
+          "comando": "docker exec -it my-app-2 bash",
+          "titulo": "Abrir consola adentro",
+          "detalle": "Ejecuta una terminal interactiva dentro del contenedor en marcha."
+        },
+        {
+          "comando": "docker inspect my-app-2",
+          "titulo": "Ver metadatos",
+          "detalle": "Imprime configuración, variables de entorno y red en JSON."
+        }
+      ],
+      "notas": "ESCENARIO: tarea 5 del laboratorio. Cuando algo falla dentro de un contenedor, estos tres comandos te muestran qué imprime, qué archivos ve adentro y cómo está configurado. DICCIONARIO: -it combina modo interactivo y pseudo-terminal."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-docker-publish",
+      "subtema": "Lab 1, tarea 6",
+      "titular": "Configura credenciales y sube la imagen a [[Artifact Registry]] con [[docker push]]",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": "gcloud auth configure-docker $REGION-docker.pkg.dev",
+          "titulo": "Autorizar Docker",
+          "detalle": "Conecta tu cliente Docker con Artifact Registry usando tu sesión de gcloud."
+        },
+        {
+          "comando": [
+            "IMG=$REGION-docker.pkg.dev/$PROJECT_ID/my-repo/my-app:0.2",
+            "docker build -t $IMG ."
+          ],
+          "titulo": "Etiquetar para el registro",
+          "detalle": "El nombre de la imagen incluye región, proyecto, repositorio y tag."
+        },
+        {
+          "comando": "docker push $IMG",
+          "salida": ["0.2: digest: sha256:..."],
+          "titulo": "Subir la imagen",
+          "detalle": "Sube las capas nuevas a Artifact Registry."
+        }
+      ],
+      "notas": "ESCENARIO: tarea 6 del laboratorio. Para publicar en Artifact Registry el tag de la imagen debe llevar el dominio regional *-docker.pkg.dev. Clic 1 autoriza. Clic 2 etiqueta. Clic 3 sube con push. DICCIONARIO: Artifact Registry usa la ruta REGION-docker.pkg.dev/PROJECT_ID/REPO/IMAGEN:TAG."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-docker-pull",
+      "subtema": "Lab 1, tarea 7",
+      "titular": "Borrar todo en local y hacer [[docker pull]] prueba que la imagen viaja sola",
+      "pasos": [
+        {
+          "comando": "docker stop $(docker ps -q) && docker rm $(docker ps -aq)",
+          "titulo": "Limpiar contenedores",
+          "detalle": "Detiene y borra los contenedores locales."
+        },
+        {
+          "comando": "docker rmi -f $(docker images -aq)",
+          "titulo": "Borrar imágenes locales",
+          "detalle": "Deja el disco local sin copias previas."
+        },
+        {
+          "comando": "docker pull $IMG && docker run -p 8080:80 -d $IMG",
+          "titulo": "Descargar y probar",
+          "detalle": "Trae la imagen desde Artifact Registry y vuelve a responder en el puerto 8080."
+        }
+      ],
+      "notas": "ESCENARIO: tarea 7 del laboratorio. Borrar las copias locales demuestra que la imagen en Artifact Registry es autosuficiente y corre idéntica tras descargarla."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-pkg-dev",
+      "subtema": "Predice",
+      "titular": "Al intentar docker push a Artifact Registry falla por permiso denegado. ¿Qué faltó?",
+      "opciones": [
+        {
+          "texto": "Ejecutar docker inspect antes de subir"
+        },
+        {
+          "texto": "Ejecutar gcloud auth configure-docker para la región del registro",
+          "correcta": true
+        },
+        {
+          "texto": "Usar --platform=linux dentro de docker ps"
+        }
+      ],
+      "explicacion": "Docker necesita que gcloud configure el asistente de credenciales para el dominio regional *-docker.pkg.dev antes de poder hacer push o pull privado.",
+      "notas": "ESCENARIO: fallo típico al empezar a usar Artifact Registry desde terminal local."
+    }
+  ]
+}

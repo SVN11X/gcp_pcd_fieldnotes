@@ -110,3 +110,11 @@ Write the reason in docs/decisions/ before using any of these:
 ## Skills
 If your tool supports skills, load these when the task touches their topic: repo-improve, code-review, tool-radar, docs-review, antislop-copywriting. The standard's own skills (repo-setup, repo-improve, code-review, web-improve, docs-review, tool-radar) are published at https://github.com/SVN11X/skills. Decisions recorded in this repository win over any skill.
 <!-- skills:end -->
+
+<!-- tooling:start -->
+## Low-token tools
+- Never read `content/question-bank/preguntas.json` or `preguntas.jsonl` in full or dump whole chapter JSON files.
+- Query exam questions with `python scripts/qb_query.py --ids Q15,Q348` or `--search "..."`.
+- Inspect deck structure and slides with `python scripts/inspect_deck.py --deck <mazo> --index`, `--slide <id|num>`, or `--grep "..."`.
+- Run static content checks before building PPTX with `python scripts/lint_deck.py --deck <mazo>` (or `build_decks.py --lint`).
+<!-- tooling:end -->

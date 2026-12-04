@@ -1,0 +1,196 @@
+{
+  "titulo": "Buildpacks",
+  "icono": "auto_awesome",
+  "meta": "crear imágenes sin Dockerfile con Buildpacks, pack CLI, Jib y gcloud run deploy --source",
+  "terminos": [
+    {
+      "termino": "Buildpacks",
+      "definicion": "Herramienta que inspecciona tu código fuente y crea una imagen OCI sin escribir Dockerfile."
+    },
+    {
+      "termino": "builder",
+      "definicion": "Imagen OCI que agrupa uno o más buildpacks para detectar lenguajes y compilar tu app."
+    },
+    {
+      "termino": "Jib",
+      "definicion": "Complemento de Google para Maven y Gradle que crea imágenes de Java sin Dockerfile ni demonio Docker."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c01-buildpacks-what",
+      "subtema": "Sin Dockerfile",
+      "titular": "[[Buildpacks]] convierte tu código en imagen OCI sin que escribas un Dockerfile",
+      "año": "2018",
+      "nombre": "Buildpacks",
+      "rol": "Heroku y Pivotal",
+      "organizacion": "Cloud Native",
+      "problema": "Escribir y parchar cientos de Dockerfiles en cada equipo consume tiempo y repite errores de configuración.",
+      "casos": [
+        "Google Cloud Buildpacks soporta Go, Java, Node.js y Python.",
+        "Cloud Run --source los ejecuta automáticamente.",
+        "También existen builders abiertos como Paketo y Heroku."
+      ],
+      "notas": "ESCENARIO: introduce Buildpacks como la alternativa sin Dockerfile que Google Cloud usa por dentro. DICCIONARIO: según el curso, Google Cloud's buildpacks es código abierto (github.com/GoogleCloudPlatform/buildpacks) y está optimizado para seguridad, velocidad y reutilización."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c01-buildpack-phases",
+      "subtema": "Cómo funciona",
+      "disposicion": "fila",
+      "titular": "Un [[builder]] pasa por dos fases para convertir código en imagen lista",
+      "nodos": [
+        {
+          "id": "src",
+          "titulo": "Código fuente",
+          "detalle": "App y dependencias",
+          "icono": "code"
+        },
+        {
+          "id": "det",
+          "titulo": "1. Detect",
+          "detalle": "Busca buildpacks",
+          "icono": "search"
+        },
+        {
+          "id": "bld",
+          "titulo": "2. Build",
+          "detalle": "Instala runtime",
+          "icono": "build"
+        },
+        {
+          "id": "img",
+          "titulo": "Imagen OCI",
+          "detalle": "Lista para correr",
+          "icono": "inventory_2"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "src",
+          "hasta": "det",
+          "evento": "Inspección",
+          "detalle": "Busca archivos como requirements.txt o package-lock.json"
+        },
+        {
+          "desde": "det",
+          "hasta": "bld",
+          "evento": "Activación",
+          "detalle": "Corren solo los buildpacks que aplican al lenguaje"
+        },
+        {
+          "desde": "bld",
+          "hasta": "img",
+          "evento": "Empaquetado",
+          "detalle": "Instala paquetes, fija el arranque y arma la imagen"
+        }
+      ],
+      "notas": "ESCENARIO: flujo claro en dos fases. Clic 1: Detect inspecciona qué lenguaje hay. Clic 2: activa solo los buildpacks correctos. Clic 3: Build instala dependencias y fija el arranque en una imagen OCI."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-jib-java",
+      "subtema": "Caso especial Java",
+      "mas_alla": true,
+      "titular": "Para código Java sin Dockerfile también existe [[Jib]] dentro de Maven o Gradle",
+      "tarjetas": [
+        {
+          "titulo": "Qué es Jib",
+          "detalle": "Plugin de Google que compila una app Java directo en capas OCI.",
+          "icono": "code"
+        },
+        {
+          "titulo": "Sin Docker daemon",
+          "detalle": "Construye y sube la imagen a Artifact Registry sin instalar Docker.",
+          "icono": "cloud_upload"
+        },
+        {
+          "titulo": "Capas rápidas",
+          "detalle": "Separa dependencias y clases para subir solo lo que cambió.",
+          "icono": "layers"
+        }
+      ],
+      "notas": "ESCENARIO: nota rápida de examen que el banco pregunta en Q174. Si el enunciado habla de modernizar una app Java local sin lift-and-shift y sin Dockerfile, Jib es la herramienta oficial de Google para Maven y Gradle. DICCIONARIO: documentación de Jib en Google Cloud: https://cloud.google.com/java/getting-started/jib"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-buildpacks",
+      "subtema": "Lab 2, tareas 2 y 3",
+      "titular": "Construye con [[pack build]] en local y despliega directo con [[--source]]",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": [
+            "pack build sample-py-app \\",
+            "  --builder=gcr.io/buildpacks/builder"
+          ],
+          "titulo": "Construir sin Dockerfile",
+          "detalle": "pack usa el builder oficial de Google Cloud para crear la imagen local."
+        },
+        {
+          "comando": "docker run -e PORT=8080 -p 8080:8080 -d sample-py-app",
+          "titulo": "Probar en local",
+          "detalle": "La imagen producida por Buildpacks corre igual bajo Docker."
+        },
+        {
+          "comando": [
+            "gcloud run deploy sample-py-app \\",
+            "  --source . --region=$REGION --allow-unauthenticated"
+          ],
+          "titulo": "Desplegar desde código",
+          "detalle": "Cloud Run ejecuta Buildpacks en Cloud Build y guarda la imagen en Artifact Registry."
+        }
+      ],
+      "notas": "ESCENARIO: segundo laboratorio oficial (Creating a Containerized Application with Buildpacks). Clic 1: pack build en local. Clic 2: probar la imagen en local con Docker. Clic 3: gcloud run deploy --source . hace todo en la nube sin Dockerfile."
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c01-complete-pack",
+      "subtema": "Practica el comando",
+      "titular": "Qué bandera usa [[gcloud run deploy]] para compilar tu código con Buildpacks",
+      "lineas": [
+        "gcloud run deploy fotolab \\",
+        "  ____ . --region=$REGION"
+      ],
+      "pista": "Le entregas la carpeta del código y no una imagen precompilada.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "--dockerfile"
+        },
+        {
+          "letra": "B",
+          "texto": "--source"
+        },
+        {
+          "letra": "C",
+          "texto": "--builder"
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "--source . sube tu código fuente a Cloud Build y usa Google Cloud Buildpacks cuando no hay Dockerfile.",
+      "notas": "ESCENARIO: fija el par clave de examen: gcloud run deploy --source . y pack build."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-buildpacks-detect",
+      "subtema": "Predice",
+      "titular": "Un builder detecta package-lock.json con buildpacks de Go, Python y Node.js. ¿Qué ocurre?",
+      "opciones": [
+        {
+          "texto": "Instala los tres runtimes por si acaso"
+        },
+        {
+          "texto": "Solo el buildpack de Node.js pasa detect y construye la imagen",
+          "correcta": true
+        },
+        {
+          "texto": "Falla porque falta un archivo Dockerfile"
+        }
+      ],
+      "explicacion": "Durante la fase detect, cada buildpack revisa si aplica. Al no detectar archivos de Go ni Python, esos buildpacks se omiten y solo trabaja el de Node.js.",
+      "notas": "ESCENARIO: comprueba que se entendió la fase detect de Buildpacks."
+    }
+  ]
+}

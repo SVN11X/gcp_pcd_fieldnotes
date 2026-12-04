@@ -1,0 +1,126 @@
+{
+  "titulo": "Lab 3: Cloud Run",
+  "icono": "terminal",
+  "meta": "compilar una imagen con Cloud Build, guardarla en Artifact Registry y desplegarla en Cloud Run",
+  "terminos": [
+    {
+      "termino": "jq",
+      "definicion": "Utilidad de terminal para filtrar y dar formato legible a salidas JSON."
+    },
+    {
+      "termino": "IAM",
+      "definicion": "Identity and Access Management: sistema de permisos e identidades de Google Cloud."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-cr-prep",
+      "subtema": "Lab 3, tareas 1 a 3",
+      "titular": "Activa APIs, prueba en local y compila con [[Cloud Build]]",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud services enable \\",
+            "  artifactregistry.googleapis.com run.googleapis.com"
+          ],
+          "titulo": "Habilitar servicios",
+          "detalle": "Activa Artifact Registry y Cloud Run en el proyecto."
+        },
+        {
+          "comando": "curl http://localhost:8080/service/products | jq",
+          "titulo": "Probar en local",
+          "detalle": "Verifica que la app Node.js responde JSON antes de empaquetar."
+        },
+        {
+          "comando": [
+            "gcloud builds submit \\",
+            "  --region=$REGION --config=cloudbuild.yaml"
+          ],
+          "titulo": "Compilar y subir",
+          "detalle": "Cloud Build crea la imagen y la deposita en Artifact Registry."
+        }
+      ],
+      "notas": "ESCENARIO: primer tramo del tercer laboratorio oficial (Deploying a Containerized Application on Cloud Run). Clic 1 activa APIs. Clic 2 prueba en local. Clic 3 lanza cloudbuild.yaml para subir la imagen al registro."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-cr-deploy",
+      "subtema": "Lab 3, tareas 4 y 5",
+      "titular": "Despliega la imagen a [[Cloud Run]] y verifica la URL pública con [[curl]]",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud run deploy sample-node-app \\",
+            "  --image $REPO/sample-node-app-image \\",
+            "  --region $REGION --allow-unauthenticated"
+          ],
+          "titulo": "Desplegar desde Artifact Registry",
+          "detalle": "Publica el servicio con acceso público HTTPS para probarlo."
+        },
+        {
+          "comando": "gcloud run services list",
+          "titulo": "Obtener la URL",
+          "detalle": "Lista los servicios desplegados y muestra su dirección .run.app."
+        },
+        {
+          "comando": "curl $SERVICE_URL/service/products | jq",
+          "titulo": "Verificar en producción",
+          "detalle": "Confirma que el contenedor responde igual que en tu equipo."
+        }
+      ],
+      "notas": "ESCENARIO: segundo tramo del laboratorio 3. Clic 1 despliega con --image. Clic 2 consulta la URL. Clic 3 valida el endpoint remoto."
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c02-complete-cr-deploy",
+      "subtema": "Practica el comando",
+      "titular": "Qué bandera despliega en Cloud Run una imagen ya guardada en Artifact Registry",
+      "lineas": [
+        "gcloud run deploy fotolab \\",
+        "  ____ $REPO/fotolab:0.2 \\",
+        "  --region $REGION"
+      ],
+      "pista": "La imagen ya está compilada y subida al registro.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "--source"
+        },
+        {
+          "letra": "B",
+          "texto": "--image"
+        },
+        {
+          "letra": "C",
+          "texto": "--tag"
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "--image apunta a una imagen existente en Artifact Registry. --source sube código para compilarlo desde cero.",
+      "notas": "ESCENARIO: fija el contraste entre --image (flujo basado en contenedor) y --source (flujo desde código)."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-cr-unauth",
+      "subtema": "Predice",
+      "titular": "Una API interna en Cloud Run solo habla con otro servicio. ¿Usas --allow-unauthenticated?",
+      "opciones": [
+        {
+          "texto": "Sí, sin esa bandera nadie ni otro servicio puede llamarla"
+        },
+        {
+          "texto": "No, sin ella Cloud Run exige autenticación IAM a quien llame",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, Cloud Run solo bloquea navegadores web"
+        }
+      ],
+      "explicacion": "Por defecto Cloud Run exige autenticación IAM. Solo se usa --allow-unauthenticated en APIs o sitios públicos abiertos a internet.",
+      "notas": "ESCENARIO: refuerza seguridad por defecto al desplegar en Cloud Run."
+    }
+  ]
+}
