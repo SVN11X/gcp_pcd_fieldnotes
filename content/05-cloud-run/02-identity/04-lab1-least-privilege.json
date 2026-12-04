@@ -1,0 +1,141 @@
+{
+  "titulo": "Lab 1: Menor privilegio",
+  "icono": "terminal",
+  "meta": "cerrar un servicio público y limitar el invocador a un solo servicio",
+  "notas": "BLOQUE 4: recorre paso a paso el Lab 1 oficial (Implementing Least Privilege IAM Policy Bindings) con comandos actualizados y advertencia sobre llaves JSON.",
+  "terminos": [
+    {
+      "termino": "Cloud Shell",
+      "definicion": "Terminal en navegador preconfigurada con gcloud y herramientas de Google Cloud."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-lab1-intro",
+      "subtema": "Laboratorio guiado",
+      "titular": "En el [[Lab 1]] aseguras un servicio de cobros expuesto por error a todo internet",
+      "visual": {
+        "foto": "assets/photos/collected/gcp-docs-cloud-shell-editor.png",
+        "ajuste": "contener",
+        "leyenda": "Todo el laboratorio corre desde Cloud Shell con gcloud CLI."
+      },
+      "pasos": [
+        {
+          "titulo": "Estado inicial inseguro",
+          "detalle": "billing-service nace con --allow-unauthenticated (allUsers)."
+        },
+        {
+          "titulo": "Cerrar acceso público",
+          "detalle": "Se exige autenticación con --no-allow-unauthenticated."
+        },
+        {
+          "titulo": "Acotar al servicio",
+          "detalle": "Se quita el permiso del proyecto y se deja solo en billing-service."
+        }
+      ],
+      "notas": "ESCENARIO: resume el objetivo completo del Lab 1 antes de ver los comandos. Así el alumno sabe a dónde va cada paso en Cloud Shell. DICCIONARIO: el lab usa una imagen histórica alojada en gcr.io/qwiklabs-resources; en tus propios proyectos usa siempre Artifact Registry (*.pkg.dev)."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab1-lock-service",
+      "subtema": "Cerrar servicio público",
+      "titular": "Quitar acceso público y validar que llamadas anónimas reciben rechazo",
+      "titulo": "Cloud Shell (Lab 1)",
+      "pasos": [
+        {
+          "comando": "gcloud services enable run.googleapis.com",
+          "salida": "Operation finished successfully."
+        },
+        {
+          "comando": "gcloud run deploy billing-service --image us-central1-docker.pkg.dev/$PROJECT_ID/app/billing:v1 --region $LOCATION --no-allow-unauthenticated",
+          "salida": "Service [billing-service] revision [billing-service-00002] deployed."
+        },
+        {
+          "comando": "curl -X POST $BILLING_SERVICE_URL -d '{\"userid\":\"1234\"}'",
+          "salida": "403 Forbidden: Your client does not have permission."
+        }
+      ],
+      "notas": "ESCENARIO: muestra el antes y después de pasar de --allow-unauthenticated a --no-allow-unauthenticated. Sin un token de identidad autorizado, cualquier llamada curl externa recibe error de permisos 403. DICCIONARIO: nota actualizada respecto al lab: en comandos propios reemplaza gcr.io por Artifact Registry (*.pkg.dev) y no hace falta pasar --platform managed porque totalmente gestionado es el valor por defecto."
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c02-lab1-project-trap",
+      "titular": "Otorgar [[invoker]] en el proyecto abre la puerta también al segundo servicio",
+      "archivo": "permisos-lab1.sh",
+      "lineas": [
+        "# Error: enlace en todo el proyecto",
+        "gcloud projects add-iam-policy-binding $PROJECT_ID \\",
+        "  --member=serviceAccount:$SA_EMAIL \\",
+        "  --role=roles/run.invoker",
+        "# Resultado: billing-service-2 tambien responde 200"
+      ],
+      "pista": "El enlace quedó en el padre (proyecto) en lugar de quedar solo en billing-service.",
+      "error": {
+        "desde": 2,
+        "hasta": 4,
+        "titulo": "Permiso en el proyecto",
+        "detalle": "Por herencia alcanza tanto a billing-service como a billing-service-2."
+      },
+      "arreglo": {
+        "titulo": "Quitar arriba y dar abajo",
+        "detalle": "Elimina el rol en el proyecto y otórgalo únicamente sobre billing-service.",
+        "lineas": [
+          "gcloud projects remove-iam-policy-binding $PROJECT_ID \\",
+          "  --member=serviceAccount:$SA_EMAIL --role=roles/run.invoker --condition=None",
+          "gcloud run services add-iam-policy-binding billing-service --region $LOCATION \\",
+          "  --member=serviceAccount:$SA_EMAIL --role=roles/run.invoker"
+        ]
+      },
+      "notas": "ESCENARIO: este es el corazón del Lab 1. En cuanto quitas el enlace del proyecto y lo pones solo en billing-service, la llamada a billing-service sigue entrando y la llamada a billing-service-2 falla por permisos."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-lab1-impersonation",
+      "subtema": "Buena práctica 2026",
+      "mas_alla": true,
+      "titular": "El lab exporta [[key.json]] por práctica, pero en producción usa cuentas adjuntas o impersonación",
+      "antes": {
+        "titulo": "Llave JSON (solo didáctica)",
+        "icono": "warning",
+        "puntos": [
+          "gcloud iam service-accounts keys create key.json",
+          "Crea un archivo secreto que puede filtrarse en Git",
+          "Exige rotación manual y vigilancia extra",
+          "Desaconsejada en sistemas productivos hoy"
+        ]
+      },
+      "despues": {
+        "titulo": "Sin llaves (estándar vigente)",
+        "icono": "verified_user",
+        "puntos": [
+          "Adjunta la cuenta directo con --service-account",
+          "En local usa --impersonate-service-account=$SA",
+          "Tokens cortos generados al vuelo sin archivos en disco",
+          "Elimina riesgo de credenciales estáticas robadas"
+        ]
+      },
+      "notas": "ESCENARIO: actualización indispensable respecto al manual del Lab 1. El laboratorio usa activate-service-account --key-file=key.json para probar en Cloud Shell, pero Google Cloud desaconseja exportar llaves JSON y el examen actual premia evitar llaves exportadas usando cuentas adjuntas o impersonación (--impersonate-service-account). DICCIONARIO: https://cloud.google.com/iam/docs/impersonating-service-accounts"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-lab1-sa",
+      "titular": "Tras mover roles/run.invoker del proyecto a billing-service, llamas a billing-service-2. ¿Qué pasa?",
+      "consigna": "Verifica que comprendiste el resultado final del Lab 1",
+      "opciones": [
+        {
+          "texto": "Responde HTTP 200 porque el token es el mismo"
+        },
+        {
+          "texto": "Falla por permisos porque la cuenta ya solo puede invocar billing-service",
+          "correcta": true
+        },
+        {
+          "texto": "Se borra automáticamente billing-service-2"
+        }
+      ],
+      "explicacion": "Una vez eliminado el enlace a nivel de proyecto y limitado solo al servicio 1, las llamadas autenticadas al servicio 2 son rechazadas por IAM al faltar el permiso en ese recurso.",
+      "notas": "ESCENARIO: verifica la comprensión completa del Lab 1 antes de pasar a Secret Manager."
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "titulo": "Jerarquía de recursos",
+  "icono": "account_tree",
+  "meta": "comprender cómo bajan y se acumulan los permisos IAM en Google Cloud",
+  "notas": "BLOQUE 2: presenta la jerarquía Organización -> Carpeta -> Proyecto -> Recurso y usa la mecánica nueva cascada_iam.",
+  "terminos": [
+    {
+      "termino": "política IAM",
+      "definicion": "Lista de enlaces que asignan un rol concreto a cada identidad sobre un recurso."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "capas",
+      "variante": "torre_capas",
+      "id": "c02-hierarchy-levels",
+      "subtema": "Árbol de Google Cloud",
+      "titular": "Cada recurso tiene un [[único padre]] dentro de la jerarquía de cuatro niveles",
+      "capas": [
+        {
+          "numero": 1,
+          "titulo": "Organización (raíz)",
+          "detalle": "Control global de la empresa sobre todas sus cuentas."
+        },
+        {
+          "numero": 2,
+          "titulo": "Carpetas (opcional)",
+          "detalle": "Agrupan áreas, equipos o ambientes como producción."
+        },
+        {
+          "numero": 3,
+          "titulo": "Proyecto (obligatorio)",
+          "detalle": "Base donde viven APIs, facturación, cuotas y permisos."
+        },
+        {
+          "numero": 4,
+          "titulo": "Recursos finales",
+          "detalle": "Servicios Cloud Run, colas Cloud Tasks, temas Pub/Sub o VMs."
+        }
+      ],
+      "notas": "ESCENARIO: cada archivo vive en una carpeta y tiene un solo padre. En Google Cloud pasa igual: todo servicio Cloud Run vive dentro de un Proyecto, los Proyectos pueden agruparse en Carpetas y la Organización corona la empresa entera. DICCIONARIO: https://cloud.google.com/iam/docs/resource-hierarchy-access-control"
+    },
+    {
+      "tipo": "cascada_iam",
+      "id": "c02-iam-cascade",
+      "subtema": "Herencia descendente",
+      "caso": true,
+      "titular": "Un permiso otorgado arriba en la [[jerarquía]] cae en cascada hacia todos los hijos",
+      "niveles": [
+        {
+          "nivel": "Organización",
+          "recurso": "rutaexpress.com",
+          "politica": "Fija reglas maestras de auditoría sin abrir servicios.",
+          "efecto": "hereda",
+          "icono": "shield"
+        },
+        {
+          "nivel": "Carpeta",
+          "recurso": "logistica-prod",
+          "politica": "Administra proyectos productivos de forma separada.",
+          "efecto": "hereda",
+          "icono": "account_tree"
+        },
+        {
+          "nivel": "Proyecto",
+          "recurso": "ruta-api-prod",
+          "politica": "Si das invoker aquí, aplica a TODOS los servicios dentro.",
+          "efecto": "permite",
+          "icono": "warning"
+        },
+        {
+          "nivel": "Servicio",
+          "recurso": "pagos-interno",
+          "politica": "Hereda el invoker del proyecto y no puede revocarlo abajo.",
+          "efecto": "hereda",
+          "icono": "lock"
+        }
+      ],
+      "nota_iam": "La política efectiva suma todos los permisos heredados de padres y abuelos. Nunca quitas abajo lo que diste arriba.",
+      "notas": "ESCENARIO: visualiza la cascada de permisos con nuestra mecánica nueva. Si alguien otorga un permiso cómodo a nivel de Proyecto, ese permiso gotea hasta todos los servicios y temas Pub/Sub presentes y futuros dentro de ese proyecto. DICCIONARIO: la política efectiva de un recurso es la unión de su propia política IAM más las heredadas de cada ancestro (con las IAM Deny Policies como excepción explícita para denegar a nivel organizacional/carpeta/proyecto). Fuente: https://cloud.google.com/iam/docs/resource-hierarchy-access-control"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-inheritance",
+      "titular": "Das roles/run.invoker en el proyecto y luego despliegas un servicio privado. ¿Entra la cuenta?",
+      "consigna": "Aplica la regla de cascada antes de responder",
+      "opciones": [
+        {
+          "texto": "No, porque el servicio privado bloquea permisos del proyecto"
+        },
+        {
+          "texto": "Sí, porque el nuevo servicio hereda automáticamente los enlaces de su proyecto padre",
+          "correcta": true
+        },
+        {
+          "texto": "Solo si el servicio es público con allUsers"
+        }
+      ],
+      "explicacion": "Todo recurso hijo hereda las políticas IAM de su proyecto padre. Aunque el servicio nazca con --no-allow-unauthenticated y sin permisos locales, el permiso del proyecto le abre la puerta.",
+      "notas": "ESCENARIO: este es exactamente el experimento que harás en la Tarea 5 del Lab 1. Dejar esto claro ahora evita la sorpresa clásica en el examen."
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-effective-policy",
+      "subtema": "Dónde asignar",
+      "titular": "Elige en qué [[nivel]] colocar cada permiso según el alcance que necesitas",
+      "encabezados": [
+        "Nivel del enlace",
+        "Alcance",
+        "Cuándo conviene",
+        "Riesgo"
+      ],
+      "filas": [
+        [
+          "Recurso individual",
+          "Solo ese servicio o tema",
+          "Microservicios y menor privilegio",
+          {
+            "semaforo": "verde",
+            "texto": "Acotado"
+          }
+        ],
+        [
+          "Proyecto",
+          "Todos los recursos del proyecto",
+          "Equipos o entornos aislados",
+          {
+            "semaforo": "amarillo",
+            "texto": "Se hereda"
+          }
+        ],
+        [
+          "Carpeta u Org",
+          "Múltiples proyectos a la vez",
+          "Auditoría y redes centrales",
+          {
+            "semaforo": "rojo",
+            "texto": "Alcance masivo"
+          }
+        ]
+      ],
+      "notas": "ESCENARIO: guía rápida para decidir dónde poner un add-iam-policy-binding. Para servicios en producción, aplica siempre al recurso específico (un tema Pub/Sub o un servicio Cloud Run concreto)."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c02-myth-hierarchy",
+      "subtema": "Reglas de oro",
+      "titular": "Tres ideas sobre jerarquía IAM que conviene verificar",
+      "frases": [
+        {
+          "frase": "Puedes quitar en un servicio Cloud Run un rol heredado desde su proyecto padre.",
+          "veredicto": "mito",
+          "motivo": "Debes eliminar el enlace directamente en el nivel donde fue otorgado."
+        },
+        {
+          "frase": "Un proyecto es obligatorio para crear servicios Cloud Run y habilitar APIs.",
+          "veredicto": "realidad",
+          "motivo": "Las carpetas son opcionales, pero todo recurso necesita un proyecto."
+        },
+        {
+          "frase": "Un enlace en un tema Pub/Sub concreto afecta solo a ese tema.",
+          "veredicto": "realidad",
+          "motivo": "Los enlaces aplicados en el nivel hoja no suben ni contagian vecinos."
+        }
+      ],
+      "notas": "ESCENARIO: repaso rápido del bloque 2 antes de entrar al principio de menor privilegio."
+    }
+  ]
+}

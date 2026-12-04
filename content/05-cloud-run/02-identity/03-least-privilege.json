@@ -1,0 +1,164 @@
+{
+  "titulo": "Menor privilegio",
+  "icono": "verified_user",
+  "meta": "reemplazar la cuenta por defecto por una identidad acotada para cada servicio",
+  "notas": "BLOQUE 3: explica tipos de roles IAM, el riesgo de la cuenta por defecto de Compute Engine y el patrón de cuenta dedicada por servicio.",
+  "terminos": [
+    {
+      "termino": "menor privilegio",
+      "definicion": "Dar a cada identidad solo los permisos mínimos exactos que necesita para operar."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c02-iam-role-types",
+      "subtema": "Tipos de roles",
+      "titular": "IAM ofrece roles [[básicos]], predefinidos y personalizados según tu necesidad",
+      "tarjetas": [
+        {
+          "titulo": "Básicos (evitar)",
+          "detalle": "Owner, Editor y Viewer abarcan todos los servicios del proyecto.",
+          "icono": "warning"
+        },
+        {
+          "titulo": "Predefinidos (preferir)",
+          "detalle": "Roles granulares de Google como Pub/Sub Publisher o Run Invoker.",
+          "icono": "verified_user"
+        },
+        {
+          "titulo": "Personalizados",
+          "detalle": "Eliges la lista exacta de permisos si ningún rol predefinido ajusta.",
+          "icono": "tune"
+        }
+      ],
+      "notas": "ESCENARIO: nunca otorgues roles básicos (Owner, Editor, Viewer) en producción. Empieza buscando un rol predefinido específico de servicio (como roles/pubsub.publisher o roles/storage.objectViewer) y crea un rol personalizado solo cuando necesites recortar aún más los permisos. DICCIONARIO: https://cloud.google.com/iam/docs/understanding-roles"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-default-sa-risk",
+      "subtema": "Peligro por defecto",
+      "disposicion": "estrella",
+      "titular": "Si no indicas cuenta al desplegar, Cloud Run usa una identidad con rol [[Editor]]",
+      "nodos": [
+        {
+          "id": "default_sa",
+          "titulo": "Cuenta por defecto",
+          "detalle": "Compute Engine SA (Editor)",
+          "icono": "warning"
+        },
+        {
+          "id": "sql",
+          "titulo": "Cloud SQL",
+          "detalle": "Puede alterar bases",
+          "icono": "storage"
+        },
+        {
+          "id": "gcs",
+          "titulo": "Cloud Storage",
+          "detalle": "Puede borrar buckets",
+          "icono": "folder"
+        },
+        {
+          "id": "run",
+          "titulo": "Otros servicios",
+          "detalle": "Puede redesplegar o borrar",
+          "icono": "cloud"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "default_sa",
+          "hasta": "sql",
+          "texto": "Hereda lectura y escritura amplia"
+        },
+        {
+          "desde": "default_sa",
+          "hasta": "gcs",
+          "texto": "Alcanza todos los archivos del proyecto"
+        },
+        {
+          "desde": "default_sa",
+          "hasta": "run",
+          "texto": "Amplía el radio si hay un fallo de código"
+        }
+      ],
+      "notas": "ESCENARIO: cuando despliegas sin bandera --service-account, Cloud Run hereda la cuenta por defecto de Compute Engine, que suele tener el rol básico Editor en el proyecto. Si un atacante logra explotar un error en una sola app, tendría llaves maestras sobre casi todo el proyecto. DICCIONARIO: https://cloud.google.com/run/docs/securing/service-identity"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-least-privilege-why",
+      "subtema": "Tres pasos seguros",
+      "caso": true,
+      "titular": "Crea una cuenta por servicio sin permisos previos y suma solo lo [[indispensable]]",
+      "visual": {
+        "foto": "assets/photos/collected/unsplash-a-close-up-of-a-padlock-on-a-door.jpg",
+        "leyenda": "Una cuenta recién creada arranca vacía: IAM rechaza todo hasta recibir un enlace."
+      },
+      "pasos": [
+        {
+          "titulo": "1. Crear cuenta dedicada",
+          "detalle": "Nace limpia con cero permisos en el proyecto."
+        },
+        {
+          "titulo": "2. Asignar al servicio",
+          "detalle": "La enlazas con --service-account al desplegar Cloud Run."
+        },
+        {
+          "titulo": "3. Dar rol mínimo",
+          "detalle": "Otorgas el rol predefinido o personalizado solo al recurso exacto."
+        }
+      ],
+      "notas": "ESCENARIO: en RutaExpress el servicio de facturas solo necesita leer un bucket privado. Creamos facturas-sa, la asignamos al servicio y le damos roles/storage.objectViewer únicamente sobre ese bucket, además de activar prevención de acceso público en el bucket. DICCIONARIO: https://cloud.google.com/iam/docs/best-practices-service-accounts"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-storage-role",
+      "titular": "Una app en Cloud Run debe leer y escribir objetos en un bucket con menor privilegio. ¿Qué rol usas?",
+      "consigna": "Descarta roles con poder administrativo o alcance de todo el proyecto",
+      "opciones": [
+        {
+          "texto": "Storage Admin en el bucket"
+        },
+        {
+          "texto": "Project Editor en el proyecto"
+        },
+        {
+          "texto": "Cuenta dedicada con rol personalizado solo de lectura y escritura de objetos",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Storage Admin permite borrar el bucket entero y editar políticas; Project Editor abre todo el proyecto. Un rol personalizado (o Storage Object User hoy) sobre una cuenta dedicada limita los permisos al mínimo necesario.",
+      "notas": "ESCENARIO: prepara directamente para una pregunta real del banco sobre Storage Admin vs rol personalizado en Cloud Run."
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c02-complete-sa-deploy",
+      "caso": true,
+      "titular": "Qué bandera enlaza una cuenta de servicio dedicada al desplegar en [[Cloud Run]]",
+      "lineas": [
+        "gcloud run deploy rastreo-api \\",
+        "  --image us-central1-docker.pkg.dev/$PROJECT_ID/ruta/rastreo:v1 \\",
+        "  --____ rastreo-sa@$PROJECT_ID.iam.gserviceaccount.com"
+      ],
+      "pista": "Define la identidad con la que correrá el contenedor en tiempo de ejecución.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "service-account"
+        },
+        {
+          "letra": "B",
+          "texto": "member"
+        },
+        {
+          "letra": "C",
+          "texto": "invoker-account"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "--service-account reemplaza la cuenta por defecto de Compute Engine por tu identidad dedicada.",
+      "notas": "ESCENARIO: nota que en este comando ya usamos Artifact Registry (pkg.dev) y omitimos la bandera obsoleta --platform managed. DICCIONARIO: https://cloud.google.com/run/docs/securing/service-identity"
+    }
+  ]
+}
