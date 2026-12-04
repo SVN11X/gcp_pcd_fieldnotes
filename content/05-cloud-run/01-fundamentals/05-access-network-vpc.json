@@ -1,6 +1,7 @@
 {
   "titulo": "Acceso, red y VPC",
   "icono": "security",
+  "pasada": 1,
   "meta": "combinar IAM, control de ingreso y salida directa a VPC sin VMs puente",
   "notas": "BLOQUE 5: enseña las dos capas de entrada (IAM e ingress) y actualiza la salida privada al método vigente Direct VPC egress frente a Serverless VPC Access.",
   "terminos": [
@@ -19,46 +20,41 @@
   ],
   "laminas": [
     {
-      "tipo": "matriz_permisos",
+      "tipo": "tabla",
       "id": "c01-iam-invoker-gate",
       "subtema": "Puerta IAM",
       "caso": true,
       "titular": "Solo quien tiene el rol [[Cloud Run Invoker]] puede llamar a cada servicio",
-      "identidades": [
-        "allUsers",
-        "cierre-sa"
+      "encabezados": [
+        "Quién llama",
+        "rastreo-pub (público)",
+        "pagos-priv (privado)"
       ],
-      "destinos": [
-        "rastreo-pub",
-        "pagos-priv"
+      "filas": [
+        [
+          "allUsers (internet)",
+          {
+            "semaforo": "verde",
+            "texto": "Sí (permite allUsers)"
+          },
+          {
+            "semaforo": "rojo",
+            "texto": "No (exige token IAM)"
+          }
+        ],
+        [
+          "cierre-sa (cuenta)",
+          {
+            "semaforo": "verde",
+            "texto": "Sí (servicio abierto)"
+          },
+          {
+            "semaforo": "verde",
+            "texto": "Sí (tiene rol invoker)"
+          }
+        ]
       ],
-      "celdas": [
-        {
-          "identidad": "allUsers",
-          "destino": "rastreo-pub",
-          "valor": "si",
-          "motivo": "Permite allUsers"
-        },
-        {
-          "identidad": "allUsers",
-          "destino": "pagos-priv",
-          "valor": "no",
-          "motivo": "Exige token IAM"
-        },
-        {
-          "identidad": "cierre-sa",
-          "destino": "rastreo-pub",
-          "valor": "si",
-          "motivo": "Servicio abierto"
-        },
-        {
-          "identidad": "cierre-sa",
-          "destino": "pagos-priv",
-          "valor": "si",
-          "motivo": "Tiene rol invoker"
-        }
-      ],
-      "notas": "ESCENARIO: primera capa de defensa: identidad con IAM. Por defecto solo Owner, Editor o Cloud Run Admin pueden desplegar, y para invocar un servicio privado necesitas roles/run.invoker. Hacerlo público asigna roles/run.invoker al miembro especial allUsers. DICCIONARIO: https://cloud.google.com/run/docs/securing/managing-access"
+      "notas": "ESCENARIO: primera capa de defensa: identidad con IAM. Esta matriz 2x2 muestra quién llama (filas) frente a qué servicio recibe la llamada (columnas). Por defecto solo Owner, Editor o Cloud Run Admin pueden desplegar, y para invocar un servicio privado necesitas roles/run.invoker. Hacerlo público asigna roles/run.invoker al miembro especial allUsers. DICCIONARIO: https://cloud.google.com/run/docs/securing/managing-access"
     },
     {
       "tipo": "arbol_decision",
@@ -114,8 +110,23 @@
       "subtema": "Salida a VPC",
       "titular": "Usa [[Direct VPC egress]] para alcanzar recursos privados sin VMs conectoras",
       "visual": {
-        "imagen": "assets/photos/collected/unsplash-a-close-up-of-a-network-switch-box.jpg",
-        "leyenda": "Tu servicio entra directo a la subred de tu VPC con menor latencia y sin costo fijo."
+        "flujo": [
+          {
+            "texto": "1. Cloud Run",
+            "nota": "Usa --network y --subnet.",
+            "icono": "cloud"
+          },
+          {
+            "texto": "2. Direct VPC egress",
+            "nota": "Ruta privada sin VMs puente.",
+            "icono": "bolt"
+          },
+          {
+            "texto": "3. Memorystore / SQL",
+            "nota": "IP privada sin internet.",
+            "icono": "storage"
+          }
+        ]
       },
       "pasos": [
         {
@@ -138,6 +149,7 @@
       "id": "c01-vpc-duel",
       "subtema": "Comparativa VPC 2026",
       "mas_alla": true,
+      "pasada": 2,
       "titular": "Elige [[Direct VPC egress]] salvo que falten direcciones en tu subred",
       "escenario": "Un servicio Cloud Run necesita conectar por dirección privada a Memorystore.",
       "candidatos": [

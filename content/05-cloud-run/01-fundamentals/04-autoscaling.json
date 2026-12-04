@@ -1,6 +1,7 @@
 {
   "titulo": "Autoescalado",
   "icono": "speed",
+  "pasada": 1,
   "meta": "controlar arranque en frío, tope máximo y concurrencia sin saturar destinos",
   "notas": "BLOQUE 4: enseña cómo escala Cloud Run automáticamente y cómo usar min-instances, max-instances y concurrency.",
   "terminos": [
@@ -90,14 +91,14 @@
       "encabezados": [
         "Ajuste",
         "Por defecto",
-        "Para qué sirve",
+        "Analogía supermercado",
         "Cuidado"
       ],
       "filas": [
         [
           "--min-instances",
           "0 (escala a cero)",
-          "Evita arranque en frío",
+          "Cajas abiertas siempre para evitar fila",
           {
             "semaforo": "amarillo",
             "texto": "Cobra reposo"
@@ -106,7 +107,7 @@
         [
           "--max-instances",
           "100 por revisión",
-          "Frena costo y protege bases",
+          "Tope de cajas para no saturar bodega",
           {
             "semaforo": "rojo",
             "texto": "Rechaza si satura"
@@ -115,14 +116,14 @@
         [
           "--concurrency",
           "80 (hasta 1000)",
-          "Reusa una instancia para varios",
+          "Clientes simultáneos por cada cajero",
           {
             "semaforo": "amarillo",
             "texto": "Sube memoria"
           }
         ]
       ],
-      "notas": "ESCENARIO: esta tabla vale oro en el examen. Cada bandera resuelve un problema distinto: min-instances ataca latencia inicial, max-instances protege presupuesto y bases de datos como Cloud SQL, y concurrency aprovecha memoria/CPU de cada contenedor. DICCIONARIO: por defecto la concurrencia es 80 en consola o 80 multiplicado por las vCPU asignadas en gcloud y Terraform (con máximo 1000). Fuente: https://cloud.google.com/run/docs/configuring/concurrency"
+      "notas": "ESCENARIO: analogía del supermercado. min-instances fija cuántas cajas quedan abiertas sin clientes (evita espera en frío), max-instances limita el total de cajas para no saturar la bodega/base de datos, y concurrency define cuántos clientes atiende a la vez cada cajero. DICCIONARIO: por defecto la concurrencia es 80 en consola o 80 multiplicado por las vCPU asignadas en gcloud y Terraform (con máximo 1000). Fuente: https://cloud.google.com/run/docs/configuring/concurrency"
     },
     {
       "tipo": "prediccion",
@@ -189,19 +190,20 @@
       ],
       "pista": "Cada petición crea un PDF pesado y abre SQL.",
       "error": {
-        "desde": 5,
+        "desde": 3,
         "hasta": 5,
-        "titulo": "Concurrencia extrema",
-        "detalle": "1000 peticiones agotan memoria."
+        "titulo": "Tope alto y concurrencia extrema",
+        "detalle": "500 cajas y 1000 hilos agotan memoria y SQL."
       },
       "arreglo": {
-        "titulo": "Bajar concurrencia y subir memoria",
-        "detalle": "Aísla peticiones pesadas con más memoria.",
+        "titulo": "Bajar tope, concurrencia y subir memoria",
+        "detalle": "Limita instancias a 25 y da 2 gigas por PDF.",
         "lineas": [
+          "  autoscaling.knative.dev/maxScale: '25'",
+          "spec:",
           "  containerConcurrency: 1",
           "  containers:",
-          "  - resources:",
-          "      limits: { memory: 2Gi }"
+          "  - resources: { limits: { memory: 2Gi } }"
         ]
       },
       "notas": "ESCENARIO: demuestra cuándo usar --concurrency 1: si tu código consume mucha CPU/RAM por solicitud o guarda estado global no seguro para hilos simultáneos, baja la concurrencia a 1 (o un número pequeño probado con pruebas de carga). DICCIONARIO: https://cloud.google.com/run/docs/configuring/concurrency"

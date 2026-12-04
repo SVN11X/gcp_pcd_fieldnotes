@@ -29,6 +29,7 @@
       "id": "c04-rutaexpress-e2e",
       "subtema": "Diseño completo",
       "caso": true,
+      "pasada": 1,
       "titular": "RutaExpress integra [[servicios]], Jobs, Direct VPC egress y Pub/Sub con menor privilegio",
       "servicios_2026": [
         {
@@ -94,25 +95,34 @@
       "tipo": "arbol_decision",
       "id": "c04-exam-decision-tree",
       "subtema": "Mapa de examen",
+      "pasada": 2,
       "titular": "Árbol rápido para elegir la opción correcta de [[Cloud Run]] en el examen",
       "arbol": {
-        "pregunta": "¿Es una tarea finita o script > 60 min?",
+        "pregunta": "¿Tarea finita o > 60 min?",
         "si": {
-          "respuesta": "Usa Cloud Run Job (o Array Job)",
-          "detalle": "Sale en 0 y escala tareas paralelas",
+          "respuesta": "Cloud Run Job / Array",
+          "detalle": "Sale en 0 y paraleliza",
           "icono": "task_alt"
         },
         "no": {
-          "pregunta": "¿El problema es latencia o saturación?",
+          "pregunta": "¿Latencia o saturación?",
           "si": {
-            "respuesta": "Ajusta min-instances o max-instances",
-            "detalle": "Frío vs tope para proteger bases",
+            "respuesta": "min o max-instances",
+            "detalle": "Frío vs tope de bases",
             "icono": "speed"
           },
           "no": {
-            "respuesta": "Usa --no-traffic + --tag + rollback",
-            "detalle": "Prueba URL aislada y revierte al 100 %",
-            "icono": "alt_route"
+            "pregunta": "¿Versión nueva sin riesgo?",
+            "si": {
+              "respuesta": "--no-traffic + --tag",
+              "detalle": "URL aislada y rollback",
+              "icono": "alt_route"
+            },
+            "no": {
+              "respuesta": "IAM, secretos o Direct VPC",
+              "detalle": "Menor privilegio y red",
+              "icono": "security"
+            }
           }
         }
       },
@@ -122,6 +132,7 @@
       "tipo": "anatomia_pregunta",
       "id": "c04-anatomy-cloudrun",
       "subtema": "Cómo leer enunciados",
+      "pasada": 2,
       "titular": "Tres frases del enunciado deciden la respuesta en preguntas de [[Cloud Run]]",
       "fuente": "Estilo examen oficial",
       "enunciado": "Your team deploys a private Cloud Run service that reads secrets rotated weekly and receives events from Pub/Sub without managing keys or connector VMs.",
@@ -161,6 +172,7 @@
       "tipo": "tabla",
       "id": "c04-exam-traps",
       "subtema": "Trampas frecuentes",
+      "pasada": 2,
       "titular": "Cuatro confusiones típicas del examen y la regla correcta para cada una",
       "encabezados": [
         "Trampa común",
@@ -194,6 +206,7 @@
     {
       "tipo": "prediccion",
       "id": "c04-final-predict",
+      "pasada": 2,
       "titular": "Si rev-02 falla al 10 %, ¿cómo vuelves atrás más rápido?",
       "consigna": "Piensa en las revisiones inmutables",
       "opciones": [
@@ -215,6 +228,7 @@
   "quiz": [
     {
       "id": "m05-c4-q1",
+      "pasada": 2,
       "titular": "¿Cómo conectas servicio público, Pub/Sub y receptor privado?",
       "resumen": "Un servicio público recibe órdenes y debe pasarlas a un servicio privado sin exponerlo a internet ni usar llaves JSON.",
       "claves": [
@@ -254,6 +268,7 @@
     },
     {
       "id": "m05-c4-q2",
+      "pasada": 2,
       "titular": "¿Cómo pruebas una revisión canaria con Redis y rollback?",
       "resumen": "Necesitas probar una versión nueva al 5 % leyendo Memorystore por IP privada sin VMs puente y poder revertir al instante.",
       "claves": [
@@ -293,8 +308,9 @@
     },
     {
       "id": "m05-c4-q3",
+      "pasada": 2,
       "titular": "¿Cómo resuelves un cierre de 90 minutos con error 504?",
-      "resumen": "Un script mensual tarda 90 minutos en procesar miles de entregas y falla al llegar a 60 minutos en un Service HTTP.",
+      "resumen": "Un script nocturno tarda 90 minutos en procesar miles de entregas y falla al llegar a 60 minutos en un Service HTTP.",
       "claves": [
         "90 minutes",
         "504 error",

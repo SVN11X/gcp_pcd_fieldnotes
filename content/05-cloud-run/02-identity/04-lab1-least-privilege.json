@@ -1,6 +1,7 @@
 {
   "titulo": "Lab 1: Menor privilegio",
   "icono": "terminal",
+  "pasada": 1,
   "meta": "cerrar un servicio público y limitar el invocador a un solo servicio",
   "notas": "BLOQUE 4: recorre paso a paso el Lab 1 oficial (Implementing Least Privilege IAM Policy Bindings) con comandos actualizados y advertencia sobre llaves JSON.",
   "terminos": [
@@ -16,9 +17,23 @@
       "subtema": "Laboratorio guiado",
       "titular": "En el [[Lab 1]] aseguras un servicio de cobros expuesto por error",
       "visual": {
-        "imagen": "assets/photos/collected/gcp-docs-cloud-shell-editor.png",
-        "ajuste": "contener",
-        "leyenda": "Todo el laboratorio corre desde Cloud Shell con gcloud CLI."
+        "flujo": [
+          {
+            "texto": "1. billing-service abierto",
+            "nota": "Inicia expuesto a allUsers.",
+            "icono": "public"
+          },
+          {
+            "texto": "2. Cerrar anónimos",
+            "nota": "Usa --no-allow-unauthenticated.",
+            "icono": "lock"
+          },
+          {
+            "texto": "3. Invoker acotado",
+            "nota": "Solo para billing-service.",
+            "icono": "verified_user"
+          }
+        ]
       },
       "pasos": [
         {
@@ -89,13 +104,13 @@
       },
       "arreglo": {
         "titulo": "Quitar arriba y dar abajo",
-        "detalle": "Con --role=roles/run.invoker acotado solo a billing-service.",
+        "detalle": "Quita primero el enlace de $PROJECT_ID y acota roles/run.invoker a billing-service.",
         "lineas": [
-          "FLAGS=\"--member=$SA --role=$INVOKER\"",
-          "gcloud projects \\",
-          "  remove-iam-policy-binding $ID $FLAGS",
           "gcloud run services \\",
-          "  add-iam-policy-binding billing $FLAGS"
+          "  add-iam-policy-binding billing-service \\",
+          "  --region=$REGION --project=$PROJECT_ID \\",
+          "  --member=\"serviceAccount:$SA_EMAIL\" \\",
+          "  --role=roles/run.invoker"
         ]
       },
       "notas": "ESCENARIO: este es el corazón del Lab 1. En cuanto quitas el enlace del proyecto y lo pones solo en billing-service, la llamada a billing-service sigue entrando y la llamada a billing-service-2 falla por permisos."
@@ -105,6 +120,7 @@
       "id": "c02-lab1-impersonation",
       "subtema": "Buena práctica 2026",
       "mas_alla": true,
+      "pasada": 2,
       "titular": "El lab exporta [[key.json]] por práctica, pero en producción usa cuentas adjuntas o impersonación",
       "etiqueta_actual": "Llave JSON (solo didáctica)",
       "etiqueta_propuesta": "Sin llaves (estándar vigente)",

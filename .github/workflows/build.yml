@@ -28,6 +28,18 @@ jobs:
         run: python -m pip install python-pptx lxml pypdf fonttools pillow jsonschema
       - name: Check content
         run: python scripts/build_decks.py --check
+      - name: Static content quality lint
+        env:
+          GCP_PPTX_TEMPLATE: ${{ github.workspace }}/gcp-pptx-template
+        run: |
+          python scripts/lint_deck.py --warn-only
+          for dir in content/[0-9][0-9]-*/; do
+            name=$(basename "$dir")
+            case "$name" in
+              00-overview|01-foundations|02-orchestration|03-functions|04-containers) ;;
+              *) python scripts/lint_deck.py --deck "$name" ;;
+            esac
+          done
       - name: Build and lint every deck
         env:
           GCP_PPTX_TEMPLATE: ${{ github.workspace }}/gcp-pptx-template

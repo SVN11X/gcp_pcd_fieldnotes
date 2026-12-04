@@ -1,16 +1,33 @@
 {
   "titulo": "Servicios y trabajos",
   "icono": "cloud",
-  "meta": "distinguir cuándo usar un Cloud Run Service y cuándo un Cloud Run Job",
-  "notas": "BLOQUE 1: abre el Capítulo 1 presentando el caso RutaExpress y los dos modelos de ejecución de Cloud Run: Services y Jobs.",
+  "pasada": 1,
+  "meta": "entender los fundamentos Nivel 0 y distinguir Cloud Run Service de Cloud Run Job",
+  "notas": "BLOQUE 1: abre el Capítulo 1 con el mini-bloque Nivel 0 de analogías cotidianas antes de presentar el caso RutaExpress y los dos modelos de ejecución (Services y Jobs).",
   "terminos": [
     {
       "termino": "Cloud Run",
       "definicion": "Plataforma sin servidores que ejecuta contenedores sin administrar infraestructura."
     },
     {
+      "termino": "imagen",
+      "definicion": "Paquete inmutable con tu código, librerías y sistema listos para ejecutar."
+    },
+    {
+      "termino": "contenedor",
+      "definicion": "Caja aislada en ejecución creada a partir de una imagen."
+    },
+    {
+      "termino": "TLS",
+      "definicion": "Protocolo que cifra el tráfico web detrás del candado HTTPS."
+    },
+    {
       "termino": "HTTPS",
       "definicion": "Protocolo web cifrado que protege los datos en tránsito entre cliente y servidor."
+    },
+    {
+      "termino": "código de salida",
+      "definicion": "Número que entrega un programa al terminar: 0 es éxito y otro valor es fallo."
     },
     {
       "termino": "TCP",
@@ -22,6 +39,178 @@
     }
   ],
   "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-level0-containers",
+      "subtema": "Nivel 0: Contenedores",
+      "titular": "Una [[imagen]] es la receta sellada y el [[contenedor]] es la lonchera lista",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "1. Imagen (receta)",
+            "nota": "Código y librerías en foto fija.",
+            "icono": "inventory_2"
+          },
+          {
+            "texto": "2. Contenedor (lonchera)",
+            "nota": "Corre igual en local o nube.",
+            "icono": "deployed_code"
+          },
+          {
+            "texto": "3. Sin servidores",
+            "nota": "Google gestiona las máquinas.",
+            "icono": "cloud"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Empaque portátil",
+          "detalle": "Evita el clásico fallo de en mi máquina sí funciona."
+        },
+        {
+          "titulo": "Aislamiento limpio",
+          "detalle": "Cada lonchera lleva sus propias versiones y librerías."
+        },
+        {
+          "titulo": "Cero administración",
+          "detalle": "Sin servidores significa sin parches ni VMs que cuidar."
+        }
+      ],
+      "notas": "ESCENARIO: Nivel 0 para quien empieza desde cero. Imagina una receta sellada (imagen) y la lonchera lista que preparas con ella (contenedor). Sin servidores no significa que no existan máquinas físicas, sino que Google las enciende, actualiza y apaga por ti."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-level0-service-instance",
+      "subtema": "Nivel 0: Servicio vs Instancia",
+      "titular": "El [[Servicio]] es la dirección fija y cada [[instancia]] es un mesero activo",
+      "etiqueta_actual": "Servicio (dirección fija)",
+      "etiqueta_propuesta": "Instancia (mesero vivo)",
+      "criterios": [
+        {
+          "criterio": "Qué representa",
+          "actual": "Nombre y URL web que no cambian",
+          "propuesta": "Un contenedor atendiendo pedidos",
+          "delta": "1 URL, N cajas",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Cuando hay fila",
+          "actual": "La dirección sigue siendo la misma",
+          "propuesta": "Entran más meseros en paralelo",
+          "delta": "Escala solo",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "De madrugada",
+          "actual": "Sigue existiendo sin cobrar",
+          "propuesta": "Los meseros salen a descansar",
+          "delta": "Escala a cero",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: analogía del restaurante. El Servicio es la dirección de la calle y el rótulo del local, que nunca cambian. Las instancias son los meseros: si llegan 100 comensales entran varios meseros; si no hay nadie a las 3 a. m., no queda ningún mesero cobrando turno."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-level0-proxy-8080",
+      "subtema": "Nivel 0: Proxy y puerto",
+      "titular": "El [[proxy]] revisa el candado TLS y pasa el pedido al puerto 8080",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Cliente web (HTTPS)",
+            "nota": "Viaja cifrado con candado TLS.",
+            "icono": "lock"
+          },
+          {
+            "texto": "Proxy frontal",
+            "nota": "El guardia abre el sobre afuera.",
+            "icono": "security"
+          },
+          {
+            "texto": "Tu app en :8080",
+            "nota": "Recibe tráfico en ventanilla 8080.",
+            "icono": "deployed_code"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Candado automático",
+          "detalle": "Google gestiona el certificado TLS sin configurarlo."
+        },
+        {
+          "titulo": "Ventanilla interna 8080",
+          "detalle": "Un puerto es la puerta numérica donde escucha tu app."
+        },
+        {
+          "titulo": "Sin trabajo duplicado",
+          "detalle": "Tu código atiende HTTP simple sin gestionar llaves."
+        }
+      ],
+      "notas": "ESCENARIO: analogía del guardia en la entrada de un edificio. El visitante entrega un sobre sellado con candado (HTTPS/TLS). El guardia valida y abre el sobre en recepción (proxy) y entrega la hoja lista por la ventanilla interna número 8080 a tu programa."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-level0-exit-zero",
+      "subtema": "Nivel 0: Código de salida",
+      "titular": "Salir con [[código 0]] en un trabajo significa que terminó sin errores",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Tarea ejecuta lote",
+            "nota": "Procesa archivos hasta acabar.",
+            "icono": "task_alt"
+          },
+          {
+            "texto": "Sale en 0 (éxito)",
+            "nota": "Sistema marca trabajo completo.",
+            "icono": "check_circle"
+          },
+          {
+            "texto": "Sale != 0 (fallo)",
+            "nota": "Avisa error para reintentar.",
+            "icono": "warning"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Convención universal",
+          "detalle": "En sistemas, código de salida 0 significa éxito."
+        },
+        {
+          "titulo": "Cualquier otro número",
+          "detalle": "Un 1 o distinto de 0 indica que algo falló."
+        },
+        {
+          "titulo": "Reintento automático",
+          "detalle": "Cloud Run reintenta tareas si devuelven error."
+        }
+      ],
+      "notas": "ESCENARIO: aclara desde cero qué significa que un comando o Job salga en 0 (exit code 0). Cuando cualquier programa termina en Linux, devuelve un número al sistema: 0 quiere decir todo salió bien, mientras que 1, 2 o cualquier número distinto de 0 avisa un error."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-level0-predict",
+      "titular": "Antes del clic: de madrugada no entra ningún cliente. ¿Cuántas instancias pagas?",
+      "consigna": "Aplica la analogía de los meseros del Nivel 0",
+      "opciones": [
+        {
+          "texto": "Siempre pagas al menos dos máquinas"
+        },
+        {
+          "texto": "Cero instancias activas por defecto",
+          "correcta": true
+        },
+        {
+          "texto": "Una instancia por cada archivo"
+        }
+      ],
+      "explicacion": "Sin configuraciones extra, Cloud Run escala a cero instancias cuando no hay tráfico y no cobra CPU en reposo.",
+      "notas": "ESCENARIO: verificación rápida tras el bloque Nivel 0 antes de entrar en el caso conductor RutaExpress."
+    },
     {
       "tipo": "concepto_visual",
       "id": "c01-rutaexpress-intro",

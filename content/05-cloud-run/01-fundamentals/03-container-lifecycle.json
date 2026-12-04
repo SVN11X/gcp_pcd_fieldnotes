@@ -1,6 +1,7 @@
 {
   "titulo": "Ciclo de vida",
   "icono": "autorenew",
+  "pasada": 1,
   "meta": "seguir los cinco estados de un contenedor y su facturación real",
   "notas": "BLOQUE 3: utiliza la mecánica nueva ciclo_contenedor junto con codigo_paso, linea_instancias y antes_despues para enseñar el ciclo completo de un contenedor.",
   "terminos": [
@@ -108,6 +109,7 @@
       "titular": "Las sondas en [[YAML]] confirman cuándo el contenedor está listo para recibir tráfico",
       "archivo": "service.yaml",
       "lineas": [
+        "# Chequeo automatico: avisa si tu app esta lista",
         "spec:",
         "  containers:",
         "  - image: us-central1-docker.pkg.dev/ruta/app:v2",
@@ -122,20 +124,20 @@
       ],
       "focos": [
         {
-          "desde": 4,
-          "hasta": 5,
+          "desde": 5,
+          "hasta": 6,
           "titulo": "Puerto de escucha",
           "detalle": "Abre el puerto 8080 solo cuando la app ya cargó dependencias."
         },
         {
-          "desde": 6,
-          "hasta": 8,
+          "desde": 7,
+          "hasta": 9,
           "titulo": "Sonda de arranque",
           "detalle": "Startup probe bloquea tráfico hasta responder HTTP 200."
         },
         {
-          "desde": 9,
-          "hasta": 11,
+          "desde": 10,
+          "hasta": 12,
           "titulo": "Sonda de vida",
           "detalle": "Liveness probe reinicia la instancia si se queda colgada."
         }
@@ -201,6 +203,7 @@
       "titular": "Atrapar la señal [[SIGTERM]] da 10 segundos para cerrar conexiones sin errores",
       "archivo": "app.py",
       "lineas": [
+        "# Aviso de cierre en 10 s antes de apagar la luz",
         "import signal, sys",
         "def cerrar_limpio(signum, frame):",
         "    db_pool.close()",
@@ -211,20 +214,20 @@
       ],
       "focos": [
         {
-          "desde": 2,
-          "hasta": 3,
+          "desde": 3,
+          "hasta": 4,
           "titulo": "Cerrar base de datos",
           "detalle": "Libera descriptores y sockets antes que el servidor los bloquee."
         },
         {
-          "desde": 4,
-          "hasta": 5,
+          "desde": 5,
+          "hasta": 6,
           "titulo": "Vaciar buffers y log",
           "detalle": "Envía telemetría pendiente y deja rastro para depurar."
         },
         {
-          "desde": 7,
-          "hasta": 7,
+          "desde": 8,
+          "hasta": 8,
           "titulo": "Capturar señal",
           "detalle": "Sin manejador, Cloud Run detiene el proceso al instante."
         }

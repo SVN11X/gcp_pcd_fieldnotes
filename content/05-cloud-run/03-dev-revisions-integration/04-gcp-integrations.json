@@ -1,16 +1,33 @@
 {
   "titulo": "Integraciones en Google Cloud",
   "icono": "hub",
+  "pasada": 1,
   "meta": "conectar Cloud Run a Memorystore, Cloud SQL y Pub/Sub con buenas prácticas",
   "notas": "BLOQUE 4: cubre Memorystore (Direct VPC egress vigente sin Cloud Run Integrations), Cloud SQL (100 conexiones por instancia) y Pub/Sub (Push, Pull, ordering y emulador).",
   "terminos": [
+    {
+      "termino": "RAM",
+      "definicion": "Memoria principal rápida y volátil del servidor donde corre el caché."
+    },
+    {
+      "termino": "Proxy Unix",
+      "definicion": "Conector local integrado que cifra el túnel hacia Cloud SQL mediante socket Unix."
+    },
     {
       "termino": "Pub/Sub",
       "definicion": "Servicio de mensajería asíncrona que desacopla emisores de receptores."
     },
     {
+      "termino": "base64",
+      "definicion": "Codificación de texto que envuelve datos binarios para enviarlos dentro de JSON."
+    },
+    {
       "termino": "ACK",
       "definicion": "Confirmación de que un mensaje se procesó bien para no reintentarlo."
+    },
+    {
+      "termino": "backpressure",
+      "definicion": "Regulación del ritmo de lectura para no saturar un receptor lento."
     },
     {
       "termino": "ordering key",
@@ -25,8 +42,23 @@
       "caso": true,
       "titular": "Conecta Cloud Run a [[Memorystore]] en caché privada usando Direct VPC egress",
       "visual": {
-        "imagen": "assets/photos/collected/unsplash-server-rack-with-blinking-green-lights.jpg",
-        "leyenda": "RutaExpress consulta rutas frecuentes en Redis o Valkey por IP interna."
+        "flujo": [
+          {
+            "texto": "1. Cloud Run",
+            "nota": "Pide REDISHOST y REDISPORT.",
+            "icono": "cloud"
+          },
+          {
+            "texto": "2. Direct VPC egress",
+            "nota": "Ruta privada directa en VPC.",
+            "icono": "bolt"
+          },
+          {
+            "texto": "3. Memorystore (RAM)",
+            "nota": "Caché Redis o Valkey en RAM.",
+            "icono": "memory"
+          }
+        ]
       },
       "pasos": [
         {
@@ -168,6 +200,7 @@
       "id": "c03-pubsub-ordering-eod",
       "subtema": "Orden vs volumen",
       "mas_alla": true,
+      "pasada": 2,
       "titular": "Activa [[ordering key]] solo si la secuencia importa, o apágalo para máximo volumen",
       "escenario": "Dos suscripciones reciben precios bursátiles con marca temporal hacia memoria.",
       "candidatos": [

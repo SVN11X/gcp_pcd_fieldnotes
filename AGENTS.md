@@ -118,3 +118,17 @@ If your tool supports skills, load these when the task touches their topic: repo
 - Inspect deck structure and slides with `python scripts/inspect_deck.py --deck <mazo> --index`, `--slide <id|num>`, or `--grep "..."`.
 - Run static content checks before building PPTX with `python scripts/lint_deck.py --deck <mazo>` (or `build_decks.py --lint`).
 <!-- tooling:end -->
+
+<!-- quality-rules:start -->
+## Reglas de Calidad, Pedagogía y Anti-Regresión
+- Pedagogía Nivel 0: todo módulo abre con un mini-bloque de fundamentos con analogías cotidianas antes de mostrar YAML, bash o arquitectura avanzada. Ningún término técnico nuevo aparece sin explicación previa o nota al pie, y si se menciona `exit code 0` ("sale en 0"), explicar que significa "terminó sin errores".
+- Dos niveles de lectura: etiquetar cada lámina o bloque como `Pasada 1` (esencial) o `Pasada 2` (profundización o examen) y estimar tiempos por capítulo en la agenda.
+- Coherencia visual estricta: prohibido usar fotos de stock que contradigan el concepto técnico (ej. discos duros para caché en RAM) o capturas de consola con más de 18 meses, en estado `PREVIEW` o de otro recurso (ej. Job explicando Service). Para red, IAM o flujo de tráfico usar siempre diagramas estructurados (`visual.flujo`, `flujo_eventos`, `maqueta`).
+- Coherencia numérica y técnica: si un título dice "cuatro pasos" o "cinco reglas", la lista o tabla debe tener esa cantidad exacta. Si una lámina de bug señala dos causas, la solución debe corregir ambas.
+- Comandos y banco: verificar sintaxis exacta de `gcloud` (espacios, `--`, regiones reales como `us-central1` o `asia-southeast1`) y corregir typos OCR heredados antes de usar preguntas.
+- Bloques bash y variables: toda línea seguida de continuación (`--...`) debe terminar en `\`, prohibido `\` en la última línea de comando y prohibido abreviar o renombrar `$VAR` entre ejemplo con error y solución.
+- Ortografía y `En corto`: cero palabras pegadas (ES/EN) o truncadas al inicio, y `En corto` debe coincidir en frecuencia y cifras clave con el enunciado en inglés.
+- Geometría `.pptx` sin truncamientos: respetar el ancho de pestañas en maquetas, pills de comandos y encabezados para evitar `…`, `...` o solapamientos.
+- Contexto adelantado para principiantes: si un código usa un servicio de Google Cloud que se explicará a fondo en un capítulo posterior (ej. Pub/Sub en Identidad), agregar una nota de 1 línea antes o junto al código.
+- Cero spoilers en quizzes y retos: separar pregunta/reto y respuesta en láminas distintas sin revelar respuestas ni tapar letras (`A`-`D`) en PDF. Si la guía promete frases clave marcadas, cada quiz debe llevar `claves`. Detalle completo en `docs/specs/deck-sources.md`.
+<!-- quality-rules:end -->
