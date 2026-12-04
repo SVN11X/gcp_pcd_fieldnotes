@@ -42,8 +42,27 @@ The local model (Ollama qwen3.5:4b) classified the 26 unplaced questions that me
 
 Chapters 2 to 4 follow the plan written for them, plus 303, 199 and 188, which the research for chapters 3 and 4 verified as fitting. 361 shows the verified answer A, with the bank's D marked in amber. Chapter 5 has no fitting bank question: by the owner's choice it uses own exam style questions, and 151 and 301 stay for module 08. The HipLocal case questions 43, 47, 49 and 187 go to the cross-module deck. 107 and 336 wait for module 09 (APIs), 139 for module 04, 328 for module 07, and 157 for module 05.
 
-## Not placed yet (105 questions)
+## Module 04, Developing Containerized Applications on Google Cloud (18 questions)
 
-To be placed when their module is written: container tooling (module 04), Pub/Sub details and Cloud Run (modules 05 and 08), Gemini (module 06), GKE objects (module 07), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches.
+| Chapter | Bank numbers |
+|---|---|
+| 1. Contenedores en la nube | 15, 139, 158, 174, 213, 219, 247, 253, 348, own m04-c1-q1 |
+| 2. Plataformas de ejecución | 151, 309, 357, 363, 364, own m04-c2-q1 |
+| 3. Integración y examen | own m04-c3-q1 to m04-c3-q2 |
 
-12, 14, 15, 20, 40, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 88, 94, 97, 106, 107, 111, 113, 116, 131, 135, 139, 143, 146, 151, 153, 155, 157, 158, 166, 167, 168, 169, 171, 174, 175, 177, 178, 180, 186, 187, 189, 192, 194, 197, 198, 203, 204, 207, 209, 211, 213, 215, 217, 219, 222, 224, 225, 236, 239, 240, 246, 247, 253, 256, 258, 261, 265, 271, 275, 276, 277, 280, 281, 291, 294, 301, 305, 306, 307, 309, 317, 320, 324, 328, 331, 336, 343, 347, 348, 357, 362, 363, 364, 372, 375, 376.
+## Module 05, Developing Applications with Cloud Run on Google Cloud: Fundamentals (22 questions)
+
+| Chapter | Bank numbers |
+|---|---|
+| 1. Fundamentos de Cloud Run | 204, 301, own m05-c1-q1 to m05-c1-q2 |
+| 2. Identidad y autenticación | 215, 256, 343, own m05-c2-q1 to m05-c2-q2 |
+| 3. Desarrollo, revisiones e integración | 88, 94, 135, 197, 217, 271, 275, 276, 306, 320 |
+| 4. Repaso integrador RutaExpress | own m05-c4-q1 to m05-c4-q3 |
+
+261 is an OCR duplicate of 275 with typos ("Project IWhen"), so only 275 is placed. Both 271 (ordering key enabled) and 276 (high volume without ordering or exactly-once delivery) are placed to contrast the two exam variants. Advanced Cloud Run questions 153, 155, 157, 225 and 331 are reserved for module 08, and 305 waits for module 09, by the owner's choice.
+
+## Not placed yet (76 questions)
+
+To be placed when their module is written: Gemini (module 06), GKE objects (module 07), advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicate 261).
+
+12, 14, 20, 40, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 97, 106, 107, 111, 113, 116, 131, 143, 146, 153, 155, 157, 166, 167, 168, 169, 171, 175, 177, 178, 180, 186, 187, 189, 192, 194, 198, 203, 207, 209, 211, 222, 224, 225, 236, 239, 240, 246, 258, 261, 265, 277, 280, 281, 291, 294, 305, 307, 317, 324, 328, 331, 336, 347, 362, 372, 375, 376.

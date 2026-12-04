@@ -12,3 +12,7 @@ Things taken as true without confirmation. Review the open ones in every pull re
 | 2026-11-30 | The study minutes per slide type that place the pauses are estimates, not measurements. | Claude Code | Module 02 deck | open |
 | 2026-11-30 | The running case Comanda is fictional and avoids flower shops, because bank question 279 uses one. | Claude Code | Module 02 deck | open |
 | 2026-11-30 | Pub/Sub detail questions go to module 05 (owner's answer, 2026-11-30). | Claude Code | Module 02 deck | confirmed |
+| 2026-12-03 | Question 261 is skipped as an OCR duplicate of 275 ("Project IWhen" vs 275's cleaner wording). | Antigravity | Module 05 deck | open |
+| 2026-12-03 | Advanced Cloud Run questions 153, 155, 157, 225 and 331 wait for module 08, and 305 waits for module 09 (owner's answer, 2026-12-03). | Antigravity | Module 05 deck | confirmed |
+| 2026-12-03 | The running case RutaExpress is fictional and used only to teach Cloud Run services, jobs, IAM and events (owner's answer, 2026-12-03). | Antigravity | Module 05 deck | confirmed |
+| 2026-12-03 | Module 05 discards deprecated tools and flags (gcr.io, --platform managed, Cloud Run Integrations, Cloud Source Repositories, Serverless VPC Access as primary default) in favor of current official Google Cloud documentation (Artifact Registry, Direct VPC egress, request-based vs instance-based billing, sidecars, impersonation). | Antigravity | Module 05 deck | confirmed |
