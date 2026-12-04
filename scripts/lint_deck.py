@@ -67,9 +67,16 @@ BAD_REGION_RE = re.compile(
 SPANISH_NUMBERS = {"dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7}
 TITLE_COUNT_RE = re.compile(
     r"\b(dos|tres|cuatro|cinco|seis|siete|[2-7])\s+"
-    r"(reglas|pasos|l[ií]mites|banderas|palancas|claves|ideas|estados|confusiones|frases|pilares|capas|niveles|respuestas|criterios)\b",
+    r"(reglas|pasos|l[ií]mites|banderas|palancas|claves|ideas|estados|confusiones|frases|pilares|capas|niveles|respuestas|criterios|preguntas)\b",
     re.IGNORECASE,
 )
+AGENT_LAYER_LABELS = {
+    "entrada": "entrada",
+    "razonamiento": "razonamiento",
+    "herramienta": "herramienta",
+    "gobernanza": "gobernanza",
+    "operacion": "operación",
+}
 ITEM_LIST_KEY = {
     "tabla": "filas",
     "concepto_visual": "pasos",
@@ -506,18 +513,58 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
             elif t_id not in all_ids:
                 errors.append(f"{where}: id '{t_id}' inexistente en {deck_dir.name}")
 
-        # 8. Title item-count coherence
+        # 8. Title item-count coherence + card/architecture integrity
         clean_title = _clean_label(str(lam.get("titular") or ""))
-        list_key = ITEM_LIST_KEY.get(tipo)
-        if list_key and isinstance(lam.get(list_key), list):
-            actual_count = len(lam[list_key])
+        if tipo == "arbol_decision" and isinstance(lam.get("arbol"), dict):
+            def _tree_counts(node: dict[str, Any]) -> tuple[int, int]:
+                if "respuesta" in node:
+                    return 0, 1
+                q_si, l_si = _tree_counts(node.get("si") or {})
+                q_no, l_no = _tree_counts(node.get("no") or {})
+                return 1 + q_si + q_no, l_si + l_no
+
+            q_cnt, l_cnt = _tree_counts(lam["arbol"])
             for m in TITLE_COUNT_RE.finditer(clean_title):
                 tok = m.group(1).lower()
+                noun = m.group(2).lower()
                 expected_count = SPANISH_NUMBERS.get(tok) or int(tok)
-                if expected_count != actual_count:
-                    warnings.append(
-                        f"{where}: titular menciona '{m.group(0)}' ({expected_count}) pero '{list_key}' tiene {actual_count} elementos"
+                actual_tree = l_cnt if noun == "respuestas" else q_cnt
+                if expected_count != actual_tree:
+                    errors.append(
+                        f"{where}: titular menciona '{m.group(0)}' ({expected_count}) pero el árbol tiene {actual_tree} {noun}"
                     )
+        else:
+            list_key = ITEM_LIST_KEY.get(tipo)
+            if list_key and isinstance(lam.get(list_key), list):
+                actual_count = len(lam[list_key])
+                for m in TITLE_COUNT_RE.finditer(clean_title):
+                    tok = m.group(1).lower()
+                    expected_count = SPANISH_NUMBERS.get(tok) or int(tok)
+                    if expected_count != actual_count:
+                        warnings.append(
+                            f"{where}: titular menciona '{m.group(0)}' ({expected_count}) pero '{list_key}' tiene {actual_count} elementos"
+                        )
+
+        if tipo == "anatomia_agente":
+            for k_p, pieza in enumerate(lam.get("piezas") or [], 1):
+                rol = " ".join(str(pieza.get("rol") or "").strip().lower().split())
+                capa_lbl = AGENT_LAYER_LABELS.get(str(pieza.get("capa") or "").strip(), "")
+                if rol and capa_lbl and rol == capa_lbl:
+                    errors.append(f"{where}: piezas[{k_p - 1}].rol ('{pieza.get('rol')}') repite la etiqueta de capa '{capa_lbl}'")
+        elif tipo in ("tarjetas", "riesgos"):
+            for k_t, card in enumerate(lam.get("tarjetas") or [], 1):
+                t_norm = " ".join(str(card.get("titulo") or "").strip().lower().split())
+                e_norm = " ".join(str(card.get("etiqueta") or "").strip().lower().split())
+                if t_norm and e_norm and t_norm == e_norm:
+                    errors.append(f"{where}: tarjetas[{k_t - 1}] repite texto idéntico en título y etiqueta ('{card.get('titulo')}')")
+        elif tipo == "arquitectura" and not (lam.get("servicios_2026") or []):
+            zonas = lam.get("zonas")
+            if not isinstance(zonas, list) or not zonas:
+                errors.append(f"{where}: arquitectura sin 'servicios_2026' ni 'zonas' pobladas")
+            else:
+                for zi, z in enumerate(zonas, 1):
+                    if not isinstance(z, dict) or not z.get("servicios"):
+                        errors.append(f"{where}: zonas[{zi - 1}] carece de 'servicios' (revisa si usaste 'nodos' por error)")
 
         # 9. Stray anomalous numbers in slide titles
         for m in STRAY_TITLE_NUM_RE.finditer(clean_title):
