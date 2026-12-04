@@ -1,0 +1,334 @@
+{
+  "notas_portadilla": "PORTADILLA: Repaso integrador RutaExpress. ESCENARIO: en este capítulo final unirás las piezas de los tres submódulos en la arquitectura completa de RutaExpress, entrenarás decisiones rápidas de examen y practicarás con escenarios integradores.",
+  "terminos": [
+    {
+      "termino": "rollback",
+      "definicion": "Reversión rápida del tráfico hacia una revisión anterior que ya estaba validada."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "mapa_progreso",
+      "titular": "Bloque 1 de 2: Diseño completo y simulacro de examen",
+      "bloques": [
+        {
+          "titulo": "Diseño global",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Simulacro",
+          "icono": "quiz"
+        }
+      ],
+      "actual": 1,
+      "meta": "conectar seguridad, escalado, revisiones e integraciones en un diseño completo",
+      "notas": "ESCENARIO: bloque integrador para cerrar el módulo 05."
+    },
+    {
+      "tipo": "arquitectura",
+      "id": "c04-rutaexpress-e2e",
+      "subtema": "Diseño completo",
+      "caso": true,
+      "titular": "RutaExpress integra [[servicios]], Jobs, Direct VPC egress y Pub/Sub con menor privilegio",
+      "servicios_2026": [
+        {
+          "servicio": "Cloud Run API",
+          "funcion_cotidiana": "Portal web puerto 8080",
+          "icon_type": "core",
+          "icon_id": "cloud-run",
+          "zona": "1. Entrada"
+        },
+        {
+          "servicio": "Direct VPC",
+          "funcion_cotidiana": "Salida sin VMs puente",
+          "icon_type": "category",
+          "icon_id": "networking",
+          "zona": "1. Entrada"
+        },
+        {
+          "servicio": "Cuentas IAM",
+          "funcion_cotidiana": "Gafete dedicado único",
+          "icon_type": "category",
+          "icon_id": "security-identity",
+          "zona": "2. Identidad"
+        },
+        {
+          "servicio": "Secret Manager",
+          "funcion_cotidiana": "Volumen rotado",
+          "icon_type": "category",
+          "icon_id": "security-identity",
+          "zona": "2. Identidad"
+        },
+        {
+          "servicio": "Pub/Sub Push",
+          "funcion_cotidiana": "Eventos OIDC privados",
+          "icon_type": "category",
+          "icon_id": "data-analytics",
+          "zona": "3. Eventos"
+        },
+        {
+          "servicio": "Cloud Run Job",
+          "funcion_cotidiana": "Cierre lotes 2a gen",
+          "icon_type": "core",
+          "icon_id": "cloud-run",
+          "zona": "3. Eventos"
+        },
+        {
+          "servicio": "Memorystore",
+          "funcion_cotidiana": "Caché Redis en VPC",
+          "icon_type": "category",
+          "icon_id": "databases",
+          "zona": "4. Datos"
+        },
+        {
+          "servicio": "Cloud SQL",
+          "funcion_cotidiana": "Pool por IP privada",
+          "icon_type": "core",
+          "icon_id": "cloud-sql",
+          "zona": "4. Datos"
+        }
+      ],
+      "notas": "ESCENARIO: recorre de izquierda a derecha toda la plataforma RutaExpress. Cada capa corresponde a lo aprendido en los capítulos 1, 2 y 3. Pregunta al estudiante qué papel cumple cada pieza antes de avanzar."
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c04-exam-decision-tree",
+      "subtema": "Mapa de examen",
+      "titular": "Árbol rápido para elegir la opción correcta de [[Cloud Run]] en el examen",
+      "arbol": {
+        "pregunta": "¿Es una tarea finita o script > 60 min?",
+        "si": {
+          "respuesta": "Usa Cloud Run Job (o Array Job)",
+          "detalle": "Sale en 0 y escala tareas paralelas",
+          "icono": "task_alt"
+        },
+        "no": {
+          "pregunta": "¿El problema es latencia o saturación?",
+          "si": {
+            "respuesta": "Ajusta min-instances o max-instances",
+            "detalle": "Frío vs tope para proteger bases",
+            "icono": "speed"
+          },
+          "no": {
+            "respuesta": "Usa --no-traffic + --tag + rollback",
+            "detalle": "Prueba URL aislada y revierte al 100 %",
+            "icono": "alt_route"
+          }
+        }
+      },
+      "notas": "ESCENARIO: guía visual de bolsillo para descartar distractores en segundos durante el examen."
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c04-anatomy-cloudrun",
+      "subtema": "Cómo leer enunciados",
+      "titular": "Tres frases del enunciado deciden la respuesta en preguntas de [[Cloud Run]]",
+      "fuente": "Estilo examen oficial",
+      "enunciado": "Your team deploys a private Cloud Run service that reads secrets rotated weekly and receives events from Pub/Sub without managing keys or connector VMs.",
+      "pistas": [
+        {
+          "frase": "private Cloud Run service",
+          "nota": "Usa --no-allow-unauthenticated y roles/run.invoker en el servicio."
+        },
+        {
+          "frase": "reads secrets rotated weekly",
+          "nota": "Monta Secret Manager como volumen :latest con secretAccessor."
+        },
+        {
+          "frase": "without managing keys or connector VMs",
+          "nota": "Usa cuenta adjunta OIDC en Pub/Sub Push y Direct VPC egress."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Use --no-allow-unauthenticated, Pub/Sub Push with OIDC, Secret Manager volumes, and Direct VPC egress."
+        },
+        {
+          "letra": "B",
+          "texto": "Export a JSON service account key, store it in an env var, and add a Serverless VPC Access connector."
+        },
+        {
+          "letra": "C",
+          "texto": "Deploy with --allow-unauthenticated and grant Project-level roles/run.invoker."
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "Combina cierre IAM en el servicio, OIDC sin llaves para Pub/Sub Push, secretos montados como volumen con :latest y Direct VPC egress sin VMs puente.",
+      "notas": "ESCENARIO: entrena la lectura estratégica: subraya primero las restricciones (privado, rotación semanal, sin llaves ni VMs puente) antes de leer las 4 alternativas."
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-exam-traps",
+      "subtema": "Trampas frecuentes",
+      "titular": "Cuatro confusiones típicas del examen y la regla correcta para cada una",
+      "encabezados": [
+        "Trampa común",
+        "Por qué falla",
+        "Regla vigente"
+      ],
+      "filas": [
+        [
+          "Subir min-instances en pico",
+          "Solo evita frío inicial",
+          "Sube --max-instances si satura"
+        ],
+        [
+          "Exportar key.json a secretos",
+          "Crea llaves fijas riesgosas",
+          "Cuenta adjunta o impersonación"
+        ],
+        [
+          "Dar invoker al proyecto",
+          "Se hereda a servicios vecinos",
+          "Asigna invoker por servicio"
+        ],
+        [
+          "Usar Push en backend lento",
+          "Desborda si llegan ráfagas",
+          "Usa Pull con 1 suscripción"
+        ]
+      ],
+      "notas": "ESCENARIO: última revisión rápida antes de las tres preguntas integradoras finales del módulo 05."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-final-predict",
+      "titular": "Si rev-02 falla al 10 %, ¿cómo vuelves atrás más rápido?",
+      "consigna": "Piensa en las revisiones inmutables",
+      "opciones": [
+        {
+          "texto": "Recompilar el contenedor en Cloud Build"
+        },
+        {
+          "texto": "Devolver 100 % tráfico a rev-01",
+          "correcta": true
+        },
+        {
+          "texto": "Borrar el servicio y recrearlo"
+        }
+      ],
+      "explicacion": "Como rev-01 sigue inmutable en Cloud Run, el rollback consiste solo en enrutar el 100 % hacia ella con update-traffic.",
+      "notas": "ESCENARIO: cierra el entrenamiento antes de pasar al quiz final."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "m05-c4-q1",
+      "titular": "¿Cómo conectas servicio público, Pub/Sub y receptor privado?",
+      "resumen": "Un servicio público recibe órdenes y debe pasarlas a un servicio privado sin exponerlo a internet ni usar llaves JSON.",
+      "claves": [
+        "public intake service",
+        "order-processing Cloud Run service",
+        "exported service account key files"
+      ],
+      "pregunta": "An application on Cloud Run has a public intake service that publishes order events to a Pub/Sub topic. A separate order-processing Cloud Run service must remain private, accept requests only from the Pub/Sub subscription, and use no exported service account key files. Which configuration meets all requirements?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Deploy order-service with --no-allow-unauthenticated and --ingress internal, grant roles/run.invoker on order-service to a dedicated service account, and configure the Pub/Sub push subscription with --push-auth-service-account."
+        },
+        {
+          "letra": "B",
+          "texto": "Deploy order-service with --allow-unauthenticated and restrict access by checking a shared secret header inside the code."
+        },
+        {
+          "letra": "C",
+          "texto": "Grant roles/editor at the project level to the Compute Engine default service account and create a pull subscription inside order-service."
+        },
+        {
+          "letra": "D",
+          "texto": "Export a JSON key for the invoker service account, store it in an environment variable, and pass it in the Pub/Sub topic attributes."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Combinar --no-allow-unauthenticated con --ingress internal cierra internet y permite llamadas internas de Pub/Sub en el proyecto. Otorgar [[roles/run.invoker]] solo en order-service y usar [[--push-auth-service-account]] autentica vía OIDC sin llaves JSON (A). B expone el endpoint público. C viola menor privilegio. D expone llaves estáticas.",
+      "referencias": [
+        "c04-rutaexpress-e2e",
+        "c03-lab2-topic-sa-sub"
+      ],
+      "notas": "Pregunta integradora que une el Bloque 1.5 (ingress/IAM), el Bloque 2.3 (menor privilegio) y el Lab 2.",
+      "evidencia": "https://cloud.google.com/run/docs/triggering/pubsub-push"
+    },
+    {
+      "id": "m05-c4-q2",
+      "titular": "¿Cómo pruebas una revisión canaria con Redis y rollback?",
+      "resumen": "Necesitas probar una versión nueva al 5 % leyendo Memorystore por IP privada sin VMs puente y poder revertir al instante.",
+      "claves": [
+        "Memorystore for Redis",
+        "5% of live traffic",
+        "immediate rollback capability"
+      ],
+      "pregunta": "Your Cloud Run service connects to a Memorystore for Redis instance on a private VPC network. You want to deploy a new container image, test it with 5% of live traffic using the currently recommended Google Cloud networking path without idle connector VMs, and retain immediate rollback capability. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Use Direct VPC egress (--network and --subnet), deploy the new image with --no-traffic --tag canary, shift 5% traffic to canary, and route 100% back to the previous immutable revision if errors appear."
+        },
+        {
+          "letra": "B",
+          "texto": "Create a Serverless VPC Access connector, overwrite the existing revision in place, and re-run Cloud Build if a rollback is needed."
+        },
+        {
+          "letra": "C",
+          "texto": "Expose Memorystore over a public IP, deploy directly to 100% traffic, and set --min-instances 0 to force rollback."
+        },
+        {
+          "letra": "D",
+          "texto": "Run the workload as a Cloud Run Job with an HTTP port and split traffic across job executions."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "[[Direct VPC egress]] conecta con Memorystore sin pagar VMs conectoras en reposo. Desplegar con --no-traffic y --tag evita impactar antes de validar, y la inmutabilidad permite [[rollback]] inmediato moviendo el 100 % a la revisión previa (A). B usa método heredado y niega la inmutabilidad. C expone datos e impacta a todos. D mezcla Jobs sin HTTP con división de tráfico.",
+      "referencias": [
+        "c03-memorystore-cache",
+        "c03-traffic-split"
+      ],
+      "notas": "Pregunta integradora de Direct VPC egress + Memorystore + traffic splitting + rollback.",
+      "evidencia": "https://cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+    },
+    {
+      "id": "m05-c4-q3",
+      "titular": "¿Cómo resuelves un cierre de 90 minutos con error 504?",
+      "resumen": "Un script mensual tarda 90 minutos en procesar miles de entregas y falla al llegar a 60 minutos en un Service HTTP.",
+      "claves": [
+        "90 minutes",
+        "504 error",
+        "parallel containers"
+      ],
+      "pregunta": "A nightly batch process for RutaExpress currently runs as an HTTP endpoint on a Cloud Run service and fails with a 504 error because it takes 90 minutes to process all delivery manifests. You want to keep it serverless on Cloud Run and speed it up using parallel containers that exit cleanly when finished. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Increase the Cloud Run service request timeout to 120 minutes and keep the HTTP endpoint."
+        },
+        {
+          "letra": "B",
+          "texto": "Migrate the batch script to a Cloud Run Job configured with multiple parallel tasks (Array job) and exit with code 0 upon completion."
+        },
+        {
+          "letra": "C",
+          "texto": "Set --min-instances 10 on the Cloud Run service and return HTTP 200 before starting a background thread with request-based billing."
+        },
+        {
+          "letra": "D",
+          "texto": "Switch the Cloud Run service to first-generation execution environment and set --concurrency 1000."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Los Services HTTP tienen un techo estricto de 60 minutos por solicitud, por lo que 90 minutos siempre devolverán 504 (A es imposible). Migrar a un [[Cloud Run Job]] con múltiples tareas paralelas (Array Job) permite correr cada lote hasta terminar y salir con código 0 (B). C queda estrangulado a los 100 ms por facturación por solicitud. D no amplía el timeout ni paraleliza un script único.",
+      "referencias": [
+        "c01-jobs-vs-services",
+        "c03-runtime-contract"
+      ],
+      "notas": "Pregunta integradora que conecta contrato HTTP (máx 60 min / 504), facturación por solicitud y Cloud Run Jobs / Array Jobs.",
+      "evidencia": "https://cloud.google.com/run/docs/create-jobs"
+    }
+  ]
+}

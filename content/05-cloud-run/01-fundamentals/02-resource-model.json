@@ -1,0 +1,181 @@
+{
+  "titulo": "Modelo de recursos",
+  "icono": "layers",
+  "meta": "entender cómo se organizan servicios, revisiones, trabajos y regiones",
+  "notas": "BLOQUE 2: explica el árbol de recursos de Cloud Run, la inmutabilidad de las revisiones, la redundancia multizona y la diferencia con Jobs.",
+  "terminos": [
+    {
+      "termino": "revisión",
+      "definicion": "Copia inmutable de una imagen y su configuración dentro de un servicio."
+    },
+    {
+      "termino": "sidecar",
+      "definicion": "Contenedor auxiliar que acompaña al contenedor principal dentro de la misma instancia."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "capas",
+      "variante": "torre_capas",
+      "id": "c01-resource-hierarchy-cr",
+      "subtema": "Jerarquía interna",
+      "titular": "Cada recurso de Cloud Run vive dentro de un proyecto y una [[región]]",
+      "capas": [
+        {
+          "numero": 1,
+          "titulo": "Proyecto Google Cloud",
+          "detalle": "Agrupa facturación, permisos y recursos."
+        },
+        {
+          "numero": 2,
+          "titulo": "Servicio o Job regional",
+          "detalle": "Expone URL fija o guarda plantilla de lote."
+        },
+        {
+          "numero": 3,
+          "titulo": "Revisión o Ejecución",
+          "detalle": "Foto de despliegue o corrida puntual."
+        },
+        {
+          "numero": 4,
+          "titulo": "Instancias o Tareas",
+          "detalle": "Contenedores escalados según tráfico o lote."
+        }
+      ],
+      "notas": "ESCENARIO: imagina una torre de cuatro pisos. En la azotea está tu Proyecto. En el tercer piso viven tus Services y Jobs en regiones concretas. En el segundo piso cada cambio crea una revisión nueva y cada corrida de un Job abre una ejecución. En la planta baja trabajan las instancias de contenedor atendiendo solicitudes o tareas. DICCIONARIO: referencia oficial del modelo de recursos: https://cloud.google.com/run/docs/resource-model"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-regions-zones",
+      "subtema": "Alta disponibilidad",
+      "titular": "Un servicio es [[regional]] y reparte contenedores entre tres o más zonas",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-map-of-the-world-with-pins-on-it.jpg",
+        "leyenda": "Si falla una zona física, otra zona de la misma región sigue sirviendo."
+      },
+      "pasos": [
+        {
+          "titulo": "Región elegida",
+          "detalle": "Tú eliges la región del servicio, ej. us-central1."
+        },
+        {
+          "titulo": "Zonas múltiples",
+          "detalle": "Reparte instancias entre zonas sin ajuste extra."
+        },
+        {
+          "titulo": "Tolerancia a fallas",
+          "detalle": "Si falla una zona física, las demás siguen activas."
+        }
+      ],
+      "notas": "ESCENARIO: diferencia clara para principiantes. Una región es una ciudad o zona geográfica amplia (como Iowa o São Paulo) y tiene tres o más zonas (edificios independientes). Si se corta la luz en una zona, Cloud Run ya repartió tus contenedores en las otras zonas de la misma región. DICCIONARIO: Cloud Run es un recurso regional, nunca zonal ni global. Para alta disponibilidad multirregión se coloca un Global External Application Load Balancer delante de servicios en varias regiones. Fuente: https://cloud.google.com/run/docs/resource-model"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-resource-revisions",
+      "subtema": "Inmutabilidad",
+      "titular": "Cada revisión inmutable congela una [[imagen]] y su configuración exacta",
+      "tarjetas": [
+        {
+          "titulo": "Imagen y entrada",
+          "detalle": "Guarda la URL de la imagen, argumentos y contenedor principal o sidecar.",
+          "icono": "inventory_2"
+        },
+        {
+          "titulo": "Variables y secretos",
+          "detalle": "Fija variables de entorno y referencias a Secret Manager.",
+          "icono": "key"
+        },
+        {
+          "titulo": "Límites y tiempos",
+          "detalle": "Congela memoria, CPU, concurrencia y tiempo máximo de respuesta.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Múltiples contenedores",
+          "detalle": "Hoy admite hasta 10 contenedores por instancia usando un sidecar.",
+          "icono": "layers"
+        }
+      ],
+      "notas": "ESCENARIO: una revisión es como una fotografía sellada de cómo corre tu servicio en ese momento. No se puede editar encima: si quieres cambiar algo, tomas una foto nueva (nueva revisión). DICCIONARIO: actualización oficial vigente respecto a textos antiguos: aunque el curso original mencionaba un solo contenedor por servicio, actualmente Cloud Run soporta servicios multicontenedor con hasta 10 contenedores por instancia (1 contenedor de ingreso y hasta 9 contenedores sidecar, por ejemplo para Cloud SQL Auth Proxy o agentes de monitoreo). Fuente: https://cloud.google.com/run/docs/resource-model"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-revision-immutable",
+      "titular": "Antes del clic: cambias solo una variable de entorno. ¿Qué sucede en [[Cloud Run]]?",
+      "consigna": "Aplica la regla de inmutabilidad",
+      "opciones": [
+        {
+          "texto": "Se edita la revisión actual sin crear otra"
+        },
+        {
+          "texto": "Nace una revisión inmutable nueva",
+          "correcta": true
+        },
+        {
+          "texto": "Debes borrar el servicio y recrearlo"
+        }
+      ],
+      "explicacion": "Cualquier cambio de imagen o ajuste (variables, memoria, secretos o cuenta de servicio) crea una revisión nueva inmutable y conserva la previa.",
+      "notas": "ESCENARIO: punto clave de examen. No solo un cambio de código crea una revisión: cambiar un límite de memoria o una variable de entorno también crea una revisión nueva. DICCIONARIO: https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c01-job-executions-tasks",
+      "subtema": "Ejecución de lotes",
+      "caso": true,
+      "titular": "El cierre nocturno de RutaExpress sigue cuatro pasos como [[Cloud Run Job]]",
+      "consigna": "Ordena el flujo desde crear la plantilla del trabajo hasta confirmar éxito",
+      "pasos": [
+        {
+          "titulo": "Crear el Job",
+          "detalle": "Registras la imagen y el número de tareas.",
+          "icono": "build"
+        },
+        {
+          "titulo": "Lanzar ejecución",
+          "detalle": "Manual, por horario o con Workflows.",
+          "icono": "bolt"
+        },
+        {
+          "titulo": "Correr tareas",
+          "detalle": "Cada tarea abre un contenedor propio.",
+          "icono": "layers"
+        },
+        {
+          "titulo": "Salir con 0",
+          "detalle": "Todas las tareas deben cerrar sin error.",
+          "icono": "check_circle"
+        }
+      ],
+      "desorden": [3, 1, 4, 2],
+      "notas": "ESCENARIO: pide al estudiante ordenar mentalmente los pasos antes de revelarlos uno por uno. Diferencia bien Job (plantilla), Ejecución (una corrida puntual) y Tarea (cada contenedor paralelo dentro de esa ejecución). DICCIONARIO: https://cloud.google.com/run/docs/create-jobs"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c01-complete-job-cmd",
+      "titular": "Qué comando lanza una ejecución puntual de un [[Job]] y espera su resultado",
+      "lineas": [
+        "gcloud run jobs ____ cierre-nocturno \\",
+        "  --region us-central1 --wait"
+      ],
+      "pista": "El verbo indica correr el trabajo ya creado, no desplegar código nuevo.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "execute"
+        },
+        {
+          "letra": "B",
+          "texto": "invoke"
+        },
+        {
+          "letra": "C",
+          "texto": "serve"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "Los Jobs creados con create o deploy se disparan con gcloud run jobs execute.",
+      "notas": "ESCENARIO: refuerza la sintaxis real de gcloud CLI para Jobs. Con --wait la terminal espera a que todas las tareas terminen antes de devolver el control. DICCIONARIO: https://cloud.google.com/run/docs/create-jobs"
+    }
+  ]
+}

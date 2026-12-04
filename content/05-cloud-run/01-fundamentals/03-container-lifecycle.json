@@ -1,0 +1,304 @@
+{
+  "titulo": "Ciclo de vida",
+  "icono": "autorenew",
+  "meta": "seguir los cinco estados de un contenedor y su facturación real",
+  "notas": "BLOQUE 3: utiliza la mecánica nueva ciclo_contenedor junto con codigo_paso, linea_instancias y antes_despues para enseñar el ciclo completo de un contenedor.",
+  "terminos": [
+    {
+      "termino": "CPU",
+      "definicion": "Unidad de procesamiento que ejecuta las instrucciones de tu aplicación."
+    },
+    {
+      "termino": "SIGTERM",
+      "definicion": "Señal de sistema operativo que avisa al programa que debe cerrar en limpio."
+    },
+    {
+      "termino": "YAML",
+      "definicion": "Formato de texto estructurado con sangrías para declarar configuraciones."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "flujo_eventos",
+      "id": "c01-internal-image-copy",
+      "subtema": "Copia interna",
+      "disposicion": "fila",
+      "titular": "Cloud Run copia tu imagen a un almacén interno para [[arrancar rápido]]",
+      "nodos": [
+        {
+          "id": "registry",
+          "titulo": "Artifact Registry",
+          "detalle": "Imagen lista",
+          "icono": "inventory_2"
+        },
+        {
+          "id": "interno",
+          "titulo": "Almacén interno",
+          "detalle": "Copia interna",
+          "icono": "bolt"
+        },
+        {
+          "id": "instancia",
+          "titulo": "Nueva instancia",
+          "detalle": "Arranque veloz",
+          "icono": "deployed_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "registry",
+          "hasta": "interno",
+          "evento": "Copia interna",
+          "detalle": "Optimiza capas al desplegar la revisión."
+        },
+        {
+          "desde": "interno",
+          "hasta": "instancia",
+          "evento": "Montaje rápido",
+          "detalle": "Arranca bajo demanda al escalar instancias."
+        }
+      ],
+      "notas": "ESCENARIO: mucha gente cree que si su imagen pesa 1 GB, cada nuevo contenedor tardará minutos descargándola de internet. No: al desplegar, Cloud Run copia la imagen a su propio almacenamiento interno ultrarrápido y monta las capas bajo demanda. Además, si borras por accidente la etiqueta en Artifact Registry, la revisión ya desplegada sigue funcionando. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "ciclo_contenedor",
+      "id": "c01-lifecycle-states",
+      "subtema": "Cinco estados",
+      "caso": true,
+      "titular": "Un contenedor de RutaExpress recorre cinco estados y [[solo cobra]] al trabajar",
+      "estados": [
+        {
+          "nombre": "Arrancando",
+          "detalle": "Monta archivos y prueba puerto.",
+          "cobro": "cobra",
+          "senal": "TCP :8080"
+        },
+        {
+          "nombre": "Sirviendo",
+          "detalle": "Atiende peticiones en vivo.",
+          "cobro": "cobra",
+          "senal": "HTTP / gRPC"
+        },
+        {
+          "nombre": "Inactivo",
+          "detalle": "Frena CPU tras 100 ms.",
+          "cobro": "opcional",
+          "senal": "100 ms idle"
+        },
+        {
+          "nombre": "Apagando",
+          "detalle": "Cierra conexiones limpias.",
+          "cobro": "cobra",
+          "senal": "Gracia 10 s"
+        },
+        {
+          "nombre": "Detenido",
+          "detalle": "Libera memoria e instancia.",
+          "cobro": "sin_cobro",
+          "senal": "0 CPU"
+        }
+      ],
+      "nota_ciclo": "Por defecto solo pagas CPU en Arrancando, Sirviendo y Apagando. Con instancias mínimas pagas memoria reservada en Inactivo.",
+      "notas": "ESCENARIO: recorre cada estado clic a clic. Destaca dos tiempos clave: a los 100 milisegundos sin solicitudes activas pasa a Inactivo (CPU frenada casi a cero, red saliente poco confiable), y al recibir una nueva petición despierta al instante sin demora. Un contenedor inactivo puede mantenerse vivo hasta unos 15 minutos antes de iniciar su apagado limpio. DICCIONARIO: los cinco estados provienen del ciclo oficial de Cloud Run. Fuente: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-startup-probes",
+      "subtema": "Sondas de salud",
+      "titular": "Las sondas en [[YAML]] confirman cuándo el contenedor está listo para recibir tráfico",
+      "archivo": "service.yaml",
+      "lineas": [
+        "spec:",
+        "  containers:",
+        "  - image: us-central1-docker.pkg.dev/ruta/app:v2",
+        "    ports:",
+        "    - containerPort: 8080",
+        "    startupProbe:",
+        "      httpGet:",
+        "        path: /healthz",
+        "    livenessProbe:",
+        "      httpGet:",
+        "        path: /alive"
+      ],
+      "focos": [
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Puerto de escucha",
+          "detalle": "Abre el puerto 8080 solo cuando la app ya cargó dependencias."
+        },
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "Sonda de arranque",
+          "detalle": "Startup probe bloquea tráfico hasta responder HTTP 200."
+        },
+        {
+          "desde": 9,
+          "hasta": 11,
+          "titulo": "Sonda de vida",
+          "detalle": "Liveness probe reinicia la instancia si se queda colgada."
+        }
+      ],
+      "notas": "ESCENARIO: por defecto Cloud Run comprueba conexión TCP en el puerto 8080. Si tu app tarda unos segundos en cargar un modelo o caché antes de aceptar peticiones reales, añade una startupProbe HTTP o gRPC para no recibir tráfico prematuro. DICCIONARIO: Cloud Run admite sondas startup y liveness por HTTP, TCP o gRPC configurables en YAML, Terraform o consola. Fuente: https://cloud.google.com/run/docs/configuring/healthchecks"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-idle-background",
+      "titular": "Antes del clic: dejas un hilo enviando métricas tras responder HTTP 200. ¿Qué pasa?",
+      "consigna": "Piensa en el estado Inactivo tras 100 ms",
+      "opciones": [
+        {
+          "texto": "Corre a máxima velocidad siempre"
+        },
+        {
+          "texto": "La CPU baja casi a cero tras 100 ms",
+          "correcta": true
+        },
+        {
+          "texto": "Cloud Run lo convierte en un Job"
+        }
+      ],
+      "explicacion": "Con asignación por solicitud, tras 100 ms sin peticiones activas el contenedor pasa a Inactivo, la CPU se frena casi a cero y el hilo en segundo plano falla.",
+      "notas": "ESCENARIO: error clásico de principiantes que migran desde VMs donde un hilo en background sigue corriendo feliz tras responder al cliente. DICCIONARIO: https://cloud.google.com/run/docs/configuring/billing-settings"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-billing-models",
+      "subtema": "Asignación de CPU",
+      "titular": "Elige facturación [[por solicitud]] para APIs o por instancia para tareas en fondo",
+      "etiqueta_actual": "Por solicitud (request-based, defecto)",
+      "etiqueta_propuesta": "Por instancia (instance-based, siempre activa)",
+      "criterios": [
+        {
+          "criterio": "Asignación CPU",
+          "actual": "Al arrancar, servir y apagar",
+          "propuesta": "Activa todo el ciclo de vida",
+          "delta": "Sin freno idle",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Tras 100 ms idle",
+          "actual": "CPU frenada casi a cero",
+          "propuesta": "Sigue ejecutando en fondo",
+          "delta": "Hilos vivos",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Cobro y uso",
+          "actual": "Ideal APIs web con pausas",
+          "propuesta": "Cobra toda la vida de instancia",
+          "delta": "Según carga",
+          "delta_color": "amarillo"
+        }
+      ],
+      "notas": "ESCENARIO: actualización oficial de nombres: en la consola y documentación actual estos modos se llaman request-based billing (antes CPU only allocated during request processing) e instance-based billing (antes CPU always allocated). DICCIONARIO: referencia vigente en https://cloud.google.com/run/docs/configuring/billing-settings"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-lifecycle-shutdown",
+      "subtema": "Apagado limpio",
+      "titular": "Atrapar la señal [[SIGTERM]] da 10 segundos para cerrar conexiones sin errores",
+      "archivo": "app.py",
+      "lineas": [
+        "import signal, sys",
+        "def cerrar_limpio(signum, frame):",
+        "    db_pool.close()",
+        "    telemetria.flush()",
+        "    print('Apagado limpio completado')",
+        "    sys.exit(0)",
+        "signal.signal(signal.SIGTERM, cerrar_limpio)"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "Cerrar base de datos",
+          "detalle": "Libera descriptores y sockets antes que el servidor los bloquee."
+        },
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Vaciar buffers y log",
+          "detalle": "Envía telemetría pendiente y deja rastro para depurar."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Capturar señal",
+          "detalle": "Sin manejador, Cloud Run detiene el proceso al instante."
+        }
+      ],
+      "notas": "ESCENARIO: cuando un contenedor inactivo va a apagarse, Cloud Run toca la puerta enviando SIGTERM y espera hasta 10 segundos. Si tu código no escucha esa señal, desaparece al instante y deja conexiones abiertas en Cloud SQL. Si supera los 512 MiB por defecto (ajustable hasta 32 GiB) o falla por OOM o error no capturado, muere de golpe sin SIGTERM y corta las peticiones en vuelo. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "linea_instancias",
+      "id": "c01-instance-timeline",
+      "subtema": "Vida real en RutaExpress",
+      "caso": true,
+      "titular": "Una instancia de RutaExpress atiende varios picos antes de [[apagarse]] limpia",
+      "eje": "Tiempo relativo (minutos)",
+      "carriles": [
+        {
+          "id": "a",
+          "titulo": "Instancia 1"
+        },
+        {
+          "id": "b",
+          "titulo": "Instancia 2 (pico)"
+        }
+      ],
+      "tramos": [
+        {
+          "carril": "a",
+          "desde": 0,
+          "hasta": 2,
+          "estado": "frio",
+          "etiqueta": "Arranca",
+          "detalle": "Abre puerto 8080."
+        },
+        {
+          "carril": "a",
+          "desde": 2,
+          "hasta": 7,
+          "estado": "atiende",
+          "etiqueta": "Sirve",
+          "detalle": "Procesa rastreos."
+        },
+        {
+          "carril": "a",
+          "desde": 7,
+          "hasta": 11,
+          "estado": "ociosa",
+          "etiqueta": "Ociosa",
+          "detalle": "Frena hasta 15 min."
+        },
+        {
+          "carril": "b",
+          "desde": 4,
+          "hasta": 6,
+          "estado": "frio",
+          "etiqueta": "Pico",
+          "detalle": "Absorbe ráfaga."
+        },
+        {
+          "carril": "b",
+          "desde": 6,
+          "hasta": 10,
+          "estado": "atiende",
+          "etiqueta": "Apoya",
+          "detalle": "Comparte carga."
+        },
+        {
+          "carril": "b",
+          "desde": 10,
+          "hasta": 12,
+          "estado": "apagada",
+          "etiqueta": "Cierra",
+          "detalle": "Recibe SIGTERM."
+        }
+      ],
+      "notas": "ESCENARIO: muestra el tiempo relativo de dos contenedores en RutaExpress. La Instancia 1 sobrevive a una pausa corta (ociosa) y despierta al instante para servir de nuevo, mientras la Instancia 2 solo nace para absorber la ráfaga y luego se apaga."
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "notas_portadilla": "PORTADILLA: Identidad y autenticación. ESCENARIO: en este capítulo aprenderás cómo se identifican tus servicios sin contraseñas, cómo se heredan los permisos IAM de arriba abajo, el principio de menor privilegio con el Lab 1 paso a paso y cómo proteger secretos con Secret Manager.",
+  "terminos": [],
+  "bloques": [
+    "02-identity/01-service-accounts-identity.json",
+    "02-identity/02-resource-hierarchy.json",
+    "02-identity/03-least-privilege.json",
+    "02-identity/04-lab1-least-privilege.json",
+    "02-identity/05-secrets-and-env-vars.json"
+  ],
+  "quiz": [
+    {
+      "numero": 215,
+      "titular": "¿Cómo das lectura y escritura en un bucket con menor privilegio?",
+      "resumen": "Una app Python en Cloud Run debe leer y escribir en un bucket del mismo proyecto aplicando el principio de menor privilegio.",
+      "claves": [
+        "read/write data stored in a Cloud Storage bucket",
+        "principle of least privilege"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Crear una cuenta de servicio dedicada con un rol IAM [[personalizado]] otorga exactamente los permisos de lectura y escritura de objetos sin permisos administrativos sobre el bucket (A). B otorga Storage Admin, que permite borrar el bucket o cambiar sus políticas. C da Project Editor sobre todo el proyecto. D usa la cuenta por defecto, que también posee permisos excesivos.",
+      "referencias": [
+        "c02-iam-role-types",
+        "c02-predict-storage-role"
+      ],
+      "notas": "Hoy también existe el rol predefinido Storage Object User (roles/storage.objectUser), pero entre las opciones de esta pregunta la correcta por menor privilegio es A.",
+      "evidencia": "https://cloud.google.com/iam/docs/best-practices-service-accounts"
+    },
+    {
+      "numero": 256,
+      "titular": "¿Cómo proteges un bucket privado al que accede Cloud Run?",
+      "resumen": "Un servicio web en Cloud Run debe leer imágenes de un bucket privado aplicando las prácticas recomendadas por Google.",
+      "claves": [
+        "private Cloud Storage bucket",
+        "Google-recommended best practices"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Activar la prevención de acceso público blinda el bucket contra exposiciones accidentales, y asignar una cuenta de servicio dedicada con [[Storage Object Viewer]] evita usar la cuenta por defecto de Compute Engine (D). A y B mantienen la cuenta por defecto con privilegios amplios. C usa enlaces firmados innecesarios cuando la app accede directo por IAM.",
+      "referencias": [
+        "c02-least-privilege-why",
+        "c02-default-sa-risk"
+      ],
+      "notas": "Combina dos reglas de oro: bloquear acceso público en el bucket y usar una cuenta dedicada en lugar de la cuenta por defecto.",
+      "evidencia": "https://cloud.google.com/run/docs/securing/service-identity"
+    },
+    {
+      "numero": 343,
+      "titular": "¿Cómo autentican sus llamadas entre servicios tres equipos en Cloud Run?",
+      "resumen": "Equipos B y C llaman desde Cloud Run a las APIs del Equipo A buscando máxima seguridad y mínimo mantenimiento.",
+      "claves": [
+        "Cloud Run services",
+        "maximizes security and minimizes management overhead"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Adjuntar una [[cuenta de servicio]] dedicada directamente a cada servicio de Cloud Run evita exportar, guardar y rotar llaves estáticas manualmente, y entrega tokens cortos firmados de forma automática (D). A exporta llaves en JSON a Secret Manager, añadiendo riesgo y gestión. B y C comparten llaves API estáticas, menos seguras para autenticación entre servicios.",
+      "referencias": [
+        "c02-oauth-vs-oidc",
+        "c02-lab1-impersonation"
+      ],
+      "notas": "Pregunta clave sobre la regla 2026: usa siempre la identidad adjunta al servicio, nunca llaves JSON exportadas.",
+      "evidencia": "https://cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "id": "m05-c2-q1",
+      "titular": "¿Por qué hereda permiso un servicio nuevo de Cloud Run?",
+      "resumen": "Otorgaste roles/run.invoker a una cuenta en el proyecto y luego desplegaste un servicio privado nuevo que esa cuenta logra invocar.",
+      "claves": [
+        "at the Google Cloud project level",
+        "internal Cloud Run service",
+        "still invoke the new service"
+      ],
+      "pregunta": "You granted roles/run.invoker to a service account at the Google Cloud project level. Later, you deploy a new internal Cloud Run service with --no-allow-unauthenticated and do not add any IAM binding on the service itself. Why can the service account still invoke the new service?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Cloud Run services ignore --no-allow-unauthenticated when deployed in the same region."
+        },
+        {
+          "letra": "B",
+          "texto": "IAM policies are inherited downward from parent resources, so project-level bindings apply to every Cloud Run service inside the project."
+        },
+        {
+          "letra": "C",
+          "texto": "Every user-managed service account receives roles/run.invoker automatically across all projects."
+        },
+        {
+          "letra": "D",
+          "texto": "Default Compute Engine service accounts bypass IAM checks inside Cloud Run."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Las políticas IAM se [[heredan]] desde los recursos padre hacia los hijos, por lo que un permiso asignado en el proyecto aplica a todos los servicios Cloud Run creados dentro y no puede quitarse abajo (B). A, C y D son falsos: el menor privilegio exige asignar roles/run.invoker solo sobre el servicio específico.",
+      "referencias": [
+        "c02-iam-cascade",
+        "c02-lab1-project-trap"
+      ],
+      "notas": "Pregunta propia basada directamente en la trampa de herencia del Lab 1 del curso.",
+      "evidencia": "https://cloud.google.com/iam/docs/resource-hierarchy-access-control"
+    },
+    {
+      "id": "m05-c2-q2",
+      "titular": "¿Cómo lee tu servicio la versión rotada de un secreto en Secret Manager?",
+      "resumen": "Quieres que tu servicio lea un token rotado desde Secret Manager siguiendo buenas prácticas sin exponerlo en texto plano.",
+      "claves": [
+        "Secret Manager",
+        "rotates the secret frequently",
+        "pick up new versions without redeploying"
+      ],
+      "pregunta": "A Cloud Run service needs an external partner API key stored in Secret Manager. Your security team rotates the secret frequently and wants your app to pick up new versions without redeploying when mounted. What should you configure?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Pass the key using --update-env-vars directly in plain text and grant roles/editor."
+        },
+        {
+          "letra": "B",
+          "texto": "Mount the secret as a volume pointing to the latest version and grant roles/secretmanager.secretAccessor to the service's dedicated service account."
+        },
+        {
+          "letra": "C",
+          "texto": "Bake the API key into the Dockerfile with ENV so every container image layer caches it."
+        },
+        {
+          "letra": "D",
+          "texto": "Pass the secret as an environment variable pinned to :latest and expect running instances to reload it automatically."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Montar el secreto como [[volumen]] hace que cada lectura en archivo consulte la versión vigente en Secret Manager, y otorgar [[secretAccessor]] a la cuenta dedicada cumple el menor privilegio (B). A y C exponen la clave en configuración o imagen. D falla porque las variables de entorno se resuelven solo al arrancar la instancia.",
+      "referencias": [
+        "c02-secret-mount-vs-env",
+        "c02-secret-manager-vault"
+      ],
+      "notas": "Pregunta propia que contrasta montaje como volumen frente a variable de entorno fijada a versión.",
+      "evidencia": "https://cloud.google.com/run/docs/configuring/secrets"
+    }
+  ]
+}

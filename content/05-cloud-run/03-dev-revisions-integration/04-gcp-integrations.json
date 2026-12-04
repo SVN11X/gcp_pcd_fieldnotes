@@ -1,0 +1,237 @@
+{
+  "titulo": "Integraciones en Google Cloud",
+  "icono": "hub",
+  "meta": "conectar Cloud Run a Memorystore, Cloud SQL y Pub/Sub con buenas prácticas",
+  "notas": "BLOQUE 4: cubre Memorystore (Direct VPC egress vigente sin Cloud Run Integrations), Cloud SQL (100 conexiones por instancia) y Pub/Sub (Push, Pull, ordering y emulador).",
+  "terminos": [
+    {
+      "termino": "Pub/Sub",
+      "definicion": "Servicio de mensajería asíncrona que desacopla emisores de receptores."
+    },
+    {
+      "termino": "ACK",
+      "definicion": "Confirmación de que un mensaje se procesó bien para no reintentarlo."
+    },
+    {
+      "termino": "ordering key",
+      "definicion": "Etiqueta que obliga a Pub/Sub a entregar en secuencia mensajes con la misma clave."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-memorystore-cache",
+      "subtema": "Memorystore",
+      "caso": true,
+      "titular": "Conecta Cloud Run a [[Memorystore]] en caché privada usando Direct VPC egress",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-server-rack-with-blinking-green-lights.jpg",
+        "leyenda": "RutaExpress consulta rutas frecuentes en Redis o Valkey por IP interna."
+      },
+      "pasos": [
+        {
+          "titulo": "Red autorizada",
+          "detalle": "Ubica la VPC y subred de tu caché Memorystore."
+        },
+        {
+          "titulo": "Salida directa",
+          "detalle": "Usa --network y --subnet en la misma región."
+        },
+        {
+          "titulo": "Host y puerto",
+          "detalle": "Pasa REDISHOST y REDISPORT sin IP pública."
+        }
+      ],
+      "notas": "ESCENARIO: actualización oficial 2026: el curso antiguo mencionaba Serverless VPC Access connectors y Cloud Run Integrations (gcloud run integrations). Cloud Run Integrations fue discontinuado y la recomendación actual para Memorystore for Redis o Valkey es Direct VPC egress (--network y --subnet) o Terraform, sin VMs conectoras intermedias. DICCIONARIO: https://cloud.google.com/memorystore/docs/redis/connect-redis-instance-cloud-run"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-cloud-sql-paths",
+      "subtema": "Cloud SQL",
+      "titular": "Conecta Cloud Run a [[Cloud SQL]] por proxy integrado o por IP privada VPC",
+      "etiqueta_actual": "Proxy Unix integrado",
+      "etiqueta_propuesta": "IP privada Direct VPC o sidecar",
+      "criterios": [
+        {
+          "criterio": "Bandera / ruta",
+          "actual": "--add-cloudsql-instances=inst",
+          "propuesta": "--network y --subnet VPC",
+          "delta": "Sin tope 100",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Límite conexión",
+          "actual": "Tope 100 por cada instancia",
+          "propuesta": "Evita tope o proxy sidecar",
+          "delta": "Usa pool",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Seguridad",
+          "actual": "IAM rol Cloud SQL Client",
+          "propuesta": "Auth Connectors y Secretos",
+          "delta": "Cifrado TLS",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: corrige una confusión frecuente: el límite de 100 conexiones del conector Unix integrado aplica por cada instancia de contenedor Cloud Run (no por servicio entero), y puede superarse usando Direct VPC egress con IP privada, Cloud SQL Language Connectors o el proxy como sidecar. DICCIONARIO: https://cloud.google.com/sql/docs/postgres/connect-run"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-pubsub-concepts",
+      "subtema": "Mensajería Pub/Sub",
+      "titular": "[[Pub/Sub]] desacopla emisores y receptores usando temas y suscripciones",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-long-row-of-mail-boxes-sitting-next-to-each-other.jpg",
+        "leyenda": "Cada tema recibe eventos en base64 y cada suscripción entrega a sus lectores."
+      },
+      "pasos": [
+        {
+          "titulo": "Tema (Topic)",
+          "detalle": "Buzón donde el emisor publica eventos sin acoplarse."
+        },
+        {
+          "titulo": "Suscripción",
+          "detalle": "Entrega copias del evento a cada servicio receptor."
+        },
+        {
+          "titulo": "Mensaje y atributos",
+          "detalle": "Carga útil en base64 y etiquetas clave-valor extra."
+        }
+      ],
+      "notas": "ESCENARIO: analogía del apartado postal. Quien envía una carta (publicador) la deja en el buzón (tema) y se olvida. Si la oficina receptora está saturada o caída, Pub/Sub guarda el mensaje de forma resiliente hasta entregarlo. DICCIONARIO: https://cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-pubsub-push-vs-pull",
+      "subtema": "Push frente a Pull",
+      "titular": "Elige [[Push]] para despertar Cloud Run por HTTP o [[Pull]] para controlar el ritmo",
+      "encabezados": [
+        "Modo",
+        "Cómo entrega",
+        "Control de ritmo",
+        "Uso ideal"
+      ],
+      "filas": [
+        [
+          "Push a Cloud Run",
+          "POST HTTP con token OIDC",
+          "Hasta 600 s de plazo ACK",
+          {
+            "semaforo": "verde",
+            "texto": "Servicios serverless"
+          }
+        ],
+        [
+          "Pull compartido",
+          "Varias máquinas piden lotes",
+          "Una suscripción reparte carga",
+          {
+            "semaforo": "verde",
+            "texto": "Escalar sin duplicar"
+          }
+        ],
+        [
+          "Pull regulado",
+          "Consumidor pide de a 1",
+          "Evita saturar backend lento",
+          {
+            "semaforo": "amarillo",
+            "texto": "Backpressure estricto"
+          }
+        ]
+      ],
+      "notas": "ESCENARIO: tabla decisiva para el examen. En Cloud Run se usa Push (HTTP 200 o 204 confirma ACK, y 4xx o 5xx fuerza reintento). Cuando el consumidor es un grupo de VMs o un backend que solo procesa una petición a la vez, se usa Pull con una sola suscripción compartida. DICCIONARIO: https://cloud.google.com/run/docs/triggering/pubsub-push y https://cloud.google.com/pubsub/docs/pull"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-ack-code",
+      "titular": "Cloud Run falla al procesar Pub/Sub Push. ¿Qué código HTTP devuelve?",
+      "consigna": "Qué señal pide Pub/Sub para reintentar",
+      "opciones": [
+        {
+          "texto": "HTTP 200 con error en JSON"
+        },
+        {
+          "texto": "HTTP 500 para reintentar luego",
+          "correcta": true
+        },
+        {
+          "texto": "HTTP 204 para borrar mensaje"
+        }
+      ],
+      "explicacion": "Pub/Sub solo revisa el código HTTP: 200 o 204 confirman ACK y borran, mientras 400 o 500 disparan reintentos automáticos.",
+      "notas": "ESCENARIO: trampa clásica en producción: si tu app atrapa una excepción y responde HTTP 200 con {ok: false}, Pub/Sub cree que tuvo éxito y borra el evento para siempre."
+    },
+    {
+      "tipo": "duelo_plataformas",
+      "id": "c03-pubsub-ordering-eod",
+      "subtema": "Orden vs volumen",
+      "mas_alla": true,
+      "titular": "Activa [[ordering key]] solo si la secuencia importa, o apágalo para máximo volumen",
+      "escenario": "Dos suscripciones reciben precios bursátiles con marca temporal hacia memoria.",
+      "candidatos": [
+        {
+          "nombre": "Pull + ordering key",
+          "icono": "tune",
+          "gana": true,
+          "motivo": "Asegura orden estricto por símbolo si el orden manda."
+        },
+        {
+          "nombre": "Pull sin orden ni unicidad",
+          "icono": "speed",
+          "gana": false,
+          "motivo": "Gana cuando manda el volumen y app valida fecha."
+        },
+        {
+          "nombre": "Push entrega única",
+          "icono": "warning",
+          "gana": false,
+          "motivo": "Añade latencia sin ordenar por clave como Pull."
+        }
+      ],
+      "regla": "Orden estricto = ordering key. Máximo volumen = ambos apagados.",
+      "notas": "ESCENARIO: este duelo resuelve juntas las dos variantes reales del banco sobre precios bursátiles en Pub/Sub (una pregunta prioriza orden cronológico por símbolo y la otra prioriza alto volumen hacia una única base en memoria). DICCIONARIO: https://cloud.google.com/pubsub/docs/ordering y https://cloud.google.com/pubsub/docs/exactly-once-delivery"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-pubsub-emulator",
+      "subtema": "Emulador Pub/Sub",
+      "titular": "Prueba integraciones con [[Pub/Sub]] en local sin costos ni riesgo a producción",
+      "nota_salida": "Salida resumida en terminal local (Pub/Sub Emulator)",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud beta emulators pubsub start --project=ruta-local"
+          ],
+          "salida": [
+            "Server started, listening on 8085"
+          ],
+          "titulo": "Iniciar emulador",
+          "detalle": "Levanta temas y suscripciones locales en el puerto 8085."
+        },
+        {
+          "comando": [
+            "$(gcloud beta emulators pubsub env-init)"
+          ],
+          "salida": [
+            "export PUBSUB_EMULATOR_HOST=localhost:8085"
+          ],
+          "titulo": "Apuntar bibliotecas",
+          "detalle": "Las bibliotecas cliente detectan la variable y no llaman a la nube."
+        },
+        {
+          "comando": [
+            "pytest tests/test_pubsub_integracion.py"
+          ],
+          "salida": [
+            "4 passed in 0.84s (conjunto estándar de prueba)"
+          ],
+          "titulo": "Validar sin riesgo",
+          "detalle": "Ejecuta un conjunto repetible sin exponer datos de producción."
+        }
+      ],
+      "notas": "ESCENARIO: nunca envíes mensajes de prueba ni datos sensibles reales contra el tema de producción. Inicia el emulador, exporta PUBSUB_EMULATOR_HOST (directo o con env-init) y publica un set estándar y repetible de mensajes de prueba. DICCIONARIO: https://cloud.google.com/pubsub/docs/emulator"
+    }
+  ]
+}

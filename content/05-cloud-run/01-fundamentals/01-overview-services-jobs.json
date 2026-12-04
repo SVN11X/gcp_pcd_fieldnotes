@@ -1,0 +1,226 @@
+{
+  "titulo": "Servicios y trabajos",
+  "icono": "cloud",
+  "meta": "distinguir cuándo usar un Cloud Run Service y cuándo un Cloud Run Job",
+  "notas": "BLOQUE 1: abre el Capítulo 1 presentando el caso RutaExpress y los dos modelos de ejecución de Cloud Run: Services y Jobs.",
+  "terminos": [
+    {
+      "termino": "Cloud Run",
+      "definicion": "Plataforma sin servidores que ejecuta contenedores sin administrar infraestructura."
+    },
+    {
+      "termino": "HTTPS",
+      "definicion": "Protocolo web cifrado que protege los datos en tránsito entre cliente y servidor."
+    },
+    {
+      "termino": "TCP",
+      "definicion": "Protocolo de red que abre conexiones ordenadas antes de intercambiar datos."
+    },
+    {
+      "termino": "gRPC",
+      "definicion": "Protocolo binario rápido sobre HTTP/2 para llamadas entre microservicios."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-rutaexpress-intro",
+      "subtema": "Caso conductor",
+      "caso": true,
+      "titular": "RutaExpress atiende consultas en vivo de día y [[procesa lotes]] de noche",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-white-van-on-road-near-trees-during-daytime.jpg",
+        "leyenda": "Un servicio atiende rastreos web y un trabajo cierra las rutas cada noche."
+      },
+      "pasos": [
+        {
+          "titulo": "Problema inicial",
+          "detalle": "Miles rastrean envíos de día, de noche no entra nadie."
+        },
+        {
+          "titulo": "Dos cargas distintas",
+          "detalle": "Web atiende al instante, el cierre corre un script."
+        },
+        {
+          "titulo": "Meta en la nube",
+          "detalle": "Pagar solo al trabajar sin máquinas vacías 24/7."
+        }
+      ],
+      "notas": "ESCENARIO: imagina una empresa de paquetería llamada RutaExpress. De día la gente consulta dónde va su paquete, y a medianoche un programa revisa todos los envíos entregados. ¿Por qué pagar máquinas encendidas las 24 horas? DICCIONARIO: RutaExpress ilustra las dos modalidades centrales de Cloud Run: Services (peticiones continuas) y Jobs (tareas que terminan)."
+    },
+    {
+      "tipo": "pilares",
+      "id": "c01-what-is-cloud-run",
+      "subtema": "Qué es",
+      "titular": "Cloud Run ejecuta tus [[contenedores]] Linux sin servidores que administrar",
+      "columnas": [
+        {
+          "titulo": "Sin servidores",
+          "icono": "cloud",
+          "detalle": "Google gestiona máquinas, parches del sistema y red subyacente."
+        },
+        {
+          "titulo": "Cualquier lenguaje",
+          "icono": "code",
+          "detalle": "Empaqueta Go, Python, Java o Node.js para Linux de 64 bits."
+        },
+        {
+          "titulo": "Pago por uso",
+          "icono": "payments",
+          "detalle": "Escala a cero sin tráfico y cobra solo mientras trabaja."
+        },
+        {
+          "titulo": "Ecosistema Google Cloud",
+          "icono": "hub",
+          "detalle": "Conecta directo con Pub/Sub, Cloud SQL, Firestore y red privada."
+        }
+      ],
+      "nota": "Si tu app corre en un contenedor Linux de 64 bits, corre en Cloud Run.",
+      "notas": "ESCENARIO: recuerda lo aprendido en el módulo 04 sobre contenedores. Cloud Run toma esa caja portátil y la ejecuta sobre la infraestructura de Google sin que tengas que crear VMs ni administrar un clúster Kubernetes. DICCIONARIO: Cloud Run acepta imágenes en formato OCI o Docker Image Manifest V2 compiladas para arquitectura Linux x86_64 (64-bit). Fuente oficial: https://cloud.google.com/run/docs/overview/what-is-cloud-run"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c01-https-proxy-port",
+      "subtema": "Puente web",
+      "disposicion": "fila",
+      "titular": "El proxy de Cloud Run descifra [[HTTPS]] y reenvía tráfico al puerto 8080",
+      "nodos": [
+        {
+          "id": "cliente",
+          "titulo": "Cliente web",
+          "detalle": "Usa *.run.app",
+          "icono": "devices"
+        },
+        {
+          "id": "proxy",
+          "titulo": "Proxy Cloud Run",
+          "detalle": "TLS gestionado",
+          "icono": "security"
+        },
+        {
+          "id": "contenedor",
+          "titulo": "Tu contenedor",
+          "detalle": "Puerto 8080 TCP",
+          "icono": "deployed_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "cliente",
+          "hasta": "proxy",
+          "evento": "Petición HTTPS",
+          "detalle": "Cifrada con certificado TLS gestionado por Google."
+        },
+        {
+          "desde": "proxy",
+          "hasta": "contenedor",
+          "evento": "Reenvío puerto 8080",
+          "detalle": "Entrega tráfico HTTP o gRPC limpio sin TLS."
+        }
+      ],
+      "notas": "ESCENARIO: analogía del portero de un edificio. El visitante muestra sus credenciales en la entrada segura (HTTPS con certificado TLS que gestiona Google) y el portero pasa el recado limpio adentro por el pasillo interno (HTTP al puerto 8080). Tu código nunca tiene que renovar certificados SSL. DICCIONARIO: Cloud Run aprovisiona automáticamente un certificado TLS válido en el subdominio único *.run.app y soporta WebSockets, HTTP/2 y gRPC. Fuente: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-tls-container",
+      "titular": "Antes del clic: ¿debes instalar un certificado [[TLS]] dentro de tu contenedor?",
+      "consigna": "Piensa qué hace el proxy de entrada",
+      "opciones": [
+        {
+          "texto": "Sí, cada contenedor necesita su certificado"
+        },
+        {
+          "texto": "No, Cloud Run termina TLS en su proxy",
+          "correcta": true
+        },
+        {
+          "texto": "Solo si usa puerto 8080"
+        }
+      ],
+      "explicacion": "Cloud Run gestiona y termina TLS en su proxy frontal, enviando tráfico HTTP o gRPC descifrado al puerto de tu contenedor sin duplicar certificados.",
+      "notas": "ESCENARIO: deja unos segundos para que quien estudia responda en voz alta. Refuerza la regla del contrato de ejecución: para HTTP/2, el contenedor debe aceptar HTTP/2 en texto claro (h2c), nunca cifrar por su cuenta. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-services-vs-jobs",
+      "subtema": "Dos modalidades",
+      "titular": "Un Service espera peticiones en red y un [[Job]] ejecuta trabajo y se apaga",
+      "etiqueta_actual": "Cloud Run Service (web y APIs)",
+      "etiqueta_propuesta": "Cloud Run Job (lotes y scripts)",
+      "criterios": [
+        {
+          "criterio": "Entrada",
+          "actual": "Escucha puerto TCP 8080 en vivo",
+          "propuesta": "Sin puerto ni servidor HTTP",
+          "delta": "Script finito",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Ejecución",
+          "actual": "Atiende tráfico HTTP o gRPC",
+          "propuesta": "Corre tareas en paralelo",
+          "delta": "Sale en 0",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Caso RutaExpress",
+          "actual": "Portal de rastreo 24 horas",
+          "propuesta": "Cierre nocturno por lote",
+          "delta": "Hasta 7 días",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: compara un mostrador de atención al cliente (Service, siempre listo para quien llegue) con un repartidor que sale a entregar un lote y regresa a descansar al terminar (Job). DICCIONARIO: los Cloud Run Jobs admiten timeout de hasta 168 horas (7 días, 12 horas con GPU y 10 minutos por defecto), y pueden lanzarse con gcloud run jobs execute, Cloud Scheduler o Workflows. Fuente oficial: https://cloud.google.com/run/docs/create-jobs"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-jobs-vs-services",
+      "subtema": "Trabajos en paralelo",
+      "caso": true,
+      "titular": "Un [[Array Job]] divide lotes grandes de RutaExpress en tareas paralelas",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-brown-cardboard-boxes-on-white-metal-rack.jpg",
+        "leyenda": "Cada tarea procesa una porción del lote en su propio contenedor."
+      },
+      "pasos": [
+        {
+          "titulo": "Múltiples tareas",
+          "detalle": "Un Job lanza N contenedores idénticos al mismo tiempo."
+        },
+        {
+          "titulo": "Índice propio",
+          "detalle": "N tareas toman partes del lote leyendo su índice."
+        },
+        {
+          "titulo": "Éxito y reintentos",
+          "detalle": "Todas salen en 0 o aplican reintentos y timeout."
+        }
+      ],
+      "notas": "ESCENARIO: si RutaExpress tiene que generar facturas PDF de 10 000 entregas, un solo contenedor tardaría horas. Un Array Job abre 50 contenedores idénticos en paralelo, cada uno toma 200 facturas leyendo la variable CLOUD_RUN_TASK_INDEX y termina en minutos. DICCIONARIO: si una tarea falla (código distinto de 0), Cloud Run la reintenta según max-retries hasta el timeout configurado. Todas deben salir con código 0 para marcar la ejecución como exitosa. Fuente: https://cloud.google.com/run/docs/create-jobs"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c01-myth-services-jobs",
+      "subtema": "Aclarando dudas",
+      "titular": "Tres ideas sobre Services y Jobs que conviene aclarar desde cero",
+      "frases": [
+        {
+          "frase": "Un Job debe abrir el puerto 8080 para iniciar.",
+          "veredicto": "mito",
+          "motivo": "No sirve tráfico HTTP y termina al concluir."
+        },
+        {
+          "frase": "Services y Jobs se integran con Google Cloud.",
+          "veredicto": "realidad",
+          "motivo": "Ambos corren en el mismo entorno con IAM y VPC."
+        },
+        {
+          "frase": "Solo puedes usar Node.js o Python en Cloud Run.",
+          "veredicto": "mito",
+          "motivo": "Sirve cualquier binario Linux de 64 bits."
+        }
+      ],
+      "notas": "ESCENARIO: cierra el bloque 1 repasando confusiones frecuentes antes de avanzar al modelo de recursos. Pide al estudiante predecir cada tarjeta antes de dar clic."
+    }
+  ]
+}

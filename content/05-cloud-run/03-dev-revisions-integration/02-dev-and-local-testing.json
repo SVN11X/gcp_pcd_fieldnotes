@@ -1,0 +1,152 @@
+{
+  "titulo": "Desarrollo y pruebas locales",
+  "icono": "code",
+  "meta": "construir con o sin Dockerfile y probar en local con Cloud Code, gcloud y Docker",
+  "notas": "BLOQUE 2: cubre la construcción desde código (--source/Buildpacks) vs Dockerfile, Cloud Code en el IDE y los tres flujos de prueba local.",
+  "terminos": [
+    {
+      "termino": "Buildpacks",
+      "definicion": "Herramienta que empaqueta código fuente en una imagen OCI sin escribir Dockerfile."
+    },
+    {
+      "termino": "IDE",
+      "definicion": "Editor de programación integrado con depuración y extensiones, como VS Code."
+    },
+    {
+      "termino": "emulador",
+      "definicion": "Programa local que imita un servicio de Google Cloud sin gastar ni subir a la nube."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "antes_despues",
+      "id": "c03-build-options",
+      "subtema": "Dos rutas de empaquetado",
+      "titular": "Despliega con [[Dockerfile]] para control total o directo desde código con Buildpacks",
+      "etiqueta_actual": "Con Dockerfile",
+      "etiqueta_propuesta": "Desde código (--source .)",
+      "criterios": [
+        {
+          "criterio": "Cuándo elegir",
+          "actual": "Binarios C o paquetes raros",
+          "propuesta": "Go, Node, Python o Java",
+          "delta": "Sin Dockerfile",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Cómo compila",
+          "actual": "Docker local o Cloud Build",
+          "propuesta": "Buildpacks en Cloud Build",
+          "delta": "Un comando",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Dónde termina",
+          "actual": "Artifact Registry + --image",
+          "propuesta": "Sube a pkg.dev y despliega",
+          "delta": "Automático",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: conecta con el módulo 04. Si no necesitas librerías C raras, gcloud run deploy --source . te ahorra mantener Dockerfiles, y si ya tienes Dockerfile en la carpeta, --source . lo usa automáticamente. DICCIONARIO: https://cloud.google.com/run/docs/deploying"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-cloud-code-ide",
+      "subtema": "IDE conectado",
+      "caso": true,
+      "titular": "[[Cloud Code]] integra plantillas, pruebas locales y logs de Cloud Run en tu editor",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg",
+        "leyenda": "Extensiones gratuitas para VS Code, IntelliJ y Cloud Shell Editor."
+      },
+      "pasos": [
+        {
+          "titulo": "Plantillas iniciales",
+          "detalle": "Crea servicios RutaExpress en Python, Go o Node."
+        },
+        {
+          "titulo": "Prueba integrada",
+          "detalle": "Simula memoria, CPU y Cloud SQL directo en local."
+        },
+        {
+          "titulo": "Despliegue en un clic",
+          "detalle": "Compila con Cloud Build y muestra URL y logs."
+        }
+      ],
+      "notas": "ESCENARIO: actualiza la referencia del curso descartando Cloud Source Repositories (retirado para nuevos clientes): hoy Cloud Code conecta tu editor local (VS Code, IntelliJ o Cloud Shell) directo con GitHub/Git, Artifact Registry, Cloud Build y Cloud Run. DICCIONARIO: https://cloud.google.com/run/docs/testing/local"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-local-testing",
+      "subtema": "Tres formas locales",
+      "titular": "Prueba en tu equipo antes de desplegar con [[Cloud Code]], gcloud o Docker",
+      "tarjetas": [
+        {
+          "titulo": "Cloud Code en IDE",
+          "detalle": "Usa Run on Cloud Run Emulator con depuración paso a paso.",
+          "icono": "code"
+        },
+        {
+          "titulo": "gcloud CLI local",
+          "detalle": "Emulador local con recarga automática al editar tu código.",
+          "icono": "terminal"
+        },
+        {
+          "titulo": "Docker directo",
+          "detalle": "Ejecuta docker run -p 8080:8080 -e PORT=8080 sobre tu imagen.",
+          "icono": "deployed_code"
+        }
+      ],
+      "notas": "ESCENARIO: no subas cambios a ciegas a producción esperando 2 minutos por compilación. Probar en local con cualquiera de estas tres vías te da retroalimentación en segundos y cero costo. DICCIONARIO: https://cloud.google.com/run/docs/testing/local"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-local-test",
+      "titular": "Quieres probar en http://localhost:8080 y reconstruir al guardar sin usar IDE. ¿Qué usas?",
+      "consigna": "Herramienta CLI con recarga en caliente",
+      "opciones": [
+        {
+          "texto": "gcloud beta code dev desde terminal",
+          "correcta": true
+        },
+        {
+          "texto": "gcloud run services delete"
+        },
+        {
+          "texto": "Subir código a Cloud Storage"
+        }
+      ],
+      "explicacion": "La herramienta gcloud beta code dev emula Cloud Run en localhost:8080 usando Dockerfile o Buildpacks y recarga al guardar.",
+      "notas": "ESCENARIO: detalle específico enseñado en la lección Development and testing del curso oficial."
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c03-complete-source-deploy",
+      "titular": "Qué bandera despliega tu carpeta actual usando [[Buildpacks]] sin indicar --image",
+      "lineas": [
+        "gcloud run deploy rastreo-api \\",
+        "  --____ . \\",
+        "  --region us-central1"
+      ],
+      "pista": "Le dice a Cloud Run que compile desde la carpeta de código fuente local.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "source"
+        },
+        {
+          "letra": "B",
+          "texto": "dockerfile"
+        },
+        {
+          "letra": "C",
+          "texto": "buildpack"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "--source . dispara la construcción en la nube con Dockerfile o Buildpacks y despliega el resultado.",
+      "notas": "ESCENARIO: comando clave del examen y del día a día en Cloud Run."
+    }
+  ]
+}

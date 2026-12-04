@@ -1,0 +1,206 @@
+{
+  "notas_portadilla": "PORTADILLA: Desarrollo, revisiones e integración. ESCENARIO: en este capítulo aprenderás el contrato de ejecución de Cloud Run, el desarrollo y pruebas locales, el manejo de revisiones inmutables y división de tráfico, la integración con Memorystore, Cloud SQL y Pub/Sub, y el Lab 2 paso a paso.",
+  "terminos": [],
+  "bloques": [
+    "03-dev-revisions-integration/01-fit-contract-env.json",
+    "03-dev-revisions-integration/02-dev-and-local-testing.json",
+    "03-dev-revisions-integration/03-revisions-and-traffic.json",
+    "03-dev-revisions-integration/04-gcp-integrations.json",
+    "03-dev-revisions-integration/05-lab2-pubsub-cloud-run.json"
+  ],
+  "quiz": [
+    {
+      "numero": 306,
+      "titular": "¿Cómo despliegas una función nueva en Cloud Run de forma gradual?",
+      "resumen": "Tu equipo de fiabilidad exige lanzamientos graduales en Cloud Run con mínimo esfuerzo para evitar caídas masivas por errores.",
+      "claves": [
+        "gradual deployments",
+        "avoid large downtimes",
+        "minimal effort"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Desactivar la entrega inmediata de tráfico al desplegar (equivalente a --no-traffic) permite asignar primero un porcentaje pequeño a la nueva [[revisión]], verificar errores e ir subiendo el tráfico nativamente en Cloud Run (C). A y B agregan balanceadores o lógica innecesaria en código. D envía todo el tráfico de golpe y solo reacciona tras fallar.",
+      "referencias": [
+        "c03-traffic-split",
+        "c03-predict-no-traffic"
+      ],
+      "notas": "Recuerda la equivalencia en consola: desmarcar Serve this revision immediately equivale a --no-traffic en gcloud.",
+      "evidencia": "https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "numero": 320,
+      "titular": "¿Cómo pruebas una nueva revisión de Cloud Run con el 10 % de tus clientes?",
+      "resumen": "Debes devolver un campo nuevo en un servicio en producción probando con 10 % de clientes y mínimo esfuerzo.",
+      "claves": [
+        "10% of your clients",
+        "least amount of effort",
+        "backward compatible"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Actualizar el servicio existente creando una revisión sin tráfico asignado (--no-traffic) y luego [[dividir el tráfico]] al 10 % mantiene intacta la URL del servicio y evita romper clientes durante el despliegue (C). A y D reemplazan el servicio por otro distinto o crean balanceadores extra. B empieza mandando todo el tráfico a la revisión nueva antes de dividir.",
+      "referencias": [
+        "c03-traffic-split",
+        "c03-bug-deploy-immediate"
+      ],
+      "notas": "Fíjate en la diferencia sutil entre B y C: C despliega con cero tráfico primero y luego reparte 90/10.",
+      "evidencia": "https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "numero": 217,
+      "titular": "¿Cómo depuras errores entre Cloud Run y Pub/Sub usando mensajes de prueba?",
+      "resumen": "Detectaste picos de error en un Cloud Run que lee del tema A y escribe en B, y quieres depurar con datos simulados.",
+      "claves": [
+        "spike of errors",
+        "mock messages for testing",
+        "identify the cause"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Levantar localmente los [[emuladores]] de Pub/Sub y Cloud Run permite desplegar la app en tu equipo, subir el nivel de log a debug o info e inyectar mensajes simulados en el tema A sin contaminar ni alterar producción (A). B y D envían datos falsos al tema real de producción. C mezcla producción con un emulador local.",
+      "referencias": [
+        "c03-local-testing",
+        "c03-pubsub-emulator"
+      ],
+      "notas": "Siempre aísla tus pruebas con mensajes simulados usando emuladores locales.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/emulator"
+    },
+    {
+      "numero": 197,
+      "titular": "¿Cómo haces pruebas unitarias baratas y confiables de mensajes Pub/Sub en orden?",
+      "resumen": "Quieres añadir pruebas unitarias económicas y confiables para validar que el suscriptor procesa mensajes Pub/Sub en orden.",
+      "claves": [
+        "unit tests",
+        "processed by your subscriber in order",
+        "cost-effective and reliable"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El [[emulador de Pub/Sub]] corre en local sin costo de red ni cargos en la nube y entrega resultados repetibles en pruebas unitarias automatizadas (D). A pierde la fidelidad real del comportamiento de Pub/Sub. B y C crean recursos reales en Google Cloud por cada persona que prueba, subiendo costos y latencia.",
+      "referencias": [
+        "c03-pubsub-emulator"
+      ],
+      "notas": "Para pruebas automatizadas económicas y rápidas de Pub/Sub, la respuesta estándar es el emulador.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/emulator"
+    },
+    {
+      "numero": 88,
+      "titular": "¿Cómo pruebas Pub/Sub con datos sensibles en local?",
+      "resumen": "Tu app lee datos de tarjetas desde Pub/Sub y necesitas probar la integración antes de subirla a Google Cloud.",
+      "claves": [
+        "credit card data",
+        "test the Pub/Sub integration",
+        "before deploying to Google Cloud"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Desplegar el [[emulador de Pub/Sub]] en local y publicar un conjunto estándar y controlado de mensajes de prueba evita exponer datos reales de tarjetas y hace las pruebas repetibles (D). A usa datos aleatorios difíciles de validar. B y C copian mensajes reales de producción con datos sensibles.",
+      "referencias": [
+        "c03-pubsub-emulator"
+      ],
+      "notas": "Nunca copies datos reales de tarjetas desde producción para pruebas locales.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/emulator"
+    },
+    {
+      "numero": 275,
+      "titular": "¿Cómo apuntas tu app local hacia el emulador de Pub/Sub en cada compilación?",
+      "resumen": "Desarrollas nuevas versiones en local y quieres probar la integración con Pub/Sub rápidamente en cada build.",
+      "claves": [
+        "publishes messages to Pub/Sub",
+        "build new versions of the application locally",
+        "configure local testing"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Tras instalar e iniciar el emulador con gcloud, exportar la variable de entorno [[PUBSUB_EMULATOR_HOST]] hace que las bibliotecas cliente de Pub/Sub redirijan sus llamadas al emulador local automáticamente (B). A y D llaman a la API real en la nube. C usa una propiedad de configuración inexistente.",
+      "referencias": [
+        "c03-pubsub-emulator"
+      ],
+      "notas": "La variable PUBSUB_EMULATOR_HOST puede obtenerse directamente con gcloud beta emulators pubsub env-init.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/emulator"
+    },
+    {
+      "numero": 94,
+      "titular": "¿Cómo escalas Pub/Sub entre consumidores sin duplicar?",
+      "resumen": "Múltiples instancias de autenticación publican eventos de auditoría hacia múltiples instancias consumidoras buscando escalar.",
+      "claves": [
+        "Multiple Compute Engine machines",
+        "handle a large volume of messages",
+        "scale efficiently"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Un solo tema combinado con una sola suscripción [[Pull]] compartida permite que todas las instancias del servicio de auditoría compitan y se repartan los mensajes sin procesarlos dos veces (A). B crea una suscripción por consumidor, duplicando cada mensaje a todas las máquinas. C usa Push con balanceador cuando Pull reparte mejor la carga entre instancias.",
+      "referencias": [
+        "c03-pubsub-push-vs-pull"
+      ],
+      "notas": "Regla clásica de Pub/Sub: varios trabajadores que se reparten trabajo = 1 sola suscripción compartida.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/pull"
+    },
+    {
+      "numero": 135,
+      "titular": "¿Cómo proteges un backend lento que procesa de a una petición?",
+      "resumen": "El volumen de compras varía mucho, el backend procesa de a una petición y el orden de actualizaciones de cliente es crítico.",
+      "claves": [
+        "one request at a time",
+        "highly variable",
+        "sequence in which they were generated"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Usar un suscriptor Pub/Sub en modo [[Pull]] permite al consumidor pedir mensajes a su propio ritmo, exactamente uno a la vez, apoyado en un almacén de datos para asegurar la secuencia (C). A y B saturan el backend en picos al no tener cola buffer. D usa modo Push, que empuja tráfico a la fuerza y puede desbordar un consumidor de un solo hilo.",
+      "referencias": [
+        "c03-pubsub-push-vs-pull"
+      ],
+      "notas": "Pull le da al consumidor control total del ritmo (backpressure), y Push empuja al ritmo del volumen entrante.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/pull"
+    },
+    {
+      "numero": 271,
+      "titular": "¿Cómo garantizas orden por acción bursátil al actualizar precios en Pub/Sub?",
+      "resumen": "Recibes precios de acciones con símbolo, precio y marca de tiempo, y otro servicio necesita el orden cronológico por símbolo.",
+      "claves": [
+        "most up-to-date prices",
+        "in-memory database",
+        "Timestamp for the update"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Una suscripción [[Pull]] con ordenamiento habilitado y el símbolo bursátil como [[ordering key]] asegura que todas las actualizaciones de una misma acción lleguen en el orden exacto de publicación sin pisar precios nuevos con viejos (C). B y D desactivan el ordenamiento. A usa entrega exactamente una vez en Push, que no resuelve orden y añade latencia.",
+      "referencias": [
+        "c03-pubsub-ordering-eod"
+      ],
+      "notas": "Compara esta pregunta con la siguiente del quiz: aquí la pregunta pide orden por símbolo y ofrece ordering key.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/ordering"
+    },
+    {
+      "numero": 276,
+      "titular": "¿Cómo maximizas el rendimiento en Pub/Sub cuando recibes alto volumen de precios?",
+      "resumen": "Ahora el requisito prioriza alto volumen hacia una única base en memoria donde cada mensaje ya trae su marca de tiempo.",
+      "claves": [
+        "high volume messages",
+        "single large in-memory database",
+        "most up-to-date prices"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Para máximo rendimiento con [[alto volumen]], una suscripción Pull sin ordering ni exactly-once delivery evita las sobrecargas de latencia y serialización por clave (D), mientras la base puede validar frescura con la marca de tiempo. A activa exactly-once innecesariamente. B y C usan Push, con menor control de flujo ante picos altos.",
+      "referencias": [
+        "c03-pubsub-ordering-eod"
+      ],
+      "notas": "Contraste directo con la pregunta anterior: alto volumen sin clave de orden = Pull con ordering y exactly-once apagados.",
+      "evidencia": "https://cloud.google.com/pubsub/docs/exactly-once-delivery"
+    }
+  ]
+}
