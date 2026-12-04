@@ -39,7 +39,7 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Activar la prevención de acceso público blinda el bucket contra exposiciones accidentales, y asignar una cuenta de servicio dedicada con [[Storage Object Viewer]] evita usar la cuenta por defecto de Compute Engine (D). A y B mantienen la cuenta por defecto con privilegios amplios. C usa URLs firmadas, innecesarias cuando la app accede directo por IAM.",
+      "explicacion": "Activar la prevención de acceso público blinda el bucket contra exposiciones accidentales, y asignar una cuenta de servicio dedicada con [[Storage Object Viewer]] evita usar la cuenta por defecto de Compute Engine (D). A y B mantienen la cuenta por defecto con privilegios amplios. C usa enlaces firmados innecesarios cuando la app accede directo por IAM.",
       "referencias": [
         "c02-least-privilege-why",
         "c02-default-sa-risk"
@@ -68,12 +68,12 @@
     },
     {
       "id": "m05-c2-q1",
-      "titular": "¿Por qué una cuenta puede invocar un servicio nuevo aunque no le diste permiso directo?",
+      "titular": "¿Por qué hereda permiso un servicio nuevo de Cloud Run?",
       "resumen": "Otorgaste roles/run.invoker a una cuenta en el proyecto y luego desplegaste un servicio privado nuevo que esa cuenta logra invocar.",
       "claves": [
-        "project level",
-        "private Cloud Run service",
-        "unexpectedly able to invoke"
+        "at the Google Cloud project level",
+        "internal Cloud Run service",
+        "still invoke the new service"
       ],
       "pregunta": "You granted roles/run.invoker to a service account at the Google Cloud project level. Later, you deploy a new internal Cloud Run service with --no-allow-unauthenticated and do not add any IAM binding on the service itself. Why can the service account still invoke the new service?",
       "alternativas": [
@@ -110,9 +110,9 @@
       "titular": "¿Cómo lee tu servicio la versión rotada de un secreto en Secret Manager?",
       "resumen": "Quieres que tu servicio lea un token rotado desde Secret Manager siguiendo buenas prácticas sin exponerlo en texto plano.",
       "claves": [
-        "rotated secret",
         "Secret Manager",
-        "least privilege"
+        "rotates the secret frequently",
+        "pick up new versions without redeploying"
       ],
       "pregunta": "A Cloud Run service needs an external partner API key stored in Secret Manager. Your security team rotates the secret frequently and wants your app to pick up new versions without redeploying when mounted. What should you configure?",
       "alternativas": [

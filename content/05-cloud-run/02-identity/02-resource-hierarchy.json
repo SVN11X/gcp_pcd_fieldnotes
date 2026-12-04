@@ -64,39 +64,39 @@
         {
           "nivel": "Proyecto",
           "recurso": "ruta-api-prod",
-          "politica": "Si das invoker aquí, aplica a TODOS los servicios dentro.",
+          "politica": "Si das invoker aquí, abre todos los servicios.",
           "efecto": "permite",
           "icono": "warning"
         },
         {
           "nivel": "Servicio",
           "recurso": "pagos-interno",
-          "politica": "Hereda el invoker del proyecto y no puede revocarlo abajo.",
+          "politica": "Hereda el permiso y no puede quitarlo abajo.",
           "efecto": "hereda",
           "icono": "lock"
         }
       ],
-      "nota_iam": "La política efectiva suma todos los permisos heredados de padres y abuelos. Nunca quitas abajo lo que diste arriba.",
+      "nota_iam": "La política efectiva suma permisos heredados. Nunca quitas abajo lo que diste arriba.",
       "notas": "ESCENARIO: visualiza la cascada de permisos con nuestra mecánica nueva. Si alguien otorga un permiso cómodo a nivel de Proyecto, ese permiso gotea hasta todos los servicios y temas Pub/Sub presentes y futuros dentro de ese proyecto. DICCIONARIO: la política efectiva de un recurso es la unión de su propia política IAM más las heredadas de cada ancestro (con las IAM Deny Policies como excepción explícita para denegar a nivel organizacional/carpeta/proyecto). Fuente: https://cloud.google.com/iam/docs/resource-hierarchy-access-control"
     },
     {
       "tipo": "prediccion",
       "id": "c02-predict-inheritance",
       "titular": "Das roles/run.invoker en el proyecto y luego despliegas un servicio privado. ¿Entra la cuenta?",
-      "consigna": "Aplica la regla de cascada antes de responder",
+      "consigna": "Aplica la regla de cascada IAM",
       "opciones": [
         {
-          "texto": "No, porque el servicio privado bloquea permisos del proyecto"
+          "texto": "No, el servicio privado bloquea el proyecto"
         },
         {
-          "texto": "Sí, porque el nuevo servicio hereda automáticamente los enlaces de su proyecto padre",
+          "texto": "Sí, hereda el enlace desde su proyecto padre",
           "correcta": true
         },
         {
-          "texto": "Solo si el servicio es público con allUsers"
+          "texto": "Solo si el servicio usa allUsers"
         }
       ],
-      "explicacion": "Todo recurso hijo hereda las políticas IAM de su proyecto padre. Aunque el servicio nazca con --no-allow-unauthenticated y sin permisos locales, el permiso del proyecto le abre la puerta.",
+      "explicacion": "Todo hijo hereda políticas IAM de su proyecto padre. Aunque nazca sin permisos locales, el permiso arriba le abre paso.",
       "notas": "ESCENARIO: este es exactamente el experimento que harás en la Tarea 5 del Lab 1. Dejar esto claro ahora evita la sorpresa clásica en el examen."
     },
     {
@@ -148,19 +148,19 @@
       "titular": "Tres ideas sobre jerarquía IAM que conviene verificar",
       "frases": [
         {
-          "frase": "Puedes quitar en un servicio Cloud Run un rol heredado desde su proyecto padre.",
+          "frase": "Puedes quitar abajo un rol heredado del proyecto.",
           "veredicto": "mito",
-          "motivo": "Debes eliminar el enlace directamente en el nivel donde fue otorgado."
+          "motivo": "Debes quitar el enlace arriba donde nació."
         },
         {
-          "frase": "Un proyecto es obligatorio para crear servicios Cloud Run y habilitar APIs.",
+          "frase": "Todo servicio Cloud Run necesita vivir en un proyecto.",
           "veredicto": "realidad",
-          "motivo": "Las carpetas son opcionales, pero todo recurso necesita un proyecto."
+          "motivo": "Las carpetas son opcionales, el proyecto es obligatorio."
         },
         {
-          "frase": "Un enlace en un tema Pub/Sub concreto afecta solo a ese tema.",
+          "frase": "Un permiso en un tema Pub/Sub afecta solo ese tema.",
           "veredicto": "realidad",
-          "motivo": "Los enlaces aplicados en el nivel hoja no suben ni contagian vecinos."
+          "motivo": "Los permisos en hojas no suben ni contagian."
         }
       ],
       "notas": "ESCENARIO: repaso rápido del bloque 2 antes de entrar al principio de menor privilegio."

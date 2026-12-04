@@ -24,22 +24,22 @@
         {
           "numero": 1,
           "titulo": "Proyecto Google Cloud",
-          "detalle": "Agrupa facturación, permisos base y múltiples servicios o trabajos."
+          "detalle": "Agrupa facturación, permisos y recursos."
         },
         {
           "numero": 2,
           "titulo": "Servicio o Job regional",
-          "detalle": "El Servicio expone una URL fija y el Job guarda la definición del lote."
+          "detalle": "Expone URL fija o guarda plantilla de lote."
         },
         {
           "numero": 3,
           "titulo": "Revisión o Ejecución",
-          "detalle": "Cada despliegue crea una revisión y cada corrida de Job una ejecución."
+          "detalle": "Foto de despliegue o corrida puntual."
         },
         {
           "numero": 4,
           "titulo": "Instancias o Tareas",
-          "detalle": "Contenedores reales escalados según tráfico o paralelismo del lote."
+          "detalle": "Contenedores escalados según tráfico o lote."
         }
       ],
       "notas": "ESCENARIO: imagina una torre de cuatro pisos. En la azotea está tu Proyecto. En el tercer piso viven tus Services y Jobs en regiones concretas. En el segundo piso cada cambio crea una revisión nueva y cada corrida de un Job abre una ejecución. En la planta baja trabajan las instancias de contenedor atendiendo solicitudes o tareas. DICCIONARIO: referencia oficial del modelo de recursos: https://cloud.google.com/run/docs/resource-model"
@@ -50,21 +50,21 @@
       "subtema": "Alta disponibilidad",
       "titular": "Un servicio es [[regional]] y reparte contenedores entre tres o más zonas",
       "visual": {
-        "foto": "assets/photos/collected/unsplash-a-map-of-the-world-with-pins-on-it.jpg",
+        "imagen": "assets/photos/collected/unsplash-a-map-of-the-world-with-pins-on-it.jpg",
         "leyenda": "Si falla una zona física, otra zona de la misma región sigue sirviendo."
       },
       "pasos": [
         {
           "titulo": "Región elegida",
-          "detalle": "Tú defines en qué región vive el servicio, por ejemplo us-central1."
+          "detalle": "Tú eliges la región del servicio, ej. us-central1."
         },
         {
           "titulo": "Zonas múltiples",
-          "detalle": "Cloud Run distribuye instancias en varias zonas sin configuración extra."
+          "detalle": "Reparte instancias entre zonas sin ajuste extra."
         },
         {
           "titulo": "Tolerancia a fallas",
-          "detalle": "Si cae un centro de datos zonal, el servicio sigue respondiendo."
+          "detalle": "Si falla una zona física, las demás siguen activas."
         }
       ],
       "notas": "ESCENARIO: diferencia clara para principiantes. Una región es una ciudad o zona geográfica amplia (como Iowa o São Paulo) y tiene tres o más zonas (edificios independientes). Si se corta la luz en una zona, Cloud Run ya repartió tus contenedores en las otras zonas de la misma región. DICCIONARIO: Cloud Run es un recurso regional, nunca zonal ni global. Para alta disponibilidad multirregión se coloca un Global External Application Load Balancer delante de servicios en varias regiones. Fuente: https://cloud.google.com/run/docs/resource-model"
@@ -102,20 +102,20 @@
       "tipo": "prediccion",
       "id": "c01-predict-revision-immutable",
       "titular": "Antes del clic: cambias solo una variable de entorno. ¿Qué sucede en [[Cloud Run]]?",
-      "consigna": "Piensa en la regla de inmutabilidad de las revisiones",
+      "consigna": "Aplica la regla de inmutabilidad",
       "opciones": [
         {
-          "texto": "Se actualiza la revisión actual sin crear otra"
+          "texto": "Se edita la revisión actual sin crear otra"
         },
         {
-          "texto": "Nace una revisión inmutable nueva heredando el resto de la configuración",
+          "texto": "Nace una revisión inmutable nueva",
           "correcta": true
         },
         {
-          "texto": "Debes borrar el servicio entero y volver a crearlo"
+          "texto": "Debes borrar el servicio y recrearlo"
         }
       ],
-      "explicacion": "Cualquier cambio de imagen o de configuración (variables, memoria, concurrencia, secretos o cuenta de servicio) genera automáticamente una revisión inmutable nueva y conserva la anterior para poder revertir.",
+      "explicacion": "Cualquier cambio de imagen o ajuste (variables, memoria, secretos o cuenta de servicio) crea una revisión nueva inmutable y conserva la previa.",
       "notas": "ESCENARIO: punto clave de examen. No solo un cambio de código crea una revisión: cambiar un límite de memoria o una variable de entorno también crea una revisión nueva. DICCIONARIO: https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
     },
     {
@@ -134,12 +134,12 @@
         {
           "titulo": "Lanzar ejecución",
           "detalle": "Manual, por horario o con Workflows.",
-          "icono": "play_arrow"
+          "icono": "bolt"
         },
         {
           "titulo": "Correr tareas",
           "detalle": "Cada tarea abre un contenedor propio.",
-          "icono": "view_column"
+          "icono": "layers"
         },
         {
           "titulo": "Salir con 0",

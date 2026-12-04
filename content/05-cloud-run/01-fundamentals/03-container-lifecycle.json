@@ -28,19 +28,19 @@
         {
           "id": "registry",
           "titulo": "Artifact Registry",
-          "detalle": "Guarda tu imagen compilada",
+          "detalle": "Imagen lista",
           "icono": "inventory_2"
         },
         {
           "id": "interno",
           "titulo": "Almacén interno",
-          "detalle": "Copia optimizada al desplegar",
+          "detalle": "Copia interna",
           "icono": "bolt"
         },
         {
           "id": "instancia",
           "titulo": "Nueva instancia",
-          "detalle": "Carga rápida sin importar tamaño",
+          "detalle": "Arranque veloz",
           "icono": "deployed_code"
         }
       ],
@@ -48,12 +48,14 @@
         {
           "desde": "registry",
           "hasta": "interno",
-          "texto": "Al desplegar, copia y optimiza la imagen"
+          "evento": "Copia interna",
+          "detalle": "Optimiza capas al desplegar la revisión."
         },
         {
           "desde": "interno",
           "hasta": "instancia",
-          "texto": "Al escalar, arranca desde la copia local"
+          "evento": "Montaje rápido",
+          "detalle": "Arranca bajo demanda al escalar instancias."
         }
       ],
       "notas": "ESCENARIO: mucha gente cree que si su imagen pesa 1 GB, cada nuevo contenedor tardará minutos descargándola de internet. No: al desplegar, Cloud Run copia la imagen a su propio almacenamiento interno ultrarrápido y monta las capas bajo demanda. Además, si borras por accidente la etiqueta en Artifact Registry, la revisión ya desplegada sigue funcionando. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
@@ -87,7 +89,7 @@
           "nombre": "Apagando",
           "detalle": "Cierra conexiones limpias.",
           "cobro": "cobra",
-          "senal": "SIGTERM 10 s"
+          "senal": "Gracia 10 s"
         },
         {
           "nombre": "Detenido",
@@ -97,7 +99,7 @@
         }
       ],
       "nota_ciclo": "Por defecto solo pagas CPU en Arrancando, Sirviendo y Apagando. Con instancias mínimas pagas memoria reservada en Inactivo.",
-      "notas": "ESCENARIO: recorre cada estado clic a clic. Destaca dos tiempos clave: a los 100 milisegundos sin solicitudes activas pasa a Inactivo (CPU frenada casi a cero, red saliente poco confiable), y al recibir una nueva petición despierta al instante sin demora. Un contenedor inactivo puede mantenerse vivo hasta unos 15 minutos antes de recibir SIGTERM. DICCIONARIO: los cinco estados provienen del ciclo oficial de Cloud Run. Fuente: https://cloud.google.com/run/docs/container-contract"
+      "notas": "ESCENARIO: recorre cada estado clic a clic. Destaca dos tiempos clave: a los 100 milisegundos sin solicitudes activas pasa a Inactivo (CPU frenada casi a cero, red saliente poco confiable), y al recibir una nueva petición despierta al instante sin demora. Un contenedor inactivo puede mantenerse vivo hasta unos 15 minutos antes de iniciar su apagado limpio. DICCIONARIO: los cinco estados provienen del ciclo oficial de Cloud Run. Fuente: https://cloud.google.com/run/docs/container-contract"
     },
     {
       "tipo": "codigo_paso",
@@ -118,7 +120,7 @@
         "      httpGet:",
         "        path: /alive"
       ],
-      "pasos": [
+      "focos": [
         {
           "desde": 4,
           "hasta": 5,
@@ -144,20 +146,20 @@
       "tipo": "prediccion",
       "id": "c01-predict-idle-background",
       "titular": "Antes del clic: dejas un hilo enviando métricas tras responder HTTP 200. ¿Qué pasa?",
-      "consigna": "Piensa en el estado Inactivo tras 100 ms con facturación por defecto",
+      "consigna": "Piensa en el estado Inactivo tras 100 ms",
       "opciones": [
         {
-          "texto": "Corre a máxima velocidad mientras exista el contenedor"
+          "texto": "Corre a máxima velocidad siempre"
         },
         {
-          "texto": "La CPU baja casi a cero a los 100 ms y la tarea queda congelada o falla",
+          "texto": "La CPU baja casi a cero tras 100 ms",
           "correcta": true
         },
         {
-          "texto": "Cloud Run convierte la tarea automáticamente en un Cloud Run Job"
+          "texto": "Cloud Run lo convierte en un Job"
         }
       ],
-      "explicacion": "Con la asignación de CPU solo durante solicitudes, al pasar 100 ms sin peticiones activas el contenedor entra en estado inactivo, la CPU se estrangula casi a cero y las llamadas externas en segundo plano suelen fallar.",
+      "explicacion": "Con asignación por solicitud, tras 100 ms sin peticiones activas el contenedor pasa a Inactivo, la CPU se frena casi a cero y el hilo en segundo plano falla.",
       "notas": "ESCENARIO: error clásico de principiantes que migran desde VMs donde un hilo en background sigue corriendo feliz tras responder al cliente. DICCIONARIO: https://cloud.google.com/run/docs/configuring/billing-settings"
     },
     {
@@ -165,26 +167,31 @@
       "id": "c01-billing-models",
       "subtema": "Asignación de CPU",
       "titular": "Elige facturación [[por solicitud]] para APIs o por instancia para tareas en fondo",
-      "antes": {
-        "titulo": "Por solicitud (defecto)",
-        "icono": "bolt",
-        "puntos": [
-          "CPU asignada al arrancar, servir y apagar",
-          "Entre solicitudes la CPU se frena casi a cero",
-          "Ideal para APIs web con tráfico variable",
-          "Menor costo cuando hay pausas sin peticiones"
-        ]
-      },
-      "despues": {
-        "titulo": "Por instancia (siempre activa)",
-        "icono": "memory",
-        "puntos": [
-          "CPU asignada todo el ciclo de vida del contenedor",
-          "Permite tareas breves y colas en segundo plano",
-          "Cobra por todo el tiempo que la instancia viva",
-          "Combínala con Cloud Tasks si buscas desacoplar"
-        ]
-      },
+      "etiqueta_actual": "Por solicitud (request-based, defecto)",
+      "etiqueta_propuesta": "Por instancia (instance-based, siempre activa)",
+      "criterios": [
+        {
+          "criterio": "Asignación CPU",
+          "actual": "Al arrancar, servir y apagar",
+          "propuesta": "Activa todo el ciclo de vida",
+          "delta": "Sin freno idle",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Tras 100 ms idle",
+          "actual": "CPU frenada casi a cero",
+          "propuesta": "Sigue ejecutando en fondo",
+          "delta": "Hilos vivos",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Cobro y uso",
+          "actual": "Ideal APIs web con pausas",
+          "propuesta": "Cobra toda la vida de instancia",
+          "delta": "Según carga",
+          "delta_color": "amarillo"
+        }
+      ],
       "notas": "ESCENARIO: actualización oficial de nombres: en la consola y documentación actual estos modos se llaman request-based billing (antes CPU only allocated during request processing) e instance-based billing (antes CPU always allocated). DICCIONARIO: referencia vigente en https://cloud.google.com/run/docs/configuring/billing-settings"
     },
     {
@@ -202,7 +209,7 @@
         "    sys.exit(0)",
         "signal.signal(signal.SIGTERM, cerrar_limpio)"
       ],
-      "pasos": [
+      "focos": [
         {
           "desde": 2,
           "hasta": 3,
@@ -230,69 +237,68 @@
       "subtema": "Vida real en RutaExpress",
       "caso": true,
       "titular": "Una instancia de RutaExpress atiende varios picos antes de [[apagarse]] limpia",
-      "duracion": 30,
+      "eje": "Tiempo relativo (minutos)",
       "carriles": [
         {
-          "nombre": "Instancia 1",
-          "tramos": [
-            {
-              "etiqueta": "Arranca :8080",
-              "inicio": 0,
-              "fin": 4,
-              "estado": "arranque"
-            },
-            {
-              "etiqueta": "Sirve rastreos",
-              "inicio": 4,
-              "fin": 12,
-              "estado": "caliente"
-            },
-            {
-              "etiqueta": "Inactiva (hasta 15 min)",
-              "inicio": 12,
-              "fin": 19,
-              "estado": "inactiva"
-            },
-            {
-              "etiqueta": "Despierta al instante",
-              "inicio": 19,
-              "fin": 25,
-              "estado": "caliente"
-            },
-            {
-              "etiqueta": "SIGTERM 10 s",
-              "inicio": 25,
-              "fin": 30,
-              "estado": "apagado"
-            }
-          ]
+          "id": "a",
+          "titulo": "Instancia 1"
         },
         {
-          "nombre": "Instancia 2 (pico)",
-          "tramos": [
-            {
-              "etiqueta": "Cola y arranque",
-              "inicio": 6,
-              "fin": 10,
-              "estado": "arranque"
-            },
-            {
-              "etiqueta": "Absorbe ráfaga",
-              "inicio": 10,
-              "fin": 17,
-              "estado": "caliente"
-            },
-            {
-              "etiqueta": "Escala a cero",
-              "inicio": 17,
-              "fin": 22,
-              "estado": "apagado"
-            }
-          ]
+          "id": "b",
+          "titulo": "Instancia 2 (pico)"
         }
       ],
-      "nota_linea": "Entre picos cortos la Instancia 1 se reutiliza sin arranque en frío.",
-      "notas": "ESCENARIO: muestra el tiempo relativo de dos contenedores en RutaExpress. La Instancia 1 sobrevive a una pausa corta (inactiva) y despierta al instante para servir de nuevo, mientras la Instancia 2 solo nace para absorber la ráfaga y luego se apaga."
+      "tramos": [
+        {
+          "carril": "a",
+          "desde": 0,
+          "hasta": 2,
+          "estado": "frio",
+          "etiqueta": "Arranca",
+          "detalle": "Abre puerto 8080."
+        },
+        {
+          "carril": "a",
+          "desde": 2,
+          "hasta": 7,
+          "estado": "atiende",
+          "etiqueta": "Sirve",
+          "detalle": "Procesa rastreos."
+        },
+        {
+          "carril": "a",
+          "desde": 7,
+          "hasta": 11,
+          "estado": "ociosa",
+          "etiqueta": "Ociosa",
+          "detalle": "Frena hasta 15 min."
+        },
+        {
+          "carril": "b",
+          "desde": 4,
+          "hasta": 6,
+          "estado": "frio",
+          "etiqueta": "Pico",
+          "detalle": "Absorbe ráfaga."
+        },
+        {
+          "carril": "b",
+          "desde": 6,
+          "hasta": 10,
+          "estado": "atiende",
+          "etiqueta": "Apoya",
+          "detalle": "Comparte carga."
+        },
+        {
+          "carril": "b",
+          "desde": 10,
+          "hasta": 12,
+          "estado": "apagada",
+          "etiqueta": "Cierra",
+          "detalle": "Recibe SIGTERM."
+        }
+      ],
+      "notas": "ESCENARIO: muestra el tiempo relativo de dos contenedores en RutaExpress. La Instancia 1 sobrevive a una pausa corta (ociosa) y despierta al instante para servir de nuevo, mientras la Instancia 2 solo nace para absorber la ráfaga y luego se apaga."
     }
   ]
 }

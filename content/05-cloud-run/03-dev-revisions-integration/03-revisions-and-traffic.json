@@ -1,0 +1,214 @@
+{
+  "titulo": "Revisiones y división de tráfico",
+  "icono": "alt_route",
+  "meta": "publicar imágenes en Artifact Registry y migrar tráfico sin cortes ni riesgos",
+  "notas": "BLOQUE 3: explica Artifact Registry, el reemplazo sin cortes entre revisiones y usa la mecánica nueva divisor_trafico para canarios, etiquetas y rollbacks.",
+  "terminos": [
+    {
+      "termino": "Artifact Registry",
+      "definicion": "Registro privado universal de Google Cloud para guardar imágenes Docker y paquetes."
+    },
+    {
+      "termino": "canario",
+      "definicion": "Despliegue gradual que envía primero un porcentaje mínimo de usuarios a la nueva versión."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-artifact-registry",
+      "subtema": "Registro vigente",
+      "titular": "Guarda tus imágenes en [[Artifact Registry]] antes de desplegar en Cloud Run",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-large-warehouse-filled-with-lots-of-shelves.jpg",
+        "leyenda": "URL regional estándar: us-central1-docker.pkg.dev/proyecto/repo/imagen:tag"
+      },
+      "pasos": [
+        {
+          "titulo": "Repositorio Docker",
+          "detalle": "Aloja imágenes privadas junto a paquetes npm o Python."
+        },
+        {
+          "titulo": "Repositorios remotos",
+          "detalle": "Funciona de caché ante Docker Hub u otros registros."
+        },
+        {
+          "titulo": "Adiós gcr.io",
+          "detalle": "Container Registry cerró: usa siempre rutas pkg.dev."
+        }
+      ],
+      "notas": "ESCENARIO: el almacén central de contenedores. En preguntas antiguas del examen verás referencias a gcr.io, pero hoy todo proyecto nuevo debe usar Artifact Registry (*.pkg.dev). También permite desplegar imágenes de otro proyecto dando permisos IAM de Artifact Registry Reader al agente de servicio de Cloud Run. DICCIONARIO: https://cloud.google.com/run/docs/deploying"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c03-rollout-sequence",
+      "subtema": "Despliegue sin cortes",
+      "caso": true,
+      "titular": "Cloud Run pasa tráfico a una [[nueva revisión]] sin tirar peticiones activas",
+      "consigna": "Ordena cómo cambia Cloud Run de rev-01 a rev-02 sin pérdida de servicio",
+      "pasos": [
+        {
+          "titulo": "Crear revisión",
+          "detalle": "Registra rev-02 sin tocar rev-01.",
+          "icono": "layers"
+        },
+        {
+          "titulo": "Igualar capacidad",
+          "detalle": "Prepara instancias para la carga actual.",
+          "icono": "trending_up"
+        },
+        {
+          "titulo": "Esperar salud",
+          "detalle": "Confirma que el puerto 8080 responde.",
+          "icono": "verified"
+        },
+        {
+          "titulo": "Mover y limpiar",
+          "detalle": "Enruta tráfico y escala rev-01 a cero.",
+          "icono": "swap_horiz"
+        }
+      ],
+      "desorden": [2, 4, 1, 3],
+      "notas": "ESCENARIO: muestra por qué no hay ventana de caída al desplegar. Cloud Run nunca apaga rev-01 hasta que rev-02 pasó sus sondas de arranque y ya igualó la capacidad necesaria. Luego ambas revisiones autoescalan por separado hasta que rev-01 queda inactiva y escala a cero. DICCIONARIO: https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "tipo": "divisor_trafico",
+      "id": "c03-traffic-split",
+      "subtema": "Canario y etiquetas",
+      "caso": true,
+      "titular": "Despliega con [[--no-traffic]], prueba por etiqueta y migra tráfico gradualmente",
+      "escenario": "RutaExpress lanza rev-02 sin afectar clientes.",
+      "pasos_trafico": [
+        {
+          "etiqueta": "1. Solo etiqueta",
+          "nota": "Valida canary---rastreo.a.run.app sin usuarios.",
+          "revisiones": [
+            {
+              "nombre": "rev-01",
+              "porcentaje": 100,
+              "estado": "activa"
+            },
+            {
+              "nombre": "rev-02",
+              "porcentaje": 0,
+              "tag": "canary",
+              "estado": "nueva"
+            }
+          ]
+        },
+        {
+          "etiqueta": "2. Canario 10 %",
+          "nota": "Mide errores reales con fracción mínima.",
+          "revisiones": [
+            {
+              "nombre": "rev-01",
+              "porcentaje": 90,
+              "estado": "activa"
+            },
+            {
+              "nombre": "rev-02",
+              "porcentaje": 10,
+              "tag": "canary",
+              "estado": "nueva"
+            }
+          ]
+        },
+        {
+          "etiqueta": "3. Corte total",
+          "nota": "rev-01 queda inmutable para revertir.",
+          "revisiones": [
+            {
+              "nombre": "rev-01",
+              "porcentaje": 0,
+              "tag": "estable",
+              "estado": "respaldo"
+            },
+            {
+              "nombre": "rev-02",
+              "porcentaje": 100,
+              "estado": "nueva"
+            }
+          ]
+        }
+      ],
+      "regla": "Usa --no-traffic, valida la etiqueta y luego reparte porcentajes.",
+      "notas": "ESCENARIO: explica la mecánica visual paso a paso. En el paso 1 despliegas con --no-traffic --tag canary: la URL canary---... te deja validar en vivo con 0 % de tráfico real. En el paso 2 ejecutas update-traffic --to-revisions=rev-02=10,rev-01=90. En el paso 3 pasas al 100 %, sabiendo que puedes volver a rev-01 en un segundo si algo falla. DICCIONARIO: https://cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-no-traffic",
+      "titular": "Quieres probar una revisión por etiqueta sin mandar clientes. ¿Qué haces?",
+      "consigna": "Combina aislamiento con prefijo de URL",
+      "opciones": [
+        {
+          "texto": "Desplegar normal y avisar a usuarios"
+        },
+        {
+          "texto": "Usar --no-traffic y --tag piloto",
+          "correcta": true
+        },
+        {
+          "texto": "Crear otro servicio y otro balanceador"
+        }
+      ],
+      "explicacion": "Las banderas --no-traffic y --tag crean una revisión aislada con su propia dirección prefijada sin desviar clientes reales.",
+      "notas": "ESCENARIO: útil también para validar compatibilidad hacia atrás antes de un rollout canario."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-session-affinity",
+      "subtema": "Detalles de enrutamiento",
+      "titular": "Fijar revisiones, proteger vuelos en curso y [[afinidad]] completan el control",
+      "tarjetas": [
+        {
+          "titulo": "Peticiones en vuelo",
+          "detalle": "Al cambiar porcentajes, ninguna llamada activa se corta a la mitad.",
+          "icono": "shield"
+        },
+        {
+          "titulo": "Tráfico fijado (pin)",
+          "detalle": "Fijar 100 % a una revisión evita que despliegues futuros muevan tráfico.",
+          "icono": "link"
+        },
+        {
+          "titulo": "Afinidad de sesión",
+          "detalle": "Intenta enviar al mismo cliente a la misma instancia (best effort).",
+          "icono": "group"
+        }
+      ],
+      "notas": "ESCENARIO: tres detalles que aparecen en preguntas difíciles. El ajuste de porcentajes no es instantáneo para llamadas ya abiertas: terminan limpias. Y la afinidad de sesión (--session-affinity) ayuda a apps con caché local o WebSockets sin garantizarlo al 100 % si una instancia escala. DICCIONARIO: https://cloud.google.com/run/docs/configuring/session-affinity"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c03-bug-deploy-immediate",
+      "titular": "Este guion expone a todos los usuarios a código sin probar antes de dividir",
+      "archivo": "canary.sh",
+      "lineas": [
+        "# Despliega nueva version",
+        "gcloud run deploy rastreo-api \\",
+        "  --image us-central1-docker.pkg.dev/$PROJECT_ID/ruta/api:v2",
+        "# Luego intenta limitar al 10 %",
+        "gcloud run services update-traffic rastreo-api \\",
+        "  --to-revisions=LATEST=10"
+      ],
+      "pista": "El primer comando manda el 100 % del tráfico a v2 apenas arranca.",
+      "error": {
+        "desde": 2,
+        "hasta": 3,
+        "titulo": "Falta --no-traffic",
+        "detalle": "Durante segundos o minutos todos los clientes pegan a v2."
+      },
+      "arreglo": {
+        "titulo": "Aislar al desplegar",
+        "detalle": "Usa --no-traffic al desplegar y luego pasa 10 %.",
+        "lineas": [
+          "gcloud run deploy rastreo-api \\",
+          "  --image $IMG:v2 --no-traffic --tag canary",
+          "gcloud run services update-traffic \\",
+          "  rastreo-api --to-tags=canary=10"
+        ]
+      },
+      "notas": "ESCENARIO: reproduce exactamente la trampa de las preguntas 306 y 320 del examen entre las opciones B y C."
+    }
+  ]
+}

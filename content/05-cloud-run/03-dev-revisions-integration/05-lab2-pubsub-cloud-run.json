@@ -1,0 +1,189 @@
+{
+  "titulo": "Lab 2: Pub/Sub",
+  "icono": "terminal",
+  "meta": "conectar un servicio público con uno privado mediante suscripción Push autenticada",
+  "notas": "BLOQUE 5: guía paso a paso del Lab 2 (Using Cloud Pub/Sub with Cloud Run) adaptado al caso RutaExpress y con comandos vigentes.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-lab2-architecture",
+      "subtema": "Arquitectura Lab 2",
+      "caso": true,
+      "disposicion": "fila",
+      "titular": "El [[productor público]] desacopla pedidos hacia un [[consumidor privado]] vía Pub/Sub",
+      "nodos": [
+        {
+          "id": "store",
+          "titulo": "store-service",
+          "detalle": "Acceso abierto",
+          "icono": "storefront"
+        },
+        {
+          "id": "topic",
+          "titulo": "ORDER_PLACED",
+          "detalle": "Tema asíncrono",
+          "icono": "mail"
+        },
+        {
+          "id": "sub",
+          "titulo": "Suscripción Push",
+          "detalle": "Firma OIDC",
+          "icono": "verified_user"
+        },
+        {
+          "id": "order",
+          "titulo": "order-service",
+          "detalle": "Acceso privado",
+          "icono": "inventory_2"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "store",
+          "hasta": "topic",
+          "evento": "Publica pedido",
+          "detalle": "Envía datos del pedido asíncrono."
+        },
+        {
+          "desde": "topic",
+          "hasta": "sub",
+          "evento": "Encola evento",
+          "detalle": "Retiene mensajes si hay fallas."
+        },
+        {
+          "desde": "sub",
+          "hasta": "order",
+          "evento": "Push OIDC",
+          "detalle": "Invoca por red con ID token firmado."
+        }
+      ],
+      "notas": "ESCENARIO: muestra el mapa completo del Lab 2 antes de teclear comandos. Si order-service tarda o cae temporalmente, store-service responde al cliente al instante y Pub/Sub guarda los mensajes sin perder pedidos. DICCIONARIO: https://cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab2-deploy-services",
+      "subtema": "Desplegar ambos servicios",
+      "titular": "Despliega el servicio público de entrada y el consumidor privado en Cloud Run",
+      "nota_salida": "Salida resumida en Cloud Shell (Lab 2, parte 1)",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud run deploy store-service \\",
+            "  --image $REG/app/store:v1 \\",
+            "  --region $LOC --allow-unauthenticated"
+          ],
+          "salida": [
+            "Service [store-service] deployed (public allUsers)."
+          ],
+          "titulo": "Productor público",
+          "detalle": "Recibe pedidos de internet y responde rápido al cliente."
+        },
+        {
+          "comando": [
+            "gcloud run deploy order-service \\",
+            "  --image $REG/app/order:v1 \\",
+            "  --region $LOC --no-allow-unauthenticated"
+          ],
+          "salida": [
+            "Service [order-service] deployed (requires IAM)."
+          ],
+          "titulo": "Consumidor privado",
+          "detalle": "Bloquea acceso anónimo y exige token IAM autorizado."
+        }
+      ],
+      "notas": "ESCENARIO: recuerda que store-service recibe pedidos de internet y necesita --allow-unauthenticated, mientras order-service procesa datos internos y debe quedar cerrado con --no-allow-unauthenticated. DICCIONARIO: comandos actualizados con Artifact Registry sin usar la bandera retirada --platform managed."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab2-topic-sa-sub",
+      "subtema": "Tema, permiso y Push",
+      "titular": "Crea el tema, otorga [[invoker]] al servicio privado y enlaza la suscripción Push",
+      "nota_salida": "Salida resumida en Cloud Shell (Lab 2, parte 2)",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud pubsub topics create ORDER_PLACED"
+          ],
+          "salida": [
+            "Created topic [projects/.../topics/ORDER_PLACED]."
+          ],
+          "titulo": "Crear el tema",
+          "detalle": "Abre el buzón central donde publicará store-service."
+        },
+        {
+          "comando": [
+            "gcloud run services add-iam-policy-binding order-service \\",
+            "  --region $LOCATION --member=serviceAccount:$INVOKER_SA \\",
+            "  --role=roles/run.invoker"
+          ],
+          "salida": [
+            "Updated IAM policy for service [order-service]."
+          ],
+          "titulo": "Permiso acotado",
+          "detalle": "Autoriza a la cuenta invocadora solo sobre order-service."
+        },
+        {
+          "comando": [
+            "gcloud pubsub subscriptions create order-service-sub \\",
+            "  --topic ORDER_PLACED --push-endpoint=$ORDER_URL \\",
+            "  --push-auth-service-account=$INVOKER_SA"
+          ],
+          "salida": [
+            "Created subscription [order-service-sub]."
+          ],
+          "titulo": "Suscripción Push OIDC",
+          "detalle": "Pub/Sub firma cada llamada HTTP con esa cuenta autorizada."
+        }
+      ],
+      "notas": "ESCENARIO: este trío de comandos es la receta oficial para disparar Cloud Run privado desde Pub/Sub. La bandera --push-auth-service-account hace que Pub/Sub firme cada petición HTTP con un ID Token OIDC de esa cuenta autorizada. DICCIONARIO: https://cloud.google.com/run/docs/triggering/pubsub-push"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-lab2-verify-logs",
+      "subtema": "Verificar entrega",
+      "titular": "Valida la entrega asíncrona en [[logs]] y vigila la latencia de confirmación",
+      "visual": {
+        "imagen": "assets/photos/collected/gcp-docs-pubsub-delivery-latency.png",
+        "ajuste": "contener",
+        "leyenda": "Gráfico oficial de salud de entrega y latencia ACK en Pub/Sub."
+      },
+      "pasos": [
+        {
+          "titulo": "Enviar pedido de prueba",
+          "detalle": "El envío contra store-service devuelve un order_id."
+        },
+        {
+          "titulo": "Rastrear logs",
+          "detalle": "Busca ORDER ID en store-service y Order Placed en log."
+        },
+        {
+          "titulo": "Decodificar base64",
+          "detalle": "El receptor decodifica message.data desde base64."
+        }
+      ],
+      "notas": "ESCENARIO: captura oficial CC BY 4.0 de documentación de Pub/Sub mostrando la latencia de confirmación (ack latency). Recuerda que Pub/Sub codifica el cuerpo del mensaje en base64 al enviarlo por HTTP al contenedor. DICCIONARIO: https://docs.cloud.google.com/pubsub/docs/monitoring"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c03-ch3-cheatsheet",
+      "subtema": "Antes del quiz",
+      "titular": "Tres claves de revisiones, Pub/Sub y pruebas antes del bloque de quizzes",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué dos banderas preparan una revisión sin afectar usuarios y con URL propia?",
+          "respuesta": "--no-traffic junto con --tag nombre-etiqueta."
+        },
+        {
+          "pregunta": "¿Qué variable redirige tu código local al emulador de Pub/Sub?",
+          "respuesta": "PUBSUB_EMULATOR_HOST configurada por env-init."
+        },
+        {
+          "pregunta": "¿Qué diferencia a Push de Pull al proteger un consumidor lento?",
+          "respuesta": "Pull permite al consumidor regular su propio ritmo sin desbordarse."
+        }
+      ],
+      "notas": "ESCENARIO: último chequeo mental antes de resolver las 10 preguntas del capítulo 3."
+    }
+  ]
+}

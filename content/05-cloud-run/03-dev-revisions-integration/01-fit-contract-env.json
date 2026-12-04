@@ -1,0 +1,204 @@
+{
+  "titulo": "Encaje y contrato",
+  "icono": "fact_check",
+  "meta": "saber qué apps encajan en Cloud Run, su contrato y sus entornos de ejecución",
+  "notas": "BLOQUE 1: abre el Capítulo 3 con los criterios de ajuste, el contrato de ejecución del contenedor, entornos de 1a y 2a generación y opciones de sistema de archivos.",
+  "terminos": [
+    {
+      "termino": "WebSockets",
+      "definicion": "Canal bidireccional continuo sobre una conexión web abierta."
+    },
+    {
+      "termino": "FUSE",
+      "definicion": "Adaptador que monta almacenamiento en nube como si fuera una carpeta local."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "pilares",
+      "id": "c03-app-fit",
+      "subtema": "Criterios de encaje",
+      "titular": "Tu aplicación encaja en Cloud Run si respeta estos [[cuatro límites]]",
+      "columnas": [
+        {
+          "titulo": "Protocolo o fin",
+          "icono": "public",
+          "detalle": "Atiende web, gRPC o corre como Job finito."
+        },
+        {
+          "titulo": "Sin disco fijo",
+          "icono": "storage",
+          "detalle": "No depende de guardar archivos locales al apagar."
+        },
+        {
+          "titulo": "Escala horizontal",
+          "icono": "layers",
+          "detalle": "Soporta varias instancias corriendo a la vez."
+        },
+        {
+          "titulo": "Topes por nodo",
+          "icono": "memory",
+          "detalle": "Hasta 8 núcleos y 32 gigabytes de memoria."
+        }
+      ],
+      "nota": "Si exige disco fijo o más memoria por nodo, evalúa Compute Engine.",
+      "notas": "ESCENARIO: antes de migrar un programa a Cloud Run verifica estas cuatro preguntas rápidas. DICCIONARIO: fuente oficial de límites y contrato de ejecución: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-runtime-contract",
+      "subtema": "Contrato de ejecución",
+      "titular": "El [[contrato de ejecución]] exige cinco reglas para Servicios y Trabajos",
+      "encabezados": [
+        "Regla",
+        "Cloud Run Service",
+        "Cloud Run Job",
+        "Efecto si falla"
+      ],
+      "filas": [
+        [
+          "Arquitectura",
+          "Linux 64 bits",
+          "Linux 64 bits",
+          {
+            "semaforo": "rojo",
+            "texto": "No arranca"
+          }
+        ],
+        [
+          "Puerto TCP",
+          "Escucha PORT (8080)",
+          "No abre servidor web",
+          {
+            "semaforo": "rojo",
+            "texto": "Sonda falla"
+          }
+        ],
+        [
+          "Tiempo límite",
+          "Responde <= 60 min",
+          "Configurable por tarea",
+          {
+            "semaforo": "amarillo",
+            "texto": "Error 504"
+          }
+        ],
+        [
+          "Salida / TLS",
+          "Sin TLS propio (h2c)",
+          "Sale 0 ok, !=0 fallo",
+          {
+            "semaforo": "verde",
+            "texto": "Proxy cifra"
+          }
+        ]
+      ],
+      "notas": "ESCENARIO: resume el Container Runtime Contract oficial sin rodeos. Si un Service supera el timeout configurado (máximo 1 hora incluyendo arranque), devuelve HTTP 504. Si un Job sale con código distinto de 0, Cloud Run reintenta según la configuración. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-exec-env-gen1-gen2",
+      "subtema": "Entornos gen1 y gen2",
+      "mas_alla": true,
+      "titular": "Cloud Run elige entre [[primera]] y [[segunda generación]] según lo que pida tu app",
+      "etiqueta_actual": "Primera generación (gVisor)",
+      "etiqueta_propuesta": "Segunda generación (microVM)",
+      "criterios": [
+        {
+          "criterio": "Aislamiento",
+          "actual": "Emula llamadas Linux en sandbox",
+          "propuesta": "Compatibilidad Linux completa",
+          "delta": "cgroups y red",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Arranque y red",
+          "actual": "Arranques en frío muy cortos",
+          "propuesta": "Más rápido bajo carga continua",
+          "delta": "Menos memoria",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Dónde aplica",
+          "actual": "Automático si no pide FUSE",
+          "propuesta": "Obligatoria siempre en Jobs",
+          "delta": "Soporta FUSE",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: actualización oficial importante frente al texto antiguo del curso. Antes se decía que todos los servicios nacían siempre en primera generación, pero hoy Cloud Run selecciona automáticamente primera o segunda generación según las funciones usadas (por ejemplo, si montas un bucket o necesitas >=512 MiB), aunque puedes fijar cualquiera en servicios. Los Jobs usan siempre segunda generación. DICCIONARIO: https://cloud.google.com/run/docs/about-execution-environments"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-504-timeout",
+      "titular": "Un reporte en Cloud Run tarda 65 minutos. ¿Qué devuelve al cliente?",
+      "consigna": "Revisa el tiempo máximo de respuesta HTTP",
+      "opciones": [
+        {
+          "texto": "Espera hasta completar 65 minutos"
+        },
+        {
+          "texto": "Corta a los 60 min con error 504",
+          "correcta": true
+        },
+        {
+          "texto": "Lo convierte en Cloud Run Job"
+        }
+      ],
+      "explicacion": "Un Service HTTP tiene tope de 60 minutos por solicitud incluyendo arranque. Si tarda más cierra con error 504, usa Jobs para lotes largos.",
+      "notas": "ESCENARIO: ayuda a elegir Job o flujo asíncrono desde el principio cuando un proceso supera la hora."
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-filesystem-storage",
+      "subtema": "Archivos y datos",
+      "titular": "Elige dónde guardar datos porque el disco interno de Cloud Run vive en [[memoria]]",
+      "arbol": {
+        "pregunta": "¿Los datos deben sobrevivir al apagado del contenedor?",
+        "si": {
+          "pregunta": "¿Tu app exige archivos montados en red?",
+          "si": {
+            "respuesta": "Filestore o Cloud Storage FUSE",
+            "detalle": "Requiere segunda generación",
+            "icono": "folder"
+          },
+          "no": {
+            "respuesta": "Cloud Storage, Firestore o Cloud SQL",
+            "detalle": "Por biblioteca cliente o API",
+            "icono": "storage"
+          }
+        },
+        "no": {
+          "respuesta": "Sistema en memoria (/tmp)",
+          "detalle": "Consume de tu cuota de memoria",
+          "icono": "memory"
+        }
+      },
+      "notas": "ESCENARIO: advertencia crítica para principiantes: escribir archivos temporales en /tmp dentro de Cloud Run consume memoria RAM de la instancia y desaparece cuando la instancia se detiene. Para archivos reales usa Cloud Storage (directo por API o montado con FUSE en segunda generación) o bases gestionadas. DICCIONARIO: https://cloud.google.com/run/docs/configuring/services/memory-limits"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c03-myth-contract",
+      "subtema": "Contrato sin trampas",
+      "titular": "Tres ideas sobre el entorno de Cloud Run que conviene corregir",
+      "frases": [
+        {
+          "frase": "Escribir en /tmp guarda datos entre instancias.",
+          "veredicto": "mito",
+          "motivo": "El disco es efímero y se borra al apagar."
+        },
+        {
+          "frase": "Los Jobs corren en segunda generación.",
+          "veredicto": "realidad",
+          "motivo": "Traen compatibilidad Linux completa por defecto."
+        },
+        {
+          "frase": "FUSE monta un bucket como carpeta local.",
+          "veredicto": "realidad",
+          "motivo": "Funciona activando segunda generación."
+        }
+      ],
+      "notas": "ESCENARIO: repaso rápido antes de pasar al flujo de desarrollo y pruebas locales."
+    }
+  ]
+}

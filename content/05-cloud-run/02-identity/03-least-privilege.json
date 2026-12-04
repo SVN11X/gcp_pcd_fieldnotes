@@ -44,25 +44,25 @@
         {
           "id": "default_sa",
           "titulo": "Cuenta por defecto",
-          "detalle": "Compute Engine SA (Editor)",
+          "detalle": "Cuenta Editor",
           "icono": "warning"
         },
         {
           "id": "sql",
           "titulo": "Cloud SQL",
-          "detalle": "Puede alterar bases",
+          "detalle": "Altera tablas",
           "icono": "storage"
         },
         {
           "id": "gcs",
           "titulo": "Cloud Storage",
-          "detalle": "Puede borrar buckets",
+          "detalle": "Borra archivos",
           "icono": "folder"
         },
         {
           "id": "run",
           "titulo": "Otros servicios",
-          "detalle": "Puede redesplegar o borrar",
+          "detalle": "Cambia apps",
           "icono": "cloud"
         }
       ],
@@ -70,17 +70,20 @@
         {
           "desde": "default_sa",
           "hasta": "sql",
-          "texto": "Hereda lectura y escritura amplia"
+          "evento": "Acceso Editor",
+          "detalle": "Hereda lectura y escritura amplia en SQL."
         },
         {
           "desde": "default_sa",
           "hasta": "gcs",
-          "texto": "Alcanza todos los archivos del proyecto"
+          "evento": "Buckets libres",
+          "detalle": "Alcanza todos los archivos del proyecto."
         },
         {
           "desde": "default_sa",
           "hasta": "run",
-          "texto": "Amplía el radio si hay un fallo de código"
+          "evento": "Radio amplio",
+          "detalle": "Amplía daños si hay un fallo de código."
         }
       ],
       "notas": "ESCENARIO: cuando despliegas sin bandera --service-account, Cloud Run hereda la cuenta por defecto de Compute Engine, que suele tener el rol básico Editor en el proyecto. Si un atacante logra explotar un error en una sola app, tendría llaves maestras sobre casi todo el proyecto. DICCIONARIO: https://cloud.google.com/run/docs/securing/service-identity"
@@ -92,7 +95,7 @@
       "caso": true,
       "titular": "Crea una cuenta por servicio sin permisos previos y suma solo lo [[indispensable]]",
       "visual": {
-        "foto": "assets/photos/collected/unsplash-a-close-up-of-a-padlock-on-a-door.jpg",
+        "imagen": "assets/photos/collected/unsplash-a-close-up-of-a-padlock-on-a-door.jpg",
         "leyenda": "Una cuenta recién creada arranca vacía: IAM rechaza todo hasta recibir un enlace."
       },
       "pasos": [
@@ -102,11 +105,11 @@
         },
         {
           "titulo": "2. Asignar al servicio",
-          "detalle": "La enlazas con --service-account al desplegar Cloud Run."
+          "detalle": "La enlazas al desplegar usando --service-account."
         },
         {
           "titulo": "3. Dar rol mínimo",
-          "detalle": "Otorgas el rol predefinido o personalizado solo al recurso exacto."
+          "detalle": "Asigna rol mínimo solo sobre el recurso necesario."
         }
       ],
       "notas": "ESCENARIO: en RutaExpress el servicio de facturas solo necesita leer un bucket privado. Creamos facturas-sa, la asignamos al servicio y le damos roles/storage.objectViewer únicamente sobre ese bucket, además de activar prevención de acceso público en el bucket. DICCIONARIO: https://cloud.google.com/iam/docs/best-practices-service-accounts"
@@ -114,8 +117,8 @@
     {
       "tipo": "prediccion",
       "id": "c02-predict-storage-role",
-      "titular": "Una app en Cloud Run debe leer y escribir objetos en un bucket con menor privilegio. ¿Qué rol usas?",
-      "consigna": "Descarta roles con poder administrativo o alcance de todo el proyecto",
+      "titular": "Cloud Run lee y escribe objetos en un bucket. ¿Qué rol usas?",
+      "consigna": "Descarta roles amplios o de proyecto",
       "opciones": [
         {
           "texto": "Storage Admin en el bucket"
@@ -124,11 +127,11 @@
           "texto": "Project Editor en el proyecto"
         },
         {
-          "texto": "Cuenta dedicada con rol personalizado solo de lectura y escritura de objetos",
+          "texto": "Cuenta dedicada con rol mínimo de objetos",
           "correcta": true
         }
       ],
-      "explicacion": "Storage Admin permite borrar el bucket entero y editar políticas; Project Editor abre todo el proyecto. Un rol personalizado (o Storage Object User hoy) sobre una cuenta dedicada limita los permisos al mínimo necesario.",
+      "explicacion": "Storage Admin borra el bucket y Project Editor abre todo. Un rol personalizado o Storage Object User en cuenta dedicada limita permisos.",
       "notas": "ESCENARIO: prepara directamente para una pregunta real del banco sobre Storage Admin vs rol personalizado en Cloud Run."
     },
     {

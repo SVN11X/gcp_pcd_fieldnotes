@@ -21,24 +21,24 @@
       "caso": true,
       "titular": "Un balanceador interno abre carriles de contenedores según [[tráfico y CPU]]",
       "visual": {
-        "foto": "assets/photos/collected/unsplash-heavy-traffic-on-a-multi-lane-highway-during-golden-hou.jpg",
+        "imagen": "assets/photos/collected/unsplash-heavy-traffic-on-a-multi-lane-highway-during-golden-hou.jpg",
         "leyenda": "Cuando todos los carriles se llenan, Cloud Run agrega más instancias."
       },
       "pasos": [
         {
           "titulo": "Tasa y CPU",
-          "detalle": "Escala por solicitudes en fila y busca mantener CPU cerca del 60 %."
+          "detalle": "Escala por fila y mantiene uso de CPU cerca al 60 %."
         },
         {
           "titulo": "Topes por defecto",
-          "detalle": "Sube hasta 100 instancias por revisión (ampliable por cuota a 1000+)."
+          "detalle": "Sube hasta 100 por revisión (1000+ por cuota)."
         },
         {
           "titulo": "Bajada rápida",
-          "detalle": "Al caer la demanda retira tráfico de sobrantes y las apaga."
+          "detalle": "Al bajar tráfico apaga las instancias sobrantes."
         }
       ],
-      "notas": "ESCENARIO: analogía de una autopista inteligente: si a las 18 h llegan miles de clientes a RutaExpress, se abren carriles nuevos automáticamente; si a las 3 a. m. no hay coches, se cierran todos. DICCIONARIO: un servicio tiene tope por defecto de 100 instancias máximas configurables hasta 1000 (o más pidiendo aumento de cuota), guiado por concurrencia y un objetivo de utilización de CPU del 60 %. Fuente: https://cloud.google.com/run/docs/configuring/max-instances"
+      "notas": "ESCENARIO: analogía de una autopista inteligente: si a las 18 h llegan miles de clientes a RutaExpress, se abren carriles nuevos automáticamente, y si a las 3 a. m. no hay coches, se cierran todos. DICCIONARIO: un servicio tiene tope por defecto de 100 instancias máximas configurables hasta 1000 (o más pidiendo aumento de cuota), guiado por concurrencia y un objetivo de utilización de CPU del 60 %. Fuente: https://cloud.google.com/run/docs/configuring/max-instances"
     },
     {
       "tipo": "flujo_eventos",
@@ -50,19 +50,19 @@
         {
           "id": "cliente",
           "titulo": "Primera petición",
-          "detalle": "Llega sin instancias activas",
+          "detalle": "Sin instancias",
           "icono": "person"
         },
         {
           "id": "cola",
           "titulo": "Cola temporal",
-          "detalle": "Retiene sin soltar conexión",
+          "detalle": "Espera arranque",
           "icono": "hourglass_empty"
         },
         {
           "id": "instancia",
           "titulo": "Nuevo contenedor",
-          "detalle": "Arranca y vacía la cola",
+          "detalle": "Abre puerto 8080",
           "icono": "rocket_launch"
         }
       ],
@@ -70,12 +70,14 @@
         {
           "desde": "cliente",
           "hasta": "cola",
-          "texto": "Espera mientras Cloud Run crea la instancia"
+          "evento": "Espera en cola",
+          "detalle": "Cloud Run enciende una nueva instancia."
         },
         {
           "desde": "cola",
           "hasta": "instancia",
-          "texto": "Atiende al abrir el puerto 8080"
+          "evento": "Puerto listo",
+          "detalle": "Atiende al abrir el puerto 8080."
         }
       ],
       "notas": "ESCENARIO: si no hay tráfico no pagas nada (scale to zero). Pero la primera petición tras una madrugada tranquila espera un par de segundos en cola mientras el contenedor arranca: ese es el arranque en frío (cold start). DICCIONARIO: https://cloud.google.com/run/docs/configuring/min-instances"
@@ -116,7 +118,7 @@
           "Reusa una instancia para varios",
           {
             "semaforo": "amarillo",
-            "texto": "Sube RAM usada"
+            "texto": "Sube memoria"
           }
         ]
       ],
@@ -126,20 +128,20 @@
       "tipo": "prediccion",
       "id": "c01-predict-max-instances",
       "titular": "En carga alta tu servicio responde lento y devuelve errores. ¿Qué tope revisas?",
-      "consigna": "Distingue entre arranque inicial y techo de capacidad bajo tráfico sostenido",
+      "consigna": "Distingue arranque inicial frente a capacidad pico",
       "opciones": [
         {
-          "texto": "Subir min-instances para evitar el arranque en frío"
+          "texto": "Subir min-instances contra arranque en frío"
         },
         {
-          "texto": "Revisar si alcanzó max-instances y subir ese techo si el backend aguanta",
+          "texto": "Subir max-instances si la base aguanta",
           "correcta": true
         },
         {
-          "texto": "Bajar la concurrencia a 1 sin cambiar el límite de instancias"
+          "texto": "Bajar concurrencia a 1 sin ampliar techo"
         }
       ],
-      "explicacion": "Si funciona bien con poca carga y falla solo bajo picos sostenidos, llegó al techo de max-instances y las peticiones sobrantes hacen cola o fallan. Subir min-instances no agrega capacidad pico.",
+      "explicacion": "Si falla solo bajo picos sostenidos, alcanzó max-instances y las peticiones hacen cola o fallan. Subir min-instances no añade capacidad máxima.",
       "notas": "ESCENARIO: conecta directo con una pregunta típica del examen PCD. Recuerda que bajar concurrencia a 1 con un max-instances fijo en realidad empeora el techo total del servicio. DICCIONARIO: https://cloud.google.com/run/docs/configuring/max-instances"
     },
     {
@@ -185,16 +187,16 @@
         "  - resources:",
         "      limits: { memory: 512Mi }"
       ],
-      "pista": "Cada petición genera un PDF pesado en memoria y abre conexión a Cloud SQL.",
+      "pista": "Cada petición crea un PDF pesado y abre SQL.",
       "error": {
         "desde": 5,
         "hasta": 5,
         "titulo": "Concurrencia extrema",
-        "detalle": "1000 peticiones pesadas a la vez agotan 512 MiB."
+        "detalle": "1000 peticiones agotan memoria."
       },
       "arreglo": {
         "titulo": "Bajar concurrencia y subir memoria",
-        "detalle": "Usa 1 o pocas peticiones por instancia cuando cada llamada consume mucha RAM o usa estado global.",
+        "detalle": "Aísla peticiones pesadas con más memoria.",
         "lineas": [
           "  containerConcurrency: 1",
           "  containers:",
