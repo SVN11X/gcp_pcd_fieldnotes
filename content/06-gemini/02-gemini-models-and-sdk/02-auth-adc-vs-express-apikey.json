@@ -1,0 +1,199 @@
+{
+  "titulo": "ADC e IAM",
+  "icono": "verified_user",
+  "meta": "Autenticar con ADC en desarrollo/producción, entender Express Mode con API key y comparar Developer API vs Vertex AI.",
+  "notas": "ESCENARIO: enseña exactamente las dos rutas oficiales de autenticación del curso y agrega la comparativa clave de examen entre Gemini Developer API (AI Studio) y Vertex AI / Agent Platform.",
+  "terminos": [
+    {
+      "termino": "ADC",
+      "definicion": "Application Default Credentials, búsqueda automática de credenciales según entorno local o nube."
+    },
+    {
+      "termino": "Express Mode",
+      "definicion": "Modo de inicio rápido en Agent Platform que permite probar con API key y endpoint global."
+    },
+    {
+      "termino": "AI Studio",
+      "definicion": "Entorno web para prototipar prompts con la Gemini Developer API fuera de proyectos empresariales."
+    },
+    {
+      "termino": "VPC",
+      "definicion": "Virtual Private Cloud, red privada virtual aislada dentro de Google Cloud."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-auth-adc",
+      "subtema": "Ruta recomendada: ADC",
+      "pasada": 1,
+      "titular": "Cuatro pasos preparan autenticación segura con [[ADC]] desde tu máquina local",
+      "pasos": [
+        {
+          "titulo": "Fija proyecto con facturación",
+          "comando": [
+            "gcloud init",
+            "gcloud config set project mi-proyecto-ia"
+          ],
+          "salida": [
+            "Updated property [core/project]."
+          ],
+          "detalle": "En Cloud Shell el proyecto suele venir ya configurado."
+        },
+        {
+          "titulo": "Habilita Agent Platform API",
+          "comando": [
+            "gcloud services enable aiplatform.googleapis.com"
+          ],
+          "salida": [
+            "Operation finished successfully."
+          ],
+          "detalle": "Activa el plano de Vertex AI y modelos Gemini."
+        },
+        {
+          "titulo": "Crea credenciales locales ADC",
+          "comando": [
+            "gcloud auth application-default login"
+          ],
+          "salida": [
+            "Credentials saved to application_default_credentials.json"
+          ],
+          "detalle": "Solo fuera de Cloud Shell o instancias GCP."
+        },
+        {
+          "titulo": "Asigna rol de menor privilegio",
+          "comando": [
+            "SA=\"app@mi-proyecto-ia.iam.gserviceaccount.com\"",
+            "gcloud projects add-iam-policy-binding mi-proyecto-ia \\",
+            "  --member=serviceAccount:$SA \\",
+            "  --role=roles/aiplatform.user"
+          ],
+          "salida": [
+            "Updated IAM policy for project [mi-proyecto-ia]."
+          ],
+          "detalle": "En Cloud Run el código lee el token de la cuenta de servicio sin archivos."
+        }
+      ],
+      "notas": "ESCENARIO: muestra los cuatro pasos oficiales del curso para autenticarse con Application Default Credentials (ADC). Destaca la diferencia clave: en local usas application-default login; en Cloud Run o GKE jamás copias un JSON, usas la cuenta de servicio adjunta con roles/aiplatform.user. DICCIONARIO: evita roles amplios como roles/aiplatform.admin o roles/editor en servicios productivos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-express-api-key",
+      "subtema": "Pruebas con API key",
+      "pasada": 2,
+      "titular": "Express Mode usa una [[API key]] para prototipos rápidos bajo políticas de proyecto",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-assorted-metal-keys-on-a-table.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Solo para pruebas",
+          "detalle": "Evita configurar ADC al validar una idea.",
+          "icono": "speed"
+        },
+        {
+          "titulo": "Requiere política activa",
+          "detalle": "La organización puede restringir llaves.",
+          "icono": "policy"
+        },
+        {
+          "titulo": "Cuenta Express User",
+          "detalle": "Vinculada a una cuenta de servicio dedicada.",
+          "icono": "verified_user"
+        },
+        {
+          "titulo": "Nunca en código fuente",
+          "detalle": "En producción migra a ADC o Secret Manager.",
+          "icono": "lock"
+        }
+      ],
+      "hallazgo": "una API key identifica al proyecto, pero IAM con ADC da menor privilegio.",
+      "notas": "ESCENARIO: el curso explica que para pruebas puedes crear una API key en Agent Platform asociando una cuenta de servicio con el rol Gemini Enterprise Agent Platform Express User (y ajustando la org policy si bloquea llaves de API en cuentas de servicio). Aclara que en producción sobre Cloud Run es mucho mejor usar ADC e identidad de servicio sin llaves estáticas. DICCIONARIO: en REST la llave Express se envía en el encabezado x-goog-api-key. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
+    },
+    {
+      "tipo": "matriz_permisos",
+      "id": "c02-iam-roles-matrix",
+      "subtema": "Roles IAM",
+      "pasada": 2,
+      "titular": "Asigna [[roles/aiplatform.user]] a tu servicio y reserva admin para administración",
+      "identidades": [
+        "Cloud Run",
+        "Ing. ML",
+        "Express"
+      ],
+      "destinos": [
+        "Invocar Gemini",
+        "Crear tuning"
+      ],
+      "celdas": [
+        {"identidad": "Cloud Run", "destino": "Invocar Gemini", "valor": "si", "motivo": "aiplatform.user"},
+        {"identidad": "Cloud Run", "destino": "Crear tuning", "valor": "no", "motivo": "Sin ajuste"},
+        {"identidad": "Ing. ML", "destino": "Invocar Gemini", "valor": "si", "motivo": "aiplatform.user"},
+        {"identidad": "Ing. ML", "destino": "Crear tuning", "valor": "si", "motivo": "aiplatform.admin"},
+        {"identidad": "Express", "destino": "Invocar Gemini", "valor": "si", "motivo": "Express User"},
+        {"identidad": "Express", "destino": "Crear tuning", "valor": "no", "motivo": "Solo prueba"}
+      ],
+      "notas": "ESCENARIO: destapa cada fila por clic. La regla de examen es directa: una aplicación que llama a Gemini solo necesita roles/aiplatform.user sobre el proyecto. Si requiere leer archivos de Cloud Storage (gs://...), suma roles/storage.objectViewer sobre el bucket específico. DICCIONARIO: nunca concedas roles/owner ni roles/editor a una cuenta de aplicación. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    },
+    {
+      "tipo": "duelo_plataformas",
+      "id": "c02-dev-api-vs-vertex",
+      "subtema": "Developer API vs Vertex AI",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Elige [[Agent Platform]] (Vertex AI) sobre Developer API cuando exijan IAM y gobierno",
+      "escenario": "Una app financiera en Cloud Run requiere IAM corporativo, VPC y privacidad empresarial.",
+      "candidatos": [
+        {
+          "nombre": "Developer API",
+          "icono": "key",
+          "gana": false,
+          "motivo": "Prototipos rápidos con AI Studio y API keys, sin IAM de proyecto GCP."
+        },
+        {
+          "nombre": "Agent Platform (Vertex AI)",
+          "icono": "verified_user",
+          "gana": true,
+          "motivo": "Aporta ADC, IAM, VPC Service Controls, auditoría y ajuste privado."
+        }
+      ],
+      "regla": "AI Studio acelera prototipos, Vertex AI gobierna producción.",
+      "notas": "ESCENARIO: este duelo aparece con mucha frecuencia en preguntas modernas del examen PCD. Ambas opciones usan el mismo SDK google-genai, pero se activan con vertexai=False (Developer API) o vertexai=True (Vertex AI / Agent Platform). En cuanto el enunciado pida IAM, cuentas de servicio, cumplimiento empresarial, VPC o Cloud Run sin llaves estáticas, la respuesta es Agent Platform / Vertex AI. DICCIONARIO: migración entre ambas caras toma cambiar una bandera gracias al SDK unificado. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c02-fill-auth-role",
+      "subtema": "Práctica de sintaxis",
+      "pasada": 1,
+      "titular": "Completa la bandera que otorga acceso mínimo para invocar [[Gemini]] desde Cloud Run",
+      "lineas": [
+        "gcloud projects add-iam-policy-binding $GOOGLE_CLOUD_PROJECT \\",
+        "  --member=serviceAccount:menteclara@proj.iam.gserviceaccount.com \\",
+        "  --role=____"
+      ],
+      "pista": "Elige el rol estándar de menor privilegio para consumir modelos en producción.",
+      "opciones": [
+        {"letra": "A", "texto": "roles/aiplatform.user"},
+        {"letra": "B", "texto": "roles/aiplatform.admin"},
+        {"letra": "C", "texto": "roles/viewer"}
+      ],
+      "respuesta": "A",
+      "por_que": "roles/aiplatform.user permite predecir e invocar modelos Gemini en Agent Platform aplicando menor privilegio, sin dar control administrativo ni quedar corto como viewer.",
+      "notas": "ESCENARIO: ejercicio breve de completado para fijar el identificador exacto del rol IAM. DICCIONARIO: roles/viewer solo lee metadatos y no permite generar contenido ni consumir endpoints de predicción. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-adc-vs-key",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 1,
+      "titular": "Un prototipo usa Express Mode, ¿qué cambias al pasar a [[producción]] en Cloud Run?",
+      "opciones": [
+        {"texto": "Migrar a ADC con cuenta de servicio y roles/aiplatform.user", "correcta": true},
+        {"texto": "Copiar la API key dentro de app.py"},
+        {"texto": "Otorgar roles/owner a toda la organización"}
+      ],
+      "explicacion": "En Cloud Run el servicio hereda automáticamente credenciales temporales mediante ADC desde su cuenta de servicio dedicada sin llaves estáticas.",
+      "notas": "ESCENARIO: pausa rápida para consolidar la transición de Express Mode a ADC en producción. DICCIONARIO: evita llaves estáticas en servicios desplegados. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    }
+  ]
+}

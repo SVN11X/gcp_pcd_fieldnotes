@@ -1,0 +1,248 @@
+{
+  "titulo": "Producción IA",
+  "icono": "extension",
+  "meta": "Dominar Structured Outputs, Function Calling, Grounding (Google Search / RAG) y Context Caching.",
+  "notas": "ESCENARIO: bloque de profundización Más allá del curso con los cuatro patrones más preguntados en entrevistas y examen PCD para llevar Gemini a apps empresariales reales.",
+  "terminos": [
+    {
+      "termino": "Structured Outputs",
+      "definicion": "Configuración que obliga al modelo a responder exactamente bajo un esquema JSON tipado."
+    },
+    {
+      "termino": "Function Calling",
+      "definicion": "Mecanismo donde Gemini pide ejecutar una función externa declarada con argumentos JSON."
+    },
+    {
+      "termino": "Grounding",
+      "definicion": "Anclaje de respuestas a fuentes reales como Google Search o bases privadas con citas."
+    },
+    {
+      "termino": "Context Caching",
+      "definicion": "Memoria temporal de tokens de entrada repetidos para bajar costo y latencia."
+    },
+    {
+      "termino": "MIME",
+      "definicion": "Etiqueta estándar que indica el formato de un contenido, como application/json."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-structured-outputs",
+      "subtema": "Structured Outputs",
+      "caso": true,
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "[[Structured Outputs]] garantiza JSON válido que tu backend procesa sin errores de formato",
+      "archivo": "quiz_generator.py",
+      "nota": "En Node.js se logra lo mismo con Zod, aquí Python usa Pydantic en response_schema.",
+      "lineas": [
+        "from pydantic import BaseModel",
+        "class Flashcard(BaseModel):",
+        "    pregunta: str",
+        "    respuesta: str",
+        "cfg = types.GenerateContentConfig(",
+        "    response_mime_type=\"application/json\",",
+        "    response_schema=Flashcard,",
+        ")",
+        "resp = client.models.generate_content(",
+        "    model=\"gemini-2.5-flash\", contents=\"Tarjeta ADC\", config=cfg",
+        ")",
+        "print(resp.text)"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 4,
+          "titulo": "Define esquema estricto",
+          "detalle": "Pydantic declara los campos y tipos exactos que necesita la app.",
+          "icono": "data_object"
+        },
+        {
+          "desde": 5,
+          "hasta": 8,
+          "titulo": "Exige MIME y schema",
+          "detalle": "response_mime_type y response_schema restringen los tokens de salida.",
+          "icono": "rule"
+        },
+        {
+          "desde": 9,
+          "hasta": 12,
+          "titulo": "Parseo sin sorpresas",
+          "detalle": "Garantiza JSON válido sin texto extra ni bloques markdown.",
+          "icono": "verified"
+        }
+      ],
+      "notas": "ESCENARIO: si pides solo en texto \"dame JSON\", a veces el modelo responde \"Claro, aquí tienes: ```json...\". Con Structured Outputs (response_mime_type=\"application/json\" y response_schema), el decodificador garantiza la estructura exacta para guardarla en Cloud SQL o Firestore. DICCIONARIO: funciona igual con OpenAPI/JSON Schema puro en Go, Java, C#, Kotlin y Node.js. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-function-calling",
+      "subtema": "Function Calling",
+      "caso": true,
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Con [[Function Calling]] tu app controla y ejecuta cada acción que el modelo solicita",
+      "disposicion": "fila",
+      "nodos": [
+        {
+          "id": "user",
+          "titulo": "Estudiante",
+          "detalle": "¿Qué nota saqué?",
+          "icono": "person"
+        },
+        {
+          "id": "gemini",
+          "titulo": "Gemini",
+          "detalle": "Elige herramienta",
+          "icono": "auto_awesome"
+        },
+        {
+          "id": "app",
+          "titulo": "Tu Backend",
+          "detalle": "Ejecuta función",
+          "icono": "code"
+        },
+        {
+          "id": "db",
+          "titulo": "Base de datos",
+          "detalle": "Lee puntaje",
+          "icono": "database"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "user",
+          "hasta": "gemini",
+          "evento": "Pregunta y tools",
+          "detalle": "Declaras funciones seguras en la configuración."
+        },
+        {
+          "desde": "gemini",
+          "hasta": "app",
+          "evento": "response.function_calls",
+          "detalle": "Devuelve nombre de función y argumentos."
+        },
+        {
+          "desde": "app",
+          "hasta": "db",
+          "evento": "Consulta segura",
+          "detalle": "Tu código valida permisos y responde al modelo."
+        }
+      ],
+      "notas": "ESCENARIO: aclara un punto crucial para seguridad: Gemini NUNCA ejecuta SQL ni llama a tu base de datos por su cuenta. El modelo solo sugiere qué función llamar y con qué parámetros; tu aplicación valida permisos y devuelve el resultado real para que Gemini redacte la respuesta final. DICCIONARIO: en google-genai Python puedes pasar funciones tipadas con docstring directo en tools=[mi_funcion]. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-grounding-rag",
+      "subtema": "Grounding y RAG",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "[[Grounding]] ancla respuestas en Google Search o documentos propios con citas verificables",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-long-row-of-books-in-a-library.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Evita inventar hechos",
+          "detalle": "Reduce alucinaciones en datos recientes o privados.",
+          "icono": "fact_check"
+        },
+        {
+          "titulo": "Google Search",
+          "detalle": "Tool(google_search=GoogleSearch()) busca web en vivo.",
+          "icono": "search"
+        },
+        {
+          "titulo": "Datos empresariales (RAG)",
+          "detalle": "Conecta almacenes Vertex AI Search o BigQuery.",
+          "icono": "database"
+        },
+        {
+          "titulo": "Devuelve citas",
+          "detalle": "grounding_metadata lista fuentes para auditar.",
+          "icono": "verified"
+        }
+      ],
+      "hallazgo": "usa Grounding cuando necesites hechos vigentes o políticas internas con respaldo citable.",
+      "notas": "ESCENARIO: retoma la analogía del examen a libro abierto. Con Grounding activado, el modelo consulta fuentes externas reales antes de redactar y entrega grounding_metadata con los enlaces o documentos de origen. DICCIONARIO: distingue entre datos públicos en vivo (Google Search) y documentos privados de tu organización (Vertex AI Search / RAG). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-context-caching",
+      "subtema": "Context Caching",
+      "caso": true,
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "[[Context Caching]] evita pagar y procesar de nuevo el mismo documento gigante",
+      "etiqueta_actual": "Sin caché (reenvío total)",
+      "etiqueta_propuesta": "Con Context Caching",
+      "criterios": [
+        {
+          "criterio": "Tokens repetidos",
+          "actual": "Reenvías un PDF de 200 páginas cada vez.",
+          "propuesta": "Subes el contexto una vez con client.caches.create."
+        },
+        {
+          "criterio": "Costo por turno",
+          "actual": "Pagas tarifa completa en cada pregunta.",
+          "propuesta": "Pagas fracción reducida sobre tokens cacheados."
+        },
+        {
+          "criterio": "Control",
+          "actual": "Sin vida útil en contexto extenso.",
+          "propuesta": "Implícito automático o explícito con cached_content."
+        }
+      ],
+      "notas": "ESCENARIO: si 500 estudiantes de MenteClara hacen preguntas sobre el mismo libro PDF de 300 páginas, reenviarlo 500 veces es caro y lento. Context Caching guarda los tokens preprocesados durante un tiempo ttl y cada pregunta solo referencia cache.name. DICCIONARIO: el caché explícito requiere un mínimo de tokens de contexto según modelo; el implícito se activa automáticamente para prefijos repetidos compatibles. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
+    },
+    {
+      "tipo": "laboratorio_prompt",
+      "id": "c03-production-patterns-lab",
+      "subtema": "Comparador de patrones",
+      "caso": true,
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Cada patrón resuelve un fallo típico de IA en [[producción]] sin cambiar de modelo",
+      "prompt_entrada": {
+        "texto": "Consulta los apuntes del curso y dime qué cambió hoy.",
+        "adjuntos": ["manual-300p.pdf"]
+      },
+      "parametros": [
+        {"clave": "model", "valor": "gemini-2.5-flash"},
+        {"clave": "temperature", "valor": "0.1"}
+      ],
+      "escenarios": [
+        {
+          "etiqueta": "Grounding web",
+          "config": "tools=[Tool(google_search=...)]",
+          "salida": "Cita fuentes actuales y evita datos desactualizados.",
+          "efecto": "preciso"
+        },
+        {
+          "etiqueta": "Caché explícita",
+          "config": "cached_content=cache.name",
+          "salida": "Reutiliza los tokens de manual-300p.pdf a menor costo.",
+          "efecto": "estructurado"
+        }
+      ],
+      "regla": "Usa Grounding para datos nuevos, Structured Outputs para JSON, Tools para acciones y Caching para contexto repetido.",
+      "notas": "ESCENARIO: resume visualmente cuándo activar cada herramienta del SDK sobre un mismo escenario de MenteClara. DICCIONARIO: puedes combinar Structured Outputs y Grounding o Context Caching según las capacidades soportadas por el modelo elegido. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-patterns",
+      "subtema": "Comprueba tu intuición",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Mil usuarios consultan el mismo video de 45 min, ¿qué reduce el [[costo]]?",
+      "opciones": [
+        {"texto": "Context Caching explícito con ttl en Cloud Storage", "correcta": true},
+        {"texto": "Subir temperature a 0.9"},
+        {"texto": "Cambiar a Vertex AI Express Mode con API key"}
+      ],
+      "explicacion": "Context Caching guarda la representación precalculada del video compartido y permite consultar contra esa referencia pagando mucho menos por tokens repetidos.",
+      "notas": "ESCENARIO: contraste rápido entre las técnicas de optimización. Aclara que model tuning cambia estilo, mientras Context Caching ahorra en contexto grande repetido. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
+    }
+  ]
+}

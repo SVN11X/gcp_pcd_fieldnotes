@@ -1,0 +1,186 @@
+{
+  "titulo": "Agent Platform",
+  "icono": "smart_toy",
+  "meta": "Conectar la nueva nomenclatura Gemini Enterprise Agent Platform con Vertex AI, ADK y gobernanza.",
+  "notas": "ESCENARIO: este bloque aclara una duda común en el examen: por qué los cursos actuales hablan de Gemini Enterprise Agent Platform mientras las APIs y preguntas siguen usando Vertex AI.",
+  "terminos": [
+    {
+      "termino": "ADK",
+      "definicion": "Agent Development Kit, marco de código abierto para crear y probar agentes con herramientas."
+    },
+    {
+      "termino": "MCP",
+      "definicion": "Model Context Protocol, estándar abierto para conectar agentes con herramientas y datos."
+    },
+    {
+      "termino": "Agent Identity",
+      "definicion": "Identidad criptográfica por agente basada en SPIFFE para controlar accesos sin llaves largas."
+    },
+    {
+      "termino": "SDK",
+      "definicion": "Kit de desarrollo de software con bibliotecas listas para llamar servicios desde tu código."
+    },
+    {
+      "termino": "IAM",
+      "definicion": "Identity and Access Management, sistema de identidades, roles y permisos en Google Cloud."
+    },
+    {
+      "termino": "GCP",
+      "definicion": "Google Cloud Platform, la nube de Google donde viven tus proyectos, APIs y recursos."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "antes_despues",
+      "id": "c01-platform-vertex-bridge",
+      "subtema": "Puente de nombres",
+      "pasada": 1,
+      "titular": "Agent Platform evoluciona a [[Vertex AI]] conservando la misma API e IAM",
+      "etiqueta_actual": "En el examen / SDK",
+      "etiqueta_propuesta": "En el curso actual",
+      "criterios": [
+        {
+          "criterio": "Nombre",
+          "actual": "Vertex AI para modelos generativos y agentes.",
+          "propuesta": "Gemini Enterprise Agent Platform."
+        },
+        {
+          "criterio": "API habilitada",
+          "actual": "aiplatform.googleapis.com en tu proyecto.",
+          "propuesta": "Exactamente la misma API aiplatform.googleapis.com."
+        },
+        {
+          "criterio": "Rol IAM y código",
+          "actual": "roles/aiplatform.user y cliente vertexai=True.",
+          "propuesta": "Mismo rol IAM y mismo SDK google-genai."
+        }
+      ],
+      "notas": "ESCENARIO: imagina que un edificio cambia el letrero de su fachada, pero mantiene la misma dirección postal y las mismas llaves. Hoy Google llama Gemini Enterprise Agent Platform a la evolución de la plataforma Vertex AI para modelos y agentes. Si el examen dice Vertex AI o aiplatform.googleapis.com, hablan de la misma base. DICCIONARIO: las antiguas rutas de documentación en cloud.google.com/vertex-ai/generative-ai/docs hoy redirigen a docs.cloud.google.com/gemini-enterprise-agent-platform/. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-agent-platform-build",
+      "subtema": "Construir agentes",
+      "pasada": 1,
+      "titular": "Agent Platform integra cuatro piezas para diseñar, probar y escalar [[agentes]]",
+      "visual": {
+        "imagen": "assets/photos/collected/wikimedia-testing-precision-of-movement-of-curiosity-s-robotic-a.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Agent Development Kit (ADK)",
+          "detalle": "Framework en código para lógica y rutas multiagente.",
+          "icono": "code"
+        },
+        {
+          "titulo": "Agent Studio",
+          "detalle": "Diseño visual de bajo código para prototipos.",
+          "icono": "widgets"
+        },
+        {
+          "titulo": "Agent Garden",
+          "detalle": "Plantillas listas para acelerar casos comunes.",
+          "icono": "menu_book"
+        },
+        {
+          "titulo": "Agent Runtime",
+          "detalle": "Ejecución administrada que escala según demanda.",
+          "icono": "deployed_code"
+        }
+      ],
+      "hallazgo": "puedes empezar con plantillas o diseño visual y escalar en código con ADK.",
+      "notas": "ESCENARIO: para construir un brazo robótico preciso necesitas taller, planos, piezas de muestra y banco de pruebas. En Agent Platform tienes ADK para programar agentes en código (Python, Java y más), Agent Studio para diseño visual de bajo código, Agent Garden con plantillas de inicio y Agent Runtime (evolución de Vertex AI Agent Engine) para operarlos sin gestionar servidores. DICCIONARIO: ADK incluye CLI y Web UI local para depurar herramientas MCP y flujos multiagente. Documentación: https://adk.dev/"
+    },
+    {
+      "tipo": "anatomia_agente",
+      "id": "c01-agent-anatomy-govern",
+      "subtema": "Gobernanza y ciclo",
+      "caso": true,
+      "pasada": 2,
+      "titular": "Un agente empresarial separa razonamiento, herramientas y [[gobernanza]]",
+      "piezas": [
+        {
+          "rol": "Solicitud",
+          "componente": "Usuario y OAuth",
+          "detalle": "Autentica al estudiante.",
+          "capa": "entrada",
+          "icono": "person"
+        },
+        {
+          "rol": "Razonamiento",
+          "componente": "Modelo Gemini",
+          "detalle": "Planifica pasos y herramientas.",
+          "capa": "razonamiento",
+          "icono": "auto_awesome"
+        },
+        {
+          "rol": "Herramienta",
+          "componente": "ADK y MCP",
+          "detalle": "Consulta apuntes o APIs.",
+          "capa": "herramienta",
+          "icono": "extension"
+        },
+        {
+          "rol": "Control",
+          "componente": "Identity y Gateway",
+          "detalle": "Aplica IAM y registro.",
+          "capa": "gobernanza",
+          "icono": "verified_user"
+        },
+        {
+          "rol": "Operación",
+          "componente": "Runtime y trazas",
+          "detalle": "Escala con monitoreo.",
+          "capa": "operacion",
+          "icono": "monitoring"
+        }
+      ],
+      "nota_agente": "Agent Registry cataloga agentes y herramientas aprobadas antes de que Agent Gateway permita tráfico.",
+      "notas": "ESCENARIO: revisa cada pieza del ciclo al hacer clic. A diferencia de un script simple, un agente en producción separa la identidad del usuario (OAuth) de la identidad propia del agente (Agent Identity basada en SPIFFE, o cuenta de servicio IAM), pasa por Agent Gateway para validar políticas y queda inventariado en Agent Registry con trazas, logs y métricas. DICCIONARIO: Agent Gateway aplica controles de red, políticas unificadas de IAM y filtros Model Armor contra inyección de prompts. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-governance-pillars",
+      "subtema": "Control de agentes",
+      "pasada": 2,
+      "titular": "Cuatro controles aseguran que un agente nunca actúe sin [[permiso]]",
+      "tarjetas": [
+        {
+          "titulo": "Agent Identity e IAM",
+          "detalle": "Otorga identidad verificada y menor privilegio para tocar recursos GCP.",
+          "icono": "verified_user"
+        },
+        {
+          "titulo": "OAuth delegado",
+          "detalle": "Gestiona autorización cuando el agente actúa en nombre de un usuario.",
+          "icono": "key"
+        },
+        {
+          "titulo": "Agent Gateway",
+          "detalle": "Enruta tráfico del runtime e inspecciona llamadas a herramientas.",
+          "icono": "shield"
+        },
+        {
+          "titulo": "Agent Registry",
+          "detalle": "Directorio central para descubrir, versionar y gobernar agentes.",
+          "icono": "checklist"
+        }
+      ],
+      "notas": "ESCENARIO: un error grave sería dar permisos de administrador a un agente que solo debe leer apuntes. Estos cuatro controles de Agent Platform cubren identidad, autorización de usuario, punto de control de red y catálogo gobernado, junto con Cloud Logging, Cloud Trace y Cloud Monitoring. DICCIONARIO: en cargas tradicionales o de Cloud Run, la cuenta de servicio sigue aplicando roles/aiplatform.user por IAM. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-platform-bridge",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 1,
+      "titular": "Tu app usa el SDK nuevo en Agent Platform, ¿qué [[API]] debes habilitar?",
+      "opciones": [
+        {"texto": "Vertex AI (aiplatform)", "correcta": true},
+        {"texto": "Agent Studio (agentstudio)"},
+        {"texto": "Ninguna API adicional"}
+      ],
+      "explicacion": "Agent Platform comparte el mismo plano de Vertex AI, por eso el servicio en Google Cloud sigue siendo aiplatform.googleapis.com.",
+      "notas": "ESCENARIO: pregunta clave para conectar el curso nuevo con el examen PCD y el laboratorio real. Pide predicción antes del clic. DICCIONARIO: en el laboratorio Task 1 ejecutas gcloud services enable aiplatform.googleapis.com. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide"
+    }
+  ]
+}

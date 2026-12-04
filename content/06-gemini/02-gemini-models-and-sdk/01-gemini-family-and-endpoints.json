@@ -1,0 +1,200 @@
+{
+  "titulo": "Gemini y rutas",
+  "icono": "auto_awesome",
+  "meta": "Elegir entre Gemini Pro, Flash y Flash-Lite, y distinguir generateContent de streamGenerateContent.",
+  "notas": "ESCENARIO: este bloque enseña qué modelo Gemini elegir según latencia, razonamiento y costo, y cómo viajan las respuestas por streaming desde el endpoint.",
+  "terminos": [
+    {
+      "termino": "endpoint",
+      "definicion": "Dirección web específica de un proyecto y región donde un modelo atiende peticiones."
+    },
+    {
+      "termino": "SSE",
+      "definicion": "Server-Sent Events, envío continuo de fragmentos de texto al cliente apenas se generan."
+    },
+    {
+      "termino": "Veo",
+      "definicion": "Familia de modelos de Google que genera video a partir de instrucciones de texto."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-gemini-multimodal-intro",
+      "subtema": "Familia de modelos",
+      "pasada": 1,
+      "titular": "Google ofrece modelos [[Gemini]] según profundidad de análisis, velocidad y medio",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-computer-circuit-board-with-a-brain-on-it.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Serie Pro (2.5 / 3.1 Pro)",
+          "detalle": "Máximo razonamiento sobre código y análisis complejo.",
+          "icono": "psychology"
+        },
+        {
+          "titulo": "Serie Flash (2.5 / 3 Flash)",
+          "detalle": "Baja latencia multimodal para uso general.",
+          "icono": "speed"
+        },
+        {
+          "titulo": "Flash-Lite y Pro Image",
+          "detalle": "Costo mínimo en volumen y creación visual precisa.",
+          "icono": "savings"
+        },
+        {
+          "titulo": "Veo e Imagen",
+          "detalle": "Familias especializadas en generar video e imágenes.",
+          "icono": "play_circle"
+        }
+      ],
+      "hallazgo": "Pro y Flash comparten ventana de entrada de un millón de tokens y hasta 65,536 de salida.",
+      "notas": "ESCENARIO: no uses un camión de carga para llevar una carta ni una bicicleta para mudarte. En Google Cloud eliges Pro para razonamiento complejo, Flash para velocidad multimodal equilibrada, Flash-Lite para tareas masivas económicas y familias como Imagen o Veo para generar medios. DICCIONARIO: evita modelos ya retirados como gemini-1.0-pro o text-bison; consulta siempre los IDs vigentes en Google Cloud. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models"
+    },
+    {
+      "tipo": "selector_modelo",
+      "id": "c02-model-selector-mentec",
+      "subtema": "Elegir variante",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Elige la variante [[Gemini]] correcta según latencia, volumen y dificultad",
+      "escenario": "MenteClara resume pizarras en vivo con respuesta rápida y bajo costo.",
+      "modelos": [
+        {
+          "nombre": "Gemini Pro",
+          "familia": "Pro",
+          "contexto": "1M",
+          "fortaleza": "Razonamiento y código complejo.",
+          "costo": "alto",
+          "recomendado": false,
+          "icono": "psychology",
+          "razon": "Costoso aquí."
+        },
+        {
+          "nombre": "Gemini Flash",
+          "familia": "Flash",
+          "contexto": "1M",
+          "fortaleza": "Multimodal veloz y equilibrado.",
+          "costo": "medio",
+          "recomendado": true,
+          "icono": "speed",
+          "razon": "Ideal en vivo."
+        },
+        {
+          "nombre": "Flash-Lite",
+          "familia": "Lite",
+          "contexto": "1M",
+          "fortaleza": "Lotes simples económicos.",
+          "costo": "bajo",
+          "recomendado": false,
+          "icono": "savings",
+          "razon": "Menor detalle."
+        }
+      ],
+      "regla": "Usa Flash en apps vivas, Flash-Lite en lotes y Pro en análisis complejo.",
+      "notas": "ESCENARIO: revela un veredicto por clic. Para la función en vivo de MenteClara que lee fotos de pizarra, Flash ofrece el mejor equilibrio entre comprensión multimodal, latencia baja y costo. Flash-Lite brilla clasificando etiquetas masivas simples y Pro resuelve arquitectura o depuración compleja. DICCIONARIO: todos los modelos Gemini 2.5 y 3.x mantienen 1,048,576 tokens de contexto de entrada. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-3"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-endpoints-and-regions",
+      "subtema": "Endpoints de modelo",
+      "pasada": 2,
+      "titular": "Cada modelo en Agent Platform responde en un [[endpoint]] regional o global",
+      "encabezados": [
+        "Tipo de ruta",
+        "Cuándo usarla",
+        "Control de ubicación"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Publicador regional",
+          "Residencia estricta de datos en us-central1 o europe-west1",
+          {"semaforo": "verde", "texto": "Fija región"}
+        ],
+        [
+          "Endpoint global",
+          "Máxima disponibilidad de Gemini con enrutamiento dinámico",
+          {"semaforo": "amarillo", "texto": "Multirregión"}
+        ],
+        [
+          "Modelo ajustado",
+          "Invoca tu endpoint privado tras supervised tuning",
+          {"semaforo": "verde", "texto": "Tu proyecto"}
+        ]
+      ],
+      "notas": "ESCENARIO: el laboratorio del curso usa location=\"global\" para evitar faltantes de capacidad puntual, mientras que apps con cumplimiento normativo fijan una región específica como us-central1 o europe-west1. Cuando haces model tuning obtienes un endpoint propio bajo tu proyecto. DICCIONARIO: el endpoint global dirige peticiones al mejor centro disponible sin garantizar residencia en una sola región; si hay requisito regulatorio, fija una región explícita. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-streaming-sse",
+      "subtema": "Respuesta continua",
+      "caso": true,
+      "pasada": 1,
+      "titular": "streamGenerateContent envía piezas por [[SSE]] mientras el modelo sigue escribiendo",
+      "disposicion": "fila",
+      "nodos": [
+        {
+          "id": "app",
+          "titulo": "App MenteClara",
+          "detalle": "Pide resumen",
+          "icono": "school"
+        },
+        {
+          "id": "api",
+          "titulo": "Agent Platform",
+          "detalle": "Modo streaming",
+          "icono": "api"
+        },
+        {
+          "id": "gemini",
+          "titulo": "Gemini",
+          "detalle": "Genera tokens",
+          "icono": "auto_awesome"
+        },
+        {
+          "id": "ui",
+          "titulo": "Pantalla",
+          "detalle": "Lee al instante",
+          "icono": "devices"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "app",
+          "hasta": "api",
+          "evento": "POST :streamGenerateContent?alt=sse",
+          "detalle": "Envía prompt y foto por conexión abierta."
+        },
+        {
+          "desde": "api",
+          "hasta": "gemini",
+          "evento": "Inicia inferencia",
+          "detalle": "Calcula primeros tokens sin esperar el total."
+        },
+        {
+          "desde": "gemini",
+          "hasta": "ui",
+          "evento": "Flujo continuo",
+          "detalle": "Entrega cada frase en tiempo real."
+        }
+      ],
+      "notas": "ESCENARIO: si pides un ensayo largo con generateContent clásico, la pantalla queda en blanco 10 segundos hasta terminar. Con streamGenerateContent y Server-Sent Events (SSE), el estudiante lee la primera frase en menos de un segundo. DICCIONARIO: en Python usas client.models.generate_content_stream(...). En REST agregas ?alt=sse al método :streamGenerateContent. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-streaming",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 1,
+      "titular": "Una app de chat tarda en responder texto, ¿qué método [[reduce]] espera?",
+      "opciones": [
+        {"texto": "Cambiar generateContent por streamGenerateContent", "correcta": true},
+        {"texto": "Subir max_output_tokens al máximo"},
+        {"texto": "Mover el código a Cloud Scheduler"}
+      ],
+      "explicacion": "streamGenerateContent devuelve fragmentos apenas se generan mediante SSE, reduciendo drásticamente el tiempo hasta el primer byte visible.",
+      "notas": "ESCENARIO: pausa rápida para fijar streaming vs llamada bloqueante antes de ver autenticación. DICCIONARIO: los errores 429 RESOURCE_EXHAUSTED indican límite de cuota por minuto; implementa reintentos con retroceso exponencial. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference"
+    }
+  ]
+}
