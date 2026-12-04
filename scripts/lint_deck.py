@@ -84,6 +84,9 @@ ITEM_LIST_KEY = {
     "repaso": "preguntas",
     "antes_despues": "criterios",
     "anatomia_pregunta": "pistas",
+    "laboratorio_prompt": "escenarios",
+    "selector_modelo": "modelos",
+    "anatomia_agente": "piezas",
 }
 OCR_TYPO_PATTERNS = [
     (re.compile(r"\b[A-Za-z]+\.cn\b"), "posible typo OCR '.cn'"),
@@ -119,6 +122,8 @@ SHELL_EXTS = (".sh", ".bash", ".zsh")
 STANDARD_GCP_VARS = {
     "REGION", "ZONE", "PORT", "K_SERVICE", "K_REVISION",
     "CLOUD_RUN_TASK_INDEX", "CLOUD_RUN_TASK_COUNT", "GOOGLE_CLOUD_PROJECT",
+    "GOOGLE_CLOUD_LOCATION", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_GENAI_USE_ENTERPRISE",
+    "GEMINI_API_KEY", "SERVICE_NAME", "IMAGE_URI", "AR_REPO",
 }
 
 # Check 14: Stuck ES/EN words, headless Spanish words, missing space before '¿/¡'
