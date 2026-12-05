@@ -67,7 +67,7 @@ BAD_REGION_RE = re.compile(
 SPANISH_NUMBERS = {"dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7}
 TITLE_COUNT_RE = re.compile(
     r"\b(dos|tres|cuatro|cinco|seis|siete|[2-7])\s+"
-    r"(reglas|pasos|l[ií]mites|banderas|palancas|claves|ideas|estados|confusiones|frases|pilares|capas|niveles|respuestas|criterios|preguntas)\b",
+    r"(reglas|pasos|l[ií]mites|banderas|palancas|claves|ideas|estados|confusiones|frases|pilares|capas|niveles|respuestas|criterios|preguntas|formatos|fallos|piezas|grupos|etapas|t[eé]cnicas)\b",
     re.IGNORECASE,
 )
 AGENT_LAYER_LABELS = {
@@ -129,7 +129,7 @@ SHELL_EXTS = (".sh", ".bash", ".zsh")
 STANDARD_GCP_VARS = {
     "REGION", "ZONE", "PORT", "K_SERVICE", "K_REVISION",
     "CLOUD_RUN_TASK_INDEX", "CLOUD_RUN_TASK_COUNT", "GOOGLE_CLOUD_PROJECT",
-    "GOOGLE_CLOUD_LOCATION", "GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_GENAI_USE_ENTERPRISE",
+    "GOOGLE_CLOUD_LOCATION", "GOOGLE_GENAI_USE_VERTEXAI",
     "GEMINI_API_KEY", "SERVICE_NAME", "IMAGE_URI", "AR_REPO",
 }
 
@@ -168,6 +168,29 @@ DURATION_RE = re.compile(
     re.IGNORECASE,
 )
 LITERAL_ELLIPSIS_RE = re.compile(r"…|\.\.\.")
+PART_FROM_URI_RE = re.compile(r"Part\.from_uri\(\s*([^)]*)\)", re.DOTALL)
+PARALLEL_PREFIX_RE = re.compile(r"^(?:Google|Socios|Abiertos)\s*:", re.IGNORECASE)
+SPANISH_STOPWORDS = {
+    "para", "como", "entre", "sobre", "desde", "hasta", "cada", "todo", "toda", "todos",
+    "todas", "este", "esta", "estos", "estas", "solo", "cuando", "donde", "antes", "luego",
+    "pero", "porque", "aunque", "tiene", "tienen", "hacer", "puede", "pueden", "paso",
+    "pasos", "detalle", "titulo", "ejemplo", "color", "icono",
+}
+CONTENT_WORD_RE = re.compile(r"[a-záéíóúüñ]{4,}")
+REVERSE_QUIZ_TERMS = (
+    "Provisioned Throughput",
+    "Model Armor",
+    "Structured Outputs",
+    "Context Caching",
+    "Function Calling",
+    "Agent Registry",
+    "Agent Identity",
+    "Agent Gateway",
+    "Model Garden",
+    "Express Mode",
+    "Part.from_uri",
+    "streamGenerateContent",
+)
 
 
 def _norm_durations(text: str) -> dict[str, set[str]]:
@@ -255,6 +278,33 @@ def _check_shell_block(where: str, label: str, lines: list[str], errors: list[st
                     if is_cont_flag or (in_cmd and is_cont_arg) or (SHELL_CMD_START_RE.match(s) and is_cont_arg):
                         errors.append(f"{where} ({label}): falta '\\' al final de '{stripped}' antes de '{nxt_s}'")
                 in_cmd = False
+
+    # Validate logical curl POST commands include Content-Type: application/json
+    logical_cmds: list[str] = []
+    cur = ""
+    for raw in lines:
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            if cur:
+                logical_cmds.append(cur)
+                cur = ""
+            continue
+        if s.endswith("\\"):
+            cur = f"{cur} {s[:-1].strip()}".strip()
+        else:
+            logical_cmds.append(f"{cur} {s}".strip())
+            cur = ""
+    if cur:
+        logical_cmds.append(cur)
+    for cmd in logical_cmds:
+        if (
+            cmd.startswith("curl ")
+            and "-X POST" in cmd
+            and (" -d " in cmd or " --data" in cmd)
+            and any(tok in cmd for tok in ("contents", "aiplatform", "generateContent"))
+        ):
+            if "content-type: application/json" not in cmd.lower():
+                errors.append(f"{where} ({label}): comando curl POST con payload JSON omite '-H \"Content-Type: application/json\"'")
 
 
 def _clean_label(raw: str) -> str:
@@ -354,10 +404,36 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
         for m in STRAY_TITLE_NUM_RE.finditer(ch_title):
             errors.append(f"{deck_dir.name}/deck.json: número suelto anómalo '{m.group(1)}' en título de capítulo '{ch_title}'")
 
+    id_index = {lam["id"]: i for i, lam in enumerate(spec["laminas"]) if lam.get("id")}
+    prior_conceptual_chunks: list[str] = []
+    split_50_50_streak = 0
+    sdk_enterprise_hits: list[str] = []
+    sdk_vertex_hits: list[str] = []
+
+    def _collect_strings(obj: Any, skip_keys: set[str] | None = None) -> list[str]:
+        skip = skip_keys or {"icono", "color", "imagen", "archivo", "path", "slug"}
+        if isinstance(obj, str):
+            return [_clean_label(obj)]
+        if isinstance(obj, list):
+            return [s for x in obj for s in _collect_strings(x, skip)]
+        if isinstance(obj, dict):
+            return [s for k, v in obj.items() if k not in skip for s in _collect_strings(v, skip)]
+        return []
+
+    def _content_tokens(chunks: list[str]) -> set[str]:
+        cleaned = bd.URL_RE.sub(" ", "\n".join(chunks)).lower()
+        return {w for w in CONTENT_WORD_RE.findall(cleaned) if w not in SPANISH_STOPWORDS}
+
     for idx, (lam, origin) in enumerate(zip(spec["laminas"], origins)):
         where = _slide_where(deck_dir.name, origin, lam, by_indice.get(idx))
         visible = bd.visible_text(lam)
         non_code_parts = _non_code_visible_strings(lam)
+        prior_conceptual_text = "\n".join(prior_conceptual_chunks)
+        raw_blob = "\n".join(_collect_strings(lam, set()))
+        if "GOOGLE_GENAI_USE_ENTERPRISE" in raw_blob:
+            sdk_enterprise_hits.append(where)
+        if "GOOGLE_GENAI_USE_VERTEXAI" in raw_blob:
+            sdk_vertex_hits.append(where)
 
         # 1. Internal bank references (Q###) leaked into visible text
         for leak in sorted(set(LEAKED_Q_RE.findall(visible))):
@@ -535,14 +611,29 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
                     )
         else:
             list_key = ITEM_LIST_KEY.get(tipo)
-            if list_key and isinstance(lam.get(list_key), list):
-                actual_count = len(lam[list_key])
+            items_for_count = lam.get(list_key) if list_key and isinstance(lam.get(list_key), list) else None
+            if tipo == "concepto_visual" and not (lam.get("pasos") or []):
+                vis_d = lam.get("visual") or {}
+                for vk in ("cuadrante", "columnas", "flujo", "escalera", "video_linea"):
+                    vv = vis_d.get(vk)
+                    if isinstance(vv, list):
+                        items_for_count = vv
+                        break
+                    if isinstance(vv, dict):
+                        for dk in ("items", "grupos", "nodos", "niveles", "salidas"):
+                            if isinstance(vv.get(dk), list):
+                                items_for_count = vv[dk]
+                                break
+                        if items_for_count is not None:
+                            break
+            if items_for_count is not None:
+                actual_count = len(items_for_count)
                 for m in TITLE_COUNT_RE.finditer(clean_title):
                     tok = m.group(1).lower()
                     expected_count = SPANISH_NUMBERS.get(tok) or int(tok)
                     if expected_count != actual_count:
                         warnings.append(
-                            f"{where}: titular menciona '{m.group(0)}' ({expected_count}) pero '{list_key}' tiene {actual_count} elementos"
+                            f"{where}: titular menciona '{m.group(0)}' ({expected_count}) pero hay {actual_count} elementos"
                         )
 
         if tipo == "anatomia_agente":
@@ -717,6 +808,138 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
         for i_h, h_txt in enumerate(lam.get("encabezados") or []):
             if len(str(h_txt)) > 30:
                 warnings.append(f"{where}: encabezados[{i_h}] mide {len(str(h_txt))} chars (> 30)")
+
+        # 17. SDK keyword-only syntax and undefined helper guardrails
+        sdk_snippets: list[str] = []
+        if tipo == "codigo_paso":
+            sdk_snippets.append("\n".join(str(x) for x in (lam.get("lineas") or [])))
+        elif tipo == "caza_error" and isinstance(lam.get("arreglo"), dict):
+            sdk_snippets.append("\n".join(str(x) for x in (lam["arreglo"].get("lineas") or [])))
+        elif tipo == "concepto_visual":
+            sdk_snippets.extend(str(s.get("detalle") or "") for s in (lam.get("pasos") or []) if isinstance(s, dict))
+            vis_code = (lam.get("visual") or {}).get("codigo")
+            if isinstance(vis_code, list):
+                sdk_snippets.append("\n".join(str(x) for x in vis_code))
+            elif isinstance(vis_code, str):
+                sdk_snippets.append(vis_code)
+        for snip in sdk_snippets:
+            for m in PART_FROM_URI_RE.finditer(snip):
+                args_str = m.group(1)
+                if ("'" in args_str or '"' in args_str) and "file_uri=" not in args_str:
+                    errors.append(
+                        f"{where}: Part.from_uri({args_str.strip()}) usa argumentos posicionales; exige file_uri=... y mime_type=..."
+                    )
+            if "get_gemini_response(" in snip and "def get_gemini_response" not in snip and "# Helper propio" not in snip:
+                errors.append(
+                    f"{where}: llama a 'get_gemini_response(...)' sin definirla ni marcar '# Helper propio'"
+                )
+
+        # 18. Label coherence: mito_realidad, laboratorio_prompt badges, and parallel visual.flujo
+        if tipo == "mito_realidad":
+            tl = clean_title.lower()
+            if ("ideas equivocadas" in tl or "mitos" in tl) and "realidad" not in tl:
+                for i_f, fr in enumerate(lam.get("frases") or [], 1):
+                    if isinstance(fr, dict) and str(fr.get("veredicto") or "").strip().lower() == "realidad":
+                        errors.append(
+                            f"{where}: el titular promete mitos o ideas equivocadas pero frases[{i_f - 1}] tiene veredicto 'realidad'"
+                        )
+        elif tipo == "laboratorio_prompt":
+            for i_sc, sc in enumerate(lam.get("escenarios") or [], 1):
+                if isinstance(sc, dict) and sc.get("efecto") == "estructurado":
+                    sc_blob = f"{sc.get('etiqueta', '')} {sc.get('config', '')} {sc.get('salida', '')}".lower()
+                    if ("caché" in sc_blob or "cache" in sc_blob or "cached_content" in sc_blob) and not any(
+                        tok in sc_blob for tok in ("json", "schema", "pydantic", "zod")
+                    ):
+                        errors.append(
+                            f"{where}: escenarios[{i_sc - 1}] usa efecto 'estructurado' para un caso de caché; usa 'ahorro'"
+                        )
+        elif tipo == "concepto_visual":
+            flow_nodes = (lam.get("visual") or {}).get("flujo") or []
+            prefixed = sum(
+                1 for nd in flow_nodes
+                if isinstance(nd, dict) and PARALLEL_PREFIX_RE.match(str(nd.get("texto") or "").strip())
+            )
+            if prefixed >= 2:
+                errors.append(
+                    f"{where}: visual.flujo usa flechas secuenciales entre categorías paralelas; usa visual.columnas o visual.cuadrante"
+                )
+
+        # 19. Reverse quiz audit: references precede quiz and evaluated technical terms are taught beforehand
+        if tipo == "quiz":
+            for ref_id in lam.get("referencias") or []:
+                if ref_id in id_index and id_index[ref_id] > idx:
+                    errors.append(
+                        f"{where}: la referencia '{ref_id}' apunta a una lámina posterior al quiz"
+                    )
+            alts = lam.get("alternativas") or []
+            correct_text = " ".join(str(c.get("texto") or "") for c in alts if c.get("correcta"))
+            prior_low = prior_conceptual_text.lower()
+            for term in REVERSE_QUIZ_TERMS:
+                if term.lower() in correct_text.lower() and term.lower() not in prior_low:
+                    errors.append(
+                        f"{where}: término técnico '{term}' de la respuesta correcta no está explicado en una lámina conceptual previa"
+                    )
+            stem_low = "\n".join(str(x) for x in (lam.get("pregunta") or []) if isinstance(x, str)).lower()
+            if "5 minutes" in stem_low and "--timeout" in correct_text.lower():
+                if not any(k in prior_low for k in ("300 s", "300 segundos", "5 min")):
+                    errors.append(
+                        f"{where}: la respuesta sobre timeout de 5 min requiere explicar antes el default de 300 s"
+                    )
+        else:
+            prior_conceptual_chunks.append(visible)
+
+        # 20. Anti-monotony (>2 consecutive 50/50 split) & left/right textual redundancy (>50%)
+        is_50_50 = tipo == "concepto_visual" and bool(lam.get("pasos"))
+        if is_50_50:
+            split_50_50_streak += 1
+            if split_50_50_streak > 2:
+                errors.append(
+                    f"{where}: más de 2 láminas 50/50 consecutivas ({split_50_50_streak}); alterna con ancho completo u otra mecánica"
+                )
+            vis_d = lam.get("visual") or {}
+            left_chunks = _collect_strings(vis_d, {"icono", "color", "imagen", "archivo", "path", "codigo", "terminal", "vectores"})
+            right_chunks = _collect_strings(lam.get("pasos") or [])
+            left_toks = _content_tokens(left_chunks)
+            right_toks = _content_tokens(right_chunks)
+            if len(right_toks) >= 4 and len(left_toks & right_toks) / len(right_toks) > 0.50:
+                errors.append(
+                    f"{where}: diagrama izquierdo y pasos derechos repiten >50% de palabras clave ({sorted(left_toks & right_toks)}); usa ancho completo"
+                )
+        else:
+            split_50_50_streak = 0
+
+        # 21. Balanced multiple-choice option lengths
+        if tipo in ("prediccion", "quiz"):
+            opts = lam.get("opciones" if tipo == "prediccion" else "alternativas") or []
+            correct_opts = [str(o.get("texto") or "").strip() for o in opts if o.get("correcta")]
+            wrong_opts = [str(o.get("texto") or "").strip() for o in opts if not o.get("correcta") and str(o.get("texto") or "").strip()]
+            if len(correct_opts) == 1 and wrong_opts:
+                c_len = len(correct_opts[0])
+                w_mean = sum(len(w) for w in wrong_opts) / len(wrong_opts)
+                if w_mean > 0 and c_len > 50 and c_len / w_mean > 2.5:
+                    msg = f"{where}: la opción correcta ({c_len} chars) mide {c_len / w_mean:.1f}x más que los distractores ({w_mean:.0f} chars)"
+                    if tipo == "prediccion" and c_len / w_mean > 2.8:
+                        errors.append(msg)
+                    else:
+                        warnings.append(msg)
+
+        # 22. Event-flow node subtitles preservation when nota band is used
+        if tipo == "flujo_eventos" and str(lam.get("nota") or "").strip():
+            nodes = lam.get("nodos") or []
+            if nodes and all(not str(nd.get("detalle") or "").strip() for nd in nodes):
+                errors.append(
+                    f"{where}: flujo_eventos con 'nota' omite subtítulos 'detalle' en todos sus nodos"
+                )
+
+    # Deck-wide SDK env var consistency
+    if sdk_enterprise_hits and sdk_vertex_hits:
+        errors.append(
+            f"{deck_dir.name}: variables SDK contradictorias GOOGLE_GENAI_USE_ENTERPRISE ({sdk_enterprise_hits}) vs GOOGLE_GENAI_USE_VERTEXAI ({sdk_vertex_hits})"
+        )
+    elif sdk_enterprise_hits:
+        errors.append(
+            f"{deck_dir.name}: usa GOOGLE_GENAI_USE_ENTERPRISE ({sdk_enterprise_hits}) en vez de GOOGLE_GENAI_USE_VERTEXAI"
+        )
 
     # Terms definition typo check (outside visible slide scan)
     for term in spec.get("terminos") or []:

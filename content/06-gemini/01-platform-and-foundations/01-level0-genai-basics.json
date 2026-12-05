@@ -23,6 +23,10 @@
     {
       "termino": "RAG",
       "definicion": "Generación aumentada por recuperación, patrón que busca tus fuentes reales antes de responder."
+    },
+    {
+      "termino": "stateless",
+      "definicion": "Sin estado: el modelo no recuerda llamadas anteriores salvo que tu app envíe el historial."
     }
   ],
   "laminas": [
@@ -34,27 +38,30 @@
       "pasada": 1,
       "titular": "Un [[LLM]] predice la siguiente pieza útil como un tutor muy leído",
       "visual": {
-        "imagen": "assets/photos/collected/wikimedia-john-canny-lecturing-on-whiteboard.jpg"
-      },
-      "pasos": [
-        {
-          "titulo": "Recibe tu prompt",
-          "detalle": "Lee tu pregunta junto con el contexto enviado.",
-          "icono": "person"
-        },
-        {
-          "titulo": "Calcula probabilidades",
-          "detalle": "Elige la siguiente palabra según millones de patrones.",
-          "icono": "psychology"
-        },
-        {
-          "titulo": "Construye la respuesta",
-          "detalle": "Genera la explicación paso a paso sin guion fijo.",
-          "icono": "auto_awesome"
+        "probabilidad": {
+          "entrada": {
+            "texto": "La capital de Chile es ___",
+            "icono": "person",
+            "detalle": "Tu frase entra como texto al modelo."
+          },
+          "motor": {
+            "icono": "psychology",
+            "opciones": [
+              {"texto": "Santiago", "pct": 96, "color": "green"},
+              {"texto": "Valparaíso", "pct": 2, "color": "blue"},
+              {"texto": "una", "pct": 1, "color": "yellow"}
+            ],
+            "detalle": "Calcula probabilidades según patrones aprendidos."
+          },
+          "salida": {
+            "texto": "La capital de Chile es Santiago.",
+            "icono": "auto_awesome",
+            "detalle": "Redacta palabra por palabra sin base fija."
+          }
         }
-      ],
-      "hallazgo": "no busca en una base fija: redacta cada respuesta según tu instrucción.",
-      "notas": "ESCENARIO: imagina un profesor que leyó miles de libros y completa una pizarra mirando lo que ya escribiste arriba. Eso hace un LLM (Large Language Model) cuando le envías un prompt. Primer clic: recibe la instrucción. Segundo clic: calcula qué pieza sigue mejor. Tercero: entrega el texto completo. DICCIONARIO: en Google Cloud los modelos fundacionales de texto y razonamiento multimodal pertenecen a la familia Gemini, alojada en Gemini Enterprise Agent Platform (Vertex AI). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide"
+      },
+      "hallazgo": "no busca en una base fija, sino que predice la siguiente pieza útil.",
+      "notas": "ESCENARIO: imagina un profesor que leyó miles de libros y completa una pizarra mirando lo que ya escribiste arriba. Eso hace un LLM (Large Language Model) cuando le envías un prompt. Recibe tu frase, calcula probabilidades palabra por palabra y redacta una respuesta nueva. DICCIONARIO: en Google Cloud los modelos fundacionales de texto y razonamiento multimodal pertenecen a la familia Gemini, alojada en Gemini Enterprise Agent Platform (Vertex AI). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide"
     },
     {
       "tipo": "concepto_visual",
@@ -66,28 +73,32 @@
         "tokens": {
           "oracion": "MenteClara resume clases",
           "chips": ["Mente", "Clara", "resume", "clases"],
-          "capacidad": "Ventana: 4 / 1,048,576 tokens"
+          "mesa": ["Prompt", "Adjuntos", "Historial", "Respuesta"],
+          "usados": 4,
+          "total": 1048576,
+          "capacidad": "Ventana: 4 / 1,048,576",
+          "nota_barra": "<0.001%"
         }
       },
       "pasos": [
         {
           "titulo": "Divide en tokens",
-          "detalle": "Unas cuatro letras por token.",
+          "detalle": "Mide cuatro letras o 3/4 de palabra.",
           "icono": "tune"
         },
         {
-          "titulo": "Entrada y salida",
-          "detalle": "Consumen cuota ambos lados.",
+          "titulo": "Todo suma junto",
+          "detalle": "Entrada, adjuntos y salida suman.",
           "icono": "receipt_long"
         },
         {
-          "titulo": "Ventana de contexto",
-          "detalle": "Mesa donde cabe el historial.",
+          "titulo": "Mesa llena",
+          "detalle": "Al pasar el límite, rechaza.",
           "icono": "layers"
         }
       ],
-      "hallazgo": "si pasas el límite, corta el pedido.",
-      "notas": "ESCENARIO: un prisma separa un rayo de luz en colores; el tokenizador separa tu frase en tokens. La ventana de contexto es el tamaño de la mesa de trabajo: si pones demasiados libros a la vez, ya no caben. Primer clic: tokens como sílabas. Segundo clic: se suman entrada y respuesta. Tercer clic: ventana de contexto. DICCIONARIO: Gemini Pro y Flash ofrecen hasta 1,048,576 tokens de entrada (~1M) y hasta 65,536 de salida. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models"
+      "hallazgo": "si llenas la mesa, acorta texto.",
+      "notas": "ESCENARIO: un prisma separa un rayo de luz en colores; el tokenizador separa tu frase en tokens (~4 letras en inglés o ~3/4 de palabra). La ventana de contexto es el tamaño de la mesa de trabajo: entrada, adjuntos, historial y respuesta saliente suman hacia el mismo límite. DICCIONARIO: Gemini Pro y Flash ofrecen hasta 1,048,576 tokens de entrada (~1M) y hasta 65,536 de salida. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models"
     },
     {
       "tipo": "pilares",
@@ -95,7 +106,7 @@
       "subtema": "Nivel 0: multimodalidad",
       "caso": true,
       "pasada": 1,
-      "titular": "Gemini es [[multimodal]] nativo y procesa cinco formatos en un solo pedido",
+      "titular": "Gemini procesa texto, PDF, imagen, video y audio en un solo [[pedido]]",
       "columnas": [
         {
           "titulo": "Texto y PDF",
@@ -118,7 +129,7 @@
           "detalle": "Resume grabaciones de voz sin un transcriptor separado."
         }
       ],
-      "nota": "MenteClara mezcla foto, texto y video dentro de la misma llamada al modelo.",
+      "nota": "Todos estos medios (fotos, PDF, audio y video) también se convierten en tokens dentro de la misma ventana de contexto.",
       "notas": "ESCENARIO: antes necesitabas un servicio distinto para leer texto, otro para ver imágenes y otro para escuchar audio. Gemini nació multimodal: entiende texto, imágenes, video, audio y PDF juntos en un mismo prompt. DICCIONARIO: en el SDK google-genai envías una lista en contents mezclando cadenas de texto y objetos Part.from_uri hacia Cloud Storage. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
     },
     {
@@ -139,19 +150,47 @@
       "escenarios": [
         {
           "etiqueta": "Temperatura baja",
-          "config": "temperature=0.1",
-          "salida": "Extrae la fórmula exacta y tres definiciones literales.",
+          "config": "temperature=0.0",
+          "salida": "Como un contador estricto: siempre responde igual con la fórmula exacta.",
           "efecto": "preciso"
         },
         {
           "etiqueta": "Temperatura alta",
           "config": "temperature=0.95",
-          "salida": "Crea una historia con analogías originales sobre átomos.",
+          "salida": "Como un guionista creativo haciendo lluvia de ideas y analogías.",
           "efecto": "creativo"
         }
       ],
-      "regla": "Usa temperatura baja (0.0 a 0.3) para extracción, video y código, y alta (0.8+) para ideas.",
-      "notas": "ESCENARIO: piensa en la temperatura como una perilla de creatividad. En cero elige casi siempre la palabra más probable y repetible. Al subirla hacia 1.0 o más, se atreve con opciones menos obvias. En MenteClara usamos 0.1 al leer fórmulas o videos y 0.95 al redactar cuentos. DICCIONARIO: el parámetro temperature en GenerateContentConfig controla la aleatoriedad del muestreo antes de emitir tokens. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/introduction-prompt-design"
+      "regla": "Dial de precisión: 0.0 (contador exacto) para datos, y 0.95 (guionista creativo) para ideas.",
+      "notas": "ESCENARIO: piensa en la temperatura como una perilla de precisión y creatividad. En 0.0 funciona como un contador estricto que siempre responde igual para datos y fórmulas; en 0.95 actúa como un guionista creativo haciendo lluvia de ideas. DICCIONARIO: el parámetro temperature en GenerateContentConfig controla la aleatoriedad del muestreo antes de emitir tokens. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/introduction-prompt-design"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-call-anatomy-stateless",
+      "subtema": "Nivel 0: anatomía y memoria",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Una llamada real suma reglas e historial porque el [[LLM]] no tiene memoria",
+      "visual": {
+        "turnos": {
+          "turno1": {
+            "titulo": "Turno 1: Inicio",
+            "etiqueta": "Olvida al salir",
+            "icono": "chat",
+            "envia": ["Reglas fijas", "¿Qué es un token?"],
+            "resultado": "Gemini responde y olvida la conversación al cerrar."
+          },
+          "turno2": {
+            "titulo": "Turno 2: Sigue",
+            "etiqueta": "Más tokens",
+            "icono": "history",
+            "envia": ["Reglas fijas", "Turno 1", "Dame un ejemplo"],
+            "resultado": "Tu app reenvía Turno 1, eleva tokens y motiva usar caché."
+          }
+        }
+      },
+      "hallazgo": "stateless significa sin memoria: tu app reenvía el historial.",
+      "notas": "ESCENARIO: puente clave de Nivel 0. Explica qué significa stateless en lenguaje cotidiano mediante Turno 1 vs Turno 2 en MenteClara: cada llamada HTTP/JSON incluye system_instruction (reglas fijas) más contents (pregunta actual e historial acumulado). Como el modelo olvida al instante tras responder, tu app debe reenviar el historial en cada turno, lo que eleva los tokens consumidos y explica por qué existe Context Caching. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/introduction-prompt-design"
     },
     {
       "tipo": "concepto_visual",
@@ -163,28 +202,29 @@
         "mapa_vectorial": {
           "cercanos": ["¿cuánto vale?", "precio del curso"],
           "lejano": "clima de hoy",
-          "etiqueta_cerca": "Mismo significado",
-          "etiqueta_lejos": "Tema distinto"
+          "vectores": ["[0.81, 0.24]", "[0.79, 0.26]", "[-0.40, 0.91]"],
+          "etiqueta_cerca": "Distancia corta = mismo tema",
+          "etiqueta_lejos": "Distancia larga = distinto"
         }
       },
       "pasos": [
         {
-          "titulo": "Convierte texto o imagen",
-          "detalle": "Transforma cada fragmento en una lista de números.",
+          "titulo": "A números",
+          "detalle": "Transforma frases en coordenadas.",
           "icono": "schema"
         },
         {
-          "titulo": "Agrupa por significado",
-          "detalle": "Frases sinónimas quedan juntas aunque cambien palabras.",
+          "titulo": "Agrupa ideas",
+          "detalle": "Sinónimos quedan muy juntos.",
           "icono": "hub"
         },
         {
-          "titulo": "Encuentra contexto útil",
-          "detalle": "Recupera apuntes relevantes antes de consultar al LLM.",
+          "titulo": "Alimenta RAG",
+          "detalle": "Recupera apuntes por sentido.",
           "icono": "search"
         }
       ],
-      "hallazgo": "los embeddings permiten buscar por intención y alimentar arquitecturas RAG.",
+      "hallazgo": "buscan por significado real.",
       "notas": "ESCENARIO: si buscas perro en una biblioteca tradicional, no encuentras canino. Un embedding convierte cada apunte de MenteClara en coordenadas de significado para encontrar apuntes relacionados al instante. DICCIONARIO: Google Cloud ofrece modelos gemini-embedding-2, gemini-embedding-001 y text-embedding-005 para búsqueda semántica y RAG. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-text-embeddings"
     },
     {
@@ -192,7 +232,7 @@
       "id": "c01-myths-llm",
       "subtema": "Mitos frecuentes",
       "pasada": 1,
-      "titular": "Tres ideas equivocadas que todo principiante debe descartar sobre [[Gemini]]",
+      "titular": "Mito o realidad: tres ideas clave que todo principiante debe aclarar sobre [[Gemini]]",
       "frases": [
         {
           "frase": "Subir temperature mejora la exactitud matemática",

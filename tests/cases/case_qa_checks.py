@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from PIL import Image, ImageDraw
+from pptx import Presentation
+from pptx.util import Inches
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -74,6 +76,292 @@ class QaChecksTest(unittest.TestCase):
             draw.rectangle([15, 15, 35, 35], fill=(0, 0, 0))
             im.save(bad_png)
             self.assertEqual(qp.detect_black_block(bad_png), (15, 15))
+
+    def test_lint_sdk_rest_coherence_and_reverse_quiz(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            deck_dir = Path(tmp) / "06-test"
+            deck_dir.mkdir()
+            (deck_dir / "deck.json").write_text(
+                '{"titulo_presentacion": "Test", "capitulos": [{"titulo": "Cap 1", "archivo": "01-cap.json"}]}',
+                encoding="utf-8",
+            )
+            (deck_dir / "01-cap.json").write_text(
+                """{
+                  "laminas": [
+                    {
+                      "tipo": "codigo_paso",
+                      "id": "c01-pos",
+                      "titular": "SDK roto",
+                      "archivo": "app.py",
+                      "lineas": [
+                        "p = types.Part.from_uri('gs://b/v.mp4', 'video/mp4')",
+                        "r = get_gemini_response(client, [p], cfg)",
+                        "print(r)"
+                      ],
+                      "focos": [
+                        {"desde": 1, "hasta": 1, "titulo": "A", "detalle": "d"},
+                        {"desde": 2, "hasta": 3, "titulo": "B", "detalle": "d"}
+                      ],
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "terminal_paso",
+                      "id": "c01-curl",
+                      "titular": "Curl sin content type",
+                      "pasos": [
+                        {
+                          "titulo": "P1",
+                          "comando": ["curl -X POST https://aiplatform.googleapis.com/v1/x:generateContent -d '{\\"contents\\":[]}'"],
+                          "salida": ["ok"],
+                          "detalle": "d"
+                        }
+                      ],
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "mito_realidad",
+                      "id": "c01-mito",
+                      "titular": "Dos ideas equivocadas sobre IA",
+                      "frases": [
+                        {"frase": "F1", "veredicto": "mito", "motivo": "m"},
+                        {"frase": "F2", "veredicto": "realidad", "motivo": "m"}
+                      ],
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "laboratorio_prompt",
+                      "id": "c01-lab",
+                      "titular": "Lab",
+                      "prompt_entrada": {"texto": "hola"},
+                      "escenarios": [
+                        {"etiqueta": "Caché explícita", "config": "cached_content=c", "salida": "Ahorra tokens", "efecto": "estructurado"},
+                        {"etiqueta": "Normal", "config": "temperature=0.1", "salida": "Exacto", "efecto": "preciso"}
+                      ],
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "concepto_visual",
+                      "id": "c01-par",
+                      "titular": "Paralelo",
+                      "visual": {
+                        "flujo": [
+                          {"texto": "Google: Gemini", "icono": "auto_awesome"},
+                          {"texto": "Socios: Claude", "icono": "hub"}
+                        ]
+                      },
+                      "pasos": [
+                        {"titulo": "P1", "detalle": "Uno."},
+                        {"titulo": "P2", "detalle": "Dos."}
+                      ],
+                      "notas": "ok"
+                    }
+                  ],
+                  "quiz": [
+                    {
+                      "id": "m06-c1-q1",
+                      "titular": "Quiz",
+                      "pregunta": "Long streaming disconnects after 5 minutes.",
+                      "alternativas": [
+                        {"letra": "A", "texto": "Use Provisioned Throughput and raise --timeout."},
+                        {"letra": "B", "texto": "Do nothing."}
+                      ],
+                      "respuesta": ["A"],
+                      "explicacion": "Explica Provisioned Throughput y timeout.",
+                      "referencias": ["c01-pos"],
+                      "notas": "ok",
+                      "evidencia": "https://cloud.google.com"
+                    }
+                  ]
+                }""",
+                encoding="utf-8",
+            )
+            errors, _ = ld.lint_deck(deck_dir, {}, {}, check_quiz_split=False)
+            blob = "\n".join(errors)
+            self.assertIn("argumentos posicionales", blob)
+            self.assertIn("get_gemini_response", blob)
+            self.assertIn("Content-Type: application/json", blob)
+            self.assertIn("veredicto 'realidad'", blob)
+            self.assertIn("efecto 'estructurado'", blob)
+            self.assertIn("categorías paralelas", blob)
+            self.assertIn("Provisioned Throughput", blob)
+            self.assertIn("default de 300 s", blob)
+
+    def test_check_pdf_text_integrity_catches_bad_unicode_and_missing_band(self) -> None:
+        class _FakePage:
+            def __init__(self, txt: str) -> None:
+                self._txt = txt
+
+            def extract_text(self) -> str:
+                return self._txt
+
+        class _FakeReader:
+            def __init__(self, pages: list[str]) -> None:
+                self.pages = [_FakePage(p) for p in pages]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pptx_path = Path(tmp) / "sample.pptx"
+            prs = Presentation()
+            s = prs.slides.add_slide(prs.slide_layouts[6])
+            tb = s.shapes.add_textbox(Inches(0.5), Inches(5.8), Inches(8.0), Inches(0.5))
+            tb.text_frame.text = "Concepto clave: esto debe verse."
+            fn = s.shapes.add_textbox(Inches(0.5), Inches(6.4), Inches(8.0), Inches(0.3))
+            fn.name = "Term footnote"
+            fn.text_frame.text = "RAG: Generación aumentada por recuperación"
+            prs.save(str(pptx_path))
+
+            orig_reader = qp.PdfReader
+            qp.PdfReader = lambda _p: _FakeReader(["Texto roto up-todate \ufffd sin pie"])  # type: ignore[assignment]
+            try:
+                errs = qp.check_pdf_text_integrity(Path(tmp) / "fake.pdf", pptx_path)
+            finally:
+                qp.PdfReader = orig_reader  # type: ignore[assignment]
+            blob = "\n".join(errs)
+            self.assertIn("U+FFFD", blob)
+            self.assertIn("up-todate", blob)
+            self.assertIn("Concepto clave:", blob)
+            self.assertIn("RAG:", blob)
+
+    def test_lint_anti_monotony_redundancy_env_vars_balance_and_flow_details(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            deck_dir = Path(tmp) / "06-test"
+            deck_dir.mkdir()
+            (deck_dir / "deck.json").write_text(
+                '{"titulo_presentacion": "Test", "capitulos": [{"titulo": "Cap 1", "archivo": "01-cap.json"}]}',
+                encoding="utf-8",
+            )
+            (deck_dir / "01-cap.json").write_text(
+                """{
+                  "laminas": [
+                    {
+                      "tipo": "concepto_visual",
+                      "id": "s1",
+                      "titular": "Uno",
+                      "visual": {"antes_ahora": {"antes": {"etiqueta": "A", "titulo": "Motor", "detalle": "Procesa texto largo."}, "ahora": {"etiqueta": "B", "titulo": "Caché", "detalle": "Reutiliza tokens."}}},
+                      "pasos": [
+                        {"titulo": "Motor", "detalle": "Procesa texto largo."},
+                        {"titulo": "Caché", "detalle": "Reutiliza tokens siempre."}
+                      ],
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "concepto_visual",
+                      "id": "s2",
+                      "titular": "Dos",
+                      "visual": {"icono": "code"},
+                      "pasos": [
+                        {"titulo": "Primero", "detalle": "Texto uno."},
+                        {"titulo": "Segundo", "detalle": "Texto dos."}
+                      ],
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "concepto_visual",
+                      "id": "s3",
+                      "titular": "Tres",
+                      "visual": {"icono": "hub"},
+                      "pasos": [
+                        {"titulo": "Tercero", "detalle": "Otro dato."},
+                        {"titulo": "Cuarto", "detalle": "Otra cosa."}
+                      ],
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "codigo_paso",
+                      "id": "s4",
+                      "titular": "Env vars conflictivas",
+                      "archivo": "app.py",
+                      "lineas": [
+                        "# GOOGLE_GENAI_USE_VERTEXAI=True",
+                        "# GOOGLE_GENAI_USE_ENTERPRISE=True",
+                        "print(1)"
+                      ],
+                      "focos": [
+                        {"desde": 1, "hasta": 1, "titulo": "A", "detalle": "d"},
+                        {"desde": 2, "hasta": 3, "titulo": "B", "detalle": "d"}
+                      ],
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "flujo_eventos",
+                      "id": "s5",
+                      "titular": "Sin detalles",
+                      "nodos": [
+                        {"id": "a", "titulo": "Uno"},
+                        {"id": "b", "titulo": "Dos"},
+                        {"id": "c", "titulo": "Tres"}
+                      ],
+                      "eventos": [
+                        {"desde": "a", "hasta": "b", "evento": "E1", "detalle": "d1"},
+                        {"desde": "b", "hasta": "c", "evento": "E2", "detalle": "d2"}
+                      ],
+                      "nota": "Nota inferior",
+                      "notas": "ok"
+                    },
+                    {
+                      "tipo": "prediccion",
+                      "id": "s6",
+                      "titular": "Desbalanceada",
+                      "opciones": [
+                        {"texto": "Esta opción correcta es muchísimo más larga y detallada que todos los distractores juntos para delatarse visualmente", "correcta": true},
+                        {"texto": "Corto uno"},
+                        {"texto": "Corto dos"}
+                      ],
+                      "explicacion": "Por qué.",
+                      "notas": "ok"
+                    }
+                  ]
+                }""",
+                encoding="utf-8",
+            )
+            errors, _ = ld.lint_deck(deck_dir, {}, {}, check_quiz_split=False)
+            blob = "\n".join(errors)
+            self.assertIn("más de 2 láminas 50/50 consecutivas", blob)
+            self.assertIn("repiten >50% de palabras clave", blob)
+            self.assertIn("variables SDK contradictorias", blob)
+            self.assertIn("omite subtítulos 'detalle'", blob)
+            self.assertIn("la opción correcta", blob)
+
+    def test_check_pdf_text_integrity_catches_soft_hyphen_badge_stepper_and_flow_subtitle(self) -> None:
+        class _FakePage:
+            def __init__(self, txt: str) -> None:
+                self._txt = txt
+
+            def extract_text(self) -> str:
+                return self._txt
+
+        class _FakeReader:
+            def __init__(self, pages: list[str]) -> None:
+                self.pages = [_FakePage(p) for p in pages]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pptx_path = Path(tmp) / "flow_and_ui.pptx"
+            prs = Presentation()
+            s = prs.slides.add_slide(prs.slide_layouts[6])
+            b = s.shapes.add_textbox(Inches(10.0), Inches(0.4), Inches(1.5), Inches(0.32))
+            b.name = "!!Badge 1 text"
+            b.text_frame.text = "Pasada 1"
+            p_lbl = s.shapes.add_textbox(Inches(1.0), Inches(4.1), Inches(2.0), Inches(0.4))
+            p_lbl.name = "Progress title 3"
+            p_lbl.text_frame.text = "Model Garden"
+            fc = s.shapes.add_textbox(Inches(1.0), Inches(2.2), Inches(1.8), Inches(1.3))
+            fc.name = "Flow node a"
+            fsub = s.shapes.add_textbox(Inches(1.05), Inches(3.0), Inches(1.7), Inches(0.3))
+            fsub.name = ""
+            fsub.text_frame.text = "Elige herramienta"
+            prs.save(str(pptx_path))
+
+            orig_reader = qp.PdfReader
+            qp.PdfReader = lambda _p: _FakeReader(["Texto \u00ad \u25a1 sin etiquetas"])  # type: ignore[assignment]
+            try:
+                errs = qp.check_pdf_text_integrity(Path(tmp) / "fake.pdf", pptx_path)
+            finally:
+                qp.PdfReader = orig_reader  # type: ignore[assignment]
+            blob = "\n".join(errs)
+            self.assertIn("U+00AD", blob)
+            self.assertIn("U+25A1", blob)
+            self.assertIn("insignia 'Pasada 1'", blob)
+            self.assertIn("etiqueta stepper 'Model Garden'", blob)
+            self.assertIn("subtítulo de nodo 'Elige herramienta'", blob)
 
 
 if __name__ == "__main__":

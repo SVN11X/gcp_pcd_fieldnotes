@@ -35,6 +35,38 @@
   ],
   "laminas": [
     {
+      "tipo": "concepto_visual",
+      "id": "c02-adc-how-it-works",
+      "subtema": "Cómo funciona ADC",
+      "pasada": 1,
+      "titular": "[[ADC]] resuelve credenciales en equipo local y Cloud Run sin cambiar código",
+      "visual": {
+        "rutas": {
+          "rutas": [
+            {
+              "titulo": "En tu equipo local",
+              "detalle": "Inicias sesión local y el SDK guarda tu credencial temporal.",
+              "icono": "terminal",
+              "color": "blue"
+            },
+            {
+              "titulo": "En Cloud Run",
+              "detalle": "Tu servicio recibe tokens IAM automáticos sin guardar claves.",
+              "icono": "deployed_code",
+              "color": "green"
+            }
+          ],
+          "destino": {
+            "titulo": "Mismo código en ambos entornos",
+            "codigo": "genai.Client(vertexai=True)",
+            "nota": "Sin llaves JSON ni cambios al desplegar."
+          }
+        }
+      },
+      "hallazgo": "cambias de tu equipo a Cloud Run sin tocar código.",
+      "notas": "ESCENARIO: puente clave para entender qué hace Application Default Credentials (ADC) antes de ejecutar gcloud. En desarrollo local toma las credenciales guardadas por application-default login; en Cloud Run pide automáticamente tokens temporales al servidor de metadatos usando la cuenta de servicio adjunta. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    },
+    {
       "tipo": "terminal_paso",
       "id": "c02-auth-adc",
       "subtema": "Ruta recomendada: ADC",
@@ -95,30 +127,26 @@
       "pasada": 2,
       "titular": "Express Mode acelera prototipos con [[API key]] gratis antes de configurar un proyecto",
       "visual": {
-        "flujo": [
-          {"texto": "API key rápida", "icono": "key", "nota": "Prueba hasta 90 días", "color": "yellow"},
-          {"texto": "Activa proyecto", "icono": "tune", "nota": "Al subir cuotas", "color": "blue"},
-          {"texto": "Usa ADC e IAM", "icono": "verified_user", "nota": "Sin claves fijas", "color": "green"}
-        ]
-      },
-      "pasos": [
-        {
-          "titulo": "Inicio sin factura",
-          "detalle": "90 días con API key gratis.",
-          "icono": "speed"
-        },
-        {
-          "titulo": "Cuotas iniciales",
-          "detalle": "Topes bajos en Agent Runtime.",
-          "icono": "tune"
-        },
-        {
-          "titulo": "Migra a ADC",
-          "detalle": "En Cloud Run usa IAM.",
-          "icono": "lock"
+        "antes_ahora": {
+          "antes": {
+            "etiqueta": "Fase 1: Prototipo",
+            "titulo": "Express Mode + API key",
+            "detalle": "Prueba gratis hasta 90 días con clave simple y cuotas iniciales limitadas.",
+            "nota": "Sin configurar proyecto al inicio.",
+            "icono": "key",
+            "color": "yellow"
+          },
+          "ahora": {
+            "etiqueta": "Fase 2: Producción",
+            "titulo": "Proyecto GCP + ADC e IAM",
+            "detalle": "Vinculas cuenta dedicada y roles IAM sin exponer claves estáticas.",
+            "nota": "Auditoría y cuotas productivas.",
+            "icono": "verified_user",
+            "color": "green"
+          }
         }
-      ],
-      "hallazgo": "prototipa rápido y produce con ADC e IAM.",
+      },
+      "hallazgo": "prototipa rápido y publica con ADC e IAM.",
       "notas": "ESCENARIO: alineado con la documentación oficial vigente de Express Mode en Gemini Enterprise Agent Platform. Permite probar modelos con una API key y nivel gratuito inicial de 90 días sin configurar cuenta de facturación ni proyecto completo al inicio. Cuando pasas a producción vinculas proyecto/facturación y cambias a ADC con cuenta de servicio e IAM sin llaves estáticas. DICCIONARIO: en REST la API key Express se envía en x-goog-api-key. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
     },
     {

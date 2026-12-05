@@ -23,6 +23,14 @@
     {
       "termino": "MIME",
       "definicion": "Etiqueta estándar que indica el formato de un contenido, como application/json."
+    },
+    {
+      "termino": "Provisioned Throughput",
+      "definicion": "Capacidad reservada fija de procesamiento para tráfico predecible sin errores 429."
+    },
+    {
+      "termino": "TTL",
+      "definicion": "Time To Live: tiempo de vida configurado antes de que la caché expire automáticamente."
     }
   ],
   "laminas": [
@@ -115,22 +123,23 @@
           "desde": "user",
           "hasta": "gemini",
           "evento": "Pregunta y tools",
-          "detalle": "Declaras funciones seguras en la configuración."
+          "detalle": "Declaras funciones seguras en config."
         },
         {
           "desde": "gemini",
           "hasta": "app",
           "evento": "response.function_calls",
-          "detalle": "Devuelve nombre de función y argumentos."
+          "detalle": "Pide función y parámetros."
         },
         {
           "desde": "app",
           "hasta": "db",
           "evento": "Consulta segura",
-          "detalle": "Tu código valida permisos y responde al modelo."
+          "detalle": "Tu app valida permisos y responde."
         }
       ],
-      "notas": "ESCENARIO: aclara un punto crucial para seguridad: Gemini NUNCA ejecuta SQL ni llama a tu base de datos por su cuenta. El modelo solo sugiere qué función llamar y con qué parámetros; tu aplicación valida permisos y devuelve el resultado real para que Gemini redacte la respuesta final. DICCIONARIO: en google-genai Python puedes pasar funciones tipadas con docstring directo en tools=[mi_funcion]. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling"
+      "nota": "Function Calling pide acciones. MCP conecta herramientas.",
+      "notas": "ESCENARIO: aclara un punto crucial para seguridad: Gemini NUNCA ejecuta SQL ni llama a tu base de datos por su cuenta. El modelo solo sugiere qué función llamar y con qué parámetros; tu aplicación valida permisos y devuelve el resultado real para que Gemini redacte la respuesta final. Conecta explícitamente Function Calling con MCP visto en el capítulo 1. DICCIONARIO: en google-genai Python puedes pasar funciones tipadas con docstring directo en tools=[mi_funcion]. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling"
     },
     {
       "tipo": "concepto_visual",
@@ -140,32 +149,38 @@
       "pasada": 2,
       "titular": "[[Grounding]] ancla respuestas en Google Search o documentos propios con citas verificables",
       "visual": {
-        "imagen": "assets/photos/collected/unsplash-a-long-row-of-books-in-a-library.jpg"
+        "flujo": [
+          {
+            "texto": "Pregunta",
+            "icono": "person",
+            "nota": "Llega una consulta que exige hechos recientes o datos propios.",
+            "color": "blue"
+          },
+          {
+            "texto": "Búsqueda",
+            "icono": "search",
+            "color": "green",
+            "ramas": [
+              {"etiqueta": "Web pública", "texto": "Google Search en vivo.", "color": "blue"},
+              {"etiqueta": "Docs propios", "texto": "Embeddings + Vertex Search.", "color": "green"}
+            ]
+          },
+          {
+            "texto": "Fragmentos reales",
+            "icono": "description",
+            "nota": "Recupera evidencia verificable antes de generar texto.",
+            "color": "yellow"
+          },
+          {
+            "texto": "Respuesta con citas",
+            "icono": "fact_check",
+            "nota": "Gemini redacta y devuelve fuentes en grounding_metadata.",
+            "color": "red"
+          }
+        ]
       },
-      "pasos": [
-        {
-          "titulo": "Evita inventar hechos",
-          "detalle": "Reduce alucinaciones en datos recientes o privados.",
-          "icono": "fact_check"
-        },
-        {
-          "titulo": "Google Search",
-          "detalle": "Tool(google_search=GoogleSearch()) busca web en vivo.",
-          "icono": "search"
-        },
-        {
-          "titulo": "Datos empresariales (RAG)",
-          "detalle": "Conecta almacenes Vertex AI Search o BigQuery.",
-          "icono": "database"
-        },
-        {
-          "titulo": "Devuelve citas",
-          "detalle": "grounding_metadata lista fuentes para auditar.",
-          "icono": "verified"
-        }
-      ],
-      "hallazgo": "usa Grounding cuando necesites hechos vigentes o políticas internas con respaldo citable.",
-      "notas": "ESCENARIO: retoma la analogía del examen a libro abierto. Con Grounding activado, el modelo consulta fuentes externas reales antes de redactar y entrega grounding_metadata con los enlaces o documentos de origen. DICCIONARIO: distingue entre datos públicos en vivo (Google Search) y documentos privados de tu organización (Vertex AI Search / RAG). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview"
+      "hallazgo": "conecta Embeddings para RAG privado y usa Google Search para web pública con citas.",
+      "notas": "ESCENARIO: retoma la analogía del examen a libro abierto y conecta explícitamente con Embeddings (Bloque 1). Con Grounding activado, el modelo consulta fuentes externas reales (Google Search en vivo o Vertex AI Search / BigQuery para documentos propios) antes de redactar y entrega grounding_metadata con las citas. DICCIONARIO: distingue entre datos públicos en vivo (Google Search) y documentos privados de tu organización (Vertex AI Search / RAG). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview"
     },
     {
       "tipo": "antes_despues",
@@ -223,11 +238,80 @@
           "etiqueta": "Caché explícita",
           "config": "cached_content=cache.name",
           "salida": "Reutiliza los tokens de manual-300p.pdf a menor costo.",
-          "efecto": "estructurado"
+          "efecto": "ahorro"
         }
       ],
       "regla": "Usa Grounding para datos nuevos, Structured Outputs para JSON, Tools para acciones y Caching para contexto repetido.",
       "notas": "ESCENARIO: resume visualmente cuándo activar cada herramienta del SDK sobre un mismo escenario de MenteClara. DICCIONARIO: puedes combinar Structured Outputs y Grounding o Context Caching según las capacidades soportadas por el modelo elegido. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c03-when-to-use-matrix",
+      "subtema": "Cuándo usar cada técnica",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Elige entre [[cuatro]] técnicas según formato, costo, datos frescos o estilo",
+      "encabezados": [
+        "Técnica",
+        "Cuándo usarla",
+        "Error típico a evitar"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Structured Outputs",
+          "JSON tipado para backend",
+          {"semaforo": "rojo", "texto": "Pedir JSON en texto"}
+        ],
+        [
+          "Context Caching",
+          "PDF o video fijo gigante",
+          {"semaforo": "rojo", "texto": "Cachear textos cortos"}
+        ],
+        [
+          "Grounding / RAG",
+          "Hechos nuevos o docs propios",
+          {"semaforo": "rojo", "texto": "Dejar que el modelo adivine datos nuevos"}
+        ],
+        [
+          "Model Tuning",
+          "Tono y formato corto",
+          {"semaforo": "rojo", "texto": "Meter datos nuevos"}
+        ]
+      ],
+      "nota": "Regla de examen: nunca uses Model Tuning para agregar documentos nuevos. Usa Grounding o RAG.",
+      "notas": "ESCENARIO: comparador definitivo antes del repaso integrador. Desmonta explícitamente el mito más frecuente del examen: usar Model Tuning para meter conocimiento actualizado o manuales nuevos en lugar de Grounding o RAG. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-quotas-costs-429",
+      "subtema": "Cuotas, costos y 429",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Controla costos con [[count_tokens]] y evita errores 429 en producción",
+      "visual": {
+        "conector": "vs.",
+        "antes_ahora": {
+          "antes": {
+            "etiqueta": "Variable",
+            "titulo": "Pay-as-you-go + Backoff",
+            "detalle": "Como pedir taxis por demanda: pagas lo que usas. Si llega 429 esperas 1 s, 2 s, 4 s y reintentas.",
+            "nota": "Ideal para empezar sin compromiso fijo.",
+            "icono": "savings",
+            "color": "blue"
+          },
+          "ahora": {
+            "etiqueta": "Predecible",
+            "titulo": "Provisioned Throughput",
+            "detalle": "Como reservar un bus fijo: contratas capacidad garantizada para sostener tráfico sin 429.",
+            "nota": "Para picos altos y carga constante.",
+            "icono": "speed",
+            "color": "green"
+          }
+        }
+      },
+      "hallazgo": "estima antes con count_tokens y audita con usage_metadata.",
+      "notas": "ESCENARIO: explica en lenguaje Nivel 0 la diferencia entre Pay-as-you-go (taxis por demanda con backoff exponencial ante HTTP 429) y Provisioned Throughput (bus reservado con capacidad garantizada sin errores 429), además de cómo estimar gasto con count_tokens y auditar consumo real en usage_metadata. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/overview"
     },
     {
       "tipo": "prediccion",
@@ -237,11 +321,11 @@
       "pasada": 2,
       "titular": "Mil usuarios consultan el mismo video de 45 min, ¿qué reduce el [[costo]]?",
       "opciones": [
-        {"texto": "Context Caching explícito con ttl en Cloud Storage", "correcta": true},
-        {"texto": "Subir temperature a 0.9"},
-        {"texto": "Cambiar a Vertex AI Express Mode con API key"}
+        {"texto": "Context Caching explícito con TTL en Agent Platform (gs://)", "correcta": true},
+        {"texto": "Subir temperature a 0.9 para acelerar cada respuesta"},
+        {"texto": "Cambiar a Express Mode con API key para reducir tarifas"}
       ],
-      "explicacion": "Context Caching guarda la representación precalculada del video compartido y permite consultar contra esa referencia pagando mucho menos por tokens repetidos.",
+      "explicacion": "Context Caching guarda la representación precalculada del video compartido durante el TTL configurado y permite consultar contra esa referencia pagando mucho menos por tokens repetidos.",
       "notas": "ESCENARIO: contraste rápido entre las técnicas de optimización. Aclara que model tuning cambia estilo, mientras Context Caching ahorra en contexto grande repetido. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
     }
   ]

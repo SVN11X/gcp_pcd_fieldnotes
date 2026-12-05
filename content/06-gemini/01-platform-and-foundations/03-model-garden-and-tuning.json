@@ -1,7 +1,7 @@
 {
   "titulo": "Model Garden",
   "icono": "tune",
-  "meta": "Explorar el catálogo de modelos, cuándo conviene model tuning y distinguir Gemini Cloud Assist de Gemini API.",
+  "meta": "Explorar Model Garden, cuándo conviene model tuning y distinguir Gemini Cloud Assist, Gemini Code Assist y Gemini en Agent Platform.",
   "notas": "ESCENARIO: cierra el capítulo ubicando dónde elegir modelos distintos a Gemini, cuándo ajustar un modelo y cómo no confundir la ayuda al desarrollador (Gemini Cloud Assist) con la API dentro de tu código.",
   "terminos": [
     {
@@ -21,31 +21,35 @@
       "pasada": 1,
       "titular": "Model Garden reúne modelos de Google, socios y código abierto en [[tres]] grupos",
       "visual": {
-        "flujo": [
-          {"texto": "Google: Gemini y Veo", "icono": "auto_awesome", "nota": "Modelos nativos administrados", "color": "blue"},
-          {"texto": "Socios: Claude y Mistral", "icono": "hub", "nota": "APIs gestionadas en GCP", "color": "green"},
-          {"texto": "Abiertos: Llama y Qwen", "icono": "code", "nota": "Pesos abiertos bajo control", "color": "yellow"}
-        ]
-      },
-      "pasos": [
-        {
-          "titulo": "Modelos fundacionales",
-          "detalle": "Listos por API sin entrenar.",
-          "icono": "auto_awesome"
-        },
-        {
-          "titulo": "Modelos ajustables",
-          "detalle": "Aceptan ajuste con datos propios.",
-          "icono": "tune"
-        },
-        {
-          "titulo": "Soluciones por tarea",
-          "detalle": "Especializados en visión o audio.",
-          "icono": "widgets"
+        "columnas": {
+          "titulo": "Model Garden",
+          "grupos": [
+            {
+              "titulo": "Google nativos",
+              "icono": "auto_awesome",
+              "color": "blue",
+              "items": ["Gemini", "Gemma", "Imagen y Veo"],
+              "detalle": "Modelos fundacionales y especializados administrados bajo tu proyecto."
+            },
+            {
+              "titulo": "Socios (Partner)",
+              "icono": "hub",
+              "color": "green",
+              "items": ["Anthropic Claude", "Mistral", "Grok"],
+              "detalle": "Modelos externos listos por API gestionada y factura unificada."
+            },
+            {
+              "titulo": "Pesos abiertos",
+              "icono": "code",
+              "color": "yellow",
+              "items": ["Llama", "DeepSeek", "Qwen"],
+              "detalle": "Modelos ajustables con control total sobre pesos y despliegue."
+            }
+          ]
         }
-      ],
-      "hallazgo": "reúne familias de Google, socios como Claude y modelos abiertos.",
-      "notas": "ESCENARIO: igual que una biblioteca clasifica obras generales, manuales adaptables y herramientas específicas, Model Garden organiza los modelos en tres categorías: fundacionales, ajustables (fine-tunable) y soluciones por tarea. DICCIONARIO: el curso destaca modelos Google (Gemini, Gemma, Imagen, Veo, Lyria), Partner (Anthropic Claude, Grok, Mistral AI) y Open-weights (DeepSeek, Llama, Qwen). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models"
+      },
+      "hallazgo": "cataloga modelos fundacionales, ajustables y soluciones por tarea.",
+      "notas": "ESCENARIO: igual que una biblioteca clasifica obras generales, manuales adaptables y herramientas específicas, Model Garden organiza los modelos en tres grupos: Google nativos, socios y pesos abiertos. DICCIONARIO: el curso destaca modelos Google (Gemini, Gemma, Imagen, Veo, Lyria), Partner (Anthropic Claude, Grok, Mistral AI) y Open-weights (DeepSeek, Llama, Qwen). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models"
     },
     {
       "tipo": "tabla",
@@ -86,29 +90,27 @@
       "titular": "Model tuning enseña formato propio al modelo para bajar [[latencia]] y costo",
       "visual": {
         "flujo": [
-          {"texto": "Ejemplos entrada y salida", "icono": "description", "nota": "Dataset propio supervisado", "color": "blue"},
-          {"texto": "Ajuste supervisado", "icono": "tune", "nota": "Fija formato y tono propios", "color": "green"},
-          {"texto": "Prompts cortos en vivo", "icono": "speed", "nota": "Menor latencia y costo", "color": "yellow"}
+          {
+            "texto": "Reúnes ejemplos",
+            "icono": "description",
+            "nota": "Reúnes pares reales de entrada y salida con el formato exacto que esperas.",
+            "color": "blue"
+          },
+          {
+            "texto": "Ajuste supervisado",
+            "icono": "tune",
+            "nota": "El ajuste fija tu estilo y reglas dentro del propio modelo.",
+            "color": "green"
+          },
+          {
+            "texto": "Prompts cortos",
+            "icono": "speed",
+            "nota": "En producción mandas prompts cortos con menor latencia y costo.",
+            "color": "yellow"
+          }
         ]
       },
-      "pasos": [
-        {
-          "titulo": "Cuándo usarlo",
-          "detalle": "Cuando un prompt largo con ejemplos no basta.",
-          "icono": "help"
-        },
-        {
-          "titulo": "Qué logras",
-          "detalle": "Mayor precisión y consistencia en tu estilo.",
-          "icono": "verified"
-        },
-        {
-          "titulo": "Por qué ahorra",
-          "detalle": "Envías prompts cortos en cada petición.",
-          "icono": "savings"
-        }
-      ],
-      "hallazgo": "el ajuste supervisado acorta el prompt y reduce tokens de entrada repetidos.",
+      "hallazgo": "Úsalo sí para estilo fijo, pero no para datos nuevos (usa búsqueda con RAG).",
       "notas": "ESCENARIO: si cada vez que llamas a un asistente debes darle cinco páginas de reglas para que responda en tu formato, gastas tiempo y tokens. Con model tuning (ajuste supervisado) entrenas un endpoint ajustado con tus pares entrada-salida y luego envías peticiones cortas con menor latencia y costo de inferencia. DICCIONARIO: primero prueba diseño de prompts y ejemplos (few-shot); pasa a supervised tuning cuando necesites consistencia estricta o prompts más compactos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use"
     },
     {
