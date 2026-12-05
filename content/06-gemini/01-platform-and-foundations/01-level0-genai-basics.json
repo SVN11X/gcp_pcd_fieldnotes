@@ -1,0 +1,231 @@
+{
+  "titulo": "Nivel 0 IA",
+  "icono": "menu_book",
+  "meta": "Entender qué es un LLM, tokens, ventana de contexto, multimodalidad y temperatura desde cero.",
+  "notas": "ESCENARIO: este bloque parte desde cero sin asumir conocimientos previos de IA. Usamos analogías cotidianas aplicadas a MenteClara antes de abrir cualquier consola o código.",
+  "terminos": [
+    {
+      "termino": "LLM",
+      "definicion": "Modelo de lenguaje grande que predice y genera texto útil a partir de instrucciones."
+    },
+    {
+      "termino": "prompt",
+      "definicion": "Instrucción de texto o multimedia que envías al modelo para pedirle una tarea."
+    },
+    {
+      "termino": "token",
+      "definicion": "Pieza pequeña de texto, cercana a tres cuartos de palabra, usada para medir lectura y cobro."
+    },
+    {
+      "termino": "embedding",
+      "definicion": "Lista numérica que ubica un texto o imagen en un mapa según su significado."
+    },
+    {
+      "termino": "RAG",
+      "definicion": "Generación aumentada por recuperación, patrón que busca tus fuentes reales antes de responder."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-what-is-llm",
+      "subtema": "Nivel 0: qué es un LLM",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Un [[LLM]] predice la siguiente pieza útil como un tutor muy leído",
+      "visual": {
+        "imagen": "assets/photos/collected/wikimedia-john-canny-lecturing-on-whiteboard.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Recibe tu prompt",
+          "detalle": "Lee tu pregunta junto con el contexto enviado.",
+          "icono": "person"
+        },
+        {
+          "titulo": "Calcula probabilidades",
+          "detalle": "Elige la siguiente palabra según millones de patrones.",
+          "icono": "psychology"
+        },
+        {
+          "titulo": "Construye la respuesta",
+          "detalle": "Genera la explicación paso a paso sin guion fijo.",
+          "icono": "auto_awesome"
+        }
+      ],
+      "hallazgo": "no busca en una base fija: redacta cada respuesta según tu instrucción.",
+      "notas": "ESCENARIO: imagina un profesor que leyó miles de libros y completa una pizarra mirando lo que ya escribiste arriba. Eso hace un LLM (Large Language Model) cuando le envías un prompt. Primer clic: recibe la instrucción. Segundo clic: calcula qué pieza sigue mejor. Tercero: entrega el texto completo. DICCIONARIO: en Google Cloud los modelos fundacionales de texto y razonamiento multimodal pertenecen a la familia Gemini, alojada en Gemini Enterprise Agent Platform (Vertex AI). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-tokens-and-context",
+      "subtema": "Nivel 0: tokens y contexto",
+      "pasada": 1,
+      "titular": "Cada palabra entra como [[tokens]] dentro de una mesa de trabajo limitada",
+      "visual": {
+        "tokens": {
+          "oracion": "MenteClara resume clases",
+          "chips": ["Mente", "Clara", "resume", "clases"],
+          "capacidad": "Ventana: 4 / 1,048,576 tokens"
+        }
+      },
+      "pasos": [
+        {
+          "titulo": "Divide en tokens",
+          "detalle": "Unas cuatro letras por token.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Entrada y salida",
+          "detalle": "Consumen cuota ambos lados.",
+          "icono": "receipt_long"
+        },
+        {
+          "titulo": "Ventana de contexto",
+          "detalle": "Mesa donde cabe el historial.",
+          "icono": "layers"
+        }
+      ],
+      "hallazgo": "si pasas el límite, corta el pedido.",
+      "notas": "ESCENARIO: un prisma separa un rayo de luz en colores; el tokenizador separa tu frase en tokens. La ventana de contexto es el tamaño de la mesa de trabajo: si pones demasiados libros a la vez, ya no caben. Primer clic: tokens como sílabas. Segundo clic: se suman entrada y respuesta. Tercer clic: ventana de contexto. DICCIONARIO: Gemini Pro y Flash ofrecen hasta 1,048,576 tokens de entrada (~1M) y hasta 65,536 de salida. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c01-multimodal-native",
+      "subtema": "Nivel 0: multimodalidad",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Gemini es [[multimodal]] nativo y procesa cinco formatos en un solo pedido",
+      "columnas": [
+        {
+          "titulo": "Texto y PDF",
+          "icono": "description",
+          "detalle": "Lee apuntes largos, código fuente y documentos completos."
+        },
+        {
+          "titulo": "Imagen",
+          "icono": "image",
+          "detalle": "Interpreta fotos de pizarras, diagramas de datos y ecuaciones."
+        },
+        {
+          "titulo": "Video",
+          "icono": "play_circle",
+          "detalle": "Extrae escenas clave y marcas de tiempo de una clase."
+        },
+        {
+          "titulo": "Audio",
+          "icono": "auto_awesome",
+          "detalle": "Resume grabaciones de voz sin un transcriptor separado."
+        }
+      ],
+      "nota": "MenteClara mezcla foto, texto y video dentro de la misma llamada al modelo.",
+      "notas": "ESCENARIO: antes necesitabas un servicio distinto para leer texto, otro para ver imágenes y otro para escuchar audio. Gemini nació multimodal: entiende texto, imágenes, video, audio y PDF juntos en un mismo prompt. DICCIONARIO: en el SDK google-genai envías una lista en contents mezclando cadenas de texto y objetos Part.from_uri hacia Cloud Storage. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
+    },
+    {
+      "tipo": "laboratorio_prompt",
+      "id": "c01-temperature-lab",
+      "subtema": "Nivel 0: temperatura",
+      "caso": true,
+      "pasada": 1,
+      "titular": "La [[temperatura]] regula si el modelo responde literal o creativo",
+      "prompt_entrada": {
+        "texto": "Resume esta pizarra de química para el examen.",
+        "adjuntos": ["pizarra-clase.jpg"]
+      },
+      "parametros": [
+        {"clave": "model", "valor": "gemini-2.5-flash"},
+        {"clave": "max_output_tokens", "valor": "512"}
+      ],
+      "escenarios": [
+        {
+          "etiqueta": "Temperatura baja",
+          "config": "temperature=0.1",
+          "salida": "Extrae la fórmula exacta y tres definiciones literales.",
+          "efecto": "preciso"
+        },
+        {
+          "etiqueta": "Temperatura alta",
+          "config": "temperature=0.95",
+          "salida": "Crea una historia con analogías originales sobre átomos.",
+          "efecto": "creativo"
+        }
+      ],
+      "regla": "Usa temperatura baja (0.0 a 0.3) para extracción, video y código, y alta (0.8+) para ideas.",
+      "notas": "ESCENARIO: piensa en la temperatura como una perilla de creatividad. En cero elige casi siempre la palabra más probable y repetible. Al subirla hacia 1.0 o más, se atreve con opciones menos obvias. En MenteClara usamos 0.1 al leer fórmulas o videos y 0.95 al redactar cuentos. DICCIONARIO: el parámetro temperature en GenerateContentConfig controla la aleatoriedad del muestreo antes de emitir tokens. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/introduction-prompt-design"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-embeddings-analogy",
+      "subtema": "Nivel 0: embeddings",
+      "pasada": 2,
+      "titular": "Los [[embeddings]] ubican ideas parecidas cerca dentro de un mapa vectorial",
+      "visual": {
+        "mapa_vectorial": {
+          "cercanos": ["¿cuánto vale?", "precio del curso"],
+          "lejano": "clima de hoy",
+          "etiqueta_cerca": "Mismo significado",
+          "etiqueta_lejos": "Tema distinto"
+        }
+      },
+      "pasos": [
+        {
+          "titulo": "Convierte texto o imagen",
+          "detalle": "Transforma cada fragmento en una lista de números.",
+          "icono": "schema"
+        },
+        {
+          "titulo": "Agrupa por significado",
+          "detalle": "Frases sinónimas quedan juntas aunque cambien palabras.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Encuentra contexto útil",
+          "detalle": "Recupera apuntes relevantes antes de consultar al LLM.",
+          "icono": "search"
+        }
+      ],
+      "hallazgo": "los embeddings permiten buscar por intención y alimentar arquitecturas RAG.",
+      "notas": "ESCENARIO: si buscas perro en una biblioteca tradicional, no encuentras canino. Un embedding convierte cada apunte de MenteClara en coordenadas de significado para encontrar apuntes relacionados al instante. DICCIONARIO: Google Cloud ofrece modelos gemini-embedding-2, gemini-embedding-001 y text-embedding-005 para búsqueda semántica y RAG. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-text-embeddings"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c01-myths-llm",
+      "subtema": "Mitos frecuentes",
+      "pasada": 1,
+      "titular": "Tres ideas equivocadas que todo principiante debe descartar sobre [[Gemini]]",
+      "frases": [
+        {
+          "frase": "Subir temperature mejora la exactitud matemática",
+          "veredicto": "mito",
+          "motivo": "Más temperatura añade variedad creativa y errores numéricos."
+        },
+        {
+          "frase": "La ventana de contexto incluye entrada, adjuntos y salida",
+          "veredicto": "realidad",
+          "motivo": "Todo lo enviado y generado comparte el mismo límite de tokens."
+        },
+        {
+          "frase": "Un LLM siempre acierta si suena seguro",
+          "veredicto": "mito",
+          "motivo": "Puede inventar datos plausibles cuando falta una fuente real."
+        }
+      ],
+      "notas": "ESCENARIO: antes de responder cada frase en clic, pide al estudiante predecir si es mito o realidad. Refuerza la diferencia entre creatividad (temperature) y precisión factual (Grounding). DICCIONARIO: repasa el concepto de alucinación y Grounding en lámina {lamina:01-foundations:c05-grounding-responsible}. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-temperature",
+      "subtema": "Comprueba tu intuición",
+      "caso": true,
+      "pasada": 1,
+      "titular": "MenteClara extrae fechas e importes de recibos en PDF, ¿qué [[temperatura]] conviene?",
+      "opciones": [
+        {"texto": "temperature=0.95 para cubrir más variantes"},
+        {"texto": "temperature=0.0 o 0.1 para respuestas deterministas", "correcta": true},
+        {"texto": "Subir max_output_tokens sin tocar temperatura"}
+      ],
+      "explicacion": "Para extracción exacta de campos no quieres creatividad: temperatura cercana a cero reduce variaciones aleatorias.",
+      "notas": "ESCENARIO: pausa rápida para afianzar temperature antes de pasar a la plataforma. Pide respuesta en voz alta antes de clicar. DICCIONARIO: temperature=0 selecciona el token de mayor probabilidad en cada paso. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/introduction-prompt-design"
+    }
+  ]
+}

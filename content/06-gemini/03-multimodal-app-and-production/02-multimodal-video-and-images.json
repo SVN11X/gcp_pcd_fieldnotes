@@ -1,0 +1,214 @@
+{
+  "titulo": "Video e imágenes",
+  "icono": "play_circle",
+  "meta": "Procesar video e imágenes con Part.from_uri en Cloud Storage, marcas de tiempo, diagramas de datos y errores 429.",
+  "notas": "ESCENARIO: cubre las tareas 6 a 12 del laboratorio (Video Playground e Image Playground) explicando la razón técnica de usar gs:// en lugar de bytes en línea.",
+  "terminos": [
+    {
+      "termino": "URI",
+      "definicion": "Identificador de ruta uniforme, por ejemplo gs://bucket/archivo.mp4 en Cloud Storage."
+    },
+    {
+      "termino": "429",
+      "definicion": "Código HTTP RESOURCE_EXHAUSTED que indica límite de cuota o peticiones por minuto excedido."
+    },
+    {
+      "termino": "RAM",
+      "definicion": "Memoria rápida temporal donde el servidor carga datos antes de procesarlos."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "antes_despues",
+      "id": "c03-gcs-uri-vs-base64",
+      "subtema": "Archivos grandes",
+      "pasada": 1,
+      "titular": "Referenciar [[gs://]] con Part.from_uri evita saturar memoria y límites HTTP",
+      "etiqueta_actual": "Subir bytes inline",
+      "etiqueta_propuesta": "Pasar URI de Cloud Storage",
+      "criterios": [
+        {
+          "criterio": "Payload",
+          "actual": "Infla JSON en base64 y topa límites HTTP.",
+          "propuesta": "Envía solo texto gs://bucket/video."
+        },
+        {
+          "criterio": "Memoria",
+          "actual": "Tu app carga todo en RAM antes.",
+          "propuesta": "La plataforma lee directo de Cloud Storage."
+        },
+        {
+          "criterio": "Permisos IAM",
+          "actual": "Sin control granular por objeto.",
+          "propuesta": "La cuenta de servicio lee el bucket."
+        }
+      ],
+      "notas": "ESCENARIO: en lugar de intentar meter un video de 100 MB dentro de un sobre de correo, mandas la dirección exacta del casillero en Cloud Storage. Así funcionan Video Playground e Image Playground en el laboratorio. DICCIONARIO: recuerda que Cloud Storage usa el rol roles/storage.objectViewer para leer objetos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-video-playground",
+      "subtema": "Tareas 6 a 8: Video",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Video Playground extrae descripción, [[highlights]] y ubicación desde un video",
+      "visual": {
+        "imagen": "assets/photos/collected/wikimedia-kexp-studio-03-video-editing-room.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Referencia el archivo",
+          "detalle": "Part.from_uri(\"gs://.../clase.mp4\", \"video/mp4\").",
+          "icono": "cloud_upload"
+        },
+        {
+          "titulo": "Describe escenas",
+          "detalle": "Resume qué ocurre y responde preguntas abiertas.",
+          "icono": "description"
+        },
+        {
+          "titulo": "Extrae momentos clave",
+          "detalle": "Lista puntos destacados con marcas de tiempo.",
+          "icono": "schedule"
+        },
+        {
+          "titulo": "Deduce geolocalización",
+          "detalle": "Identifica lugares y pistas visuales del entorno.",
+          "icono": "public"
+        }
+      ],
+      "hallazgo": "MenteClara resume grabaciones completas de clase pasando una sola lista [prompt, video].",
+      "notas": "ESCENARIO: recorre las tres pestañas de Video Playground del lab (descripción, highlights y geolocalización) aplicadas a grabaciones de MenteClara. Destaca que en Python pasas [prompt, video_part] dentro de contents usando temperatura baja (0.1) para hechos precisos. DICCIONARIO: Gemini procesa video y pista de audio juntos para responder sobre eventos visuales y diálogos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-image-playground",
+      "subtema": "Tareas 9 a 12: Imágenes",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Image Playground combina visión y [[razonamiento]] sobre paneles, diagramas y fórmulas",
+      "visual": {
+        "flujo": [
+          {"texto": "Foto en Bucket", "icono": "cloud_upload", "nota": "Ruta gs://", "color": "blue"},
+          {"texto": "Part.from_uri", "icono": "tune", "nota": "Temp 0.1 fiel", "color": "green"},
+          {"texto": "Lee y razona", "icono": "schema", "nota": "Una llamada", "color": "yellow"}
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Estilo visual",
+          "detalle": "Compara objetos con tu foto.",
+          "icono": "photo_camera"
+        },
+        {
+          "titulo": "Lee paneles",
+          "detalle": "Identifica botones y da pasos.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Lee diagramas",
+          "detalle": "Extrae entidades y relaciones.",
+          "icono": "schema"
+        },
+        {
+          "titulo": "Lee fórmulas",
+          "detalle": "Explica ecuaciones manuscritas.",
+          "icono": "functions"
+        }
+      ],
+      "hallazgo": "un modelo lee diagramas, paneles y fórmulas.",
+      "notas": "ESCENARIO: en las tareas 9 a 12 del laboratorio el estudiante prueba cuatro escenarios visuales: recomendar muebles según una foto de sala, leer botones de un horno para dar instrucciones, documentar entidades y relaciones de un diagrama ER, y resolver/explicar ecuaciones matemáticas desde una foto. DICCIONARIO: especifica siempre el mime_type exacto como image/png o image/jpeg en Part.from_uri. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-multimodal-code",
+      "subtema": "Código multimodal",
+      "pasada": 1,
+      "titular": "Una sola lista en [[contents]] mezcla la imagen de Cloud Storage con tu instrucción",
+      "archivo": "app_tab4.py",
+      "nota": "Temperature 0.1 evita inventar entidades o símbolos que no existen en el diagrama.",
+      "lineas": [
+        "from google.genai import types",
+        "er_img = types.Part.from_uri(",
+        "    file_uri=\"gs://menteclara-media/er.png\",",
+        "    mime_type=\"image/png\",",
+        ")",
+        "cfg = types.GenerateContentConfig(",
+        "    temperature=0.1, max_output_tokens=2048",
+        ")",
+        "resp = get_gemini_response(client, [er_img, \"Lee ER.\"], cfg)"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 5,
+          "titulo": "Adjunta la URI de Cloud Storage",
+          "detalle": "Part.from_uri apunta al gráfico sin descargarlo al servidor.",
+          "icono": "cloud_upload"
+        },
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "Fija temperatura baja",
+          "detalle": "0.1 prioriza fidelidad visual al diagrama frente a creatividad.",
+          "icono": "tune"
+        },
+        {
+          "desde": 9,
+          "hasta": 9,
+          "titulo": "Envía lista multimodal",
+          "detalle": "Combina imagen y prompt en el mismo arreglo contents.",
+          "icono": "send"
+        }
+      ],
+      "notas": "ESCENARIO: muestra el fragmento real del laboratorio adaptado a MenteClara. Haz notar lo limpio del patrón: Part.from_uri + GenerateContentConfig + lista [parte_media, texto]. DICCIONARIO: si necesitas procesar PDFs largos usa mime_type=\"application/pdf\". Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/document-understanding"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c03-bughunt-multimodal-429",
+      "subtema": "Caza el error",
+      "pasada": 2,
+      "titular": "Corrige el esquema de URL y el manejo de errores [[429]] en llamadas multimodales",
+      "archivo": "vision_worker.py",
+      "pista": "Mira la URI, falta contents en línea 5 y manejo 429.",
+      "lineas": [
+        "part = types.Part.from_uri(",
+        "    file_uri=\"https://storage.cloud.google.com/b/f.jpg\",",
+        "    mime_type=\"image/jpeg\",",
+        ")",
+        "r = client.models.generate_content(model=\"gemini-2.5-flash\")"
+      ],
+      "error": {
+        "desde": 1,
+        "hasta": 5,
+        "titulo": "URI web, falta contents y sin reintento",
+        "detalle": "Usa enlace web en lugar de gs://, omite contents=[part] y no reintenta 429."
+      },
+      "arreglo": {
+        "titulo": "Usar gs://, contents y backoff propio",
+        "detalle": "Envia gs:// en contents y helper backoff ante 429.",
+        "lineas": [
+          "part = types.Part.from_uri(",
+          "  \"gs://b/f.jpg\", \"image/jpeg\")",
+          "# Helper propio con backoff 429",
+          "r = call_backoff(client, [part])"
+        ]
+      },
+      "notas": "ESCENARIO: el código con error tiene tres fallos combinados: 1) pasa un enlace de consola storage.cloud.google.com en vez de URI gs:// en Part.from_uri, 2) en la línea 5 llama generate_content sin pasar contents=[part], y 3) no maneja cuotas 429 RESOURCE_EXHAUSTED. En la corrección aclara explícitamente que call_backoff() es una función auxiliar propia con retroceso exponencial (no un método nativo del SDK). DICCIONARIO: para tráfico alto predecible considera Provisioned Throughput. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-gcs-uri",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 1,
+      "titular": "Tu app analiza videos de 80 MB en Cloud Storage, ¿cómo los [[envías]]?",
+      "opciones": [
+        {"texto": "Pasando su ruta gs:// mediante types.Part.from_uri", "correcta": true},
+        {"texto": "Convirtiendo los 80 MB a texto base64 dentro del prompt"},
+        {"texto": "Partiendo el video en capturas y enviándolo por Cloud Tasks"}
+      ],
+      "explicacion": "Part.from_uri permite que Agent Platform lea el video directo desde Cloud Storage sin inflar el payload HTTP ni agotar la RAM del contenedor.",
+      "notas": "ESCENARIO: refuerza el aprendizaje de Task 6 a Task 8 antes de entrar a los patrones de producción Más allá del curso. DICCIONARIO: recuerda otorgar roles/storage.objectViewer si el acceso al bucket es privado. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding"
+    }
+  ]
+}

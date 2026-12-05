@@ -1,6 +1,7 @@
 {
   "titulo": "Revisiones y división de tráfico",
   "icono": "alt_route",
+  "pasada": 1,
   "meta": "publicar imágenes en Artifact Registry y migrar tráfico sin cortes ni riesgos",
   "notas": "BLOQUE 3: explica Artifact Registry, el reemplazo sin cortes entre revisiones y usa la mecánica nueva divisor_trafico para canarios, etiquetas y rollbacks.",
   "terminos": [
@@ -33,7 +34,7 @@
           "detalle": "Funciona de caché ante Docker Hub u otros registros."
         },
         {
-          "titulo": "Adiós gcr.io",
+          "titulo": "Evitar gcr.io (legado)",
           "detalle": "Container Registry cerró: usa siempre rutas pkg.dev."
         }
       ],
@@ -185,16 +186,17 @@
       "archivo": "canary.sh",
       "lineas": [
         "# Despliega nueva version",
+        "IMAGE=us-central1-docker.pkg.dev/$PROJECT_ID/ruta/api:v2",
         "gcloud run deploy rastreo-api \\",
-        "  --image us-central1-docker.pkg.dev/$PROJECT_ID/ruta/api:v2",
+        "  --image $IMAGE",
         "# Luego intenta limitar al 10 %",
         "gcloud run services update-traffic rastreo-api \\",
         "  --to-revisions=LATEST=10"
       ],
       "pista": "El primer comando manda el 100 % del tráfico a v2 apenas arranca.",
       "error": {
-        "desde": 2,
-        "hasta": 3,
+        "desde": 3,
+        "hasta": 4,
         "titulo": "Falta --no-traffic",
         "detalle": "Durante segundos o minutos todos los clientes pegan a v2."
       },
@@ -203,7 +205,8 @@
         "detalle": "Usa --no-traffic al desplegar y luego pasa 10 %.",
         "lineas": [
           "gcloud run deploy rastreo-api \\",
-          "  --image $IMG:v2 --no-traffic --tag canary",
+          "  --image $IMAGE --no-traffic \\",
+          "  --tag canary",
           "gcloud run services update-traffic \\",
           "  rastreo-api --to-tags=canary=10"
         ]

@@ -1,0 +1,275 @@
+{
+  "notas_portadilla": "ESCENARIO: portadilla del capítulo 4 de Módulo 06. Consolida toda la arquitectura de MenteClara de extremo a extremo, ofrece el árbol de decisión maestro para preguntas de examen y cierra con cuatro preguntas integradoras tipo PCD. DICCIONARIO: repasa los cuatro bloques antes del módulo 07 (GKE).",
+  "terminos": [
+    {
+      "termino": "PaLM",
+      "definicion": "Familia anterior de modelos de lenguaje de Google, ya reemplazada por Gemini."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "arquitectura",
+      "id": "c04-menteclara-e2e",
+      "subtema": "Arquitectura completa",
+      "caso": true,
+      "pasada": 1,
+      "titular": "MenteClara conecta [[Cloud Run]], Cloud Storage y Agent Platform sin llaves estáticas",
+      "servicios_2026": [
+        {
+          "servicio": "Cloud Run App",
+          "funcion_cotidiana": "Portal Streamlit 8080",
+          "icon_type": "core",
+          "icon_id": "cloud-run",
+          "zona": "1. Entrada"
+        },
+        {
+          "servicio": "Gen AI SDK",
+          "funcion_cotidiana": "vertexai=True y streaming",
+          "icon_type": "core",
+          "icon_id": "vertex-ai",
+          "zona": "1. Entrada"
+        },
+        {
+          "servicio": "Cloud Storage",
+          "funcion_cotidiana": "Videos vía gs://",
+          "icon_type": "core",
+          "icon_id": "cloud-storage",
+          "zona": "2. Medios y ahorro"
+        },
+        {
+          "servicio": "Caché y JSON",
+          "funcion_cotidiana": "Context Caching estricto",
+          "icon_type": "category",
+          "icon_id": "ai-machine-learning",
+          "zona": "2. Medios y ahorro"
+        },
+        {
+          "servicio": "ADK y Grounding",
+          "funcion_cotidiana": "Tools y citas Search",
+          "icon_type": "category",
+          "icon_id": "agents",
+          "zona": "3. Gobierno"
+        },
+        {
+          "servicio": "IAM y Logging",
+          "funcion_cotidiana": "Identity y Cloud Logging",
+          "icon_type": "category",
+          "icon_id": "security-identity",
+          "zona": "3. Gobierno"
+        }
+      ],
+      "resumen": "Cloud Run lee [[Cloud Storage]], llama a Gemini por ADC y gobierna cada agente.",
+      "notas": "ESCENARIO: mapa maestro de MenteClara conectando las 3 zonas (Entrada, Medios y ahorro, Gobierno) con iconos oficiales de Google Cloud. Úsalo como foto mental antes de entrar al examen o al laboratorio. DICCIONARIO: documentación de referencia: https://docs.cloud.google.com/gemini-enterprise-agent-platform/overview"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c04-decision-tree-gemini",
+      "subtema": "Árbol de examen",
+      "pasada": 2,
+      "titular": "Tres preguntas rápidas deciden qué técnica [[Gemini]] aplicar en cada escenario",
+      "arbol": {
+        "pregunta": "¿Necesitas datos actuales o archivos propios?",
+        "si": {
+          "pregunta": "¿Exige fuentes externas con citas?",
+          "si": {
+            "respuesta": "Grounding",
+            "detalle": "Search o RAG con citas.",
+            "icono": "fact_check"
+          },
+          "no": {
+            "respuesta": "Caché o Tools",
+            "detalle": "PDF fijos o API.",
+            "icono": "cached"
+          }
+        },
+        "no": {
+          "pregunta": "¿Exige JSON estricto o estilo fijo?",
+          "si": {
+            "respuesta": "JSON o Tuning",
+            "detalle": "Esquema o ajuste.",
+            "icono": "data_object"
+          },
+          "no": {
+            "respuesta": "Flash + ADC",
+            "detalle": "Prompt directo.",
+            "icono": "auto_awesome"
+          }
+        }
+      },
+      "notas": "ESCENARIO: árbol de decisión diseñado para resolver escenarios PCD en menos de 15 segundos. Recorre cada rama al clic. DICCIONARIO: evita saltar a Model Tuning cuando un buen prompt con Structured Outputs o Context Caching resuelve el caso más rápido y barato. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/introduction-prompt-design"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c04-question-anatomy",
+      "subtema": "Lectura de examen",
+      "pasada": 2,
+      "titular": "Tres frases clave del enunciado eliminan distractores en preguntas de [[IA]]",
+      "fuente": "Estilo examen oficial",
+      "enunciado": "Your team deploys a TypeScript service on Cloud Run that summarizes 90-minute training videos stored in Cloud Storage. Security forbids static API keys, and the frontend requires strict JSON chapters without markdown wrappers.",
+      "pistas": [
+        {
+          "frase": "TypeScript service on Cloud Run",
+          "nota": "@google/genai con vertexai: true."
+        },
+        {
+          "frase": "90-minute training videos stored in Cloud Storage",
+          "nota": "URI gs:// con Part.from_uri."
+        },
+        {
+          "frase": "strict JSON chapters",
+          "nota": "Structured Outputs con schema."
+        }
+      ],
+      "opciones": [
+        {"letra": "A", "texto": "Use @google/genai with vertexai: true, ADC, gs:// video URIs, and Structured Outputs."},
+        {"letra": "B", "texto": "Use AI Studio API key in env vars and base64-encode the 90-minute video."},
+        {"letra": "C", "texto": "Migrate to Python because TypeScript lacks Vertex AI support."},
+        {"letra": "D", "texto": "Use Gemini Cloud Assist to extract chapters manually."}
+      ],
+      "respuesta": "A",
+      "por_que": "TypeScript usa @google/genai, videos van por gs://, sin llaves usa ADC y JSON usa Structured Outputs.",
+      "notas": "ESCENARIO: entrena al estudiante con TDA/TDAH para detectar las palabras decisivas del enunciado antes de leer opciones largas. Clic 1..4 iluminan las pistas; clic final marca A. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c04-cheat-sheet-table",
+      "subtema": "Hoja rápida",
+      "pasada": 1,
+      "titular": "Tabla resumen de comandos, roles y límites clave de [[Gemini]] para el examen",
+      "encabezados": [
+        "Tema",
+        "Valor oficial vigente",
+        "Regla práctica"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "API y rol IAM",
+          "aiplatform.googleapis.com / roles/aiplatform.user",
+          {"semaforo": "verde", "texto": "Menor privilegio"}
+        ],
+        [
+          "Contexto y salida",
+          "1,048,576 tokens entrada / hasta 65,536 salida",
+          {"semaforo": "verde", "texto": "Gemini Pro y Flash"}
+        ],
+        [
+          "SDK oficiales",
+          "google-genai (Py), @google/genai (Node), Go, Java, C#, Kotlin",
+          {"semaforo": "verde", "texto": "Activar vertexai=True"}
+        ],
+        [
+          "Errores 429",
+          "RESOURCE_EXHAUSTED en picos de cuota",
+          {"semaforo": "amarillo", "texto": "Backoff exponencial"}
+        ],
+        [
+          "Legado a evitar",
+          "vertexai.generative_models, PaLM text-bison, gcr.io",
+          {"semaforo": "rojo", "texto": "Descartar siempre"}
+        ]
+      ],
+      "notas": "ESCENARIO: hoja de repaso rápido de un vistazo antes de pasar al simulacro integrador. DICCIONARIO: recuerda actualizar la lista de modelos antes del examen en https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c04-final-recall",
+      "subtema": "Recuerdo activo",
+      "pasada": 1,
+      "titular": "Responde estas cuatro preguntas rápidas antes de abrir el [[simulacro]] final",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué parámetro reduce creatividad?",
+          "respuesta": "temperature cercano a cero en GenerateContentConfig."
+        },
+        {
+          "pregunta": "¿Por qué usar gs:// en videos?",
+          "respuesta": "Evitas saturar RAM y superar límites HTTP."
+        },
+        {
+          "pregunta": "¿Grounding frente a Context Caching?",
+          "respuesta": "Grounding cita fuentes reales, Caching reutiliza tokens."
+        },
+        {
+          "pregunta": "¿Auth en Cloud Run sin llaves?",
+          "respuesta": "ADC con cuenta dedicada roles/aiplatform.user."
+        }
+      ],
+      "notas": "ESCENARIO: último chequeo de memoria activa antes de las 4 preguntas integradoras del simulacro. Pide responder cada pregunta antes de mostrarla. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "m06-c4-q1",
+      "titular": "¿Cómo combinas Java, videos en Cloud Storage y JSON en Cloud Run?",
+      "resumen": "Una app Java en Cloud Run resume videos de Cloud Storage en JSON con IAM.",
+      "claves": ["Java service on Cloud Run", "training videos in Cloud Storage", "strict JSON"],
+      "pregunta": "You are building a Java service on Cloud Run that processes training videos in Cloud Storage and outputs strict JSON summaries for a database. Security requires IAM authentication without API keys and low perceived wait time isn't needed because it runs asynchronously. Which design follows Google-recommended practices?",
+      "alternativas": [
+        {"letra": "A", "texto": "Use com.google.genai:google-genai with vertexAI(true), ADC via a service account with roles/aiplatform.user and roles/storage.objectViewer, gs:// URIs, and Structured Outputs."},
+        {"letra": "B", "texto": "Use an Express Mode API key stored in Git, download videos into /tmp, and prompt for JSON in plain text."},
+        {"letra": "C", "texto": "Deploy with roles/owner on the default service account and use the deprecated vertexai.generative_models Python wrapper."},
+        {"letra": "D", "texto": "Enable Grounding with Google Search to read private Cloud Storage videos."}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "Cada requisito encaja con A: SDK Java oficial con vertexAI(true), ADC y cuenta de servicio con menor privilegio (aiplatform.user más storage.objectViewer), URI gs:// para videos y Structured Outputs para JSON estricto. B expone llaves y carga videos en disco. C viola menor privilegio y lenguaje. D no lee buckets privados.",
+      "referencias": ["c04-menteclara-e2e", "c02-all-sdk-languages", "c03-structured-outputs"],
+      "notas": "ESCENARIO: pregunta integradora de los capítulos 1, 2 y 3.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    },
+    {
+      "id": "m06-c4-q2",
+      "titular": "¿Cuándo eliges Context Caching frente a Model Tuning o Grounding?",
+      "resumen": "Cientos de agentes consultan una base normativa estática enorme de 500 mil tokens todo el día.",
+      "claves": ["500,000-token policy handbook", "updates once a quarter", "reduce latency and token cost"],
+      "pregunta": "Hundreds of internal requests per hour ask Gemini questions grounded strictly in the same 500,000-token policy handbook that updates once a quarter. The output format is already consistent with a short system instruction. You want to reduce latency and token cost quickly. What should you do?",
+      "alternativas": [
+        {"letra": "A", "texto": "Enable explicit Context Caching for the handbook in Cloud Storage and pass cached_content on each query."},
+        {"letra": "B", "texto": "Run supervised model tuning every hour on the handbook text."},
+        {"letra": "C", "texto": "Switch to Google Search Grounding to search the public web."},
+        {"letra": "D", "texto": "Increase temperature to 0.95 to shorten output tokens."}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "El escenario tiene un documento enorme estático repetido cientos de veces por hora y pide bajar costo y latencia rápido. A acierta usando Context Caching explícito. B es costoso e innecesario cuando el formato ya funciona y el documento cambia trimestralmente. C busca en la web pública. D solo agrega aleatoriedad.",
+      "referencias": ["c04-decision-tree-gemini", "c03-context-caching"],
+      "notas": "ESCENARIO: prueba la distinción entre Context Caching, Model Tuning y Grounding del árbol de decisión.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
+    },
+    {
+      "id": "m06-c4-q3",
+      "titular": "¿Cómo resuelves errores 429 y cortes de streaming en Cloud Run?",
+      "resumen": "Picos de usuarios disparan 429 RESOURCE_EXHAUSTED y algunas sesiones SSE se cortan a los 5 minutos.",
+      "claves": ["429 RESOURCE_EXHAUSTED", "streaming responses", "disconnect after 5 minutes"],
+      "pregunta": "During peak exam week, your Cloud Run Streamlit app receives 429 RESOURCE_EXHAUSTED errors from Gemini and long streaming responses disconnect after 5 minutes. What should you configure?",
+      "alternativas": [
+        {"letra": "A", "texto": "Implement exponential backoff retries for 429 errors (or evaluate Provisioned Throughput) and raise the Cloud Run request --timeout."},
+        {"letra": "B", "texto": "Disable Cloud Logging and hardcode an AI Studio API key."},
+        {"letra": "C", "texto": "Lower max_output_tokens to 50 and bind Streamlit to 127.0.0.1."},
+        {"letra": "D", "texto": "Change the Dockerfile base image to gcr.io."}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "El error 429 indica cuota excedida y el corte a los 5 minutos coincide con el timeout predeterminado de 300 segundos de Cloud Run. A resuelve ambos puntos con backoff exponencial (o capacidad reservada) y mayor --timeout en Cloud Run. B, C y D empeoran observabilidad, disponibilidad o rompen el servicio.",
+      "referencias": ["c03-bughunt-multimodal-429", "c03-cloudrun-security"],
+      "notas": "ESCENARIO: combina límites de Gemini API con configuración real de Cloud Run.",
+      "evidencia": "https://docs.cloud.google.com/run/docs/configuring/request-timeout"
+    },
+    {
+      "id": "m06-c4-q4",
+      "titular": "¿Qué arquitectura gobierna agentes con acceso delegado de usuario?",
+      "resumen": "Un agente ADK llama herramientas MCP en nombre de usuarios y exige auditoría y control de tráfico.",
+      "claves": ["ADK agents", "on behalf of signed-in employees", "centralized traffic inspection"],
+      "pregunta": "Your enterprise is deploying multiple ADK agents that call MCP tools on behalf of signed-in employees. Security mandates delegated user authorization, a distinct cryptographic identity per agent, centralized traffic inspection, and a discoverable catalog of approved agents. Which architecture meets all requirements?",
+      "alternativas": [
+        {"letra": "A", "texto": "Deploy on Agent Runtime with OAuth delegation, Agent Identity, Agent Gateway, and Agent Registry."},
+        {"letra": "B", "texto": "Share one personal user credential across all agents using Express Mode API keys."},
+        {"letra": "C", "texto": "Host agents on Compute Engine VMs with roles/owner and no registry."},
+        {"letra": "D", "texto": "Use Gemini Cloud Assist as the production runtime for employee traffic."}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "El escenario reúne los cuatro pilares empresariales de Gemini Enterprise Agent Platform: OAuth para acceso delegado, Agent Identity para identidad criptográfica propia, Agent Gateway para inspección central de tráfico y Agent Registry como catálogo gobernado sobre Agent Runtime. Las demás opciones violan menor privilegio o confunden herramientas.",
+      "referencias": ["c01-agent-anatomy-govern", "c01-governance-pillars", "c04-menteclara-e2e"],
+      "notas": "ESCENARIO: cierra el módulo uniendo el nivel de agentes empresariales con gobernanza real.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale"
+    }
+  ]
+}

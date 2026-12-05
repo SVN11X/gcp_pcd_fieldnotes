@@ -1,12 +1,29 @@
 {
   "titulo": "Encaje y contrato",
   "icono": "fact_check",
+  "pasada": 1,
   "meta": "saber qué apps encajan en Cloud Run, su contrato y sus entornos de ejecución",
   "notas": "BLOQUE 1: abre el Capítulo 3 con los criterios de ajuste, el contrato de ejecución del contenedor, entornos de 1a y 2a generación y opciones de sistema de archivos.",
   "terminos": [
     {
       "termino": "WebSockets",
       "definicion": "Canal bidireccional continuo sobre una conexión web abierta."
+    },
+    {
+      "termino": "h2c",
+      "definicion": "HTTP/2 en texto claro sin cifrado interno, porque el proxy ya terminó TLS."
+    },
+    {
+      "termino": "gVisor",
+      "definicion": "Sandbox de primera generación que intercepta llamadas Linux para aislar contenedores."
+    },
+    {
+      "termino": "microVM",
+      "definicion": "Máquina virtual ligera de segunda generación con kernel Linux completo."
+    },
+    {
+      "termino": "cgroups",
+      "definicion": "Mecanismo de Linux que limita y mide CPU y memoria por proceso."
     },
     {
       "termino": "FUSE",
@@ -67,8 +84,8 @@
         ],
         [
           "Puerto TCP",
-          "Escucha PORT (8080)",
-          "No abre servidor web",
+          "Escucha PORT 8080",
+          "Sin servidor web",
           {
             "semaforo": "rojo",
             "texto": "Sonda falla"
@@ -76,8 +93,8 @@
         ],
         [
           "Tiempo límite",
-          "Responde <= 60 min",
-          "Configurable por tarea",
+          "Tope 60 min",
+          "Configurable",
           {
             "semaforo": "amarillo",
             "texto": "Error 504"
@@ -91,15 +108,25 @@
             "semaforo": "verde",
             "texto": "Proxy cifra"
           }
+        ],
+        [
+          "Disco local",
+          "En memoria efímero",
+          "Efímero por tarea",
+          {
+            "semaforo": "amarillo",
+            "texto": "Sin disco fijo"
+          }
         ]
       ],
-      "notas": "ESCENARIO: resume el Container Runtime Contract oficial sin rodeos. Si un Service supera el timeout configurado (máximo 1 hora incluyendo arranque), devuelve HTTP 504. Si un Job sale con código distinto de 0, Cloud Run reintenta según la configuración. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
+      "notas": "ESCENARIO: resume el Container Runtime Contract oficial sin rodeos. Si un Service supera el timeout configurado (máximo 1 hora incluyendo arranque), devuelve HTTP 504. Si un Job sale con código distinto de 0, Cloud Run reintenta según la configuración. Además todo almacenamiento local es un disco en memoria efímero sin persistencia al apagar. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
     },
     {
       "tipo": "antes_despues",
       "id": "c03-exec-env-gen1-gen2",
       "subtema": "Entornos gen1 y gen2",
       "mas_alla": true,
+      "pasada": 2,
       "titular": "Cloud Run elige entre [[primera]] y [[segunda generación]] según lo que pida tu app",
       "etiqueta_actual": "Primera generación (gVisor)",
       "etiqueta_propuesta": "Segunda generación (microVM)",
@@ -120,9 +147,9 @@
         },
         {
           "criterio": "Dónde aplica",
-          "actual": "Automático si no pide FUSE",
+          "actual": "Automático si no monta buckets",
           "propuesta": "Obligatoria siempre en Jobs",
-          "delta": "Soporta FUSE",
+          "delta": "Monta red",
           "delta_color": "verde"
         }
       ],

@@ -29,6 +29,7 @@ python scripts/build_decks.py
 | Module 03: Developing Serverless Applications with Cloud Run Functions | `content/03-functions/` | 485 slides, six chapters, 27 questions |
 | Module 04: Developing Containerized Applications on Google Cloud | `content/04-containers/` | 156 slides, three chapters, 18 questions |
 | Module 05: Developing Applications with Cloud Run on Google Cloud, Fundamentals | `content/05-cloud-run/` | 171 slides, four chapters, 22 questions |
+| Module 06: Integrate Applications with Gemini on Google Cloud | `content/06-gemini/` | 140 slides, four chapters, 20 practice questions |
 
 Each quiz slide shows the question in English, as in the exam. Click 1 marks the right answer, click 2 shows the Spanish explanation and a button to the slide that teaches the concept. When the source of the question marked another answer, the slide says so, and each `docs/reports/<deck>-quiz.md` report lists every case for review with the slide of each question.
 
@@ -38,7 +39,7 @@ Each quiz slide shows the question in English, as in the exam. Click 1 marks the
 
 ## Status
 
-Draft. Overview and modules 01 to 05 are ready, the remaining modules follow in path order.
+Draft. Overview and modules 01 to 06 are ready, the remaining modules follow in path order.
 
 ## Layout
 

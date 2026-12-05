@@ -14,25 +14,25 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 
 | Bank # or own id | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |
 |---|---|---|---|---|---|---|
-| 204 | Fundamentos de Cloud Run | 46-47 | A | A | 44, 16 |  |
-| 301 | Fundamentos de Cloud Run | 48-49 | D | D | 33, 34 |  |
-| m05-c1-q1 | Fundamentos de Cloud Run | 50-51 | A | A | 24, 27 |  |
-| m05-c1-q2 | Fundamentos de Cloud Run | 52-53 | B | B | 42, 43 |  |
-| 215 | Identidad y autenticación | 89-90 | A | A | 70, 73 |  |
-| 256 | Identidad y autenticación | 91-92 | D | D | 72, 71 |  |
-| 343 | Identidad y autenticación | 93-94-95 | D | D | 59, 79 |  |
-| m05-c2-q1 | Identidad y autenticación | 96-97 | B | B | 65, 78 |  |
-| m05-c2-q2 | Identidad y autenticación | 98-99 | B | B | 86, 85 |  |
-| 306 | Desarrollo, revisiones e integración | 138-139 | C | C | 118, 119 |  |
-| 320 | Desarrollo, revisiones e integración | 140-141 | C | C | 118, 121 |  |
-| 217 | Desarrollo, revisiones e integración | 142-143 | A | A | 112, 130 |  |
-| 197 | Desarrollo, revisiones e integración | 144 | D | D | 130 |  |
-| 88 | Desarrollo, revisiones e integración | 145 | D | D | 130 |  |
-| 275 | Desarrollo, revisiones e integración | 146-147-148 | B | B | 130 |  |
-| 94 | Desarrollo, revisiones e integración | 149-150 | A | A | 127 |  |
-| 135 | Desarrollo, revisiones e integración | 151-152 | C | C | 127 |  |
-| 271 | Desarrollo, revisiones e integración | 153-154 | C | C | 129 |  |
-| 276 | Desarrollo, revisiones e integración | 155-156 | D | D | 129 |  |
-| m05-c4-q1 | Repaso integrador RutaExpress | 165-166 | A | A | 159, 134 |  |
-| m05-c4-q2 | Repaso integrador RutaExpress | 167-168 | A | A | 124, 118 |  |
-| m05-c4-q3 | Repaso integrador RutaExpress | 169-170 | B | B | 12, 103 |  |
+| 204 | Fundamentos de Cloud Run | 59-60 | A | A | 56, 24 |  |
+| 301 | Fundamentos de Cloud Run | 61-62 | D | D | 44, 45 |  |
+| m05-c1-q1 | Fundamentos de Cloud Run | 63-64 | A | A | 33, 37 |  |
+| m05-c1-q2 | Fundamentos de Cloud Run | 65-66 | B | B | 54, 55 |  |
+| 215 | Identidad y autenticación | 107-108 | A | A | 85, 88 |  |
+| 256 | Identidad y autenticación | 109-110 | D | D | 87, 86 |  |
+| 343 | Identidad y autenticación | 111-112-113 | D | D | 72, 95 |  |
+| m05-c2-q1 | Identidad y autenticación | 114-115 | B | B | 78, 94 |  |
+| m05-c2-q2 | Identidad y autenticación | 116-117 | B | B | 103, 102 |  |
+| 306 | Desarrollo, revisiones e integración | 161-162 | C | C | 139, 140 |  |
+| 320 | Desarrollo, revisiones e integración | 163-164 | C | C | 139, 143 |  |
+| 217 | Desarrollo, revisiones e integración | 165-166 | A | A | 131, 153 |  |
+| 197 | Desarrollo, revisiones e integración | 167-168 | D | D | 153 |  |
+| 88 | Desarrollo, revisiones e integración | 169-170 | D | D | 153 |  |
+| 275 | Desarrollo, revisiones e integración | 171-172-173 | B | B | 153 |  |
+| 94 | Desarrollo, revisiones e integración | 174-175 | A | A | 149 |  |
+| 135 | Desarrollo, revisiones e integración | 176-177 | C | C | 149 |  |
+| 271 | Desarrollo, revisiones e integración | 178-179 | C | C | 152 |  |
+| 276 | Desarrollo, revisiones e integración | 180-181 | D | D | 152 |  |
+| m05-c4-q1 | Repaso integrador RutaExpress | 191-192 | A | A | 184, 157 |  |
+| m05-c4-q2 | Repaso integrador RutaExpress | 193-194 | A | A | 146, 139 |  |
+| m05-c4-q3 | Repaso integrador RutaExpress | 195-196 | B | B | 19, 121 |  |

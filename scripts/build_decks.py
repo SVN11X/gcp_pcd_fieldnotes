@@ -115,10 +115,13 @@ def quiz_slide(entry: dict[str, Any], question: dict[str, Any], assets: dict[str
         if c["letter"] in verified:
             opt["correcta"] = True
         options.append(opt)
+    subtema = entry.get("subtema") or f"Quiz {k} de {total}"
+    if entry.get("pasada") == 2 and "Pasada" not in subtema:
+        subtema = f"Pasada 2 | {subtema}"
     lam: dict[str, Any] = {
         "tipo": "quiz",
         "capitulo": chapter,
-        "subtema": entry.get("subtema") or f"Quiz {k} de {total}",
+        "subtema": subtema,
         "titular": entry["titular"],
         "pregunta": stem_segments(question, assets),
         "alternativas": options,
@@ -184,7 +187,8 @@ SLIDE_MINUTES = {"concepto_visual": 1.5, "codigo_paso": 2.0, "flujo_eventos": 1.
                  "caza_error": 2.0, "terminal_paso": 2.0, "linea_instancias": 1.5, "anatomia_pregunta": 2.0,
                  "completa_comando": 2.0, "matriz_permisos": 2.0, "ordena_pasos": 1.5, "mito_realidad": 1.5,
                  "capas_imagen": 1.5, "pipeline_cicd": 1.5, "duelo_plataformas": 1.5,
-                 "ciclo_contenedor": 1.5, "cascada_iam": 1.5, "divisor_trafico": 1.5}
+                 "ciclo_contenedor": 1.5, "cascada_iam": 1.5, "divisor_trafico": 1.5,
+                 "laboratorio_prompt": 1.5, "selector_modelo": 1.5, "anatomia_agente": 1.5}
 PAUSE_TITLES = ["Pausa corta: el cerebro guarda lo que acabas de ver", "Pausa: levántate antes de seguir",
                 "Pausa activa para volver con la mente fresca"]
 PAUSE_ACTIONS = [
@@ -197,16 +201,26 @@ PAUSE_ACTIONS = [
 
 
 def badges(lam: dict[str, Any], caso: dict[str, Any] | None, where: str, errors: list[str]) -> dict[str, Any]:
-    """Move the mas_alla and caso flags to visible badges. Más allá del curso goes first."""
+    """Move mas_alla, pasada and caso flags to visible badges (at most 2 badges per slide)."""
     slide = dict(lam)
+    pasada = slide.pop("pasada", None)
+    mas_alla = slide.pop("mas_alla", False)
+    has_caso = slide.pop("caso", False)
     insignias: list[dict[str, Any]] = []
-    if slide.pop("mas_alla", False):
-        insignias.append({"texto": "Más allá del curso", "icono": "explore", "color": "amarillo"})
-    if slide.pop("caso", False):
-        if caso:
-            insignias.append({"texto": f"Caso {caso['nombre']}", "icono": caso.get("icono", "storefront"), "color": "azul"})
-        else:
-            errors.append(f"{where}: la lámina pide 'caso' pero deck.json no define 'caso'")
+    if slide.get("tipo") != "quiz":
+        if mas_alla and pasada is not None:
+            insignias.append({"texto": "Pasada 2: Más allá", "icono": "explore", "color": "amarillo"})
+        elif mas_alla:
+            insignias.append({"texto": "Más allá del curso", "icono": "explore", "color": "amarillo"})
+        elif pasada == 1:
+            insignias.append({"texto": "Pasada 1", "icono": "school", "color": "verde"})
+        elif pasada == 2:
+            insignias.append({"texto": "Pasada 2: Examen", "icono": "quiz", "color": "amarillo"})
+        if has_caso:
+            if caso:
+                insignias.append({"texto": f"Caso {caso['nombre']}", "icono": caso.get("icono", "storefront"), "color": "azul"})
+            else:
+                errors.append(f"{where}: la lámina pide 'caso' pero deck.json no define 'caso'")
     if insignias:
         slide["insignias"] = insignias + list(slide.get("insignias", []))
     return slide
@@ -363,6 +377,8 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
                 })
                 for lam in block.get("laminas", []):
                     slide = {**lam, "capitulo": new_number, "progreso": {"actual": b, "total": total}}
+                    if "pasada" in block and "pasada" not in slide:
+                        slide["pasada"] = block["pasada"]
                     if not slide.get("subtema"):
                         slide["subtema"] = titulo
                     slide = badges(slide, caso, source, errors)
@@ -421,7 +437,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
 # ---------------------------------------------------------------------------
 
 HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo",
-               "desde", "hasta", "disposicion", "mas_alla", "caso", "progreso", "correcta", "actual", "total", "minutos", "glossary_exclude"}
+               "desde", "hasta", "disposicion", "mas_alla", "pasada", "caso", "progreso", "correcta", "actual", "total", "minutos", "glossary_exclude"}
 
 URL_RE = re.compile(r"(?:https?://|\$[A-Za-z0-9_]+/)\S+")
 PATH_RE = re.compile(r"(?<![A-Za-z0-9_:])/[A-Za-z0-9._/-]+")
@@ -562,15 +578,20 @@ def load_renderer() -> Any:
 
 
 def numbered_slides(spec: dict[str, Any], origins: list[dict[str, str]], gl: Any) -> list[dict[str, Any]]:
-    """One entry per rendered slide, numbered as the render numbers them. A quiz can take two or three slides."""
+    """One entry per rendered slide, numbered as the render numbers them. Quizzes, predictions and order slides split."""
     out: list[dict[str, Any]] = []
     number = 0
     for index, (lam, origin) in enumerate(zip(spec["laminas"], origins)):
         for part in gl.expand_quiz([lam]):
             number += 1
-            part_name = part.get("_quiz", {}).get("part", "")
-            kind = lam["tipo"] if part_name in ("", "full", "question") else f"{lam['tipo']} ({part_name})"
-            out.append({"numero": number, "indice": index, "lam": lam, "tipo": kind, "id": lam.get("id", ""), **origin})
+            part_name = (
+                part.get("_quiz", {}).get("part")
+                or part.get("_pred", {}).get("part")
+                or part.get("_order", {}).get("part")
+                or ""
+            )
+            kind = lam["tipo"] if part_name in ("", "full", "question", "challenge") else f"{lam['tipo']} ({part_name})"
+            out.append({"numero": number, "indice": index, "lam": lam, "tipo": kind, "_part": part_name, "id": lam.get("id", ""), **origin})
     return out
 
 

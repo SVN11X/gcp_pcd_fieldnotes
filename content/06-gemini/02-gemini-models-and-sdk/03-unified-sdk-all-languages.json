@@ -1,0 +1,275 @@
+{
+  "titulo": "SDK en 6 lenguajes",
+  "icono": "code",
+  "meta": "Dominar el SDK unificado Google Gen AI en Python, Node.js, Go, Java, C#, Kotlin y REST API.",
+  "notas": "ESCENARIO: el examen PCD puede mostrar fragmentos en Python, Go, Java, Node.js, C#, Kotlin o peticiones REST/cURL. Este bloque presenta el mapa completo vigente y descarta SDKs deprecados.",
+  "terminos": [
+    {
+      "termino": "SDK unificado",
+      "definicion": "Biblioteca oficial google-genai que conecta el mismo código con Developer API o Agent Platform."
+    },
+    {
+      "termino": "REST",
+      "definicion": "Interfaz web estándar mediante peticiones HTTP POST y JSON sin depender de un SDK."
+    },
+    {
+      "termino": "GenAI",
+      "definicion": "Abreviatura de Inteligencia Artificial Generativa en el nombre del SDK oficial Google Gen AI."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-unified-sdk-why",
+      "subtema": "Por qué un SDK nuevo",
+      "pasada": 1,
+      "titular": "El [[SDK unificado]] Google Gen AI reemplaza al cliente legado de Vertex AI",
+      "visual": {
+        "imagen": "assets/photos/collected/wikimedia-software-developer-at-work-01.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Un solo paquete oficial",
+          "detalle": "Evita reescribir código al pasar de prototipo a nube.",
+          "icono": "extension"
+        },
+        {
+          "titulo": "Descarta el SDK antiguo",
+          "detalle": "No uses vertexai.generative_models en código nuevo.",
+          "icono": "warning"
+        },
+        {
+          "titulo": "Activa empresa con un flag",
+          "detalle": "Pasa vertexai=True o GOOGLE_GENAI_USE_VERTEXAI=True.",
+          "icono": "verified"
+        }
+      ],
+      "hallazgo": "en Pasada 1 enfócate en Python y usa siempre el paquete google-genai vigente.",
+      "notas": "ESCENARIO: hasta hace poco había dos bibliotecas incompatibles: google-generativeai para AI Studio y vertexai.generative_models dentro de google-cloud-aiplatform. Hoy ambas quedaron superadas por el Google Gen AI SDK unificado, disponible en los principales lenguajes de Google Cloud. DICCIONARIO: si una pregunta de examen muestra código nuevo de Google Cloud, busca from google import genai o genai.Client(vertexai=True). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    },
+    {
+      "tipo": "tabla",
+      "id": "c02-all-sdk-languages",
+      "subtema": "Python primero, 6 en examen",
+      "pasada": 1,
+      "titular": "Todos los [[lenguajes]] soportados por el Google Gen AI SDK apuntan a Vertex AI",
+      "encabezados": [
+        "Lenguaje",
+        "Paquete oficial",
+        "Cómo apunta a Agent Platform"
+      ],
+      "col_destacada": 0,
+      "filas": [
+        [
+          "Python",
+          "google-genai",
+          {"semaforo": "verde", "texto": "genai.Client(vertexai=True)"}
+        ],
+        [
+          "Node.js",
+          "@google/genai",
+          {"semaforo": "verde", "texto": "new GoogleGenAI({vertexai: true})"}
+        ],
+        [
+          "Go",
+          "google.golang.org/genai",
+          {"semaforo": "verde", "texto": "Backend: genai.BackendVertexAI"}
+        ],
+        [
+          "Java",
+          "com.google.genai:google-genai",
+          {"semaforo": "verde", "texto": "Client.builder().vertexAI(true)"}
+        ],
+        [
+          "C# (dotnet)",
+          "Google.GenAI",
+          {"semaforo": "verde", "texto": "new Client(vertexAI: true)"}
+        ],
+        [
+          "Kotlin",
+          "google-genai-kotlin",
+          {"semaforo": "verde", "texto": "Mismo cliente JVM / KMP"}
+        ]
+      ],
+      "notas": "ESCENARIO: tabla de referencia obligatoria para el examen PCD. En Pasada 1 enfócate solo en Python y deja el resto como referencia según tu stack o el enunciado del examen. Sin importar si el caso de examen está escrito en Python, TypeScript, Go, Java, C# o Kotlin, el patrón es idéntico: instalar el paquete oficial de Google Gen AI y activar explícitamente el backend de Vertex AI / Agent Platform (por código o variables de entorno). DICCIONARIO: en entorno Node.js, Go, Java, Python y C# también puedes usar las variables GOOGLE_GENAI_USE_VERTEXAI=True (o GOOGLE_GENAI_USE_ENTERPRISE=True), GOOGLE_CLOUD_PROJECT y GOOGLE_CLOUD_LOCATION. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-sdk-python-go",
+      "subtema": "Python y Go",
+      "pasada": 2,
+      "titular": "Inicializar el cliente en [[Python]] y Go usa proyecto, ubicación y backend Vertex AI",
+      "archivo": "client_init.py / main.go",
+      "nota": "Ambos bloques autentican con ADC automáticamente sin llaves JSON en código.",
+      "lineas": [
+        "# Python: pip install --upgrade google-genai",
+        "from google import genai",
+        "client = genai.Client(",
+        "    vertexai=True, project=\"menteclara\", location=\"global\"",
+        ")",
+        "resp = client.models.generate_content(",
+        "    model=\"gemini-2.5-flash\", contents=\"Resume la clase\"",
+        ")",
+        "// Go: go get google.golang.org/genai",
+        "client, err := genai.NewClient(ctx, &genai.ClientConfig{",
+        "    Backend: genai.BackendVertexAI,",
+        "    Project: \"menteclara\", Location: \"us-central1\",",
+        "})"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 5,
+          "titulo": "Cliente Python unificado",
+          "detalle": "vertexai=True dirige las peticiones al endpoint de tu proyecto GCP.",
+          "icono": "code"
+        },
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "Llamada generate_content",
+          "detalle": "Recibe nombre de modelo vigente y contenido de texto o multimedia.",
+          "icono": "send"
+        },
+        {
+          "desde": 9,
+          "hasta": 13,
+          "titulo": "Equivalente oficial en Go",
+          "detalle": "genai.NewClient usa BackendVertexAI con el contexto Go y ADC.",
+          "icono": "terminal"
+        }
+      ],
+      "notas": "ESCENARIO: compara lado a lado Python (usado en el lab) y Go (muy común en microservicios de Cloud Run y GKE). Al hacer clic resalta primero la creación del cliente en Python, luego la invocación y después el equivalente en Go. DICCIONARIO: el parámetro location acepta una región como us-central1 o global según tus requisitos de residencia de datos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-sdk-node-java-dotnet-kotlin",
+      "subtema": "Node.js, Java, C# y Kotlin",
+      "pasada": 2,
+      "titular": "Node.js, Java, C# y [[Kotlin]] comparten el mismo patrón de cliente unificado",
+      "archivo": "multi_lang_clients",
+      "nota": "En los cuatro lenguajes activas Vertex AI para heredar permisos IAM y cuotas GCP.",
+      "lineas": [
+        "// Node.js: npm install @google/genai",
+        "const ai = new GoogleGenAI({vertexai: true});",
+        "// Java: com.google.genai:google-genai",
+        "Client.builder().vertexAI(true).project(\"mc\").build();",
+        "// C# (.NET): dotnet add package Google.GenAI",
+        "new Client(project: \"mc\", vertexAI: true);",
+        "// Kotlin: com.google.genai:google-genai-kotlin",
+        "Client.builder().vertexAI(true).build()"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "JavaScript / TypeScript",
+          "detalle": "GoogleGenAI recibe vertexai: true para salir de AI Studio hacia GCP.",
+          "icono": "code"
+        },
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Java (Maven o Gradle)",
+          "detalle": "Client.builder().vertexAI(true) crea un cliente listo para Enterprise.",
+          "icono": "widgets"
+        },
+        {
+          "desde": 5,
+          "hasta": 8,
+          "titulo": "C# (dotnet) y Kotlin",
+          "detalle": "Google.GenAI y google-genai-kotlin siguen exactamente la misma firma.",
+          "icono": "extension"
+        }
+      ],
+      "notas": "ESCENARIO: muestra que ningún lenguaje queda fuera del ecosistema oficial. Si una pregunta de examen presenta un backend en Spring Boot (Java), .NET (C#), Kotlin o Express/Next.js (Node.js), el equipo solo necesita la biblioteca Google Gen AI y vertexai habilitado. DICCIONARIO: en Kotlin el artefacto Maven Central es com.google.genai:google-genai-kotlin. Documentación: https://aistudio.google.com/docs/libraries"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-rest-api-curl",
+      "subtema": "REST API directa",
+      "pasada": 2,
+      "titular": "Cuando no hay SDK disponible, llama al endpoint [[REST]] con token ADC o Express",
+      "pasos": [
+        {
+          "titulo": "Modo empresa con token OAuth ADC",
+          "comando": [
+            "TOKEN=$(gcloud auth print-access-token)",
+            "EP=\"https://us-central1-aiplatform.googleapis.com/v1\"",
+            "P=\"$EP/projects/mc/locations/us-central1/publishers/google\"",
+            "ACT=\"models/gemini-2.5-flash:streamGenerateContent?alt=sse\"",
+            "curl -X POST \"$P/$ACT\" \\",
+            "  -H \"Authorization: Bearer $TOKEN\" -d '{\"contents\":[...]}'"
+          ],
+          "salida": [
+            "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"...\"}]}}]}"
+          ],
+          "detalle": "Usa IAM estándar con Bearer token temporal en un proyecto y región."
+        },
+        {
+          "titulo": "Modo Express para pruebas con API key",
+          "comando": [
+            "HOST=\"https://aiplatform.googleapis.com/v1\"",
+            "MOD=\"publishers/google/models/gemini-2.5-flash\"",
+            "curl -X POST \"$HOST/$MOD:generateContent\" \\",
+            "  -H \"x-goog-api-key: $GEMINI_API_KEY\" \\",
+            "  -d '{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"Hola\"}]}]}'"
+          ],
+          "salida": [
+            "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hola...\"}]}}]}"
+          ],
+          "detalle": "Solo para prototipos, omite proyecto y región usando x-goog-api-key."
+        }
+      ],
+      "notas": "ESCENARIO: muestra la llamada HTTP cruda en dos variantes: con IAM (Bearer token de gcloud o metadata server) frente a Express Mode con x-goog-api-key. Útil para lenguajes como Rust, PHP, Ruby o scripts bash. DICCIONARIO: nota que el endpoint regional lleva /projects/{PROJECT}/locations/{REGION}/..., mientras Express Mode apunta directo a aiplatform.googleapis.com/v1/publishers/google/models/.... Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c02-bughunt-sdk",
+      "subtema": "Caza el error",
+      "pasada": 2,
+      "titular": "Detecta dos fallos de migración y seguridad antes de pasar a [[producción]]",
+      "archivo": "summarize.py",
+      "pista": "Revisa biblioteca, modelo y credencial.",
+      "lineas": [
+        "import vertexai",
+        "from vertexai.generative_models import GenerativeModel",
+        "API_KEY = \"AIzaSyDemoHardcodedKey123\"",
+        "vertexai.init(project=\"menteclara-prod\", location=\"us-central1\")",
+        "model = GenerativeModel(\"gemini-1.0-pro\")"
+      ],
+      "error": {
+        "desde": 1,
+        "hasta": 5,
+        "titulo": "SDK legado y llave en código",
+        "detalle": "Importa SDK retirado, gemini-1.0-pro y API key."
+      },
+      "arreglo": {
+        "titulo": "Migrar a google-genai y ADC",
+        "detalle": "SDK unificado, gemini-2.5-flash y ADC.",
+        "lineas": [
+          "from google import genai",
+          "cli = genai.Client(vertexai=True)",
+          "r = cli.models.generate_content(",
+          "  model=\"gemini-2.5-flash\",",
+          "  contents=prompt)"
+        ]
+      },
+      "notas": "ESCENARIO: actividad de depuración. Primero se ve el código con errores: SDK antiguo vertexai.generative_models, modelo obsoleto gemini-1.0-pro y secreto quemado. Clic 1: pista. Clic 2: marca el fallo. Clic 3: muestra el código limpio vigente. DICCIONARIO: nunca pongas llaves ni tokens literales en el código fuente; usa ADC en servicios GCP. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-sdk-languages",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 1,
+      "titular": "Un servicio Go en Cloud Run invoca Gemini con IAM, ¿qué [[configuras]]?",
+      "opciones": [
+        {"texto": "google.golang.org/genai con BackendVertexAI y ADC", "correcta": true},
+        {"texto": "Copiar una API key de AI Studio dentro del binario Go"},
+        {"texto": "Usar Python porque Go no tiene SDK oficial"}
+      ],
+      "explicacion": "El SDK unificado de Go (google.golang.org/genai) soporta BackendVertexAI y toma automáticamente las credenciales IAM de Cloud Run mediante ADC.",
+      "notas": "ESCENARIO: cierra el bloque multilenguaje reforzando que Go, Java, C#, Node.js, Kotlin y Python tienen SDK oficial con soporte nativo para Vertex AI / Agent Platform. DICCIONARIO: recuerda asignar roles/aiplatform.user a la cuenta de servicio del servicio Cloud Run. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    }
+  ]
+}
