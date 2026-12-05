@@ -31,6 +31,14 @@
     {
       "termino": "OAuth",
       "definicion": "Protocolo estándar que delega autorización temporal de usuario sin exponer contraseñas."
+    },
+    {
+      "termino": "Model Armor",
+      "definicion": "Capa empresarial que inspecciona prompts y respuestas contra prompt injection y fuga de datos."
+    },
+    {
+      "termino": "API",
+      "definicion": "Interfaz por la que un programa pide datos o acciones a un servicio de forma ordenada."
     }
   ],
   "laminas": [
@@ -39,7 +47,8 @@
       "id": "c01-platform-vertex-bridge",
       "subtema": "Puente de nombres",
       "pasada": 1,
-      "titular": "Agent Platform evoluciona a [[Vertex AI]] conservando la misma API e IAM",
+      "glossary_exclude": ["GenAI"],
+      "titular": "[[Vertex AI]] evoluciona a Agent Platform conservando la misma API e IAM",
       "etiqueta_actual": "En el examen / SDK",
       "etiqueta_propuesta": "En el curso actual",
       "criterios": [
@@ -96,36 +105,80 @@
       "pasada": 1,
       "titular": "Agent Platform integra cuatro piezas para diseñar, escalar y gobernar [[agentes]]",
       "visual": {
-        "flujo": [
-          {"texto": "ADK y Studio", "icono": "code", "nota": "Código o flujo visual", "color": "blue"},
-          {"texto": "Runtime y Memoria", "icono": "deployed_code", "nota": "Escala y recuerda", "color": "green"},
-          {"texto": "Identity y Armor", "icono": "verified_user", "nota": "Gobierno y defensa", "color": "red"}
+        "cuadrante": [
+          {
+            "titulo": "Construir",
+            "etiqueta": "ADK y Studio",
+            "detalle": "Programas flujos con ADK o usas el lienzo Agent Studio.",
+            "icono": "code",
+            "color": "blue"
+          },
+          {
+            "titulo": "Acelerar",
+            "etiqueta": "Agent Garden",
+            "detalle": "Arrancas con plantillas listas para no empezar desde cero.",
+            "icono": "menu_book",
+            "color": "green"
+          },
+          {
+            "titulo": "Escalar",
+            "etiqueta": "Runtime y Memory",
+            "detalle": "Agent Runtime escala sin servidores y Memory Bank recuerda.",
+            "icono": "deployed_code",
+            "color": "yellow"
+          },
+          {
+            "titulo": "Proteger",
+            "etiqueta": "Identity y Armor",
+            "detalle": "Agent Identity, Gateway y Model Armor validan accesos.",
+            "icono": "shield",
+            "color": "red"
+          }
         ]
       },
-      "pasos": [
-        {
-          "titulo": "ADK y Agent Studio",
-          "detalle": "Código abierto o diseño visual.",
-          "icono": "code"
-        },
-        {
-          "titulo": "Agent Garden",
-          "detalle": "Plantillas de agentes listos.",
-          "icono": "menu_book"
-        },
-        {
-          "titulo": "Runtime y Memory Bank",
-          "detalle": "Ejecuta y recuerda sesiones.",
-          "icono": "deployed_code"
-        },
-        {
-          "titulo": "Gobernanza y Armor",
-          "detalle": "Identity, Gateway y defensa.",
-          "icono": "shield"
-        }
-      ],
-      "hallazgo": "Agent Garden da plantillas y Agent Runtime escala sin servidores.",
+      "hallazgo": "Agent Garden acelera y Agent Runtime escala sin servidores.",
       "notas": "ESCENARIO: alinea la nomenclatura oficial de Gemini Enterprise Agent Platform. Aclara explícitamente que Agent Garden es una galería de plantillas de agentes (no confundir con Model Garden que cataloga modelos base como Gemini o Llama), Memory Bank retiene estado entre sesiones, Agent Runtime evoluciona al antiguo Agent Engine, y Model Armor protege junto con Agent Gateway. DICCIONARIO: ADK incluye CLI y Web UI local para depurar flujos multiagente. Documentación: https://adk.dev/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-agent-menteclara-walkthrough",
+      "subtema": "Agente en MenteClara",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Así responde [[MenteClara]] a qué nota saqué y qué debo repasar hoy",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Pregunta: \"¿Qué nota saqué y qué debo repasar hoy?\"",
+          "nodos": [
+            {
+              "texto": "Usuario + OAuth",
+              "icono": "person",
+              "nota": "Valida la sesión con acceso temporal sin contraseñas.",
+              "color": "blue"
+            },
+            {
+              "texto": "Gemini planifica",
+              "icono": "auto_awesome",
+              "nota": "Decide consultar notas y buscar apuntes de repaso.",
+              "color": "green"
+            },
+            {
+              "texto": "ADK y MCP",
+              "icono": "extension",
+              "nota": "Ejecutan herramientas aprobadas para leer tus datos.",
+              "color": "yellow"
+            },
+            {
+              "texto": "Runtime responde",
+              "icono": "monitoring",
+              "nota": "Entrega la guía final dejando trazas completas.",
+              "color": "red"
+            }
+          ]
+        }
+      },
+      "hallazgo": "Model Armor revisa entrada y salida para evitar fugas o ataques.",
+      "notas": "ESCENARIO: primero mostramos la historia concreta (Pasada 1) con una pregunta cotidiana en MenteClara antes de abrir el diagrama abstracto de gobernanza. Explica en lenguaje sencillo qué hace cada etapa y cómo Model Armor protege las entradas y salidas a nivel empresa. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale"
     },
     {
       "tipo": "anatomia_agente",
@@ -171,7 +224,7 @@
         "icono": "verified_user",
         "color": "red"
       },
-      "notas": "ESCENARIO: muestra 4 pasos horizontales conectados más una capa transversal inferior continua de Gobernanza. Técnicamente la gobernanza envuelve todo el ciclo (desde la identidad criptográfica basada en SPIFFE de Agent Identity hasta la validación de catálogo en Agent Registry e inspección en Agent Gateway), no es un paso aislado tras las herramientas. DICCIONARIO: Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale"
+      "notas": "ESCENARIO: ahora en Pasada 2 muestra 4 pasos horizontales conectados más una capa transversal inferior continua de Gobernanza. Técnicamente la gobernanza envuelve todo el ciclo (desde la identidad criptográfica basada en SPIFFE de Agent Identity hasta la validación de catálogo en Agent Registry e inspección en Agent Gateway), no es un paso aislado tras las herramientas. DICCIONARIO: Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale"
     },
     {
       "tipo": "tarjetas",

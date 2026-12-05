@@ -123,31 +123,38 @@
       "pasada": 2,
       "titular": "En producción protege tu app con cuenta dedicada, [[Secret Manager]] y timeouts altos",
       "visual": {
-        "imagen": "assets/photos/collected/unsplash-a-close-up-of-a-metal-door-with-a-lock.jpg"
+        "cuadrante": [
+          {
+            "titulo": "Identidad ADC",
+            "etiqueta": "--service-account",
+            "detalle": "Asigna roles/aiplatform.user sin llaves estáticas.",
+            "icono": "verified_user",
+            "color": "blue"
+          },
+          {
+            "titulo": "Secret Manager",
+            "etiqueta": "Llaves cifradas",
+            "detalle": "Guarda y rota credenciales externas con Secret Manager.",
+            "icono": "lock",
+            "color": "green"
+          },
+          {
+            "titulo": "Timeouts largos",
+            "etiqueta": "Default 300 s",
+            "detalle": "El límite inicial es 300 s. Sube --timeout en streaming.",
+            "icono": "schedule",
+            "color": "yellow"
+          },
+          {
+            "titulo": "Privado y tope",
+            "etiqueta": "max-instances",
+            "detalle": "Bloquea acceso con --no-allow-unauthenticated y topes.",
+            "icono": "savings",
+            "color": "red"
+          }
+        ]
       },
-      "pasos": [
-        {
-          "titulo": "Cuenta dedicada (ADC)",
-          "detalle": "Asigna --service-account con roles/aiplatform.user.",
-          "icono": "verified_user"
-        },
-        {
-          "titulo": "Secret Manager para externos",
-          "detalle": "Si usas llaves de terceros, móntalas como secretos.",
-          "icono": "lock"
-        },
-        {
-          "titulo": "Ajusta --timeout",
-          "detalle": "Sube el tiempo de respuesta si haces streaming largo.",
-          "icono": "schedule"
-        },
-        {
-          "titulo": "Controla acceso y gasto",
-          "detalle": "Usa --no-allow-unauthenticated y max-instances.",
-          "icono": "savings"
-        }
-      ],
-      "hallazgo": "el lab usa acceso público para pruebas rápidas, pero producción exige identidad y límites.",
+      "hallazgo": "producción exige identidad mínima, secretos y límites.",
       "notas": "ESCENARIO: contrasta el comando de demostración del lab con lo que exige producción y el examen PCD. Recuerda que --platform=managed era una bandera heredada de la época de Anthos y ya no hace falta escribirla. Para respuestas largas con video o streaming en Cloud Run, el timeout por defecto (300 s) puede quedarse corto o conviene subirlo hasta 3600 s en servicios HTTP. DICCIONARIO: Secret Manager permite rotar llaves sin reconstruir el contenedor. Documentación: https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
     },
     {

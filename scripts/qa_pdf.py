@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image
+from pptx import Presentation
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,6 +35,8 @@ DECKS_DIR = ROOT / "decks"
 
 LINK_RE = re.compile(r"(Ver pregunta|Ver reto|Repasa l[aá]mina\s+(\d+))", re.IGNORECASE)
 REPASA_RE = re.compile(r"Repasa l[aá]mina\s+(\d+)", re.IGNORECASE)
+BAD_HYPHEN_RE = re.compile(r"\bup-?todate\b", re.IGNORECASE)
+BAD_PDF_CHARS = ("\ufffd", "\u2011", "\u2010", "\u2012", "\u00ad", "\u25a1", "\u200b")
 
 PS_EXPORT_PDF = r"""
 param([string]$Src, [string]$Out)
@@ -120,6 +123,73 @@ def check_pdf_links(pdf_path: Path) -> list[str]:
     return errors
 
 
+def _load_design_module() -> Any | None:
+    """Import gcp_design from the pinned template checkout if present."""
+    for cand in (ROOT.parent / "gcp-pptx-template" / "scripts", ROOT / ".template" / "scripts"):
+        if (cand / "gcp_design.py").exists():
+            if str(cand) not in sys.path:
+                sys.path.insert(0, str(cand))
+            import gcp_design as gd  # noqa: PLC0415
+
+            return gd
+    return None
+
+
+def check_pdf_text_integrity(pdf_path: Path, pptx_path: Path) -> list[str]:
+    """Verify PDF text has no corrupted Unicode characters, truncated pills, or dropped flow subtitles."""
+    reader = PdfReader(str(pdf_path))
+    prs = Presentation(str(pptx_path))
+    gd = _load_design_module()
+    errors: list[str] = []
+    for pno, page in enumerate(reader.pages, 1):
+        full_text = page.extract_text() or ""
+        norm_pdf = " ".join(full_text.split())
+        for ch in BAD_PDF_CHARS:
+            if ch in full_text:
+                errors.append(f"PDF página {pno}: carácter Unicode problemático U+{ord(ch):04X}")
+        if BAD_HYPHEN_RE.search(full_text):
+            errors.append(f"PDF página {pno}: secuencia tipográfica corrupta ('up-todate')")
+        if pno <= len(prs.slides):
+            slide = prs.slides[pno - 1]
+            flow_cards = [s for s in slide.shapes if s.name.startswith("Flow node ")]
+            for shp in slide.shapes:
+                if not shp.has_text_frame:
+                    continue
+                txt = " ".join(shp.text_frame.text.split())
+                if not txt:
+                    continue
+                if txt.startswith("Concepto clave:") and "Concepto clave:" not in norm_pdf:
+                    errors.append(f"PDF página {pno}: desapareció el bloque inferior 'Concepto clave:'")
+                elif shp.name == "Term footnote":
+                    prefix = txt.split(":", 1)[0].strip()
+                    if prefix and f"{prefix}:" not in norm_pdf:
+                        errors.append(f"PDF página {pno}: desapareció la nota al pie '{prefix}:'")
+                elif shp.name.startswith("!!Badge ") and shp.name.endswith(" text"):
+                    if txt not in norm_pdf:
+                        errors.append(f"PDF página {pno}: insignia '{txt}' no aparece íntegra en el PDF")
+                    if gd is not None:
+                        run = next((r for p in shp.text_frame.paragraphs for r in p.runs if r.font.size), None)
+                        if run is not None:
+                            tw = gd.text_width_in(txt, run.font.size.pt, run.font.name) / gd.MEASURE_SAFETY
+                            bw = shp.width / 914400
+                            if tw > bw + 0.04:
+                                errors.append(f"PPTX página {pno}: insignia '{txt}' desborda su caja ({tw:.2f} > {bw:.2f} in)")
+                elif shp.name.startswith("Progress title "):
+                    if txt not in norm_pdf:
+                        errors.append(f"PDF página {pno}: etiqueta stepper '{txt}' desapareció del PDF")
+                    sx0, sx1 = shp.left / 914400, (shp.left + shp.width) / 914400
+                    if gd is not None and (sx0 < gd.X0 - 0.02 or sx1 > gd.X1 + 0.02):
+                        errors.append(f"PPTX página {pno}: etiqueta stepper '{txt}' invade margen lateral")
+                elif flow_cards and shp.name == "" and shp.top > min(c.top for c in flow_cards):
+                    # Verify flow node subtitle (detalle) sits inside one of the Flow node cards and appears in PDF
+                    scx = shp.left + shp.width / 2
+                    scy = shp.top + shp.height / 2
+                    in_card = any(c.left <= scx <= c.left + c.width and c.top <= scy <= c.top + c.height for c in flow_cards)
+                    if in_card and txt not in norm_pdf:
+                        errors.append(f"PDF página {pno}: desapareció subtítulo de nodo '{txt}'")
+    return errors
+
+
 def detect_black_block(png_path: Path, threshold: int = 4, block: int = 16) -> tuple[int, int] | None:
     """Return (x, y) if an anomalous contiguous pure-black block (>= block x block px) exists."""
     with Image.open(png_path) as im:
@@ -192,6 +262,7 @@ def main() -> int:
     out_pdf = args.out or (Path(tempfile.gettempdir()) / f"{pptx.stem}-qa.pdf")
     export_pdf(pptx, out_pdf)
     errors = check_pdf_links(out_pdf)
+    errors.extend(check_pdf_text_integrity(out_pdf, pptx))
 
     pngs: list[Path] = []
     if not args.skip_png_scan:

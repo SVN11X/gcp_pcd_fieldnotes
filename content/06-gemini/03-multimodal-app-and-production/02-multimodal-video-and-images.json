@@ -15,6 +15,10 @@
     {
       "termino": "RAM",
       "definicion": "Memoria rápida temporal donde el servidor carga datos antes de procesarlos."
+    },
+    {
+      "termino": "backoff",
+      "definicion": "Backoff exponencial: esperar 1 s, 2 s, 4 s antes de reintentar un error 429 (se ve a fondo en Producción IA)."
     }
   ],
   "laminas": [
@@ -53,31 +57,36 @@
       "pasada": 1,
       "titular": "Video Playground extrae descripción, [[highlights]] y ubicación desde un video",
       "visual": {
-        "imagen": "assets/photos/collected/wikimedia-kexp-studio-03-video-editing-room.jpg"
-      },
-      "pasos": [
-        {
-          "titulo": "Referencia el archivo",
-          "detalle": "Part.from_uri(\"gs://.../clase.mp4\", \"video/mp4\").",
-          "icono": "cloud_upload"
-        },
-        {
-          "titulo": "Describe escenas",
-          "detalle": "Resume qué ocurre y responde preguntas abiertas.",
-          "icono": "description"
-        },
-        {
-          "titulo": "Extrae momentos clave",
-          "detalle": "Lista puntos destacados con marcas de tiempo.",
-          "icono": "schedule"
-        },
-        {
-          "titulo": "Deduce geolocalización",
-          "detalle": "Identifica lugares y pistas visuales del entorno.",
-          "icono": "public"
+        "video_linea": {
+          "fuente": "gs://menteclara/clase.mp4 -> Part.from_uri(file_uri=..., mime_type=\"video/mp4\") + temperature=0.1",
+          "marcas": [
+            {"tiempo": "02:15", "tema": "Fórmula clave", "color": "blue"},
+            {"tiempo": "14:30", "tema": "Ejemplo resuelto", "color": "green"},
+            {"tiempo": "28:00", "tema": "Resumen final", "color": "yellow"}
+          ],
+          "salidas": [
+            {
+              "titulo": "Describe escenas",
+              "detalle": "Resume lo que ocurre y responde preguntas sobre el diálogo.",
+              "icono": "description",
+              "color": "blue"
+            },
+            {
+              "titulo": "Extrae highlights",
+              "detalle": "Lista momentos clave con marcas de tiempo para repasar rápido.",
+              "icono": "schedule",
+              "color": "green"
+            },
+            {
+              "titulo": "Pistas visuales",
+              "detalle": "Identifica ubicación, pizarras y elementos del entorno.",
+              "icono": "public",
+              "color": "yellow"
+            }
+          ]
         }
-      ],
-      "hallazgo": "MenteClara resume grabaciones completas de clase pasando una sola lista [prompt, video].",
+      },
+      "hallazgo": "MenteClara resume clases completas pasando [prompt, video] sin descargar bytes.",
       "notas": "ESCENARIO: recorre las tres pestañas de Video Playground del lab (descripción, highlights y geolocalización) aplicadas a grabaciones de MenteClara. Destaca que en Python pasas [prompt, video_part] dentro de contents usando temperatura baja (0.1) para hechos precisos. DICCIONARIO: Gemini procesa video y pista de audio juntos para responder sobre eventos visuales y diálogos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding"
     },
     {
@@ -88,35 +97,42 @@
       "pasada": 1,
       "titular": "Image Playground combina visión y [[razonamiento]] sobre paneles, diagramas y fórmulas",
       "visual": {
-        "flujo": [
-          {"texto": "Foto en Bucket", "icono": "cloud_upload", "nota": "Ruta gs://", "color": "blue"},
-          {"texto": "Part.from_uri", "icono": "tune", "nota": "Temp 0.1 fiel", "color": "green"},
-          {"texto": "Lee y razona", "icono": "schema", "nota": "Una llamada", "color": "yellow"}
-        ]
-      },
-      "pasos": [
-        {
-          "titulo": "Estilo visual",
-          "detalle": "Compara objetos con tu foto.",
-          "icono": "photo_camera"
-        },
-        {
-          "titulo": "Lee paneles",
-          "detalle": "Identifica botones y da pasos.",
-          "icono": "tune"
-        },
-        {
-          "titulo": "Lee diagramas",
-          "detalle": "Extrae entidades y relaciones.",
-          "icono": "schema"
-        },
-        {
-          "titulo": "Lee fórmulas",
-          "detalle": "Explica ecuaciones manuscritas.",
-          "icono": "functions"
+        "cuadrante": {
+          "barra": "Foto en gs:// -> Part.from_uri + temperature=0.1",
+          "icono_barra": "image",
+          "items": [
+            {
+              "titulo": "Comparación visual",
+              "etiqueta": "Visión",
+              "detalle": "Compara estilos y sugiere objetos que combinen.",
+              "icono": "photo_camera",
+              "color": "blue"
+            },
+            {
+              "titulo": "Lectura de paneles",
+              "etiqueta": "Pasos",
+              "detalle": "Interpreta botones físicos y da instrucciones claras.",
+              "icono": "tune",
+              "color": "green"
+            },
+            {
+              "titulo": "Diagramas de datos",
+              "etiqueta": "Esquema",
+              "detalle": "Documenta entidades y relaciones desde capturas.",
+              "icono": "schema",
+              "color": "yellow"
+            },
+            {
+              "titulo": "Ecuaciones",
+              "etiqueta": "Pizarras",
+              "detalle": "Lee fórmulas escritas a mano y las explica.",
+              "icono": "functions",
+              "color": "red"
+            }
+          ]
         }
-      ],
-      "hallazgo": "un modelo lee diagramas, paneles y fórmulas.",
+      },
+      "hallazgo": "un modelo analiza fotos, paneles, diagramas y ecuaciones.",
       "notas": "ESCENARIO: en las tareas 9 a 12 del laboratorio el estudiante prueba cuatro escenarios visuales: recomendar muebles según una foto de sala, leer botones de un horno para dar instrucciones, documentar entidades y relaciones de un diagrama ER, y resolver/explicar ecuaciones matemáticas desde una foto. DICCIONARIO: especifica siempre el mime_type exacto como image/png o image/jpeg en Part.from_uri. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
     },
     {
@@ -136,7 +152,10 @@
         "cfg = types.GenerateContentConfig(",
         "    temperature=0.1, max_output_tokens=2048",
         ")",
-        "resp = get_gemini_response(client, [er_img, \"Lee ER.\"], cfg)"
+        "resp = client.models.generate_content(",
+        "    model=\"gemini-2.5-flash\",",
+        "    contents=[er_img, \"Lee ER.\"], config=cfg,",
+        ")"
       ],
       "focos": [
         {
@@ -155,7 +174,7 @@
         },
         {
           "desde": 9,
-          "hasta": 9,
+          "hasta": 12,
           "titulo": "Envía lista multimodal",
           "detalle": "Combina imagen y prompt en el mismo arreglo contents.",
           "icono": "send"
@@ -168,9 +187,9 @@
       "id": "c03-bughunt-multimodal-429",
       "subtema": "Caza el error",
       "pasada": 2,
-      "titular": "Corrige el esquema de URL y el manejo de errores [[429]] en llamadas multimodales",
+      "titular": "Corrige tres fallos multimodales: URI gs://, parámetro contents y errores [[429]]",
       "archivo": "vision_worker.py",
-      "pista": "Mira la URI, falta contents en línea 5 y manejo 429.",
+      "pista": "Revisa URI, contents en línea 5 y 429.",
       "lineas": [
         "part = types.Part.from_uri(",
         "    file_uri=\"https://storage.cloud.google.com/b/f.jpg\",",
@@ -181,15 +200,16 @@
       "error": {
         "desde": 1,
         "hasta": 5,
-        "titulo": "URI web, falta contents y sin reintento",
-        "detalle": "Usa enlace web en lugar de gs://, omite contents=[part] y no reintenta 429."
+        "titulo": "URI web, sin contents ni 429",
+        "detalle": "Usa URL web, omite contents y no reintenta 429."
       },
       "arreglo": {
-        "titulo": "Usar gs://, contents y backoff propio",
-        "detalle": "Envia gs:// en contents y helper backoff ante 429.",
+        "titulo": "Usar gs://, contents y backoff",
+        "detalle": "Envía gs:// en contents y helper backoff 429.",
         "lineas": [
           "part = types.Part.from_uri(",
-          "  \"gs://b/f.jpg\", \"image/jpeg\")",
+          "  file_uri=\"gs://b/f.jpg\",",
+          "  mime_type=\"image/jpeg\")",
           "# Helper propio con backoff 429",
           "r = call_backoff(client, [part])"
         ]
