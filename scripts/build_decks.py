@@ -187,7 +187,8 @@ SLIDE_MINUTES = {"concepto_visual": 1.5, "codigo_paso": 2.0, "flujo_eventos": 1.
                  "caza_error": 2.0, "terminal_paso": 2.0, "linea_instancias": 1.5, "anatomia_pregunta": 2.0,
                  "completa_comando": 2.0, "matriz_permisos": 2.0, "ordena_pasos": 1.5, "mito_realidad": 1.5,
                  "capas_imagen": 1.5, "pipeline_cicd": 1.5, "duelo_plataformas": 1.5,
-                 "ciclo_contenedor": 1.5, "cascada_iam": 1.5, "divisor_trafico": 1.5}
+                 "ciclo_contenedor": 1.5, "cascada_iam": 1.5, "divisor_trafico": 1.5,
+                 "laboratorio_prompt": 1.5, "selector_modelo": 1.5, "anatomia_agente": 1.5}
 PAUSE_TITLES = ["Pausa corta: el cerebro guarda lo que acabas de ver", "Pausa: levántate antes de seguir",
                 "Pausa activa para volver con la mente fresca"]
 PAUSE_ACTIONS = [

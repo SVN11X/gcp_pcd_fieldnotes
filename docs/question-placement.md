@@ -61,8 +61,14 @@ Chapters 2 to 4 follow the plan written for them, plus 303, 199 and 188, which t
 
 261 is an OCR duplicate of 275 with typos ("Project IWhen"), so only 275 is placed. Both 271 (ordering key enabled) and 276 (high volume without ordering or exactly-once delivery) are placed to contrast the two exam variants. Advanced Cloud Run questions 153, 155, 157, 225 and 331 are reserved for module 08, and 305 waits for module 09, by the owner's choice.
 
+## Module 06, Integrate Applications with Gemini on Google Cloud (0 bank questions, 20 original practice questions)
+
+The exported question bank (`content/question-bank/preguntas.json`) contains 0 unplaced questions about Gemini, Vertex AI Generative AI, or Gemini Enterprise Agent Platform (`Q379`, which mentions Gemini Cloud Assist vs official Persistent Disk documentation, remains in `content/01-foundations/07-compute.json`).
+
+To keep submodule-end testing intact, Module 06 adds 20 original PCD-style questions authored directly inside `content/06-gemini/` (`m06-c1-q1` to `m06-c4-q4`: five in chapter 1, five in chapter 2, six in chapter 3, and four cumulative questions in chapter 4), each verified against live Google Cloud documentation and flagged as original practice questions in `docs/reports/06-gemini-quiz.md`. A conceptual bridge slide (`c01-assist-vs-api-vs-docs`) also teaches the boundary between Gemini Cloud Assist, Gemini API, and official documentation without duplicating `Q379`.
+
 ## Not placed yet (76 questions)
 
-To be placed when their module is written: Gemini (module 06), GKE objects (module 07), advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicate 261).
+To be placed when their module is written: GKE objects (module 07), advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicate 261).
 
 12, 14, 20, 40, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 97, 106, 107, 111, 113, 116, 131, 143, 146, 153, 155, 157, 166, 167, 168, 169, 171, 175, 177, 178, 180, 186, 187, 189, 192, 194, 198, 203, 207, 209, 211, 222, 224, 225, 236, 239, 240, 246, 258, 261, 265, 277, 280, 281, 291, 294, 305, 307, 317, 324, 328, 331, 336, 347, 362, 372, 375, 376.

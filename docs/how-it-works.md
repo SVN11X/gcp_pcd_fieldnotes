@@ -59,11 +59,13 @@ python scripts/review_check.py --deck 03-functions --file revision.txt
 python scripts/qb_query.py --ids Q15,Q348
 python scripts/inspect_deck.py --deck 04-containers --index
 python scripts/lint_deck.py --deck 04-containers
+python scripts/qa_pdf.py --deck 06-gemini
 ```
 
 - `scripts/qb_query.py` streams `content/question-bank/para_ia/preguntas.jsonl` line by line to inspect questions by id or keyword without loading large bank files.
 - `scripts/inspect_deck.py` prints a compact deck index (`--index`), fetches a single slide JSON with speaker notes (`--slide`), or searches patterns inside a deck (`--grep`).
-- `scripts/lint_deck.py` (also `build_decks.py --lint`) runs fast static checks before PPTX rendering: leaked `Q###` references, quiz letter coherence, broken CLI flags, Spanish typos, character budgets, and cross-reference integrity.
+- `scripts/lint_deck.py` (also `build_decks.py --lint`) runs fast static checks before PPTX rendering: leaked `Q###` references, quiz letter coherence, broken CLI flags, Spanish typos, character budgets, item-count coherence, repeated card labels, non-empty architecture zones, and cross-reference integrity.
+- `scripts/qa_pdf.py` exports a built `.pptx` to PDF, verifies single non-duplicated link button text and valid `Repasa lámina <N>` ranges, and renders PNG pages to scan for solid pure-black rendering defects.
 - `--where` prints, for each number, the chapter, block, source file, slide id, type and headline. It numbers slides as the render does, with quiz answer slides counted, and writes nothing.
 - `--terms` prints one line per footnote term, in slide order: the slide where its note appears, the slide id and the definition. It writes nothing.
 - `scripts/which_build.py` lists the commits whose committed deck shows every given phrase, to know which build a review read before changing anything.
@@ -87,5 +89,5 @@ It writes one strip per slide with its state before the first click and after ea
 
 ## Not covered
 
-- The decks of modules 06 to 09 and the cross-module decks are not written yet.
+- The decks of modules 07 to 09 and the cross-module decks are not written yet.
 - The OCR text of question images comes from the export and is not verified. It only goes to the speaker notes.

@@ -1,0 +1,100 @@
+{
+  "notas_portadilla": "ESCENARIO: portadilla del capítulo 2 de Módulo 06. Cubre las variantes actuales de Gemini, streaming con streamGenerateContent, autenticación ADC frente a API key, el salto de AI Studio a Agent Platform y todos los lenguajes oficiales del SDK unificado más REST. DICCIONARIO: cubre el módulo Gemini models and API y los SDKs vigentes.",
+  "bloques": [
+    "02-gemini-models-and-sdk/01-gemini-family-and-endpoints.json",
+    "02-gemini-models-and-sdk/02-auth-adc-vs-express-apikey.json",
+    "02-gemini-models-and-sdk/03-unified-sdk-all-languages.json"
+  ],
+  "quiz": [
+    {
+      "id": "m06-c2-q1",
+      "titular": "¿Qué modelo Gemini eliges para tareas multimodales con baja latencia?",
+      "resumen": "Un backend procesa fotos e instrucciones de estudio en vivo cuidando latencia y costo.",
+      "claves": ["whiteboard photos", "under two seconds", "per-request cost low"],
+      "pregunta": "You are building a live study assistant that reads whiteboard photos and generates summaries in under two seconds while keeping per-request cost low. Reasoning complexity is moderate. Which Gemini tier should you select?",
+      "alternativas": [
+        {"letra": "A", "texto": "Gemini Flash"},
+        {"letra": "B", "texto": "Gemini Pro"},
+        {"letra": "C", "texto": "Veo video generation model"},
+        {"letra": "D", "texto": "A text-only embedding model"}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "El escenario pide comprensión multimodal rápida y costo contenido para complejidad moderada. A acierta porque Gemini Flash está optimizado para baja latencia multimodal y eficiencia. B ofrece máximo razonamiento a mayor costo y latencia. C genera video, no lee fotos en texto. D solo crea vectores numéricos.",
+      "referencias": ["c02-gemini-multimodal-intro", "c02-model-selector-mentec"],
+      "notas": "ESCENARIO: pregunta clásica de selección de modelo por latencia vs profundidad.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models"
+    },
+    {
+      "id": "m06-c2-q2",
+      "titular": "¿Cómo mejoras el tiempo al primer texto visible en respuestas largas?",
+      "resumen": "Los usuarios esperan demasiado con pantalla en blanco hasta que Gemini termina todo el ensayo.",
+      "claves": ["blank screen", "long study guides", "display tokens progressively"],
+      "pregunta": "Users of your web application wait several seconds on a blank screen when requesting long study guides from Gemini because the backend waits for the full completion before returning HTTP 200. You want to display tokens progressively as they are generated. What should you do?",
+      "alternativas": [
+        {"letra": "A", "texto": "Invoke the streamGenerateContent endpoint using generate_content_stream."},
+        {"letra": "B", "texto": "Increase temperature to 1.0 to speed up decoding."},
+        {"letra": "C", "texto": "Switch from ADC to an Express Mode API key."},
+        {"letra": "D", "texto": "Move the model endpoint to Cloud Scheduler."}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "Se necesita entrega progresiva de texto para reducir la espera percibida. A acierta al usar streamGenerateContent (generate_content_stream en Python), que transmite fragmentos por SSE conforme se generan. B altera creatividad sin habilitar streaming. C cambia autenticación, no latencia de entrega. D programa tareas cron.",
+      "referencias": ["c02-streaming-sse", "c02-pred-streaming"],
+      "notas": "ESCENARIO: vincula la experiencia de usuario con el método streaming de la API.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference"
+    },
+    {
+      "id": "m06-c2-q3",
+      "titular": "¿Cómo autenticas un microservicio en Cloud Run hacia Gemini sin llaves?",
+      "resumen": "Seguridad prohíbe guardar llaves JSON o API keys en un microservicio productivo.",
+      "claves": ["Cloud Run", "prohibits static API keys", "least-privilege practices"],
+      "pregunta": "You are deploying a Java microservice to Cloud Run that calls Gemini models on Google Cloud. Security policy prohibits static API keys or JSON key files in production. You must follow Google-recommended least-privilege practices. What should you do?",
+      "alternativas": [
+        {"letra": "A", "texto": "Create an Express Mode API key and store it in an environment variable."},
+        {"letra": "B", "texto": "Attach a dedicated service account with roles/aiplatform.user and use ADC in the Google Gen AI Java SDK."},
+        {"letra": "C", "texto": "Run gcloud auth application-default login inside the Dockerfile at build time."},
+        {"letra": "D", "texto": "Grant roles/owner to the default Compute Engine service account."}
+      ],
+      "respuesta": ["B"],
+      "explicacion": "El escenario prohíbe llaves estáticas o archivos JSON en Cloud Run y exige menor privilegio. B acierta usando una cuenta de servicio dedicada con roles/aiplatform.user y ADC en el SDK unificado de Java. A usa API key estática prohibida. C metería credenciales personales en la imagen. D viola menor privilegio.",
+      "referencias": ["c02-auth-adc", "c02-iam-roles-matrix"],
+      "notas": "ESCENARIO: integra Cloud Run, IAM y Java SDK con ADC.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    },
+    {
+      "id": "m06-c2-q4",
+      "titular": "¿Cuándo migras de Gemini Developer API a Agent Platform en Vertex AI?",
+      "resumen": "Un prototipo de AI Studio pasa a producción corporativa con IAM y cumplimiento de datos.",
+      "claves": ["prototype", "project-level IAM controls", "enterprise data governance"],
+      "pregunta": "A developer built a prototype using the Google Gen AI SDK against the Gemini Developer API with an AI Studio key. Now the company requires project-level IAM controls, Cloud Logging audit trails, and enterprise data governance without rewriting application logic. What should the developer do?",
+      "alternativas": [
+        {"letra": "A", "texto": "Configure the Google Gen AI SDK with vertexai=True pointing to Gemini Enterprise Agent Platform."},
+        {"letra": "B", "texto": "Rewrite the entire app using the deprecated vertexai.generative_models library."},
+        {"letra": "C", "texto": "Share the single AI Studio key across all production microservices."},
+        {"letra": "D", "texto": "Switch to a local container with no Google Cloud project."}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "El SDK unificado permite pasar de prototipo a empresa manteniendo el código. A acierta activando vertexai=True (o GOOGLE_GENAI_USE_VERTEXAI=True) hacia Agent Platform / Vertex AI para ganar IAM y gobernanza. B usa una biblioteca deprecada. C carece de IAM por servicio. D no ofrece modelos Gemini administrados.",
+      "referencias": ["c02-dev-api-vs-vertex", "c02-unified-sdk-why"],
+      "notas": "ESCENARIO: comprueba la ventaja principal del Google Gen AI SDK unificado.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    },
+    {
+      "id": "m06-c2-q5",
+      "titular": "¿Cómo integras Gemini desde Go o C# respetando el estándar vigente?",
+      "resumen": "Un equipo en Go y otro en C# comparten arquitectura y piden los SDK oficiales actuales.",
+      "claves": ["one using Go and another using C# (.NET)", "current official client libraries", "deprecated SDKs"],
+      "pregunta": "Two backend teams, one using Go and another using C# (.NET), need to call Gemini models hosted in your Google Cloud project using the current official client libraries rather than deprecated SDKs. Which packages and backend configuration should they adopt?",
+      "alternativas": [
+        {"letra": "A", "texto": "Use google.golang.org/genai (with BackendVertexAI) for Go and Google.GenAI (with vertexAI: true) for C#."},
+        {"letra": "B", "texto": "Use raw Python subprocess calls from both Go and C#."},
+        {"letra": "C", "texto": "Use deprecated PaLM client libraries with text-bison endpoints."},
+        {"letra": "D", "texto": "Only Python and Node.js support Gemini; rewrite both services."}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "Ambos lenguajes tienen soporte oficial en el SDK unificado Google Gen AI. A acierta con google.golang.org/genai (BackendVertexAI) en Go y Google.GenAI (vertexAI: true) en C#. B añade complejidad innecesaria. C usa modelos y clientes retirados. D es falso: Python, Node.js, Go, Java, C# y Kotlin tienen SDK oficial.",
+      "referencias": ["c02-all-sdk-languages", "c02-sdk-python-go"],
+      "notas": "ESCENARIO: verifica conocimiento de paquetes oficiales multilenguaje para el examen.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
+    }
+  ]
+}

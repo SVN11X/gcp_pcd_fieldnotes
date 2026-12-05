@@ -1,0 +1,100 @@
+{
+  "notas_portadilla": "ESCENARIO: portadilla del capítulo 1 de Módulo 06. Introduce los fundamentos Nivel 0 de IA generativa, la relación entre Gemini Enterprise Agent Platform y Vertex AI, ADK, gobernanza de agentes y Model Garden. DICCIONARIO: cubre los dos primeros módulos teóricos de Integrate Applications with Gemini on Google Cloud.",
+  "bloques": [
+    "01-platform-and-foundations/01-level0-genai-basics.json",
+    "01-platform-and-foundations/02-agent-platform-and-vertex.json",
+    "01-platform-and-foundations/03-model-garden-and-tuning.json"
+  ],
+  "quiz": [
+    {
+      "id": "m06-c1-q1",
+      "titular": "¿Cómo evitas que una API nueva use nombres distintos al código de Vertex AI?",
+      "resumen": "Un equipo adapta un servicio a Agent Platform y debe activar el API e IAM correctos.",
+      "claves": ["Gemini Enterprise Agent Platform", "enable the service API", "least-privilege IAM role"],
+      "pregunta": "Your team is migrating an internal study assistant to Gemini Enterprise Agent Platform on Google Cloud. You need to enable the service API in your project and grant the backend service account a least-privilege IAM role to invoke Gemini models. What should you do?",
+      "alternativas": [
+        {"letra": "A", "texto": "Enable aiplatform.googleapis.com and grant roles/aiplatform.user to the service account."},
+        {"letra": "B", "texto": "Enable agentstudio.googleapis.com and grant roles/owner to the service account."},
+        {"letra": "C", "texto": "Enable aiplatform.googleapis.com and grant roles/aiplatform.admin to the service account."},
+        {"letra": "D", "texto": "Enable ml.googleapis.com and embed a personal OAuth token in the container."}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "El escenario pide habilitar el servicio correcto con menor privilegio. A acierta porque Agent Platform usa aiplatform.googleapis.com y roles/aiplatform.user. B usa una API inexistente y un rol excesivo. C otorga privilegios de administrador innecesarios. D usa una API heredada y credenciales personales.",
+      "referencias": ["c01-platform-vertex-bridge"],
+      "notas": "ESCENARIO: pregunta de verificación de nomenclatura y menor privilegio. Deja leer las opciones antes del clic.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    },
+    {
+      "id": "m06-c1-q2",
+      "titular": "¿Qué haces cuando necesitas un modelo abierto y otro socio en la plataforma?",
+      "resumen": "Debes evaluar y desplegar Llama y Anthropic Claude bajo gobernanza de Google Cloud.",
+      "claves": ["open-weights model", "partner model", "centralized Google Cloud governance"],
+      "pregunta": "Your engineering team needs to benchmark an open-weights model such as Llama alongside a partner model such as Anthropic Claude under centralized Google Cloud governance before choosing one for production. Which capability should you use?",
+      "alternativas": [
+        {"letra": "A", "texto": "Model Garden on Gemini Enterprise Agent Platform"},
+        {"letra": "B", "texto": "Gemini Cloud Assist in the Cloud Console"},
+        {"letra": "C", "texto": "Cloud Build triggers with custom base images"},
+        {"letra": "D", "texto": "Cloud Armor security policies"}
+      ],
+      "respuesta": ["A"],
+      "explicacion": "El escenario exige comparar modelos abiertos y de socios con gobierno central. A acierta porque Model Garden centraliza modelos Google, Partner y Open. B es un asistente de consola, no un catálogo de modelos desplegables. C construye contenedores. D protege contra ataques web.",
+      "referencias": ["c01-model-garden", "c01-model-garden-families"],
+      "notas": "ESCENARIO: distingue Model Garden de herramientas de consola o seguridad perimetral.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models"
+    },
+    {
+      "id": "m06-c1-q3",
+      "titular": "¿Cómo reduces prompts repetitivos y latencia manteniendo formato fijo?",
+      "resumen": "Los prompts largos suben latencia y costo y piden consistencia estricta sin cambiar de plataforma.",
+      "claves": ["complex prompts", "consistent output format", "lower inference latency"],
+      "pregunta": "Your application sends complex prompts with dozens of formatting rules on every request to Gemini, increasing token cost and response time. You want consistent output format and lower inference latency while simplifying the prompts. What should you do?",
+      "alternativas": [
+        {"letra": "A", "texto": "Increase the temperature parameter to 1.0 on every call."},
+        {"letra": "B", "texto": "Apply supervised model tuning to customize the model behavior."},
+        {"letra": "C", "texto": "Disable safety settings in GenerateContentConfig."},
+        {"letra": "D", "texto": "Switch to a smaller max_output_tokens value without changing the prompt."}
+      ],
+      "respuesta": ["B"],
+      "explicacion": "El requisito busca consistencia y menor latencia simplificando prompts complejos. B acierta porque model tuning adapta el comportamiento del modelo para responder con precisión ante prompts cortos. A aumenta aleatoriedad. C desactiva filtros sin mejorar formato ni latencia. D solo trunca respuestas.",
+      "referencias": ["c01-model-tuning", "c01-temperature-lab"],
+      "notas": "ESCENARIO: conecta la lección teórica de model tuning con síntomas de costo y latencia.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use"
+    },
+    {
+      "id": "m06-c1-q4",
+      "titular": "¿Cómo gobiernas identidad y catálogo de múltiples agentes empresariales?",
+      "resumen": "Varios equipos despliegan agentes y herramientas MCP y necesitan registro e identidad propia.",
+      "claves": ["discover and govern agents", "unique cryptographic identity", "route agent runtime traffic"],
+      "pregunta": "Your organization is scaling multiple AI agents built with Agent Development Kit (ADK) and Model Context Protocol (MCP) tools. Security requires a central place to discover and govern agents, assign each agent a unique cryptographic identity, and route agent runtime traffic through policy checks. Which components of Gemini Enterprise Agent Platform meet these requirements?",
+      "alternativas": [
+        {"letra": "A", "texto": "Cloud DNS, Cloud NAT, and Cloud Armor"},
+        {"letra": "B", "texto": "Agent Registry, Agent Identity, and Agent Gateway"},
+        {"letra": "C", "texto": "Artifact Registry, Cloud Build, and Cloud Tasks"},
+        {"letra": "D", "texto": "Secret Manager, Cloud KMS, and Cloud Logging"}
+      ],
+      "respuesta": ["B"],
+      "explicacion": "Se piden tres piezas específicas de gobernanza de agentes: catálogo, identidad criptográfica y enrutamiento con políticas. B acierta con Agent Registry, Agent Identity y Agent Gateway. A y C cubren redes generales o CI/CD de contenedores. D gestiona secretos, cifrado y registros sin gobierno de agentes.",
+      "referencias": ["c01-agent-anatomy-govern", "c01-governance-pillars"],
+      "notas": "ESCENARIO: pregunta sobre la arquitectura completa de gobernanza de agentes vista en el bloque 2.",
+      "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale"
+    },
+    {
+      "id": "m06-c1-q5",
+      "titular": "¿Qué herramienta Gemini usas en consola, editor y tu propia aplicación?",
+      "resumen": "Un equipo compara arquitecturas en consola, prueba código en editor e integra IA en su app.",
+      "claves": ["compare Google Cloud architectures", "unit tests inside the developer editor", "embedded in your production backend"],
+      "pregunta": "Your engineering team wants AI help across three workflows: (1) compare Google Cloud architectures and explain log errors in the console, (2) write and debug unit tests inside the developer editor, and (3) summarize customer uploads embedded in your production backend. Which mapping follows official Google Cloud guidance?",
+      "alternativas": [
+        {"letra": "A", "texto": "Use an AI Studio API key in Cloud Logging, Cloud Shell for unit tests, and Gemini Cloud Assist as the backend runtime SDK."},
+        {"letra": "B", "texto": "Use Gemini Cloud Assist in the console, Gemini Code Assist in the editor, and Gemini on Agent Platform via Google Gen AI SDK in the backend."},
+        {"letra": "C", "texto": "Use Gemini Code Assist across console billing, editor tests, and exact quota verification instead of official documentation."},
+        {"letra": "D", "texto": "Use deprecated PaLM APIs in the editor and Google Search Grounding to read private Cloud Billing."}
+      ],
+      "respuesta": ["B"],
+      "explicacion": "La documentación oficial distingue tres roles claros: Gemini Cloud Assist opera en la consola (arquitectura, comparación de servicios, logs y costos), Gemini Code Assist trabaja dentro del editor de código para escribir y probar código, y el Google Gen AI SDK integra modelos Gemini en tu backend. A y C mezclan copilotos y fuentes de cuotas. D usa modelos retirados.",
+      "referencias": ["c01-assist-vs-api-vs-docs", "c01-myths-llm"],
+      "notas": "ESCENARIO: alinea el examen PCD con la frontera oficial vigente entre Gemini Cloud Assist, Gemini Code Assist y Gemini API / SDK, recordando consultar la documentación oficial para límites exactos.",
+      "evidencia": "https://docs.cloud.google.com/gemini/docs/codeassist/overview"
+    }
+  ]
+}

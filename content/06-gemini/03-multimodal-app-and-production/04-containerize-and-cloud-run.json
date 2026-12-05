@@ -1,0 +1,209 @@
+{
+  "titulo": "Cloud Run deploy",
+  "icono": "deployed_code",
+  "meta": "Construir la imagen Docker con Cloud Build, subirla a Artifact Registry y desplegarla segura en Cloud Run.",
+  "notas": "ESCENARIO: cubre la tarea 13 del laboratorio oficial y añade las correcciones modernas de seguridad para producción en Cloud Run (cuenta de servicio dedicada, sin flags legados ni secretos expuestos).",
+  "terminos": [
+    {
+      "termino": "Artifact Registry",
+      "definicion": "Repositorio administrado de Google Cloud para guardar imágenes Docker y paquetes privados."
+    },
+    {
+      "termino": "Cloud Build",
+      "definicion": "Servicio sin servidores de Google Cloud que compila código e imágenes Docker en la nube."
+    },
+    {
+      "termino": "Secret Manager",
+      "definicion": "Bóveda cifrada para guardar llaves externas, contraseñas y rotar secretos de apps."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "pipeline_cicd",
+      "id": "c03-cloudrun-pipeline",
+      "subtema": "Tarea 13: flujo",
+      "pasada": 1,
+      "titular": "Cuatro etapas llevan tu aplicación Streamlit con [[Gemini]] a una URL en Cloud Run",
+      "etapas": [
+        {
+          "titulo": "Dockerfile",
+          "servicio": "Receta del contenedor",
+          "entrada": "app.py y 8080",
+          "salida": "Receta lista",
+          "icono": "description"
+        },
+        {
+          "titulo": "Artifact Registry",
+          "servicio": "Bodega privada",
+          "entrada": "gcloud artifacts",
+          "salida": "Registro seguro",
+          "icono": "storage"
+        },
+        {
+          "titulo": "Cloud Build",
+          "servicio": "Fábrica en la nube",
+          "entrada": "Código fuente",
+          "salida": "Imagen Docker",
+          "icono": "build"
+        },
+        {
+          "titulo": "Cloud Run",
+          "servicio": "Restaurante abierto",
+          "entrada": "Imagen e IAM",
+          "salida": "Web escalable",
+          "icono": "deployed_code"
+        }
+      ],
+      "nota_pipeline": "Artifact Registry guarda la imagen que Cloud Build compila y Cloud Run ejecuta.",
+      "notas": "ESCENARIO: si el estudiante aún no repasó el Módulo 04, aclara en una frase qué hace cada servicio: Artifact Registry es el almacén de imágenes de contenedor, Cloud Build fabrica la imagen desde tu Dockerfile y Cloud Run la ejecuta como servicio web HTTPS. DICCIONARIO: recuerda evitar el antiguo gcr.io (Container Registry legado) y usar siempre *-docker.pkg.dev en Artifact Registry. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-dockerfile-streamlit",
+      "subtema": "Dockerfile",
+      "pasada": 1,
+      "titular": "El [[Dockerfile]] expone el puerto 8080 y arranca Streamlit en todas las interfaces",
+      "archivo": "Dockerfile",
+      "nota": "En contenedores, 0.0.0.0 permite recibir tráfico del balanceador de Cloud Run (localhost bloquearía peticiones).",
+      "lineas": [
+        "FROM python:3.11-slim",
+        "EXPOSE 8080",
+        "WORKDIR /app",
+        "COPY . ./",
+        "RUN pip install --no-cache-dir -r requirements.txt",
+        "ENTRYPOINT [\"streamlit\", \"run\", \"app.py\",",
+        "  \"--server.port=8080\", \"--server.address=0.0.0.0\"]"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Imagen base ligera",
+          "detalle": "Python slim reduce peso y expone el puerto estándar 8080 de Cloud Run.",
+          "icono": "layers"
+        },
+        {
+          "desde": 3,
+          "hasta": 5,
+          "titulo": "Instala dependencias",
+          "detalle": "Copia código e instala google-genai, streamlit y cloud-logging sin caché.",
+          "icono": "build"
+        },
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "Escucha en 0.0.0.0",
+          "detalle": "Acepta tráfico externo en 8080 para pasar la sonda de inicio.",
+          "icono": "language"
+        }
+      ],
+      "notas": "ESCENARIO: mejora el Dockerfile del lab usando python:3.11-slim y --no-cache-dir para una imagen más liviana y segura. Explica el error clásico de principiantes: si pones 127.0.0.1 o localhost en lugar de 0.0.0.0, Cloud Run no podrá alcanzar el contenedor y fallará el despliegue. DICCIONARIO: Cloud Run inyecta PORT=8080 por defecto. Documentación: https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-python-service"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c03-order-deploy-steps",
+      "subtema": "Orden de despliegue",
+      "pasada": 1,
+      "titular": "Ordena los [[cuatro]] comandos para compilar y publicar tu app Gemini en Cloud Run",
+      "consigna": "Ordena el flujo desde crear el repositorio hasta desplegar con cuenta IAM",
+      "pasos": [
+        {"titulo": "Crear repositorio", "detalle": "Artifact Registry formato Docker.", "icono": "storage"},
+        {"titulo": "Autenticar Docker", "detalle": "Configurar credenciales para pkg.dev.", "icono": "key"},
+        {"titulo": "Compilar imagen", "detalle": "Subir etiqueta con gcloud builds submit.", "icono": "build"},
+        {"titulo": "Desplegar servicio", "detalle": "Ejecutar gcloud run deploy con cuenta IAM.", "icono": "deployed_code"}
+      ],
+      "desorden": [3, 1, 4, 2],
+      "notas": "ESCENARIO: pregunta activa para que el estudiante ordene la secuencia mentalmente antes de clicar la solución. Primero existe el repositorio en Artifact Registry, luego autenticas Docker o usas Cloud Build para subir la imagen etiquetada, y al final Cloud Run despliega esa imagen. DICCIONARIO: también puedes correr gcloud run deploy --source . para compilar y desplegar en un solo paso en despliegues rápidos. Documentación: https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-python-service"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-cloudrun-security",
+      "subtema": "Producción segura",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "En producción protege tu app con cuenta dedicada, [[Secret Manager]] y timeouts altos",
+      "visual": {
+        "imagen": "assets/photos/collected/unsplash-a-close-up-of-a-metal-door-with-a-lock.jpg"
+      },
+      "pasos": [
+        {
+          "titulo": "Cuenta dedicada (ADC)",
+          "detalle": "Asigna --service-account con roles/aiplatform.user.",
+          "icono": "verified_user"
+        },
+        {
+          "titulo": "Secret Manager para externos",
+          "detalle": "Si usas llaves de terceros, móntalas como secretos.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Ajusta --timeout",
+          "detalle": "Sube el tiempo de respuesta si haces streaming largo.",
+          "icono": "schedule"
+        },
+        {
+          "titulo": "Controla acceso y gasto",
+          "detalle": "Usa --no-allow-unauthenticated y max-instances.",
+          "icono": "savings"
+        }
+      ],
+      "hallazgo": "el lab usa acceso público para pruebas rápidas, pero producción exige identidad y límites.",
+      "notas": "ESCENARIO: contrasta el comando de demostración del lab con lo que exige producción y el examen PCD. Recuerda que --platform=managed era una bandera heredada de la época de Anthos y ya no hace falta escribirla. Para respuestas largas con video o streaming en Cloud Run, el timeout por defecto (300 s) puede quedarse corto o conviene subirlo hasta 3600 s en servicios HTTP. DICCIONARIO: Secret Manager permite rotar llaves sin reconstruir el contenedor. Documentación: https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c03-fill-cloudrun-deploy",
+      "subtema": "Comando Cloud Run",
+      "pasada": 2,
+      "titular": "Completa la bandera vigente para darle identidad mínima a tu servicio [[Cloud Run]]",
+      "lineas": [
+        "gcloud run deploy menteclara-api \\",
+        "  --image=$REGION-docker.pkg.dev/$PROJ/repo/app:v1 \\",
+        "  --region=$REGION --no-allow-unauthenticated \\",
+        "  ____=sa-mc@$PROJ.iam.gserviceaccount.com"
+      ],
+      "pista": "Asigna la identidad IAM del servicio para usar ADC sin llaves estáticas.",
+      "opciones": [
+        {"letra": "A", "texto": "--service-account"},
+        {"letra": "B", "texto": "--platform-managed"},
+        {"letra": "C", "texto": "--api-key"}
+      ],
+      "respuesta": "A",
+      "por_que": "--service-account adjunta la identidad IAM dedicada (con roles/aiplatform.user) para que google-genai autentique por ADC sin llaves estáticas.",
+      "notas": "ESCENARIO: fija la bandera clave de seguridad en Cloud Run para conectar con Agent Platform. DICCIONARIO: verifica más detalles de identidad en Cloud Run en https://docs.cloud.google.com/run/docs/configuring/services/service-identity"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c03-bughunt-deploy-legacy",
+      "subtema": "Caza el error",
+      "pasada": 2,
+      "titular": "Corrige el despliegue heredado que expone secretos y apunta al registro [[legado]]",
+      "archivo": "deploy.sh",
+      "pista": "Revisa el registro de contenedores, la llave en variables y el acceso público.",
+      "lineas": [
+        "IMAGE_URI=\"gcr.io/$GOOGLE_CLOUD_PROJECT/gemini-app:v1\"",
+        "gcloud run deploy gemini-app --image=$IMAGE_URI \\",
+        "  --platform=managed --allow-unauthenticated \\",
+        "  --set-env-vars=GEMINI_API_KEY=\"AIzaHardcoded123\""
+      ],
+      "error": {
+        "desde": 1,
+        "hasta": 4,
+        "titulo": "Registro legado y secreto expuesto",
+        "detalle": "Usa gcr.io legado, bandera obsoleta --platform=managed y API key en texto plano."
+      },
+      "arreglo": {
+        "titulo": "Migrar a Artifact Registry e IAM",
+        "detalle": "Usa Artifact Registry, comando actual, acceso privado e identidad IAM.",
+        "lineas": [
+          "IMAGE_URI=\"$REGION-docker.pkg.dev/mc/r/a\"",
+          "SA=\"mc@mc.iam.gserviceaccount.com\"",
+          "gcloud run deploy app --image=$IMAGE_URI \\",
+          "  --no-allow-unauthenticated \\",
+          "  --service-account=$SA"
+        ]
+      },
+      "notas": "ESCENARIO: refuerzo anti-regresión que limpia de un golpe gcr.io, --platform=managed y credenciales en env vars. Clic 1: pista. Clic 2: fallo. Clic 3: comando de producción limpio. DICCIONARIO: si realmente necesitases un secreto externo (de otro proveedor), usa --set-secrets en lugar de --set-env-vars. Documentación: https://docs.cloud.google.com/secret-manager/docs/overview"
+    }
+  ]
+}
