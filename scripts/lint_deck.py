@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
@@ -930,6 +931,89 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
                 errors.append(
                     f"{where}: flujo_eventos con 'nota' omite subtítulos 'detalle' en todos sus nodos"
                 )
+
+        # 23. No external image URLs inside content/
+        def _iter_image_values(obj: Any) -> list[str]:
+            vals: list[str] = []
+            if isinstance(obj, dict):
+                for k, v in obj.items():
+                    if k == "imagen" and isinstance(v, str):
+                        vals.append(v)
+                    else:
+                        vals.extend(_iter_image_values(v))
+            elif isinstance(obj, list):
+                for item in obj:
+                    vals.extend(_iter_image_values(item))
+            return vals
+
+        for img_val in _iter_image_values(lam):
+            if img_val.strip().lower().startswith(("http://", "https://")):
+                errors.append(f"{where}: URL externa prohibida en campo 'imagen': '{img_val}' (usa fetch_visual.py)")
+
+    # 24. Prediction letter streak check (3+ identical consecutive correct letters per chapter)
+    strict_pedagogy = deck_dir.name == "01-foundations"
+    pred_by_ch: dict[Any, list[tuple[str, str]]] = {}
+    quiz_stems_by_ch: dict[Any, list[tuple[str, str, bool]]] = {}
+    for idx, (lam, origin) in enumerate(zip(spec["laminas"], origins)):
+        where = _slide_where(deck_dir.name, origin, lam, by_indice.get(idx))
+        chap = lam.get("capitulo")
+        if lam.get("tipo") == "prediccion":
+            let = next((chr(65 + i) for i, o in enumerate(lam.get("opciones") or []) if o.get("correcta")), "?")
+            pred_by_ch.setdefault(chap, []).append((where, let))
+        elif lam.get("tipo") == "quiz":
+            stem = " ".join(str(x) for x in (lam.get("pregunta") or []) if isinstance(x, str))
+            is_var = bool(lam.get("variante_intencional"))
+            quiz_stems_by_ch.setdefault(chap, []).append((where, stem, is_var))
+    for chap, seq in pred_by_ch.items():
+        streak_len = 0
+        prev_let = ""
+        for where, let in seq:
+            streak_len = streak_len + 1 if let == prev_let else 1
+            prev_let = let
+            if streak_len == 3:
+                msg = f"{where}: racha de 3+ respuestas seguidas '{let}' en 'prediccion' del capítulo {chap}"
+                (errors if strict_pedagogy else warnings).append(msg)
+
+    # 25. Near-duplicate quiz stems in the same chapter
+    for chap, qlist in quiz_stems_by_ch.items():
+        for i in range(len(qlist)):
+            w1, s1, v1 = qlist[i]
+            if not s1.strip():
+                continue
+            for j in range(i + 1, len(qlist)):
+                w2, s2, v2 = qlist[j]
+                if not s2.strip() or v1 or v2:
+                    continue
+                ratio = SequenceMatcher(None, s1.lower(), s2.lower()).ratio()
+                if ratio >= 0.88:
+                    msg = f"{w2}: pregunta casi duplicada ({ratio:.0%}) respecto a '{w1}' en capítulo {chap}"
+                    (errors if strict_pedagogy else warnings).append(msg)
+
+    # 26. Contextual glossary: ban bare ambiguous terms and backwards chapter definitions
+    ambiguous_bare = {"standard", "latest", "deployment"}
+    meta_json = bd.load_json(deck_dir / "deck.json")
+    term_def_chapter: dict[str, int] = {t["termino"].lower(): 0 for t in meta_json.get("terminos", []) if t.get("termino")}
+    for c_idx, ch_cfg in enumerate(meta_json.get("capitulos", []), 1):
+        ch_data = bd.load_json(deck_dir / ch_cfg["archivo"])
+        tlist = list(ch_data.get("terminos", []))
+        for b_item in ch_data.get("bloques", []):
+            b_obj = bd.load_json(deck_dir / b_item) if isinstance(b_item, str) else b_item
+            tlist.extend(b_obj.get("terminos", []))
+        for t in tlist:
+            if t.get("termino"):
+                term_def_chapter.setdefault(t["termino"].lower(), c_idx)
+    for term in spec.get("terminos") or []:
+        tname = str(term.get("termino") or "")
+        if tname.strip().lower() in ambiguous_bare and not term.get("capitulos"):
+            errors.append(f"{deck_dir.name} | término '{tname}': término ambiguo sin cualificador de dominio ni 'capitulos'")
+    _, _, first_placed = bd.place_terms(spec["laminas"], spec.get("terminos") or [])
+    for tname, sidx in first_placed.items():
+        lam = spec["laminas"][sidx]
+        def_ch = term_def_chapter.get(tname.lower(), 0)
+        use_ch = lam.get("capitulo", 0)
+        if def_ch > 0 and isinstance(use_ch, int) and use_ch < def_ch and lam.get("tipo") != "quiz":
+            msg = f"{deck_dir.name}: término '{tname}' definido en cap. {def_ch} aparece antes en cap. {use_ch} ({lam.get('id') or lam.get('tipo')})"
+            (errors if strict_pedagogy else warnings).append(msg)
 
     # Deck-wide SDK env var consistency
     if sdk_enterprise_hits and sdk_vertex_hits:
