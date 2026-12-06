@@ -26,6 +26,8 @@ flowchart LR
 
 - `content/`: deck sources and `content/question-bank/`, the exported bank kept as it was delivered.
 - `scripts/build_decks.py`: assembly, checks, render, lint and report.
+- `scripts/renderer_extensions.py`: repository-side PowerPoint renderer extensions applied over the pinned template (local `.webp` in-memory PNG conversion, image credits from `bibliography/image-sources.json`, high-contrast responsibility pills, and native diagram layouts).
+- `scripts/fetch_visual.py`: autonomous PEP 723 visual search (`ddgs` and Wikimedia Commons), contact-sheet candidate preview and `.webp` export under `figures/` (invoked with `uv run`).
 - `templates/gcp-pptx-template.json`: the template repository and commit the build expects.
 - `decks/`: generated decks in Git LFS.
 - `docs/reports/`: generated quiz maps.
