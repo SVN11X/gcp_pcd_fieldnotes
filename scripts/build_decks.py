@@ -437,7 +437,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
 # ---------------------------------------------------------------------------
 
 HIDDEN_KEYS = {"notas", "notas_respuesta", "id", "referencias", "evidencia", "icono", "icon_type", "icon_id", "imagen", "color", "color_hex", "tipo", "variante", "delta_color", "capitulo", "anexo", "codigo",
-               "desde", "hasta", "disposicion", "mas_alla", "pasada", "caso", "progreso", "correcta", "actual", "total", "minutos", "glossary_exclude"}
+               "desde", "hasta", "disposicion", "mas_alla", "pasada", "caso", "progreso", "correcta", "actual", "total", "minutos", "glossary_exclude", "variante_intencional", "etiqueta_usuario", "etiqueta_proveedor"}
 
 URL_RE = re.compile(r"(?:https?://|\$[A-Za-z0-9_]+/)\S+")
 PATH_RE = re.compile(r"(?<![A-Za-z0-9_:])/[A-Za-z0-9._/-]+")
@@ -470,7 +470,7 @@ def visible_text(lam: dict[str, Any]) -> str:
 
 
 def term_variants(name: str) -> list[str]:
-    return [v.strip() for v in re.split(r"\s*/\s*", name) if v.strip()]
+    return [v.strip() for v in re.split(r"\s+/\s+", name) if v.strip()]
 
 
 def mask_for_term(variant: str, text: str) -> str:
@@ -530,6 +530,9 @@ def place_terms(laminas: list[dict[str, Any]], terms: list[dict[str, Any]]) -> t
         seen |= variants
         kept.append(t)
     order = [t["termino"] for t in kept]
+    allowed_caps: dict[str, set[int]] = {
+        t["termino"]: set(t["capitulos"]) for t in kept if t.get("capitulos")
+    }
     defined: list[str] = []
     dropped: set[str] = set()
     problems: list[str] = []
@@ -539,7 +542,13 @@ def place_terms(laminas: list[dict[str, Any]], terms: list[dict[str, Any]]) -> t
             continue
         text = visible_text(lam)
         excluded = lam.get("glossary_exclude") or []
-        new = [n for n in order if n not in defined and n not in dropped and mentions(n, text, excluded=excluded)]
+        chap = lam.get("capitulo")
+        new = [
+            n for n in order
+            if n not in defined and n not in dropped
+            and (n not in allowed_caps or chap in allowed_caps[n])
+            and mentions(n, text, excluded=excluded)
+        ]
         if len(new) > 3:
             acronyms = [n for n in new if is_acronym_term(n)]
             words = [n for n in new if n not in acronyms]
@@ -570,10 +579,21 @@ def template_dir(allow_other_commit: bool) -> Path:
     return path
 
 
+def _import_template_renderer(allow_other_commit: bool = True) -> tuple[Path, Any]:
+    template = template_dir(allow_other_commit)
+    scripts_dir = str(template / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import gcp_layouts as gl  # noqa: E402
+    import renderer_extensions  # noqa: E402
+
+    renderer_extensions.apply_extensions(gl, ROOT)
+    return template, gl
+
+
 def load_renderer() -> Any:
     """Import gcp_layouts from the template. Locating and probing slides accepts any template commit."""
-    sys.path.insert(0, str(template_dir(True) / "scripts"))
-    import gcp_layouts as gl  # noqa: E402
+    _, gl = _import_template_renderer(True)
     return gl
 
 
@@ -1117,20 +1137,28 @@ def render_with_context_glossary(gl: Any, spec: dict[str, Any]) -> Any:
     orig_tit = getattr(gl, "term_in_text", None)
     if orig_fn is None or orig_svt is None or orig_tit is None:
         return gl.render_deck(spec)
-    state: dict[str, list[str]] = {"exclude": []}
-    by_slide_id: dict[int, list[str]] = {}
+    state: dict[str, Any] = {"exclude": [], "chapter": None}
+    by_slide_id: dict[int, tuple[list[str], Any]] = {}
+    term_chapters: dict[str, set[int]] = {
+        t["termino"]: set(t["capitulos"]) for t in spec.get("terminos", []) if t.get("capitulos")
+    }
 
     def wrapped_footnotes(deck: Any) -> Any:
         by_slide_id.clear()
         for lam, slide in getattr(deck, "slides", []):
-            by_slide_id[slide.slide_id] = list(lam.get("glossary_exclude") or [])
+            by_slide_id[slide.slide_id] = (list(lam.get("glossary_exclude") or []), lam.get("capitulo"))
         return orig_fn(deck)
 
     def wrapped_svt(slide: Any, footnotes: bool = True) -> str:
-        state["exclude"] = by_slide_id.get(slide.slide_id, [])
+        excl, chap = by_slide_id.get(slide.slide_id, ([], None))
+        state["exclude"] = excl
+        state["chapter"] = chap
         return orig_svt(slide, footnotes=footnotes)
 
     def wrapped_tit(term: str, text: str) -> bool:
+        allowed = term_chapters.get(term)
+        if allowed is not None and state["chapter"] not in allowed:
+            return False
         return mentions(term, text, excluded=state["exclude"])
 
     gl.first_mention_footnotes = wrapped_footnotes
@@ -1145,13 +1173,16 @@ def render_with_context_glossary(gl: Any, spec: dict[str, Any]) -> Any:
 
 
 def _filter_false_r2_errors(raw_errors: list[str], prs: Any, ux_lint: Any, gl: Any | None, spec: dict[str, Any] | None) -> list[str]:
-    """Drop R2 false-positive 'first seen' errors caused by URLs, paths, Cloud Run -> RUN, or glossary_exclude."""
+    """Drop R2 false-positive 'first seen' errors caused by URLs, paths, Cloud Run -> RUN, chapter scopes, or glossary_exclude."""
     slide_infos = [ux_lint.SlideInfo(idx, s) for idx, s in enumerate(prs.slides, 1)]
-    excludes: list[list[str]] = []
+    excludes: list[tuple[list[str], Any]] = []
+    term_chapters: dict[str, set[int]] = {}
+    if spec is not None:
+        term_chapters = {t["termino"]: set(t["capitulos"]) for t in spec.get("terminos", []) if t.get("capitulos")}
     if spec is not None and gl is not None and hasattr(gl, "expand_quiz"):
         for lam in spec.get("laminas", []):
             for _ in gl.expand_quiz([lam]):
-                excludes.append(list(lam.get("glossary_exclude") or []))
+                excludes.append((list(lam.get("glossary_exclude") or []), lam.get("capitulo")))
     kept: list[str] = []
     for err in raw_errors:
         m = R2_EARLY_RE.match(err)
@@ -1159,13 +1190,15 @@ def _filter_false_r2_errors(raw_errors: list[str], prs: Any, ux_lint: Any, gl: A
             kept.append(err)
             continue
         placed_idx, term = int(m.group(1)), m.group(2)
+        allowed = term_chapters.get(term)
         first_real = next(
             (
                 j.idx
                 for j in slide_infos
                 if j.kind != "cover"
                 and j.layout != "M12_Decision_Closure"
-                and mentions(term, j.content_text(), excluded=excludes[j.idx - 1] if j.idx - 1 < len(excludes) else None)
+                and (allowed is None or (j.idx - 1 < len(excludes) and excludes[j.idx - 1][1] in allowed))
+                and mentions(term, j.content_text(), excluded=excludes[j.idx - 1][0] if j.idx - 1 < len(excludes) else None)
             ),
             None,
         )
@@ -1311,9 +1344,7 @@ def main() -> int:
             return 1
         origins = []
         spec, _, _ = assemble(dirs[0], bank, assets, args.chapter, origins)
-        template = template_dir(True)
-        sys.path.insert(0, str(template / "scripts"))
-        import gcp_layouts as gl  # noqa: E402
+        template, gl = _import_template_renderer(True)
         import pdf_text  # noqa: E402
         from pypdf import PdfReader  # noqa: E402
 
@@ -1335,9 +1366,7 @@ def main() -> int:
         return 1 if wraps else 0
     if args.only:
         spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
-        template = template_dir(True)
-        sys.path.insert(0, str(template / "scripts"))
-        import gcp_layouts as gl  # noqa: E402
+        template, gl = _import_template_renderer(True)
 
         part, missing = partial_spec(resolve_slide_refs(spec, gl, bank, assets), [i.strip() for i in args.only.split(",") if i.strip()])
         for e in [*errors, *missing]:
@@ -1359,9 +1388,7 @@ def main() -> int:
             print(f"Sin láminas cambiadas en {dirs[0].name} respecto a {args.since}. Usa --since HEAD~1 si ya hiciste commit.")
             return 0
         spec, _, errors = assemble(dirs[0], bank, assets, args.chapter)
-        template = template_dir(True)
-        sys.path.insert(0, str(template / "scripts"))
-        import gcp_layouts as gl  # noqa: E402
+        template, gl = _import_template_renderer(True)
 
         part, missing = partial_spec(resolve_slide_refs(spec, gl, bank, assets), changed)
         for e in [*errors, *missing]:
@@ -1412,9 +1439,7 @@ def main() -> int:
         print("Contenido OK." if not errors else f"{len(errors)} errores de contenido.")
         return 1 if errors else 0
 
-    template = template_dir(args.any_template_commit)
-    sys.path.insert(0, str(template / "scripts"))
-    import gcp_layouts as gl  # noqa: E402
+    template, gl = _import_template_renderer(args.any_template_commit)
 
     failed = 0
     for deck_dir, spec, quiz_index, _ in built:
