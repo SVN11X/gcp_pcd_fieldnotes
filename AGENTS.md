@@ -61,6 +61,8 @@ If the task contradicts the goals or a decision, treat it as red and say so.
 - Only standard files and tool manifests live at the repository root. Everything else goes into a folder of the layout.
 - Every top-level folder has a README.md saying what goes there, what does not and how files are named.
 - Commit small, focused changes with Conventional Commits messages (feat, fix, docs, refactor, test, chore).
+- Link non-trivial pull requests to an issue (for example, `Closes
+- Keep public repositories focused on usable projects. Archive or keep unfinished experiments private.
 - Never commit secrets, tokens, personal data, executables, or files over 5 MB outside Git LFS.
 - Leave the repository passing the standard check.
 - Credit every third-party asset, model, dataset, font or icon set with its source, author and license, in LICENSES/ or docs/credits.md.
@@ -108,7 +110,7 @@ Write the reason in docs/decisions/ before using any of these:
 
 <!-- skills:start -->
 ## Skills
-If your tool supports skills, load these when the task touches their topic: repo-improve, code-review, tool-radar, docs-review, antislop-copywriting. The standard's own skills (repo-setup, repo-improve, code-review, web-improve, docs-review, tool-radar) are published at https://github.com/SVN11X/skills. Decisions recorded in this repository win over any skill.
+If your tool supports skills, load these when the task touches their topic: repo-improve, code-review, tool-radar, docs-review, antislop-copywriting. The standard's own skills (repo-setup, repo-improve, code-review, web-improve, docs-review, tool-radar, motion-create) are published at https://github.com/SVN11X/skills. Decisions recorded in this repository win over any skill.
 <!-- skills:end -->
 
 <!-- tooling:start -->
