@@ -26,6 +26,8 @@ content/02-orchestration/
 
 `deck.json` keys: `titulo_presentacion`, `pie_marca`, `modo_uso` (`aprendizaje_gcp`), `tesis_central`, `transiciones`, `capitulos` (each with `titulo`, `resumen`, `icono` and `archivo`), `inicio` (slides before chapter 1) and `final` (the closing slide), `caso` (`{"nombre", "icono"}`, the running case of the deck) and `ritmo` (`{"pausa_cada_minutos", "minutos_pausa", "prediccion_cada"}`). Its slides follow the gcp-pptx-template schema (`ai/esquema-presentacion.json` in the template).
 
+Optional `division_por_capitulo` (`{"etiqueta", "pie", "curso"}`) publishes the module as one `.pptx` per chapter in `decks/<deck>/`, named `NN-<chapter file>.pptx`. `etiqueta` starts the cover pill, `pie` starts the footer and `curso` is the Google Skills course name for the speaker notes and the folder README. Each chapter then may carry `google_skills`, the exact title of its Google Skills module, shown on its cover. Only the first chapter file keeps the `inicio` slides after the cover and agenda, and only the last keeps `final`. Module 01 uses it (decision 0004).
+
 A chapter file:
 
 ```json

@@ -12,6 +12,7 @@ Status: draft.
 4. It checks the content: every question exists, appears once, has an explanation and a reference, an answer that differs from the source has an official link as evidence, and no slide shows a bare slide id.
 5. It replaces each `{lamina:id}` and cross-deck `{lamina:deck:id}` in the slide text and notes with that slide's number, then renders the deck with the gcp-pptx-template commit pinned in `templates/gcp-pptx-template.json`, which draws the 12 masters, the click reveals, the transitions and the term footnotes.
 6. It lints the `.pptx` with the template's `ux_lint.py` and forbidden character check, saves it in `decks/` and writes `docs/reports/<deck>-quiz.md` with the slide of every question and the answers that differ from the source.
+7. A module with `division_por_capitulo` in its `deck.json` (today `content/01-foundations/deck.json`) goes through steps 2 to 6 once per chapter. Each chapter file in `decks/01-foundations/` gets a cover, an agenda with its chapter framed, a footer and a closing slide that name the module and the chapter, plus a footnote for every term it uses. The build also writes `decks/01-foundations/README.md` with the files in order (decision 0004).
 
 ```mermaid
 flowchart LR
@@ -19,6 +20,7 @@ flowchart LR
   Q[content/question-bank/preguntas.json] --> B
   T[gcp-pptx-template at pinned commit] --> B
   B --> D[decks/NN-deck.pptx]
+  B --> S[decks/01-foundations/01-NN-chapter.pptx]
   B --> R[docs/reports/NN-deck-quiz.md]
 ```
 
@@ -26,7 +28,7 @@ flowchart LR
 
 - `content/`: deck sources and `content/question-bank/`, the exported bank kept as it was delivered.
 - `scripts/build_decks.py`: assembly, checks, render, lint and report.
-- `scripts/renderer_extensions.py`: repository-side PowerPoint renderer extensions applied over the pinned template (local `.webp` in-memory PNG conversion, image credits from `bibliography/image-sources.json`, high-contrast responsibility pills, and native diagram layouts).
+- `scripts/renderer_extensions.py`: repository-side PowerPoint renderer extensions applied over the pinned template (local `.webp` in-memory PNG conversion, image credits from `bibliography/image-sources.json`, high-contrast responsibility pills, native diagram layouts, and the framed current chapter in a chapter file's agenda).
 - `scripts/fetch_visual.py`: autonomous PEP 723 visual search (`ddgs` and Wikimedia Commons), contact-sheet candidate preview and `.webp` export under `figures/` (invoked with `uv run`).
 - `templates/gcp-pptx-template.json`: the template repository and commit the build expects.
 - `decks/`: generated decks in Git LFS.
@@ -69,6 +71,7 @@ python scripts/qa_pdf.py --deck 06-gemini
 - `scripts/lint_deck.py` (also `build_decks.py --lint`) runs fast static checks before PPTX rendering: leaked `Q###` references, quiz letter coherence, broken CLI flags, Spanish typos, character budgets, item-count coherence, repeated card labels, non-empty architecture zones, and cross-reference integrity.
 - `scripts/qa_pdf.py` exports a built `.pptx` to PDF, verifies single non-duplicated link button text and valid `Repasa lámina <N>` ranges, and renders PNG pages to scan for solid pure-black rendering defects.
 - `--where` prints, for each number, the chapter, block, source file, slide id, type and headline. It numbers slides as the render does, with quiz answer slides counted, and writes nothing.
+- `--chapter N` builds only chapter N. For module 01 it writes that chapter's file, and `--where`, `--show` and `--terms` need it so the numbers match that file.
 - `--terms` prints one line per footnote term, in slide order: the slide where its note appears, the slide id and the definition. It writes nothing.
 - `scripts/which_build.py` lists the commits whose committed deck shows every given phrase, to know which build a review read before changing anything.
 - `scripts/review_check.py` reads a pasted review and marks each point as still present, already fixed in an older commit, or absent from the deck, using `scripts/which_build.py`, the template's `inspect_deck.py --grep` and `pdf_text.py`.
@@ -84,7 +87,7 @@ python scripts/qa_pdf.py --deck 06-gemini
 The static checks cannot see what the audience sees between clicks. To check the animations of a few slides in the real slideshow, on Windows with PowerPoint:
 
 ```bash
-python ../gcp-pptx-template/scripts/snap_slideshow.py decks/01-foundations.pptx --slides 8,36 --out <folder>
+python ../gcp-pptx-template/scripts/snap_slideshow.py decks/01-foundations/01-01-best-practices.pptx --slides 8,36 --out <folder>
 ```
 
 It writes one strip per slide with its state before the first click and after each click.

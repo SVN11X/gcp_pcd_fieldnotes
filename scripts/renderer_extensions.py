@@ -24,10 +24,10 @@ from typing import Any
 
 from PIL import Image
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
-from pptx.util import Inches
+from pptx.util import Inches, Pt
 
 
 def _load_image_bib(repo_root: Path) -> dict[str, dict[str, Any]]:
@@ -324,7 +324,7 @@ def _draw_http_codes(gl: Any, d: Any, deck: Any, slide: Any, x: float, y: float,
 
 
 def apply_extensions(gl: Any, repo_root: Path) -> None:
-    """Patch Deck.photo, r_responsibility, and r_concept in gcp_layouts idempotently."""
+    """Patch Deck.photo, r_responsibility, r_concept, validate_spec and the agenda renderer in gcp_layouts idempotently."""
     if getattr(gl, "_gcp_pcd_extensions_applied", False):
         return
     d = gl.d
@@ -486,4 +486,21 @@ def apply_extensions(gl: Any, repo_root: Path) -> None:
                 vis.update(saved)
 
     gl.validate_spec = extended_validate_spec
+
+    # 5. Agenda of a chapter deck: frame the chapter this file holds, so the reader sees where it sits in the module
+    orig_agenda = gl.RENDERERS["M04_Agenda_Pills"]
+
+    def agenda_with_current(deck: Any, slide: Any, lam: dict[str, Any], n: int) -> None:
+        orig_agenda(deck, slide, lam, n)
+        actual = lam.get("actual")
+        title = next((s for s in slide.shapes if s.name == f"Agenda item {actual}"), None) if actual else None
+        if title is None:
+            return
+        row = next((s for s in slide.shapes if s.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE and s.width > Inches(2)
+                    and s.left < title.left < s.left + s.width and abs(s.top - title.top) < Inches(0.1)), None)
+        if row is not None:
+            row.line.color.rgb = d.C[deck.chapter_color(actual)]
+            row.line.width = Pt(2.5)
+
+    gl.RENDERERS["M04_Agenda_Pills"] = agenda_with_current
     gl._gcp_pcd_extensions_applied = True
