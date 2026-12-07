@@ -10,265 +10,309 @@
       "definicion": "Perímetro que impide sacar datos de servicios de Google fuera de una zona permitida."
     },
     {
-      "termino": "IAP",
-      "definicion": "Identity-Aware Proxy, acceso por identidad sin VPN."
-    },
-    {
-      "termino": "Terraform",
-      "definicion": "Herramienta que crea infraestructura desde archivos versionados."
-    },
-    {
-      "termino": "GKE",
-      "definicion": "Google Kubernetes Engine, Kubernetes gestionado por Google."
-    },
-    {
       "termino": "Error Reporting",
       "definicion": "Agrupa errores de la aplicación leídos desde los logs."
     }
   ],
-  "laminas": [
+  "bloques": [
     {
-      "tipo": "pilares",
-      "id": "c09-method",
-      "subtema": "Método",
-      "titular": "Una pregunta mixta se resuelve decidiendo [[en orden]] cuatro cosas",
-      "columnas": [
+      "titulo": "Método y patrones serverless",
+      "icono": "hub",
+      "meta": "Descartar opciones por requisitos y combinar Cloud Run, Firestore e IAP",
+      "pasada": 2,
+      "notas": "MAPA: primer bloque del repaso integrador. Primero aplicas el método para descartar alternativas en preguntas mixtas y luego revisas cómo se combinan Cloud Run, Firestore e IAP.",
+      "laminas": [
         {
-          "titulo": "1. Requisitos",
-          "color": "#4285F4",
-          "vinetas": [
-            "Subraya costo, esfuerzo y seguridad.",
-            "Son los que descartan."
+          "tipo": "pilares",
+          "id": "c09-method",
+          "subtema": "Método",
+          "titular": "Una pregunta mixta se resuelve decidiendo [[en orden]] cuatro cosas",
+          "columnas": [
+            {
+              "titulo": "1. Requisitos",
+              "color": "#4285F4",
+              "vinetas": [
+                "Subraya costo, esfuerzo y seguridad.",
+                "Son los que descartan."
+              ],
+              "icono": "target"
+            },
+            {
+              "titulo": "2. Ejecución",
+              "color": "#34A853",
+              "vinetas": [
+                "Serverless si se pide poco esfuerzo.",
+                "VMs o GKE si hay control fino."
+              ],
+              "icono": "deployed_code"
+            },
+            {
+              "titulo": "3. Datos",
+              "color": "#FBBC04",
+              "vinetas": [
+                "Modelo y consistencia.",
+                "Sin conexión, escala, analítica."
+              ],
+              "icono": "database"
+            },
+            {
+              "titulo": "4. Acceso y operación",
+              "color": "#EA4335",
+              "vinetas": [
+                "Identidad con mínimo privilegio.",
+                "Logs y errores sin código extra."
+              ],
+              "icono": "shield_lock"
+            }
           ],
-          "icono": "target"
+          "notas": "ESCENARIO: en las preguntas mixtas cada alternativa mezcla varias decisiones, por ejemplo un lenguaje, una base de datos y una plataforma. Basta con que una de esas piezas viole un requisito para descartar la opción completa. Por eso conviene decidir en orden y descartar apenas una pieza falla. DICCIONARIO: los capítulos 3, 4, 6, 7 y 8 de este mazo explican cada decisión por separado. Documentación: https://cloud.google.com/learn/certification/guides/cloud-developer"
         },
         {
-          "titulo": "2. Ejecución",
-          "color": "#34A853",
-          "vinetas": [
-            "Serverless si se pide poco esfuerzo.",
-            "VMs o GKE si hay control fino."
+          "tipo": "arquitectura",
+          "id": "c09-serverless-stack",
+          "subtema": "Patrón 1",
+          "titular": "Tráfico impredecible y costo mínimo llevan a [[Cloud Run]] con Firestore",
+          "servicios_2026": [
+            {
+              "servicio": "Cloud Build",
+              "funcion_cotidiana": "Construye el contenedor",
+              "icon_type": "category",
+              "icon_id": "devops",
+              "zona": "1. Construir"
+            },
+            {
+              "servicio": "Artifact Registry",
+              "funcion_cotidiana": "Guarda la imagen",
+              "icon_type": "category",
+              "icon_id": "containers",
+              "zona": "1. Construir"
+            },
+            {
+              "servicio": "Cloud Run",
+              "funcion_cotidiana": "Escala de cero a miles",
+              "icon_type": "core",
+              "icon_id": "cloud-run",
+              "zona": "2. Ejecutar"
+            },
+            {
+              "servicio": "Firestore",
+              "funcion_cotidiana": "Base sin servidores",
+              "icon_type": "category",
+              "icon_id": "databases",
+              "zona": "2. Ejecutar"
+            },
+            {
+              "servicio": "Cloud Logging",
+              "funcion_cotidiana": "Recibe la salida de errores",
+              "icon_type": "category",
+              "icon_id": "management-tools",
+              "zona": "3. Operar"
+            },
+            {
+              "servicio": "Error Reporting",
+              "funcion_cotidiana": "Agrupa los errores",
+              "icon_type": "category",
+              "icon_id": "management-tools",
+              "zona": "3. Operar"
+            }
           ],
-          "icono": "deployed_code"
+          "resumen": "Sin tráfico no hay instancias ni costo de ejecución, y los errores llegan a [[Error Reporting]] desde la salida estándar.",
+          "notas": "ESCENARIO: es el patrón que más se repite. Cloud Run escala a cero cuando no hay solicitudes, Firestore también se cobra por uso y no requiere administrar servidores. Si el código escribe sus errores en la salida de error estándar, Cloud Logging los recibe y Error Reporting los agrupa sin cambiar nada más. DICCIONARIO: https://cloud.google.com/run/docs/about-instance-autoscaling y https://cloud.google.com/error-reporting/docs/setup/cloud-run. Una VM en un grupo administrado sigue cobrando aunque no haya tráfico."
         },
         {
-          "titulo": "3. Datos",
-          "color": "#FBBC04",
-          "vinetas": [
-            "Modelo y consistencia.",
-            "Sin conexión, escala, analítica."
+          "tipo": "concepto_visual",
+          "id": "c09-internal-app",
+          "subtema": "Patrón 2",
+          "titular": "Una app interna con Google Workspace se protege con [[IAP]] sin programar login",
+          "visual": {
+            "flujo": {
+              "ejemplo": "App interna para empleados autenticados con Google Workspace",
+              "nodos": [
+                {
+                  "texto": "Cloud Run",
+                  "icono": "rocket_launch",
+                  "color": "blue",
+                  "nota": "Publica la app sin servidores."
+                },
+                {
+                  "texto": "Activa IAP",
+                  "icono": "login",
+                  "color": "green",
+                  "nota": "Exige sesión antes de entrar."
+                },
+                {
+                  "texto": "Web accessor",
+                  "icono": "badge",
+                  "color": "yellow",
+                  "nota": "Da permiso httpsResourceAccessor."
+                },
+                {
+                  "texto": "Workspace",
+                  "icono": "password",
+                  "color": "red",
+                  "nota": "Valida cuentas sin clave propia."
+                }
+              ]
+            }
+          },
+          "hallazgo": "httpsResourceAccessor abre apps web y tunnelResourceAccessor abre túneles.",
+          "notas": "ESCENARIO: compara con el guardia en la entrada que valida tu credencial corporativa antes de abrir paso a Cloud Run. DICCIONARIO: Documentación: https://cloud.google.com/iap/docs/concepts-overview"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c09-pred-1",
+          "pasada": 2,
+          "subtema": "Predice",
+          "titular": "Una app interna de Workspace quiere [[costo mínimo]] sin tráfico. ¿Qué eliges?",
+          "consigna": "Aplica el método de cuatro pasos antes de avanzar.",
+          "opciones": [
+            {
+              "texto": "VMs en grupo administrado con tabla de claves"
+            },
+            {
+              "texto": "Cloud Run con IAP y rol httpsResourceAccessor",
+              "correcta": true
+            },
+            {
+              "texto": "Cloud Run con IAP y rol tunnelResourceAccessor"
+            }
           ],
-          "icono": "database"
+          "explicacion": "Cloud Run escala a cero e IAP valida con Google Workspace usando httpsResourceAccessor. Las VMs cobran paradas y tunnelResourceAccessor abre túneles.",
+          "notas": "ESCENARIO: pide responder en voz alta aplicando el orden del método antes de hacer clic. Clic 1 marca la alternativa correcta y clic 2 muestra por qué caen las otras dos. Una app interna con Workspace funciona como una oficina con credencial corporativa en la entrada: no fabricas llaves propias ni pagas por luces encendidas de noche. DICCIONARIO: en preguntas mixtas basta que una pieza falle (como el rol tunnelResourceAccessor en vez de httpsResourceAccessor o pagar VMs ociosas) para descartar toda la opción. Documentación: https://cloud.google.com/iap/docs/concepts-overview"
+        }
+      ]
+    },
+    {
+      "titulo": "Perímetro, Terraform y móvil",
+      "icono": "security",
+      "meta": "Proteger datos personales, automatizar con Terraform y operar sin conexión",
+      "pasada": 2,
+      "notas": "MAPA: segundo bloque del repaso integrador. Cubres cómo encerrar datos personales en un perímetro privado, automatizar infraestructura versionada con Terraform y sincronizar datos móviles sin conexión.",
+      "laminas": [
+        {
+          "tipo": "concepto_visual",
+          "id": "c09-pii-perimeter",
+          "subtema": "Patrón 3",
+          "titular": "Los datos personales quedan dentro de un [[perímetro]] y sin IP pública",
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Dentro del perímetro",
+                  "color": "green",
+                  "icono": "shield",
+                  "pasos": [
+                    "Cloud SQL privado y bucket en VPC-SC",
+                    "Solo entra la cuenta del frontend",
+                    "Audit Logs registra cada lectura"
+                  ],
+                  "ejemplo": "Sin exposición pública a internet"
+                },
+                {
+                  "etiqueta": "Desde fuera",
+                  "color": "red",
+                  "icono": "close",
+                  "pasos": [
+                    "Acceso fuera del perímetro bloqueado",
+                    "Impide copiar datos a otro proyecto",
+                    "Ni credencial filtrada extrae PII"
+                  ],
+                  "ejemplo": "Frena fugas fuera del perímetro"
+                }
+              ]
+            }
+          },
+          "hallazgo": "VPC Service Controls une Cloud SQL y bucket.",
+          "notas": "ESCENARIO: contrasta gráficamente el tráfico permitido dentro del perímetro VPC-SC frente a un intento de exfiltración externo bloqueado. DICCIONARIO: Documentación: https://cloud.google.com/vpc-service-controls/docs/overview"
         },
         {
-          "titulo": "4. Acceso y operación",
-          "color": "#EA4335",
-          "vinetas": [
-            "Identidad con mínimo privilegio.",
-            "Logs y errores sin código extra."
+          "tipo": "hoja_de_ruta",
+          "id": "c09-iac-pipeline",
+          "subtema": "Patrón 4",
+          "titular": "Infraestructura versionada y serverless se logra con Git, Cloud Build y [[Terraform]]",
+          "fases": [
+            {
+              "fase": "Git",
+              "horizonte": "Paso 1",
+              "color_hex": "#4285F4",
+              "entregable": "Código e infraestructura en el mismo repositorio.",
+              "icono": "commit"
+            },
+            {
+              "fase": "Cloud Build",
+              "horizonte": "Paso 2",
+              "color_hex": "#34A853",
+              "entregable": "Cada cambio dispara el pipeline administrado.",
+              "icono": "construction"
+            },
+            {
+              "fase": "Terraform",
+              "horizonte": "Paso 3",
+              "color_hex": "#FBBC04",
+              "entregable": "Crea o actualiza la infraestructura auditable.",
+              "icono": "account_tree"
+            },
+            {
+              "fase": "Serverless",
+              "horizonte": "Paso 4",
+              "color_hex": "#EA4335",
+              "entregable": "Despliega en Cloud Run o Cloud Run functions.",
+              "icono": "rocket_launch"
+            }
           ],
-          "icono": "shield_lock"
+          "notas": "ESCENARIO: versionado y auditable significa que cada cambio de infraestructura queda en el historial de Git, con autor y fecha. Comandos gcloud ejecutados a mano no dejan ese rastro. Jenkins en una VM funciona, pero no es un servicio administrado por Google. DICCIONARIO: https://cloud.google.com/docs/terraform/resource-management/managing-infrastructure-as-code. Deployment Manager fue la herramienta anterior de Google para infraestructura como código y hoy Google recomienda Terraform o Infrastructure Manager."
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c09-mobile-offline",
+          "subtema": "Patrón 5",
+          "titular": "Una app móvil sin conexión pide Firestore nativo y un rol que [[escriba]]",
+          "idea_clave": {
+            "etiqueta": "Clave",
+            "texto": "Un backend que enriquece datos necesita leer y escribir, no solo ver."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Datos",
+              "titulo": "Firestore modo nativo",
+              "detalle": "Documentos jerárquicos y sincronización sin conexión.",
+              "icono": "smartphone"
+            },
+            {
+              "etiqueta": "Escala",
+              "titulo": "Sin servidores",
+              "detalle": "Crece con los usuarios sin administrar nodos.",
+              "icono": "trending_up"
+            },
+            {
+              "etiqueta": "Identidad",
+              "titulo": "roles/datastore.user",
+              "detalle": "Lectura y escritura para la cuenta de servicio.",
+              "icono": "badge"
+            },
+            {
+              "etiqueta": "Descartar",
+              "titulo": "Roles viewer",
+              "detalle": "Solo leen, el backend no podría enriquecer.",
+              "icono": "close"
+            }
+          ],
+          "notas": "ESCENARIO: la sincronización sin conexión es una función de los SDK móviles de Firestore en modo nativo, el modo Datastore no la ofrece. El rol de Firestore para leer y escribir se llama roles/datastore.user por razones históricas. DICCIONARIO: https://firebase.google.com/docs/firestore/manage-data/enable-offline y https://cloud.google.com/firestore/docs/security/iam."
         }
-      ],
-      "notas": "ESCENARIO: en las preguntas mixtas cada alternativa mezcla varias decisiones, por ejemplo un lenguaje, una base de datos y una plataforma. Basta con que una de esas piezas viole un requisito para descartar la opción completa. Por eso conviene decidir en orden y descartar apenas una pieza falla. DICCIONARIO: los capítulos 3, 4, 6, 7 y 8 de este mazo explican cada decisión por separado."
-    },
-    {
-      "tipo": "arquitectura",
-      "id": "c09-serverless-stack",
-      "subtema": "Patrón 1",
-      "titular": "Tráfico impredecible y costo mínimo llevan a [[Cloud Run]] con Firestore",
-      "servicios_2026": [
-        {
-          "servicio": "Cloud Build",
-          "funcion_cotidiana": "Construye el contenedor",
-          "icon_type": "category",
-          "icon_id": "devops",
-          "zona": "1. Construir"
-        },
-        {
-          "servicio": "Artifact Registry",
-          "funcion_cotidiana": "Guarda la imagen",
-          "icon_type": "category",
-          "icon_id": "containers",
-          "zona": "1. Construir"
-        },
-        {
-          "servicio": "Cloud Run",
-          "funcion_cotidiana": "Escala de cero a miles",
-          "icon_type": "core",
-          "icon_id": "cloud-run",
-          "zona": "2. Ejecutar"
-        },
-        {
-          "servicio": "Firestore",
-          "funcion_cotidiana": "Base sin servidores",
-          "icon_type": "category",
-          "icon_id": "databases",
-          "zona": "2. Ejecutar"
-        },
-        {
-          "servicio": "Cloud Logging",
-          "funcion_cotidiana": "Recibe la salida de errores",
-          "icon_type": "category",
-          "icon_id": "management-tools",
-          "zona": "3. Operar"
-        },
-        {
-          "servicio": "Error Reporting",
-          "funcion_cotidiana": "Agrupa los errores",
-          "icon_type": "category",
-          "icon_id": "management-tools",
-          "zona": "3. Operar"
-        }
-      ],
-      "resumen": "Sin tráfico no hay instancias ni costo de ejecución, y los errores llegan a [[Error Reporting]] desde la salida estándar.",
-      "notas": "ESCENARIO: es el patrón que más se repite. Cloud Run escala a cero cuando no hay solicitudes, Firestore también se cobra por uso y no requiere administrar servidores. Si el código escribe sus errores en la salida de error estándar, Cloud Logging los recibe y Error Reporting los agrupa sin cambiar nada más. DICCIONARIO: https://cloud.google.com/run/docs/about-instance-autoscaling y https://cloud.google.com/error-reporting/docs/setup/cloud-run. Una VM en un grupo administrado sigue cobrando aunque no haya tráfico."
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c09-internal-app",
-      "subtema": "Patrón 2",
-      "titular": "Una app interna con Google Workspace se protege con [[IAP]] sin programar login",
-      "visual": {
-        "imagen": "assets/photos/collected/unsplash-a-close-up-of-a-padlock-on-a-door.jpg"
-      },
-      "pasos": [
-        {
-          "titulo": "Despliega sin servidores",
-          "detalle": "La app corre en Cloud Run o detrás de un balanceador.",
-          "icono": "rocket_launch"
-        },
-        {
-          "titulo": "Activa IAP",
-          "detalle": "Google pide iniciar sesión antes de llegar a la app.",
-          "icono": "login"
-        },
-        {
-          "titulo": "Da el rol correcto",
-          "detalle": "roles/iap.httpsResourceAccessor para entrar a la web.",
-          "icono": "badge"
-        },
-        {
-          "titulo": "No guardes contraseñas",
-          "detalle": "La identidad la valida Workspace, no tu base.",
-          "icono": "password"
-        }
-      ],
-      "hallazgo": "httpsResourceAccessor abre aplicaciones web y tunnelResourceAccessor abre túneles a máquinas.",
-      "notas": "ESCENARIO: compara con el guardia de un edificio que revisa la credencial en la puerta. IAP hace eso con la cuenta de Google de cada persona, así la aplicación no necesita pantalla de login propia ni tabla de contraseñas. DICCIONARIO: https://cloud.google.com/iap/docs/concepts-overview. El rol IAP-secured Web App User es roles/iap.httpsResourceAccessor. El rol IAP-secured Tunnel User es roles/iap.tunnelResourceAccessor y sirve para SSH o TCP, no para web."
-    },
-    {
-      "tipo": "capas",
-      "id": "c09-pii-perimeter",
-      "subtema": "Patrón 3",
-      "titular": "Los datos personales quedan dentro de un [[perímetro]] y sin IP pública",
-      "capas": [
-        {
-          "titulo": "Red privada",
-          "icon_type": "legacy",
-          "icon_id": "cloud_armor",
-          "detalle": "Cloud SQL con IP privada, sin exposición a internet."
-        },
-        {
-          "titulo": "Perímetro de servicios",
-          "icon_type": "legacy",
-          "icon_id": "security_command_center",
-          "detalle": "VPC Service Controls con Cloud SQL y el bucket juntos."
-        },
-        {
-          "titulo": "Identidad",
-          "icon_type": "legacy",
-          "icon_id": "identity_and_access_management",
-          "detalle": "Solo la cuenta de servicio del frontend accede."
-        },
-        {
-          "titulo": "Auditoría",
-          "icon_type": "legacy",
-          "icon_id": "cloud_audit_logs",
-          "detalle": "Cloud Audit Logs registra cada lectura."
-        }
-      ],
-      "notas": "ESCENARIO: las reglas de firewall y los permisos IAM controlan quién entra, pero no impiden que alguien con acceso copie datos hacia otro proyecto. VPC Service Controls agrega un perímetro: los servicios de adentro solo se comunican entre sí y bloquean la salida de datos. Si la base y el bucket quedan en perímetros distintos, la aplicación no podría usar ambos juntos. DICCIONARIO: https://cloud.google.com/vpc-service-controls/docs/overview y https://cloud.google.com/sql/docs/mysql/private-ip."
-    },
-    {
-      "tipo": "hoja_de_ruta",
-      "id": "c09-iac-pipeline",
-      "subtema": "Patrón 4",
-      "titular": "Infraestructura versionada y serverless se logra con Git, Cloud Build y [[Terraform]]",
-      "fases": [
-        {
-          "fase": "Git",
-          "horizonte": "Paso 1",
-          "color_hex": "#4285F4",
-          "entregable": "Código e infraestructura en el mismo repositorio.",
-          "icono": "commit"
-        },
-        {
-          "fase": "Cloud Build",
-          "horizonte": "Paso 2",
-          "color_hex": "#34A853",
-          "entregable": "Cada cambio dispara el pipeline administrado.",
-          "icono": "construction"
-        },
-        {
-          "fase": "Terraform",
-          "horizonte": "Paso 3",
-          "color_hex": "#FBBC04",
-          "entregable": "Crea o actualiza la infraestructura auditable.",
-          "icono": "account_tree"
-        },
-        {
-          "fase": "Serverless",
-          "horizonte": "Paso 4",
-          "color_hex": "#EA4335",
-          "entregable": "Despliega en Cloud Run o Cloud Run functions.",
-          "icono": "rocket_launch"
-        }
-      ],
-      "notas": "ESCENARIO: versionado y auditable significa que cada cambio de infraestructura queda en el historial de Git, con autor y fecha. Comandos gcloud ejecutados a mano no dejan ese rastro. Jenkins en una VM funciona, pero no es un servicio administrado por Google. DICCIONARIO: https://cloud.google.com/docs/terraform/resource-management/managing-infrastructure-as-code. Deployment Manager fue la herramienta anterior de Google para infraestructura como código y hoy Google recomienda Terraform o Infrastructure Manager."
-    },
-    {
-      "tipo": "tarjetas",
-      "id": "c09-mobile-offline",
-      "subtema": "Patrón 5",
-      "titular": "Una app móvil sin conexión pide Firestore nativo y un rol que [[escriba]]",
-      "idea_clave": {
-        "etiqueta": "Clave",
-        "texto": "Un backend que enriquece datos necesita leer y escribir, no solo ver."
-      },
-      "tarjetas": [
-        {
-          "etiqueta": "Datos",
-          "titulo": "Firestore modo nativo",
-          "detalle": "Documentos jerárquicos y sincronización sin conexión.",
-          "icono": "smartphone"
-        },
-        {
-          "etiqueta": "Escala",
-          "titulo": "Sin servidores",
-          "detalle": "Crece con los usuarios sin administrar nodos.",
-          "icono": "trending_up"
-        },
-        {
-          "etiqueta": "Identidad",
-          "titulo": "roles/datastore.user",
-          "detalle": "Lectura y escritura para la cuenta de servicio.",
-          "icono": "badge"
-        },
-        {
-          "etiqueta": "Descartar",
-          "titulo": "Roles viewer",
-          "detalle": "Solo leen, el backend no podría enriquecer.",
-          "icono": "close"
-        }
-      ],
-      "notas": "ESCENARIO: la sincronización sin conexión es una función de los SDK móviles de Firestore en modo nativo, el modo Datastore no la ofrece. El rol de Firestore para leer y escribir se llama roles/datastore.user por razones históricas. DICCIONARIO: https://firebase.google.com/docs/firestore/manage-data/enable-offline y https://cloud.google.com/firestore/docs/security/iam."
+      ]
     }
   ],
   "quiz": [
     {
       "numero": 95,
       "titular": "¿Qué combinación escala a cero con el menor costo?",
+      "resumen": "Una aplicación web sin estado recibe tráfico impredecible con días sin visitas y picos altos, y requiere escalado automático al mínimo costo.",
+      "claves": [
+        "no traffic on some days",
+        "automatically scale up and down",
+        "minimize the cost"
+      ],
       "respuesta": [
         "A"
       ],
@@ -282,6 +326,12 @@
     {
       "numero": 322,
       "titular": "¿Cómo migras un servicio diurno y ves sus errores con poco esfuerzo?",
+      "resumen": "Migras un contenedor Python 3 con tráfico diurno y nulo nocturno para ver errores en Error Reporting al mínimo costo y esfuerzo.",
+      "claves": [
+        "no traffic at night",
+        "Error Reporting",
+        "minimize the cost and effort"
+      ],
       "respuesta": [
         "A"
       ],
@@ -292,21 +342,14 @@
       "notas": "Combina ejecución y observabilidad. Destaca que Error Reporting lee los logs, no archivos en Cloud Storage."
     },
     {
-      "numero": 266,
-      "titular": "¿Cómo despliegas un microservicio C++ sin administrar infraestructura?",
-      "respuesta": [
-        "B"
-      ],
-      "explicacion": "El código es C++ con bibliotecas propias y no se quiere mantener infraestructura. Cloud Build construye la imagen con esas bibliotecas y [[Cloud Run]] la ejecuta sin servidores que administrar. Cloud Functions no ofrece C++ como lenguaje, y una VM con Container-Optimized OS o GKE Standard obligan a operar máquinas o nodos.",
-      "referencias": [
-        "c09-serverless-stack",
-        "c09-iac-pipeline"
-      ],
-      "notas": "Combina construcción de contenedores y elección de plataforma. Cloud Functions hoy se llama Cloud Run functions."
-    },
-    {
       "numero": 373,
       "titular": "Variante: ¿dónde corre un microservicio C++ con bibliotecas propias?",
+      "resumen": "Despliegas un microservicio C++ en contenedor con bibliotecas propias del equipo y buscando minimizar el mantenimiento de la infraestructura.",
+      "claves": [
+        "using C++",
+        "custom software libraries",
+        "minimize maintenance"
+      ],
       "respuesta": [
         "B"
       ],
@@ -319,11 +362,17 @@
     {
       "numero": 293,
       "titular": "Elige dos pasos para una app interna con Workspace y poca operación",
+      "resumen": "Una aplicación web escalable para usuarios internos de Google Workspace necesita autenticación nativa y mínimo esfuerzo de gestión de infraestructura.",
+      "claves": [
+        "internal users",
+        "Google Workspace",
+        "minimize infrastructure management effort"
+      ],
       "respuesta": [
         "B",
         "D"
       ],
-      "explicacion": "Pide autenticar usuarios de Workspace y minimizar la administración. Cloud Run quita servidores y [[IAP]] valida la identidad de Google antes de llegar a la app. El rol que abre aplicaciones web es roles/iap.httpsResourceAccessor. tunnelResourceAccessor sirve para túneles a máquinas, una VM suma operación y una tabla de contraseñas propia es inseguro y laborioso.",
+      "explicacion": "Pide autenticar usuarios de Workspace y minimizar la administración. Cloud Run quita servidores e [[IAP]] valida la identidad de Google antes de llegar a la app. El rol que abre aplicaciones web es roles/iap.httpsResourceAccessor. tunnelResourceAccessor sirve para túneles a máquinas, una VM suma operación y una tabla de contraseñas propia es inseguro y laborioso.",
       "referencias": [
         "c09-internal-app"
       ],
@@ -332,6 +381,12 @@
     {
       "numero": 161,
       "titular": "¿Qué base y qué rol usa una app móvil que trabaja sin conexión?",
+      "resumen": "Una app móvil guarda datos jerárquicos, sincroniza cambios tras trabajar sin conexión y un backend con cuenta de servicio enriquece esos datos.",
+      "claves": [
+        "hierarchical data structures",
+        "working offline to sync changes",
+        "backend service will enrich the data"
+      ],
       "respuesta": [
         "C"
       ],
@@ -344,6 +399,12 @@
     {
       "numero": 181,
       "titular": "¿Cómo proteges datos personales en Cloud SQL y Cloud Storage?",
+      "resumen": "Una aplicación financiera en Compute Engine guarda datos con PII en Cloud SQL y un bucket de Cloud Storage, y debes protegerlos.",
+      "claves": [
+        "Cloud SQL and one Cloud Storage bucket",
+        "containing PII",
+        "secure the PII data"
+      ],
       "respuesta": [
         "C"
       ],
@@ -356,6 +417,12 @@
     {
       "numero": 114,
       "titular": "¿Qué arquitectura deja la infraestructura versionada y serverless?",
+      "resumen": "Una nueva aplicación exige infraestructura versionada y auditable, máximo uso de servicios administrados por Google y ejecución en plataforma sin servidores.",
+      "claves": [
+        "versioned and auditable",
+        "Google-managed services",
+        "serverless compute platform"
+      ],
       "respuesta": [
         "A"
       ],

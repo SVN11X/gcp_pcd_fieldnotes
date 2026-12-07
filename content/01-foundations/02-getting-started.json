@@ -1,576 +1,1345 @@
 {
   "notas_portadilla": "Este capítulo corresponde al módulo 2 del curso oficial: cómo tu código y tus manos llegan a Google Cloud. Primero vemos las APIs, que son la puerta de cada servicio. Después el SDK con la herramienta gcloud, las bibliotecas cliente, Cloud Shell, Cloud Code, los emuladores y Cloud Workstations. Piensa en una caja de herramientas: cada pieza sirve para un momento distinto, y el examen pregunta cuál elegir según el escenario.",
   "terminos": [
-    {"termino": "SDK", "definicion": "Kit de desarrollo con herramientas y bibliotecas para usar un producto."},
-    {"termino": "REST", "definicion": "Estilo de API que usa solicitudes web comunes y mensajes legibles."},
-    {"termino": "gRPC", "definicion": "Protocolo de Google para llamar a servicios con mensajes binarios compactos."},
-    {"termino": "gcloud", "definicion": "Comando principal de la CLI de Google Cloud para gestionar recursos."},
-    {"termino": "bq", "definicion": "Herramienta de línea de comandos para consultas y datos de BigQuery."},
-    {"termino": "kubectl", "definicion": "Herramienta de línea de comandos para manejar clústeres de Kubernetes."},
-    {"termino": "Kubernetes", "definicion": "Sistema que organiza y mantiene aplicaciones en contenedores."},
-    {"termino": "Terraform", "definicion": "Herramienta que crea infraestructura a partir de archivos de texto."},
-    {"termino": "bucket", "definicion": "Contenedor de objetos y archivos dentro de Cloud Storage."},
-    {"termino": "IDE", "definicion": "Editor de código con herramientas para escribir, probar y depurar."},
-    {"termino": "YAML", "definicion": "Formato de texto para archivos de configuración, usado en Kubernetes."},
-    {"termino": "GKE", "definicion": "Google Kubernetes Engine, servicio gestionado de clústeres Kubernetes."},
-    {"termino": "SSH", "definicion": "Conexión segura para entrar a otra máquina desde la terminal."},
-    {"termino": "fields", "definicion": "Parámetro de una API que limita la respuesta a las propiedades pedidas."}
+    {
+      "termino": "SDK",
+      "definicion": "Kit de desarrollo con herramientas y bibliotecas para usar un producto."
+    },
+    {
+      "termino": "gcloud",
+      "definicion": "Comando principal de la CLI de Google Cloud para gestionar recursos."
+    },
+    {
+      "termino": "bq",
+      "definicion": "Herramienta de línea de comandos para consultas y datos de BigQuery."
+    },
+    {
+      "termino": "kubectl",
+      "definicion": "Herramienta de línea de comandos para manejar clústeres de Kubernetes."
+    },
+    {
+      "termino": "Terraform",
+      "definicion": "Herramienta que crea infraestructura a partir de archivos de texto."
+    },
+    {
+      "termino": "bucket",
+      "definicion": "Contenedor de objetos y archivos dentro de Cloud Storage."
+    },
+    {
+      "termino": "IDE",
+      "definicion": "Editor de código con herramientas para escribir, probar y depurar."
+    },
+    {
+      "termino": "YAML",
+      "definicion": "Formato de texto para archivos de configuración, usado en Kubernetes."
+    },
+    {
+      "termino": "SSH",
+      "definicion": "Conexión segura para entrar a otra máquina desde la terminal."
+    },
+    {
+      "termino": "fields",
+      "definicion": "Parámetro de una API que limita la respuesta a las propiedades pedidas."
+    },
+    {
+      "termino": "script",
+      "definicion": "Archivo de comandos que se ejecuta de forma automática."
+    },
+    {
+      "termino": "cURL",
+      "definicion": "Programa de línea de comandos para hacer peticiones HTTP."
+    }
   ],
-  "laminas": [
+  "bloques": [
     {
-      "tipo": "kpi_heroe",
-      "id": "c02-three-doors",
-      "subtema": "Panorama",
-      "titular": "Tu código llega a Google Cloud por [[APIs]], y todo lo demás las usa",
-      "pregunta": "¿Qué herramienta conviene en cada momento del desarrollo?",
-      "kpis": [
-        {"valor": "2 formatos", "etiqueta": "Cómo se llama una API", "evidencia": "REST con JSON o gRPC", "color": "azul"},
-        {"valor": "2 grupos", "etiqueta": "Piezas del SDK", "evidencia": "Herramientas CLI y bibliotecas cliente", "color": "verde"},
-        {"valor": "8 lenguajes", "etiqueta": "Bibliotecas cliente", "evidencia": "Python, Node.js, Java, Go y más", "color": "oscuro"}
-      ],
-      "notas": "ESCENARIO: imagina un restaurante. Las APIs son la ventanilla de la cocina, y todo pedido pasa por ella, sea que lo hagas a mano, con el mesero o con una tablet. Clic 1: las APIs se llaman con REST y JSON o con gRPC. Clic 2: el SDK ofrece herramientas de línea de comandos y bibliotecas. Clic 3: hay bibliotecas oficiales para ocho lenguajes. DICCIONARIO: el SDK de Google Cloud agrupa gcloud, bq y las bibliotecas cliente, y todas hablan con las mismas Cloud APIs. Consola, gcloud y bibliotecas terminan en una llamada a una API. Documentación: https://cloud.google.com/apis/docs/overview"
+      "titulo": "APIs y credenciales",
+      "icono": "api",
+      "meta": "Habilitar servicios, elegir REST o gRPC y autenticar llamadas",
+      "pasada": 1,
+      "notas": "ESCENARIO: este primer bloque explica la puerta de entrada a Google Cloud. Todas las herramientas y programas terminan llamando a una API que hay que activar y autenticar por proyecto. DICCIONARIO: cubre Cloud APIs, REST con JSON frente a gRPC, gcloud services enable y credenciales predeterminadas. Documentación: https://cloud.google.com/apis/docs/overview",
+      "laminas": [
+        {
+          "tipo": "kpi_heroe",
+          "id": "c02-three-doors",
+          "subtema": "Panorama",
+          "pasada": 1,
+          "titular": "Tu código llega a Google Cloud por [[APIs]], y todo lo demás las usa",
+          "pregunta": "¿Qué herramienta conviene en cada momento del desarrollo?",
+          "kpis": [
+            {
+              "valor": "2 formatos",
+              "etiqueta": "Cómo se llama una API",
+              "evidencia": "REST con JSON o gRPC",
+              "color": "azul"
+            },
+            {
+              "valor": "2 grupos",
+              "etiqueta": "Piezas del SDK",
+              "evidencia": "Herramientas CLI y bibliotecas cliente",
+              "color": "verde"
+            },
+            {
+              "valor": "8 lenguajes",
+              "etiqueta": "Bibliotecas cliente",
+              "evidencia": "Python, Node.js, Java, Go y más",
+              "color": "oscuro"
+            }
+          ],
+          "notas": "ESCENARIO: imagina un restaurante. Las APIs son la ventanilla de la cocina, y todo pedido pasa por ella, sea que lo hagas a mano, con el mesero o con una tablet. Clic 1: las APIs se llaman con REST y JSON o con gRPC. Clic 2: el SDK ofrece herramientas de línea de comandos y bibliotecas. Clic 3: hay bibliotecas oficiales para ocho lenguajes. DICCIONARIO: el SDK de Google Cloud agrupa gcloud, bq y las bibliotecas cliente, y todas hablan con las mismas Cloud APIs. Consola, gcloud y bibliotecas terminan en una llamada a una API. Documentación: https://cloud.google.com/apis/docs/overview"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-cloud-apis",
+          "subtema": "Cloud APIs",
+          "pasada": 1,
+          "titular": "Una [[API]] de Google Cloud es la puerta que usa tu aplicación",
+          "visual": {
+            "flujo": {
+              "ejemplo": "Bookshelf llama a las APIs de Cloud Storage y Firestore usando HTTPS o gRPC",
+              "nodos": [
+                {
+                  "texto": "App envía llamada",
+                  "icono": "send",
+                  "color": "blue",
+                  "nota": "Envía petición JSON o gRPC al endpoint."
+                },
+                {
+                  "texto": "Google valida",
+                  "icono": "key",
+                  "color": "yellow",
+                  "nota": "Comprueba API habilitada y credenciales."
+                },
+                {
+                  "texto": "Servicio responde",
+                  "icono": "task_alt",
+                  "color": "green",
+                  "nota": "Ejecuta la acción y devuelve datos."
+                }
+              ]
+            }
+          },
+          "hallazgo": "cada servicio, desde almacenamiento hasta ML, se usa llamando a su API.",
+          "notas": "ESCENARIO: una API es como el mostrador de un banco. Tú no entras a la bóveda, envías la petición y Google valida tus credenciales antes de responder. DICCIONARIO: Documentación: https://cloud.google.com/apis/docs/overview"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c02-rest-vs-grpc",
+          "subtema": "Cloud APIs",
+          "pasada": 1,
+          "titular": "[[REST]] con JSON se lee fácil y [[gRPC]] viaja más compacto",
+          "encabezados": [
+            "Aspecto",
+            "REST con JSON",
+            "gRPC"
+          ],
+          "col_destacada": 2,
+          "filas": [
+            [
+              "Mensaje",
+              "Texto JSON legible",
+              "Binario eficiente"
+            ],
+            [
+              "Transporte",
+              "Solicitudes HTTP comunes",
+              "Llamada a procedimiento remoto"
+            ],
+            [
+              "Uso típico",
+              "Pruebas manuales y scripts simples",
+              "Muchas llamadas entre servicios"
+            ],
+            [
+              "Con bibliotecas",
+              "Funciona como opción básica",
+              "Muchas lo usan solas"
+            ]
+          ],
+          "notas": "ESCENARIO: REST es mandar una carta escrita en español claro, cualquiera la lee. gRPC es mandar un mensaje en código compacto, más rápido pero que se lee con la herramienta adecuada. Clic 1: formato del mensaje. Clic 2: transporte. Clic 3: cuándo conviene cada uno. Clic 4: las bibliotecas cliente suelen elegir gRPC automáticamente. DICCIONARIO: gRPC es un framework de código abierto de llamadas a procedimiento remoto con estructura de solicitud binaria. No tienes que elegir a mano, pero el examen espera que reconozcas ambos formatos. Documentación: https://cloud.google.com/apis/docs/overview"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-enable-apis",
+          "subtema": "Cloud APIs",
+          "pasada": 1,
+          "titular": "Antes de usar un servicio debes [[habilitar]] su API en el proyecto",
+          "visual": {
+            "titulo": "Cloud Shell",
+            "terminal": [
+              "# 1. Elige el proyecto",
+              "gcloud config set project mi-proyecto",
+              "# 2. Habilita la API de Pub/Sub",
+              "gcloud services enable pubsub.googleapis.com",
+              "# 3. Comprueba las APIs activas",
+              "gcloud services list --enabled"
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Elige el proyecto",
+              "detalle": "Las APIs se activan por proyecto.",
+              "icono": "dataset"
+            },
+            {
+              "titulo": "Habilita la API",
+              "detalle": "Cada servicio tiene su nombre en googleapis.com.",
+              "icono": "verified"
+            },
+            {
+              "titulo": "Comprueba",
+              "detalle": "La lista muestra qué APIs puede llamar tu app.",
+              "icono": "fact_check"
+            }
+          ],
+          "hallazgo": "un error de API no habilitada se corrige activándola en el proyecto.",
+          "notas": "ESCENARIO: habilitar una API es como activar una línea telefónica. El teléfono existe, pero no suena hasta que la contratas. Clic 1: fija el proyecto, porque el interruptor es por proyecto. Clic 2: gcloud services enable activa el servicio. Clic 3: services list --enabled confirma el resultado. DICCIONARIO: también puedes habilitar APIs desde la consola en APIs y servicios, y Cloud Code permite gestionarlas desde el IDE. Si una llamada devuelve que la API no está habilitada, activa la del servicio en ese proyecto. Documentación: https://cloud.google.com/service-usage/docs/enable-disable"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c02-pred-1",
+          "subtema": "Comprueba tu intuición",
+          "pasada": 1,
+          "titular": "Ya habilitaste la API, pero tu app llama [[sin credenciales]]. ¿Qué ocurre?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {
+              "texto": "La llamada entra si viene desde tu proyecto"
+            },
+            {
+              "texto": "Google rechaza la llamada antes de ejecutarla",
+              "correcta": true
+            },
+            {
+              "texto": "Google asigna una cuenta temporal al servicio"
+            }
+          ],
+          "explicacion": "Toda solicitud a una API de Google Cloud requiere credenciales válidas para confirmar qué identidad llama y si tiene permiso en el proyecto.",
+          "notas": "ESCENARIO: da diez segundos para pensar antes de mostrar la lámina siguiente. Muchos principiantes creen que activar la API basta, pero activar solo abre el servicio en el proyecto y no reemplaza la identidad. Primer clic: marca la respuesta. Segundo clic: explica por qué se valida quién llama. DICCIONARIO: toda llamada a las Cloud APIs pasa por autenticación y autorización antes de ejecutarse, tema que introduce la siguiente lámina. Documentación: https://cloud.google.com/apis/docs/overview"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c02-credentials",
+          "subtema": "Autenticación",
+          "pasada": 1,
+          "titular": "Cada llamada lleva [[credenciales]] y Google las valida primero",
+          "idea_clave": {
+            "etiqueta": "Idea clave",
+            "texto": "Tu aplicación corre con una identidad, normalmente una cuenta de servicio."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Para ti",
+              "titulo": "Cuenta de usuario",
+              "detalle": "Entras con tu correo cuando trabajas desde la terminal.",
+              "color_hex": "#4285F4",
+              "icono": "person"
+            },
+            {
+              "etiqueta": "Para tu app",
+              "titulo": "Cuenta de servicio",
+              "detalle": "Identidad propia del programa, con permisos acotados.",
+              "color_hex": "#34A853",
+              "icono": "smart_toy"
+            },
+            {
+              "etiqueta": "Automático",
+              "titulo": "Credenciales predeterminadas",
+              "detalle": "Las bibliotecas las buscan solas en el entorno.",
+              "color_hex": "#1A73E8",
+              "icono": "manage_accounts"
+            }
+          ],
+          "notas": "ESCENARIO: las credenciales son el carné de acceso de un edificio. Una persona usa su carné personal y el robot de limpieza tiene uno propio con acceso solo a ciertos pisos. Clic 1: tu cuenta de usuario, para trabajar a mano. Clic 2: la cuenta de servicio, para la aplicación. Clic 3: las credenciales predeterminadas de aplicación, que las bibliotecas encuentran sin que escribas llaves en el código. DICCIONARIO: en esta etapa basta con la idea general. Los detalles de IAM, cuentas de servicio y OAuth están en el capítulo de identidad y acceso. Documentación: https://cloud.google.com/docs/authentication/application-default-credentials"
+        }
+      ]
     },
     {
-      "tipo": "concepto_visual",
-      "id": "c02-cloud-apis",
-      "subtema": "Cloud APIs",
-      "titular": "Una [[API]] de Google Cloud es la puerta que usa tu aplicación",
-      "visual": {"imagen": "assets/photos/collected/unsplash-a-computer-screen-with-a-bunch-of-code-on-it.jpg"},
-      "pasos": [
-        {"titulo": "Solicitud", "detalle": "Tu app envía una llamada con JSON o gRPC.", "icono": "send"},
-        {"titulo": "Credenciales", "detalle": "Google valida que tu app puede entrar al proyecto.", "icono": "key"},
-        {"titulo": "Respuesta", "detalle": "El servicio ejecuta la acción y devuelve el resultado.", "icono": "task_alt"}
-      ],
-      "hallazgo": "cada servicio, desde almacenamiento hasta ML, se usa llamando a su API.",
-      "notas": "ESCENARIO: una API es como el mostrador de un banco. Tú no entras a la bóveda, pides en la ventanilla y el banco verifica quién eres. Clic 1: tu aplicación envía la solicitud. Clic 2: Google comprueba las credenciales y decide si esa identidad puede tocar tu proyecto. Clic 3: el servicio responde. DICCIONARIO: las Cloud APIs dan acceso a procesamiento, redes, almacenamiento y aprendizaje automático. Se pueden llamar con solicitudes HTTP con cuerpo JSON o con gRPC. Sin credenciales válidas la llamada falla. Documentación: https://cloud.google.com/apis/docs/overview"
+      "titulo": "SDK, CLI y bibliotecas",
+      "icono": "terminal",
+      "meta": "Usar gcloud CLI, bibliotecas cliente y almacenamiento",
+      "pasada": 1,
+      "notas": "ESCENARIO: este bloque presenta la caja de herramientas del SDK para operar Google Cloud desde la terminal o desde tu propio código. Primero ves gcloud, sus configuraciones y filtros, luego bq y las bibliotecas cliente oficiales. DICCIONARIO: incluye el patrón servicio recurso acción, la transición de gsutil a gcloud storage y la diferencia entre Cloud Client Libraries y API Client Libraries. Documentación: https://cloud.google.com/sdk/docs",
+      "laminas": [
+        {
+          "tipo": "arquitectura",
+          "id": "c02-sdk-map",
+          "subtema": "Google Cloud SDK",
+          "pasada": 1,
+          "titular": "El [[SDK]] reúne herramientas CLI y bibliotecas sobre las mismas APIs",
+          "servicios_2026": [
+            {
+              "servicio": "gcloud CLI",
+              "funcion_cotidiana": "Comandos para gestionar recursos",
+              "icon_type": "category",
+              "icon_id": "management-tools",
+              "zona": "1. Tus herramientas"
+            },
+            {
+              "servicio": "Client Libraries",
+              "funcion_cotidiana": "Código en tu lenguaje",
+              "icon_type": "category",
+              "icon_id": "developer-tools",
+              "zona": "1. Tus herramientas"
+            },
+            {
+              "servicio": "Cloud APIs",
+              "funcion_cotidiana": "Puerta común de servicios",
+              "icon_type": "category",
+              "icon_id": "integration-services",
+              "zona": "2. Puerta común"
+            },
+            {
+              "servicio": "Cloud Storage",
+              "funcion_cotidiana": "Archivos y objetos",
+              "icon_type": "core",
+              "icon_id": "cloud-storage",
+              "zona": "3. Servicios"
+            },
+            {
+              "servicio": "BigQuery",
+              "funcion_cotidiana": "Consultas analíticas",
+              "icon_type": "core",
+              "icon_id": "bigquery",
+              "zona": "3. Servicios"
+            },
+            {
+              "servicio": "Cloud Run",
+              "funcion_cotidiana": "Aplicaciones sin servidores",
+              "icon_type": "core",
+              "icon_id": "cloud-run",
+              "zona": "3. Servicios"
+            }
+          ],
+          "resumen": "La CLI y las bibliotecas llaman por debajo a las mismas [[Cloud APIs]].",
+          "notas": "ESCENARIO: piensa en dos entradas a un mismo edificio. Una es la puerta para quien escribe comandos y otra para quien escribe programas, pero ambas llevan a la misma recepción, las Cloud APIs. Clic 1: las dos herramientas del SDK. Clic 2: la puerta común. Clic 3: los servicios que están detrás. DICCIONARIO: el SDK de Google Cloud se descarga para Linux, macOS y Windows y se inicializa con gcloud init. Incluye herramientas de línea de comandos como gcloud, bq y kubectl, y el shell interactivo gcloud con autocompletado. Documentación: https://cloud.google.com/sdk/docs"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-gcloud-basics",
+          "subtema": "gcloud CLI",
+          "pasada": 1,
+          "titular": "[[gcloud]] envía tus credenciales y une varias llamadas en un comando",
+          "visual": {
+            "titulo": "Terminal",
+            "terminal": [
+              "# 1. Lista las VMs del proyecto",
+              "gcloud compute instances list",
+              "# 2. Revisa los componentes del SDK",
+              "gcloud components list",
+              "# 3. Instala y actualiza",
+              "gcloud components install kubectl",
+              "gcloud components update"
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Gestiona recursos",
+              "detalle": "Crea, lista y borra servicios desde la terminal.",
+              "icono": "terminal"
+            },
+            {
+              "titulo": "Revisa componentes",
+              "detalle": "Muestra si falta instalarlo o si tiene actualización.",
+              "icono": "checklist"
+            },
+            {
+              "titulo": "Instala y actualiza",
+              "detalle": "Añade piezas con install y sube de versión con update.",
+              "icono": "update"
+            }
+          ],
+          "hallazgo": "un comando puede reunir varias llamadas API y enviar tus credenciales solo.",
+          "notas": "ESCENARIO: gcloud es un mando a distancia universal. Presionas un botón y por detrás se envían varias señales con tu identidad. Clic 1: gcloud compute instances list muestra las VMs de Compute Engine del proyecto. Clic 2: components list describe cada componente. Clic 3: components install y components update instalan y actualizan. DICCIONARIO: la gcloud CLI automatiza el envío de credenciales y combina varias llamadas a la API cuando una tarea lo requiere. Con ella gestionas VMs o despliegas aplicaciones. Cada componente puede estar no instalado, con actualización o al día. Documentación: https://cloud.google.com/sdk/gcloud"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-gcloud-config",
+          "subtema": "gcloud CLI",
+          "pasada": 1,
+          "titular": "Las [[configuraciones]] guardan proyecto y región para no repetirlos",
+          "visual": {
+            "titulo": "Terminal",
+            "terminal": [
+              "# 1. Crea una configuración",
+              "gcloud config configurations create dev",
+              "# 2. Fija proyecto y región",
+              "gcloud config set project mi-proyecto-dev",
+              "gcloud config set compute/region us-central1",
+              "# 3. Revisa lo que quedó",
+              "gcloud config list"
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Una por entorno",
+              "detalle": "Separa dev, pruebas y producción con nombres claros.",
+              "icono": "layers"
+            },
+            {
+              "titulo": "Valores por defecto",
+              "detalle": "Proyecto, región y zona se guardan una vez.",
+              "icono": "tune"
+            },
+            {
+              "titulo": "Cambia rápido",
+              "detalle": "Activas otra configuración y listo.",
+              "icono": "swap_horiz"
+            }
+          ],
+          "hallazgo": "así evitas ejecutar un comando de desarrollo sobre el proyecto de producción.",
+          "notas": "ESCENARIO: una configuración es como un perfil de usuario en la tele. Cada persona guarda su idioma y su cuenta, y cambiar de perfil cambia todo de golpe. Clic 1: creas el perfil dev. Clic 2: guardas proyecto y región por defecto. Clic 3: cambias entre perfiles con gcloud config configurations activate. DICCIONARIO: comandos útiles son config set project, config set compute/region, config set compute/zone, config list y config configurations list. Cada llamada puede sobrescribir un valor con la opción --project o --region. Esto reduce errores de entorno. Documentación: https://cloud.google.com/sdk/docs/configurations"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c02-command-groups",
+          "subtema": "gcloud CLI",
+          "pasada": 1,
+          "titular": "Los comandos siguen el patrón [[servicio, recurso y acción]]",
+          "encabezados": [
+            "Grupo",
+            "Ejemplo",
+            "Sirve para"
+          ],
+          "col_destacada": 1,
+          "filas": [
+            [
+              "compute",
+              "gcloud compute instances list",
+              "VMs y discos"
+            ],
+            [
+              "storage",
+              "gcloud storage buckets list",
+              "Buckets y objetos"
+            ],
+            [
+              "run",
+              "gcloud run services list",
+              "Servicios de Cloud Run"
+            ],
+            [
+              "pubsub",
+              "gcloud pubsub topics list",
+              "Temas y suscripciones"
+            ],
+            [
+              "services",
+              "gcloud services list --enabled",
+              "APIs del proyecto"
+            ]
+          ],
+          "notas": "ESCENARIO: es como una frase corta, primero el sujeto, luego el objeto y al final el verbo. Compute es el sujeto, instances el objeto y list la acción. Clic 1 a 5: una fila por grupo. Una vez que ves el patrón, adivinas comandos que nunca usaste. DICCIONARIO: otros grupos comunes son gcloud iam, gcloud sql, gcloud container clusters y gcloud functions. Para ayuda usa gcloud help o la opción --help en cualquier nivel. El examen suele dar un comando casi completo y pide el grupo correcto, por ejemplo gcloud compute scp para copiar a una VM. Documentación: https://cloud.google.com/sdk/gcloud/reference"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c02-pred-2",
+          "subtema": "Comprueba tu intuición",
+          "pasada": 2,
+          "titular": "Un script debe listar VMs encendidas de una zona con [[gcloud]]. ¿Qué agregas?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {
+              "texto": "La opción --filter en el comando list",
+              "correcta": true
+            },
+            {
+              "texto": "Un ciclo en código para revisar cada fila"
+            },
+            {
+              "texto": "Una consulta directa a la base de datos"
+            }
+          ],
+          "explicacion": "Cada comando list de gcloud acepta la opción --filter para reducir resultados en la nube sin mantener filtros extra en tu script.",
+          "notas": "ESCENARIO: pide al grupo imaginar que el listado tiene cientos de recursos. Filtrar dentro del comando ahorra trabajo y errores. Primer clic: marca --filter. Segundo clic: explica por qué evita código extra. DICCIONARIO: el examen pregunta cómo limitar listados de Bigtable, Memorystore y Cloud SQL en un script usando gcloud, y la respuesta siempre aplica --filter en cada comando list. Documentación: https://cloud.google.com/sdk/gcloud/reference/topic/filters"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-filter-format",
+          "subtema": "gcloud CLI",
+          "pasada": 2,
+          "titular": "Con [[--filter]] y [[--format]] ves solo lo que importa",
+          "visual": {
+            "titulo": "Terminal",
+            "terminal": [
+              "# 1. Filtra las filas",
+              "gcloud compute instances list --filter=\"zone:us-central1-a status=RUNNING\"",
+              "# 2. Elige las columnas",
+              "gcloud compute instances list --format=\"table(name,zone,status)\"",
+              "# 3. Entrega solo valores o JSON",
+              "gcloud compute instances list --format=\"value(name)\""
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Filtra",
+              "detalle": "Reduce los resultados con una expresión.",
+              "icono": "rule"
+            },
+            {
+              "titulo": "Da formato",
+              "detalle": "Tabla, JSON, YAML o valores sueltos.",
+              "icono": "table_chart"
+            },
+            {
+              "titulo": "Úsalo en scripts",
+              "detalle": "Una opción por comando, sin procesar texto aparte.",
+              "icono": "code"
+            }
+          ],
+          "hallazgo": "para limitar un listado usa la opción filter de cada comando list.",
+          "notas": "ESCENARIO: --filter es el filtro de un buscador de viajes que oculta los vuelos caros. --format decide cómo se ve la lista. Clic 1: filtro por zona y estado. Clic 2: tabla con tres columnas. Clic 3: solo los nombres, ideal para pasarlos a otro comando. DICCIONARIO: --format acepta json, yaml, csv, table, value y otros. Una expresión de filtro usa operadores como igual, dos puntos para contiene, AND y OR. Si un script debe listar Bigtable, Memorystore y Cloud SQL con un filtro del usuario, ejecuta cada gcloud list con --filter. Documentación: https://cloud.google.com/sdk/gcloud/reference/topic/filters"
+        },
+        {
+          "tipo": "antes_despues",
+          "id": "c02-gcloud-storage-vs-gsutil",
+          "subtema": "Cloud Storage CLI",
+          "pasada": 2,
+          "titular": "[[gcloud storage]] reemplaza a gsutil, la herramienta heredada",
+          "criterios": [
+            {
+              "criterio": "Estado",
+              "actual": "gsutil, con mantenimiento mínimo",
+              "propuesta": "gcloud storage, CLI recomendada",
+              "delta": "Migra",
+              "delta_color": "azul"
+            },
+            {
+              "criterio": "Copiar archivos",
+              "actual": "gsutil cp archivo gs://bucket/",
+              "propuesta": "gcloud storage cp archivo gs://bucket/",
+              "delta": "Mismo resultado",
+              "delta_color": "verde"
+            },
+            {
+              "criterio": "Funciones nuevas",
+              "actual": "Sin soft delete ni managed folders",
+              "propuesta": "Las admite y optimiza la velocidad",
+              "delta": "Más moderno",
+              "delta_color": "verde"
+            },
+            {
+              "criterio": "Diagnóstico",
+              "actual": "gsutil perfdiag -o informe.json gs://bucket",
+              "propuesta": "Genera datos de rendimiento para soporte",
+              "delta": "Sigue vigente",
+              "delta_color": "amarillo"
+            }
+          ],
+          "notas": "ESCENARIO: gsutil es el teléfono fijo que sigue sonando y gcloud storage es el celular nuevo. Ambos llaman, pero el equipo de Google solo mejora el segundo. Clic 1: Google recomienda gcloud storage. Clic 2: copiar casi no cambia. Clic 3: las funciones nuevas solo llegan a gcloud storage. Clic 4: perfdiag mide rendimiento de descargas y su informe sirve al soporte. DICCIONARIO: las preguntas antiguas usan gsutil cp. Hoy responderías gcloud storage cp, con la misma estructura gs://BUCKET/OBJETO. Google anunció que después de marzo de 2027 gsutil dejará de venir en el paquete de la CLI y será una herramienta independiente que se instala con PyPI. Si un enunciado ofrece gsutil y un comando inventado como gcloud cp, elige gsutil, pero recuerda el nombre moderno. Documentación: https://cloud.google.com/storage/docs/gsutil-transition-to-gcloud"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-bq",
+          "subtema": "bq",
+          "pasada": 1,
+          "titular": "[[bq]] ejecuta consultas de BigQuery desde la terminal",
+          "visual": {
+            "titulo": "Terminal",
+            "terminal": [
+              "# 1. Lista los conjuntos de datos",
+              "bq ls",
+              "# 2. Cuenta las filas de un conjunto público",
+              "bq query --use_legacy_sql=false \"SELECT COUNT(*) FROM `bigquery-public-data.samples.shakespeare`\"",
+              "# 3. Crea un conjunto propio",
+              "bq mk mi_conjunto"
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Explora",
+              "detalle": "bq ls muestra los datos del proyecto.",
+              "icono": "search"
+            },
+            {
+              "titulo": "Consulta",
+              "detalle": "Su uso principal es correr consultas SQL.",
+              "icono": "query_stats"
+            },
+            {
+              "titulo": "Administra",
+              "detalle": "Crea y gestiona conjuntos de datos y tablas.",
+              "icono": "table_chart"
+            }
+          ],
+          "hallazgo": "gcloud gestiona la mayoría de servicios y bq se especializa en BigQuery.",
+          "notas": "ESCENARIO: gcloud es una navaja suiza y bq es el cuchillo del chef, hecho para una sola cosa. Clic 1: listas tus datos. Clic 2: consultas un conjunto público con las obras de Shakespeare y cuentas cuántas veces aparece una palabra. Clic 3: creas un conjunto propio. DICCIONARIO: BigQuery es el almacén de datos sin servidores y de bajo costo de Google Cloud. La opción --use_legacy_sql=false usa GoogleSQL. Las consultas pueden costar según los datos leídos, por eso conviene probarlas con tablas pequeñas o públicas. Documentación: https://cloud.google.com/bigquery/docs/bq-command-line-tool"
+        },
+        {
+          "tipo": "pilares",
+          "id": "c02-cli-toolbox",
+          "subtema": "Herramientas del SDK",
+          "pasada": 1,
+          "titular": "El SDK trae más herramientas que solo [[gcloud]]",
+          "columnas": [
+            {
+              "titulo": "gcloud",
+              "color": "#4285F4",
+              "vinetas": [
+                "Crea y gestiona recursos.",
+                "Instala los demás componentes."
+              ],
+              "icono": "terminal"
+            },
+            {
+              "titulo": "bq",
+              "color": "#34A853",
+              "vinetas": [
+                "Consultas de BigQuery.",
+                "Datos y tablas."
+              ],
+              "icono": "query_stats"
+            },
+            {
+              "titulo": "kubectl",
+              "color": "#FBBC04",
+              "vinetas": [
+                "Maneja clústeres Kubernetes.",
+                "Se instala con gcloud components."
+              ],
+              "icono": "deployed_code"
+            },
+            {
+              "titulo": "Terraform",
+              "color": "#EA4335",
+              "vinetas": [
+                "Crea infraestructura desde texto.",
+                "Repite entornos iguales."
+              ],
+              "icono": "construction"
+            }
+          ],
+          "notas": "ESCENARIO: una caja de herramientas con cuatro compartimentos. Clic 1: gcloud es la herramienta principal y también instala las otras. Clic 2: bq para BigQuery. Clic 3: kubectl para los clústeres de Kubernetes, que se instala con gcloud components install kubectl. Clic 4: Terraform para describir infraestructura en archivos y recrearla igual cada vez. DICCIONARIO: el curso también menciona emuladores locales de servicios como Firestore y Pub/Sub, que se ven más adelante. Todo esto se descarga junto con el SDK o por componentes. Documentación: https://cloud.google.com/sdk/docs/components"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-client-libraries",
+          "subtema": "Bibliotecas cliente",
+          "pasada": 1,
+          "titular": "Una [[biblioteca cliente]] resuelve autenticación y reintentos por ti",
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Llamada REST manual",
+                  "color": "yellow",
+                  "icono": "code",
+                  "pasos": [
+                    "Construyes URL y encabezados a mano",
+                    "Renuevas credenciales por tu cuenta",
+                    "Programas reintentos y parseo JSON"
+                  ],
+                  "ejemplo": "Más código repetitivo para mantener"
+                },
+                {
+                  "etiqueta": "Cloud Client Library",
+                  "color": "green",
+                  "icono": "extension",
+                  "pasos": [
+                    "Envuelve HTTP o gRPC nativamente",
+                    "Autentica sola y reintenta fallos",
+                    "Sigue el estilo propio de tu lenguaje"
+                  ],
+                  "ejemplo": "Opción recomendada para aplicaciones"
+                }
+              ]
+            }
+          },
+          "hallazgo": "son el método recomendado para usar Google Cloud desde tu aplicación.",
+          "notas": "ESCENARIO: llamar a la API a mano es cocinar desde cero; la biblioteca cliente ya trae autenticación, reintentos y gRPC listos. DICCIONARIO: Documentación: https://cloud.google.com/apis/docs/cloud-client-libraries"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c02-pred-3",
+          "subtema": "Comprueba tu intuición",
+          "pasada": 2,
+          "titular": "Desde Go quieres escribir en [[Cloud Spanner]] con el mejor rendimiento. ¿Qué usas?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {
+              "texto": "La Google API Client Library genérica"
+            },
+            {
+              "texto": "Un cliente gRPC escrito desde cero"
+            },
+            {
+              "texto": "La Cloud Client Library oficial de Go",
+              "correcta": true
+            }
+          ],
+          "explicacion": "Las Cloud Client Libraries están hechas para servicios de Google Cloud, manejan gRPC y reintentos automáticos y rinden mejor que clientes propios.",
+          "notas": "ESCENARIO: plantea la duda entre armar llamadas a mano o usar la biblioteca oficial. Primer clic: marca la Cloud Client Library. Segundo clic: contrasta con la biblioteca genérica y con escribir un cliente propio. DICCIONARIO: la siguiente lámina compara Cloud Client Libraries frente a API Client Libraries, distinción directa de una pregunta del examen con Go y Cloud Spanner. Documentación: https://cloud.google.com/apis/docs/client-libraries-explained"
+        },
+        {
+          "tipo": "antes_despues",
+          "id": "c02-cloud-vs-api-client-libs",
+          "subtema": "Bibliotecas cliente",
+          "pasada": 2,
+          "titular": "Para servicios de Google Cloud elige [[Cloud Client Libraries]]",
+          "criterios": [
+            {
+              "criterio": "Pensadas para",
+              "actual": "API Client Libraries: APIs de Google en general, como Drive",
+              "propuesta": "Cloud Client Libraries: servicios como Spanner o Cloud Storage",
+              "delta": "Más específica",
+              "delta_color": "azul"
+            },
+            {
+              "criterio": "Estilo",
+              "actual": "Genérico, cercano a la API web",
+              "propuesta": "Natural en cada lenguaje",
+              "delta": "Más legible",
+              "delta_color": "verde"
+            },
+            {
+              "criterio": "Rendimiento",
+              "actual": "Llamadas web con JSON",
+              "propuesta": "Puede usar gRPC y reintentos automáticos",
+              "delta": "Más rápido",
+              "delta_color": "verde"
+            }
+          ],
+          "notas": "ESCENARIO: las Google API Client Libraries son un adaptador universal para muchos productos de Google, como Drive o YouTube. Las Cloud Client Libraries son el enchufe hecho a medida para Google Cloud. Clic 1: para qué sirve cada una. Clic 2: estilo. Clic 3: rendimiento. DICCIONARIO: en el examen, si el enunciado habla de optimizar el rendimiento de una aplicación Go que escribe en Cloud Spanner, la práctica recomendada es la Cloud Client Library. Evita clientes gRPC propios o bibliotecas HTTP de terceros. Documentación: https://cloud.google.com/apis/docs/client-libraries-explained"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-python-client",
+          "subtema": "Bibliotecas cliente",
+          "pasada": 1,
+          "titular": "Con Python crear un [[bucket]] toma tres líneas de código",
+          "visual": {
+            "titulo": "Python",
+            "terminal": [
+              "# 1. Instala la biblioteca",
+              "pip install google-cloud-storage",
+              "# 2. Crea el cliente",
+              "from google.cloud import storage",
+              "client = storage.Client()",
+              "# 3. Usa el recurso",
+              "client.create_bucket(\"mi-bucket-unico\")"
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Instala",
+              "detalle": "Cada servicio tiene su paquete.",
+              "icono": "download"
+            },
+            {
+              "titulo": "Crea el cliente",
+              "detalle": "Toma las credenciales predeterminadas.",
+              "icono": "badge"
+            },
+            {
+              "titulo": "Llama al recurso",
+              "detalle": "La biblioteca arma la solicitud por ti.",
+              "icono": "play_circle"
+            }
+          ],
+          "hallazgo": "el cliente usa la identidad de tu app, normalmente una cuenta de servicio.",
+          "notas": "ESCENARIO: es como pedir un taxi con una aplicación. Tú das el destino y la app se encarga del resto. Clic 1: instalas el paquete del servicio. Clic 2: instancias el cliente, que usa las credenciales predeterminadas que provee la cuenta de servicio. Clic 3: creas el bucket con una llamada de método. DICCIONARIO: cada paquete ofrece un cliente que interactúa con una API. El nombre del bucket debe ser único en todo Cloud Storage. Para correr esto localmente primero ejecuta gcloud auth application-default login. Documentación: https://cloud.google.com/docs/authentication/client-libraries"
+        }
+      ]
     },
     {
-      "tipo": "tabla",
-      "id": "c02-rest-vs-grpc",
-      "subtema": "Cloud APIs",
-      "titular": "[[REST]] con JSON se lee fácil y [[gRPC]] viaja más compacto",
-      "encabezados": ["Aspecto", "REST con JSON", "gRPC"],
-      "col_destacada": 2,
-      "filas": [
-        ["Mensaje", "Texto JSON legible", "Binario eficiente"],
-        ["Transporte", "Solicitudes HTTP comunes", "Llamada a procedimiento remoto"],
-        ["Uso típico", "Pruebas manuales y scripts simples", "Muchas llamadas entre servicios"],
-        ["Con bibliotecas", "Funciona como opción básica", "Muchas lo usan solas"]
-      ],
-      "notas": "ESCENARIO: REST es mandar una carta escrita en español claro, cualquiera la lee. gRPC es mandar un mensaje en código compacto, más rápido pero que se lee con la herramienta adecuada. Clic 1: formato del mensaje. Clic 2: transporte. Clic 3: cuándo conviene cada uno. Clic 4: las bibliotecas cliente suelen elegir gRPC automáticamente. DICCIONARIO: gRPC es un framework de código abierto de llamadas a procedimiento remoto con estructura de solicitud binaria. No tienes que elegir a mano, pero el examen espera que reconozcas ambos formatos. Documentación: https://cloud.google.com/apis/docs/overview"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-enable-apis",
-      "subtema": "Cloud APIs",
-      "titular": "Antes de usar un servicio debes [[habilitar]] su API en el proyecto",
-      "visual": {
-        "titulo": "Cloud Shell",
-        "terminal": [
-          "# 1. Elige el proyecto",
-          "gcloud config set project mi-proyecto",
-          "# 2. Habilita la API de Pub/Sub",
-          "gcloud services enable pubsub.googleapis.com",
-          "# 3. Comprueba las APIs activas",
-          "gcloud services list --enabled"
-        ]
-      },
-      "pasos": [
-        {"titulo": "Elige el proyecto", "detalle": "Las APIs se activan por proyecto.", "icono": "dataset"},
-        {"titulo": "Habilita la API", "detalle": "Cada servicio tiene un nombre terminado en googleapis.com.", "icono": "verified"},
-        {"titulo": "Comprueba", "detalle": "La lista muestra qué APIs puede llamar tu app.", "icono": "fact_check"}
-      ],
-      "hallazgo": "un error de API no habilitada se corrige activándola en el proyecto.",
-      "notas": "ESCENARIO: habilitar una API es como activar una línea telefónica. El teléfono existe, pero no suena hasta que la contratas. Clic 1: fija el proyecto, porque el interruptor es por proyecto. Clic 2: gcloud services enable activa el servicio. Clic 3: services list --enabled confirma el resultado. DICCIONARIO: también puedes habilitar APIs desde la consola en APIs y servicios, y Cloud Code permite gestionarlas desde el IDE. Si una llamada devuelve que la API no está habilitada, activa la del servicio en ese proyecto. Documentación: https://cloud.google.com/service-usage/docs/enable-disable"
-    },
-    {
-      "tipo": "tarjetas",
-      "id": "c02-credentials",
-      "subtema": "Autenticación",
-      "titular": "Cada llamada lleva [[credenciales]] y Google las valida primero",
-      "idea_clave": {"etiqueta": "Idea clave", "texto": "Tu aplicación corre con una identidad, normalmente una cuenta de servicio."},
-      "tarjetas": [
-        {"etiqueta": "Para ti", "titulo": "Cuenta de usuario", "detalle": "Entras con tu correo cuando trabajas desde la terminal.", "color_hex": "#4285F4", "icono": "person"},
-        {"etiqueta": "Para tu app", "titulo": "Cuenta de servicio", "detalle": "Identidad propia del programa, con permisos acotados.", "color_hex": "#34A853", "icono": "smart_toy"},
-        {"etiqueta": "Automático", "titulo": "Credenciales predeterminadas", "detalle": "Las bibliotecas las buscan solas en el entorno.", "color_hex": "#1A73E8", "icono": "manage_accounts"}
-      ],
-      "notas": "ESCENARIO: las credenciales son el carné de acceso de un edificio. Una persona usa su carné personal y el robot de limpieza tiene uno propio con acceso solo a ciertos pisos. Clic 1: tu cuenta de usuario, para trabajar a mano. Clic 2: la cuenta de servicio, para la aplicación. Clic 3: las credenciales predeterminadas de aplicación, que las bibliotecas encuentran sin que escribas llaves en el código. DICCIONARIO: en esta etapa basta con la idea general. Los detalles de IAM, cuentas de servicio y OAuth están en el capítulo de identidad y acceso. Documentación: https://cloud.google.com/docs/authentication/application-default-credentials"
-    },
-    {
-      "tipo": "arquitectura",
-      "id": "c02-sdk-map",
-      "subtema": "Google Cloud SDK",
-      "titular": "El [[SDK]] reúne herramientas CLI y bibliotecas sobre las mismas APIs",
-      "servicios_2026": [
-        {"servicio": "gcloud CLI", "funcion_cotidiana": "Comandos para gestionar recursos", "icon_type": "category", "icon_id": "management-tools", "zona": "1. Tus herramientas"},
-        {"servicio": "Client Libraries", "funcion_cotidiana": "Código en tu lenguaje", "icon_type": "category", "icon_id": "developer-tools", "zona": "1. Tus herramientas"},
-        {"servicio": "Cloud APIs", "funcion_cotidiana": "Puerta común de servicios", "icon_type": "category", "icon_id": "integration-services", "zona": "2. Puerta común"},
-        {"servicio": "Cloud Storage", "funcion_cotidiana": "Archivos y objetos", "icon_type": "core", "icon_id": "cloud-storage", "zona": "3. Servicios"},
-        {"servicio": "BigQuery", "funcion_cotidiana": "Consultas analíticas", "icon_type": "core", "icon_id": "bigquery", "zona": "3. Servicios"},
-        {"servicio": "Cloud Run", "funcion_cotidiana": "Aplicaciones sin servidores", "icon_type": "core", "icon_id": "cloud-run", "zona": "3. Servicios"}
-      ],
-      "resumen": "La CLI y las bibliotecas llaman por debajo a las mismas [[Cloud APIs]].",
-      "notas": "ESCENARIO: piensa en dos entradas a un mismo edificio. Una es la puerta para quien escribe comandos y otra para quien escribe programas, pero ambas llevan a la misma recepción, las Cloud APIs. Clic 1: las dos herramientas del SDK. Clic 2: la puerta común. Clic 3: los servicios que están detrás. DICCIONARIO: el SDK de Google Cloud se descarga para Linux, macOS y Windows y se inicializa con gcloud init. Incluye herramientas de línea de comandos como gcloud, bq y kubectl, y el shell interactivo gcloud con autocompletado. Documentación: https://cloud.google.com/sdk/docs"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-gcloud-basics",
-      "subtema": "gcloud CLI",
-      "titular": "[[gcloud]] envía tus credenciales y une varias llamadas en un comando",
-      "visual": {
-        "titulo": "Terminal",
-        "terminal": [
-          "# 1. Lista las VMs del proyecto",
-          "gcloud compute instances list",
-          "# 2. Revisa los componentes del SDK",
-          "gcloud components list",
-          "# 3. Instala y actualiza",
-          "gcloud components install kubectl",
-          "gcloud components update"
-        ]
-      },
-      "pasos": [
-        {"titulo": "Gestiona recursos", "detalle": "Crea, lista y borra servicios desde la terminal.", "icono": "terminal"},
-        {"titulo": "Revisa componentes", "detalle": "Cada uno aparece instalado, sin instalar o con actualización.", "icono": "checklist"},
-        {"titulo": "Instala y actualiza", "detalle": "Añade piezas con install y sube de versión con update.", "icono": "update"}
-      ],
-      "hallazgo": "un comando puede reunir varias llamadas API y enviar tus credenciales solo.",
-      "notas": "ESCENARIO: gcloud es un mando a distancia universal. Presionas un botón y por detrás se envían varias señales con tu identidad. Clic 1: gcloud compute instances list muestra las VMs de Compute Engine del proyecto. Clic 2: components list describe cada componente. Clic 3: components install y components update instalan y actualizan. DICCIONARIO: la gcloud CLI automatiza el envío de credenciales y combina varias llamadas a la API cuando una tarea lo requiere. Con ella gestionas VMs o despliegas aplicaciones. Cada componente puede estar no instalado, con actualización o al día. Documentación: https://cloud.google.com/sdk/gcloud"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-gcloud-config",
-      "subtema": "gcloud CLI",
-      "titular": "Las [[configuraciones]] guardan proyecto y región para no repetirlos",
-      "visual": {
-        "titulo": "Terminal",
-        "terminal": [
-          "# 1. Crea una configuración",
-          "gcloud config configurations create dev",
-          "# 2. Fija proyecto y región",
-          "gcloud config set project mi-proyecto-dev",
-          "gcloud config set compute/region us-central1",
-          "# 3. Revisa lo que quedó",
-          "gcloud config list"
-        ]
-      },
-      "pasos": [
-        {"titulo": "Una por entorno", "detalle": "Separa dev, pruebas y producción con nombres claros.", "icono": "layers"},
-        {"titulo": "Valores por defecto", "detalle": "Proyecto, región y zona se guardan una vez.", "icono": "tune"},
-        {"titulo": "Cambia rápido", "detalle": "Activas otra configuración y listo.", "icono": "swap_horiz"}
-      ],
-      "hallazgo": "así evitas ejecutar un comando de desarrollo sobre el proyecto de producción.",
-      "notas": "ESCENARIO: una configuración es como un perfil de usuario en la tele. Cada persona guarda su idioma y su cuenta, y cambiar de perfil cambia todo de golpe. Clic 1: creas el perfil dev. Clic 2: guardas proyecto y región por defecto. Clic 3: cambias entre perfiles con gcloud config configurations activate. DICCIONARIO: comandos útiles son config set project, config set compute/region, config set compute/zone, config list y config configurations list. Cada llamada puede sobrescribir un valor con la opción --project o --region. Esto reduce errores de entorno. Documentación: https://cloud.google.com/sdk/docs/configurations"
-    },
-    {
-      "tipo": "tabla",
-      "id": "c02-command-groups",
-      "subtema": "gcloud CLI",
-      "titular": "Los comandos siguen el patrón [[servicio, recurso y acción]]",
-      "encabezados": ["Grupo", "Ejemplo", "Sirve para"],
-      "col_destacada": 1,
-      "filas": [
-        ["compute", "gcloud compute instances list", "VMs y discos"],
-        ["storage", "gcloud storage buckets list", "Buckets y objetos"],
-        ["run", "gcloud run services list", "Servicios de Cloud Run"],
-        ["pubsub", "gcloud pubsub topics list", "Temas y suscripciones"],
-        ["services", "gcloud services list --enabled", "APIs del proyecto"]
-      ],
-      "notas": "ESCENARIO: es como una frase corta, primero el sujeto, luego el objeto y al final el verbo. Compute es el sujeto, instances el objeto y list la acción. Clic 1 a 5: una fila por grupo. Una vez que ves el patrón, adivinas comandos que nunca usaste. DICCIONARIO: otros grupos comunes son gcloud iam, gcloud sql, gcloud container clusters y gcloud functions. Para ayuda usa gcloud help o la opción --help en cualquier nivel. El examen suele dar un comando casi completo y pide el grupo correcto, por ejemplo gcloud compute scp para copiar a una VM. Documentación: https://cloud.google.com/sdk/gcloud/reference"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-filter-format",
-      "subtema": "gcloud CLI",
-      "titular": "Con [[--filter]] y [[--format]] ves solo lo que importa",
-      "visual": {
-        "titulo": "Terminal",
-        "terminal": [
-          "# 1. Filtra las filas",
-          "gcloud compute instances list --filter=\"zone:us-central1-a status=RUNNING\"",
-          "# 2. Elige las columnas",
-          "gcloud compute instances list --format=\"table(name,zone,status)\"",
-          "# 3. Entrega solo valores o JSON",
-          "gcloud compute instances list --format=\"value(name)\""
-        ]
-      },
-      "pasos": [
-        {"titulo": "Filtra", "detalle": "Reduce los resultados con una expresión.", "icono": "rule"},
-        {"titulo": "Da formato", "detalle": "Tabla, JSON, YAML o valores sueltos.", "icono": "table_chart"},
-        {"titulo": "Úsalo en scripts", "detalle": "Una opción por comando, sin procesar texto aparte.", "icono": "code"}
-      ],
-      "hallazgo": "para limitar un listado usa la opción filter de cada comando list.",
-      "notas": "ESCENARIO: --filter es el filtro de un buscador de viajes que oculta los vuelos caros. --format decide cómo se ve la lista. Clic 1: filtro por zona y estado. Clic 2: tabla con tres columnas. Clic 3: solo los nombres, ideal para pasarlos a otro comando. DICCIONARIO: --format acepta json, yaml, csv, table, value y otros. Una expresión de filtro usa operadores como igual, dos puntos para contiene, AND y OR. Si un script debe listar Bigtable, Memorystore y Cloud SQL con un filtro del usuario, ejecuta cada gcloud list con --filter. Documentación: https://cloud.google.com/sdk/gcloud/reference/topic/filters"
-    },
-    {
-      "tipo": "antes_despues",
-      "id": "c02-gcloud-storage-vs-gsutil",
-      "subtema": "Cloud Storage CLI",
-      "titular": "[[gcloud storage]] reemplaza a gsutil, la herramienta heredada",
-      "criterios": [
-        {"criterio": "Estado", "actual": "gsutil, con mantenimiento mínimo", "propuesta": "gcloud storage, CLI recomendada", "delta": "Migra", "delta_color": "azul"},
-        {"criterio": "Copiar archivos", "actual": "gsutil cp archivo gs://bucket/", "propuesta": "gcloud storage cp archivo gs://bucket/", "delta": "Mismo resultado", "delta_color": "verde"},
-        {"criterio": "Funciones nuevas", "actual": "Sin soft delete ni managed folders", "propuesta": "Las admite y optimiza la velocidad", "delta": "Más moderno", "delta_color": "verde"},
-        {"criterio": "Diagnóstico", "actual": "gsutil perfdiag -o informe.json gs://bucket", "propuesta": "Genera datos de rendimiento para soporte", "delta": "Sigue vigente", "delta_color": "amarillo"}
-      ],
-      "notas": "ESCENARIO: gsutil es el teléfono fijo que sigue sonando y gcloud storage es el celular nuevo. Ambos llaman, pero el equipo de Google solo mejora el segundo. Clic 1: Google recomienda gcloud storage. Clic 2: copiar casi no cambia. Clic 3: las funciones nuevas solo llegan a gcloud storage. Clic 4: perfdiag mide rendimiento de descargas y su informe sirve al soporte. DICCIONARIO: las preguntas antiguas usan gsutil cp. Hoy responderías gcloud storage cp, con la misma estructura gs://BUCKET/OBJETO. Google anunció que después de marzo de 2027 gsutil dejará de venir en el paquete de la CLI y será una herramienta independiente que se instala con PyPI. Si un enunciado ofrece gsutil y un comando inventado como gcloud cp, elige gsutil, pero recuerda el nombre moderno. Documentación: https://cloud.google.com/storage/docs/gsutil-transition-to-gcloud"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-bq",
-      "subtema": "bq",
-      "titular": "[[bq]] ejecuta consultas de BigQuery desde la terminal",
-      "visual": {
-        "titulo": "Terminal",
-        "terminal": [
-          "# 1. Lista los conjuntos de datos",
-          "bq ls",
-          "# 2. Cuenta las filas de un conjunto público",
-          "bq query --use_legacy_sql=false \"SELECT COUNT(*) FROM `bigquery-public-data.samples.shakespeare`\"",
-          "# 3. Crea un conjunto propio",
-          "bq mk mi_conjunto"
-        ]
-      },
-      "pasos": [
-        {"titulo": "Explora", "detalle": "bq ls muestra los datos del proyecto.", "icono": "search"},
-        {"titulo": "Consulta", "detalle": "Su uso principal es correr consultas SQL.", "icono": "query_stats"},
-        {"titulo": "Administra", "detalle": "Crea y gestiona conjuntos de datos y tablas.", "icono": "table_chart"}
-      ],
-      "hallazgo": "gcloud gestiona la mayoría de servicios y bq se especializa en BigQuery.",
-      "notas": "ESCENARIO: gcloud es una navaja suiza y bq es el cuchillo del chef, hecho para una sola cosa. Clic 1: listas tus datos. Clic 2: consultas un conjunto público con las obras de Shakespeare y cuentas cuántas veces aparece una palabra. Clic 3: creas un conjunto propio. DICCIONARIO: BigQuery es el almacén de datos sin servidores y de bajo costo de Google Cloud. La opción --use_legacy_sql=false usa GoogleSQL. Las consultas pueden costar según los datos leídos, por eso conviene probarlas con tablas pequeñas o públicas. Documentación: https://cloud.google.com/bigquery/docs/bq-command-line-tool"
-    },
-    {
-      "tipo": "pilares",
-      "id": "c02-cli-toolbox",
-      "subtema": "Herramientas del SDK",
-      "titular": "El SDK trae más herramientas que solo [[gcloud]]",
-      "columnas": [
-        {"titulo": "gcloud", "color": "#4285F4", "vinetas": ["Crea y gestiona recursos.", "Instala los demás componentes."], "icono": "terminal"},
-        {"titulo": "bq", "color": "#34A853", "vinetas": ["Consultas de BigQuery.", "Datos y tablas."], "icono": "query_stats"},
-        {"titulo": "kubectl", "color": "#FBBC04", "vinetas": ["Maneja clústeres Kubernetes.", "Se instala con gcloud components."], "icono": "deployed_code"},
-        {"titulo": "Terraform", "color": "#EA4335", "vinetas": ["Crea infraestructura desde texto.", "Repite entornos iguales."], "icono": "construction"}
-      ],
-      "notas": "ESCENARIO: una caja de herramientas con cuatro compartimentos. Clic 1: gcloud es la herramienta principal y también instala las otras. Clic 2: bq para BigQuery. Clic 3: kubectl para los clústeres de Kubernetes, que se instala con gcloud components install kubectl. Clic 4: Terraform para describir infraestructura en archivos y recrearla igual cada vez. DICCIONARIO: el curso también menciona emuladores locales de servicios como Firestore y Pub/Sub, que se ven más adelante. Todo esto se descarga junto con el SDK o por componentes. Documentación: https://cloud.google.com/sdk/docs/components"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-client-libraries",
-      "subtema": "Bibliotecas cliente",
-      "titular": "Una [[biblioteca cliente]] resuelve autenticación y reintentos por ti",
-      "visual": {"imagen": "assets/photos/collected/unsplash-man-programming-using-laptop.jpg"},
-      "pasos": [
-        {"titulo": "Menos código", "detalle": "Maneja la comunicación de bajo nivel y la autenticación.", "icono": "integration_instructions"},
-        {"titulo": "Reintentos", "detalle": "Repite las llamadas ante fallos de red temporales.", "icono": "replay"},
-        {"titulo": "Estilo natural", "detalle": "Sigue las convenciones de cada lenguaje.", "icono": "translate"},
-        {"titulo": "Más rendimiento", "detalle": "Muchas llaman a las APIs gRPC por ti.", "icono": "speed"}
-      ],
-      "hallazgo": "son el método recomendado para acceder a Google Cloud desde tu aplicación.",
-      "notas": "ESCENARIO: llamar a la API a mano es cocinar con ingredientes crudos. Una biblioteca cliente es el kit con todo medido. Clic 1: menos código, porque la autenticación va incluida. Clic 2: reintentos automáticos si la red falla un instante. Clic 3: el código se siente natural en tu lenguaje. Clic 4: si la API tiene gRPC, la biblioteca lo aprovecha. DICCIONARIO: hay bibliotecas para Python, Node.js, Java, Go, PHP, Ruby, C++ y los lenguajes .NET como C#. Usar una biblioteca cliente es más fácil que llamar la API directamente. Documentación: https://cloud.google.com/apis/docs/cloud-client-libraries"
-    },
-    {
-      "tipo": "antes_despues",
-      "id": "c02-cloud-vs-api-client-libs",
-      "subtema": "Bibliotecas cliente",
-      "titular": "Para servicios de Google Cloud elige [[Cloud Client Libraries]]",
-      "criterios": [
-        {"criterio": "Pensadas para", "actual": "API Client Libraries: APIs de Google en general, como Drive", "propuesta": "Cloud Client Libraries: servicios como Spanner o Cloud Storage", "delta": "Más específica", "delta_color": "azul"},
-        {"criterio": "Estilo", "actual": "Genérico, cercano a la API web", "propuesta": "Natural en cada lenguaje", "delta": "Más legible", "delta_color": "verde"},
-        {"criterio": "Rendimiento", "actual": "Llamadas web con JSON", "propuesta": "Puede usar gRPC y reintentos automáticos", "delta": "Más rápido", "delta_color": "verde"}
-      ],
-      "notas": "ESCENARIO: las Google API Client Libraries son un adaptador universal para muchos productos de Google, como Drive o YouTube. Las Cloud Client Libraries son el enchufe hecho a medida para Google Cloud. Clic 1: para qué sirve cada una. Clic 2: estilo. Clic 3: rendimiento. DICCIONARIO: en el examen, si el enunciado habla de optimizar el rendimiento de una aplicación Go que escribe en Cloud Spanner, la práctica recomendada es la Cloud Client Library. Evita clientes gRPC propios o bibliotecas HTTP de terceros. Documentación: https://cloud.google.com/apis/docs/client-libraries-explained"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-python-client",
-      "subtema": "Bibliotecas cliente",
-      "titular": "Con Python crear un [[bucket]] toma tres líneas de código",
-      "visual": {
-        "titulo": "Python",
-        "terminal": [
-          "# 1. Instala la biblioteca",
-          "pip install google-cloud-storage",
-          "# 2. Crea el cliente",
-          "from google.cloud import storage",
-          "client = storage.Client()",
-          "# 3. Usa el recurso",
-          "client.create_bucket(\"mi-bucket-unico\")"
-        ]
-      },
-      "pasos": [
-        {"titulo": "Instala", "detalle": "Cada servicio tiene su paquete.", "icono": "download"},
-        {"titulo": "Crea el cliente", "detalle": "Toma las credenciales predeterminadas.", "icono": "badge"},
-        {"titulo": "Llama al recurso", "detalle": "La biblioteca arma la solicitud por ti.", "icono": "play_circle"}
-      ],
-      "hallazgo": "el cliente usa la identidad de tu app, normalmente una cuenta de servicio.",
-      "notas": "ESCENARIO: es como pedir un taxi con una aplicación. Tú das el destino y la app se encarga del resto. Clic 1: instalas el paquete del servicio. Clic 2: instancias el cliente, que usa las credenciales predeterminadas que provee la cuenta de servicio. Clic 3: creas el bucket con una llamada de método. DICCIONARIO: cada paquete ofrece un cliente que interactúa con una API. El nombre del bucket debe ser único en todo Cloud Storage. Para correr esto localmente primero ejecuta gcloud auth application-default login. Documentación: https://cloud.google.com/docs/authentication/client-libraries"
-    },
-    {
-      "tipo": "kpi_heroe",
-      "id": "c02-cloud-shell-numbers",
-      "subtema": "Cloud Shell",
-      "titular": "[[Cloud Shell]] es una terminal gratis en el navegador con disco propio",
-      "pregunta": "¿Qué se pierde y qué se conserva al cerrar Cloud Shell?",
-      "kpis": [
-        {"valor": "5 GB", "etiqueta": "Disco persistente", "evidencia": "Es tu carpeta personal y viaja entre sesiones", "color": "azul"},
-        {"valor": "1 hora", "etiqueta": "Inactividad", "evidencia": "La VM se apaga y el disco se conserva", "color": "verde"},
-        {"valor": "120 días", "etiqueta": "Sin abrirlo", "evidencia": "Se borra tu carpeta tras un aviso por correo", "color": "oscuro"}
-      ],
-      "notas": "ESCENARIO: Cloud Shell es un escritorio prestado en una biblioteca. La mesa se devuelve cuando te vas, pero tu casillero personal queda guardado. Clic 1: el casillero es el disco de 5 GB, montado como tu carpeta HOME. Clic 2: tras una hora sin actividad la VM se descarta, el disco no. Clic 3: si pasas 120 días sin abrirlo, se borra la carpeta HOME y no se recupera. DICCIONARIO: Cloud Shell aprovisiona una VM de Compute Engine con Debian por usuario y sesión. También existe el modo efímero, sin disco persistente. Documentación: https://cloud.google.com/shell/docs/how-cloud-shell-works"
-    },
-    {
-      "tipo": "tarjetas",
-      "id": "c02-cloud-shell-features",
-      "subtema": "Cloud Shell",
-      "titular": "Cloud Shell llega [[instalado y autorizado]] con tu cuenta",
-      "idea_clave": {"etiqueta": "Cuándo usarlo", "texto": "En un equipo ajeno o con prisa, porque nada se guarda en el equipo local."},
-      "tarjetas": [
-        {"etiqueta": "Entorno", "titulo": "Máquina Linux", "detalle": "Una VM con Debian por usuario y por sesión.", "color_hex": "#4285F4", "icono": "laptop_mac"},
-        {"etiqueta": "Herramientas", "titulo": "SDK preinstalado", "detalle": "gcloud y otras, con acceso a tus proyectos.", "color_hex": "#34A853", "icono": "build"},
-        {"etiqueta": "Código", "titulo": "Editor integrado", "detalle": "Abre carpetas y edita archivos en el navegador.", "color_hex": "#1A73E8", "icono": "edit_note"},
-        {"etiqueta": "Opción", "titulo": "Modo efímero", "detalle": "Arranca rápido pero pierde todo al cerrar.", "color_hex": "#EA4335", "icono": "timer"}
-      ],
-      "notas": "ESCENARIO: llegas a un hotel y la habitación ya tiene todo, solo abres la puerta. Clic 1: una máquina Linux lista. Clic 2: el SDK ya instalado, con autorización a tus proyectos. Clic 3: un editor de código en el navegador. Clic 4: el modo efímero, sin disco persistente. DICCIONARIO: para un arreglo urgente desde un computador personal, abre Cloud Shell desde la consola, clona el repositorio con git y ejecuta el script, sin instalar nada y sin costo. Si una política prohíbe guardar código en equipos no corporativos, Cloud Shell y su editor cumplen. Documentación: https://cloud.google.com/shell/docs/how-cloud-shell-works"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-cloud-code",
-      "subtema": "Cloud Code",
-      "titular": "[[Cloud Code]] lleva Google Cloud dentro de tu [[IDE]]",
-      "visual": {"imagen": "assets/photos/collected/unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg"},
-      "pasos": [
-        {"titulo": "Donde vive", "detalle": "Visual Studio Code, JetBrains y Cloud Shell Editor.", "icono": "extension"},
-        {"titulo": "APIs y ejemplos", "detalle": "Explora APIs, documentación y código listo.", "icono": "menu_book"},
-        {"titulo": "Secretos", "detalle": "Integra Secret Manager para guardar claves.", "icono": "lock"}
-      ],
-      "hallazgo": "Cloud Code convierte tareas complejas en acciones simples dentro del editor.",
-      "notas": "ESCENARIO: Cloud Code es un asistente que se sienta a tu lado dentro de tu editor, para que no cambies de pantalla. Clic 1: está disponible como plugin para Cloud Shell Editor, Visual Studio Code y los IDE de JetBrains, como IntelliJ para Java y PyCharm para Python. Clic 2: puedes explorar APIs y copiar ejemplos de código en tu lenguaje. Clic 3: se integra con Secret Manager. DICCIONARIO: Cloud Code es un conjunto de plugins que facilita crear, desplegar y depurar aplicaciones de Google Cloud. Documentación: https://cloud.google.com/code/docs"
-    },
-    {
-      "tipo": "capas",
-      "id": "c02-cloud-code-gke-run",
-      "subtema": "Cloud Code",
-      "titular": "Cloud Code simplifica [[GKE]] y Cloud Run sin memorizar comandos",
-      "capas": [
-        {"titulo": "Kubernetes Explorer", "detalle": "Ve recursos, logs y terminal con clic derecho.", "icono": "travel_explore"},
-        {"titulo": "Ayuda para YAML", "detalle": "Autocompleta y documenta los archivos de configuración.", "icono": "description"},
-        {"titulo": "Cloud Run Emulator", "detalle": "Ejecuta y depura el servicio en tu equipo.", "icono": "bug_report"},
-        {"titulo": "Despliegue", "detalle": "Publica en Cloud Run o GKE desde el IDE.", "icono": "rocket_launch"}
-      ],
-      "notas": "ESCENARIO: es como un GPS para tu aplicación. En lugar de recordar cada calle, el mapa te guía. Clic 1: el explorador de Kubernetes muestra recursos y permite ver logs o abrir una terminal con clic derecho. Clic 2: la ayuda para YAML evita errores de esquema. Clic 3: el emulador de Cloud Run corre y depura el servicio en local. Clic 4: despliegas desde el IDE. DICCIONARIO: para impulsar la adopción de GKE con VS Code e IntelliJ, la respuesta es Cloud Code. Cloud Run escala automáticamente y puede bajar a cero. Documentación: https://cloud.google.com/code/docs"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-local-emulators",
-      "subtema": "Emuladores locales",
-      "titular": "Los [[emuladores]] locales prueban tu código sin gastar recursos",
-      "visual": {
-        "titulo": "Terminal",
-        "terminal": [
-          "# 1. Instala el emulador de Pub/Sub",
-          "gcloud components install pubsub-emulator",
-          "# 2. Arráncalo en tu equipo",
-          "gcloud beta emulators pubsub start --project=mi-proyecto",
-          "# 3. Apunta tu app al emulador",
-          "$(gcloud beta emulators pubsub env-init)"
-        ]
-      },
-      "pasos": [
-        {"titulo": "Instala", "detalle": "Se gestionan con gcloud beta emulators.", "icono": "download"},
-        {"titulo": "Arranca", "detalle": "Corre en tu equipo, sin conexión al servicio real.", "icono": "play_circle"},
-        {"titulo": "Conecta", "detalle": "Una variable de entorno redirige las bibliotecas.", "icono": "link"}
-      ],
-      "hallazgo": "no cambias el código de tu app y no consumes recursos del proyecto.",
-      "notas": "ESCENARIO: un emulador es un simulador de vuelo. Practicas sin gastar combustible ni arriesgar el avión. Clic 1: instalas el emulador con gcloud components. Clic 2: lo inicias. Clic 3: la variable de entorno que imprime env-init hace que las bibliotecas cliente se conecten al emulador en lugar del servicio real. DICCIONARIO: hay emuladores para Bigtable, Firestore, Firestore en modo Datastore, Pub/Sub y Spanner. Para un MVP con Cloud Run, Bigtable y Pub/Sub, probar con emuladores y luego desplegar es lo más rápido y barato. Documentación: https://cloud.google.com/pubsub/docs/emulator"
-    },
-    {
-      "tipo": "hoja_de_ruta",
-      "id": "c02-cloud-workstations",
-      "subtema": "Cloud Workstations",
-      "titular": "[[Cloud Workstations]] da el mismo entorno de desarrollo a todo el equipo",
-      "fases": [
-        {"fase": "Configurar", "horizonte": "Una vez", "color_hex": "#4285F4", "entregable": "TI define imagen, máquina y red.", "icono": "construction"},
-        {"fase": "Crear", "horizonte": "Por persona", "color_hex": "#34A853", "entregable": "Cada developer genera su workstation.", "icono": "group"},
-        {"fase": "Acceder", "horizonte": "A diario", "color_hex": "#FBBC04", "entregable": "Entra por navegador, SSH o IDE local.", "icono": "login"},
-        {"fase": "Ahorrar", "horizonte": "Al terminar", "color_hex": "#1A73E8", "entregable": "Se apaga sola cuando el IDE queda inactivo.", "icono": "savings"}
-      ],
-      "notas": "ESCENARIO: es como entregar a cada persona una oficina idéntica y ya montada, sin importar su laptop. Clic 1: TI crea una configuración reproducible. Clic 2: cada developer arranca la suya. Clic 3: accede desde el navegador, SSH o su IDE local. Clic 4: se detiene al quedar inactiva y ahorra. DICCIONARIO: corre en VMs efímeras de Compute Engine con discos persistentes dentro de tu VPC, así que el código queda protegido. Soporta cualquier editor que corra en un contenedor. Para consistencia de seguridad, usa imágenes base preconfiguradas y una imagen personalizada reconstruida cada semana. Documentación: https://cloud.google.com/workstations/docs/overview"
-    },
-    {
-      "tipo": "tabla",
-      "id": "c02-choose-environment",
-      "subtema": "Elegir entorno",
-      "titular": "Elige el entorno según [[dónde estás]] y qué debes controlar",
-      "encabezados": ["Situación", "Mejor opción", "Por qué"],
-      "col_destacada": 1,
-      "filas": [
-        ["Equipo ajeno o urgencia", "Cloud Shell", "Sin instalar ni guardar código local"],
-        ["Visual Studio Code o IntelliJ con GKE", "Cloud Code", "Depura y despliega desde el IDE"],
-        ["Equipo grande y red privada", "Cloud Workstations", "Entornos iguales y seguridad común"],
-        ["Probar rápido y barato", "Emuladores locales", "No usan recursos del proyecto"]
-      ],
-      "notas": "ESCENARIO: cuatro viajes distintos, cuatro vehículos. Clic 1: te llaman un fin de semana y solo tienes un computador prestado, abre Cloud Shell. Clic 2: tu equipo trabaja en VS Code e IntelliJ y quiere adoptar GKE, usa Cloud Code. Clic 3: muchos sistemas operativos, controles de seguridad y servicios dentro de la VPC, usa Cloud Workstations. Clic 4: un MVP barato, usa emuladores. DICCIONARIO: Cloud Workstations descarta que cada developer cree imágenes libres, porque rompe la consistencia. Cloud Shell gana cuando el enunciado dice rápido, sin costo y sin código local. Documentación: https://cloud.google.com/workstations/docs/overview"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-copy-files",
-      "subtema": "Copiar archivos",
-      "titular": "Para copiar archivos eliges la herramienta según el [[destino]]",
-      "visual": {
-        "titulo": "Terminal",
-        "terminal": [
-          "# 1. Hacia un bucket de Cloud Storage",
-          "gcloud storage cp ./datos.csv gs://mi-bucket/",
-          "# 2. Hacia una VM, con toda la carpeta",
-          "gcloud compute scp --recurse ./local-scripts mi-vm:server-scripts --zone us-east1-b"
-        ]
-      },
-      "pasos": [
-        {"titulo": "Cloud Storage", "detalle": "gcloud storage cp copia archivos a un bucket.", "icono": "cloud_upload"},
-        {"titulo": "Máquina virtual", "detalle": "gcloud compute scp copia por SSH a una VM.", "icono": "dns"}
-      ],
-      "hallazgo": "gsutil y gcloud storage son para buckets, scp es para llegar a una VM.",
-      "notas": "ESCENARIO: dos tipos de envío, un casillero postal y una entrega a domicilio. Clic 1: gcloud storage cp deja archivos en un bucket, por ejemplo para que un clúster de Dataproc los lea. Antes se escribía gsutil cp, que aún existe como herramienta heredada. Clic 2: gcloud compute scp copia entre tu equipo y una instancia de Compute Engine por SSH, con --recurse para carpetas. DICCIONARIO: no existen los comandos gcloud cp ni gcloud compute mv. gsutil no sirve para llegar a una VM. Documentación: https://cloud.google.com/sdk/gcloud/reference/compute/scp"
-    },
-    {
-      "tipo": "concepto_visual",
-      "id": "c02-fields-parameter",
-      "subtema": "Rendimiento de APIs",
-      "titular": "El parámetro [[fields]] trae solo las propiedades que pides",
-      "visual": {
-        "titulo": "Terminal",
-        "terminal": [
-          "# 1. Pide solo tres propiedades",
-          "curl -H \"Authorization: Bearer $(gcloud auth print-access-token)\" \"https://storage.googleapis.com/storage/v1/b/mi-bucket/o/informe.csv?fields=name,size,contentType\""
-        ]
-      },
-      "pasos": [
-        {"titulo": "Solo metadatos", "detalle": "No pides el contenido del objeto.", "icono": "description"},
-        {"titulo": "Respuesta parcial", "detalle": "El parámetro limita las propiedades devueltas.", "icono": "manage_search"},
-        {"titulo": "Menos datos", "detalle": "Menos bytes viajan y la llamada responde más rápido.", "icono": "speed"}
-      ],
-      "hallazgo": "para leer pocas propiedades y ganar velocidad, usa fields y no otro método.",
-      "notas": "ESCENARIO: es pedir solo el nombre y el teléfono de un cliente, en lugar de todo su expediente. Clic 1: consultas los metadatos y no el contenido del archivo, lo que respeta requisitos de privacidad. Clic 2: fields limita las propiedades de la respuesta. Clic 3: viajan menos datos y mejora el rendimiento. DICCIONARIO: los métodos patch, compose y copy sirven para modificar, combinar o duplicar objetos, no para una lectura eficiente. La respuesta parcial está descrita en las recomendaciones de rendimiento de la API JSON de Cloud Storage. Documentación: https://cloud.google.com/storage/docs/json_api/v1/how-tos/performance"
-    },
-    {
-      "tipo": "repaso",
-      "id": "c02-quick-review",
-      "subtema": "Repaso",
-      "titular": "Repaso rápido: ¿qué herramienta usas en cada caso?",
-      "preguntas": [
-        {"pregunta": "Acceder a Cloud Spanner desde Go", "respuesta": "Cloud Client Library de Go."},
-        {"pregunta": "Limitar un listado de gcloud", "respuesta": "La opción --filter del comando list."},
-        {"pregunta": "Qué conserva Cloud Shell al apagarse", "respuesta": "El disco persistente de 5 GB."},
-        {"pregunta": "Probar Pub/Sub sin gastar recursos", "respuesta": "Un emulador local."}
-      ],
-      "notas": "ESCENARIO: práctica de recuperación. Pide al grupo que responda en voz alta antes de cada clic, como una ronda de adivinanzas. Clic 1: la biblioteca cliente de Cloud para el lenguaje, porque ofrece mejor rendimiento y autenticación incluida. Clic 2: --filter en cada comando de listado. Clic 3: el disco de 5 GB sigue, la VM se descarta tras una hora de inactividad. Clic 4: el emulador local con gcloud beta emulators. DICCIONARIO: si dudas, vuelve a las láminas de bibliotecas cliente, filtros de gcloud, Cloud Shell y emuladores. Documentación: https://cloud.google.com/sdk/docs"
+      "titulo": "Entornos y emuladores",
+      "icono": "code",
+      "meta": "Elegir Cloud Shell, Workstations, Cloud Code y emuladores",
+      "pasada": 2,
+      "notas": "ESCENARIO: este bloque compara dónde escribir, probar y depurar tu código según la situación: navegador sin instalar nada, IDE local, emuladores gratuitos o estaciones administradas en red privada. DICCIONARIO: cubre Cloud Shell, Cloud Code, emuladores locales, Cloud Workstations, copia de archivos con scp o storage cp y el parámetro fields. Documentación: https://cloud.google.com/workstations/docs/overview",
+      "laminas": [
+        {
+          "tipo": "kpi_heroe",
+          "id": "c02-cloud-shell-numbers",
+          "subtema": "Cloud Shell",
+          "pasada": 1,
+          "titular": "[[Cloud Shell]] es una terminal gratis en el navegador con disco propio",
+          "pregunta": "¿Qué se pierde y qué se conserva al cerrar Cloud Shell?",
+          "kpis": [
+            {
+              "valor": "5 GB",
+              "etiqueta": "Disco persistente",
+              "evidencia": "Es tu carpeta personal y viaja entre sesiones",
+              "color": "azul"
+            },
+            {
+              "valor": "1 hora",
+              "etiqueta": "Inactividad",
+              "evidencia": "La VM se apaga y el disco se conserva",
+              "color": "verde"
+            },
+            {
+              "valor": "120 días",
+              "etiqueta": "Sin abrirlo",
+              "evidencia": "Se borra tu carpeta tras un aviso por correo",
+              "color": "oscuro"
+            }
+          ],
+          "notas": "ESCENARIO: Cloud Shell es un escritorio prestado en una biblioteca. La mesa se devuelve cuando te vas, pero tu casillero personal queda guardado. Clic 1: el casillero es el disco de 5 GB, montado como tu carpeta HOME. Clic 2: tras una hora sin actividad la VM se descarta, el disco no. Clic 3: si pasas 120 días sin abrirlo, se borra la carpeta HOME y no se recupera. DICCIONARIO: Cloud Shell aprovisiona una VM de Compute Engine con Debian por usuario y sesión. También existe el modo efímero, sin disco persistente. Documentación: https://cloud.google.com/shell/docs/how-cloud-shell-works"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c02-cloud-shell-features",
+          "subtema": "Cloud Shell",
+          "pasada": 1,
+          "titular": "Cloud Shell llega [[instalado y autorizado]] con tu cuenta",
+          "idea_clave": {
+            "etiqueta": "Cuándo usarlo",
+            "texto": "En un equipo ajeno o con prisa, porque nada se guarda en el equipo local."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Entorno",
+              "titulo": "Máquina Linux",
+              "detalle": "Una VM con Debian por usuario y por sesión.",
+              "color_hex": "#4285F4",
+              "icono": "laptop_mac"
+            },
+            {
+              "etiqueta": "Herramientas",
+              "titulo": "SDK preinstalado",
+              "detalle": "gcloud y otras, con acceso a tus proyectos.",
+              "color_hex": "#34A853",
+              "icono": "build"
+            },
+            {
+              "etiqueta": "Código",
+              "titulo": "Editor integrado",
+              "detalle": "Abre carpetas y edita archivos en el navegador.",
+              "color_hex": "#1A73E8",
+              "icono": "edit_note"
+            },
+            {
+              "etiqueta": "Opción",
+              "titulo": "Modo efímero",
+              "detalle": "Arranca rápido pero pierde todo al cerrar.",
+              "color_hex": "#EA4335",
+              "icono": "timer"
+            }
+          ],
+          "notas": "ESCENARIO: llegas a un hotel y la habitación ya tiene todo, solo abres la puerta. Clic 1: una máquina Linux lista. Clic 2: el SDK ya instalado, con autorización a tus proyectos. Clic 3: un editor de código en el navegador. Clic 4: el modo efímero, sin disco persistente. DICCIONARIO: para un arreglo urgente desde un computador personal, abre Cloud Shell desde la consola, clona el repositorio con git y ejecuta el script, sin instalar nada y sin costo. Si una política prohíbe guardar código en equipos no corporativos, Cloud Shell y su editor cumplen. Documentación: https://cloud.google.com/shell/docs/how-cloud-shell-works"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-cloud-code",
+          "subtema": "Cloud Code",
+          "pasada": 1,
+          "titular": "[[Cloud Code]] lleva Google Cloud dentro de tu [[IDE]]",
+          "visual": {
+            "imagen": "assets/photos/collected/unsplash-two-people-working-on-computer-code-at-monitors-in-a-br.jpg"
+          },
+          "pasos": [
+            {
+              "titulo": "Donde vive",
+              "detalle": "Visual Studio Code, JetBrains y Cloud Shell Editor.",
+              "icono": "extension"
+            },
+            {
+              "titulo": "APIs y ejemplos",
+              "detalle": "Explora APIs, documentación y código listo.",
+              "icono": "menu_book"
+            },
+            {
+              "titulo": "Secretos",
+              "detalle": "Administra secretos y claves sin salir del editor.",
+              "icono": "lock"
+            }
+          ],
+          "hallazgo": "Cloud Code convierte tareas complejas en acciones simples dentro del editor.",
+          "notas": "ESCENARIO: Cloud Code es un asistente que se sienta a tu lado dentro de tu editor, para que no cambies de pantalla. Clic 1: está disponible como plugin para Cloud Shell Editor, Visual Studio Code y los IDE de JetBrains, como IntelliJ para Java y PyCharm para Python. Clic 2: puedes explorar APIs y copiar ejemplos de código en tu lenguaje. Clic 3: se integra con Secret Manager. DICCIONARIO: Cloud Code es un conjunto de plugins que facilita crear, desplegar y depurar aplicaciones de Google Cloud. Documentación: https://cloud.google.com/code/docs"
+        },
+        {
+          "tipo": "capas",
+          "id": "c02-cloud-code-gke-run",
+          "subtema": "Cloud Code",
+          "pasada": 2,
+          "titular": "Cloud Code simplifica [[GKE]] y Cloud Run sin memorizar comandos",
+          "capas": [
+            {
+              "titulo": "Kubernetes Explorer",
+              "detalle": "Ve recursos, logs y terminal con clic derecho.",
+              "icono": "travel_explore"
+            },
+            {
+              "titulo": "Ayuda para YAML",
+              "detalle": "Autocompleta y documenta los archivos de configuración.",
+              "icono": "description"
+            },
+            {
+              "titulo": "Cloud Run Emulator",
+              "detalle": "Ejecuta y depura el servicio en tu equipo.",
+              "icono": "bug_report"
+            },
+            {
+              "titulo": "Despliegue",
+              "detalle": "Publica en Cloud Run o GKE desde el IDE.",
+              "icono": "rocket_launch"
+            }
+          ],
+          "notas": "ESCENARIO: es como un GPS para tu aplicación. En lugar de recordar cada calle, el mapa te guía. Clic 1: el explorador de Kubernetes muestra recursos y permite ver logs o abrir una terminal con clic derecho. Clic 2: la ayuda para YAML evita errores de esquema. Clic 3: el emulador de Cloud Run corre y depura el servicio en local. Clic 4: despliegas desde el IDE. DICCIONARIO: para impulsar la adopción de GKE con VS Code e IntelliJ, la respuesta es Cloud Code. Cloud Run escala automáticamente y puede bajar a cero. Documentación: https://cloud.google.com/code/docs"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c02-pred-4",
+          "subtema": "Comprueba tu intuición",
+          "pasada": 2,
+          "titular": "Debes probar Pub/Sub y Bigtable rápido y al [[menor costo]]. ¿Qué eliges?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {
+              "texto": "Crear un proyecto extra en la nube"
+            },
+            {
+              "texto": "Usar emuladores locales en tu equipo",
+              "correcta": true
+            },
+            {
+              "texto": "Desplegar en Cloud Run cada cambio"
+            }
+          ],
+          "explicacion": "Los emuladores locales simulan servicios como Pub/Sub y Bigtable en tu máquina, así pruebas cambios rápido sin consumir recursos ni pagar.",
+          "notas": "ESCENARIO: antes de desplegar un producto mínimo viable en Google Cloud, pregunta cómo iterar sin esperar despliegues ni gastar presupuesto. Primer clic: marca los emuladores locales. Segundo clic: explica cómo reemplazan al servicio real durante las pruebas. DICCIONARIO: la siguiente lámina muestra cómo instalar y conectar los emuladores con gcloud beta emulators, clave para la pregunta de pruebas rápidas y baratas de microservicios. Documentación: https://cloud.google.com/pubsub/docs/emulator"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-local-emulators",
+          "subtema": "Emuladores locales",
+          "pasada": 2,
+          "titular": "Los [[emuladores]] locales prueban tu código sin gastar recursos",
+          "visual": {
+            "titulo": "Terminal",
+            "terminal": [
+              "# 1. Instala el emulador de Pub/Sub",
+              "gcloud components install pubsub-emulator",
+              "# 2. Arráncalo en tu equipo",
+              "gcloud beta emulators pubsub start --project=mi-proyecto",
+              "# 3. Apunta tu app al emulador",
+              "$(gcloud beta emulators pubsub env-init)"
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Instala",
+              "detalle": "Se gestionan con gcloud beta emulators.",
+              "icono": "download"
+            },
+            {
+              "titulo": "Arranca",
+              "detalle": "Corre en tu equipo, sin conexión al servicio real.",
+              "icono": "play_circle"
+            },
+            {
+              "titulo": "Conecta",
+              "detalle": "Una variable de entorno redirige las bibliotecas.",
+              "icono": "link"
+            }
+          ],
+          "hallazgo": "no cambias el código de tu app y no consumes recursos del proyecto.",
+          "notas": "ESCENARIO: un emulador es un simulador de vuelo. Practicas sin gastar combustible ni arriesgar el avión. Clic 1: instalas el emulador con gcloud components. Clic 2: lo inicias. Clic 3: la variable de entorno que imprime env-init hace que las bibliotecas cliente se conecten al emulador en lugar del servicio real. DICCIONARIO: hay emuladores para Bigtable, Firestore, Firestore en modo Datastore, Pub/Sub y Spanner. Para un MVP con Cloud Run, Bigtable y Pub/Sub, probar con emuladores y luego desplegar es lo más rápido y barato. Documentación: https://cloud.google.com/pubsub/docs/emulator"
+        },
+        {
+          "tipo": "hoja_de_ruta",
+          "id": "c02-cloud-workstations",
+          "subtema": "Cloud Workstations",
+          "pasada": 2,
+          "titular": "[[Cloud Workstations]] da el mismo entorno de desarrollo a todo el equipo",
+          "fases": [
+            {
+              "fase": "Configurar",
+              "horizonte": "Una vez",
+              "color_hex": "#4285F4",
+              "entregable": "TI define imagen, máquina y red.",
+              "icono": "construction"
+            },
+            {
+              "fase": "Crear",
+              "horizonte": "Por persona",
+              "color_hex": "#34A853",
+              "entregable": "Cada developer genera su workstation.",
+              "icono": "group"
+            },
+            {
+              "fase": "Acceder",
+              "horizonte": "A diario",
+              "color_hex": "#FBBC04",
+              "entregable": "Entra por navegador, SSH o IDE local.",
+              "icono": "login"
+            },
+            {
+              "fase": "Ahorrar",
+              "horizonte": "Al terminar",
+              "color_hex": "#1A73E8",
+              "entregable": "Se apaga sola cuando el IDE queda inactivo.",
+              "icono": "savings"
+            }
+          ],
+          "notas": "ESCENARIO: es como entregar a cada persona una oficina idéntica y ya montada, sin importar su laptop. Clic 1: TI crea una configuración reproducible. Clic 2: cada developer arranca la suya. Clic 3: accede desde el navegador, SSH o su IDE local. Clic 4: se detiene al quedar inactiva y ahorra. DICCIONARIO: corre en VMs efímeras de Compute Engine con discos persistentes dentro de tu VPC, así que el código queda protegido. Soporta cualquier editor que corra en un contenedor. Para consistencia de seguridad, usa imágenes base preconfiguradas y una imagen personalizada reconstruida cada semana. Documentación: https://cloud.google.com/workstations/docs/overview"
+        },
+        {
+          "tipo": "tabla",
+          "id": "c02-choose-environment",
+          "subtema": "Elegir entorno",
+          "pasada": 2,
+          "titular": "Elige el entorno según [[dónde estás]] y qué debes controlar",
+          "encabezados": [
+            "Situación",
+            "Mejor opción",
+            "Por qué"
+          ],
+          "col_destacada": 1,
+          "filas": [
+            [
+              "Equipo ajeno o urgencia",
+              "Cloud Shell",
+              "Sin instalar ni guardar código local"
+            ],
+            [
+              "Visual Studio Code o IntelliJ con GKE",
+              "Cloud Code",
+              "Depura y despliega desde el IDE"
+            ],
+            [
+              "Equipo grande y red privada",
+              "Cloud Workstations",
+              "Entornos iguales y seguridad común"
+            ],
+            [
+              "Probar rápido y barato",
+              "Emuladores locales",
+              "No usan recursos del proyecto"
+            ]
+          ],
+          "notas": "ESCENARIO: cuatro viajes distintos, cuatro vehículos. Clic 1: te llaman un fin de semana y solo tienes un computador prestado, abre Cloud Shell. Clic 2: tu equipo trabaja en VS Code e IntelliJ y quiere adoptar GKE, usa Cloud Code. Clic 3: muchos sistemas operativos, controles de seguridad y servicios dentro de la VPC, usa Cloud Workstations. Clic 4: un MVP barato, usa emuladores. DICCIONARIO: Cloud Workstations descarta que cada developer cree imágenes libres, porque rompe la consistencia. Cloud Shell gana cuando el enunciado dice rápido, sin costo y sin código local. Documentación: https://cloud.google.com/workstations/docs/overview"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-copy-files",
+          "subtema": "Copiar archivos",
+          "pasada": 2,
+          "titular": "Para copiar archivos eliges la herramienta según el [[destino]]",
+          "visual": {
+            "titulo": "Terminal",
+            "terminal": [
+              "# 1. Hacia un bucket de Cloud Storage",
+              "gcloud storage cp ./datos.csv gs://mi-bucket/",
+              "# 2. Hacia una VM, con toda la carpeta",
+              "gcloud compute scp --recurse ./local-scripts mi-vm:server-scripts --zone us-east1-b"
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Cloud Storage",
+              "detalle": "gcloud storage cp copia archivos a un bucket.",
+              "icono": "cloud_upload"
+            },
+            {
+              "titulo": "Máquina virtual",
+              "detalle": "gcloud compute scp copia por SSH a una VM.",
+              "icono": "dns"
+            }
+          ],
+          "hallazgo": "gsutil y gcloud storage son para buckets, scp es para llegar a una VM.",
+          "notas": "ESCENARIO: dos tipos de envío, un casillero postal y una entrega a domicilio. Clic 1: gcloud storage cp deja archivos en un bucket, por ejemplo para que un clúster de Dataproc los lea. Antes se escribía gsutil cp, que aún existe como herramienta heredada. Clic 2: gcloud compute scp copia entre tu equipo y una instancia de Compute Engine por SSH, con --recurse para carpetas. DICCIONARIO: no existen los comandos gcloud cp ni gcloud compute mv. gsutil no sirve para llegar a una VM. Documentación: https://cloud.google.com/sdk/gcloud/reference/compute/scp"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-fields-parameter",
+          "subtema": "Rendimiento de APIs",
+          "pasada": 2,
+          "titular": "El parámetro [[fields]] trae solo las propiedades que pides",
+          "visual": {
+            "titulo": "Terminal",
+            "terminal": [
+              "# 1. Pide solo tres propiedades",
+              "curl -H \"Authorization: Bearer $(gcloud auth print-access-token)\" \"https://storage.googleapis.com/storage/v1/b/mi-bucket/o/informe.csv?fields=name,size,contentType\""
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Solo metadatos",
+              "detalle": "No pides el contenido del objeto.",
+              "icono": "description"
+            },
+            {
+              "titulo": "Respuesta parcial",
+              "detalle": "El parámetro limita las propiedades devueltas.",
+              "icono": "manage_search"
+            },
+            {
+              "titulo": "Menos datos",
+              "detalle": "Menos bytes viajan y la llamada responde más rápido.",
+              "icono": "speed"
+            }
+          ],
+          "hallazgo": "con cURL y fields lees pocas propiedades y ganas velocidad.",
+          "notas": "ESCENARIO: es pedir solo el nombre y el teléfono de un cliente, en lugar de todo su expediente. Clic 1: consultas los metadatos y no el contenido del archivo, lo que respeta requisitos de privacidad. Clic 2: fields limita las propiedades de la respuesta. Clic 3: viajan menos datos y mejora el rendimiento. DICCIONARIO: los métodos patch, compose y copy sirven para modificar, combinar o duplicar objetos, no para una lectura eficiente. La respuesta parcial está descrita en las recomendaciones de rendimiento de la API JSON de Cloud Storage. Documentación: https://cloud.google.com/storage/docs/json_api/v1/how-tos/performance",
+          "glossary_exclude": [
+            "token"
+          ]
+        },
+        {
+          "tipo": "repaso",
+          "id": "c02-quick-review",
+          "subtema": "Repaso",
+          "pasada": 2,
+          "titular": "Repaso rápido: ¿qué herramienta usas en cada caso?",
+          "preguntas": [
+            {
+              "pregunta": "Acceder a Cloud Spanner desde Go",
+              "respuesta": "Cloud Client Library de Go."
+            },
+            {
+              "pregunta": "Limitar un listado de gcloud",
+              "respuesta": "La opción --filter del comando list."
+            },
+            {
+              "pregunta": "Qué conserva Cloud Shell al apagarse",
+              "respuesta": "El disco persistente de 5 GB."
+            },
+            {
+              "pregunta": "Probar Pub/Sub sin gastar recursos",
+              "respuesta": "Un emulador local."
+            }
+          ],
+          "notas": "ESCENARIO: práctica de recuperación. Pide al grupo que responda en voz alta antes de cada clic, como una ronda de adivinanzas. Clic 1: la biblioteca cliente de Cloud para el lenguaje, porque ofrece mejor rendimiento y autenticación incluida. Clic 2: --filter en cada comando de listado. Clic 3: el disco de 5 GB sigue, la VM se descarta tras una hora de inactividad. Clic 4: el emulador local con gcloud beta emulators. DICCIONARIO: si dudas, vuelve a las láminas de bibliotecas cliente, filtros de gcloud, Cloud Shell y emuladores. Documentación: https://cloud.google.com/sdk/docs"
+        }
+      ]
     }
   ],
   "quiz": [
     {
       "numero": 142,
       "titular": "¿Cómo listas bases de datos y dejas que el usuario filtre?",
-      "respuesta": ["D"],
+      "resumen": "Tu equipo pide un script que liste Bigtable, Memorystore y Cloud SQL del proyecto y permita filtrar resultados con una expresión del usuario.",
+      "claves": [
+        "lists the Cloud Bigtable, Memorystore, and Cloud SQL",
+        "submit a filter expression",
+        "limit the results"
+      ],
+      "respuesta": [
+        "D"
+      ],
       "explicacion": "El script debe listar recursos de tres servicios y permitir un filtro del usuario. Lo correcto es ejecutar cada comando gcloud list y aplicar --filter en cada uno, porque la CLI ya sabe filtrar sus listados. Las opciones con HBase, Redis y MySQL usan protocolos de datos y no sirven para inventariar recursos administrados. Filtrar dentro de la aplicación obliga a escribir y mantener código extra que gcloud ya ofrece.",
-      "referencias": ["c02-filter-format", "c02-command-groups"],
+      "referencias": [
+        "c02-filter-format",
+        "c02-command-groups"
+      ],
       "notas": "Antes de revelar, pregunta al grupo si recuerdan la opción de gcloud que recorta resultados. Señala que --filter va dentro de cada comando.",
       "evidencia": "https://cloud.google.com/sdk/gcloud/reference/topic/filters"
     },
     {
       "numero": 72,
       "titular": "¿Qué comando reúne datos de rendimiento de descargas?",
-      "respuesta": ["B"],
+      "resumen": "Las descargas desde buckets de Cloud Storage sufren API lenta y debes reunir datos de diagnóstico para el equipo de soporte.",
+      "claves": [
+        "downloaded from Cloud Storage",
+        "slow API performance",
+        "provide details to the GCP support team"
+      ],
+      "respuesta": [
+        "B"
+      ],
       "explicacion": "El escenario pide detalles de lentitud al descargar de Cloud Storage para el soporte de Google. gsutil perfdiag ejecuta pruebas de latencia y velocidad y guarda un informe con la opción -o. gsutil es la herramienta heredada, pero perfdiag sigue documentado ahí. gsutil test no existe, gcloud compute scp copia archivos a una VM y gcloud services test tampoco es un comando válido.",
-      "referencias": ["c02-gcloud-storage-vs-gsutil"],
+      "referencias": [
+        "c02-gcloud-storage-vs-gsutil"
+      ],
       "notas": "Recuerda que gsutil es heredado, pero esta prueba de diagnóstico sigue siendo la que documenta Google. Pide descartar los comandos que no existen.",
       "evidencia": "https://cloud.google.com/storage/docs/gsutil/commands/perfdiag"
     },
     {
       "numero": 1,
       "titular": "¿Qué comando sube archivos locales a un bucket?",
-      "respuesta": ["A"],
+      "resumen": "Debes subir archivos desde una máquina virtual local a Google Cloud Storage para que los lea un clúster de Dataproc.",
+      "claves": [
+        "upload files",
+        "on-premises virtual machine",
+        "to Google Cloud Storage"
+      ],
+      "respuesta": [
+        "A"
+      ],
       "explicacion": "Los archivos deben llegar a un bucket de Cloud Storage para que un clúster de Dataproc los lea. Un comando de copia con destino gs:// es la vía correcta. La respuesta A usa gsutil cp, que hoy se reemplaza por gcloud storage cp con el mismo efecto. Las opciones gcloud cp, hadoop fs cp y gcloud dataproc cp no son comandos válidos para copiar a un bucket.",
-      "referencias": ["c02-copy-files", "c02-gcloud-storage-vs-gsutil"],
+      "referencias": [
+        "c02-copy-files",
+        "c02-gcloud-storage-vs-gsutil"
+      ],
       "notas": "Pregunta primero cuál sería hoy el comando moderno. Después señala que la opción A es la única real de la lista y que gcloud storage cp es su sucesor.",
       "evidencia": "https://cloud.google.com/storage/docs/gsutil-transition-to-gcloud"
     },
     {
       "numero": 190,
       "titular": "¿Cómo escribes en Spanner desde Go con mejor rendimiento?",
-      "respuesta": ["A"],
+      "resumen": "Escribes en Cloud Spanner desde una aplicación en Go y quieres optimizar el rendimiento siguiendo las prácticas recomendadas por Google.",
+      "claves": [
+        "writing from a Go application",
+        "Cloud Spanner database",
+        "Google-recommended best practices"
+      ],
+      "respuesta": [
+        "A"
+      ],
       "explicacion": "Google recomienda las Cloud Client Libraries para llamar a sus servicios, porque manejan autenticación, reintentos y estilo propio de cada lenguaje, y muchas usan gRPC. Las Google API Client Libraries son genéricas y están pensadas para APIs de Google como Drive. Crear un cliente gRPC propio o usar una biblioteca HTTP de terceros añade trabajo y no ofrece las optimizaciones oficiales.",
-      "referencias": ["c02-cloud-vs-api-client-libs", "c02-client-libraries"],
+      "referencias": [
+        "c02-cloud-vs-api-client-libs",
+        "c02-client-libraries"
+      ],
       "notas": "Pide que el grupo diga primero por qué una biblioteca oficial supera a un cliente propio. Después compara las dos familias de bibliotecas.",
       "evidencia": "https://cloud.google.com/apis/docs/client-libraries-explained"
     },
     {
       "numero": 231,
       "titular": "¿Dónde guardas datos sensibles que hoy están en disco efímero?",
-      "respuesta": ["B"],
+      "resumen": "Una norma prohíbe guardar datos sensibles de usuarios en disco efímero y necesitas otro almacenamiento con mínimos cambios de código.",
+      "claves": [
+        "no longer store sensitive information",
+        "ephemeral disk",
+        "minimize code changes"
+      ],
+      "respuesta": [
+        "B"
+      ],
       "explicacion": "La norma prohíbe datos sensibles en disco efímero y pide pocos cambios de código. Un disco persistente en una instancia de Compute Engine ofrece almacenamiento de bloques con sistema de archivos, igual que el actual. Cloud Storage y BigQuery exigen cambiar la forma de acceder a los datos. El disco personal de Cloud Shell es persistente, pero se borra tras 120 días sin uso, un riesgo para datos regulados.",
-      "referencias": ["c02-cloud-shell-numbers", "c02-cloud-shell-features"],
+      "referencias": [
+        "c02-cloud-shell-numbers",
+        "c02-cloud-shell-features"
+      ],
       "notas": "Pregunta ambigua. Se mantiene la respuesta de la fuente porque la A depende del borrado a los 120 días. Pide justificar con el requisito de pocos cambios de código.",
       "evidencia": "https://cloud.google.com/shell/docs/how-cloud-shell-works"
     },
     {
       "numero": 90,
       "titular": "¿Cómo editas código desde una computadora pública?",
-      "respuesta": ["C"],
+      "resumen": "Debes hacer un cambio urgente en la web sin tu laptop del trabajo y sin guardar código local en una computadora no corporativa.",
+      "claves": [
+        "emergency update",
+        "not allowed to store source code locally",
+        "non-corporate computer"
+      ],
+      "respuesta": [
+        "C"
+      ],
       "explicacion": "Hay que arreglar un sitio sin laptop corporativa y sin guardar código en un equipo no corporativo. Cloud Shell ofrece un entorno Linux en Google Cloud con editor integrado y Git, y desde el navegador envías los pull requests sin dejar nada local. Un editor de texto en un equipo público o en una VM local sí guarda código allí. Montar un bucket como disco tampoco evita copias locales.",
-      "referencias": ["c02-cloud-shell-features", "c02-choose-environment"],
+      "referencias": [
+        "c02-cloud-shell-features",
+        "c02-choose-environment"
+      ],
       "notas": "Resalta la restricción de no guardar código local y pregunta qué opción cumple sin instalar nada.",
       "evidencia": "https://cloud.google.com/shell/docs/how-cloud-shell-works"
     },
     {
       "numero": 124,
       "titular": "¿Qué herramienta impulsa GKE desde tus IDE locales?",
-      "respuesta": ["A"],
+      "resumen": "Evalúas herramientas de desarrollo para impulsar la adopción de GKE e integrarla con los entornos locales Visual Studio Code e IntelliJ.",
+      "claves": [
+        "Google Kubernetes Engine adoption",
+        "integration with your development environment",
+        "VS Code and IntelliJ"
+      ],
+      "respuesta": [
+        "A"
+      ],
       "explicacion": "La pregunta busca integrar GKE con los IDE del equipo, Visual Studio Code e IntelliJ. Cloud Code es el plugin oficial para esos entornos y ofrece explorador de Kubernetes, ayuda para YAML, depuración y despliegue. El editor de Cloud Shell y Cloud Shell sirven en el navegador y no se integran con tus IDE locales. Un Cloud Notebook se usa para ciencia de datos, no para desarrollar aplicaciones.",
-      "referencias": ["c02-cloud-code-gke-run", "c02-cloud-code"],
+      "referencias": [
+        "c02-cloud-code-gke-run",
+        "c02-cloud-code"
+      ],
       "notas": "Pide que nombren primero la palabra clave del enunciado, que son los IDE locales. Después descarta las opciones basadas en navegador.",
       "evidencia": "https://cloud.google.com/code/docs"
     },
     {
       "numero": 282,
       "titular": "¿Cómo pruebas Cloud Run, Bigtable y Pub/Sub barato y rápido?",
-      "respuesta": ["B"],
+      "resumen": "Desarrollas microservicios con Cloud Run, Bigtable y Pub/Sub y quieres probar y depurar lo más rápido posible con mínimo costo.",
+      "claves": [
+        "Cloud Run, Bigtable, and Pub/Sub",
+        "as quickly as possible",
+        "minimal cost"
+      ],
+      "respuesta": [
+        "B"
+      ],
       "explicacion": "El equipo quiere depurar rápido y gastar poco en un producto mínimo viable de microservicios. Los emuladores locales de Bigtable y Pub/Sub permiten probar sin consumir recursos del proyecto, y después se despliega. Probar todo en la consola o con Cloud Shell cuesta tiempo y recursos reales. Un pipeline de Cloud Build con aprobación manual añade pasos. Cloud Code con logs sigue usando servicios reales y no reduce el costo.",
-      "referencias": ["c02-local-emulators"],
+      "referencias": [
+        "c02-local-emulators"
+      ],
       "notas": "Subraya las palabras rápido y mínimo costo. Pregunta qué opción no usa recursos reales.",
       "evidencia": "https://cloud.google.com/pubsub/docs/emulator"
     },
     {
       "numero": 283,
       "titular": "¿Qué entorno da consistencia y seguridad a todo el equipo?",
-      "respuesta": ["B"],
+      "resumen": "Tu equipo usa distintos sistemas e IDE y necesita entornos consistentes, seguridad común, acceso a red privada y herramientas personalizadas.",
+      "claves": [
+        "ensure consistency",
+        "within the VPC",
+        "custom tools and utilities"
+      ],
+      "respuesta": [
+        "B"
+      ],
       "explicacion": "Se pide un entorno consistente, con controles de seguridad, acceso a recursos dentro de la red privada y herramientas personalizadas. Cloud Workstations corre dentro de tu red privada y usa imágenes base preconfiguradas, con imágenes personalizadas reconstruidas cada semana. Dejar que cada persona cree sus imágenes rompe la consistencia. Cloud Code con conexiones privadas adicionales depende de equipos locales distintos y complica la red.",
-      "referencias": ["c02-cloud-workstations", "c02-choose-environment"],
+      "referencias": [
+        "c02-cloud-workstations",
+        "c02-choose-environment"
+      ],
       "notas": "Lee los tres requisitos y pide marcar cuál opción cumple los tres. Contrasta imágenes controladas con imágenes libres.",
       "evidencia": "https://cloud.google.com/workstations/docs/overview"
     },
     {
       "numero": 299,
       "titular": "¿Cómo arreglas producción rápido desde tu computador personal?",
-      "respuesta": ["C"],
+      "resumen": "Hay una falla urgente en producción, solo tienes tu computadora personal y debes correr un script de Git rápido y al menor costo.",
+      "claves": [
+        "troubleshoot immediately",
+        "personal computer",
+        "minimizing additional cost"
+      ],
+      "respuesta": [
+        "C"
+      ],
       "explicacion": "Hay una urgencia, solo un computador personal y se busca rapidez y bajo costo. Cloud Shell se abre desde la consola en el navegador, ya trae gcloud y git, y permite clonar el repositorio y ejecutar el script sin instalar nada ni pagar. Cloud Workstations añade configuración y costo. Instalar Visual Studio Code con Cloud Code o la CLI local toma más tiempo.",
-      "referencias": ["c02-cloud-shell-features", "c02-choose-environment"],
+      "referencias": [
+        "c02-cloud-shell-features",
+        "c02-choose-environment"
+      ],
       "notas": "Resalta las palabras inmediato y mínimo costo. Pide comparar el tiempo de preparación de cada opción.",
       "evidencia": "https://cloud.google.com/shell/docs/how-cloud-shell-works"
     },
     {
       "numero": 6,
       "titular": "¿Cómo copias una carpeta local a una VM?",
-      "respuesta": ["C"],
+      "resumen": "Necesitas copiar una carpeta local completa con todo su contenido hacia una máquina virtual de Compute Engine.",
+      "claves": [
+        "copy directory local-scripts",
+        "all of its contents",
+        "Compute Engine virtual machine instance"
+      ],
+      "respuesta": [
+        "C"
+      ],
       "explicacion": "El destino es una instancia de Compute Engine, no un bucket. gcloud compute scp copia archivos entre tu estación y una VM por SSH, y su opción --recurse incluye toda la carpeta. gsutil cp, con -r o -R, está pensado para Cloud Storage y no llega a una VM. gcloud compute mv no existe para este propósito.",
-      "referencias": ["c02-copy-files"],
+      "referencias": [
+        "c02-copy-files"
+      ],
       "notas": "Pregunta primero cuál es el destino del archivo. Eso descarta de inmediato las opciones de gsutil.",
       "evidencia": "https://cloud.google.com/sdk/gcloud/reference/compute/scp"
     },
     {
       "numero": 202,
       "titular": "¿Cómo lees solo metadatos de objetos con máximo rendimiento?",
-      "respuesta": ["D"],
+      "resumen": "Una aplicación debe leer solo ciertas propiedades de metadatos en buckets de Cloud Storage, sin descargar objetos y con el máximo rendimiento.",
+      "claves": [
+        "specific properties in the metadata",
+        "only the metadata and not the object data",
+        "maximize the performance"
+      ],
+      "respuesta": [
+        "D"
+      ],
       "explicacion": "Se necesitan algunas propiedades de los metadatos, sin leer el objeto y con el mejor rendimiento. El parámetro fields limita la respuesta de la API a lo pedido, por lo que viajan menos datos. Los métodos patch, compose y copy sirven para modificar, combinar o duplicar objetos, así que no cumplen el objetivo de lectura eficiente.",
-      "referencias": ["c02-fields-parameter"],
+      "referencias": [
+        "c02-fields-parameter"
+      ],
       "notas": "Recuerda la analogía de pedir solo nombre y teléfono. Pregunta cuál opción es de lectura y cuáles modifican datos.",
       "evidencia": "https://cloud.google.com/storage/docs/json_api/v1/how-tos/performance"
     }

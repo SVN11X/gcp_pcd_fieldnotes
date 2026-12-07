@@ -2,19 +2,21 @@
 
 Where each question of `content/question-bank/` goes. A question goes to the earliest module of path 82 that teaches its concept, unless a later module teaches the exact detail it asks (see `docs/assumptions.md`). The chapter files in `content/` are the source of truth once a question is written there. This file records the plan.
 
-## Module 01, Developing Applications with Google Cloud: Foundations (242 questions)
+## Module 01, Developing Applications with Google Cloud: Foundations (236 bank questions, 5 own questions)
 
 | Chapter | Bank numbers |
 |---|---|
-| 1. Buenas prácticas | 17, 18, 26, 29, 36, 93, 119, 121, 160, 237, 260, 270, 287, 296, 318, 353, 355, 374, 377 |
+| 1. Buenas prácticas | 17, 18, 26, 29, 36, 93, 119, 121, 160, 237, 260, 287, 296, 318, 355, 377 |
 | 2. Primeros pasos | 1, 6, 72, 90, 124, 142, 190, 202, 231, 282, 283, 299 |
 | 3. Datos | 3, 8, 10, 11, 13, 19, 21, 24, 32, 33, 37, 38, 53, 56, 59, 63, 71, 75, 87, 108, 112, 118, 130, 136, 164, 182, 185, 193, 205, 210, 220, 227, 232, 238, 242, 259, 272, 285, 286, 288, 298, 300, 311, 315, 321, 325, 329, 330, 334, 338, 349, 351, 354, 358, 360, 366, 369, 370, 371 |
 | 4. Identidad y acceso | 27, 30, 58, 65, 69, 77, 78, 99, 101, 104, 105, 115, 123, 128, 134, 145, 148, 159, 173, 184, 191, 200, 214, 218, 230, 267, 308, 310, 327, 335, 337, 356 |
-| 5. Inteligencia | 340 |
-| 6. Despliegue | 5, 9, 39, 41, 52, 73, 76, 84, 92, 98, 100, 122, 133, 138, 140, 141, 149, 150, 165, 223, 228, 229, 234, 245, 248, 252, 257, 264, 269, 289, 292, 295, 297, 304, 319, 323, 326, 341, 342, 344, 345, 346, 350, 359 |
+| 5. Inteligencia | 340, own m01-c5-q1 to m01-c5-q5 |
+| 6. Despliegue | 5, 9, 39, 41, 52, 73, 76, 84, 92, 98, 100, 122, 133, 138, 140, 141, 149, 150, 165, 228, 229, 234, 245, 248, 252, 257, 264, 269, 289, 292, 295, 297, 304, 319, 323, 326, 341, 342, 344, 345, 346, 350, 359 |
 | 7. Ejecución | 4, 28, 34, 57, 60, 64, 66, 67, 68, 86, 89, 103, 109, 110, 127, 144, 147, 154, 156, 162, 163, 170, 196, 226, 312, 316, 379 |
-| 8. Observabilidad | 2, 7, 16, 22, 23, 25, 31, 35, 51, 54, 55, 61, 62, 79, 91, 102, 120, 132, 137, 172, 179, 195, 201, 206, 208, 221, 235, 244, 250, 254, 255, 262, 273, 278, 284, 314, 332, 333, 367, 368 |
-| 9. Repaso integrador (several chapters) | 95, 114, 161, 181, 266, 293, 322, 373 |
+| 8. Observabilidad | 2, 7, 16, 22, 23, 25, 31, 35, 51, 54, 55, 61, 62, 79, 91, 102, 120, 132, 137, 172, 179, 195, 201, 206, 208, 235, 244, 250, 254, 255, 262, 273, 278, 284, 314, 332, 333, 367, 368 |
+| 9. Repaso integrador (several chapters) | 95, 114, 161, 181, 293, 322, 373 |
+
+Retired or deduplicated from Module 01: `270` (retired Cloud Source Repositories, kept as historical note on `c01-version-control`), `353` (duplicate of `260`), `374` (duplicate of `318`), `223` (duplicate of `345`), `221` (duplicate of `278`), and `266` (duplicate of `373`).
 
 ## Module 02, Service Orchestration and Choreography (12 questions)
 

@@ -15,6 +15,7 @@ Exit codes: 0 completed, 1 missing deck or input file.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import re
 import subprocess
 import sys
@@ -43,14 +44,23 @@ REPLACE_CONN = re.compile(
 )
 
 
+def _load_template_module(path: Path, name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load template module {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def _load_template_tools() -> tuple[Any, Any]:
     template = bd.template_dir(True)
-    scripts_dir = str(template / "scripts")
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
-    import inspect_deck  # noqa: E402
-    import pdf_text  # noqa: E402
-
+    scripts_dir = template / "scripts"
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    inspect_deck = _load_template_module(scripts_dir / "inspect_deck.py", "_template_inspect_deck")
+    pdf_text = _load_template_module(scripts_dir / "pdf_text.py", "_template_pdf_text")
     return inspect_deck, pdf_text
 
 
