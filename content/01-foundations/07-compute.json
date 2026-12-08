@@ -443,48 +443,46 @@
           "pasada": 1
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c07-persistent-disks",
           "subtema": "Discos",
+          "pasada": 1,
           "titular": "Un [[Persistent Disk]] sobrevive a la VM y crece sin apagarla",
-          "encabezados": [
-            "Tipo",
-            "Para qué sirve",
-            "Rendimiento",
-            "Detalle clave"
+          "tarjetas": [
+            {
+              "etiqueta": "Rendimiento menor",
+              "titulo": "Estándar",
+              "detalle": "Datos económicos y secuenciales. Crece con el tamaño.",
+              "icono": "hard_drive",
+              "color_hex": "#4285F4"
+            },
+            {
+              "etiqueta": "Rendimiento alto",
+              "titulo": "SSD",
+              "detalle": "Bases de datos y baja latencia. Cuesta más.",
+              "icono": "speed",
+              "color_hex": "#EA4335"
+            },
+            {
+              "etiqueta": "Lectura",
+              "titulo": "Solo lectura compartida",
+              "detalle": "Un disco en muchas VMs. Nadie escribe.",
+              "icono": "layers",
+              "color_hex": "#34A853"
+            },
+            {
+              "etiqueta": "Rendimiento muy alto",
+              "titulo": "SSD local",
+              "detalle": "Para datos temporales de acceso rápido. Se pierde al parar la VM.",
+              "icono": "memory",
+              "color_hex": "#FBBC04"
+            }
           ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Estándar",
-              "Datos económicos y secuenciales",
-              "Menor",
-              "Crece con el tamaño"
-            ],
-            [
-              "SSD",
-              "Bases de datos y baja latencia",
-              {
-                "semaforo": "rojo",
-                "texto": "Alto"
-              },
-              "Cuesta más"
-            ],
-            [
-              "Solo lectura compartida",
-              "Mismo disco en muchas VMs",
-              "Lectura",
-              "Nadie escribe"
-            ],
-            [
-              "SSD local",
-              "Caché temporal",
-              "Muy alto",
-              "Se pierde al parar la VM"
-            ]
-          ],
-          "notas": "ESCENARIO: Analogía: un disco persistente es un disco externo que enchufas a distintas computadoras, y el SSD local es la memoria de trabajo de tu escritorio, rápida pero temporal. Clic 1 muestra el disco estándar, clic 2 el SSD, clic 3 el montaje de solo lectura en varias VMs y clic 4 el SSD local. Para decidir entre SSD y estándar sin consultar a nadie, abre la documentación de Persistent Disk, no un foro. DICCIONARIO: El rendimiento de un disco persistente aumenta con su tamaño. Un mismo disco puede conectarse en modo solo lectura a varias VMs. Hyperdisk es la opción moderna de mayor rendimiento. El disco se cobra aunque la VM esté apagada. Docs: https://cloud.google.com/compute/docs/disks y https://cloud.google.com/compute/docs/disks/sharing-disks-between-vms",
-          "pasada": 1
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Solo el SSD local se pierde al parar la VM."
+          },
+          "notas": "ESCENARIO: Analogía: un disco persistente es un disco externo que enchufas a distintas computadoras, y el SSD local es la memoria de trabajo de tu escritorio, rápida pero temporal. Las cuatro tarjetas muestran el disco estándar, el SSD, el montaje de solo lectura en varias VMs y el SSD local. Para decidir entre SSD y estándar sin consultar a nadie, abre la documentación de Persistent Disk, no un foro. DICCIONARIO: El rendimiento de un disco persistente aumenta con su tamaño. Un mismo disco puede conectarse en modo solo lectura a varias VMs. Hyperdisk es la opción moderna de mayor rendimiento. El disco se cobra aunque la VM esté apagada. Docs: https://cloud.google.com/compute/docs/disks y https://cloud.google.com/compute/docs/disks/sharing-disks-between-vms"
         },
         {
           "tipo": "concepto_visual",
@@ -1044,92 +1042,130 @@
           "notas": "ESCENARIO: Conecta con la analogía del taxi que aparece solo al pedirlo frente a pagar un auto estacionado todo el día. Clic 1 marca Cloud Run y clic 2 refuerza la regla de tráfico irregular con pago por uso. DICCIONARIO: Cloud Run factura por uso en bloques de 100 milisegundos cuando procesa solicitudes y escala a cero sin tráfico, evitando sobredimensionar capacidad. Docs: https://cloud.google.com/run/docs/about-concurrency"
         },
         {
-          "tipo": "tabla",
+          "tipo": "concepto_visual",
           "id": "c07-app-engine",
           "subtema": "App Engine",
+          "pasada": 2,
           "titular": "[[App Engine]] standard escala a cero, pero para servicios nuevos conviene Cloud Run",
-          "encabezados": [
-            "Tema",
-            "Entorno standard",
-            "Entorno flexible"
-          ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Ejecución",
-              "Runtimes fijos y aislados",
-              "Contenedor en VMs"
-            ],
-            [
-              "Escala a cero",
-              "Sí",
-              "No, mínimo una instancia"
-            ],
-            [
-              "Escalado",
-              "Automático, básico o manual",
-              "Automático o manual"
-            ],
-            [
-              "Escalado básico",
-              "max_instances e idle_timeout",
-              "No disponible"
-            ],
-            [
-              "Dominio propio",
-              "Verifica y usa un CNAME",
-              "Igual"
-            ]
-          ],
-          "notas": "ESCENARIO: Analogía: App Engine es un hotel con habitaciones ya amuebladas y Cloud Run una casa modular con más libertad. El curso afirma que Cloud Run es la evolución de más de diez años de App Engine y que debe preferirse para servicios nuevos. Clic 1 compara la ejecución, clic 2 el escalado a cero, clic 3 los tipos de escalado, clic 4 el escalado básico y clic 5 el dominio propio. Para una API Python con picos a fin de mes y bajo costo, standard cumple. DICCIONARIO: Escalado básico: basic_scaling con max_instances e idle_timeout, por ejemplo max_instances: 5. Escalado manual usa instances. Para un dominio propio en un sitio único: verifica la propiedad (antes Webmaster Central, hoy Search Console) y crea un CNAME hacia ghs.googlehosted.com. dispatch.yaml sirve para enrutar entre varios servicios. Docs: https://cloud.google.com/appengine/docs/standard/how-instances-are-managed y https://cloud.google.com/appengine/docs/standard/mapping-custom-domains",
-          "pasada": 2
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Entorno standard",
+                  "color": "green",
+                  "icono": "bolt",
+                  "nodos": [
+                    {
+                      "icono": "lock",
+                      "texto": "Runtimes fijos y aislados"
+                    },
+                    {
+                      "icono": "cloud_off",
+                      "texto": "Escala a cero"
+                    },
+                    {
+                      "icono": "tune",
+                      "texto": "Automático, básico o manual"
+                    }
+                  ],
+                  "ejemplo": "Básico: max_instances e idle_timeout. Dominio propio: verifica y usa un CNAME."
+                },
+                {
+                  "etiqueta": "Entorno flexible",
+                  "color": "blue",
+                  "icono": "deployed_code",
+                  "nodos": [
+                    {
+                      "icono": "deployed_code",
+                      "texto": "Contenedor en VMs"
+                    },
+                    {
+                      "icono": "dns",
+                      "texto": "Mínimo una instancia"
+                    },
+                    {
+                      "icono": "tune",
+                      "texto": "Automático o manual"
+                    }
+                  ],
+                  "ejemplo": "Básico: no disponible. Dominio propio: igual."
+                }
+              ]
+            }
+          },
+          "hallazgo": "para servicios nuevos conviene Cloud Run.",
+          "notas": "ESCENARIO: Analogía: App Engine es un hotel con habitaciones ya amuebladas y Cloud Run una casa modular con más libertad. El curso afirma que Cloud Run es la evolución de más de diez años de App Engine y que debe preferirse para servicios nuevos. Cada panel compara ejecución, escalado a cero, tipos de escalado, escalado básico y dominio propio. Para una API Python con picos a fin de mes y bajo costo, standard cumple. DICCIONARIO: Escalado básico: basic_scaling con max_instances e idle_timeout, por ejemplo max_instances: 5. Escalado manual usa instances. Para un dominio propio en un sitio único: verifica la propiedad (antes Webmaster Central, hoy Search Console) y crea un CNAME hacia ghs.googlehosted.com. dispatch.yaml sirve para enrutar entre varios servicios. Docs: https://cloud.google.com/appengine/docs/standard/how-instances-are-managed y https://cloud.google.com/appengine/docs/standard/mapping-custom-domains"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c07-decision-table",
           "subtema": "Decidir",
+          "pasada": 1,
           "titular": "Elige por [[control]], protocolo y equipo, no por costumbre",
-          "encabezados": [
-            "Criterio",
-            "Compute Engine",
-            "GKE",
-            "Cloud Run"
+          "tarjetas": [
+            {
+              "etiqueta": "Control total",
+              "titulo": "Compute Engine",
+              "detalle": "Control total, incluido el sistema. Cualquier protocolo, como TCP. Guarda estado.",
+              "icono": "dns",
+              "color_hex": "#4285F4"
+            },
+            {
+              "etiqueta": "Clúster y nodos",
+              "titulo": "GKE",
+              "detalle": "Control del clúster y los nodos. Cualquier protocolo. Guarda estado, con discos.",
+              "icono": "deployed_code",
+              "color_hex": "#FBBC04"
+            },
+            {
+              "etiqueta": "Recomendado",
+              "titulo": "Cloud Run",
+              "detalle": "Control solo de tu código. Atiende HTTP y eventos. Sin estado.",
+              "icono": "rocket_launch",
+              "color_hex": "#34A853"
+            }
           ],
-          "col_destacada": 3,
-          "filas": [
-            [
-              "Control",
-              "Total, incluido el sistema",
-              "Clúster y nodos",
-              "Solo tu código"
-            ],
-            [
-              "Protocolos",
-              "Cualquiera, como TCP",
-              "Cualquiera",
-              "HTTP y eventos"
-            ],
-            [
-              "Estado",
-              "Sí",
-              "Sí, con discos",
-              "Sin estado"
-            ],
-            [
-              "Cobro",
-              "VM encendida",
-              "Nodos o pods",
-              "Pago por uso"
-            ],
-            [
-              "Equipo",
-              "Operaciones",
-              "Desarrollo y operaciones",
-              "Desarrollo"
-            ]
+          "idea_clave": {
+            "etiqueta": "Punto de partida",
+            "texto": "Cloud Run es el punto de partida recomendado."
+          },
+          "notas": "ESCENARIO: Analogía: elegir entre comprar, alquilar o usar un servicio de transporte. No hay una respuesta única, depende de cuánto control necesitas y quién cuida el vehículo. Esta lámina compara control, protocolos y estado, y la siguiente cobro y equipo. En la siguiente lámina explica que Compute Engine y GKE cobran por capacidad dedicada, con costos predecibles, y Cloud Run cobra por uso, lo que ahorra mucho cuando el tráfico es irregular. La tarjeta verde es el punto de partida recomendado. DICCIONARIO: Compute Engine encaja con migraciones sin cambios y licencias atadas a hardware. GKE encaja con híbrido, multinube, estado y protocolos no HTTP. Cloud Run con contenedores sin estado y funciones por evento. No hace falta una sola plataforma por aplicación. Docs: https://cloud.google.com/hosting-options"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c07-decision-billing",
+          "subtema": "Decidir",
+          "pasada": 1,
+          "titular": "El cobro y el equipo también [[deciden]] la plataforma",
+          "tarjetas": [
+            {
+              "etiqueta": "Capacidad dedicada",
+              "titulo": "Compute Engine",
+              "detalle": "Cobra mientras la VM está encendida. Lo maneja un equipo de operaciones.",
+              "icono": "dns",
+              "color_hex": "#4285F4"
+            },
+            {
+              "etiqueta": "Capacidad dedicada",
+              "titulo": "GKE",
+              "detalle": "Cobra por nodos o pods. Lo manejan desarrollo y operaciones.",
+              "icono": "deployed_code",
+              "color_hex": "#FBBC04"
+            },
+            {
+              "etiqueta": "Pago por uso",
+              "titulo": "Cloud Run",
+              "detalle": "Lo maneja un equipo de desarrollo.",
+              "icono": "rocket_launch",
+              "color_hex": "#34A853"
+            }
           ],
-          "notas": "ESCENARIO: Analogía: elegir entre comprar, alquilar o usar un servicio de transporte. No hay una respuesta única, depende de cuánto control necesitas y quién cuida el vehículo. Cada clic añade una fila. Explica que Compute Engine y GKE cobran por capacidad dedicada, con costos predecibles, y Cloud Run cobra por uso, lo que ahorra mucho cuando el tráfico es irregular. La columna resaltada es el punto de partida recomendado. DICCIONARIO: Compute Engine encaja con migraciones sin cambios y licencias atadas a hardware. GKE encaja con híbrido, multinube, estado y protocolos no HTTP. Cloud Run con contenedores sin estado y funciones por evento. No hace falta una sola plataforma por aplicación. Docs: https://cloud.google.com/hosting-options",
-          "pasada": 1
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Cloud Run ahorra mucho cuando el tráfico es irregular."
+          },
+          "notas": "ESCENARIO: sigue la analogía de comprar, alquilar o usar un servicio de transporte. Compute Engine y GKE cobran por capacidad dedicada, con costos predecibles, y Cloud Run cobra por uso, lo que ahorra mucho cuando el tráfico es irregular. DICCIONARIO: Compute Engine encaja con migraciones sin cambios y licencias atadas a hardware. GKE encaja con híbrido, multinube, estado y protocolos no HTTP. Cloud Run con contenedores sin estado y funciones por evento. No hace falta una sola plataforma por aplicación. Docs: https://cloud.google.com/hosting-options"
         },
         {
           "tipo": "hoja_de_ruta",
