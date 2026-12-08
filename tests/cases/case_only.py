@@ -1,4 +1,5 @@
-"""Check that --only renders the cover, agenda, chapter break and just the requested slides."""
+"""Check that --only renders the cover, agenda, chapter break and just the requested slides, and lints them."""
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -29,6 +30,24 @@ with tempfile.TemporaryDirectory() as tmp:
     assert unknown.returncode == 1 and "'nope'" in unknown.stdout, unknown.stdout + unknown.stderr
     no_out = fx.run_build("--deck", "99-test", "--only", "s1", content_dir=tmp)
     assert no_out.returncode == 1 and "--out" in no_out.stderr, no_out.stderr
+
+    bad = Path(tmp) / "bad"
+    bad.mkdir()
+    fx.write_deck(bad, [fx.card_slide("s1", titular="Titular numero 1", tarjetas=[{"titulo": "A", "detalle": "Uno; dos"}])])
+    flagged = fx.run_build("--deck", "99-test", "--only", "s1", "--out", str(Path(tmp) / "bad.pptx"), "--any-template-commit", content_dir=bad)
+    assert flagged.returncode == 1 and "prohibido" in flagged.stdout, "--only must run the design lint: " + flagged.stdout + flagged.stderr
+
+    two = Path(tmp) / "two-chapters"
+    two.mkdir()
+    deck = fx.write_deck(two, [fx.card_slide("s1", titular="Titular numero 1")])
+    meta = json.loads((deck / "deck.json").read_text(encoding="utf-8"))
+    meta["capitulos"].append({"titulo": "Dos", "resumen": "r", "icono": "school", "archivo": "02.json"})
+    (deck / "deck.json").write_text(json.dumps(meta), encoding="utf-8")
+    second = {"terminos": [], "bloques": [{"titulo": "Tercero", "meta": "entender C", "laminas": [fx.card_slide("s9", titular="Titular numero 9")]},
+                                          {"titulo": "Cuarto", "meta": "entender D", "laminas": []}]}
+    (deck / "02.json").write_text(json.dumps(second), encoding="utf-8")
+    partial = fx.run_build("--deck", "99-test", "--only", "s9", "--out", str(Path(tmp) / "second.pptx"), "--any-template-commit", content_dir=two)
+    assert partial.returncode == 0, "a partial file must not fail on the agenda or context pill it lacks: " + partial.stdout + partial.stderr
 
     fake = Path(tmp) / "fake-template"
     (fake / "scripts").mkdir(parents=True)
