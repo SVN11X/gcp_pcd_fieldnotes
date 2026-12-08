@@ -78,42 +78,37 @@
       "notas": "ESCENARIO: la pasarela de pagos es un visitante externo que llega por la calle, y pago-confirmado es su webhook. Si cerramos la puerta a la calle, no puede entrar por muy buenos papeles que traiga, así que esa función conserva all. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. Esto prepara la matriz que viene después. DICCIONARIO: la documentación dice que internal es la más restrictiva y que las peticiones de otras fuentes, incluido internet, no pueden llegar al servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c03-ingress-table",
       "subtema": "Tres valores",
       "titular": "El ingress tiene [[tres valores]] y el balanceador abre una puerta intermedia",
-      "encabezados": [
-        "Valor",
-        "Quién llega",
-        "Restricción"
+      "tarjetas": [
+        {
+          "etiqueta": "Restricción baja",
+          "titulo": "all",
+          "detalle": "Todo, incluso internet directo a la URL run.app.",
+          "icono": "public",
+          "color": "rojo"
+        },
+        {
+          "etiqueta": "Restricción intermedia",
+          "titulo": "Interno y balanceador",
+          "detalle": "Tráfico interno y el balanceador externo.",
+          "icono": "lan",
+          "color": "amarillo"
+        },
+        {
+          "etiqueta": "Restricción alta",
+          "titulo": "internal",
+          "detalle": "Solo tráfico interno.",
+          "icono": "lock",
+          "color": "verde"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "all",
-          "Todo, incluso internet directo a la URL run.app",
-          {
-            "semaforo": "rojo",
-            "texto": "Baja"
-          }
-        ],
-        [
-          "Interno y balanceador",
-          "Tráfico interno y el balanceador externo",
-          {
-            "semaforo": "amarillo",
-            "texto": "Intermedia"
-          }
-        ],
-        [
-          "internal",
-          "Solo tráfico interno",
-          {
-            "semaforo": "verde",
-            "texto": "Alta"
-          }
-        ]
-      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Los colores miden cuánto se cierra la puerta, no lo bueno o lo malo."
+      },
       "notas": "ESCENARIO: la misma puerta con tres cerraduras. Clic 1: all es la menos restrictiva y por eso va en rojo, deja pasar a todos. Clic 2: internal-and-cloud-load-balancing acepta internet solo a través del balanceador de aplicaciones externo, así que las llamadas directas a la URL run.app desde internet no entran, va en amarillo. Clic 3: internal es la más restrictiva y va en verde. Los colores miden cuánto se cierra la puerta, no lo bueno o lo malo. DICCIONARIO: la documentación llama a esos valores all, internal e internal-and-cloud-load-balancing. En gcloud functions deploy los valores son all, internal-only e internal-and-gclb. Fuentes: https://docs.cloud.google.com/run/docs/securing/ingress y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
     },
     {
@@ -184,7 +179,7 @@
             "  --ingress internal-and-cloud-load-balancing"
           ],
           "titulo": "Con gcloud run",
-          "detalle": "La bandera es --ingress."
+          "detalle": "Usa la bandera --ingress, con el valor completo."
         },
         {
           "comando": [
@@ -330,15 +325,11 @@
       "notas": "ESCENARIO: es una pantalla de inicio de sesión delante del servicio, para que solo entren las personas de la organización. Clic 1: pensado para personas de tu organización. Clic 2: cada persona recibe el rol roles/iap.httpsResourceAccessor. Clic 3: la protección cubre todas las rutas de entrada, la URL run.app por defecto y los balanceadores. Este material no está en el curso. DICCIONARIO: la documentación dice que al activar IAP directamente en Cloud Run se protege el tráfico desde todas las rutas de entrada, y que no se puede configurar IAP en el balanceador y en el servicio al mismo tiempo. Para autenticar usuarios internos se usa Identity-Aware Proxy. Fuente: https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run"
     },
     {
-      "tipo": "concepto_visual",
+      "tipo": "tarjetas",
       "id": "c03-vpcsc-what",
       "subtema": "VPC Service Controls",
       "titular": "[[VPC Service Controls]] dibuja un perímetro contra la fuga de datos",
-      "visual": {
-        "icono": "security",
-        "color": "azul"
-      },
-      "pasos": [
+      "tarjetas": [
         {
           "titulo": "Un perímetro",
           "detalle": "Agrupa los proyectos que quieres proteger.",
@@ -355,7 +346,10 @@
           "icono": "tune"
         }
       ],
-      "hallazgo": "Es la valla alrededor del recinto, además de las puertas.",
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Es la valla alrededor del recinto, además de las puertas."
+      },
       "notas": "ESCENARIO: hasta ahora cuidamos cada puerta. VPC Service Controls es una valla que rodea todo el recinto. Dentro de la valla, los servicios se hablan. Hacia afuera, los datos no salen. Clic 1: el perímetro agrupa proyectos. Clic 2: su objetivo es evitar la fuga de datos, que en inglés se llama exfiltración. Clic 3: se combina con políticas de la organización que fijan los ajustes de red de las funciones. DICCIONARIO: la documentación define VPC Service Controls como una función de Google Cloud que permite configurar un perímetro seguro para protegerse de la exfiltración de datos. El curso lo presenta así. Fuentes: https://docs.cloud.google.com/run/docs/securing/using-vpc-service-controls y el curso: https://partner.skills.google/paths/82/course_templates/505"
     },
     {
@@ -416,28 +410,30 @@
       "notas": "ESCENARIO: con la valla y la puerta de personal, solo entra quien ya está dentro del recinto. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la guía de VPC Service Controls dice que, con esas políticas, los servicios de Cloud Run solo pueden aceptar tráfico que se origina en una red de VPC dentro del perímetro de servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/using-vpc-service-controls"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c03-org-policies",
       "subtema": "Políticas de la organización",
       "titular": "Dos políticas fijan la [[entrada]] y la [[salida]] de las funciones",
-      "encabezados": [
-        "Política",
-        "Qué controla",
-        "Valor que fija"
+      "tarjetas": [
+        {
+          "etiqueta": "Controla la entrada",
+          "titulo": "run.allowedIngress",
+          "detalle": "La entrada de los servicios. Fija internal o internal-and-cloud-load-balancing.",
+          "icono": "login",
+          "color": "azul"
+        },
+        {
+          "etiqueta": "Controla la salida",
+          "titulo": "run.allowedVPCEgress",
+          "detalle": "Controla la salida hacia la red. Fija all-traffic, el valor que se puede forzar.",
+          "icono": "send",
+          "color": "azul"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "run.allowedIngress",
-          "La entrada de los servicios",
-          "internal o internal-and-cloud-load-balancing"
-        ],
-        [
-          "run.allowedVPCEgress",
-          "La salida hacia la red",
-          "all-traffic, el valor que se puede forzar"
-        ]
-      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Dos políticas de la organización fijan la entrada y la salida de las funciones."
+      },
       "notas": "ESCENARIO: las reglas de la valla, escritas una vez para todos los edificios del recinto. Clic 1: run.allowedIngress controla el ingress y se recomienda internal o internal-and-cloud-load-balancing. Clic 2: run.allowedVPCEgress controla la salida, y la política puede forzar el valor all-traffic, o sea que todo el tráfico saliente pase por tu red. all-traffic no es el valor por defecto, es lo que una política de la organización puede exigir. Con eso, las revisiones nuevas deben usar Direct VPC egress o un conector. El curso hablaba de políticas como cloudfunctions.allowedIngressSettings y requireVPCConnector, que hoy pertenecen a la guía de primera generación. DICCIONARIO: la documentación dice que run.allowedIngress controla los ajustes de ingress y que run.allowedVPCEgress controla el egress, con el valor all-traffic. Fuentes: https://docs.cloud.google.com/run/docs/securing/using-vpc-service-controls y https://docs.cloud.google.com/functions/1stgendocs/securing/using-vpc-service-controls"
     },
     {
