@@ -23,40 +23,46 @@
   "quiz": [],
   "laminas": [
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c03-boleteria-access",
       "subtema": "El caso",
       "caso": true,
       "titular": "Cada función de Boletería decide a quién [[deja entrar]]",
-      "encabezados": [
-        "Función",
-        "Quién la llama",
-        "Cómo debería entrar"
+      "tarjetas": [
+        {
+          "etiqueta": "Pública",
+          "titulo": "vender",
+          "detalle": "La llama la web de los compradores, sin pedir identidad.",
+          "icono": "storefront",
+          "color": "amarillo"
+        },
+        {
+          "etiqueta": "Pública",
+          "titulo": "pago-confirmado",
+          "detalle": "La llama la pasarela de pagos. Es un webhook de un tercero.",
+          "icono": "webhook",
+          "color": "amarillo"
+        },
+        {
+          "etiqueta": "Solo su origen de eventos",
+          "titulo": "crear-entrada",
+          "detalle": "La llama un evento de Cloud Storage.",
+          "icono": "bolt",
+          "color": "verde"
+        },
+        {
+          "etiqueta": "Privada",
+          "titulo": "validar-puerta",
+          "detalle": "La llama el escáner de la puerta, con su cuenta de servicio.",
+          "icono": "lock",
+          "color": "verde"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "vender",
-          "La web de los compradores",
-          "Pública, sin pedir identidad"
-        ],
-        [
-          "pago-confirmado",
-          "La pasarela de pagos",
-          "Pública, es un webhook de un tercero"
-        ],
-        [
-          "crear-entrada",
-          "Un evento de Cloud Storage",
-          "Solo su origen de eventos"
-        ],
-        [
-          "validar-puerta",
-          "El escáner de la puerta",
-          "Privada, solo su cuenta de servicio"
-        ]
-      ],
-      "notas": "ESCENARIO: Boletería ya tiene sus cuatro funciones y ahora toca decidir quién puede tocar cada una. Imagina un guardia en la puerta del recinto con una lista de invitados. Cada función tiene su propia lista. Clic 1: vender la usa la web de los compradores, así que debe aceptar a cualquiera. Clic 2: pago-confirmado la llama la pasarela de pagos, un tercero que no tiene cuenta de Google. Clic 3: crear-entrada nadie la llama a mano, la despierta su origen de eventos. Clic 4: validar-puerta es la más delicada, solo debe entrar el escáner. Esta tabla es el diseño de Boletería para el capítulo, no una regla oficial. DICCIONARIO: por defecto una función desplegada es privada y exige autenticación, según el curso. Documentación: https://docs.cloud.google.com/functions/docs/securing/authenticating y el curso: https://partner.skills.google/paths/82/course_templates/505"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cada función decide a quién deja entrar según quién la llama."
+      },
+      "notas": "ESCENARIO: Boletería ya tiene sus cuatro funciones y ahora toca decidir quién puede tocar cada una. Imagina un guardia en la puerta del recinto con una lista de invitados. Cada función tiene su propia lista. Clic 1: vender la usa la web de los compradores, así que debe aceptar a cualquiera. Clic 2: pago-confirmado la llama la pasarela de pagos, un tercero que no tiene cuenta de Google. Clic 3: crear-entrada nadie la llama a mano, la despierta su origen de eventos. Clic 4: validar-puerta es la más delicada, solo debe entrar el escáner. Este es el diseño de Boletería para el capítulo, no una regla oficial. DICCIONARIO: por defecto una función desplegada es privada y exige autenticación, según el curso. Documentación: https://docs.cloud.google.com/functions/docs/securing/authenticating y el curso: https://partner.skills.google/paths/82/course_templates/505"
     },
     {
       "tipo": "concepto_visual",
@@ -156,33 +162,58 @@
       "notas": "ESCENARIO: la cuenta de servicio es como el gafete de un empleado que no es una persona, por ejemplo el gafete de una máquina. Ana, la desarrolladora de Boletería, entra con su documento personal. El escáner de la puerta no tiene documento, entra con su gafete. Clic 1: la cuenta de usuario representa personas. Clic 2: la cuenta de servicio es la identidad de algo que no es una persona. Clic 3: en el caso, Ana es una cuenta de usuario y sa-escaner es una cuenta de servicio que inventamos para el ejemplo. DICCIONARIO: el curso nombra exactamente estos dos tipos de identidad, también llamadas principals. Documentación: https://docs.cloud.google.com/functions/docs/securing/authenticating"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c03-token-types",
       "subtema": "Tokens",
       "titular": "Un token de [[acceso]] llama a APIs y uno de [[ID]] identifica",
-      "encabezados": [
-        "Aspecto",
-        "Token de acceso",
-        "Token de ID"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Para qué sirve",
-          "Llamar a las APIs de Google Cloud",
-          "Mostrar quién llama a tu código"
-        ],
-        [
-          "Ejemplo",
-          "Leer un archivo con la API de Storage",
-          "Una función que llama a otra función"
-        ],
-        [
-          "Cuánto dura",
-          "Como máximo una hora",
-          "Como máximo una hora"
-        ]
-      ],
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Token de acceso",
+              "color": "blue",
+              "icono": "key",
+              "ejemplo": "Abre las APIs de Google",
+              "nodos": [
+                {
+                  "icono": "api",
+                  "texto": "Llamar a las APIs de Google Cloud"
+                },
+                {
+                  "icono": "storage",
+                  "texto": "Leer un archivo con la API de Storage"
+                },
+                {
+                  "icono": "schedule",
+                  "texto": "Dura como máximo una hora"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Token de ID",
+              "color": "green",
+              "icono": "badge",
+              "ejemplo": "Dice quién llama",
+              "nodos": [
+                {
+                  "icono": "person",
+                  "texto": "Mostrar quién llama a tu código"
+                },
+                {
+                  "icono": "hub",
+                  "texto": "Una función que llama a otra función"
+                },
+                {
+                  "icono": "schedule",
+                  "texto": "Dura como máximo una hora"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "Un token de acceso llama a APIs y uno de ID identifica. Los dos duran como máximo una hora.",
       "notas": "ESCENARIO: son dos pases distintos. El de acceso abre las puertas de los servicios de Google. El de ID es un documento que dice quién eres cuando llamas a algo que escribiste tú, como una función. Clic 1: para qué sirve cada uno. Clic 2: un ejemplo de cada uno. Clic 3: los dos caducan pronto, así que si se filtra uno, el daño es limitado. DICCIONARIO: el curso dice que se crean con OAuth 2.0 y OpenID Connect y que los de ID autentican llamadas a código desarrollado por ti. La documentación dice que los de acceso permiten llamadas autenticadas a las APIs de Google Cloud, los de ID identifican al usuario, y ambos caducan como máximo en una hora. Fuente: https://docs.cloud.google.com/docs/authentication/token-types"
     },
     {
@@ -291,34 +322,45 @@
       "notas": "ESCENARIO: Ana quiere probar validar-puerta, que es privada. Primero alguien le da el permiso de invocar. Luego ella genera un token con gcloud y lo manda con curl, o abre un proxy local que lo añade solo. Clic 1: el comando que da el rol de invocador al miembro indicado. Clic 2: curl con la cabecera Authorization y el token que imprime gcloud. Clic 3: gcloud run services proxy, que reenvía las llamadas con su identidad. DICCIONARIO: ana@example.com es un correo de ejemplo, SERVICE_URL y PROJECT-ID son marcadores. El comando add-invoker-policy-binding pone el rol correcto según la generación. La documentación para desarrolladores dice que se debe conceder Cloud Run Invoker al desarrollador o grupo. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/developers y https://docs.cloud.google.com/sdk/gcloud/reference/functions/add-invoker-policy-binding"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c03-iam-roles",
       "subtema": "Roles de Cloud Functions",
       "titular": "Cuatro roles de funciones van de [[solo ver]] a [[todo]]",
-      "encabezados": [
-        "Rol",
-        "Qué permite"
+      "tarjetas": [
+        {
+          "etiqueta": "Acceso completo",
+          "titulo": "Cloud Functions Admin",
+          "detalle": "Acceso completo a funciones, operaciones y ubicaciones.",
+          "icono": "admin_panel_settings",
+          "color": "amarillo"
+        },
+        {
+          "etiqueta": "Leer y escribir",
+          "titulo": "Cloud Functions Developer",
+          "detalle": "Leer y escribir todos los recursos de funciones.",
+          "icono": "edit_note",
+          "color": "azul"
+        },
+        {
+          "etiqueta": "Solo leer",
+          "titulo": "Cloud Functions Viewer",
+          "detalle": "Solo leer funciones y ubicaciones.",
+          "icono": "visibility",
+          "color": "verde"
+        },
+        {
+          "etiqueta": "Invocar 1.ª gen",
+          "titulo": "Cloud Functions Invoker",
+          "detalle": "Invocar funciones HTTP de primera generación.",
+          "icono": "send",
+          "color": "azul"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Cloud Functions Admin",
-          "Acceso completo a funciones, operaciones y ubicaciones"
-        ],
-        [
-          "Cloud Functions Developer",
-          "Leer y escribir todos los recursos de funciones"
-        ],
-        [
-          "Cloud Functions Viewer",
-          "Solo leer funciones y ubicaciones"
-        ],
-        [
-          "Cloud Functions Invoker",
-          "Invocar funciones HTTP de primera generación"
-        ]
-      ],
-      "notas": "ESCENARIO: son cuatro llaveros distintos. Admin abre todo. Developer puede leer y escribir las funciones. Viewer solo mira desde la ventana. Invoker solo sabe tocar el timbre, es decir, llamar a la función. Clic por fila. DICCIONARIO: roles/cloudfunctions.admin, roles/cloudfunctions.developer, roles/cloudfunctions.viewer y roles/cloudfunctions.invoker. El curso lista estos cuatro como los roles predefinidos. Hoy el invoker de Cloud Functions solo sirve para primera generación, la siguiente lámina lo explica. Fuente: https://docs.cloud.google.com/functions/docs/reference/iam/roles"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cuatro roles predefinidos, de solo ver a todo."
+      },
+      "notas": "ESCENARIO: son cuatro llaveros distintos. Admin abre todo. Developer puede leer y escribir las funciones. Viewer solo mira desde la ventana. Invoker solo sabe tocar el timbre, es decir, llamar a la función. Clic por tarjeta. DICCIONARIO: roles/cloudfunctions.admin, roles/cloudfunctions.developer, roles/cloudfunctions.viewer y roles/cloudfunctions.invoker. El curso lista estos cuatro como los roles predefinidos. Hoy el invoker de Cloud Functions solo sirve para primera generación, la siguiente lámina lo explica. Fuente: https://docs.cloud.google.com/functions/docs/reference/iam/roles"
     },
     {
       "tipo": "antes_despues",
@@ -465,28 +507,50 @@
       "notas": "ESCENARIO: vender la usa cualquier comprador desde la web, así que tiene que dejar pasar a todos. Es abrir las puertas del recinto. Clic 1: la forma recomendada es apagar la revisión de Invoker IAM al desplegar. Clic 2: la forma clásica es dar el rol Cloud Run Invoker al miembro especial allUsers. Clic 3: con gcloud functions deploy existe la bandera --allow-unauthenticated. Los tres comandos dejan la función abierta a internet, así que úsalos solo cuando sea lo que quieres. El curso solo dice que una función puede ser pública. DICCIONARIO: la documentación dice que hay dos maneras de crear un servicio público, desactivar la revisión de Invoker IAM, que es la recomendada, o asignar Invoker a allUsers. Los comandos son ejemplos con el nombre vender. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/public https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c03-allusers-vs-authenticated",
       "subtema": "Dos miembros especiales",
       "titular": "[[allUsers]] es cualquiera en internet y [[allAuthenticatedUsers]] es cualquiera con cuenta de Google",
-      "encabezados": [
-        "Miembro",
-        "A quién representa",
-        "Pide identidad"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "allUsers",
-          "Cualquiera en internet, con o sin sesión",
-          "No"
-        ],
-        [
-          "allAuthenticatedUsers",
-          "Toda cuenta de servicio y todo usuario con cuenta de Google",
-          "Sí, pero de cualquiera"
-        ]
-      ],
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "allUsers",
+              "color": "red",
+              "icono": "public",
+              "ejemplo": "No pide identidad",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Cualquiera en internet, con o sin sesión"
+                },
+                {
+                  "icono": "badge",
+                  "texto": "Pide identidad: No"
+                }
+              ]
+            },
+            {
+              "etiqueta": "allAuthenticatedUsers",
+              "color": "yellow",
+              "icono": "account_circle",
+              "ejemplo": "Pide identidad de cualquiera",
+              "nodos": [
+                {
+                  "icono": "groups",
+                  "texto": "Toda cuenta de servicio y todo usuario con cuenta de Google"
+                },
+                {
+                  "icono": "verified_user",
+                  "texto": "Pide identidad: sí, pero de cualquiera"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "allAuthenticatedUsers no significa solo mis usuarios.",
       "notas": "ESCENARIO: allUsers es la calle entera frente al recinto. allAuthenticatedUsers es toda la gente de la ciudad que tiene un documento de Google, que sigue siendo muchísima gente. Clic 1: allUsers. Clic 2: allAuthenticatedUsers. La trampa de examen es creer que allAuthenticatedUsers significa solo mis usuarios, pero no es así. DICCIONARIO: la documentación define allUsers como cualquiera en internet, autenticado o no, y allAuthenticatedUsers como todas las cuentas de servicio y todos los usuarios en internet que se autenticaron con una cuenta de Google. Fuente: https://docs.cloud.google.com/iam/docs/principals-overview"
     },
     {
