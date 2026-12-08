@@ -116,52 +116,68 @@
       "notas": "ESCENARIO: tu función llama a una puerta del pasillo interior desde la calle y nadie le abre. Se queda esperando hasta que se acaba su tiempo. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. En el laboratorio la función tiene un límite de 10 segundos. DICCIONARIO: el laboratorio dice, The function times out after approximately 10 seconds since by default your function cannot access the VM on its internal IP address. Salida mostrada, upstream request timeout. Documentación: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c02-two-ways",
       "subtema": "Dos formas",
       "caso": true,
       "titular": "[[Direct VPC egress]] es la forma recomendada hoy y el conector es la anterior",
-      "encabezados": [
-        "Aspecto",
-        "Direct VPC egress",
-        "Conector"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Pieza extra",
-          "Ninguna",
-          "Un conector por región"
-        ],
-        [
-          "Costo",
-          {
-            "semaforo": "verde",
-            "texto": "Solo el tráfico"
-          },
-          {
-            "semaforo": "rojo",
-            "texto": "Cargo mensual"
-          }
-        ],
-        [
-          "Subred",
-          "Una de /26 o mayor",
-          "Una /28 propia"
-        ],
-        [
-          "Mantenimiento",
-          {
-            "semaforo": "verde",
-            "texto": "Sin conector"
-          },
-          {
-            "semaforo": "amarillo",
-            "texto": "Más trabajo"
-          }
-        ]
-      ],
-      "notas": "ESCENARIO: son dos puertas al pasillo interior. La puerta nueva, Direct VPC egress, se abre sola y solo cobras el tráfico que pasa. La puerta anterior, el conector, necesita un portero propio que cobra cada mes. Las filas entran solas. NOTA DEL CURSO: enseña solo el conector, llamado Serverless VPC Access. Sigue funcionando y el examen todavía lo menciona, por eso se estudia en las láminas siguientes. DICCIONARIO: la página de conexión a una VPC marca Direct VPC egress como recommended. Del conector dice, Setup requires additional maintenance and cost with lower performance than Direct VPC egress offers. De Direct VPC egress, You only pay for network traffic charges, which scale to zero just like the service itself. You can enable your Cloud Run service, function, job, worker pool, or instance to send traffic to a VPC network by using Direct VPC egress with no Serverless VPC Access connector required. https://docs.cloud.google.com/run/docs/configuring/connecting-vpc y https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Direct VPC egress",
+              "icono": "check_circle",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "check",
+                  "texto": "Sin pieza extra"
+                },
+                {
+                  "icono": "payments",
+                  "texto": "Costo: solo el tráfico"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "Subred de /26 o mayor"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "Mantenimiento: sin conector"
+                }
+              ],
+              "ejemplo": "Es la forma recomendada hoy"
+            },
+            {
+              "etiqueta": "Conector",
+              "icono": "cable",
+              "color": "yellow",
+              "nodos": [
+                {
+                  "icono": "hub",
+                  "texto": "Un conector por región"
+                },
+                {
+                  "icono": "event_repeat",
+                  "texto": "Costo: cargo mensual"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "Una /28 propia"
+                },
+                {
+                  "icono": "build",
+                  "texto": "Mantenimiento: más trabajo"
+                }
+              ],
+              "ejemplo": "Es la forma anterior"
+            }
+          ]
+        }
+      },
+      "hallazgo": "Direct VPC egress es recomendada hoy y el conector sigue funcionando como forma anterior.",
+      "notas": "ESCENARIO: son dos puertas al pasillo interior. La puerta nueva, Direct VPC egress, se abre sola y solo cobras el tráfico que pasa. La puerta anterior, el conector, necesita un portero propio que cobra cada mes. Los nodos entran solos. NOTA DEL CURSO: enseña solo el conector, llamado Serverless VPC Access. Sigue funcionando y el examen todavía lo menciona, por eso se estudia en las láminas siguientes. DICCIONARIO: la página de conexión a una VPC marca Direct VPC egress como recommended. Del conector dice, Setup requires additional maintenance and cost with lower performance than Direct VPC egress offers. De Direct VPC egress, You only pay for network traffic charges, which scale to zero just like the service itself. You can enable your Cloud Run service, function, job, worker pool, or instance to send traffic to a VPC network by using Direct VPC egress with no Serverless VPC Access connector required. https://docs.cloud.google.com/run/docs/configuring/connecting-vpc y https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
     },
     {
       "tipo": "flujo_eventos",
@@ -540,30 +556,30 @@
       "notas": "ESCENARIO: es un edificio con varias empresas que comparten el mismo pasillo. El conector vive en el piso administrador, el proyecto host, y cada empresa, un proyecto de servicio, pide su llave. Clic 1: activa la API de Cloud Run para el proyecto de servicio. Clic 2: da el rol Serverless VPC Access User al agente de servicio de Cloud Run de ese proyecto, sobre el proyecto host. Clic 3: los roles de lectura se dan en el proyecto host. NOTA DEL CURSO: la lectura escribe Cloud Functions API y Cloud Functions Service Agent y pide Compute Network Viewer en el proyecto de servicio. La documentación actual usa Cloud Run y los roles de lectura en el host. DICCIONARIO: según la guía de proyecto host, enable the Cloud Run API for the service project. Grant the service project Cloud Run Service Agent the Serverless VPC Access User IAM role, roles/vpcaccess.user, on the host project. Serverless VPC Access Viewer es obligatorio y Compute Network Viewer es opcional pero recomendado, ambos en la política del host. https://docs.cloud.google.com/run/docs/configuring/shared-vpc-host-project"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c02-in-out",
       "subtema": "Salida y entrada",
       "caso": true,
       "titular": "La salida hacia tu VPC y la entrada a tu función son [[ajustes]] distintos",
-      "encabezados": [
-        "Dirección",
-        "Qué controla",
-        "Dónde se estudia"
+      "tarjetas": [
+        {
+          "etiqueta": "Este capítulo",
+          "titulo": "Salida de la función",
+          "detalle": "Controla qué tráfico va por la VPC.",
+          "icono": "arrow_forward"
+        },
+        {
+          "etiqueta": "Capítulo de seguridad",
+          "titulo": "Entrada a la función",
+          "detalle": "Controla quién puede llegar hasta ella.",
+          "icono": "login"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Salida de la función",
-          "Qué tráfico va por la VPC",
-          "Este capítulo"
-        ],
-        [
-          "Entrada a la función",
-          "Quién puede llegar hasta ella",
-          "Capítulo de seguridad"
-        ]
-      ],
-      "notas": "ESCENARIO: el pasillo interior tiene dos puertas, una para salir y otra para entrar. Aquí cerramos la de salida. La de entrada se llama ingress y se estudia en el capítulo de seguridad, lámina c03-ingress-what. Las filas entran solas. DICCIONARIO: egress controla el tráfico que sale de la función hacia tu VPC e ingress el que llega a ella. Documentación: https://docs.cloud.google.com/run/docs/securing/ingress"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Egress es el tráfico que sale hacia tu VPC e ingress el que llega a tu función."
+      },
+      "notas": "ESCENARIO: el pasillo interior tiene dos puertas, una para salir y otra para entrar. Aquí cerramos la de salida. La de entrada se llama ingress y se estudia en el capítulo de seguridad, lámina c03-ingress-what. Las tarjetas entran solas. DICCIONARIO: egress controla el tráfico que sale de la función hacia tu VPC e ingress el que llega a ella. Documentación: https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
       "tipo": "anatomia_pregunta",
