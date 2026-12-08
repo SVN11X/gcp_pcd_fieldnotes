@@ -96,6 +96,26 @@ ITEM_LIST_KEY = {
     "selector_modelo": "modelos",
     "anatomia_agente": "piezas",
 }
+
+# Tables of the decks that CI lints strictly (01-foundations, 05-cloud-run, 06-gemini), written before the owner
+# banned text tables. Convert each one to a visual and remove its id. Older decks are linted with --warn-only in CI.
+TABLE_DEBT = frozenset({
+    "01-foundations:c03-bigquery-jobs", "01-foundations:c03-bigtable-rowkey", "01-foundations:c03-decision-other",
+    "01-foundations:c03-decision-structured", "01-foundations:c03-gcs-classes", "01-foundations:c03-spanner-keys",
+    "01-foundations:c04-api-keys", "01-foundations:c04-choose-method", "01-foundations:c04-iam-roles",
+    "01-foundations:c04-identity-platform", "01-foundations:c04-role-examples", "01-foundations:c04-secret-delivery",
+    "01-foundations:c04-workforce-federation", "01-foundations:c05-genai-uses", "01-foundations:c05-lab-endpoints",
+    "01-foundations:c05-ml-apis-table", "01-foundations:c06-ci-cd-compared", "01-foundations:c06-release-strategies",
+    "01-foundations:c06-tags-digests", "01-foundations:c07-app-engine", "01-foundations:c07-decision-table",
+    "01-foundations:c07-persistent-disks", "01-foundations:c08-alerting", "01-foundations:c08-log-buckets",
+    "01-foundations:c08-ops-agent", "01-foundations:c08-which-tool",
+    "05-cloud-run:c01-iam-invoker-gate", "05-cloud-run:c01-scaling-knobs", "05-cloud-run:c02-effective-policy",
+    "05-cloud-run:c02-secret-mount-vs-env", "05-cloud-run:c03-pubsub-push-vs-pull", "05-cloud-run:c03-runtime-contract",
+    "05-cloud-run:c04-exam-traps",
+    "06-gemini:c01-model-garden-families", "06-gemini:c02-all-sdk-languages", "06-gemini:c02-endpoints-and-regions",
+    "06-gemini:c02-iam-roles-matrix", "06-gemini:c03-when-to-use-matrix", "06-gemini:c04-cheat-sheet-table",
+})
+
 OCR_TYPO_PATTERNS = [
     (re.compile(r"\b[A-Za-z]+\.cn\b"), "posible typo OCR '.cn'"),
     (re.compile(r"\bProject\s+I[A-Z][a-z]+\b"), "posible typo OCR en Project ID"),
@@ -425,19 +445,23 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
         cleaned = bd.URL_RE.sub(" ", "\n".join(chunks)).lower()
         return {w for w in CONTENT_WORD_RE.findall(cleaned) if w not in SPANISH_STOPWORDS}
 
-    meta = bd.load_json(deck_dir / "deck.json")
-    manual_titles = {c.get("titulo") for c in meta.get("capitulos", []) if c.get("editado_en_powerpoint")}
-
     for idx, (lam, origin) in enumerate(zip(spec["laminas"], origins)):
         where = _slide_where(deck_dir.name, origin, lam, by_indice.get(idx))
-        if origin.get("capitulo") not in manual_titles:
-            vis = lam.get("visual")
-            if isinstance(vis, dict) and isinstance(vis.get("comparador"), dict):
-                for i, pan in enumerate(vis["comparador"].get("paneles") or [], 1):
-                    if isinstance(pan, dict) and isinstance(pan.get("pasos"), list) and pan["pasos"]:
-                        errors.append(
-                            f"{where}: comparador panel {i} usa 'pasos' (filas de texto que parecen tabla de Excel). Usa 'nodos' con íconos y flechas"
-                        )
+        vis = lam.get("visual")
+        if isinstance(vis, dict) and isinstance(vis.get("comparador"), dict):
+            for i, pan in enumerate(vis["comparador"].get("paneles") or [], 1):
+                if isinstance(pan, dict) and isinstance(pan.get("pasos"), list) and pan["pasos"]:
+                    errors.append(
+                        f"{where}: comparador panel {i} usa 'pasos' (filas de texto que parecen tabla de Excel). Usa 'nodos' con íconos y flechas"
+                    )
+        if lam.get("tipo") == "tabla" and f"{deck_dir.name}:{lam.get('id')}" not in TABLE_DEBT:
+            errors.append(
+                f"{where}: lámina 'tabla' (filas de texto que parecen planilla de Excel). Usa 'tarjetas' con íconos y 'idea_clave', 'visual.comparador' con 'nodos' o 'visual.barras_tiempo' para cifras"
+            )
+        if lam.get("tipo") == "concepto_visual" and not lam.get("hallazgo"):
+            warnings.append(f"{where}: concepto_visual sin 'hallazgo' (la barra 'Concepto clave' que cierra la lámina)")
+        if lam.get("tipo") == "tarjetas" and not lam.get("idea_clave"):
+            warnings.append(f"{where}: tarjetas sin 'idea_clave' (la frase que cierra la lámina)")
         visible = bd.visible_text(lam)
         non_code_parts = _non_code_visible_strings(lam)
         prior_conceptual_text = "\n".join(prior_conceptual_chunks)

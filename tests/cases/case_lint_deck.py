@@ -294,6 +294,7 @@ clean_slides = [
         "pasos": [
             {"titulo": "Por qué ocurre", "detalle": "Artifact Analysis vigila imágenes usadas en 30 días."}
         ],
+        "hallazgo": "Vigila las imágenes usadas en los últimos 30 días.",
         "notas": "n",
     },
     {
