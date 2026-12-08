@@ -157,47 +157,68 @@
       "etiqueta_propuesta": "Buena práctica (mínimo privilegio)"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c01-build-account-roles",
       "subtema": "Permisos desde Cloud Build",
       "mas_alla": true,
-      "titular": "Si Cloud Build despliega por ti, su cuenta necesita [[siete roles]]",
-      "encabezados": [
-        "Rol",
-        "Servicio"
+      "titular": "Si Cloud Build despliega por ti, su cuenta necesita [[siete roles]], estos son los primeros cuatro",
+      "tarjetas": [
+        {
+          "etiqueta": "Funciones",
+          "titulo": "Cloud Functions Developer",
+          "icono": "functions"
+        },
+        {
+          "etiqueta": "Cloud Run",
+          "titulo": "Cloud Run Admin",
+          "icono": "cloud"
+        },
+        {
+          "etiqueta": "Cloud Storage",
+          "titulo": "Storage Admin",
+          "icono": "storage"
+        },
+        {
+          "etiqueta": "Artifact Registry",
+          "titulo": "Artifact Registry Writer",
+          "icono": "inventory_2"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Cloud Functions Developer",
-          "Funciones"
-        ],
-        [
-          "Cloud Run Admin",
-          "Cloud Run"
-        ],
-        [
-          "Storage Admin",
-          "Cloud Storage"
-        ],
-        [
-          "Artifact Registry Writer",
-          "Artifact Registry"
-        ],
-        [
-          "Logs Writer",
-          "Cloud Logging"
-        ],
-        [
-          "Cloud Build Editor",
-          "Cloud Build"
-        ],
-        [
-          "Service Account User",
-          "Cuenta de ejecución"
-        ]
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cada rol abre una puerta que la cuenta de Cloud Build cruza al desplegar."
+      },
+      "notas": "ESCENARIO: cuando automatizas el despliegue, quien despliega ya no es Marta sino Cloud Build, con su propio gafete. Ese gafete necesita permisos en cada puerta que cruza: la función, Cloud Run, el bucket, el repositorio de imágenes, los registros y la propia herramienta. DICCIONARIO: la lista sale de la guía oficial para desplegar funciones desde Cloud Build. Fuente: https://docs.cloud.google.com/build/docs/deploying-builds/deploy-functions"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-build-account-roles-rest",
+      "subtema": "Permisos desde Cloud Build",
+      "mas_alla": true,
+      "titular": "Los otros tres roles de la cuenta de Cloud Build cubren registros, la herramienta y la cuenta de ejecución",
+      "tarjetas": [
+        {
+          "etiqueta": "Cloud Logging",
+          "titulo": "Logs Writer",
+          "icono": "receipt_long"
+        },
+        {
+          "etiqueta": "Cloud Build",
+          "titulo": "Cloud Build Editor",
+          "icono": "build"
+        },
+        {
+          "etiqueta": "Cuenta de ejecución",
+          "titulo": "Service Account User",
+          "detalle": "Es el permiso de prestar el gafete de la cuenta de ejecución.",
+          "icono": "badge"
+        }
       ],
-      "notas": "ESCENARIO: cuando automatizas el despliegue, quien despliega ya no es Marta sino Cloud Build, con su propio gafete. Ese gafete necesita permisos en cada puerta que cruza: la función, Cloud Run, el bucket, el repositorio de imágenes, los registros y la propia herramienta. La última fila es el permiso de prestar el gafete de la cuenta de ejecución. DICCIONARIO: la lista sale de la guía oficial para desplegar funciones desde Cloud Build. Fuente: https://docs.cloud.google.com/build/docs/deploying-builds/deploy-functions"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Con los siete roles, Cloud Build despliega sin que Marta lo haga a mano."
+      },
+      "notas": "ESCENARIO: quedan los últimos tres permisos de la cuenta de Cloud Build: los registros, la propia herramienta y el permiso de prestar el gafete de la cuenta de ejecución. DICCIONARIO: la lista sale de la guía oficial para desplegar funciones desde Cloud Build. Fuente: https://docs.cloud.google.com/build/docs/deploying-builds/deploy-functions"
     },
     {
       "tipo": "codigo_paso",
@@ -437,42 +458,47 @@
       "notas": "ESCENARIO: si el plato sale mal, quieres ver el ticket de cocina para saber en qué paso falló. Los registros de la construcción cumplen ese papel. Clic 1: sin la API de Cloud Build habilitada, el despliegue no avanza. Clic 2: todo corre en tu proyecto, no en uno de Google. Clic 3: los registros están en Cloud Logging. DICCIONARIO: ante un error de despliegue, revisa primero los registros de Cloud Build. Fuente: el curso, https://partner.skills.google/paths/82/course_templates/505"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c01-flags",
       "subtema": "Opciones del curso",
       "titular": "El curso despliega con [[gcloud functions deploy]] y seis opciones clave",
-      "encabezados": [
-        "Opción",
-        "Qué indica"
+      "tarjetas": [
+        {
+          "titulo": "--gen2",
+          "detalle": "Crea la función de segunda generación.",
+          "icono": "deployed_code"
+        },
+        {
+          "titulo": "--region",
+          "detalle": "Dónde se despliega.",
+          "icono": "public"
+        },
+        {
+          "titulo": "--runtime",
+          "detalle": "El lenguaje de la función.",
+          "icono": "code"
+        },
+        {
+          "titulo": "--source",
+          "detalle": "De dónde sale el código.",
+          "icono": "folder"
+        },
+        {
+          "titulo": "--entry-point",
+          "detalle": "La función o clase que se ejecuta.",
+          "icono": "login"
+        },
+        {
+          "titulo": "Trigger flags",
+          "detalle": "El tipo de disparador.",
+          "icono": "bolt"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "--gen2",
-          "Crea la función de segunda generación"
-        ],
-        [
-          "--region",
-          "Dónde se despliega"
-        ],
-        [
-          "--runtime",
-          "El lenguaje de la función"
-        ],
-        [
-          "--source",
-          "De dónde sale el código"
-        ],
-        [
-          "--entry-point",
-          "La función o clase que se ejecuta"
-        ],
-        [
-          "Trigger flags",
-          "El tipo de disparador"
-        ]
-      ],
-      "notas": "ESCENARIO: es el formulario de inscripción en forma de comando. Cada opción responde una pregunta: cuál generación, dónde, en qué lenguaje, de dónde sale el código, cuál es la puerta de entrada y qué la despierta. Clic por fila. DICCIONARIO: el curso pide --gen2 para Cloud Run functions. Los disparadores se enseñan en el capítulo 2. Fuentes: https://partner.skills.google/paths/82/course_templates/505 y https://docs.cloud.google.com/functions/docs/deploy"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cada opción responde una pregunta sobre cómo nace la función."
+      },
+      "notas": "ESCENARIO: es el formulario de inscripción en forma de comando. Cada opción responde una pregunta: cuál generación, dónde, en qué lenguaje, de dónde sale el código, cuál es la puerta de entrada y qué la despierta. Clic por tarjeta. DICCIONARIO: el curso pide --gen2 para Cloud Run functions. Los disparadores se enseñan en el capítulo 2. Fuentes: https://partner.skills.google/paths/82/course_templates/505 y https://docs.cloud.google.com/functions/docs/deploy"
     },
     {
       "tipo": "terminal_paso",
@@ -537,31 +563,36 @@
       "notas": "ESCENARIO: es un cuaderno con índice. Clic 1: a la izquierda ves los archivos de la función, como main.py y requirements.txt. Clic 2: a la derecha editas el archivo elegido. Clic 3: el botón de desplegar lanza el mismo recorrido de construcción de antes. Esta es una maqueta dibujada con formas, no una captura real: la documentación no trae capturas actuales de funciones. DICCIONARIO: el curso describe el editor con un panel izquierdo para ver y elegir archivos y uno derecho para editar. Los nombres exactos de los botones pueden cambiar. Fuente: el curso, https://partner.skills.google/paths/82/course_templates/505"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c01-revisions",
       "subtema": "Revisiones",
       "mas_alla": true,
       "caso": true,
       "titular": "Cada despliegue crea una [[revisión]] y tú decides cuánto tráfico recibe",
-      "encabezados": [
-        "Quieres",
-        "Cómo"
+      "tarjetas": [
+        {
+          "etiqueta": "Sin tráfico",
+          "titulo": "Probar vender sin riesgo",
+          "detalle": "Desplegar con --no-traffic.",
+          "icono": "science"
+        },
+        {
+          "etiqueta": "Reparto gradual",
+          "titulo": "Enviar un 5 por ciento",
+          "detalle": "gcloud run services update-traffic.",
+          "icono": "call_split"
+        },
+        {
+          "etiqueta": "Marcha atrás",
+          "titulo": "Volver a la revisión anterior",
+          "detalle": "Redirigir el tráfico a esa revisión.",
+          "icono": "replay"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Probar vender sin riesgo",
-          "Desplegar con --no-traffic"
-        ],
-        [
-          "Enviar un 5 por ciento",
-          "gcloud run services update-traffic"
-        ],
-        [
-          "Volver a la revisión anterior",
-          "Redirigir el tráfico a esa revisión"
-        ]
-      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cada despliegue es una edición nueva y tú decides cuál reciben los lectores."
+      },
       "notas": "ESCENARIO: cada despliegue es una edición nueva de un libro. Las ediciones anteriores siguen en la estantería y tú decides cuál reciben los lectores. Boletería cambia vender justo antes de abrir ventas y no quiere que todos reciban la edición nueva de golpe. Clic 1: --no-traffic crea la revisión sin enviarle visitas. Clic 2: update-traffic reparte un porcentaje, por ejemplo 5 por ciento. Clic 3: si falla, vuelves a la edición anterior redirigiendo el tráfico a esa revisión. DICCIONARIO: las funciones corren como servicios de Cloud Run, así que usan sus revisiones. La página oficial de despliegues graduales dice: Rolling back traffic to a revision updates the routing configuration immediately. Cloud Run does not re-run deployment health checks or verify external dependencies before directing traffic to the revision. Por eso conviene probar la revisión antes de volver a ella. Al desplegar desde código con gcloud run deploy, agrega --function. El laboratorio de este capítulo practica revisiones. Fuente: https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration"
     },
     {
