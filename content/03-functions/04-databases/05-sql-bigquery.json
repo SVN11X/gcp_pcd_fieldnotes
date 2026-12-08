@@ -234,34 +234,32 @@
       "notas": "ESCENARIO: la cuenta de servicio es el gafete de la función, que viste en el capítulo 3. Sin el rol, la base no la deja pasar. Clic 1: el rol Cloud SQL Client en la cuenta de servicio. Clic 2: cada instancia de Cloud Run tiene un tope de 100 conexiones a una base de Cloud SQL. Clic 3: por eso se usa un pool pequeño, que explica la lámina siguiente. DICCIONARIO: la documentación de Cloud Run dice que, para conectar a Cloud SQL, la cuenta de servicio debe tener el rol de IAM Cloud SQL Client y que las instancias de contenedor de Cloud Run están limitadas a 100 conexiones a una base de Cloud SQL. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
     },
     {
-      "tipo": "concepto_visual",
+      "tipo": "tarjetas",
       "id": "c04-sql-pool-taxi",
       "subtema": "Pool de conexiones",
       "mas_alla": true,
       "titular": "Un [[pool de conexiones]] reutiliza conexiones abiertas, como taxis en una parada",
-      "visual": {
-        "flujo": [
-          {
-            "texto": "Pocos taxis esperan",
-            "icono": "speed",
-            "nota": "El pool abre pocas conexiones y las deja listas.",
-            "color": "blue"
-          },
-          {
-            "texto": "Cada viaje usa uno",
-            "icono": "sync",
-            "nota": "La petición toma una conexión y la devuelve.",
-            "color": "green"
-          },
-          {
-            "texto": "Se cierran al final",
-            "icono": "timer",
-            "nota": "Terminan cuando la instancia se apaga.",
-            "color": "yellow"
-          }
-        ]
+      "tarjetas": [
+        {
+          "titulo": "Pocos taxis esperan",
+          "detalle": "El pool abre pocas conexiones y las deja listas.",
+          "icono": "speed"
+        },
+        {
+          "titulo": "Cada viaje usa uno",
+          "detalle": "La petición toma una conexión y la devuelve.",
+          "icono": "sync"
+        },
+        {
+          "titulo": "Se cierran al final",
+          "detalle": "Terminan cuando la instancia se apaga.",
+          "icono": "timer"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Abrir una conexión nueva en cada llamada es pedir un taxi nuevo cada vez."
       },
-      "hallazgo": "Abrir una conexión nueva en cada llamada es pedir un taxi nuevo cada vez.",
       "notas": "ESCENARIO: imagina taxis esperando en una parada. Si cada pasajero llamara a un taxi nuevo, la ciudad se llenaría de coches. Con una parada, los taxis se reutilizan. Clic 1: el pool abre pocas conexiones y las deja listas. Clic 2: cada petición toma una y la devuelve al terminar. Clic 3: las conexiones se cierran de forma natural cuando la instancia se apaga por el autoescalado. DICCIONARIO: la documentación de Cloud SQL recomienda un pool de conexiones de ámbito global para aumentar la probabilidad de que la función reutilice la misma conexión en las siguientes invocaciones y para que se cierre sola cuando la instancia se retira. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-pools"
     },
     {
