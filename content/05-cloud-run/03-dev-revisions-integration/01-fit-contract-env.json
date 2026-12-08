@@ -62,64 +62,116 @@
       "notas": "ESCENARIO: antes de migrar un programa a Cloud Run verifica estas cuatro preguntas rápidas. DICCIONARIO: fuente oficial de límites y contrato de ejecución: https://cloud.google.com/run/docs/container-contract"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c03-runtime-contract",
       "subtema": "Contrato de ejecución",
       "titular": "El [[contrato de ejecución]] exige cinco reglas para Servicios y Trabajos",
-      "encabezados": [
-        "Regla",
-        "Cloud Run Service",
-        "Cloud Run Job",
-        "Efecto si falla"
-      ],
-      "filas": [
-        [
-          "Arquitectura",
-          "Linux 64 bits",
-          "Linux 64 bits",
-          {
-            "semaforo": "rojo",
-            "texto": "No arranca"
-          }
-        ],
-        [
-          "Puerto TCP",
-          "Escucha PORT 8080",
-          "Sin servidor web",
-          {
-            "semaforo": "rojo",
-            "texto": "Sonda falla"
-          }
-        ],
-        [
-          "Tiempo límite",
-          "Tope 60 min",
-          "Configurable",
-          {
-            "semaforo": "amarillo",
-            "texto": "Error 504"
-          }
-        ],
-        [
-          "Salida / TLS",
-          "Sin TLS propio (h2c)",
-          "Sale 0 ok, !=0 fallo",
-          {
-            "semaforo": "verde",
-            "texto": "Proxy cifra"
-          }
-        ],
-        [
-          "Disco local",
-          "En memoria efímero",
-          "Efímero por tarea",
-          {
-            "semaforo": "amarillo",
-            "texto": "Sin disco fijo"
-          }
-        ]
-      ],
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Cloud Run Service",
+              "color": "blue",
+              "icono": "cloud",
+              "nodos": [
+                {
+                  "icono": "router",
+                  "texto": "Escucha PORT 8080"
+                },
+                {
+                  "icono": "timer",
+                  "texto": "Tope 60 min"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Sin TLS propio (h2c)"
+                },
+                {
+                  "icono": "memory",
+                  "texto": "Disco en memoria efímero"
+                }
+              ],
+              "ejemplo": "Linux 64 bits, sin disco fijo"
+            },
+            {
+              "etiqueta": "Cloud Run Job",
+              "color": "green",
+              "icono": "task_alt",
+              "nodos": [
+                {
+                  "icono": "warning",
+                  "texto": "Sin servidor web"
+                },
+                {
+                  "icono": "timer",
+                  "texto": "Tiempo configurable"
+                },
+                {
+                  "icono": "task_alt",
+                  "texto": "Sale 0 ok, !=0 fallo"
+                },
+                {
+                  "icono": "memory",
+                  "texto": "Disco efímero por tarea"
+                }
+              ],
+              "ejemplo": "Linux 64 bits, sin disco fijo"
+            }
+          ]
+        }
+      },
+      "hallazgo": "ambos exigen Linux 64 bits y almacenamiento local efímero.",
       "notas": "ESCENARIO: resume el Container Runtime Contract oficial sin rodeos. Si un Service supera el timeout configurado (máximo 1 hora incluyendo arranque), devuelve HTTP 504. Si un Job sale con código distinto de 0, Cloud Run reintenta según la configuración. Además todo almacenamiento local es un disco en memoria efímero sin persistencia al apagar. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-runtime-contract-effects",
+      "subtema": "Contrato de ejecución",
+      "pasada": 2,
+      "titular": "Cada regla del contrato que se rompe deja un síntoma que puedes reconocer",
+      "tarjetas": [
+        {
+          "etiqueta": "No arranca",
+          "titulo": "Arquitectura",
+          "detalle": "Sin Linux 64 bits el contenedor no arranca.",
+          "color_hex": "#EA4335",
+          "icono": "memory"
+        },
+        {
+          "etiqueta": "Sonda falla",
+          "titulo": "Puerto TCP",
+          "detalle": "Si no escucha PORT 8080, la sonda falla.",
+          "color_hex": "#EA4335",
+          "icono": "router"
+        },
+        {
+          "etiqueta": "Error 504",
+          "titulo": "Tiempo límite",
+          "detalle": "Pasar el tope devuelve un error 504.",
+          "color_hex": "#F9AB00",
+          "icono": "timer"
+        },
+        {
+          "etiqueta": "Proxy cifra",
+          "titulo": "Salida y TLS",
+          "detalle": "El proxy cifra, por eso no pones TLS propio.",
+          "color_hex": "#34A853",
+          "icono": "lock"
+        },
+        {
+          "etiqueta": "Sin disco fijo",
+          "titulo": "Disco local",
+          "detalle": "Todo se pierde al apagar la instancia.",
+          "color_hex": "#F9AB00",
+          "icono": "storage"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un Job que sale con código distinto de 0 se reintenta según su configuración."
+      },
+      "notas": "ESCENARIO: síntomas del Container Runtime Contract oficial. Si un Service supera el timeout configurado (máximo 1 hora incluyendo arranque), devuelve HTTP 504. Si un Job sale con código distinto de 0, Cloud Run reintenta según la configuración. Además todo almacenamiento local es un disco en memoria efímero sin persistencia al apagar. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
     },
     {
       "tipo": "antes_despues",

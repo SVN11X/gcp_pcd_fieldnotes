@@ -20,39 +20,44 @@
   ],
   "laminas": [
     {
-      "tipo": "tabla",
+      "tipo": "matriz_permisos",
       "id": "c01-iam-invoker-gate",
       "subtema": "Puerta IAM",
       "caso": true,
       "titular": "Solo quien tiene el rol [[Cloud Run Invoker]] puede llamar a cada servicio",
-      "encabezados": [
-        "Quién llama",
-        "rastreo-pub (público)",
-        "pagos-priv (privado)"
+      "identidades": [
+        "allUsers",
+        "cierre-sa"
       ],
-      "filas": [
-        [
-          "allUsers (internet)",
-          {
-            "semaforo": "verde",
-            "texto": "Sí (permite allUsers)"
-          },
-          {
-            "semaforo": "rojo",
-            "texto": "No (exige token IAM)"
-          }
-        ],
-        [
-          "cierre-sa (cuenta)",
-          {
-            "semaforo": "verde",
-            "texto": "Sí (servicio abierto)"
-          },
-          {
-            "semaforo": "verde",
-            "texto": "Sí (tiene rol invoker)"
-          }
-        ]
+      "destinos": [
+        "rastreo-pub",
+        "pagos-priv"
+      ],
+      "celdas": [
+        {
+          "identidad": "allUsers",
+          "destino": "rastreo-pub",
+          "valor": "si",
+          "motivo": "Servicio público: permite allUsers desde internet."
+        },
+        {
+          "identidad": "allUsers",
+          "destino": "pagos-priv",
+          "valor": "no",
+          "motivo": "Servicio privado: exige token IAM."
+        },
+        {
+          "identidad": "cierre-sa",
+          "destino": "rastreo-pub",
+          "valor": "si",
+          "motivo": "Servicio público: abierto a la cuenta."
+        },
+        {
+          "identidad": "cierre-sa",
+          "destino": "pagos-priv",
+          "valor": "si",
+          "motivo": "Servicio privado: la cuenta tiene el rol invoker."
+        }
       ],
       "notas": "ESCENARIO: primera capa de defensa: identidad con IAM. Esta matriz 2x2 muestra quién llama (filas) frente a qué servicio recibe la llamada (columnas). Por defecto solo Owner, Editor o Cloud Run Admin pueden desplegar, y para invocar un servicio privado necesitas roles/run.invoker. Hacerlo público asigna roles/run.invoker al miembro especial allUsers. DICCIONARIO: https://cloud.google.com/run/docs/securing/managing-access"
     },

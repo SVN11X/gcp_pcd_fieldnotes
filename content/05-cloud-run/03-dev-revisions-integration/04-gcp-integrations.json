@@ -134,46 +134,38 @@
       "notas": "ESCENARIO: analogía del apartado postal. Quien envía una carta (publicador) la deja en el buzón (tema) y se olvida. Si la oficina receptora está saturada o caída, Pub/Sub guarda el mensaje de forma resiliente hasta entregarlo. DICCIONARIO: https://cloud.google.com/run/docs/tutorials/pubsub"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c03-pubsub-push-vs-pull",
       "subtema": "Push frente a Pull",
       "titular": "Elige [[Push]] para despertar Cloud Run por HTTP o [[Pull]] para controlar el ritmo",
-      "encabezados": [
-        "Modo",
-        "Cómo entrega",
-        "Control de ritmo",
-        "Uso ideal"
+      "tarjetas": [
+        {
+          "etiqueta": "Servicios serverless",
+          "titulo": "Push a Cloud Run",
+          "detalle": "Envía un POST HTTP con token OIDC y da hasta 600 s de plazo ACK.",
+          "color_hex": "#34A853",
+          "icono": "mail"
+        },
+        {
+          "etiqueta": "Escalar sin duplicar",
+          "titulo": "Pull compartido",
+          "detalle": "Varias máquinas piden lotes y una suscripción reparte la carga.",
+          "color_hex": "#34A853",
+          "icono": "hub"
+        },
+        {
+          "etiqueta": "Backpressure estricto",
+          "titulo": "Pull regulado",
+          "detalle": "El consumidor pide de a 1 y evita saturar un backend lento.",
+          "color_hex": "#F9AB00",
+          "icono": "tune"
+        }
       ],
-      "filas": [
-        [
-          "Push a Cloud Run",
-          "POST HTTP con token OIDC",
-          "Hasta 600 s de plazo ACK",
-          {
-            "semaforo": "verde",
-            "texto": "Servicios serverless"
-          }
-        ],
-        [
-          "Pull compartido",
-          "Varias máquinas piden lotes",
-          "Una suscripción reparte carga",
-          {
-            "semaforo": "verde",
-            "texto": "Escalar sin duplicar"
-          }
-        ],
-        [
-          "Pull regulado",
-          "Consumidor pide de a 1",
-          "Evita saturar backend lento",
-          {
-            "semaforo": "amarillo",
-            "texto": "Backpressure estricto"
-          }
-        ]
-      ],
-      "notas": "ESCENARIO: tabla decisiva para el examen. En Cloud Run se usa Push (HTTP 200 o 204 confirma ACK, y 4xx o 5xx fuerza reintento). Cuando el consumidor es un grupo de VMs o un backend que solo procesa una petición a la vez, se usa Pull con una sola suscripción compartida. DICCIONARIO: https://cloud.google.com/run/docs/triggering/pubsub-push y https://cloud.google.com/pubsub/docs/pull"
+      "idea_clave": {
+        "etiqueta": "Regla",
+        "texto": "En Cloud Run usa Push: HTTP 200 o 204 confirma el ACK y 4xx o 5xx fuerza reintento."
+      },
+      "notas": "ESCENARIO: lámina decisiva para el examen. En Cloud Run se usa Push (HTTP 200 o 204 confirma ACK, y 4xx o 5xx fuerza reintento). Cuando el consumidor es un grupo de VMs o un backend que solo procesa una petición a la vez, se usa Pull con una sola suscripción compartida. DICCIONARIO: https://cloud.google.com/run/docs/triggering/pubsub-push y https://cloud.google.com/pubsub/docs/pull"
     },
     {
       "tipo": "prediccion",
