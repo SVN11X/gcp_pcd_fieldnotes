@@ -150,36 +150,39 @@
       "notas": "ESCENARIO: alineado con la documentación oficial vigente de Express Mode en Gemini Enterprise Agent Platform. Permite probar modelos con una API key y nivel gratuito inicial de 90 días sin configurar cuenta de facturación ni proyecto completo al inicio. Cuando pasas a producción vinculas proyecto/facturación y cambias a ADC con cuenta de servicio e IAM sin llaves estáticas. DICCIONARIO: en REST la API key Express se envía en x-goog-api-key. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c02-iam-roles-matrix",
       "subtema": "Roles IAM",
       "pasada": 2,
       "titular": "Asigna [[roles/aiplatform.user]] a tu servicio y reserva admin para administración",
-      "encabezados": [
-        "Identidad",
-        "Invocar Gemini",
-        "Crear tuning"
+      "tarjetas": [
+        {
+          "etiqueta": "Menor privilegio",
+          "titulo": "App en Cloud Run",
+          "detalle": "Invoca Gemini con roles/aiplatform.user. Crear tuning: no permitido.",
+          "color_hex": "#34A853",
+          "icono": "verified_user"
+        },
+        {
+          "etiqueta": "Administra",
+          "titulo": "Ingeniero ML",
+          "detalle": "Invoca con roles/aiplatform.user y crea tuning con roles/aiplatform.admin.",
+          "color_hex": "#4285F4",
+          "icono": "person"
+        },
+        {
+          "etiqueta": "Solo pruebas",
+          "titulo": "Prototipo Express",
+          "detalle": "Invoca con una API key de cuota de prueba. Crear tuning: no permitido.",
+          "color_hex": "#F9AB00",
+          "icono": "key"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "App en Cloud Run",
-          {"semaforo": "verde", "texto": "roles/aiplatform.user"},
-          {"semaforo": "rojo", "texto": "No permitido"}
-        ],
-        [
-          "Ingeniero ML",
-          {"semaforo": "verde", "texto": "roles/aiplatform.user"},
-          {"semaforo": "verde", "texto": "roles/aiplatform.admin"}
-        ],
-        [
-          "Prototipo Express",
-          {"semaforo": "amarillo", "texto": "API key (cuota prueba)"},
-          {"semaforo": "rojo", "texto": "No permitido"}
-        ]
-      ],
-      "nota": "Si tu app lee objetos de Cloud Storage, suma roles/storage.objectViewer solo en el bucket.",
-      "notas": "ESCENARIO: tabla directa de 3 filas x 2 columnas de permisos para lectura instantánea sin cruzar bolitas ni leyendas externas. Una app productiva solo necesita roles/aiplatform.user sobre el proyecto (y roles/storage.objectViewer en su bucket si lee videos o fotos). DICCIONARIO: nunca concedas roles/owner ni roles/editor a una cuenta de aplicación. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Si tu app lee objetos de Cloud Storage, suma roles/storage.objectViewer solo en el bucket."
+      },
+      "notas": "ESCENARIO: tres tarjetas directas, una por identidad, para leer los permisos sin cruzar leyendas externas. Una app productiva solo necesita roles/aiplatform.user sobre el proyecto (y roles/storage.objectViewer en su bucket si lee videos o fotos). DICCIONARIO: nunca concedas roles/owner ni roles/editor a una cuenta de aplicación. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
     },
     {
       "tipo": "duelo_plataformas",

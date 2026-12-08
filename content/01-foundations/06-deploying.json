@@ -156,38 +156,38 @@
           "pasada": 1
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c06-ci-cd-compared",
           "subtema": "CI y CD",
           "titular": "La [[entrega continua]] pide aprobación humana y el despliegue continuo no",
-          "encabezados": [
-            "Práctica",
-            "Qué la dispara",
-            "Quién decide",
-            "Resultado"
+          "idea_clave": {
+            "etiqueta": "Diferencia",
+            "texto": "La aprobación humana separa la entrega continua del despliegue continuo."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Decide: reglas automáticas",
+              "titulo": "Integración continua",
+              "detalle": "Un commit en una rama de trabajo deja build y pruebas en verde.",
+              "color_hex": "#4285F4",
+              "icono": "check_circle"
+            },
+            {
+              "etiqueta": "Decide: una persona",
+              "titulo": "Entrega continua",
+              "detalle": "Un cambio en main deja un candidato listo para producción.",
+              "color_hex": "#F9AB00",
+              "icono": "verified_user"
+            },
+            {
+              "etiqueta": "Decide: nadie",
+              "titulo": "Despliegue continuo",
+              "detalle": "Un cambio en main actualiza producción solo, sin aprobación.",
+              "color_hex": "#34A853",
+              "icono": "rocket_launch"
+            }
           ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "Integración continua",
-              "Commit en una rama de trabajo",
-              "Reglas automáticas",
-              "Build y pruebas en verde"
-            ],
-            [
-              "Entrega continua",
-              "Cambio en la rama main",
-              "Una persona aprueba",
-              "Candidato listo para producción"
-            ],
-            [
-              "Despliegue continuo",
-              "Cambio en la rama main",
-              "Nadie, es automático",
-              "Producción actualizada sola"
-            ]
-          ],
-          "notas": "ESCENARIO: usa la analogía de una editorial. Integración continua es corregir cada capítulo apenas el autor lo entrega. Entrega continua es tener el libro impreso y esperar que el editor autorice la distribución. Despliegue continuo es distribuir sin esperar. Cada fila aparece con un clic y la columna Quién decide queda resaltada porque es lo que cambia. DICCIONARIO: según el curso, la integración empieza al hacer commit a una feature branch y activa Cloud Build. La entrega empieza al empujar a main, se despliega en staging con Cloud Deploy, y si pasan las pruebas el build se etiqueta como release candidate. La aprobación manual es lo que lo hace entrega y no despliegue continuo. Documentación: https://cloud.google.com/docs/ci-cd/overview",
+          "notas": "ESCENARIO: usa la analogía de una editorial. Integración continua es corregir cada capítulo apenas el autor lo entrega. Entrega continua es tener el libro impreso y esperar que el editor autorice la distribución. Despliegue continuo es distribuir sin esperar. Cada tarjeta aparece con un clic y la etiqueta Decide queda resaltada porque es lo que cambia. DICCIONARIO: según el curso, la integración empieza al hacer commit a una feature branch y activa Cloud Build. La entrega empieza al empujar a main, se despliega en staging con Cloud Deploy, y si pasan las pruebas el build se etiqueta como release candidate. La aprobación manual es lo que lo hace entrega y no despliegue continuo. Documentación: https://cloud.google.com/docs/ci-cd/overview",
           "pasada": 1
         },
         {
@@ -706,34 +706,38 @@
           "pasada": 1
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c06-tags-digests",
           "subtema": "Versiones de imagen",
           "titular": "Para promover la misma imagen entre entornos usa su [[digest]], no la etiqueta latest",
-          "encabezados": [
-            "Referencia",
-            "¿Cambia?",
-            "Cuándo usarla"
+          "idea_clave": {
+            "etiqueta": "Regla",
+            "texto": "Promueve entre entornos con el digest para ejecutar siempre la misma imagen."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Solo pruebas locales",
+              "titulo": "Etiqueta latest",
+              "detalle": "Se sobrescribe en cada push, así que cambia siempre.",
+              "color_hex": "#EA4335",
+              "icono": "warning"
+            },
+            {
+              "etiqueta": "Rollback fácil",
+              "titulo": "Versión 1.4.2",
+              "detalle": "Puede reetiquetarse. Es legible para volver atrás.",
+              "color_hex": "#F9AB00",
+              "icono": "history"
+            },
+            {
+              "etiqueta": "Recomendado",
+              "titulo": "Digest sha256",
+              "detalle": "Nunca cambia, es un hash del contenido. Promueve la imagen exacta.",
+              "color_hex": "#34A853",
+              "icono": "fingerprint"
+            }
           ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "etiqueta latest",
-              "Sí, se sobrescribe en cada push",
-              "Solo en pruebas locales"
-            ],
-            [
-              "Versión 1.4.2",
-              "Puede reetiquetarse",
-              "Rollback fácil y legible"
-            ],
-            [
-              "Digest sha256",
-              "Nunca, es un hash del contenido",
-              "Promover la imagen exacta"
-            ]
-          ],
-          "notas": "ESCENARIO: una etiqueta es una nota adhesiva y el digest es la huella digital. La nota se puede despegar y pegar en otra caja, la huella no. Si ayer compraste latest y hoy cambió, no puedes volver. Cada fila aparece con un clic. DICCIONARIO: un tag es mutable, y latest se sobrescribe con cada build, lo que dificulta el rollback. Un tag de versión como 1.4.2 es la opción práctica para volver atrás porque cada build genera una imagen nueva con su número. Un digest, de la forma imagen@sha256:..., garantiza que Desarrollo, Pruebas y Producción ejecuten exactamente el mismo contenido. Documentación: https://cloud.google.com/artifact-registry/docs/docker/names",
+          "notas": "ESCENARIO: una etiqueta es una nota adhesiva y el digest es la huella digital. La nota se puede despegar y pegar en otra caja, la huella no. Si ayer compraste latest y hoy cambió, no puedes volver. Cada tarjeta aparece con un clic. DICCIONARIO: un tag es mutable, y latest se sobrescribe con cada build, lo que dificulta el rollback. Un tag de versión como 1.4.2 es la opción práctica para volver atrás porque cada build genera una imagen nueva con su número. Un digest, de la forma imagen@sha256:..., garantiza que Desarrollo, Pruebas y Producción ejecuten exactamente el mismo contenido. Documentación: https://cloud.google.com/artifact-registry/docs/docker/names",
           "pasada": 1
         },
         {
@@ -917,34 +921,38 @@
           "pasada": 2
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c06-release-strategies",
           "subtema": "Estrategias de despliegue",
           "titular": "Cada [[estrategia de despliegue]] cambia cuánto tráfico ve la versión nueva",
-          "encabezados": [
-            "Estrategia",
-            "Tráfico a la versión nueva",
-            "Vuelta atrás"
+          "idea_clave": {
+            "etiqueta": "Clave",
+            "texto": "Blue-green vuelve atrás al instante porque la versión anterior sigue viva."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Vuelta lenta",
+              "titulo": "Rolling",
+              "detalle": "Reemplaza instancias poco a poco. Hay que redistribuir para volver.",
+              "color_hex": "#F9AB00",
+              "icono": "autorenew"
+            },
+            {
+              "etiqueta": "Vuelta inmediata",
+              "titulo": "Blue-green",
+              "detalle": "Todo el tráfico cambia de golpe. La versión anterior sigue viva.",
+              "color_hex": "#4285F4",
+              "icono": "swap_horiz"
+            },
+            {
+              "etiqueta": "Vuelta rápida",
+              "titulo": "Canary",
+              "detalle": "Un porcentaje pequeño primero. Para volver se retira ese porcentaje.",
+              "color_hex": "#34A853",
+              "icono": "call_split"
+            }
           ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Rolling",
-              "Reemplaza instancias poco a poco",
-              "Lenta, hay que redistribuir"
-            ],
-            [
-              "Blue-green",
-              "Todo cambia de golpe",
-              "Inmediata, la anterior sigue viva"
-            ],
-            [
-              "Canary",
-              "Un porcentaje pequeño primero",
-              "Rápida, se retira ese porcentaje"
-            ]
-          ],
-          "notas": "ESCENARIO: piensa en cambiar las luces de un teatro. Rolling es cambiar una lámpara a la vez mientras la función sigue. Blue-green es tener un teatro idéntico al lado y mudar a todo el público en un instante. Canary es dejar entrar a pocas personas primero, como el canario de la mina. Cada fila aparece con un clic. DICCIONARIO: en Recreate se apaga la versión anterior antes de iniciar la nueva, así que hay corte y no se conserva la anterior. Blue-green conserva dos entornos idénticos. Canary limita usuarios afectados. En GKE rolling es el comportamiento por defecto de un Deployment. Documentación: https://cloud.google.com/architecture/application-deployment-and-testing-strategies",
+          "notas": "ESCENARIO: piensa en cambiar las luces de un teatro. Rolling es cambiar una lámpara a la vez mientras la función sigue. Blue-green es tener un teatro idéntico al lado y mudar a todo el público en un instante. Canary es dejar entrar a pocas personas primero, como el canario de la mina. Cada tarjeta aparece con un clic. DICCIONARIO: en Recreate se apaga la versión anterior antes de iniciar la nueva, así que hay corte y no se conserva la anterior. Blue-green conserva dos entornos idénticos. Canary limita usuarios afectados. En GKE rolling es el comportamiento por defecto de un Deployment. Documentación: https://cloud.google.com/architecture/application-deployment-and-testing-strategies",
           "pasada": 1
         },
         {

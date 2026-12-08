@@ -84,45 +84,37 @@
       "notas": "ESCENARIO: si no hay tráfico no pagas nada (scale to zero). Pero la primera petición tras una madrugada tranquila espera un par de segundos en cola mientras el contenedor arranca: ese es el arranque en frío (cold start). DICCIONARIO: https://cloud.google.com/run/docs/configuring/min-instances"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c01-scaling-knobs",
       "subtema": "Tres palancas",
       "titular": "Tres banderas de escalado equilibran [[latencia]], costo y carga aguas abajo",
-      "encabezados": [
-        "Ajuste",
-        "Por defecto",
-        "Analogía supermercado",
-        "Cuidado"
+      "tarjetas": [
+        {
+          "etiqueta": "Cobra reposo",
+          "titulo": "--min-instances",
+          "detalle": "Vale 0 y escala a cero. Como cajas siempre abiertas, evita la fila.",
+          "color_hex": "#F9AB00",
+          "icono": "savings"
+        },
+        {
+          "etiqueta": "Rechaza si satura",
+          "titulo": "--max-instances",
+          "detalle": "Por defecto es 100 por revisión. Es el tope de cajas para no saturar la bodega.",
+          "color_hex": "#EA4335",
+          "icono": "speed"
+        },
+        {
+          "etiqueta": "Sube memoria",
+          "titulo": "--concurrency",
+          "detalle": "Por defecto es 80 y llega hasta 1000. Son los clientes simultáneos por cajero.",
+          "color_hex": "#F9AB00",
+          "icono": "groups"
+        }
       ],
-      "filas": [
-        [
-          "--min-instances",
-          "0 (escala a cero)",
-          "Cajas abiertas siempre para evitar fila",
-          {
-            "semaforo": "amarillo",
-            "texto": "Cobra reposo"
-          }
-        ],
-        [
-          "--max-instances",
-          "100 por revisión",
-          "Tope de cajas para no saturar bodega",
-          {
-            "semaforo": "rojo",
-            "texto": "Rechaza si satura"
-          }
-        ],
-        [
-          "--concurrency",
-          "80 (hasta 1000)",
-          "Clientes simultáneos por cada cajero",
-          {
-            "semaforo": "amarillo",
-            "texto": "Sube memoria"
-          }
-        ]
-      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Ninguna bandera sola resuelve latencia, costo y carga."
+      },
       "notas": "ESCENARIO: analogía del supermercado. min-instances fija cuántas cajas quedan abiertas sin clientes (evita espera en frío), max-instances limita el total de cajas para no saturar la bodega/base de datos, y concurrency define cuántos clientes atiende a la vez cada cajero. DICCIONARIO: por defecto la concurrencia es 80 en consola o 80 multiplicado por las vCPU asignadas en gcloud y Terraform (con máximo 1000). Fuente: https://cloud.google.com/run/docs/configuring/concurrency"
     },
     {

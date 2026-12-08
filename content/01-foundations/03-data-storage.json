@@ -165,40 +165,46 @@
           "notas": "ESCENARIO: explica cómo un bucket agrupa objetos con nombres planos donde la barra simula carpetas. DICCIONARIO: Documentación: https://cloud.google.com/storage/docs/buckets"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c03-gcs-classes",
           "subtema": "Cloud Storage",
+          "pasada": 1,
           "titular": "Elige la [[clase de almacenamiento]] según cuánto lees el dato",
-          "encabezados": [
-            "Clase",
-            "Para qué sirve",
-            "Permanencia mínima"
+          "tarjetas": [
+            {
+              "etiqueta": "Sin permanencia",
+              "titulo": "Standard",
+              "detalle": "Datos activos y sitios web.",
+              "icono": "bolt",
+              "color": "blue"
+            },
+            {
+              "etiqueta": "Mínimo 30 días",
+              "titulo": "Nearline",
+              "detalle": "Lectura cerca de una vez al mes.",
+              "icono": "calendar_month",
+              "color": "green"
+            },
+            {
+              "etiqueta": "Mínimo 90 días",
+              "titulo": "Coldline",
+              "detalle": "Lectura cerca de una vez al trimestre.",
+              "icono": "timer",
+              "color": "yellow"
+            },
+            {
+              "etiqueta": "Mínimo 365 días",
+              "titulo": "Archive",
+              "detalle": "Respaldos y normativa, casi sin lectura.",
+              "icono": "inventory_2",
+              "color": "red"
+            }
           ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Standard",
-              "Datos activos y sitios web",
-              "Ninguna"
-            ],
-            [
-              "Nearline",
-              "Lectura cerca de una vez al mes",
-              "30 días"
-            ],
-            [
-              "Coldline",
-              "Lectura cerca de una vez al trimestre",
-              "90 días"
-            ],
-            [
-              "Archive",
-              "Respaldos y normativa, casi sin lectura",
-              "365 días"
-            ]
-          ],
-          "notas": "ESCENARIO: Es como guardar ropa. La de diario va en el armario, la de temporada en una caja del pasillo y la de recuerdo en el baúl del desván. Cuanto más lejos del acceso diario, más barato guardar y más caro sacar. Clic en cada fila: Standard para datos activos sin permanencia mínima, Nearline cada 30 días, Coldline cada 90 y Archive cada 365. Todas responden con la misma latencia de milisegundos, solo cambia el precio. DICCIONARIO: La clase se define por bucket y se puede cambiar por objeto con reglas de ciclo de vida. Borrar antes de la permanencia mínima cobra los días restantes. Las lecturas de clases frías tienen cargo de recuperación. Tipos de clase y precios: https://cloud.google.com/storage/docs/storage-classes",
-          "pasada": 1
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Todas responden en milisegundos. Cuanto menos lees el dato, más barato es guardarlo."
+          },
+          "notas": "ESCENARIO: Es como guardar ropa. La de diario va en el armario, la de temporada en una caja del pasillo y la de recuerdo en el baúl del desván. Cuanto más lejos del acceso diario, más barato guardar y más caro sacar. Clic en cada tarjeta: Standard para datos activos sin permanencia mínima, Nearline cada 30 días, Coldline cada 90 y Archive cada 365. Todas responden con la misma latencia de milisegundos, solo cambia el precio. DICCIONARIO: La clase se define por bucket y se puede cambiar por objeto con reglas de ciclo de vida. Borrar antes de la permanencia mínima cobra los días restantes. Las lecturas de clases frías tienen cargo de recuperación. Tipos de clase y precios: https://cloud.google.com/storage/docs/storage-classes"
         },
         {
           "tipo": "tarjetas",
@@ -665,40 +671,46 @@
           "notas": "ESCENARIO: muestra la anatomía interna de Cloud Bigtable: clave única de fila, familias de columnas y marcas temporales. DICCIONARIO: Documentación: https://cloud.google.com/bigtable/docs/overview"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c03-bigtable-rowkey",
           "subtema": "Bigtable",
+          "pasada": 2,
           "titular": "Una clave de fila bien diseñada evita los [[puntos calientes]]",
-          "encabezados": [
-            "Clave de fila",
-            "Qué ocurre",
-            "Veredicto"
+          "tarjetas": [
+            {
+              "etiqueta": "Evitar",
+              "titulo": "Marca de tiempo sola",
+              "detalle": "Todas las escrituras caen en un nodo.",
+              "icono": "schedule",
+              "color": "red"
+            },
+            {
+              "etiqueta": "Evitar",
+              "titulo": "Marca de tiempo y luego cuenta",
+              "detalle": "Igual de concentrado.",
+              "icono": "history",
+              "color": "red"
+            },
+            {
+              "etiqueta": "Elegir",
+              "titulo": "Cuenta y luego marca de tiempo",
+              "detalle": "Reparte cuentas y permite rangos por cuenta.",
+              "icono": "task_alt",
+              "color": "green"
+            },
+            {
+              "etiqueta": "Insuficiente",
+              "titulo": "Cuenta sola",
+              "detalle": "Mezcla todos los eventos en una fila.",
+              "icono": "person",
+              "color": "yellow"
+            }
           ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "Marca de tiempo sola",
-              "Todas las escrituras caen en un nodo",
-              "Evitar"
-            ],
-            [
-              "Marca de tiempo y luego cuenta",
-              "Igual de concentrado",
-              "Evitar"
-            ],
-            [
-              "Cuenta y luego marca de tiempo",
-              "Reparte cuentas y permite rangos por cuenta",
-              "Elegir"
-            ],
-            [
-              "Cuenta sola",
-              "Mezcla todos los eventos en una fila",
-              "Insuficiente"
-            ]
-          ],
-          "notas": "ESCENARIO: Piensa en un banco con cuatro ventanillas. Si todos los clientes se ordenan por hora de llegada, la última ventanilla se llena y las otras se aburren: eso es un punto caliente. Clic por clic: la marca de tiempo al inicio manda todo al mismo nodo, una cuenta primero reparte la carga y la marca al final permite leer el rango de una cuenta. Para la tabla de MySQL del examen, la clave es cuenta seguida de marca de tiempo. DICCIONARIO: Reglas del diseño: empezar por un valor de alta cardinalidad, evitar prefijos secuenciales, no usar solo un identificador que fuerce una fila por cuenta. Se puede invertir la marca de tiempo para leer lo más reciente primero. Herramienta: Key Visualizer. Docs: https://cloud.google.com/bigtable/docs/schema-design",
-          "pasada": 2
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Empieza la clave por un valor de alta cardinalidad y deja la marca de tiempo al final."
+          },
+          "notas": "ESCENARIO: Piensa en un banco con cuatro ventanillas. Si todos los clientes se ordenan por hora de llegada, la última ventanilla se llena y las otras se aburren: eso es un punto caliente. Clic por clic: la marca de tiempo al inicio manda todo al mismo nodo, una cuenta primero reparte la carga y la marca al final permite leer el rango de una cuenta. Para la tabla de MySQL del examen, la clave es cuenta seguida de marca de tiempo. DICCIONARIO: Reglas del diseño: empezar por un valor de alta cardinalidad, evitar prefijos secuenciales, no usar solo un identificador que fuerce una fila por cuenta. Se puede invertir la marca de tiempo para leer lo más reciente primero. Herramienta: Key Visualizer. Docs: https://cloud.google.com/bigtable/docs/schema-design"
         },
         {
           "tipo": "antes_despues",
@@ -985,40 +997,46 @@
           "notas": "ESCENARIO: contrasta Cloud SQL regional frente a Cloud Spanner multirregión para que el estudiante identifique cuándo pagar por escala horizontal global. DICCIONARIO: Documentación: https://cloud.google.com/spanner/docs/overview"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c03-spanner-keys",
           "subtema": "Spanner",
+          "pasada": 2,
           "titular": "Las llaves primarias [[aleatorias]] evitan puntos calientes en Spanner",
-          "encabezados": [
-            "Llave primaria",
-            "Qué ocurre",
-            "Veredicto"
+          "tarjetas": [
+            {
+              "etiqueta": "Evitar",
+              "titulo": "Número incremental",
+              "detalle": "Las escrituras caen en el último fragmento.",
+              "icono": "trending_up",
+              "color": "red"
+            },
+            {
+              "etiqueta": "Evitar",
+              "titulo": "UUID versión 1",
+              "detalle": "Empieza por la hora, también crece.",
+              "icono": "schedule",
+              "color": "red"
+            },
+            {
+              "etiqueta": "Elegir",
+              "titulo": "UUID versión 4",
+              "detalle": "Valores aleatorios reparten la carga.",
+              "icono": "cached",
+              "color": "green"
+            },
+            {
+              "etiqueta": "Elegir",
+              "titulo": "Hash y luego fecha",
+              "detalle": "Reparte y conserva rangos.",
+              "icono": "dns",
+              "color": "green"
+            }
           ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "Número incremental",
-              "Las escrituras caen en el último fragmento",
-              "Evitar"
-            ],
-            [
-              "UUID versión 1",
-              "Empieza por la hora, también crece",
-              "Evitar"
-            ],
-            [
-              "UUID versión 4",
-              "Valores aleatorios reparten la carga",
-              "Elegir"
-            ],
-            [
-              "Hash y luego fecha",
-              "Reparte y conserva rangos",
-              "Elegir"
-            ]
-          ],
-          "notas": "ESCENARIO: Piensa en repartir cartas en una mesa: si todas van al mismo jugador, los demás no trabajan. Spanner divide la tabla en fragmentos ordenados por llave primaria. Con un número que crece, o un UUID versión 1 basado en la hora, todas las inserciones llegan al último fragmento y un solo servidor soporta la carga: el rendimiento deja de escalar. Con UUID versión 4 o un prefijo hash, la carga se reparte. DICCIONARIO: En el ejemplo de comercio global con TransactionId y CustomerId como llaves, un UUID aleatorio es la elección y Spanner la plataforma. UUID significa identificador único universal. Evita también secuencias de marca de tiempo. Docs: https://cloud.google.com/spanner/docs/schema-design",
-          "pasada": 2
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Una llave que crece manda todo al último fragmento. Una aleatoria reparte la carga."
+          },
+          "notas": "ESCENARIO: Piensa en repartir cartas en una mesa: si todas van al mismo jugador, los demás no trabajan. Spanner divide la tabla en fragmentos ordenados por llave primaria. Con un número que crece, o un UUID versión 1 basado en la hora, todas las inserciones llegan al último fragmento y un solo servidor soporta la carga: el rendimiento deja de escalar. Con UUID versión 4 o un prefijo hash, la carga se reparte. DICCIONARIO: En el ejemplo de comercio global con TransactionId y CustomerId como llaves, un UUID aleatorio es la elección y Spanner la plataforma. UUID significa identificador único universal. Evita también secuencias de marca de tiempo. Docs: https://cloud.google.com/spanner/docs/schema-design"
         },
         {
           "tipo": "capas",
@@ -1149,40 +1167,46 @@
           "pasada": 1
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c03-bigquery-jobs",
           "subtema": "BigQuery",
+          "pasada": 2,
           "titular": "Elige el modo de consulta y la vía de [[ingesta]] según la urgencia",
-          "encabezados": [
-            "Necesidad",
-            "Opción",
-            "Detalle"
+          "tarjetas": [
+            {
+              "etiqueta": "Consulta sin prisa",
+              "titulo": "Trabajo por lotes",
+              "detalle": "Baja prioridad, no frena a otros.",
+              "icono": "hourglass_empty",
+              "color": "blue"
+            },
+            {
+              "etiqueta": "Carga masiva",
+              "titulo": "Trabajo de carga",
+              "detalle": "Desde archivos en Cloud Storage.",
+              "icono": "cloud_upload",
+              "color": "green"
+            },
+            {
+              "etiqueta": "Tiempo real",
+              "titulo": "Storage Write API",
+              "detalle": "Flujo committed, entrega exacta una vez.",
+              "icono": "bolt",
+              "color": "yellow"
+            },
+            {
+              "etiqueta": "Muchas filas pequeñas",
+              "titulo": "Varias filas por solicitud",
+              "detalle": "Menos viajes de red.",
+              "icono": "swap_horiz",
+              "color": "red"
+            }
           ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Consulta sin prisa",
-              "Trabajo por lotes",
-              "Baja prioridad, no frena a otros"
-            ],
-            [
-              "Carga masiva",
-              "Trabajo de carga",
-              "Desde archivos en Cloud Storage"
-            ],
-            [
-              "Tiempo real",
-              "Storage Write API",
-              "Flujo committed, entrega exacta una vez"
-            ],
-            [
-              "Muchas filas pequeñas",
-              "Varias filas por solicitud",
-              "Menos viajes de red"
-            ]
-          ],
-          "notas": "ESCENARIO: Es la diferencia entre un correo y un mensajero urgente. Una consulta por lotes espera hueco libre y no estorba a los reportes importantes del resto de la empresa, ideal para el usuario que no tiene prisa. Clic 1, trabajos por lotes. Clic 2, cargas masivas desde Cloud Storage. Clic 3, streaming con la Storage Write API. Clic 4, si insertas filas pequeñas, agrúpalas en cada solicitud en vez de una por viaje. DICCIONARIO: Trabajo interactivo es el modo por defecto, con ejecución inmediata. Trabajo batch se pone en cola. El flujo committed de la Storage Write API da semántica de exactamente una vez, el flujo default da al menos una vez. Transformar y hacer streaming del JSON del POST a BigQuery sirve para analítica concurrente. Docs: https://cloud.google.com/bigquery/docs/running-queries y https://cloud.google.com/bigquery/docs/write-api",
-          "pasada": 2
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Lo que puede esperar va por lotes. Lo que no puede esperar usa la Storage Write API."
+          },
+          "notas": "ESCENARIO: Es la diferencia entre un correo y un mensajero urgente. Una consulta por lotes espera hueco libre y no estorba a los reportes importantes del resto de la empresa, ideal para el usuario que no tiene prisa. Clic 1, trabajos por lotes. Clic 2, cargas masivas desde Cloud Storage. Clic 3, streaming con la Storage Write API. Clic 4, si insertas filas pequeñas, agrúpalas en cada solicitud en vez de una por viaje. DICCIONARIO: Trabajo interactivo es el modo por defecto, con ejecución inmediata. Trabajo batch se pone en cola. El flujo committed de la Storage Write API da semántica de exactamente una vez, el flujo default da al menos una vez. Transformar y hacer streaming del JSON del POST a BigQuery sirve para analítica concurrente. Docs: https://cloud.google.com/bigquery/docs/running-queries y https://cloud.google.com/bigquery/docs/write-api"
         },
         {
           "tipo": "arquitectura",
@@ -1217,81 +1241,86 @@
           "pasada": 1
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c03-decision-structured",
           "subtema": "Cómo elegir",
+          "pasada": 1,
           "titular": "Para datos [[estructurados]] elige entre Cloud SQL, AlloyDB, Spanner y Firestore",
-          "encabezados": [
-            "Servicio",
-            "Elígelo si",
-            "Evítalo si"
+          "tarjetas": [
+            {
+              "titulo": "Cloud SQL",
+              "detalle": "Si migras MySQL, PostgreSQL o SQL Server. Evita escala global.",
+              "icono": "database",
+              "color": "blue"
+            },
+            {
+              "titulo": "AlloyDB",
+              "detalle": "Si mezclas transacciones y analítica. Evita si no usas PostgreSQL.",
+              "icono": "bolt",
+              "color": "green"
+            },
+            {
+              "titulo": "Spanner",
+              "detalle": "Si quieres SQL transaccional global y 99.999 %. Evita cargas pequeñas y locales.",
+              "icono": "public",
+              "color": "yellow"
+            },
+            {
+              "titulo": "Firestore",
+              "detalle": "Si tu app móvil tiene esquema flexible. Evita uniones SQL complejas.",
+              "icono": "smartphone",
+              "color": "red"
+            }
           ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Cloud SQL",
-              "Migras MySQL, PostgreSQL o SQL Server",
-              "Necesitas escala global"
-            ],
-            [
-              "AlloyDB",
-              "Mezclas transacciones y analítica",
-              "No usas PostgreSQL"
-            ],
-            [
-              "Spanner",
-              "SQL transaccional global y 99.999 %",
-              "Tu carga es pequeña y local"
-            ],
-            [
-              "Firestore",
-              "App móvil con esquema flexible",
-              "Necesitas uniones SQL complejas"
-            ]
-          ],
-          "notas": "ESCENARIO: Antes de comprar herramientas, el carpintero pregunta qué va a construir. Aquí igual. Clic 1, Cloud SQL para migrar sin refactorizar. Clic 2, AlloyDB cuando quieres PostgreSQL con transacciones y analítica. Clic 3, Spanner para SQL global con consistencia fuerte. Clic 4, Firestore para documentos, sincronización y modo sin conexión. Para las preguntas tipo examen, subraya requisitos clave: global, sin conexión, migración, esquema variable. DICCIONARIO: No estás limitado a una sola base: elige la mejor por caso de uso. Los límites de tamaño son por base, puedes dividir datos entre varias. Considera también latencia de lectura y escritura, tamaño típico y tipo de almacenamiento. Docs: https://cloud.google.com/products/databases",
-          "pasada": 1
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Subraya el requisito clave: global, sin conexión, migración o esquema variable."
+          },
+          "notas": "ESCENARIO: Antes de comprar herramientas, el carpintero pregunta qué va a construir. Aquí igual. Clic 1, Cloud SQL para migrar sin refactorizar. Clic 2, AlloyDB cuando quieres PostgreSQL con transacciones y analítica. Clic 3, Spanner para SQL global con consistencia fuerte. Clic 4, Firestore para documentos, sincronización y modo sin conexión. Para las preguntas tipo examen, subraya requisitos clave: global, sin conexión, migración, esquema variable. DICCIONARIO: No estás limitado a una sola base: elige la mejor por caso de uso. Los límites de tamaño son por base, puedes dividir datos entre varias. Considera también latencia de lectura y escritura, tamaño típico y tipo de almacenamiento. Docs: https://cloud.google.com/products/databases"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c03-decision-other",
           "subtema": "Cómo elegir",
+          "pasada": 1,
           "titular": "Para archivos, clics masivos, analítica y caché usa el almacén [[especializado]]",
-          "encabezados": [
-            "Servicio",
-            "Elígelo si",
-            "Evítalo si"
+          "tarjetas": [
+            {
+              "titulo": "Cloud Storage",
+              "detalle": "Imágenes, sitios estáticos y Hadoop con Dataproc. Evita consultas por campo.",
+              "icono": "folder",
+              "color": "blue"
+            },
+            {
+              "titulo": "Bigtable",
+              "detalle": "Telemetría y clics con una sola clave. Evita uniones SQL.",
+              "icono": "table_chart",
+              "color": "green"
+            },
+            {
+              "titulo": "BigQuery",
+              "detalle": "Reportes y analítica con BI. Evita transacciones rápidas.",
+              "icono": "analytics",
+              "color": "yellow"
+            },
+            {
+              "titulo": "Memorystore",
+              "detalle": "Sesiones, caché y rankings. Evita que sea tu única copia.",
+              "icono": "memory",
+              "color": "red"
+            },
+            {
+              "titulo": "Persistent Disk",
+              "detalle": "Datos de solo lectura en varias VMs. Evita acceso por HTTP.",
+              "icono": "hard_drive",
+              "color": "blue"
+            }
           ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Cloud Storage",
-              "Imágenes, sitios estáticos y datos de Hadoop con Dataproc",
-              "Consultas por campo"
-            ],
-            [
-              "Bigtable",
-              "Telemetría y clics con una sola clave",
-              "Necesitas uniones SQL"
-            ],
-            [
-              "BigQuery",
-              "Reportes y analítica con BI",
-              "Transacciones rápidas"
-            ],
-            [
-              "Memorystore",
-              "Sesiones, caché y rankings",
-              "Es tu única copia de datos"
-            ],
-            [
-              "Persistent Disk",
-              "Datos de solo lectura en varias VMs",
-              "Acceso por HTTP"
-            ]
-          ],
-          "notas": "ESCENARIO: La caja de herramientas completa: cada pieza para un trabajo. Clic 1, Cloud Storage para objetos y para reemplazar HDFS cuando migras Hadoop a Dataproc. Clic 2, Bigtable para clave única y gran volumen. Clic 3, BigQuery para reportes. Clic 4, Memorystore para velocidad. Clic 5, un disco persistente conectado en solo lectura a varias VMs ofrece acceso de sistema de archivos con muy baja latencia, mejor que montar un bucket con Cloud Storage FUSE. DICCIONARIO: Un disco puede adjuntarse en modo de solo lectura a muchas VMs de un grupo gestionado. El conector de Cloud Storage permite que Dataproc lea datos de objetos en lugar de HDFS, separando almacenamiento y procesamiento. Docs: https://cloud.google.com/compute/docs/disks/sharing-disks-between-vms y https://cloud.google.com/dataproc/docs/concepts/connectors/cloud-storage",
-          "pasada": 1
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Elige por el trabajo que haces."
+          },
+          "notas": "ESCENARIO: La caja de herramientas completa: cada pieza para un trabajo. Clic 1, Cloud Storage para objetos y para reemplazar HDFS cuando migras Hadoop a Dataproc. Clic 2, Bigtable para clave única y gran volumen. Clic 3, BigQuery para reportes. Clic 4, Memorystore para velocidad. Clic 5, un disco persistente conectado en solo lectura a varias VMs ofrece acceso de sistema de archivos con muy baja latencia, mejor que montar un bucket con Cloud Storage FUSE. DICCIONARIO: Un disco puede adjuntarse en modo de solo lectura a muchas VMs de un grupo gestionado. El conector de Cloud Storage permite que Dataproc lea datos de objetos en lugar de HDFS, separando almacenamiento y procesamiento. Docs: https://cloud.google.com/compute/docs/disks/sharing-disks-between-vms y https://cloud.google.com/dataproc/docs/concepts/connectors/cloud-storage"
         }
       ]
     },
