@@ -1,6 +1,6 @@
 # Question placement
 
-Where each question of `content/question-bank/` goes. A question goes to the earliest module of path 82 that teaches its concept, unless a later module teaches the exact detail it asks (see `docs/assumptions.md`). The chapter files in `content/` are the source of truth once a question is written there. This file records the plan.
+Where each question of `content/question-bank/` goes. A question goes to the earliest module of path 82 that teaches its concept, unless a later module teaches the exact detail it asks (see `docs/assumptions.md`). The chapter files in `content/` are the source of truth once a question is written there. For module 01 chapters 1 and 2, edited in PowerPoint, the source is the speaker notes of their `.pptx` in `decks/01-foundations/` (decision 0006). This file records the plan.
 
 ## Module 01, Developing Applications with Google Cloud: Foundations (236 bank questions, 5 own questions)
 

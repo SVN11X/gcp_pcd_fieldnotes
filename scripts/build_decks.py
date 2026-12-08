@@ -380,7 +380,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k not in ("archivo", "google_skills")} for i in shown]
     if split:
         spec["pie_marca"] = f"{split['pie']} | Cap. {only_chapter} de {len(chapters)}: {chapters[only_chapter - 1]['titulo']}"
-    terms: dict[str, dict[str, Any]] = {t["termino"]: t for t in meta.get("terminos", [])}
+    terms: dict[str, dict[str, Any]] = {} if split else {t["termino"]: t for t in meta.get("terminos", [])}
     caso = meta.get("caso")
     ritmo = meta.get("ritmo") or {}
     pausa_cada = ritmo.get("pausa_cada_minutos")
@@ -421,6 +421,9 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     for k, i in enumerate(selected, 1):
         new_number = i if split else k
         chapter = chapters[i - 1]
+        if chapter.get("editado_en_powerpoint"):
+            # Its .pptx is the source and no JSON is left to read (decision 0006).
+            continue
         data = load_json(deck_dir / chapter["archivo"])
         archivo = chapter["archivo"]
         source = f"{deck_dir.name}/{archivo}"
@@ -500,14 +503,16 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
         for t in [*data.get("terminos", []), *block_terms]:
             terms.setdefault(t["termino"], t)
     if split:
-        # A chapter file is read on its own, so a term defined in another chapter gets its footnote here too.
+        # A chapter file is read on its own, so a term defined in deck.json or in another chapter gets its footnote here too.
+        # The chapter's own definition wins. deck.json holds the terms of chapters that have no JSON, so it comes before them.
         # The English quiz stem, options and key phrases are left out because the template never footnotes them.
         taught = "\n".join(visible_text({k: v for k, v in lam.items() if k not in ("pregunta", "alternativas", "claves")})
                            for lam in laminas if lam["tipo"] not in ("portada", "cierre"))
-        for i in range(1, len(chapters) + 1):
-            for t in chapter_terms(deck_dir, chapters[i - 1]["archivo"]):
-                if t["termino"] not in terms and mentions(t["termino"], taught):
-                    terms[t["termino"]] = t
+        shared = [*meta.get("terminos", []), *(t for ch in chapters if not ch.get("editado_en_powerpoint")
+                                                 for t in chapter_terms(deck_dir, ch["archivo"]))]
+        for t in shared:
+            if t["termino"] not in terms and mentions(t["termino"], taught):
+                terms[t["termino"]] = t
     origin.update(archivo=f"{deck_dir.name}/deck.json", bloque="", capitulo="")
     last = only_chapter if split else len(selected)
     for lam in chapter_closing(deck_dir.name, meta, only_chapter) if split else meta.get("final", []):
@@ -1201,6 +1206,40 @@ def quiz_slides(prs: Any) -> dict[int, list[int]]:
     return found
 
 
+def manual_quiz_index(deck_dir: Path, bank: dict[int, dict[str, Any]]) -> tuple[dict[int, list[dict[str, Any]]], list[str]]:
+    """Bank questions of the chapters edited in PowerPoint, read from the speaker notes of their .pptx.
+
+    Returns the quiz index of each such chapter and the chapters left out because only a Git LFS pointer is checked out.
+    """
+    from pptx import Presentation
+
+    meta = load_json(deck_dir / "deck.json")
+    found: dict[int, list[dict[str, Any]]] = {}
+    skipped: list[str] = []
+    for i, ch in enumerate(meta["capitulos"], 1):
+        if not ch.get("editado_en_powerpoint"):
+            continue
+        path = DECKS / f"{chapter_deck_name(deck_dir.name, ch['archivo'])}.pptx"
+        if not path.exists() or path.read_bytes()[:40].startswith(b"version https://git-lfs"):
+            skipped.append(path.name)
+            continue
+        entries: dict[int, dict[str, Any]] = {}
+        for slide in Presentation(str(path)).slides:
+            notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide and slide.notes_slide.notes_text_frame is not None else ""
+            m = re.match(r"QUIZ \d+ DE \d+\. Pregunta (\d+) del banco", notes)
+            if not m or int(m.group(1)) in entries:
+                continue
+            answer = re.search(r"RESPUESTA: ([A-F](?:, [A-F])*)", notes)
+            evidence = re.search(r"https?://\S+", notes)
+            number = int(m.group(1))
+            entries[number] = {"numero": number, "capitulo": i, "archivo": ch["archivo"],
+                               "respuesta": sorted(answer.group(1).split(", ")) if answer else [],
+                               "fuente": sorted(c["letter"] for c in bank[number]["choices"] if c["is_correct"]),
+                               "evidencia": evidence.group(0).rstrip(".,)") if evidence else "", "referencias": []}
+        found[i] = list(entries.values())
+    return found, skipped
+
+
 def link_targets(prs: Any, slide_no: int) -> list[int]:
     slide = prs.slides[slide_no - 1]
     # The visible text, not the shape name, holds the number: an owner who edits a chapter in PowerPoint fixes only the text.
@@ -1609,15 +1648,20 @@ def main() -> int:
         return 1 if problems or errors else 0
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
+    manual: dict[str, dict[int, list[dict[str, Any]]]] = {}
     for d in dirs:
         if is_split(d) and not args.chapter:
-            for i in range(1, len(load_json(d / "deck.json")["capitulos"]) + 1):
-                errors += [e for e in assemble(d, bank, assets, i)[2] if e not in errors]
+            for i, ch in enumerate(load_json(d / "deck.json")["capitulos"], 1):
+                if not ch.get("editado_en_powerpoint"):
+                    errors += [e for e in assemble(d, bank, assets, i)[2] if e not in errors]
+        manual[d.name], skipped = manual_quiz_index(d, bank)
+        for name in skipped:
+            print(f"AVISO {d.name}/{name}: puntero de Git LFS o archivo ausente, sus preguntas del banco no entran en la cuenta")
     for d, spec, _, _ in built:
         for w in [*repeated_images(d.name, spec), *repeated_terms(d), *([] if args.chapter else dangling_ids(d.name, spec)), *hardcoded_slide_numbers(d.name, spec)]:
             print(f"AVISO {w}")
     if not args.chapter:
-        errors += check_bank_usage([q for _, _, idx, _ in built for q in idx], bank)
+        errors += check_bank_usage([q for _, _, idx, _ in built for q in idx] + [q for by_ch in manual.values() for idx in by_ch.values() for q in idx], bank)
     if errors or args.check:
         for e in errors:
             print(f"ERROR {e}")
@@ -1644,7 +1688,6 @@ def main() -> int:
             parts = []
             for i in [args.chapter] if args.chapter else range(1, len(chapters) + 1):
                 name = chapter_deck_name(deck_dir.name, chapters[i - 1]["archivo"])
-                ch_spec, ch_index, _ = assemble(deck_dir, bank, assets, i)
                 if chapters[i - 1].get("editado_en_powerpoint"):
                     from pptx import Presentation
 
@@ -1662,8 +1705,9 @@ def main() -> int:
                         shutil.copyfile(source, out)
                     prs = Presentation(str(out))
                     print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {len(prs.slides)} láminas, editado en PowerPoint, no se regenera")
-                    parts.append((f"{name.split('/')[-1]}.pptx", prs, ch_index))
+                    parts.append((f"{name.split('/')[-1]}.pptx", prs, manual[deck_dir.name].get(i, [])))
                     continue
+                ch_spec, ch_index, _ = assemble(deck_dir, bank, assets, i)
                 prs, count = render_one(name, ch_spec, ch_index)
                 parts.append((f"{name.split('/')[-1]}.pptx", prs, ch_index))
                 failed += count
