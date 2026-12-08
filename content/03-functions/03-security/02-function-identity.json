@@ -81,28 +81,50 @@
       "notas": "ESCENARIO: la función llega a la puerta de otro recinto con su gafete y el guardia dice que no. No sirve darle permiso a la persona que está mirando, sino al gafete que se presentó. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que en ejecución Cloud Run functions usa por defecto la cuenta de Compute Engine, y que el agente de servicio de Cloud Functions solo hace tareas administrativas. Esto prepara la pregunta 42 del quiz, cuyo banco marca otra cuenta. Fuente: https://docs.cloud.google.com/functions/docs/concepts/iam"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c03-runtime-vs-agent",
       "subtema": "No son la misma cuenta",
       "titular": "La cuenta de ejecución y el [[agente de servicio]] son cuentas distintas",
-      "encabezados": [
-        "Cuenta",
-        "Para qué sirve",
-        "Nombre"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Cuenta de ejecución",
-          "Lo que hace tu código al correr",
-          "Por defecto, la de Compute Engine"
-        ],
-        [
-          "Agente de servicio de Cloud Functions",
-          "Crear, actualizar y borrar funciones",
-          "gcf-admin-robot"
-        ]
-      ],
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Cuenta de ejecución",
+              "color": "green",
+              "icono": "manage_accounts",
+              "ejemplo": "La usa tu código",
+              "nodos": [
+                {
+                  "icono": "terminal",
+                  "texto": "Lo que hace tu código al correr"
+                },
+                {
+                  "icono": "dns",
+                  "texto": "Por defecto, la de Compute Engine"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Agente de servicio",
+              "color": "blue",
+              "icono": "smart_toy",
+              "ejemplo": "Agente de Cloud Functions",
+              "nodos": [
+                {
+                  "icono": "tune",
+                  "texto": "Crear, actualizar y borrar funciones"
+                },
+                {
+                  "icono": "badge",
+                  "texto": "Nombre: gcf-admin-robot"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "Tu código corre con la cuenta de ejecución, no con el agente de servicio.",
       "notas": "ESCENARIO: una empleada que atiende a los clientes y un técnico de Google que solo pasa a instalar y mantener la tienda. Los dos tienen gafete, pero no hacen lo mismo. Clic 1: la cuenta de ejecución es la que usa tu código, con ella llega a los otros recursos. Clic 2: el agente de servicio lo usa Google para administrar tus funciones, tu código no corre con él. La dirección real es service-PROJECT_NUMBER@gcf-admin-robot.iam.gserviceaccount.com y lleva el número del proyecto, no su nombre. La cuenta de Compute Engine por defecto es PROJECT_NUMBER-compute@developer.gserviceaccount.com. DICCIONARIO: la documentación dice que el agente se usa para realizar acciones administrativas en tu proyecto durante la creación, actualización o eliminación de funciones. Por defecto, primera generación usa PROJECT_ID@appspot.gserviceaccount.com y Cloud Run functions usa PROJECT_NUMBER-compute@developer.gserviceaccount.com. Fuentes: https://docs.cloud.google.com/functions/docs/concepts/iam y https://docs.cloud.google.com/functions/docs/reference/iam/roles"
     },
     {
@@ -407,38 +429,37 @@
       "notas": "ESCENARIO: la pulsera debe decir para qué recinto vale. Si dice otro nombre, el guardia no la acepta. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que aud se fija a la URL del servicio receptor o a una audiencia personalizada, y que los dominios personalizados no se admiten. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c03-aud-table",
       "subtema": "El campo aud",
       "titular": "En [[aud]] va la URL de quien recibe, nunca un dominio propio",
-      "encabezados": [
-        "Valor de aud",
-        "¿Sirve?"
+      "tarjetas": [
+        {
+          "etiqueta": "Sí sirve",
+          "titulo": "La URL del servicio receptor",
+          "detalle": "Es lo normal.",
+          "icono": "link",
+          "color": "verde"
+        },
+        {
+          "etiqueta": "Sí sirve",
+          "titulo": "Una audiencia personalizada configurada",
+          "detalle": "Sirve si la configuraste.",
+          "icono": "tune",
+          "color": "verde"
+        },
+        {
+          "etiqueta": "No sirve",
+          "titulo": "Un dominio personalizado",
+          "detalle": "No funciona todavía.",
+          "icono": "language",
+          "color": "rojo"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "La URL del servicio receptor",
-          {
-            "semaforo": "verde",
-            "texto": "Sí"
-          }
-        ],
-        [
-          "Una audiencia personalizada configurada",
-          {
-            "semaforo": "verde",
-            "texto": "Sí"
-          }
-        ],
-        [
-          "Un dominio personalizado",
-          {
-            "semaforo": "rojo",
-            "texto": "No"
-          }
-        ]
-      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "En aud va la URL de quien recibe, nunca un dominio propio."
+      },
       "notas": "ESCENARIO: el destinatario escrito en el sobre. Tiene que ser el que reconoce el servicio receptor. Clic 1: la URL del servicio, que es lo normal. Clic 2: una audiencia personalizada si la configuraste. Clic 3: un dominio propio no funciona todavía. DICCIONARIO: la documentación dice que si no usas audiencia personalizada, aud debe quedar como la URL del servicio. El curso, para primera generación, pide aud igual a la URL de la función receptora. Fuentes: https://docs.cloud.google.com/run/docs/authenticating/service-to-service y https://docs.cloud.google.com/functions/1stgendocs/securing/authenticating"
     },
     {
