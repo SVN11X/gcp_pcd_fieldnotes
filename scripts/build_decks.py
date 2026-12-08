@@ -6,6 +6,10 @@ Usage:
     python scripts/build_decks.py --deck 01-foundations --chapter 3 --out <folder>
     python scripts/build_decks.py --check              # content checks only, no template needed
 
+A module whose deck.json has division_por_capitulo is written as one .pptx per chapter in decks/<deck>/
+(01-foundations gives decks/01-foundations/01-01-best-practices.pptx and so on), each with its own cover,
+agenda with the current chapter framed, footer and closing slide. --chapter N then builds that chapter's file.
+
 A deck is a folder content/NN-name/ with deck.json and one JSON file per chapter. Quiz entries in a
 chapter take the question and options verbatim from content/question-bank/preguntas.json by number,
 so the bank stays the single source of the exam text. See docs/specs/deck-sources.md.
@@ -282,6 +286,82 @@ def cadence_errors(deck: str, archivo: str, slides: list[dict[str, Any]], k: int
     return errors
 
 
+def is_split(deck_dir: Path) -> bool:
+    """A module with division_por_capitulo in deck.json is published as one .pptx per chapter."""
+    return bool(load_json(deck_dir / "deck.json").get("division_por_capitulo"))
+
+
+def chapter_deck_name(deck: str, archivo: str) -> str:
+    """Output name of one chapter of a split module: 01-foundations and 03-data-storage.json give 01-foundations/01-03-data-storage."""
+    return f"{deck}/{deck.split('-', 1)[0]}-{Path(archivo).stem}"
+
+
+def chapter_terms(deck_dir: Path, archivo: str) -> list[dict[str, Any]]:
+    data = load_json(deck_dir / archivo)
+    out = list(data.get("terminos", []))
+    for item in data.get("bloques", []):
+        if isinstance(item, str) and not (deck_dir / item).exists():
+            continue
+        out += (load_json(deck_dir / item) if isinstance(item, str) else item).get("terminos", [])
+    return out
+
+
+def chapter_opening(deck: str, meta: dict[str, Any], i: int) -> list[dict[str, Any]]:
+    """Cover and agenda of chapter i of a split module. Chapter 1 also keeps the module's other opening slides."""
+    split = meta["division_por_capitulo"]
+    chapters = meta["capitulos"]
+    n, ch = len(chapters), chapters[i - 1]
+    skills = ch.get("google_skills")
+    folder = f"decks/{deck}/"
+    out: list[dict[str, Any]] = []
+    for lam in meta.get("inicio", []):
+        if lam["tipo"] == "portada":
+            out.append({
+                **lam,
+                "etiqueta": f"{split['etiqueta']} | Capítulo {i} de {n}",
+                "titulo": ch["titulo"],
+                "subtitulo": f"En Google Skills: {skills}" if skills else "Repaso propio de esta guía, sin módulo equivalente en Google Skills",
+                "notas": f"PORTADA: este archivo es el capítulo {i} de {n} del {split['pie']}, que sigue el curso {split['curso']} de Google Skills. "
+                         + (f"En Google Skills este capítulo corresponde al módulo {skills}. " if skills else "Este capítulo es un repaso propio de la guía y no tiene módulo equivalente en Google Skills. ")
+                         + f"Los {n} capítulos están en la carpeta {folder}, numerados en orden.",
+            })
+        elif lam["tipo"] == "agenda":
+            out.append({
+                **lam,
+                "titular": f"Estás en el capítulo {i} de {n}: {ch['titulo']}",
+                "actual": i,
+                "notas": f"AGENDA: el recorrido completo del {split['pie']}. El capítulo enmarcado es este archivo. Cada capítulo es un archivo de {folder} con su número en el nombre, por ejemplo {chapter_deck_name(deck, ch['archivo']).split('/')[-1]}.pptx.",
+            })
+        elif i == 1:
+            out.append(lam)
+    return out
+
+
+def chapter_closing(deck: str, meta: dict[str, Any], i: int) -> list[dict[str, Any]]:
+    """Last slide of chapter i of a split module: the module's closing for the last chapter, otherwise where the module goes on."""
+    chapters = meta["capitulos"]
+    n = len(chapters)
+    if i == n:
+        return meta.get("final", [])
+    split = meta["division_por_capitulo"]
+    ch, nxt = chapters[i - 1], chapters[i]
+    nxt_file = f"{chapter_deck_name(deck, nxt['archivo']).split('/')[-1]}.pptx"
+    minutes = re.match(r"\d+ min", nxt.get("resumen", ""))
+    return [{
+        "tipo": "cierre",
+        "capitulo": i,
+        "subtema": "Próximo capítulo",
+        "titular": f"Sigue con el capítulo {i + 1} de {n}: {nxt['titulo']}",
+        "conclusion": f"Terminaste el capítulo {i}, {ch['titulo']}. El {split['pie']} sigue en el archivo del capítulo {i + 1}, en esta misma carpeta.",
+        "etiqueta_responsable": "Dónde",
+        "decisiones": [
+            {"decision": f"Rehacer el quiz del capítulo {i} y anotar errores", "responsable": "Este archivo", "semana": "Hoy"},
+            {"decision": f"Abrir el capítulo {i + 1}: {nxt['titulo']}", "responsable": nxt_file, "semana": minutes.group(0) if minutes else "Siguiente"},
+        ],
+        "notas": f"CIERRE DEL CAPÍTULO {i}. Antes de seguir, rehaz las preguntas del quiz que fallaste y anota por qué. El {split['pie']} continúa con el capítulo {i + 1}, {nxt['titulo']}, en el archivo {nxt_file} de la misma carpeta.",
+    }]
+
+
 def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, Any], only_chapter: int | None = None,
              origins: list[dict[str, str]] | None = None) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]]:
     """Return the template spec, the quiz index and the content errors of one deck.
@@ -292,8 +372,12 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     errors: list[str] = []
     chapters = meta["capitulos"]
     selected = [only_chapter] if only_chapter else list(range(1, len(chapters) + 1))
-    spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos", "contexto")}
-    spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k != "archivo"} for i in selected]
+    split = meta.get("division_por_capitulo") if only_chapter else None
+    spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos", "contexto", "division_por_capitulo")}
+    shown = range(1, len(chapters) + 1) if split else selected
+    spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k not in ("archivo", "google_skills")} for i in shown]
+    if split:
+        spec["pie_marca"] = f"{split['pie']} | Cap. {only_chapter} de {len(chapters)}: {chapters[only_chapter - 1]['titulo']}"
     terms: dict[str, dict[str, Any]] = {t["termino"]: t for t in meta.get("terminos", [])}
     caso = meta.get("caso")
     ritmo = meta.get("ritmo") or {}
@@ -330,9 +414,10 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
         pausas += 1
         estudio = 0.0
 
-    for lam in meta.get("inicio", []):
+    for lam in chapter_opening(deck_dir.name, meta, only_chapter) if split else meta.get("inicio", []):
         push(badges(lam, caso, f"{deck_dir.name}/deck.json", errors))
-    for new_number, i in enumerate(selected, 1):
+    for k, i in enumerate(selected, 1):
+        new_number = i if split else k
         chapter = chapters[i - 1]
         data = load_json(deck_dir / chapter["archivo"])
         archivo = chapter["archivo"]
@@ -412,9 +497,19 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
             errors += cadence_errors(deck_dir.name, archivo, chapter_slides, prediccion_cada)
         for t in [*data.get("terminos", []), *block_terms]:
             terms.setdefault(t["termino"], t)
+    if split:
+        # A chapter file is read on its own, so a term defined in another chapter gets its footnote here too.
+        # The English quiz stem, options and key phrases are left out because the template never footnotes them.
+        taught = "\n".join(visible_text({k: v for k, v in lam.items() if k not in ("pregunta", "alternativas", "claves")})
+                           for lam in laminas if lam["tipo"] not in ("portada", "cierre"))
+        for i in range(1, len(chapters) + 1):
+            for t in chapter_terms(deck_dir, chapters[i - 1]["archivo"]):
+                if t["termino"] not in terms and mentions(t["termino"], taught):
+                    terms[t["termino"]] = t
     origin.update(archivo=f"{deck_dir.name}/deck.json", bloque="", capitulo="")
-    for lam in meta.get("final", []):
-        slide = {**lam, "capitulo": len(selected)} if "capitulo" in lam else dict(lam)
+    last = only_chapter if split else len(selected)
+    for lam in chapter_closing(deck_dir.name, meta, only_chapter) if split else meta.get("final", []):
+        slide = {**lam, "capitulo": last} if "capitulo" in lam else dict(lam)
         push(badges(slide, caso, f"{deck_dir.name}/deck.json", errors))
     if not only_chapter:
         errors += contexto_errors(deck_dir.name, laminas, meta.get("contexto", []))
@@ -422,11 +517,14 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
         known = {lam["id"] for lam in laminas if lam.get("id")}
         for lam in laminas:
             if lam.get("referencias"):
+                outside = [r for r in lam["referencias"] if r not in known]
+                if split and outside:
+                    errors.append(f"{deck_dir.name}/{chapters[only_chapter - 1]['archivo']}: {lam.get('id') or lam.get('titular', lam['tipo'])[:40]} remite a {', '.join(outside)}, que queda en otro archivo del módulo")
                 lam["referencias"] = [r for r in lam["referencias"] if r in known] or []
                 if lam["tipo"] == "quiz" and not lam["referencias"]:
                     lam.pop("referencias")
     spec["laminas"] = laminas
-    errors += slide_ref_errors(deck_dir.name, laminas, not only_chapter)
+    errors += slide_ref_errors(deck_dir.name, laminas, not only_chapter or bool(split))
     spec["terminos"], notes = plan_terms(laminas, list(terms.values()))
     errors += notes
     return spec, quiz_index, errors
@@ -785,7 +883,10 @@ def resolve_slide_refs(
     bank: dict[int, dict[str, Any]] | None = None,
     assets: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Replace each {lamina:id} or {lamina:deck:id} with its rendered slide number, or ? when absent."""
+    """Replace each {lamina:id} or {lamina:deck:id} with its rendered slide number, or ? when absent.
+
+    A slide of a split module is cited as its number in its chapter file, followed by that file's name.
+    """
     def slide_numbers(target_spec: dict[str, Any]) -> dict[str, int]:
         out: dict[str, int] = {}
         count = 0
@@ -796,10 +897,10 @@ def resolve_slide_refs(
         return out
 
     numbers = slide_numbers(spec)
-    other_cache: dict[str, dict[str, int]] = {}
+    other_cache: dict[str, dict[str, int | str]] = {}
     loaded_bank: tuple[dict[int, dict[str, Any]], dict[str, Any]] | None = (bank, assets) if bank is not None and assets is not None else None
 
-    def other_numbers(deck_name: str) -> dict[str, int]:
+    def other_numbers(deck_name: str) -> dict[str, int | str]:
         nonlocal loaded_bank
         if deck_name not in other_cache:
             target_dir = CONTENT / deck_name
@@ -808,8 +909,18 @@ def resolve_slide_refs(
             else:
                 if loaded_bank is None:
                     loaded_bank = load_bank()
-                target_spec, _, _ = assemble(target_dir, loaded_bank[0], loaded_bank[1])
-                other_cache[deck_name] = slide_numbers(target_spec)
+                target_meta = load_json(target_dir / "deck.json")
+                if target_meta.get("division_por_capitulo"):
+                    found: dict[str, int | str] = {}
+                    for i, ch in enumerate(target_meta["capitulos"], 1):
+                        target_spec, _, _ = assemble(target_dir, loaded_bank[0], loaded_bank[1], i)
+                        file = chapter_deck_name(deck_name, ch["archivo"]).split("/")[-1]
+                        for slide_id, number in slide_numbers(target_spec).items():
+                            found.setdefault(slide_id, f"{number} del archivo {file}.pptx")
+                    other_cache[deck_name] = found
+                else:
+                    target_spec, _, _ = assemble(target_dir, loaded_bank[0], loaded_bank[1])
+                    other_cache[deck_name] = slide_numbers(target_spec)
         return other_cache[deck_name]
 
     def replace(m: re.Match[str]) -> str:
@@ -1089,18 +1200,23 @@ def link_targets(prs: Any, slide_no: int) -> list[int]:
     return [int(m.group(1)) for shp in slide.shapes if shp.name.startswith("Link Repasa lámina") for m in [re.search(r"(\d+)", shp.name)] if m]
 
 
-def write_report(deck: str, title: str, prs: Any, quiz_index: list[dict[str, Any]], chapters: list[dict[str, Any]]) -> Path:
-    where = quiz_slides(prs)
+def write_report(deck: str, title: str, parts: list[tuple[str, Any, list[dict[str, Any]]]], chapters: list[dict[str, Any]]) -> Path:
+    """Write the quiz map of a deck. parts holds (file name, presentation, quiz index) per .pptx, several for a split module."""
+    split = len(parts) > 1
+    quiz_index = [q for _, _, index in parts for q in index]
     rows = []
     fixes = []
-    for q in quiz_index:
-        slides = where.get(q["numero"], [])
-        refs = link_targets(prs, slides[-1]) if slides else []
-        ch = chapters[q["capitulo"] - 1]["titulo"]
-        mark = "corregida" if q["respuesta"] != q["fuente"] else ""
-        rows.append(f"| {q['numero']} | {ch} | {'-'.join(map(str, slides))} | {', '.join(q['respuesta'])} | {', '.join(q['fuente'])} | {', '.join(map(str, refs))} | {mark} |")
-        if mark:
-            fixes.append(f"- Pregunta {q['numero']} (lámina {'-'.join(map(str, slides))}): la fuente marcaba {', '.join(q['fuente'])}, la lámina muestra {', '.join(q['respuesta'])}. Concepto en lámina {', '.join(map(str, refs))}. Evidencia: {q['evidencia']}")
+    for file, prs, index in parts:
+        where = quiz_slides(prs)
+        at = f"{file} " if split else ""
+        for q in index:
+            slides = where.get(q["numero"], [])
+            refs = link_targets(prs, slides[-1]) if slides else []
+            ch = chapters[q["capitulo"] - 1]["titulo"]
+            mark = "corregida" if q["respuesta"] != q["fuente"] else ""
+            rows.append(f"| {q['numero']} | {ch} | {at}{'-'.join(map(str, slides))} | {', '.join(q['respuesta'])} | {', '.join(q['fuente'])} | {', '.join(map(str, refs))} | {mark} |")
+            if mark:
+                fixes.append(f"- Pregunta {q['numero']} ({at}lámina {'-'.join(map(str, slides))}): la fuente marcaba {', '.join(q['fuente'])}, la lámina muestra {', '.join(q['respuesta'])}. Concepto en lámina {', '.join(map(str, refs))}. Evidencia: {q['evidencia']}")
     REPORTS.mkdir(parents=True, exist_ok=True)
     out = REPORTS / f"{deck}-quiz.md"
     text = [
@@ -1116,10 +1232,36 @@ def write_report(deck: str, title: str, prs: Any, quiz_index: list[dict[str, Any
         "",
         "## Every question",
         "",
-        "Slide numbers are 1-based positions in the .pptx. Concept is the slide the explanation links to.",
+        ("Slide numbers are 1-based positions in the chapter .pptx named before them." if split else "Slide numbers are 1-based positions in the .pptx.") + " Concept is the slide the explanation links to.",
         "",
         "| Bank # or own id | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |",
         "|---|---|---|---|---|---|---|",
+        *rows,
+        "",
+    ]
+    out.write_text("\n".join(text), encoding="utf-8", newline="\n")
+    return out
+
+
+def write_split_index(out_dir: Path, deck: str, meta: dict[str, Any]) -> Path:
+    """Write the README.md of a split module's folder: the chapter files in order and their Google Skills module."""
+    split = meta["division_por_capitulo"]
+    rows = []
+    for i, ch in enumerate(meta["capitulos"], 1):
+        file = f"{chapter_deck_name(deck, ch['archivo']).split('/')[-1]}.pptx"
+        rows.append(f"| {i} | {ch['titulo']} | `{file}` | {ch.get('google_skills') or 'Own review, no Google Skills module'} | {ch.get('resumen', '')} |")
+    out = out_dir / deck / "README.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    text = [
+        f"# {deck}",
+        "",
+        f"Module {deck.split('-', 1)[0]} of the study guide ({split['pie']}), one `.pptx` per chapter. It follows the Google Skills course {split['curso']}.",
+        "Open the files in order. Each cover, agenda and footer names the module and the chapter, and the last slide points to the next file.",
+        "",
+        "Generated by `python scripts/build_decks.py`. Do not edit by hand.",
+        "",
+        "| Chapter | Title | File | Google Skills module | Time and topic |",
+        "|---|---|---|---|---|",
         *rows,
         "",
     ]
@@ -1208,6 +1350,31 @@ def _filter_false_r2_errors(raw_errors: list[str], prs: Any, ux_lint: Any, gl: A
     return kept
 
 
+def _filter_split_r1_errors(raw_errors: list[str], prs: Any, spec: dict[str, Any] | None) -> list[str]:
+    """Drop the R1 errors that a chapter file of a split module raises on purpose.
+
+    Its agenda lists every chapter of the module while the file holds one section break, and its generated cover,
+    agenda and closing name the chapter as 'capítulo N de M'. Those numbers come from the chapter order in
+    deck.json, so they cannot drift from the files. Every other R1 error is kept.
+    """
+    if not spec:
+        return raw_errors
+    sections = [lam["capitulo"] for lam in spec["laminas"] if lam["tipo"] == "portadilla_capitulo"]
+    if len(sections) != 1 or len(spec["capitulos"]) == 1:
+        return raw_errors
+    current = spec["capitulos"][sections[0] - 1]["titulo"]
+    generated = {1, 2, len(prs.slides)}
+    out = []
+    for e in raw_errors:
+        if e.startswith("[R1]") and e.endswith(f"no coincide con los separadores ['{current}']"):
+            continue
+        m = re.match(r"\[R1\] lámina (\d+): numeración cruzada de capítulos:", e)
+        if m and int(m.group(1)) in generated:
+            continue
+        out.append(e)
+    return out
+
+
 def lint(template: Path, pptx: Path, spec: dict[str, Any] | None = None, gl: Any | None = None) -> list[str]:
     sys.path.insert(0, str(template / "scripts"))
     import ux_lint  # noqa: E402
@@ -1215,7 +1382,7 @@ def lint(template: Path, pptx: Path, spec: dict[str, Any] | None = None, gl: Any
     from pptx import Presentation
 
     prs = Presentation(str(pptx))
-    filtered = _filter_false_r2_errors(ux_lint.lint_presentation(prs, pptx.name).errors, prs, ux_lint, gl, spec)
+    filtered = _filter_split_r1_errors(_filter_false_r2_errors(ux_lint.lint_presentation(prs, pptx.name).errors, prs, ux_lint, gl, spec), prs, spec)
     errors = [f"linter UX {e}" for e in filtered]
     validate_repo.check_forbidden_slide_chars(prs, pptx, errors)
     validate_repo.check_metatext(prs, pptx, errors)
@@ -1316,6 +1483,9 @@ def main() -> int:
                 print(f"AVISO {w}")
             print(f"{d.name}: {len(errs)} errores, {len(warns)} avisos.")
         return 1 if total_errors else 0
+    if (args.where or args.show or args.terms) and is_split(dirs[0]) and not args.chapter:
+        print(f"{dirs[0].name} sale en un archivo por capítulo: agrega --chapter N para numerar las láminas como ese archivo.", file=sys.stderr)
+        return 1
     if args.where or args.show:
         raw = args.where or args.show
         try:
@@ -1428,6 +1598,10 @@ def main() -> int:
         return 1 if problems or errors else 0
     built = [(d, *assemble(d, bank, assets, args.chapter)) for d in dirs]
     errors = [e for _, _, _, errs in built for e in errs]
+    for d in dirs:
+        if is_split(d) and not args.chapter:
+            for i in range(1, len(load_json(d / "deck.json")["capitulos"]) + 1):
+                errors += [e for e in assemble(d, bank, assets, i)[2] if e not in errors]
     for d, spec, _, _ in built:
         for w in [*repeated_images(d.name, spec), *repeated_terms(d), *([] if args.chapter else dangling_ids(d.name, spec)), *hardcoded_slide_numbers(d.name, spec)]:
             print(f"AVISO {w}")
@@ -1441,9 +1615,7 @@ def main() -> int:
 
     template, gl = _import_template_renderer(args.any_template_commit)
 
-    failed = 0
-    for deck_dir, spec, quiz_index, _ in built:
-        name = deck_dir.name if not args.chapter else f"{deck_dir.name}-cap{args.chapter:02d}"
+    def render_one(name: str, spec: dict[str, Any], quiz_index: list[dict[str, Any]]) -> tuple[Any, int]:
         out = args.out / f"{name}.pptx"
         out.parent.mkdir(parents=True, exist_ok=True)
         resolved_spec = resolve_slide_refs(spec, gl, bank, assets)
@@ -1452,9 +1624,29 @@ def main() -> int:
         problems = lint(template, out, spec=resolved_spec, gl=gl)
         print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {len(prs.slides)} láminas, {len(quiz_index)} preguntas, {len(problems)} errores")
         print_problems(problems, name)
-        failed += len(problems)
+        return prs, len(problems)
+
+    failed = 0
+    for deck_dir, spec, quiz_index, _ in built:
+        chapters = load_json(deck_dir / "deck.json")["capitulos"]
+        if is_split(deck_dir):
+            parts = []
+            for i in [args.chapter] if args.chapter else range(1, len(chapters) + 1):
+                name = chapter_deck_name(deck_dir.name, chapters[i - 1]["archivo"])
+                ch_spec, ch_index, _ = assemble(deck_dir, bank, assets, i)
+                prs, count = render_one(name, ch_spec, ch_index)
+                parts.append((f"{name.split('/')[-1]}.pptx", prs, ch_index))
+                failed += count
+            if not args.chapter:
+                index = write_split_index(args.out, deck_dir.name, load_json(deck_dir / "deck.json"))
+                print(f"  índice: {index.relative_to(ROOT) if index.is_relative_to(ROOT) else index}")
+        else:
+            name = deck_dir.name if not args.chapter else f"{deck_dir.name}-cap{args.chapter:02d}"
+            prs, count = render_one(name, spec, quiz_index)
+            parts = [(f"{name}.pptx", prs, quiz_index)]
+            failed += count
         if not args.chapter and not args.no_report and quiz_index:
-            report = write_report(deck_dir.name, spec["titulo_presentacion"], prs, quiz_index, load_json(deck_dir / "deck.json")["capitulos"])
+            report = write_report(deck_dir.name, spec["titulo_presentacion"], parts, chapters)
             print(f"  informe: {report.relative_to(ROOT)}")
     return 1 if failed else 0
 

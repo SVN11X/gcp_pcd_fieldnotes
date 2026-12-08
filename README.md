@@ -1,6 +1,6 @@
 # gcp_pcd_fieldnotes
 
-Spanish study decks for the Google Cloud Professional Cloud Developer exam, one per module of the learning path, with exam-style questions placed where each concept is taught. Independent study material, not affiliated with or endorsed by Google.
+Spanish study decks for the Google Cloud Professional Cloud Developer exam, one per module of the learning path (module 01 comes as one file per chapter), with exam-style questions placed where each concept is taught. Independent study material, not affiliated with or endorsed by Google.
 
 ## For whom
 
@@ -24,7 +24,7 @@ python scripts/build_decks.py
 | Deck | Source | Status |
 |---|---|---|
 | Overview of the certification and the path | `content/00-overview/` | 43 slides, five chapters |
-| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 889 slides, nine chapters, 241 questions |
+| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 910 slides in nine chapter files in `decks/01-foundations/`, 241 questions |
 | Module 02: Application Development, Orchestration and Events | `content/02-orchestration/` | 242 slides, four chapters, 4 questions |
 | Module 03: Developing Serverless Applications with Cloud Run Functions | `content/03-functions/` | 485 slides, six chapters, 27 questions |
 | Module 04: Developing Containerized Applications on Google Cloud | `content/04-containers/` | 156 slides, three chapters, 18 questions |
@@ -44,7 +44,7 @@ Draft. Overview and modules 01 to 06 are ready, the remaining modules follow in 
 ## Layout
 
 - `content/`: deck sources, one folder per module with one JSON file per chapter, and the question bank in `content/question-bank/`.
-- `decks/`: the generated `.pptx` decks (Git LFS).
+- `decks/`: the generated `.pptx` decks (Git LFS). Module 01 is split by chapter in `decks/01-foundations/`, with a README that lists the files in order.
 - `scripts/`: the build and content checks.
 - `figures/`: original figures with their sources.
 - `bibliography/`: official references.
