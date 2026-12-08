@@ -1,4 +1,4 @@
-"""Check lint_deck.py rejects new text tables unless they are known debt, and warns about slides without a takeaway."""
+"""Check lint_deck.py rejects text tables and warns about slides without a takeaway."""
 import sys
 import tempfile
 from pathlib import Path
@@ -32,7 +32,6 @@ no_takeaway = {
 with tempfile.TemporaryDirectory() as tmp:
     deck = fx.write_deck(tmp, [table, no_finding, no_takeaway])
     orig_content = bd.CONTENT
-    orig_debt = ld.TABLE_DEBT
     try:
         bd.CONTENT = Path(tmp)
         bank, assets = bd.load_bank()
@@ -42,14 +41,8 @@ with tempfile.TemporaryDirectory() as tmp:
         assert len(hits) == 1, errors
         assert any(FINDING_MSG in w and "c01-no-finding" in w for w in warnings), warnings
         assert any(TAKEAWAY_MSG in w and "c01-no-takeaway" in w for w in warnings), warnings
-
-        ld.TABLE_DEBT = orig_debt | {f"{deck.name}:c01-table"}
-        errors, _warnings = ld.lint_deck(deck, bank, assets, check_quiz_split=False)
-        assert not any(TABLE_MSG in e and "c01-table" in e for e in errors), errors
-        ld.TABLE_DEBT = orig_debt
     finally:
         bd.CONTENT = orig_content
-        ld.TABLE_DEBT = orig_debt
 
 with tempfile.TemporaryDirectory() as tmp:
     good = [
