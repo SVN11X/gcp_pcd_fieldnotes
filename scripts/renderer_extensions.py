@@ -210,30 +210,21 @@ def _draw_comparador(gl: Any, d: Any, deck: Any, slide: Any, x: float, y: float,
         body_y = cy + 0.60
         body_h = ch - (1.28 if ex else 0.72)
         if len(nodes) >= 2:
-            ret = str(pan.get("retorno") or "")
             n_nd = len(nodes)
             slot = (cw - 0.36) / n_nd
             cap_h = 0.50
-            ret_h = 0.46 if ret else 0.0
-            isize = min(0.78, max(0.56, body_h - cap_h - ret_h - 0.30))
-            flow_h = isize + 0.08 + cap_h + (0.10 + ret_h if ret else 0.0)
+            isize = min(0.78, max(0.56, body_h - cap_h - 0.30))
+            flow_h = isize + 0.08 + cap_h
             iy = body_y + max(0.0, (body_h - flow_h) / 2)
             ncx = [cx + 0.18 + slot * (ni + 0.5) for ni in range(n_nd)]
             for ni, nd in enumerate(nodes):
                 out += deck.symbol(slide, nd.get("icono", "circle"), ncx[ni] - isize / 2, iy, isize, col, label=f"Visual cmp node chip {idx + 1}.{ni + 1}")
                 out.append(d.text(slide, ncx[ni] - slot / 2 + 0.04, iy + isize + 0.08, slot - 0.08, cap_h, str(nd.get("texto", "")), 12.0, d.C["text_primary"], "medium", PP_ALIGN.CENTER, MSO_ANCHOR.TOP, label=f"Visual cmp node text {idx + 1}.{ni + 1}"))
-                if ni < n_nd - 1:
+                # Arrows only for a real sequence. Parallel traits joined by arrows would read as steps.
+                if pan.get("secuencia") and ni < n_nd - 1:
                     ax1 = ncx[ni] + isize / 2 + 0.08
                     ax2 = ncx[ni + 1] - isize / 2 - 0.08
                     out.append(d.line(slide, ax1, iy + isize / 2, ax2, iy + isize / 2, d.C[col], 2.0, arrow=True, label=f"Visual cmp node arrow {idx + 1}.{ni + 1}"))
-            if ret:
-                ry_top = iy + isize + 0.08 + cap_h + 0.10
-                ry = ry_top + ret_h / 2
-                out.append(d.line(slide, ncx[-1], ry_top, ncx[-1], ry, d.C[col], 1.5, label=f"Visual cmp node return a {idx + 1}"))
-                out.append(d.line(slide, ncx[-1], ry, ncx[0], ry, d.C[col], 1.5, label=f"Visual cmp node return b {idx + 1}"))
-                out.append(d.line(slide, ncx[0], ry, ncx[0], ry_top, d.C[col], 1.5, arrow=True, label=f"Visual cmp node return c {idx + 1}"))
-                pw2 = d.pill_width(ret, 10.5, pad=0.14)
-                out.append(d.pill(slide, (ncx[0] + ncx[-1]) / 2 - pw2 / 2, ry - 0.15, ret, bf, bfg, w=pw2, h=0.30, size=10.5, label_name=f"Visual cmp node return pill {idx + 1}"))
         elif steps:
             n_st = len(steps)
             sgap = 0.10
