@@ -60,30 +60,52 @@
       "notas": "ESCENARIO: en la cocina del festival, si el pedido sale mal por un fallo pasajero, el mesero lo vuelve a pedir. Eso es un reintento. Clic 1: aplica a funciones de eventos. Clic 2: sirve para fallos pasajeros. Clic 3: dónde se activa. El curso dice que el reintento se activa al desplegar la función con la bandera de retry y que viene desactivado. Hoy eso es cierto solo para funciones creadas con la API v2 de Cloud Functions. Para las demás, el reintento es una propiedad del disparador de Eventarc, y el curso habla de hasta siete días, que era la ventana de la primera generación. DICCIONARIO: cita oficial, The retries property is not implemented on the function itself but on the Eventarc trigger that invokes the function. https://docs.cloud.google.com/run/docs/tips/function-retries Con la API v2, For functions created with the Cloud Functions v2 API, you specify retries as part of function deployment with the --retry flag. https://docs.cloud.google.com/run/docs/functions/comparison Automatic retrying is not available for HTTP functions. https://docs.cloud.google.com/functions/1stgendocs/bestpractices/retries"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c05-error-kinds",
       "subtema": "Dos clases de error",
       "caso": true,
       "titular": "Reintenta solo los errores [[transitorios]] y arregla los permanentes con pruebas",
-      "encabezados": [
-        "Clase",
-        "Ejemplo en Boletería",
-        "¿Reintentar?"
-      ],
-      "col_destacada": 2,
-      "filas": [
-        [
-          "Transitorio",
-          "El servicio de pagos tarda y expira",
-          "Sí, suele resolverse"
-        ],
-        [
-          "Permanente",
-          "Un bug lanza siempre la misma excepción",
-          "No, corrige con pruebas"
-        ]
-      ],
-      "notas": "ESCENARIO: si la puerta está atascada por un segundo, volver a empujar funciona. Si la puerta está cerrada con llave, empujar mil veces no sirve. Un error transitorio se resuelve solo. Uno permanente es un bug y se arregla antes. Las filas entran solas. DICCIONARIO: cita oficial, permanent errors like bugs should be eliminated from your code through testing before enabling retries. Retries are best used to handle intermittent or transient failures that have a high likelihood of resolution upon retrying, such as a flaky service endpoint or timeout. https://docs.cloud.google.com/run/docs/tips/function-retries El curso lo dice igual."
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Transitorio",
+              "color": "green",
+              "icono": "schedule",
+              "ejemplo": "Puerta atascada por un segundo",
+              "nodos": [
+                {
+                  "icono": "payments",
+                  "texto": "Ejemplo en Boletería: el servicio de pagos tarda y expira"
+                },
+                {
+                  "icono": "replay",
+                  "texto": "¿Reintentar? Sí, suele resolverse"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Permanente",
+              "color": "red",
+              "icono": "bug_report",
+              "ejemplo": "Puerta cerrada con llave",
+              "nodos": [
+                {
+                  "icono": "bug_report",
+                  "texto": "Ejemplo en Boletería: un bug lanza siempre la misma excepción"
+                },
+                {
+                  "icono": "build",
+                  "texto": "¿Reintentar? No, corrige con pruebas"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "reintenta solo lo transitorio y corrige lo permanente con pruebas.",
+      "notas": "ESCENARIO: si la puerta está atascada por un segundo, volver a empujar funciona. Si la puerta está cerrada con llave, empujar mil veces no sirve. Un error transitorio se resuelve solo. Uno permanente es un bug y se arregla antes. Los paneles entran solos. DICCIONARIO: cita oficial, permanent errors like bugs should be eliminated from your code through testing before enabling retries. Retries are best used to handle intermittent or transient failures that have a high likelihood of resolution upon retrying, such as a flaky service endpoint or timeout. https://docs.cloud.google.com/run/docs/tips/function-retries El curso lo dice igual."
     },
     {
       "tipo": "prediccion",
@@ -305,31 +327,39 @@
       "notas": "ESCENARIO: son cuatro frenos, de antes a después. Léelos de izquierda a derecha. DICCIONARIO: citas oficiales, We recommend disabling retries when developing or testing your code to avoid runaway retry attempts that can lead to increased cost and resource usage. https://docs.cloud.google.com/eventarc/docs/retry-events An effective approach is to discard events with timestamps older than a certain time. https://docs.cloud.google.com/run/docs/tips/function-retries If an event message can not be successfully delivered within the message retention window, it is discarded unless a dead-letter topic is configured. https://docs.cloud.google.com/eventarc/docs/retry-events"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c05-retry-where",
       "subtema": "Dónde se activa",
       "mas_alla": true,
       "titular": "Los reintentos dependen de [[cómo creaste]] el disparador",
-      "encabezados": [
-        "Cómo se creó",
-        "Reintentos por defecto"
+      "tarjetas": [
+        {
+          "etiqueta": "Reintentos activados",
+          "titulo": "gcloud, Terraform o página de Eventarc",
+          "detalle": "Es el valor por defecto.",
+          "icono": "terminal",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Reintentos desactivados",
+          "titulo": "Consola, desde la página de Cloud Run",
+          "detalle": "Por defecto, un solo intento.",
+          "icono": "web",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Los pides con --retry",
+          "titulo": "API v2 de Cloud Functions, bandera --retry",
+          "detalle": "Los pides al desplegar.",
+          "icono": "flag",
+          "color": "yellow"
+        }
       ],
-      "col_destacada": 1,
-      "filas": [
-        [
-          "gcloud, Terraform o página de Eventarc",
-          "Activados"
-        ],
-        [
-          "Consola, desde la página de Cloud Run",
-          "Desactivados, un solo intento"
-        ],
-        [
-          "API v2 de Cloud Functions, bandera --retry",
-          "Los pides al desplegar"
-        ]
-      ],
-      "notas": "ESCENARIO: el mismo interruptor está en lugares distintos según cómo montaste la función. Las filas entran solas. Es el punto donde el curso quedó atrás: dice que siempre vienen desactivados y que se activan con la bandera de retry. DICCIONARIO: citas oficiales, When you create an Eventarc trigger in the Google Cloud console from the Cloud Run page, this is the default configuration. Otherwise, when creating a trigger using the Google Cloud CLI, Terraform, or in the Google Cloud console from the Eventarc page, retries are enabled by default. https://docs.cloud.google.com/eventarc/docs/retry-events For functions created with the Cloud Functions v2 API, you specify retries as part of function deployment with the --retry flag. https://docs.cloud.google.com/run/docs/functions/comparison"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El valor por defecto de los reintentos depende de cómo creaste el disparador."
+      },
+      "notas": "ESCENARIO: el mismo interruptor está en lugares distintos según cómo montaste la función. Las tarjetas entran solas. Es el punto donde el curso quedó atrás: dice que siempre vienen desactivados y que se activan con la bandera de retry. DICCIONARIO: citas oficiales, When you create an Eventarc trigger in the Google Cloud console from the Cloud Run page, this is the default configuration. Otherwise, when creating a trigger using the Google Cloud CLI, Terraform, or in the Google Cloud console from the Eventarc page, retries are enabled by default. https://docs.cloud.google.com/eventarc/docs/retry-events For functions created with the Cloud Functions v2 API, you specify retries as part of function deployment with the --retry flag. https://docs.cloud.google.com/run/docs/functions/comparison"
     },
     {
       "tipo": "prediccion",
@@ -355,7 +385,7 @@
       "tipo": "arbol_decision",
       "id": "c05-retry-decision",
       "subtema": "Decide",
-      "titular": "Tres preguntas dicen si activar [[reintentos]] en una función",
+      "titular": "Dos preguntas dicen si activar [[reintentos]] en una función",
       "arbol": {
         "pregunta": "¿Es una función de eventos?",
         "no": {
