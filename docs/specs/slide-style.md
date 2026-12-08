@@ -19,7 +19,7 @@ The owner did not cut text. The owner replaced rows of text with drawings, and a
 
 ## What to avoid
 
-- A text table. It reads as a spreadsheet. `lint_deck.py` rejects every `tabla` slide. Decks 01-foundations, 05-cloud-run and 06-gemini have none. The older decks 00 to 04 still hold 66 and are linted with `--warn-only` in CI, so there each table shows as an error to fix without blocking.
+- A text table. It reads as a spreadsheet. `lint_deck.py` rejects every `tabla` slide, and CI lints every deck strictly. No deck holds one.
 - A comparison panel made of stacked text rows (`comparador` with `pasos`). `lint_deck.py` rejects it.
 - A slide that ends without its takeaway. `lint_deck.py` warns about a `concepto_visual` without `hallazgo` and a `tarjetas` without `idea_clave`.
 - Arrows between parallel items. An arrow says "then", so use it only for a real sequence (`secuencia: true`).
