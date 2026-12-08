@@ -6,8 +6,8 @@ How a deck is written in `content/` and what `scripts/build_decks.py` does with 
 
 ```
 content/01-foundations/
-  deck.json                 title, chapters, opening and closing slides
-  01-best-practices.json    chapter 1: slides, terms and quiz
+  deck.json                 title, chapters, opening and closing slides, shared terms
+  03-data-storage.json      chapter 3: slides, terms and quiz
   ...
   09-module-review.json     questions that need several chapters
 ```
@@ -26,7 +26,7 @@ content/02-orchestration/
 
 `deck.json` keys: `titulo_presentacion`, `pie_marca`, `modo_uso` (`aprendizaje_gcp`), `tesis_central`, `transiciones`, `capitulos` (each with `titulo`, `resumen`, `icono` and `archivo`), `inicio` (slides before chapter 1) and `final` (the closing slide), `caso` (`{"nombre", "icono"}`, the running case of the deck) and `ritmo` (`{"pausa_cada_minutos", "minutos_pausa", "prediccion_cada"}`). Its slides follow the gcp-pptx-template schema (`ai/esquema-presentacion.json` in the template).
 
-Optional `division_por_capitulo` (`{"etiqueta", "pie", "curso"}`) publishes the module as one `.pptx` per chapter in `decks/<deck>/`, named `NN-<chapter file>.pptx`. `etiqueta` starts the cover pill, `pie` starts the footer and `curso` is the Google Skills course name for the speaker notes and the folder README. Each chapter then may carry `google_skills`, the exact title of its Google Skills module, shown on its cover. Only the first chapter file keeps the `inicio` slides after the cover and agenda, and only the last keeps `final`. Module 01 uses it (decision 0004). A chapter with `"editado_en_powerpoint": true` is edited in PowerPoint: its file in `decks/<deck>/` is the source, the build copies it as it is and never renders it from JSON. Module 01 chapters 1 and 2 use it (decision 0005).
+Optional `division_por_capitulo` (`{"etiqueta", "pie", "curso"}`) publishes the module as one `.pptx` per chapter in `decks/<deck>/`, named `NN-<chapter file>.pptx`. `etiqueta` starts the cover pill, `pie` starts the footer and `curso` is the Google Skills course name for the speaker notes and the folder README. Each chapter then may carry `google_skills`, the exact title of its Google Skills module, shown on its cover. Only the first chapter file keeps the `inicio` slides after the cover and agenda, and only the last keeps `final`. Module 01 uses it (decision 0004). A chapter with `"editado_en_powerpoint": true` is edited in PowerPoint: its file in `decks/<deck>/` is the source, the build copies it as it is and never renders it from JSON. It has no JSON file, `archivo` only names its `.pptx`, and the build reads its bank questions from the speaker notes (`QUIZ N DE M. Pregunta X del banco` and `RESPUESTA:`). Module 01 chapters 1 and 2 use it (decisions 0005 and 0006). In a split module, `terminos` in `deck.json` is a shared glossary: a chapter uses one of its terms when it mentions it and does not define it itself. Module 01 keeps there the terms of chapters 1 and 2 that later chapters use.
 
 A chapter file:
 
