@@ -1439,6 +1439,13 @@ def lint(template: Path, pptx: Path, spec: dict[str, Any] | None = None, gl: Any
     return errors
 
 
+def lint_partial(template: Path, pptx: Path, spec: dict[str, Any], gl: Any) -> list[str]:
+    """Lint a file made with --only. It keeps the whole agenda but only the chapter break of the first chosen slide,
+    so R1 reports the agenda and the context pills against breaks the file never had. Those errors are dropped."""
+    return [e for e in lint(template, pptx, spec=spec, gl=gl)
+            if not (e.startswith("linter UX [R1]") and ("no coincide con los separadores" in e or "píldora de contexto" in e))]
+
+
 PRINT_ALL = 12
 
 
@@ -1597,11 +1604,14 @@ def main() -> int:
         prs = render_with_context_glossary(gl, part)
         prs.save(str(args.out))
         print(f"{args.out}: {len(prs.slides)} láminas")
+        problems = lint_partial(template, args.out, part, gl)
+        print(f"{args.out.name}: {len(problems)} errores de diseño")
+        print_problems(problems, args.out.stem)
         if args.png:
             png = export_png(template, args.out)
             if png:
                 print(f"PNG: {png}")
-        return 1 if errors else 0
+        return 1 if errors or problems else 0
     if args.changed:
         changed = changed_slide_ids(ROOT, dirs[0], args.since)
         if not changed:

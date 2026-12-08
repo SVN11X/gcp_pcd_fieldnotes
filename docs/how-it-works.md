@@ -79,7 +79,7 @@ python scripts/qa_pdf.py --deck 06-gemini
 - `--show` prints the same line as `--where` and then the source fields of each slide as one JSON line, without the speaker notes, so one slide can be fixed without reading its whole block file.
 - `--answers` prints one line per prediction, question anatomy and quiz: the answer shown and the start of its explanation, to check that they match letter by letter.
 - `--probe` renders each slide alone and lists every layout error at once with the slide number and id. The normal build stops at the first error. A full module takes a few minutes.
-- `--only` with `--out <file.pptx>` renders the cover, the agenda, a chapter break and just those slide ids.
+- `--only` with `--out <file.pptx>` renders the cover, the agenda, a chapter break and just those slide ids, then runs the same design lint as the full build. It skips the R1 agenda and context pill errors, which every partial file has.
 - `--changed` renders only slides whose source changed since `HEAD` (or `--since <ref>`) and exports all of them onto one contact sheet (`sheet-1.png`), skipping PNG export with `--no-png`.
 - `--wraps` compares authored command lines against the PDF exported by PowerPoint (`pdf_text.py`) and lists only the commands that wrap onto two or more lines.
 - `--png` after `--only` exports the slides to PNG with the `preview_deck.py` script of the template, in a folder `<name>-png` next to the output. It needs PowerPoint on Windows and is skipped with a message when the tool is missing.
