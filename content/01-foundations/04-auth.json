@@ -183,39 +183,39 @@
           "notas": "ESCENARIO: piensa en un edificio de oficinas. La llave maestra de la organización abre todas las puertas, la de una carpeta abre un piso y la de un recurso abre un solo armario. Cada capa aparece con un clic, de arriba hacia abajo. Un permiso dado arriba baja solo, por eso conviene otorgarlo en el nivel más bajo posible. DICCIONARIO: la política efectiva es la suma de lo heredado y lo definido en el recurso. No se puede quitar abajo un permiso concedido arriba con una política de permisos normal. Documentación: https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c04-iam-roles",
           "subtema": "Roles",
           "pasada": 1,
           "titular": "Existen tres tipos de rol: [[básico]], predefinido y personalizado",
-          "encabezados": [
-            "Tipo",
-            "Quién lo mantiene",
-            "Ejemplo",
-            "Cuándo usarlo"
+          "tarjetas": [
+            {
+              "etiqueta": "Evitar",
+              "titulo": "Básico",
+              "detalle": "Lo mantiene Google. Viewer, Editor y Owner casi nunca sirven en producción.",
+              "icono": "vpn_key",
+              "color_hex": "#EA4335"
+            },
+            {
+              "etiqueta": "Recomendado",
+              "titulo": "Predefinido",
+              "detalle": "Lo mantiene Google. Por ejemplo run.invoker, la primera opción para cada servicio.",
+              "icono": "verified",
+              "color_hex": "#34A853"
+            },
+            {
+              "etiqueta": "Si hace falta",
+              "titulo": "Personalizado",
+              "detalle": "Lo mantiene tu equipo. Eliges solo 3 permisos cuando el predefinido da de más.",
+              "icono": "tune",
+              "color_hex": "#4285F4"
+            }
           ],
-          "col_destacada": 3,
-          "filas": [
-            [
-              "Básico",
-              "Google",
-              "Viewer, Editor, Owner",
-              "Casi nunca en producción"
-            ],
-            [
-              "Predefinido",
-              "Google",
-              "run.invoker",
-              "Primera opción para cada servicio"
-            ],
-            [
-              "Personalizado",
-              "Tu equipo",
-              "Solo 3 permisos elegidos",
-              "Si el predefinido da de más"
-            ]
-          ],
-          "notas": "ESCENARIO: un permiso es una acción suelta, como leer una suscripción. No se asigna directo a nadie: se agrupa en un rol. Un rol básico es una llave maestra, demasiado amplia. Un rol predefinido es una llave hecha por Google para un servicio. Un rol personalizado es una llave que cortas tú. Cada fila aparece con un clic. DICCIONARIO: los permisos tienen la forma servicio.recurso.verbo, por ejemplo pubsub.subscriptions.consume. Un usuario puede tener varios roles. Crea roles personalizados solo cuando el predefinido concede más de lo necesario. Documentación: https://cloud.google.com/iam/docs/roles-overview"
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Empieza por el rol predefinido y crea uno personalizado solo si da de más."
+          },
+          "notas": "ESCENARIO: un permiso es una acción suelta, como leer una suscripción. No se asigna directo a nadie: se agrupa en un rol. Un rol básico es una llave maestra, demasiado amplia. Un rol predefinido es una llave hecha por Google para un servicio. Un rol personalizado es una llave que cortas tú. Cada tarjeta aparece con un clic. DICCIONARIO: los permisos tienen la forma servicio.recurso.verbo, por ejemplo pubsub.subscriptions.consume. Un usuario puede tener varios roles. Crea roles personalizados solo cuando el predefinido concede más de lo necesario. Documentación: https://cloud.google.com/iam/docs/roles-overview"
         },
         {
           "tipo": "concepto_visual",
@@ -322,40 +322,46 @@
           "notas": "ESCENARIO: pausa para predecir antes de ver casos reales. Pide al grupo que elija en voz alta qué pasa con un permiso dado a nivel de carpeta. DICCIONARIO: en IAM los permisos se heredan desde organización y carpeta hasta proyecto y recurso, y una política normal abajo no revoca lo heredado de arriba."
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c04-role-examples",
           "subtema": "Roles reales",
           "pasada": 2,
           "titular": "Cada caso real pide un rol [[concreto]] en el recurso correcto",
-          "encabezados": [
-            "Escenario",
-            "Rol o solución",
-            "Dónde aplicarlo"
+          "tarjetas": [
+            {
+              "etiqueta": "BigQuery con la CLI",
+              "titulo": "Data Viewer y Job User",
+              "detalle": "En el proyecto o el dataset.",
+              "icono": "query_stats",
+              "color_hex": "#4285F4"
+            },
+            {
+              "etiqueta": "Cloud SQL con el proxy",
+              "titulo": "Cloud SQL Client",
+              "detalle": "En la cuenta de servicio de la VM.",
+              "icono": "database",
+              "color_hex": "#34A853"
+            },
+            {
+              "etiqueta": "Pub/Sub por usuario",
+              "titulo": "Publisher y Subscriber",
+              "detalle": "En el tema y la suscripción.",
+              "icono": "forum",
+              "color_hex": "#FBBC04"
+            },
+            {
+              "etiqueta": "Filas por departamento",
+              "titulo": "Vista por departamento",
+              "detalle": "Dentro del dataset.",
+              "icono": "visibility",
+              "color_hex": "#EA4335"
+            }
           ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Consultas con la CLI en BigQuery",
-              "Data Viewer y Job User",
-              "Proyecto o dataset"
-            ],
-            [
-              "Conectar a Cloud SQL con el proxy",
-              "Cloud SQL Client",
-              "Cuenta de servicio de la VM"
-            ],
-            [
-              "Cada usuario lee su tema de Pub/Sub",
-              "Publisher y Subscriber",
-              "El tema y la suscripción"
-            ],
-            [
-              "Cada departamento ve sus filas",
-              "Una vista por departamento",
-              "Dentro del dataset"
-            ]
-          ],
-          "notas": "ESCENARIO: aquí practicas el mínimo privilegio con casos del examen. Primer clic: para consultar en BigQuery necesitas leer datos y además crear el trabajo de consulta. Segundo: la VM que usa el proxy solo necesita conectarse, no administrar. Tercero: dar el rol en el recurso evita que un usuario lea los temas de otros. Cuarto: las vistas filtran filas por departamento. DICCIONARIO: roles/cloudsql.client incluye cloudsql.instances.connect. En Windows el proxy no admite sockets Unix. Para filas hoy existen también políticas de acceso por filas. Documentación: https://cloud.google.com/bigquery/docs/access-control"
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Da cada rol en el recurso exacto, no más arriba."
+          },
+          "notas": "ESCENARIO: aquí practicas el mínimo privilegio con casos del examen. Primera tarjeta: para consultar en BigQuery necesitas leer datos y además crear el trabajo de consulta. Segunda: la VM que usa el proxy solo necesita conectarse, no administrar. Tercera: dar el rol en el recurso evita que un usuario lea los temas de otros. Cuarta: las vistas filtran filas por departamento. DICCIONARIO: roles/cloudsql.client incluye cloudsql.instances.connect. En Windows el proxy no admite sockets Unix. Para filas hoy existen también políticas de acceso por filas. Documentación: https://cloud.google.com/bigquery/docs/access-control"
         },
         {
           "tipo": "repaso",
@@ -564,40 +570,39 @@
           "notas": "ESCENARIO: verifica que el orden de ADC quedó claro antes de elegir método según dónde corre el código. Pide responder antes de hacer clic. DICCIONARIO: si GOOGLE_APPLICATION_CREDENTIALS está definida en el entorno, gana sobre las credenciales de gcloud y sobre la cuenta adjunta."
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c04-choose-method",
           "subtema": "Elegir método",
           "pasada": 1,
-          "titular": "El lugar donde corre tu código decide el [[método]] de autenticación",
-          "encabezados": [
-            "Dónde corre",
-            "Método recomendado",
-            "Evita"
+          "titular": "Tu entorno decide el [[método]] de autenticación",
+          "tarjetas": [
+            {
+              "etiqueta": "En tu laptop",
+              "titulo": "gcloud auth application-default login",
+              "detalle": "Evita dejar llaves en el disco.",
+              "icono": "laptop_mac",
+              "color_hex": "#4285F4"
+            },
+            {
+              "etiqueta": "Compute Engine o Cloud Run",
+              "titulo": "Cuenta de servicio adjunta",
+              "detalle": "Evita usar la cuenta predeterminada.",
+              "icono": "cloud",
+              "color_hex": "#34A853"
+            },
+            {
+              "etiqueta": "En GKE",
+              "titulo": "Workload Identity",
+              "detalle": "Evita guardar llaves en Secrets.",
+              "icono": "hub",
+              "color_hex": "#FBBC04"
+            }
           ],
-          "col_destacada": 1,
-          "filas": [
-            [
-              "Tu laptop de desarrollo",
-              "gcloud auth application-default login",
-              "Llaves en el disco"
-            ],
-            [
-              "Compute Engine o Cloud Run",
-              "Cuenta de servicio adjunta",
-              "La cuenta predeterminada"
-            ],
-            [
-              "GKE",
-              "Workload Identity",
-              "Llaves en Secrets"
-            ],
-            [
-              "Otra nube o servidores propios",
-              "Federación de identidad",
-              "Llaves, salvo último recurso"
-            ]
-          ],
-          "notas": "ESCENARIO: es un árbol de decisión de una sola pregunta, ¿dónde corre tu código? Primer clic: en tu laptop, usa el comando de login para ADC con tu usuario. Segundo: en Compute Engine o Cloud Run, adjunta una cuenta de servicio propia. Tercero: en GKE, Workload Identity. Cuarto: fuera de Google Cloud, federación y, solo si no se puede, una llave. DICCIONARIO: gcloud auth login sirve para comandos gcloud, mientras que application-default login sirve para tu código. Para el examen, memoriza la fila de GKE y la de otra nube. Documentación: https://cloud.google.com/docs/authentication/provide-credentials-adc"
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "En otra nube o en servidores propios usa federación de identidad y deja las llaves como último recurso."
+          },
+          "notas": "ESCENARIO: todo parte de una sola pregunta, ¿dónde corre tu código? Primera tarjeta: en tu laptop, usa el comando de login para ADC con tu usuario. Segunda: en Compute Engine o Cloud Run, adjunta una cuenta de servicio propia. Tercera: en GKE, Workload Identity. Concepto clave: fuera de Google Cloud, federación y, solo si no se puede, una llave. DICCIONARIO: gcloud auth login sirve para comandos gcloud, mientras que application-default login sirve para tu código. Para el examen, memoriza la tarjeta de GKE y el concepto clave de otra nube. Documentación: https://cloud.google.com/docs/authentication/provide-credentials-adc"
         },
         {
           "tipo": "concepto_visual",
@@ -793,30 +798,56 @@
           "notas": "ESCENARIO: ayuda a distinguir cuenta adjunta en Google Cloud, Workload Identity en GKE y federación fuera de Google Cloud. DICCIONARIO: Workload Identity Federation valida tokens OIDC o SAML externos y entrega credenciales de corta duración sin archivos de llave."
         },
         {
-          "tipo": "tabla",
+          "tipo": "concepto_visual",
           "id": "c04-workforce-federation",
           "subtema": "Federación de personas",
           "pasada": 2,
           "titular": "[[Workforce Identity Federation]] deja entrar a empleados con su proveedor",
-          "encabezados": [
-            "Federación",
-            "Para quién",
-            "Para qué sirve"
-          ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "De cargas de trabajo",
-              "Aplicaciones fuera de Google Cloud",
-              "Llamar a APIs sin llaves"
-            ],
-            [
-              "De personal",
-              "Empleados y consola de Google Cloud",
-              "Entrar con tu proveedor y mostrar nombre y foto"
-            ]
-          ],
-          "notas": "ESCENARIO: tu empresa ya tiene usuarios y grupos en un proveedor de identidad externo y no quiere duplicarlos. Con Workforce Identity Federation los empleados entran a la consola con esa cuenta. Primer clic: la federación para aplicaciones. Segundo: la federación para personas. DICCIONARIO: el mapeo de atributos copia datos del proveedor, como nombre y foto, para personalizar el inicio de sesión. Soporta OpenID Connect y SAML. No uses cuentas de servicio para personas, porque están pensadas para máquinas. Documentación: https://cloud.google.com/iam/docs/workforce-identity-federation"
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Federación de cargas de trabajo",
+                  "color": "blue",
+                  "icono": "hub",
+                  "nodos": [
+                    {
+                      "icono": "cloud_off",
+                      "texto": "Aplicaciones fuera de Google Cloud"
+                    },
+                    {
+                      "icono": "shield_lock",
+                      "texto": "Llaman a APIs sin llaves"
+                    }
+                  ],
+                  "ejemplo": "Para aplicaciones"
+                },
+                {
+                  "etiqueta": "Federación de personal",
+                  "color": "green",
+                  "icono": "groups",
+                  "nodos": [
+                    {
+                      "icono": "badge",
+                      "texto": "Empleados y consola de Google Cloud"
+                    },
+                    {
+                      "icono": "login",
+                      "texto": "Entran con su proveedor"
+                    },
+                    {
+                      "icono": "account_circle",
+                      "texto": "Se muestran nombre y foto"
+                    }
+                  ],
+                  "ejemplo": "Para empleados"
+                }
+              ]
+            }
+          },
+          "hallazgo": "Workforce Identity Federation es la que deja entrar a las personas con su proveedor.",
+          "notas": "ESCENARIO: tu empresa ya tiene usuarios y grupos en un proveedor de identidad externo y no quiere duplicarlos. Con Workforce Identity Federation los empleados entran a la consola con esa cuenta. Primer panel: la federación para aplicaciones. Segundo panel: la federación para personas. DICCIONARIO: el mapeo de atributos copia datos del proveedor, como nombre y foto, para personalizar el inicio de sesión. Soporta OpenID Connect y SAML. No uses cuentas de servicio para personas, porque están pensadas para máquinas. Documentación: https://cloud.google.com/iam/docs/workforce-identity-federation"
         },
         {
           "tipo": "matriz_capas",
@@ -914,35 +945,39 @@
           "notas": "ESCENARIO: tu aplicación quiere guardar un archivo en el Google Drive de cada usuario. Es como pedir a un vecino que te deje entrar solo a su garaje: él decide y tú no ves sus llaves. Primer clic: tu app pide acceso con un ID de cliente OAuth y un ámbito. Segundo: el usuario ve la pantalla de consentimiento. Tercero: recibes un código de autorización y lo cambias por un token. Cuarto: llamas a la API. DICCIONARIO: el ámbito drive.file limita el acceso a archivos creados o abiertos por la app. Una cuenta de servicio no sirve para esto. El código solo no llama a la API. Documentación: https://cloud.google.com/docs/authentication/end-user"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c04-api-keys",
           "subtema": "Tipos de credencial",
           "pasada": 2,
           "titular": "Una [[API key]] identifica la aplicación, pero no a la persona",
-          "encabezados": [
-            "Credencial",
-            "Quién representa",
-            "Qué tan segura es"
+          "tarjetas": [
+            {
+              "etiqueta": "Seguridad baja",
+              "titulo": "API key",
+              "detalle": "La aplicación y su proyecto. Una fuga da acceso largo, solo para lectura.",
+              "icono": "vpn_key",
+              "color_hex": "#EA4335"
+            },
+            {
+              "etiqueta": "Mejor",
+              "titulo": "Token de usuario",
+              "detalle": "Una persona con consentimiento. Caduca y respeta sus permisos.",
+              "icono": "person",
+              "color_hex": "#34A853"
+            },
+            {
+              "etiqueta": "Mejor",
+              "titulo": "Token de cuenta de servicio",
+              "detalle": "Una aplicación o carga de trabajo. Depende de sus roles.",
+              "icono": "badge",
+              "color_hex": "#4285F4"
+            }
           ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "API key",
-              "La aplicación y su proyecto",
-              "Baja: una fuga da acceso largo, solo para APIs de lectura"
-            ],
-            [
-              "Token de usuario",
-              "Una persona con consentimiento",
-              "Mejor: caduca y respeta sus permisos"
-            ],
-            [
-              "Token de cuenta de servicio",
-              "Una aplicación o carga de trabajo",
-              "Mejor: depende de sus roles"
-            ]
-          ],
-          "notas": "ESCENARIO: hay tres formas de autorizar una llamada a una API de Google. Una API key es como un sello de la empresa en un sobre: dice de qué proyecto viene, pero no quién lo envía. Primer clic: la API key, útil para facturación y cuotas, pero una filtración da acceso duradero. Segundo: el token de un usuario, que caduca. Tercero: el token de una cuenta de servicio. DICCIONARIO: la mayoría de las APIs de Google no aceptan API keys. Úsalas solo en APIs de lectura y baja sensibilidad, con restricciones. Documentación: https://cloud.google.com/docs/authentication/api-keys"
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "La API key dice de qué proyecto viene la llamada, no quién la envía."
+          },
+          "notas": "ESCENARIO: hay tres formas de autorizar una llamada a una API de Google. Una API key es como un sello de la empresa en un sobre: dice de qué proyecto viene, pero no quién lo envía. Primera tarjeta: la API key, útil para facturación y cuotas, pero una filtración da acceso duradero. Segunda: el token de un usuario, que caduca. Tercera: el token de una cuenta de servicio. DICCIONARIO: la mayoría de las APIs de Google no aceptan API keys. Úsalas solo en APIs de lectura y baja sensibilidad, con restricciones. Documentación: https://cloud.google.com/docs/authentication/api-keys"
         },
         {
           "tipo": "tarjetas",
@@ -1070,30 +1105,60 @@
           "notas": "ESCENARIO: tus servidores no tienen IP pública, pero a veces debes entrar a hacer mantenimiento. Con IAP TCP forwarding el túnel pasa por Google, que primero verifica quién eres, sin abrir el puerto 22 a internet ni mantener un bastión. Primer clic: permites el rango de IAP. Segundo: SSH con tunnel-through-iap. Tercero: túnel a otro puerto, por ejemplo para usar Cloud SQL Auth Proxy desde una VM. DICCIONARIO: el rol es IAP-secured Tunnel User. El rango 35.235.240.0/20 es el de IAP. Documentación: https://cloud.google.com/iap/docs/using-tcp-forwarding"
         },
         {
-          "tipo": "tabla",
+          "tipo": "concepto_visual",
           "id": "c04-identity-platform",
           "subtema": "Usuarios de tu app",
           "pasada": 2,
           "titular": "[[Identity Platform]] suma funciones empresariales a Firebase Authentication",
-          "encabezados": [
-            "Servicio",
-            "Quién lo usa",
-            "Ofrece"
-          ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "Firebase Authentication",
-              "Apps móviles y web",
-              "Contraseñas, teléfono, Google, Apple y GitHub con bibliotecas listas"
-            ],
-            [
-              "Identity Platform",
-              "Clientes empresariales",
-              "Lo mismo, más SAML, OpenID Connect y multifactor"
-            ]
-          ],
-          "notas": "ESCENARIO: tu aplicación necesita registrar usuarios finales sin que escribas el inicio de sesión desde cero. Firebase Authentication ofrece las pantallas, los SDKs y proveedores como Google, Apple o GitHub. Primer clic: la opción para apps. Segundo: Identity Platform, el mismo motor con funciones para empresas. DICCIONARIO: tras iniciar sesión recibes el perfil y un token para usar con OAuth 2.0 y OpenID Connect en tu backend. Identity Platform añade SAML, multifactor, multiusuario o tenants y la integración con IAP. Documentación: https://cloud.google.com/identity-platform/docs/product-comparison"
+          "visual": {
+            "comparador": {
+              "conector": "y",
+              "paneles": [
+                {
+                  "etiqueta": "Firebase Authentication",
+                  "color": "blue",
+                  "icono": "smartphone",
+                  "nodos": [
+                    {
+                      "icono": "smartphone",
+                      "texto": "Apps móviles y web"
+                    },
+                    {
+                      "icono": "password",
+                      "texto": "Contraseñas, teléfono, Google, Apple y GitHub"
+                    },
+                    {
+                      "icono": "widgets",
+                      "texto": "Bibliotecas listas"
+                    }
+                  ],
+                  "ejemplo": "Para apps móviles y web"
+                },
+                {
+                  "etiqueta": "Identity Platform",
+                  "color": "green",
+                  "icono": "domain",
+                  "nodos": [
+                    {
+                      "icono": "domain",
+                      "texto": "Clientes empresariales"
+                    },
+                    {
+                      "icono": "swap_horiz",
+                      "texto": "Lo mismo, más SAML y OpenID Connect"
+                    },
+                    {
+                      "icono": "lock",
+                      "texto": "Multifactor"
+                    }
+                  ],
+                  "ejemplo": "Para clientes empresariales"
+                }
+              ]
+            }
+          },
+          "hallazgo": "Identity Platform es el mismo motor de Firebase con funciones para empresas.",
+          "notas": "ESCENARIO: tu aplicación necesita registrar usuarios finales sin que escribas el inicio de sesión desde cero. Firebase Authentication ofrece las pantallas, los SDKs y proveedores como Google, Apple o GitHub. Primer panel: la opción para apps. Segundo panel: Identity Platform, el mismo motor con funciones para empresas. DICCIONARIO: tras iniciar sesión recibes el perfil y un token para usar con OAuth 2.0 y OpenID Connect en tu backend. Identity Platform añade SAML, multifactor, multiusuario o tenants y la integración con IAP. Documentación: https://cloud.google.com/identity-platform/docs/product-comparison"
         },
         {
           "tipo": "concepto_visual",
@@ -1272,30 +1337,52 @@
           "notas": "ESCENARIO: comprueba la intuición sobre versiones inmutables y rotación gradual antes de comparar variables de entorno y volúmenes. DICCIONARIO: esperar la ventana de caché antes de desactivar la versión anterior evita errores durante la transición."
         },
         {
-          "tipo": "tabla",
+          "tipo": "concepto_visual",
           "id": "c04-secret-delivery",
           "subtema": "Entrega al contenedor",
           "pasada": 2,
           "titular": "Variable de entorno o [[volumen]]: cada modo lee el secreto distinto",
-          "encabezados": [
-            "Modo",
-            "Cuándo lee el valor",
-            "Mejor para"
-          ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "Variable de entorno",
-              "Una vez, al iniciar la instancia",
-              "Valores que casi no cambian"
-            ],
-            [
-              "Volumen montado",
-              "Cada vez que se lee el archivo",
-              "Secretos con rotación frecuente"
-            ]
-          ],
-          "notas": "ESCENARIO: tienes dos formas de entregar la contraseña a un servicio de Cloud Run. Primer clic: variable de entorno, como un papel que lees al llegar a trabajar y no vuelves a mirar. Segundo: volumen montado, un archivo que se abre cada vez que lo necesitas y por eso refleja versiones nuevas. DICCIONARIO: en Cloud Run se usa la opción set-secrets, por ejemplo DB_PASSWORD=db-password:latest para variable y /secrets/db=db-password:latest para volumen. Con una variable fijada a latest se necesita una instancia nueva para ver el cambio. La cuenta del servicio necesita secretAccessor. Documentación: https://cloud.google.com/run/docs/configuring/services/secrets"
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Variable de entorno",
+                  "color": "blue",
+                  "icono": "terminal",
+                  "nodos": [
+                    {
+                      "icono": "play_circle",
+                      "texto": "Lee el valor una vez, al iniciar la instancia"
+                    },
+                    {
+                      "icono": "lock",
+                      "texto": "Valores que casi no cambian"
+                    }
+                  ],
+                  "ejemplo": "Mejor para valores estables"
+                },
+                {
+                  "etiqueta": "Volumen montado",
+                  "color": "green",
+                  "icono": "folder",
+                  "nodos": [
+                    {
+                      "icono": "description",
+                      "texto": "Lee el valor cada vez que se abre el archivo"
+                    },
+                    {
+                      "icono": "sync",
+                      "texto": "Secretos con rotación frecuente"
+                    }
+                  ],
+                  "ejemplo": "Mejor para secretos que rotan"
+                }
+              ]
+            }
+          },
+          "hallazgo": "Si el secreto rota seguido, móntalo como volumen para ver las versiones nuevas.",
+          "notas": "ESCENARIO: tienes dos formas de entregar la contraseña a un servicio de Cloud Run. Primer panel: variable de entorno, como un papel que lees al llegar a trabajar y no vuelves a mirar. Segundo panel: volumen montado, un archivo que se abre cada vez que lo necesitas y por eso refleja versiones nuevas. DICCIONARIO: en Cloud Run se usa la opción set-secrets, por ejemplo DB_PASSWORD=db-password:latest para variable y /secrets/db=db-password:latest para volumen. Con una variable fijada a latest se necesita una instancia nueva para ver el cambio. La cuenta del servicio necesita secretAccessor. Documentación: https://cloud.google.com/run/docs/configuring/services/secrets"
         },
         {
           "tipo": "tarjetas",
