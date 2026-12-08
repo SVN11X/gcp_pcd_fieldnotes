@@ -14,14 +14,14 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 
 | Bank # or own id | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |
 |---|---|---|---|---|---|---|
-| 176 | Introducción a Cloud Run functions | 100-101 | D | D | 52, 48 |  |
-| 216 | Introducción a Cloud Run functions | 102-103 | D | D | 53, 88 |  |
-| 233 | Introducción a Cloud Run functions | 104-105-106 | C | C | 36 |  |
+| 176 | Introducción a Cloud Run functions | 101-102 | D | D | 52, 48 |  |
+| 216 | Introducción a Cloud Run functions | 103-104 | D | D | 54, 89 |  |
+| 233 | Introducción a Cloud Run functions | 105-106-107 | C | C | 36 |  |
 | 125 | Disparadores y conexiones | 212-213 | B | B | 175, 176 |  |
-| 129 | Disparadores y conexiones | 214-215 | D | D | 121, 122 |  |
-| 212 | Disparadores y conexiones | 216-217 | D | D | 123 |  |
-| 249 | Disparadores y conexiones | 218-219 | D | D | 117, 13 |  |
-| 339 | Disparadores y conexiones | 220-221 | A | A | 139 |  |
+| 129 | Disparadores y conexiones | 214-215 | D | D | 122, 123 |  |
+| 212 | Disparadores y conexiones | 216-217 | D | D | 124 |  |
+| 249 | Disparadores y conexiones | 218-219 | D | D | 118, 13 |  |
+| 339 | Disparadores y conexiones | 220-221 | A | A | 140 |  |
 | 42 | Acceso y seguridad | 308-309 | C | C | 245, 251 |  |
 | 96 | Acceso y seguridad | 310-311 | D | D | 252, 254 |  |
 | 126 | Acceso y seguridad | 312-313 | C | C | 235, 257 |  |
@@ -38,6 +38,6 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 | m03-c5-q2 | Buenas prácticas | 522-523 | C | C | 472, 473 |  |
 | m03-c5-q3 | Buenas prácticas | 524-525 | A | A | 490, 492 |  |
 | m03-c5-q4 | Buenas prácticas | 526-527 | D | D | 511, 508 |  |
-| m03-c6-q1 | Integración | 547-548 | B | B | 446, 447 |  |
-| m03-c6-q2 | Integración | 549-550 | B | B | 168, 169 |  |
-| m03-c6-q3 | Integración | 551-552 | A | A | 235, 238 |  |
+| m03-c6-q1 | Integración | 548-549 | B | B | 446, 447 |  |
+| m03-c6-q2 | Integración | 550-551 | B | B | 168, 169 |  |
+| m03-c6-q3 | Integración | 552-553 | A | A | 235, 238 |  |
