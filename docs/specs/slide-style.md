@@ -39,6 +39,8 @@ Each pattern names the owner's slide that shows it, by number in the owner's fil
 | Rows that describe environments | One column per environment with the real values: the same image tag `app:v1.4`, a different `DB_HOST`, the data size | Chapter 1, slide 21 |
 | A caption without an icon | Icon, bold label and a short description on every item | Chapter 1, slide 9 |
 
+In a `tarjetas` slide, the `etiqueta` of a card is drawn as a solid badge in the card `color`, the way chapter 1 slide 18 shows the verdict. Give the verdict its color: green for Recomendado or Elegir, red for Evitar, yellow for a warning. The badge holds one line, so keep the label short. The build fails and names a label that does not fit. Cards grow to fill the slide and `idea_clave` sits right under them as the "Concepto clave" band.
+
 ## Slides the owner added
 
 - **Bridge before jargon.** Before a new service or term, one slide with an everyday analogy drawn as a diagram, and a legend of icon cards. Chapter 1, slide 57: a cluster is a building, a node a floor, a Pod an office. Also slide 40, "Un código HTTP te dice si la petición salió bien o quién falló", and chapter 2, slide 16, "Cinco palabras de este bloque".
