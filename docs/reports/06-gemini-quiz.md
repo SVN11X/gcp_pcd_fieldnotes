@@ -19,18 +19,18 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 | m06-c1-q3 | Nivel 0 y Agent Platform | 38-39 | B | B | 29, 10 |  |
 | m06-c1-q4 | Nivel 0 y Agent Platform | 40-41 | B | B | 22, 23 |  |
 | m06-c1-q5 | Nivel 0 y Agent Platform | 42-43 | B | B | 30, 18 |  |
-| m06-c2-q1 | Modelos Gemini y SDK | 72-73 | A | A | 46, 47 |  |
-| m06-c2-q2 | Modelos Gemini y SDK | 74-75 | A | A | 49, 50 |  |
-| m06-c2-q3 | Modelos Gemini y SDK | 76-77 | B | B | 55, 57 |  |
-| m06-c2-q4 | Modelos Gemini y SDK | 78-79 | A | A | 58, 63 |  |
-| m06-c2-q5 | Modelos Gemini y SDK | 80-81 | A | A | 64, 65 |  |
-| m06-c3-q1 | App multimodal y producción | 119-120 | A | A | 101, 10 |  |
-| m06-c3-q2 | App multimodal y producción | 121-122 | B | B | 93, 94 |  |
-| m06-c3-q3 | App multimodal y producción | 123-124 | B | B | 102 |  |
-| m06-c3-q4 | App multimodal y producción | 125-126 | A | A | 103, 105 |  |
-| m06-c3-q5 | App multimodal y producción | 127-128 | A | A | 104, 108 |  |
-| m06-c3-q6 | App multimodal y producción | 129-130 | A | A | 113, 116 |  |
-| m06-c4-q1 | Repaso integrador MenteClara | 138-139 | A | A | 132, 64 |  |
-| m06-c4-q2 | Repaso integrador MenteClara | 140-141 | A | A | 133, 106 |  |
-| m06-c4-q3 | Repaso integrador MenteClara | 142-143 | A | A | 107, 97 |  |
+| m06-c2-q1 | Modelos Gemini y SDK | 71-72 | A | A | 46, 47 |  |
+| m06-c2-q2 | Modelos Gemini y SDK | 73-74 | A | A | 49, 50 |  |
+| m06-c2-q3 | Modelos Gemini y SDK | 75-76 | B | B | 54, 56 |  |
+| m06-c2-q4 | Modelos Gemini y SDK | 77-78 | A | A | 57, 63 |  |
+| m06-c2-q5 | Modelos Gemini y SDK | 79-80 | A | A | 64, 65 |  |
+| m06-c3-q1 | App multimodal y producción | 118-119 | A | A | 100, 10 |  |
+| m06-c3-q2 | App multimodal y producción | 120-121 | B | B | 92, 93 |  |
+| m06-c3-q3 | App multimodal y producción | 122-123 | B | B | 101 |  |
+| m06-c3-q4 | App multimodal y producción | 124-125 | A | A | 102, 104 |  |
+| m06-c3-q5 | App multimodal y producción | 126-127 | A | A | 103, 107 |  |
+| m06-c3-q6 | App multimodal y producción | 128-129 | A | A | 112, 115 |  |
+| m06-c4-q1 | Repaso integrador MenteClara | 138-139 | A | A | 131, 64 |  |
+| m06-c4-q2 | Repaso integrador MenteClara | 140-141 | A | A | 132, 105 |  |
+| m06-c4-q3 | Repaso integrador MenteClara | 142-143 | A | A | 106, 96 |  |
 | m06-c4-q4 | Repaso integrador MenteClara | 144-145 | A | A | 22, 23 |  |
