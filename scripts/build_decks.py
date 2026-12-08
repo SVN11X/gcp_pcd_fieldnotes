@@ -1653,6 +1653,10 @@ def main() -> int:
                         print(f"{source}: falta. El capítulo {i} se edita en PowerPoint y el build no lo genera.")
                         failed += 1
                         continue
+                    if source.read_bytes()[:40].startswith(b"version https://git-lfs"):
+                        # A checkout without Git LFS, as in CI, holds only the pointer. The file is the owner's, so there is nothing to build.
+                        print(f"{source.relative_to(ROOT) if source.is_relative_to(ROOT) else source}: puntero de Git LFS sin descargar, editado en PowerPoint, no se regenera")
+                        continue
                     if source.resolve() != out.resolve():
                         out.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copyfile(source, out)

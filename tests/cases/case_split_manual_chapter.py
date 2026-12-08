@@ -62,6 +62,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert elsewhere.returncode == 0, elsewhere.stdout + elsewhere.stderr
     assert (out / "99-test" / "99-01-uno.pptx").read_bytes() == owner_bytes
 
+    source.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 1\n", encoding="utf-8")
+    pointer = build(root / "content", decks, "--deck", "99-test", "--no-report", "--out", str(root / "ci"))
+    assert pointer.returncode == 0 and "puntero de Git LFS" in pointer.stdout, pointer.stdout + pointer.stderr
+
     source.unlink()
     missing = build(root / "content", decks, "--deck", "99-test", "--no-report")
     assert missing.returncode == 1 and "falta" in missing.stdout, missing.stdout + missing.stderr
