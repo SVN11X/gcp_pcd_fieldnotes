@@ -54,40 +54,60 @@
   ],
   "laminas": [
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c01-two-types",
       "subtema": "Dos tipos",
       "caso": true,
       "titular": "Una función [[HTTP]] espera una llamada y una de [[eventos]] espera un aviso",
-      "encabezados": [
-        "Aspecto",
-        "Función HTTP",
-        "Función de eventos"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Quién la despierta",
-          "Una petición HTTPS",
-          "Un evento de tu entorno cloud"
-        ],
-        [
-          "Ejemplo en Boletería",
-          "vender, que atiende a la web",
-          "crear-entrada, que espera un archivo"
-        ],
-        [
-          "Cómo se entera",
-          "Recibe una URL propia",
-          "Usa un disparador de eventos"
-        ],
-        [
-          "Quién espera respuesta",
-          "Quien llamó, al instante",
-          "Nadie, el evento ya pasó"
-        ]
-      ],
-      "notas": "ESCENARIO: imagina una máquina expendedora. Una función HTTP es el botón: alguien lo pulsa y espera su refresco ahí mismo. Una función de eventos es el timbre del buzón: suena cuando cae un paquete y nadie espera en la puerta. En Boletería, vender es el botón de la web y crear-entrada es el timbre que suena cuando llega un pedido pagado. Las filas entran solas, léelas de izquierda a derecha. DICCIONARIO: el curso define dos tipos de Cloud Run functions, HTTP functions para peticiones HTTP y event-driven functions para eventos de tu entorno cloud. Que nadie espere la respuesta de una función de eventos es una consecuencia de que el evento ya ocurrió. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Función HTTP",
+              "icono": "http",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "language",
+                  "texto": "La despierta una petición HTTPS"
+                },
+                {
+                  "icono": "link",
+                  "texto": "Recibe una URL propia"
+                },
+                {
+                  "icono": "hourglass_empty",
+                  "texto": "Quien llamó espera la respuesta al instante"
+                }
+              ],
+              "ejemplo": "En Boletería: vender, que atiende a la web"
+            },
+            {
+              "etiqueta": "Función de eventos",
+              "icono": "notifications",
+              "color": "yellow",
+              "nodos": [
+                {
+                  "icono": "event_available",
+                  "texto": "La despierta un evento de tu entorno cloud"
+                },
+                {
+                  "icono": "bolt",
+                  "texto": "Usa un disparador de eventos"
+                },
+                {
+                  "icono": "visibility_off",
+                  "texto": "Nadie espera respuesta, el evento ya pasó"
+                }
+              ],
+              "ejemplo": "En Boletería: crear-entrada, que espera un archivo"
+            }
+          ]
+        }
+      },
+      "hallazgo": "una función HTTP espera una llamada y una de eventos espera un aviso.",
+      "notas": "ESCENARIO: imagina una máquina expendedora. Una función HTTP es el botón: alguien lo pulsa y espera su refresco ahí mismo. Una función de eventos es el timbre del buzón: suena cuando cae un paquete y nadie espera en la puerta. En Boletería, vender es el botón de la web y crear-entrada es el timbre que suena cuando llega un pedido pagado. Los nodos entran solos, léelos de arriba abajo. DICCIONARIO: el curso define dos tipos de Cloud Run functions, HTTP functions para peticiones HTTP y event-driven functions para eventos de tu entorno cloud. Que nadie espere la respuesta de una función de eventos es una consecuencia de que el evento ya ocurrió. Documentación: https://docs.cloud.google.com/run/docs/functions/comparison"
     },
     {
       "tipo": "prediccion",
@@ -432,34 +452,35 @@
       "notas": "ESCENARIO: es el ensayo general de una obra de teatro antes del estreno. Instalas el escenario, subes el telón y llamas a la función como lo haría la web. Clic 1: instalar. Clic 2: arrancar con el nombre de la función en target, aquí vender. Clic 3: en una segunda terminal, curl llama a localhost en el puerto 8080. Clic 4: una función de eventos, como crear-entrada, se ensaya con el mismo framework y el tipo de firma cloudevent. Esto no usa nada de Google Cloud porque corre en tu equipo. El quiz 233 apunta a esta lámina. DICCIONARIO: comandos de la documentación oficial, pip install functions-framework, functions-framework --target=YOUR_FUNCTION_NAME y curl localhost:8080. Escucha en localhost:8080 por defecto. La misma página lista el argumento --signature-type, cita: The signature type used by your function. Can be http (the default) or cloudevent, y afirma que The Functions Framework supports both types of functions supported by Cloud Run functions. La documentación no muestra una salida, por eso no se pinta ninguna, ni una petición de ejemplo para eventos. Documentación: https://docs.cloud.google.com/run/docs/local-dev-functions"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c01-source-layout",
       "subtema": "Estructura",
       "titular": "Cada lenguaje espera su [[archivo principal]] en la raíz de la carpeta",
-      "encabezados": [
-        "Lenguaje",
-        "Archivo principal",
-        "Dependencias"
+      "tarjetas": [
+        {
+          "etiqueta": "main.py",
+          "titulo": "Python",
+          "detalle": "En la raíz. Dependencias: requirements.txt con functions-framework.",
+          "icono": "terminal"
+        },
+        {
+          "etiqueta": "index.js",
+          "titulo": "Node.js",
+          "detalle": "O el campo main de package.json. Dependencias: package.json con el framework.",
+          "icono": "data_object"
+        },
+        {
+          "etiqueta": "Un paquete Go",
+          "titulo": "Go",
+          "detalle": "En la raíz. Dependencias: go.mod con el framework.",
+          "icono": "code"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Python",
-          "main.py en la raíz",
-          "requirements.txt con functions-framework"
-        ],
-        [
-          "Node.js",
-          "index.js, o el campo main de package.json",
-          "package.json con el framework"
-        ],
-        [
-          "Go",
-          "Un paquete Go en la raíz",
-          "go.mod con el framework"
-        ]
-      ],
-      "notas": "ESCENARIO: es una caja de mudanza con etiquetas. El servicio abre la caja y busca cada cosa en su sitio, el archivo principal y la lista de dependencias. Cada fila entra sola. Si el archivo no está donde se espera, el despliegue falla. DICCIONARIO: documentación oficial para Python, main.py en la raíz y un requirements.txt que incluye functions-framework==3.*. Para Node.js, index.js por defecto, el campo main de package.json cambia el archivo y @google-cloud/functions-framework va como dependencia. Para Go, la página oficial dice: Your function must be in a Go package at the root of your project, y el go.mod debe incluir el Functions Framework for Go como dependencia. Otros lenguajes tienen reglas propias. Documentación: https://docs.cloud.google.com/functions/docs/writing"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Si el archivo principal no está donde se espera, el despliegue falla."
+      },
+      "notas": "ESCENARIO: es una caja de mudanza con etiquetas. El servicio abre la caja y busca cada cosa en su sitio, el archivo principal y la lista de dependencias. Cada tarjeta entra sola. Si el archivo no está donde se espera, el despliegue falla. DICCIONARIO: documentación oficial para Python, main.py en la raíz y un requirements.txt que incluye functions-framework==3.*. Para Node.js, index.js por defecto, el campo main de package.json cambia el archivo y @google-cloud/functions-framework va como dependencia. Para Go, la página oficial dice: Your function must be in a Go package at the root of your project, y el go.mod debe incluir el Functions Framework for Go como dependencia. Otros lenguajes tienen reglas propias. Documentación: https://docs.cloud.google.com/functions/docs/writing"
     },
     {
       "tipo": "concepto_visual",
@@ -614,7 +635,7 @@
       "tipo": "tarjetas",
       "id": "c01-use-cases",
       "subtema": "Casos de uso",
-      "titular": "Cuatro casos de uso conectan datos, webhooks, móviles y [[IoT]]",
+      "titular": "Cuatro casos de uso conectan datos, webhooks, móviles e [[IoT]]",
       "tarjetas": [
         {
           "etiqueta": "Datos",
