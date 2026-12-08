@@ -20,46 +20,52 @@
   ],
   "laminas": [
     {
-      "tipo": "matriz_permisos",
+      "tipo": "concepto_visual",
       "id": "c01-iam-invoker-gate",
       "subtema": "Puerta IAM",
       "caso": true,
       "titular": "Solo quien tiene el rol [[Cloud Run Invoker]] puede llamar a cada servicio",
-      "identidades": [
-        "allUsers",
-        "cierre-sa"
-      ],
-      "destinos": [
-        "rastreo-pub",
-        "pagos-priv"
-      ],
-      "celdas": [
-        {
-          "identidad": "allUsers",
-          "destino": "rastreo-pub",
-          "valor": "si",
-          "motivo": "Servicio público: permite allUsers desde internet."
-        },
-        {
-          "identidad": "allUsers",
-          "destino": "pagos-priv",
-          "valor": "no",
-          "motivo": "Servicio privado: exige token IAM."
-        },
-        {
-          "identidad": "cierre-sa",
-          "destino": "rastreo-pub",
-          "valor": "si",
-          "motivo": "Servicio público: abierto a la cuenta."
-        },
-        {
-          "identidad": "cierre-sa",
-          "destino": "pagos-priv",
-          "valor": "si",
-          "motivo": "Servicio privado: la cuenta tiene el rol invoker."
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "rastreo-pub, servicio público",
+              "icono": "public",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "allUsers entra desde internet"
+                },
+                {
+                  "icono": "badge",
+                  "texto": "cierre-sa también entra"
+                }
+              ],
+              "ejemplo": "Abierto: allUsers tiene roles/run.invoker"
+            },
+            {
+              "etiqueta": "pagos-priv, servicio privado",
+              "icono": "shield_lock",
+              "color": "red",
+              "nodos": [
+                {
+                  "icono": "close",
+                  "texto": "allUsers queda fuera sin token IAM"
+                },
+                {
+                  "icono": "verified_user",
+                  "texto": "cierre-sa entra con el rol invoker"
+                }
+              ],
+              "ejemplo": "Cerrado: solo identidades con roles/run.invoker"
+            }
+          ]
         }
-      ],
-      "notas": "ESCENARIO: primera capa de defensa: identidad con IAM. Esta matriz 2x2 muestra quién llama (filas) frente a qué servicio recibe la llamada (columnas). Por defecto solo Owner, Editor o Cloud Run Admin pueden desplegar, y para invocar un servicio privado necesitas roles/run.invoker. Hacerlo público asigna roles/run.invoker al miembro especial allUsers. DICCIONARIO: https://cloud.google.com/run/docs/securing/managing-access"
+      },
+      "hallazgo": "un servicio privado solo acepta a quien tiene roles/run.invoker en ese servicio.",
+      "notas": "ESCENARIO: primera capa de defensa: identidad con IAM. Cada panel es un servicio y muestra qué identidad entra y cuál queda fuera. Por defecto solo Owner, Editor o Cloud Run Admin pueden desplegar, y para invocar un servicio privado necesitas roles/run.invoker. Hacerlo público asigna roles/run.invoker al miembro especial allUsers. DICCIONARIO: https://cloud.google.com/run/docs/securing/managing-access"
     },
     {
       "tipo": "arbol_decision",
