@@ -61,40 +61,43 @@
       "notas": "ESCENARIO: es el centro de clasificación de correo. Cada carta lleva una etiqueta de tipo y el centro solo la manda a tu buzón si coincide con todas las reglas que pusiste. Clic 1: la etiqueta de tipo es obligatoria. Clic 2: si pones más reglas, como un bucket concreto, todas deben cumplirse. Clic 3: no hay comodines ni expresiones regulares, para rutas de recursos existe un patrón de ruta propio. El esquema de la izquierda sigue el viaje del evento. Los filtros pueden incluir nombre del servicio, nombre del método, tipo de evento y más, según el curso. DICCIONARIO: cita oficial, The --event-filters=type=EVENT_FILTER_TYPE flag is required. If no other event filter is set, events for all resources are matched. Only events that match all the filters are sent to the destination. Wildcards and regular expressions are not supported; however, when using the --event-filters-path-pattern flag, you can define a resource path pattern. EVENT_FILTER_TYPE can not be changed after creation. https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c02-storage-events",
       "subtema": "Cloud Storage",
       "caso": true,
       "titular": "Cloud Storage ofrece cuatro tipos de evento y [[finalized]] cubre los archivos nuevos",
-      "encabezados": [
-        "Evento",
-        "Cuándo ocurre",
-        "Ejemplo"
+      "tarjetas": [
+        {
+          "etiqueta": "Cubre archivos nuevos",
+          "titulo": "finalized",
+          "detalle": "Se crea o se sobrescribe un objeto. Ejemplo: llega un pedido pagado.",
+          "icono": "task_alt",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Borrado suave",
+          "titulo": "deleted",
+          "detalle": "Un objeto se borra suavemente. Ejemplo: se limpia un pedido.",
+          "icono": "close"
+        },
+        {
+          "etiqueta": "Versión no vigente",
+          "titulo": "archived",
+          "detalle": "La versión viva pasa a no vigente. Ejemplo: se guarda una versión vieja.",
+          "icono": "backup"
+        },
+        {
+          "etiqueta": "Cambio de metadatos",
+          "titulo": "metadataUpdated",
+          "detalle": "Cambian los metadatos de un objeto. Ejemplo: se etiqueta un pedido.",
+          "icono": "label_important"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "finalized",
-          "Se crea o se sobrescribe un objeto",
-          "Llega un pedido pagado"
-        ],
-        [
-          "deleted",
-          "Un objeto se borra suavemente",
-          "Se limpia un pedido"
-        ],
-        [
-          "archived",
-          "La versión viva pasa a no vigente",
-          "Se guarda una versión vieja"
-        ],
-        [
-          "metadataUpdated",
-          "Cambian los metadatos de un objeto",
-          "Se etiqueta un pedido"
-        ]
-      ],
-      "notas": "ESCENARIO: son cuatro timbres distintos del mismo buzón. Cada uno suena por un motivo. Las filas entran solas, léelas de arriba abajo. En Boletería, solo finalized importa para que crear-entrada cree la entrada. El nombre completo lleva un prefijo, por ejemplo google.cloud.storage.object.v1.finalized. Los usos de las otras filas son ejemplos propios. DICCIONARIO: citas oficiales. finalized, Occurs when you create a new object, or overwrite an existing object, and Cloud Storage creates a new generation of that object. deleted, Occurs when an object is soft deleted. archived, Occurs when a live version of an object becomes a noncurrent version. metadataUpdated, Occurs when you change the metadata of an existing object. El servicio y el bucket deben estar en el mismo proyecto de Google Cloud. https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Para que crear-entrada cree la entrada, solo importa finalized."
+      },
+      "notas": "ESCENARIO: son cuatro timbres distintos del mismo buzón. Cada uno suena por un motivo. Las tarjetas entran solas, léelas en orden. En Boletería, solo finalized importa para que crear-entrada cree la entrada. El nombre completo lleva un prefijo, por ejemplo google.cloud.storage.object.v1.finalized. Los usos de las otras tarjetas son ejemplos propios. DICCIONARIO: citas oficiales. finalized, Occurs when you create a new object, or overwrite an existing object, and Cloud Storage creates a new generation of that object. deleted, Occurs when an object is soft deleted. archived, Occurs when a live version of an object becomes a noncurrent version. metadataUpdated, Occurs when you change the metadata of an existing object. El servicio y el bucket deben estar en el mismo proyecto de Google Cloud. https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
     },
     {
       "tipo": "prediccion",
@@ -177,35 +180,36 @@
       "notas": "ESCENARIO: es como poner un buzón en la misma calle que la casa. Si el buzón está al otro lado del mundo, el correo llega lento y puede cruzar fronteras que no querías. Clic 1: la ubicación del disparador debe ser la del origen. Clic 2: para Cloud Storage, el bucket y el servicio están en el mismo proyecto. En gcloud functions deploy esto es la bandera trigger-location. Con Firestore se practica en el capítulo de bases de datos, lámina c04-predict-location. DICCIONARIO: cita oficial, You should specify the location of the Eventarc trigger to match the location of the Google Cloud service that is generating events and avoid any performance and data residency issues caused by a global trigger. Bandera trigger-location, The location of the trigger, which must be a region or multi-region where the relevant events originate. Para Cloud Storage, the service and the bucket must be in the same Google Cloud project. https://docs.cloud.google.com/eventarc/standard/docs/overview y https://docs.cloud.google.com/run/docs/triggering/storage-triggers"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c02-trigger-roles",
       "subtema": "Permisos",
       "caso": true,
       "titular": "El disparador necesita dos [[roles]], y el agente de Cloud Storage, un tercero",
-      "encabezados": [
-        "Rol",
-        "Dónde se da",
-        "Para qué"
+      "tarjetas": [
+        {
+          "etiqueta": "En el proyecto",
+          "titulo": "Eventarc Event Receiver",
+          "detalle": "El disparador recibe eventos.",
+          "icono": "move_to_inbox"
+        },
+        {
+          "etiqueta": "En el servicio de la función",
+          "titulo": "Cloud Run Invoker",
+          "detalle": "El disparador llama a la función.",
+          "icono": "arrow_forward"
+        },
+        {
+          "etiqueta": "Agente de Cloud Storage",
+          "titulo": "Pub/Sub Publisher",
+          "detalle": "Se da en el proyecto, para publicar el aviso en el tema.",
+          "icono": "send"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Eventarc Event Receiver",
-          "En el proyecto",
-          "El disparador recibe eventos"
-        ],
-        [
-          "Cloud Run Invoker",
-          "En el servicio de la función",
-          "El disparador llama a la función"
-        ],
-        [
-          "Pub/Sub Publisher",
-          "En el proyecto, para el agente de Cloud Storage",
-          "Publicar el aviso en el tema"
-        ]
-      ],
-      "notas": "ESCENARIO: la cuenta del disparador es el empleado del centro de clasificación. Necesita dos llaves, una para recibir el correo y otra para entrar a la oficina de tu función. Las filas entran solas. Las dos primeras son para cualquier disparador de eventos con una función autenticada. La tercera solo cuando el origen es Cloud Storage. Eventarc Event Receiver es roles/eventarc.eventReceiver. Cloud Run Invoker es roles/run.invoker. Pub/Sub Publisher es roles/pubsub.publisher. Ya viste quién puede invocar en el primer capítulo, el siguiente capítulo lo profundiza. Si falta el rol de invocador, el disparador queda creado y activo, pero no funciona. DICCIONARIO: citas oficiales. Grant the Eventarc Event Receiver role on the project to the service account associated with your Eventarc trigger so that the trigger can receive events from event providers. Si enrutas a un servicio de Cloud Run autenticado, grant the Cloud Run Invoker role on the Cloud Run service to the user-managed service account associated with your Eventarc trigger. Para eventos directos de Cloud Storage, grant the Pub/Sub Publisher role on the project to the Cloud Storage service agent. No hace falta Event Receiver con eventos directos de Pub/Sub. https://docs.cloud.google.com/eventarc/docs/roles-permissions"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Los dos primeros valen para cualquier disparador de eventos y el tercero solo con Cloud Storage."
+      },
+      "notas": "ESCENARIO: la cuenta del disparador es el empleado del centro de clasificación. Necesita dos llaves, una para recibir el correo y otra para entrar a la oficina de tu función. Las tarjetas entran solas. Las dos primeras son para cualquier disparador de eventos con una función autenticada. La tercera solo cuando el origen es Cloud Storage. Eventarc Event Receiver es roles/eventarc.eventReceiver. Cloud Run Invoker es roles/run.invoker. Pub/Sub Publisher es roles/pubsub.publisher. Ya viste quién puede invocar en el primer capítulo, el siguiente capítulo lo profundiza. Si falta el rol de invocador, el disparador queda creado y activo, pero no funciona. DICCIONARIO: citas oficiales. Grant the Eventarc Event Receiver role on the project to the service account associated with your Eventarc trigger so that the trigger can receive events from event providers. Si enrutas a un servicio de Cloud Run autenticado, grant the Cloud Run Invoker role on the Cloud Run service to the user-managed service account associated with your Eventarc trigger. Para eventos directos de Cloud Storage, grant the Pub/Sub Publisher role on the project to the Cloud Storage service agent. No hace falta Event Receiver con eventos directos de Pub/Sub. https://docs.cloud.google.com/eventarc/docs/roles-permissions"
     },
     {
       "tipo": "prediccion",
