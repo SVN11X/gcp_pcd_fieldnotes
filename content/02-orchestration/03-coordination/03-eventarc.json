@@ -333,34 +333,35 @@
       "notas": "ESCENARIO: es la ficha de una regla de buzón. Dice quién avisa, qué aviso cuenta y adónde se reenvía. Al clic aparece cada dato. DICCIONARIO: la captura es de un codelab de Google, el disparador new-orders-trigger de la app demo Cymbal Eats, con el tipo google.cloud.pubsub.topic.v1.messagePublished y destino el workflow rewardsWorkflow. Los datos del proyecto se difuminaron. Captura: Google Cloud codelab, CC BY 4.0, https://codelabs.developers.google.com/eventarc-workflows-cloud-run"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c03-eventarc-audit-logs",
       "subtema": "Audit logs",
       "mas_alla": true,
       "titular": "Un disparador de Cloud Audit Logs reacciona a una [[llamada]] de API",
-      "encabezados": [
-        "Servicio",
-        "methodName",
-        "Reacción posible"
+      "tarjetas": [
+        {
+          "etiqueta": "storage.buckets.create",
+          "titulo": "Cloud Storage",
+          "detalle": "Reacción posible: validar el nombre del bucket.",
+          "icono": "folder"
+        },
+        {
+          "etiqueta": "v1.compute.instances.insert",
+          "titulo": "Compute Engine",
+          "detalle": "Reacción posible: etiquetar la máquina virtual nueva.",
+          "icono": "memory"
+        },
+        {
+          "etiqueta": "Su propio methodName",
+          "titulo": "Cualquier API",
+          "detalle": "Un evento por cada llamada.",
+          "icono": "api"
+        }
       ],
-      "col_destacada": 1,
-      "filas": [
-        [
-          "Cloud Storage",
-          "storage.buckets.create",
-          "Validar el nombre del bucket"
-        ],
-        [
-          "Compute Engine",
-          "v1.compute.instances.insert",
-          "Etiquetar la máquina virtual nueva"
-        ],
-        [
-          "Cualquier API",
-          "Su propio methodName",
-          "Un evento por cada llamada"
-        ]
-      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Eventarc lee el registro de auditoría y filtra por servicio y por methodName."
+      },
       "notas": "ESCENARIO: algunos servicios no envían eventos directos, pero toda llamada a su API queda en el registro de auditoría. Eventarc lee ese registro por ti y filtra por servicio y por methodName. Nadie cambia cómo se crean los recursos. DICCIONARIO: así reaccionas a un bucket nuevo con storage.buckets.create o a una máquina virtual nueva con v1.compute.instances.insert, y envías el evento directo a Cloud Run. Es más rápido y recomendado que una alerta basada en logs. Los registros de Admin Activity están siempre activos, los de Data Access hay que habilitarlos. Referencia: https://cloud.google.com/eventarc/docs/reference/supported-events"
     },
     {
