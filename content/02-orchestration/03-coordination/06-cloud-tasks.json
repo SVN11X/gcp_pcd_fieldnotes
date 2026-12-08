@@ -125,43 +125,46 @@
       "notas": "ESCENARIO: Comanda avisa por SMS cuando el pedido está listo, pero el proveedor externo rechaza más de 5 mensajes por segundo. Es como un cajero que atiende a un cliente a la vez aunque la sala esté llena. Primer clic: el límite del proveedor. Segundo: la cola que guarda cada aviso como tarea. Tercero: la cola entrega a ese mismo ritmo, así nadie se pasa. DICCIONARIO: este es el caso típico de Cloud Tasks, un servicio externo con tope de peticiones. El ritmo se configura con max dispatches per second en la cola. Documentación: https://cloud.google.com/tasks/docs/configuring-queues"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c03-tasks-controls",
       "subtema": "Controles",
       "titular": "Cada cola controla [[ritmo]], [[concurrencia]] y reintentos",
-      "encabezados": [
-        "Control",
-        "Qué decide",
-        "Ejemplo en Comanda"
+      "tarjetas": [
+        {
+          "etiqueta": "SMS de recordatorio mañana",
+          "titulo": "Hora programada",
+          "detalle": "Cuándo sale la tarea.",
+          "icono": "event_available"
+        },
+        {
+          "etiqueta": "5 por segundo al proveedor",
+          "titulo": "Ritmo máximo",
+          "detalle": "Envíos por segundo.",
+          "icono": "speed"
+        },
+        {
+          "etiqueta": "2 llamadas abiertas",
+          "titulo": "Concurrencia máxima",
+          "detalle": "Envíos a la vez.",
+          "icono": "call_split"
+        },
+        {
+          "etiqueta": "5 intentos por SMS",
+          "titulo": "Intentos máximos",
+          "detalle": "Cuántas veces se reintenta.",
+          "icono": "replay"
+        },
+        {
+          "etiqueta": "10 s, luego más",
+          "titulo": "Espera entre intentos",
+          "detalle": "Pausa que crece con backoff.",
+          "icono": "hourglass_empty"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Hora programada",
-          "Cuándo sale la tarea",
-          "SMS de recordatorio mañana"
-        ],
-        [
-          "Ritmo máximo",
-          "Envíos por segundo",
-          "5 por segundo al proveedor"
-        ],
-        [
-          "Concurrencia máxima",
-          "Envíos a la vez",
-          "2 llamadas abiertas"
-        ],
-        [
-          "Intentos máximos",
-          "Cuántas veces se reintenta",
-          "5 intentos por SMS"
-        ],
-        [
-          "Espera entre intentos",
-          "Pausa que crece con backoff",
-          "10 s, luego más"
-        ]
-      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Ritmo y concurrencia protegen al servicio destino."
+      },
       "notas": "ESCENARIO: la cola es un semáforo con cinco perillas. Primer clic: la hora programada, una tarea puede esperar hasta cierto momento. Segundo: el ritmo, cuántas salen por segundo. Tercero: la concurrencia, cuántas pueden estar en vuelo a la vez. Cuarto: los intentos máximos. Quinto: la espera entre intentos, que crece con backoff. DICCIONARIO: los controles de ritmo y concurrencia protegen al servicio destino. En la API se llaman maxDispatchesPerSecond y maxConcurrentDispatches. Documentación: https://cloud.google.com/tasks/docs/configuring-queues"
     },
     {

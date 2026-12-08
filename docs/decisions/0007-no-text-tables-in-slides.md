@@ -23,4 +23,4 @@ The owner said the generated decks had "cuadros de excel que no quiero verlos en
 
 ## Consequences
 
-A writer, person or AI, has to draw a comparison instead of typing it in rows. Converting a listed table means removing its id from `TABLE_DEBT` in the same change. The same day the owner asked to convert the 39 listed tables. Once they were converted, `TABLE_DEBT` was removed and the rule applies to every table. To undo, delete the `tabla` rule from `lint_deck.py`.
+A writer, person or AI, has to draw a comparison instead of typing it in rows. Converting a listed table means removing its id from `TABLE_DEBT` in the same change. The same day the owner asked to convert the 39 listed tables. Once they were converted, `TABLE_DEBT` was removed and the rule applies to every table. The owner then asked to convert the 66 tables of decks 00 to 04 too, and since that change CI lints every deck strictly. To undo, delete the `tabla` rule from `lint_deck.py`.

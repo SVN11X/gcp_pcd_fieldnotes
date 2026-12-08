@@ -73,45 +73,42 @@
       "notas": "ESCENARIO: es el recorrido completo de una compra en Boletería. Cada clic es un salto. Antes del primer clic, el comprador ya llamó a vender por HTTP desde el sitio. Clic 1: vender pide el cobro a la pasarela. Clic 2: la pasarela avisa a pago-confirmado con un webhook. Clic 3: pago-confirmado guarda la orden pagada en el bucket. Clic 4: el objeto terminado despierta a crear-entrada por Eventarc, que crea el QR. validar-puerta no aparece porque trabaja el día del festival, cuando el lector de la puerta la llama. DICCIONARIO: Boletería y su pasarela son ficticias. Cada salto usa algo que ya viste: función HTTP en el capítulo 1 (lámina c01-http-function), disparador de Cloud Storage en el capítulo 1 (c01-event-function) y Eventarc en el capítulo 2 (c02-event-filters)."
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c06-boleteria-map",
       "subtema": "Quién llama a quién",
       "caso": true,
       "titular": "Cada función de Boletería tiene su [[disparador]] y su lista de quién la llama",
-      "encabezados": [
-        "Función",
-        "Disparador",
-        "Quién la llama",
-        "Dónde lo viste"
+      "tarjetas": [
+        {
+          "etiqueta": "HTTP",
+          "titulo": "vender",
+          "detalle": "La llama cualquier comprador, es pública. Capítulo 3.",
+          "icono": "storefront"
+        },
+        {
+          "etiqueta": "HTTP, webhook",
+          "titulo": "pago-confirmado",
+          "detalle": "La llama la pasarela desde internet. Capítulo 3.",
+          "icono": "webhook"
+        },
+        {
+          "etiqueta": "Evento de Cloud Storage",
+          "titulo": "crear-entrada",
+          "detalle": "La llama Eventarc con la cuenta del disparador. Capítulo 2.",
+          "icono": "bolt"
+        },
+        {
+          "etiqueta": "HTTP",
+          "titulo": "validar-puerta",
+          "detalle": "La llama solo la cuenta del lector, con Cloud Run Invoker. Capítulo 3.",
+          "icono": "lock"
+        }
       ],
-      "col_destacada": 2,
-      "filas": [
-        [
-          "vender",
-          "HTTP",
-          "Cualquier comprador, es pública",
-          "Capítulo 3"
-        ],
-        [
-          "pago-confirmado",
-          "HTTP, webhook",
-          "La pasarela desde internet",
-          "Capítulo 3"
-        ],
-        [
-          "crear-entrada",
-          "Evento de Cloud Storage",
-          "Eventarc con la cuenta del disparador",
-          "Capítulo 2"
-        ],
-        [
-          "validar-puerta",
-          "HTTP",
-          "Solo la cuenta del lector, con Cloud Run Invoker",
-          "Capítulo 3"
-        ]
-      ],
-      "notas": "ESCENARIO: lee la tabla por filas. Cada función tiene un disparador y una lista distinta de quién puede llamarla. vender es pública porque la usa cualquier comprador. pago-confirmado recibe a la pasarela desde internet, así que su ingress no puede ser solo interno, como mostró la matriz c03-matrix-ingress. crear-entrada no la llama una persona: la despierta Eventarc con la cuenta de servicio del disparador, que necesita sus roles (c02-trigger-roles). validar-puerta solo acepta a la cuenta del lector con el rol Cloud Run Invoker (c03-matrix-access). DICCIONARIO: hoy el rol para llamar a una función es Cloud Run Invoker, roles/run.invoker (c03-invoker-by-gen). Documentación: https://docs.cloud.google.com/functions/docs/reference/iam/roles y https://docs.cloud.google.com/run/docs/securing/ingress"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cada función tiene su disparador y su lista de quién la llama."
+      },
+      "notas": "ESCENARIO: lee las tarjetas una por una. Cada función tiene un disparador y una lista distinta de quién puede llamarla. vender es pública porque la usa cualquier comprador. pago-confirmado recibe a la pasarela desde internet, así que su ingress no puede ser solo interno, como mostró la matriz c03-matrix-ingress. crear-entrada no la llama una persona: la despierta Eventarc con la cuenta de servicio del disparador, que necesita sus roles (c02-trigger-roles). validar-puerta solo acepta a la cuenta del lector con el rol Cloud Run Invoker (c03-matrix-access). DICCIONARIO: hoy el rol para llamar a una función es Cloud Run Invoker, roles/run.invoker (c03-invoker-by-gen). Documentación: https://docs.cloud.google.com/functions/docs/reference/iam/roles y https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
       "tipo": "prediccion",

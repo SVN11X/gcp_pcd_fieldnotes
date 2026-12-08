@@ -220,45 +220,42 @@
           "notas": "ESCENARIO: así se ve la vida de un pedido de Comanda. Cada clic envía un evento de un servicio al siguiente. Fíjate en los nombres, todos describen un hecho en pasado: pedido.creado, pago.aprobado, pedido.listo, pedido.entregado. Aquí las flechas van directas para ver la idea. En el siguiente bloque se pone un intermediario en medio. DICCIONARIO: Comanda es un caso inventado. El formato servicio.hecho es una convención de este mazo, no una regla de Google Cloud. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c02-event-catalog",
           "subtema": "Catálogo",
           "caso": true,
           "titular": "Cada evento de Comanda tiene un [[productor]] y varios posibles lectores",
-          "encabezados": [
-            "Evento",
-            "Lo publica",
-            "Qué contó",
-            "Puede reaccionar"
+          "tarjetas": [
+            {
+              "etiqueta": "Publica: Pedidos",
+              "titulo": "pedido.creado",
+              "detalle": "Entró un pedido. Reaccionan: Pagos, analítica.",
+              "icono": "shopping_cart"
+            },
+            {
+              "etiqueta": "Publica: Pagos",
+              "titulo": "pago.aprobado",
+              "detalle": "Se cobró el pedido. Reaccionan: Cocina, Avisos.",
+              "icono": "payments"
+            },
+            {
+              "etiqueta": "Publica: Cocina",
+              "titulo": "pedido.listo",
+              "detalle": "La comida está lista. Reaccionan: Reparto, Avisos.",
+              "icono": "restaurant"
+            },
+            {
+              "etiqueta": "Publica: Reparto",
+              "titulo": "pedido.entregado",
+              "detalle": "El cliente la recibió. Reaccionan: Avisos, analítica.",
+              "icono": "local_shipping"
+            }
           ],
-          "col_destacada": 0,
-          "filas": [
-            [
-              "pedido.creado",
-              "Pedidos",
-              "Entró un pedido",
-              "Pagos, analítica"
-            ],
-            [
-              "pago.aprobado",
-              "Pagos",
-              "Se cobró el pedido",
-              "Cocina, Avisos"
-            ],
-            [
-              "pedido.listo",
-              "Cocina",
-              "La comida está lista",
-              "Reparto, Avisos"
-            ],
-            [
-              "pedido.entregado",
-              "Reparto",
-              "El cliente la recibió",
-              "Avisos, analítica"
-            ]
-          ],
-          "notas": "ESCENARIO: es el menú de eventos de Comanda. Cada fila aparece con un clic. Mira la última columna: un mismo evento puede tener varios lectores y el productor no necesita saberlo. Esa es la gracia de publicar un hecho. DICCIONARIO: productor y consumidor son los dos papeles de un servicio en una arquitectura de eventos. Un mismo servicio puede cumplir ambos, como Pagos que consume pedido.creado y publica pago.aprobado. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Un mismo evento puede tener varios lectores y el productor no necesita saberlo."
+          },
+          "notas": "ESCENARIO: es el menú de eventos de Comanda. Cada tarjeta aparece con un clic. Mira quién puede reaccionar: un mismo evento puede tener varios lectores y el productor no necesita saberlo. Esa es la gracia de publicar un hecho. DICCIONARIO: productor y consumidor son los dos papeles de un servicio en una arquitectura de eventos. Un mismo servicio puede cumplir ambos, como Pagos que consume pedido.creado y publica pago.aprobado. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
         },
         {
           "tipo": "repaso",
@@ -458,34 +455,35 @@
           "notas": "ESCENARIO: es como un buzón de correos. Quien deja la carta no sabe quién la leerá, el buzón la guarda y reparte, y quien la lee solo necesita entender el idioma de la carta. Cada tarjeta aparece con un clic. DICCIONARIO: el único acuerdo entre productor y consumidor es el formato del evento, es decir, qué campos trae y qué significan. Ese contrato es lo que hay que cuidar al cambiar un servicio. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c02-who-knows",
           "subtema": "Quién sabe qué",
           "titular": "Productor y consumidor conocen el [[formato]], no a su contraparte",
-          "encabezados": [
-            "Pieza",
-            "Sabe",
-            "No sabe"
+          "tarjetas": [
+            {
+              "etiqueta": "Sabe el formato",
+              "titulo": "Productor",
+              "detalle": "No sabe quién consume el evento.",
+              "icono": "upload"
+            },
+            {
+              "etiqueta": "Sabe tratar el evento",
+              "titulo": "Consumidor",
+              "detalle": "No sabe quién lo produjo.",
+              "icono": "download"
+            },
+            {
+              "etiqueta": "Sabe a quién entregar",
+              "titulo": "Intermediario",
+              "detalle": "No sabe qué hace cada uno con el evento.",
+              "icono": "mail"
+            }
           ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "Productor",
-              "El formato del evento",
-              "Quién lo consume"
-            ],
-            [
-              "Consumidor",
-              "Cómo tratar el evento",
-              "Quién lo produjo"
-            ],
-            [
-              "Intermediario",
-              "A quién entregar",
-              "Qué hace cada uno con él"
-            ]
-          ],
-          "notas": "ESCENARIO: usa la analogía del repartidor de pizza. Conoce la dirección y entrega la caja, pero no sabe quién la cocinó ni qué harán con ella. Cada fila aparece con un clic. DICCIONARIO: el curso lo resume así: los consumidores entienden cómo tratar un evento y no necesitan detalles del productor. El productor no necesita saber nada de quienes lo consumen. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Productor y consumidor comparten el formato del evento y no necesitan conocerse."
+          },
+          "notas": "ESCENARIO: usa la analogía del repartidor de pizza. Conoce la dirección y entrega la caja, pero no sabe quién la cocinó ni qué harán con ella. Cada tarjeta aparece con un clic. DICCIONARIO: el curso lo resume así: los consumidores entienden cómo tratar un evento y no necesitan detalles del productor. El productor no necesita saber nada de quienes lo consumen. Documentación: https://cloud.google.com/eventarc/docs/event-driven-architectures"
         },
         {
           "tipo": "origen",
@@ -818,34 +816,59 @@
           "notas": "ESCENARIO: una cadena de llamadas es una fila de personas pasándose un balde. Si una suelta el balde, todo se detiene. Con eventos cada persona deja el balde en una mesa y el siguiente lo toma cuando puede. Cada fila aparece con un clic. DICCIONARIO: patrón del examen. Si una función recibe errores HTTP 500, no ayuda alargar el tiempo límite. Se publica en un tema de Pub/Sub, los mensajes esperan en la suscripción y se reentregan hasta que la función los confirma. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
         },
         {
-          "tipo": "tabla",
+          "tipo": "concepto_visual",
           "id": "c02-push-polling",
           "subtema": "Push y polling",
           "titular": "Con [[push]] te avisan, con polling preguntas sin parar",
-          "encabezados": [
-            "",
-            "Polling",
-            "Push"
-          ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "Quién empieza",
-              "El consumidor pregunta",
-              "El intermediario avisa"
-            ],
-            [
-              "Uso de red",
-              "Llamadas casi siempre vacías",
-              "Solo cuando hay evento"
-            ],
-            [
-              "Demora",
-              "Hasta el siguiente sondeo",
-              "Casi inmediata"
-            ]
-          ],
-          "notas": "ESCENARIO: es como esperar un paquete. En polling bajas a la portería cada cinco minutos. En push, el portero te llama cuando llega. Cada fila aparece con un clic. Pide un ejemplo de la vida diaria donde preferirían que les avisen en vez de preguntar. DICCIONARIO: el curso explica que el polling aumenta la entrada y salida de red y las demoras innecesarias. Pub/Sub ofrece ambos modos, se ve en el capítulo 3. Palabras clave para el examen: push es avisar, polling es preguntar, y preguntar sin parar gasta red y suma demora. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Polling",
+                  "icono": "help",
+                  "color": "red",
+                  "nodos": [
+                    {
+                      "icono": "help",
+                      "texto": "El consumidor pregunta"
+                    },
+                    {
+                      "icono": "cloud_off",
+                      "texto": "Llamadas casi siempre vacías"
+                    },
+                    {
+                      "icono": "hourglass_empty",
+                      "texto": "Demora hasta el siguiente sondeo"
+                    }
+                  ],
+                  "ejemplo": "Preguntar sin parar gasta red y suma demora"
+                },
+                {
+                  "etiqueta": "Push",
+                  "icono": "notifications",
+                  "color": "green",
+                  "nodos": [
+                    {
+                      "icono": "notifications",
+                      "texto": "El intermediario avisa"
+                    },
+                    {
+                      "icono": "speed",
+                      "texto": "Red solo cuando hay evento"
+                    },
+                    {
+                      "icono": "bolt",
+                      "texto": "Demora casi inmediata"
+                    }
+                  ],
+                  "ejemplo": "Avisar solo cuando hay un evento"
+                }
+              ]
+            }
+          },
+          "hallazgo": "push es avisar, polling es preguntar, y preguntar sin parar gasta red y suma demora.",
+          "notas": "ESCENARIO: es como esperar un paquete. En polling bajas a la portería cada cinco minutos. En push, el portero te llama cuando llega. Cada punto aparece con un clic. Pide un ejemplo de la vida diaria donde preferirían que les avisen en vez de preguntar. DICCIONARIO: el curso explica que el polling aumenta la entrada y salida de red y las demoras innecesarias. Pub/Sub ofrece ambos modos, se ve en el capítulo 3. Palabras clave para el examen: push es avisar, polling es preguntar, y preguntar sin parar gasta red y suma demora. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
         },
         {
           "tipo": "arbol_decision",
@@ -985,7 +1008,7 @@
           "consigna": "Elige antes del clic",
           "opciones": [
             {
-              "texto": "Guarda el id del evento y ignora repetidos",
+              "texto": "Guarda el id del evento e ignora repetidos",
               "correcta": true
             },
             {
@@ -1042,35 +1065,39 @@
           "notas": "ESCENARIO: es un portero con una lista de invitados. Antes de dejar pasar, busca el nombre. Si ya entró, no lo deja entrar otra vez. Cada clic resalta un grupo de líneas. El código es ilustrativo, las funciones ya_procesado y marcar_procesado son tuyas. DICCIONARIO: en la práctica guardas los ids en una base como Firestore y haces la revisión y el registro en una transacción, para que dos copias simultáneas no pasen a la vez. Documentación: https://cloud.google.com/pubsub/docs/exactly-once-delivery"
         },
         {
-          "tipo": "tabla",
+          "tipo": "tarjetas",
           "id": "c02-delivery-rules",
           "subtema": "Tres reglas",
           "mas_alla": true,
           "titular": "Duplicados, desorden y demoras se [[diseñan]], no se esperan evitar",
-          "encabezados": [
-            "Regla",
-            "Qué ocurre",
-            "Cómo diseñar"
+          "tarjetas": [
+            {
+              "etiqueta": "Manejador idempotente",
+              "titulo": "Duplicados",
+              "detalle": "Un evento llega dos veces.",
+              "icono": "difference",
+              "color": "yellow"
+            },
+            {
+              "etiqueta": "No dependas del orden",
+              "titulo": "Desorden",
+              "detalle": "Llegan en otra secuencia.",
+              "icono": "alt_route",
+              "color": "yellow"
+            },
+            {
+              "etiqueta": "Consistencia eventual",
+              "titulo": "Demora",
+              "detalle": "Cada servicio ve el cambio a otra hora.",
+              "icono": "schedule",
+              "color": "yellow"
+            }
           ],
-          "col_destacada": 2,
-          "filas": [
-            [
-              "Duplicados",
-              "Un evento llega dos veces",
-              "Manejador idempotente"
-            ],
-            [
-              "Desorden",
-              "Llegan en otra secuencia",
-              "No dependas del orden"
-            ],
-            [
-              "Demora",
-              "Cada servicio ve el cambio a otra hora",
-              "Acepta consistencia eventual"
-            ]
-          ],
-          "notas": "ESCENARIO: es como un grupo de chat con mala señal. Los mensajes pueden repetirse, llegar al revés o tarde, pero la conversación sigue si sabes leerla. Cada fila aparece con un clic. Pide un ejemplo de Comanda para cada regla antes de pasar a la siguiente. DICCIONARIO: Pub/Sub no garantiza orden por defecto. Las claves de orden, ordering keys, se estudian en el módulo 05. Las tres reglas llevan una misma conclusión: el consumidor debe tolerar lo que el intermediario no puede evitar. Documentación: https://cloud.google.com/pubsub/docs/ordering"
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "El consumidor debe tolerar lo que el intermediario no puede evitar."
+          },
+          "notas": "ESCENARIO: es como un grupo de chat con mala señal. Los mensajes pueden repetirse, llegar al revés o tarde, pero la conversación sigue si sabes leerla. Cada tarjeta aparece con un clic. Pide un ejemplo de Comanda para cada regla antes de pasar a la siguiente. DICCIONARIO: Pub/Sub no garantiza orden por defecto. Las claves de orden, ordering keys, se estudian en el módulo 05. Las tres reglas llevan una misma conclusión: el consumidor debe tolerar lo que el intermediario no puede evitar. Documentación: https://cloud.google.com/pubsub/docs/ordering"
         },
         {
           "tipo": "hoja_de_ruta",

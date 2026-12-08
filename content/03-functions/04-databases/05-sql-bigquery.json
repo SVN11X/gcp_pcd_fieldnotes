@@ -112,30 +112,52 @@
       "notas": "ESCENARIO: es una escalera de dos preguntas, como elegir la puerta de un edificio. Pregunta 1: si entras por la puerta pública, usas el Auth Proxy que cifra. Si no, pregunta 2: si la base vive en otro proyecto o red, el camino es Private Service Connect. Si no, llegas por TCP directo a la IP privada con salida a la VPC. Las tres láminas siguientes detallan cada rama. DICCIONARIO: resumen de la página Connect to Cloud SQL from Cloud Run: la ruta de IP pública usa el Auth Proxy y la de IP privada usa TCP sin él. Private Service Connect sirve para llegar desde varias redes y proyectos. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/connect-run y https://docs.cloud.google.com/sql/docs/postgres/about-private-service-connect"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c04-sql-public",
       "subtema": "IP pública",
       "mas_alla": true,
       "titular": "La ruta pública cifra con [[Cloud SQL Auth Proxy]] de dos maneras",
-      "encabezados": [
-        "Forma",
-        "Cómo se activa",
-        "Qué recordar"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Conexión integrada",
-          "Opción --add-cloudsql-instances",
-          "Habla con el Auth Proxy por un socket Unix."
-        ],
-        [
-          "Conector de lenguaje",
-          "Biblioteca dentro de tu código",
-          "También cifra con el Auth Proxy."
-        ]
-      ],
-      "notas": "ESCENARIO: el Auth Proxy es un portero que cifra la entrada. Fila 1: dejas que Cloud Run lo ponga por ti, con una opción del despliegue que lleva el nombre de conexión de la instancia. Fila 2: lo haces desde tu código con un conector de lenguaje. En la consola de Cloud Run esta opción aparece como una conexión de Cloud SQL del servicio. Las dos son para la IP pública. DICCIONARIO: la documentación dice que para las rutas de IP pública, Cloud Run puede usar el Cloud SQL Auth Proxy para cifrar de dos maneras: con sockets Unix o con un conector de Cloud SQL. Comando: gcloud run deploy --image=IMAGE --add-cloudsql-instances=INSTANCE_CONNECTION_NAME. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Conexión integrada",
+              "color": "green",
+              "icono": "dns",
+              "ejemplo": "Cloud Run lo pone por ti",
+              "nodos": [
+                {
+                  "icono": "terminal",
+                  "texto": "Opción --add-cloudsql-instances"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Habla con el Auth Proxy por un socket Unix"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Conector de lenguaje",
+              "color": "blue",
+              "icono": "code",
+              "ejemplo": "Lo haces desde tu código",
+              "nodos": [
+                {
+                  "icono": "code",
+                  "texto": "Biblioteca dentro de tu código"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "También cifra con el Auth Proxy"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "las dos formas cifran con el Auth Proxy en la IP pública.",
+      "notas": "ESCENARIO: el Auth Proxy es un portero que cifra la entrada. Primera forma: dejas que Cloud Run lo ponga por ti, con una opción del despliegue que lleva el nombre de conexión de la instancia. Segunda forma: lo haces desde tu código con un conector de lenguaje. En la consola de Cloud Run esta opción aparece como una conexión de Cloud SQL del servicio. Las dos son para la IP pública. DICCIONARIO: la documentación dice que para las rutas de IP pública, Cloud Run puede usar el Cloud SQL Auth Proxy para cifrar de dos maneras: con sockets Unix o con un conector de Cloud SQL. Comando: gcloud run deploy --image=IMAGE --add-cloudsql-instances=INSTANCE_CONNECTION_NAME. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
     },
     {
       "tipo": "concepto_visual",
@@ -212,16 +234,12 @@
       "notas": "ESCENARIO: la cuenta de servicio es el gafete de la función, que viste en el capítulo 3. Sin el rol, la base no la deja pasar. Clic 1: el rol Cloud SQL Client en la cuenta de servicio. Clic 2: cada instancia de Cloud Run tiene un tope de 100 conexiones a una base de Cloud SQL. Clic 3: por eso se usa un pool pequeño, que explica la lámina siguiente. DICCIONARIO: la documentación de Cloud Run dice que, para conectar a Cloud SQL, la cuenta de servicio debe tener el rol de IAM Cloud SQL Client y que las instancias de contenedor de Cloud Run están limitadas a 100 conexiones a una base de Cloud SQL. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
     },
     {
-      "tipo": "concepto_visual",
+      "tipo": "tarjetas",
       "id": "c04-sql-pool-taxi",
       "subtema": "Pool de conexiones",
       "mas_alla": true,
       "titular": "Un [[pool de conexiones]] reutiliza conexiones abiertas, como taxis en una parada",
-      "visual": {
-        "icono": "hub",
-        "color": "amarillo"
-      },
-      "pasos": [
+      "tarjetas": [
         {
           "titulo": "Pocos taxis esperan",
           "detalle": "El pool abre pocas conexiones y las deja listas.",
@@ -238,7 +256,10 @@
           "icono": "timer"
         }
       ],
-      "hallazgo": "Abrir una conexión nueva en cada llamada es pedir un taxi nuevo cada vez.",
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Abrir una conexión nueva en cada llamada es pedir un taxi nuevo cada vez."
+      },
       "notas": "ESCENARIO: imagina taxis esperando en una parada. Si cada pasajero llamara a un taxi nuevo, la ciudad se llenaría de coches. Con una parada, los taxis se reutilizan. Clic 1: el pool abre pocas conexiones y las deja listas. Clic 2: cada petición toma una y la devuelve al terminar. Clic 3: las conexiones se cierran de forma natural cuando la instancia se apaga por el autoescalado. DICCIONARIO: la documentación de Cloud SQL recomienda un pool de conexiones de ámbito global para aumentar la probabilidad de que la función reutilice la misma conexión en las siguientes invocaciones y para que se cierre sola cuando la instancia se retira. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-pools"
     },
     {
@@ -301,35 +322,42 @@
       "notas": "ESCENARIO: busca primero tú. vender debe consultar la base para cada compra. El pool vive dentro de la función, así que es un taxi nuevo por pasajero. Clic 1: marca en rojo la línea que crea el pool en cada llamada, y con muchos compradores a la vez se agotan las conexiones. Clic 2: el pool pasa al ámbito global, arriba del archivo. Esta lámina es la que el capítulo 5 recuerda al hablar de ámbito global e inicialización perezosa. DICCIONARIO: ejemplo propio en Python con SQLAlchemy. DB_URL representa la configuración de conexión, la documentación de Cloud SQL tiene ejemplos completos por lenguaje. Recomendación oficial: un pool de ámbito global, y crearlo de forma perezosa solo en las funciones que lo usan. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-pools"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c04-sql-pool-size",
       "subtema": "Tamaño del pool",
       "mas_alla": true,
       "titular": "Dimensiona el pool con hasta [[1000]] peticiones y un tope de 100 conexiones",
-      "encabezados": [
-        "Dato",
-        "Cloud Run functions hoy"
+      "tarjetas": [
+        {
+          "etiqueta": "Hasta 1000 a la vez",
+          "titulo": "Peticiones por instancia",
+          "detalle": "Hasta 1000 a la vez.",
+          "icono": "groups"
+        },
+        {
+          "etiqueta": "100 conexiones",
+          "titulo": "Tope hacia Cloud SQL",
+          "detalle": "100 conexiones por instancia.",
+          "icono": "database"
+        },
+        {
+          "etiqueta": "Pool pequeño",
+          "titulo": "Tamaño del pool",
+          "detalle": "Pequeño, pensando en ese tope.",
+          "icono": "hub"
+        },
+        {
+          "etiqueta": "Al primer uso",
+          "titulo": "Cuándo crearlo",
+          "detalle": "Al primer uso, solo donde se usa.",
+          "icono": "timer"
+        }
       ],
-      "col_destacada": 1,
-      "filas": [
-        [
-          "Peticiones por instancia",
-          "Hasta 1000 a la vez."
-        ],
-        [
-          "Tope hacia Cloud SQL",
-          "100 conexiones por instancia."
-        ],
-        [
-          "Tamaño del pool",
-          "Pequeño, pensando en ese tope."
-        ],
-        [
-          "Cuándo crearlo",
-          "Al primer uso, solo donde se usa."
-        ]
-      ],
-      "notas": "ESCENARIO: es una puerta con varios clientes a la vez y un aforo fijo de 100 conexiones. Fila 1: una instancia atiende hasta 1000 peticiones a la vez. Fila 2: cada instancia puede abrir hasta 100 conexiones a una base de Cloud SQL. Fila 3: por eso el pool es pequeño. Fila 4: créalo de forma perezosa y solo en las funciones que lo usan. El capítulo 5 explica la inicialización perezosa y la concurrencia. Versión antigua en una línea: la página Connect to Cloud SQL from Cloud Run functions aún recomienda un máximo de 1 conexión porque dice que cada instancia ejecuta una petición a la vez, regla que solo vale con concurrencia 1. DICCIONARIO: la página Connect to Cloud SQL from Cloud Run functions dice que se recomienda un pool con un máximo de 1 conexión porque Cloud Run functions limita las ejecuciones concurrentes a una por instancia. La página de comparación de Cloud Run functions dice hasta 1000 peticiones concurrentes por instancia y 1 en la primera generación. El tope de 100 conexiones sale de la página de Cloud Run. Esa página aún usa un conector de Serverless VPC Access para la IP privada. Enseñamos desde las páginas de Cloud Run. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-limits , https://docs.cloud.google.com/run/docs/functions/comparison y https://docs.cloud.google.com/sql/docs/postgres/connect-run#connection-limits"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Con un tope de 100 conexiones por instancia, el pool es pequeño y se crea al primer uso."
+      },
+      "notas": "ESCENARIO: es una puerta con varios clientes a la vez y un aforo fijo de 100 conexiones. Primero: una instancia atiende hasta 1000 peticiones a la vez. Segundo: cada instancia puede abrir hasta 100 conexiones a una base de Cloud SQL. Tercero: por eso el pool es pequeño. Cuarto: créalo de forma perezosa y solo en las funciones que lo usan. El capítulo 5 explica la inicialización perezosa y la concurrencia. Versión antigua en una línea: la página Connect to Cloud SQL from Cloud Run functions aún recomienda un máximo de 1 conexión porque dice que cada instancia ejecuta una petición a la vez, regla que solo vale con concurrencia 1. DICCIONARIO: la página Connect to Cloud SQL from Cloud Run functions dice que se recomienda un pool con un máximo de 1 conexión porque Cloud Run functions limita las ejecuciones concurrentes a una por instancia. La página de comparación de Cloud Run functions dice hasta 1000 peticiones concurrentes por instancia y 1 en la primera generación. El tope de 100 conexiones sale de la página de Cloud Run. Esa página aún usa un conector de Serverless VPC Access para la IP privada. Enseñamos desde las páginas de Cloud Run. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/connect-functions#connection-limits , https://docs.cloud.google.com/run/docs/functions/comparison y https://docs.cloud.google.com/sql/docs/postgres/connect-run#connection-limits"
     },
     {
       "tipo": "concepto_visual",
@@ -377,36 +405,52 @@
       "notas": "ESCENARIO: tu red es un edificio y la base está en otro. Private Service Connect pone en tu edificio una puerta interior, con una dirección tuya, que lleva a la base del otro. Clic 1: creas el endpoint, una dirección interna asociada a una regla de reenvío que apunta a la instancia. Clic 2: das a Cloud Run salida hacia tu red. Clic 3: tu código usa el conector de lenguaje con el tipo de IP de PSC. Es la clave de la pregunta 361 del banco. DICCIONARIO: la documentación dice que Private Service Connect da conectividad privada a una instancia de Cloud SQL desde varias redes VPC de distintos grupos, equipos, proyectos u organizaciones. Los endpoints son direcciones IP internas asociadas a una regla de reenvío que referencia el service attachment de la instancia. En entornos serverless compatibles se admiten los conectores de lenguaje y las conexiones TCP directas por IP y puerto. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/about-private-service-connect y https://docs.cloud.google.com/sql/docs/postgres/connect-run"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c04-sql-psc-vs-psa",
       "subtema": "Comparación",
       "mas_alla": true,
       "titular": "Private services access sirve a una sola red y [[Private Service Connect]] a varias",
-      "encabezados": [
-        "Opción",
-        "Redes que llegan",
-        "Qué recordar"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Private services access",
-          {
-            "semaforo": "amarillo",
-            "texto": "Una VPC"
-          },
-          "El peering no es transitivo: una VPC extra no llega."
-        ],
-        [
-          "Private Service Connect",
-          {
-            "semaforo": "verde",
-            "texto": "Varias"
-          },
-          "Google lo recomienda por sus direcciones, escala y seguridad."
-        ]
-      ],
-      "notas": "ESCENARIO: private services access es una escalera de servicio que une dos edificios y nada más. Si hay un tercero, no puede usarla, porque el peering entre redes no se transmite de un edificio a otro. Fila 1: una sola VPC llega. Fila 2: con Private Service Connect varias redes y proyectos llegan, y Google lo recomienda. Esta lámina decide el banco 361 y refuerza el 117. DICCIONARIO: la documentación dice que Private Service Connect se recomienda sobre private services access porque ofrece mejor administración del espacio de IPs, escalabilidad y controles de seguridad. Dice también que private services access solo permite conexiones desde una red VPC y que, como el peering de VPC no es transitivo, una VPC adicional no accede a los recursos de Cloud SQL con la conexión de la VPC original. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/private-ip y https://docs.cloud.google.com/sql/docs/postgres/about-private-services-access"
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Private services access",
+              "color": "yellow",
+              "icono": "lan",
+              "ejemplo": "Une dos edificios y nada más",
+              "nodos": [
+                {
+                  "icono": "lan",
+                  "texto": "Una VPC"
+                },
+                {
+                  "icono": "link",
+                  "texto": "El peering no es transitivo: una VPC extra no llega"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Private Service Connect",
+              "color": "green",
+              "icono": "hub",
+              "ejemplo": "Varias redes y proyectos llegan",
+              "nodos": [
+                {
+                  "icono": "hub",
+                  "texto": "Varias redes"
+                },
+                {
+                  "icono": "verified",
+                  "texto": "Google lo recomienda por sus direcciones, escala y seguridad"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "Private Service Connect llega a varias redes y Google lo recomienda.",
+      "notas": "ESCENARIO: private services access es una escalera de servicio que une dos edificios y nada más. Si hay un tercero, no puede usarla, porque el peering entre redes no se transmite de un edificio a otro. Private services access: una sola VPC llega. Private Service Connect: con Private Service Connect varias redes y proyectos llegan, y Google lo recomienda. Esta lámina decide el banco 361 y refuerza el 117. DICCIONARIO: la documentación dice que Private Service Connect se recomienda sobre private services access porque ofrece mejor administración del espacio de IPs, escalabilidad y controles de seguridad. Dice también que private services access solo permite conexiones desde una red VPC y que, como el peering de VPC no es transitivo, una VPC adicional no accede a los recursos de Cloud SQL con la conexión de la VPC original. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/private-ip y https://docs.cloud.google.com/sql/docs/postgres/about-private-services-access"
     },
     {
       "tipo": "concepto_visual",
@@ -672,35 +716,44 @@
       "notas": "ESCENARIO: es una caja de fichas y otra de respuestas. Clic 1: la solicitud trae un lote en calls, y cada elemento es la lista de argumentos de una llamada. Clic 2: tu función devuelve replies, con tantos elementos como llamadas y en el mismo orden. Con remote_add, la ficha 1 y 2 devuelve 3 y la ficha 3 y 4 devuelve 7. La solicitud real trae además requestId, caller, sessionUser y userDefinedContext. DICCIONARIO: forma de la solicitud y la respuesta según la documentación de funciones remotas. Los valores son un ejemplo propio. La documentación dice que cada elemento de calls es un arreglo JSON con la lista de argumentos de una llamada y que replies debe tener el mismo tamaño. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions#input_format"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c04-bq-retries",
       "subtema": "Reintentos",
       "mas_alla": true,
       "titular": "BigQuery [[reintenta]] solo cinco códigos HTTP y nunca guarda el resultado en caché",
-      "encabezados": [
-        "Tema",
-        "Qué hace BigQuery"
+      "tarjetas": [
+        {
+          "etiqueta": "408, 429, 500, 503, 504",
+          "titulo": "Códigos que reintenta",
+          "detalle": "BigQuery reintenta solo estos cinco códigos HTTP.",
+          "icono": "replay",
+          "color": "green"
+        },
+        {
+          "etiqueta": "20 intentos",
+          "titulo": "Reintentos máximos",
+          "detalle": "Tope de reintentos.",
+          "icono": "history"
+        },
+        {
+          "etiqueta": "Nunca en caché",
+          "titulo": "Caché del resultado",
+          "detalle": "Nunca, se asume no determinista.",
+          "icono": "close",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Límite de filas",
+          "titulo": "Filas por solicitud",
+          "detalle": "Las limita max_batching_rows.",
+          "icono": "table_chart"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Códigos que reintenta",
-          "408, 429, 500, 503 y 504."
-        ],
-        [
-          "Reintentos máximos",
-          "20 intentos."
-        ],
-        [
-          "Caché del resultado",
-          "Nunca, se asume no determinista."
-        ],
-        [
-          "Filas por solicitud",
-          "Las limita max_batching_rows."
-        ]
-      ],
-      "notas": "ESCENARIO: BigQuery es un cliente insistente pero con criterio: reintenta solo cuando el fallo parece pasajero. Fila 1: los cinco códigos. Fila 2: el tope de intentos. Fila 3: como tu función podría devolver otro valor la próxima vez, el resultado nunca se guarda en caché. Fila 4: con max_batching_rows controlas cuántas filas manda en cada llamada. DICCIONARIO: la documentación dice que BigQuery reintenta cuando el código HTTP es 408, 429, 500, 503 o 504 hasta un límite interno y que el valor de retorno siempre se asume no determinista, por lo que el resultado de la consulta no se guarda en caché. Las cuotas indican un máximo de 20 reintentos. Fuentes: https://docs.cloud.google.com/bigquery/docs/remote-functions#input_format y https://docs.cloud.google.com/bigquery/quotas#remote_function_limits"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "BigQuery reintenta solo cinco códigos HTTP y nunca guarda el resultado en caché."
+      },
+      "notas": "ESCENARIO: BigQuery es un cliente insistente pero con criterio: reintenta solo cuando el fallo parece pasajero. Primero: los cinco códigos. Segundo: el tope de intentos. Tercero: como tu función podría devolver otro valor la próxima vez, el resultado nunca se guarda en caché. Cuarto: con max_batching_rows controlas cuántas filas manda en cada llamada. DICCIONARIO: la documentación dice que BigQuery reintenta cuando el código HTTP es 408, 429, 500, 503 o 504 hasta un límite interno y que el valor de retorno siempre se asume no determinista, por lo que el resultado de la consulta no se guarda en caché. Las cuotas indican un máximo de 20 reintentos. Fuentes: https://docs.cloud.google.com/bigquery/docs/remote-functions#input_format y https://docs.cloud.google.com/bigquery/quotas#remote_function_limits"
     },
     {
       "tipo": "kpi_heroe",

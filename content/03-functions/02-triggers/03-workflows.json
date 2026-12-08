@@ -191,35 +191,36 @@
       "notas": "ESCENARIO: es la partitura del director. Cada paso dice a quién llamar y cómo. Clic 1: un paso tiene un nombre y una llamada, aquí http.get. Clic 2: los argumentos, la dirección de la función y un parámetro de consulta. Clic 3: el bloque auth con type OIDC, sin él la función no sabe quién llama. Clic 4: el segundo paso usa http.post. La misma definición puede escribirse en JSON. Las funciones fn-a y fn-b y el parámetro dato son nombres genéricos de ejemplo. La URL es la forma del ejemplo oficial, con el proyecto como marcador. DICCIONARIO: la página oficial muestra el paso con call http.get, args url y query, y auth con type OIDC, en YAML y en JSON. El parámetro audience es opcional, por defecto vale lo mismo que url. Si la url tiene rutas extra después de la raíz de la función, audience debe ser la URL raíz. Curso, el flujo de ejemplo llama a cfn1 con GET y a cfn2 con POST y pasa el resultado del primero al segundo. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c02-workflow-http-calls",
       "subtema": "Llamadas HTTP",
       "mas_alla": true,
       "titular": "Workflows llama a una función por [[HTTP]], con atajos para los métodos comunes",
-      "encabezados": [
-        "Llamada",
-        "Qué hace",
-        "Ejemplo"
+      "tarjetas": [
+        {
+          "etiqueta": "Atajo común",
+          "titulo": "http.get",
+          "detalle": "Pide datos con GET. Ejemplo: fn-a.",
+          "icono": "download"
+        },
+        {
+          "etiqueta": "Atajo común",
+          "titulo": "http.post",
+          "detalle": "Envía datos con POST. Ejemplo: fn-b.",
+          "icono": "upload"
+        },
+        {
+          "etiqueta": "Cualquier método",
+          "titulo": "http.request",
+          "detalle": "Cualquier método, indicado en method. Ejemplo: una llamada con DELETE.",
+          "icono": "tune"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "http.get",
-          "Pide datos con GET",
-          "fn-a"
-        ],
-        [
-          "http.post",
-          "Envía datos con POST",
-          "fn-b"
-        ],
-        [
-          "http.request",
-          "Cualquier método, indicado en method",
-          "Una llamada con DELETE"
-        ]
-      ],
-      "notas": "ESCENARIO: son tres botones del mando del director. Los dos primeros son atajos para lo más común y el tercero sirve para cualquier otro método. Las filas entran solas. Una función se invoca como cualquier servicio, con una petición HTTP. DICCIONARIO: cita oficial, The most common HTTP request methods have a call shortcut (such as http.get and http.post), but you can make any type of HTTP request by setting the call field to http.request and specifying the type of request using the method field. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Los atajos cubren los métodos comunes y http.request cubre cualquier otro."
+      },
+      "notas": "ESCENARIO: son tres botones del mando del director. Los dos primeros son atajos para lo más común y el tercero sirve para cualquier otro método. Las tarjetas entran solas. Una función se invoca como cualquier servicio, con una petición HTTP. DICCIONARIO: cita oficial, The most common HTTP request methods have a call shortcut (such as http.get and http.post), but you can make any type of HTTP request by setting the call field to http.request and specifying the type of request using the method field. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
     },
     {
       "tipo": "prediccion",
@@ -401,39 +402,59 @@
       "notas": "ESCENARIO: son las tres medidas de una llamada de teléfono del director. Cuánto espera sin respuesta, cuánto como máximo y cuánta información cabe. Cada tarjeta entra con un clic. Para tareas que duran más, el flujo puede esperar hasta un año, pero no con un solo paso síncrono. DICCIONARIO: cita oficial, synchronous HTTP requests (http.get, http.post, http.request) in Workflows default to a 5-minute (300 seconds) timeout, support a maximum timeout of 30 minutes (1,800 seconds), and allow a 2 MB maximum response size (subject to the 512 KB variable memory limit if stored in variables). Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c02-workflow-vs-trigger",
       "subtema": "Comparar",
       "titular": "Un [[disparador]] despierta una función y un flujo dirige varias en orden",
-      "encabezados": [
-        "Aspecto",
-        "Disparador",
-        "Workflows"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Qué hace",
-          "Despierta una función",
-          "Ejecuta pasos en orden"
-        ],
-        [
-          "Memoria",
-          "Cada invocación es aparte",
-          "Guarda estado entre pasos"
-        ],
-        [
-          "Espera",
-          "No espera nada",
-          "Puede esperar hasta un año"
-        ],
-        [
-          "Ejemplo",
-          "Un archivo nuevo despierta una función",
-          "Dos funciones, una tras otra"
-        ]
-      ],
-      "notas": "ESCENARIO: el disparador es un aviso y el flujo es el director. El aviso solo informa que algo pasó. El director decide el orden de una secuencia entera. Las filas entran solas. Ambos se combinan, un disparador de eventos puede incluso iniciar un flujo, aunque esa unión se ve en el módulo 02. DICCIONARIO: citas oficiales de Workflows, executes services in an order that you define y can hold state, retry, poll, or wait for up to a year. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Disparador",
+              "icono": "notifications",
+              "color": "yellow",
+              "nodos": [
+                {
+                  "icono": "bolt",
+                  "texto": "Despierta una función"
+                },
+                {
+                  "icono": "autorenew",
+                  "texto": "Cada invocación es aparte"
+                },
+                {
+                  "icono": "visibility_off",
+                  "texto": "No espera nada"
+                }
+              ],
+              "ejemplo": "Un archivo nuevo despierta una función"
+            },
+            {
+              "etiqueta": "Workflows",
+              "icono": "account_tree",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "format_list_numbered",
+                  "texto": "Ejecuta pasos en orden"
+                },
+                {
+                  "icono": "memory",
+                  "texto": "Guarda estado entre pasos"
+                },
+                {
+                  "icono": "hourglass_empty",
+                  "texto": "Puede esperar hasta un año"
+                }
+              ],
+              "ejemplo": "Dos funciones, una tras otra"
+            }
+          ]
+        }
+      },
+      "hallazgo": "el disparador avisa que algo pasó y el flujo decide el orden de toda la secuencia.",
+      "notas": "ESCENARIO: el disparador es un aviso y el flujo es el director. El aviso solo informa que algo pasó. El director decide el orden de una secuencia entera. Los nodos entran solos. Ambos se combinan, un disparador de eventos puede incluso iniciar un flujo, aunque esa unión se ve en el módulo 02. DICCIONARIO: citas oficiales de Workflows, executes services in an order that you define y can hold state, retry, poll, or wait for up to a year. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
     },
     {
       "tipo": "anatomia_pregunta",

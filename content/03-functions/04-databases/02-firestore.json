@@ -131,34 +131,39 @@
       "notas": "ESCENARIO: recuerda el cuaderno que suena. Imagina una app que guarda cada pedido como un documento. Cuando aparece uno nuevo, el cuaderno suena y despierta a tu función, sin que nadie la llame. Clic 1: tu app crea el documento. Clic 2: Firestore avisa que hubo un cambio. Clic 3: Eventarc entrega el evento created a la función. El ejemplo es genérico. Eventarc ya lo conoces del capítulo 2 y del módulo 02. DICCIONARIO: Firestore se integra con Cloud Run functions mediante Eventarc. La función recibe eventos cuando un documento se crea, actualiza o borra. La documentación del flujo: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c04-firestore-events",
       "subtema": "Eventos",
       "titular": "Firestore ofrece [[cuatro eventos]]: created, updated, deleted y written",
-      "encabezados": [
-        "Evento",
-        "Cuándo se dispara"
+      "tarjetas": [
+        {
+          "etiqueta": "El de siempre",
+          "titulo": "created",
+          "detalle": "Un documento se escribe por primera vez.",
+          "icono": "cloud_upload",
+          "color": "verde"
+        },
+        {
+          "titulo": "updated",
+          "detalle": "Un documento que ya existía cambia algún valor.",
+          "icono": "sync"
+        },
+        {
+          "titulo": "deleted",
+          "detalle": "Se borra un documento que tenía datos.",
+          "icono": "storage"
+        },
+        {
+          "titulo": "written",
+          "detalle": "Se crea, se actualiza o se borra.",
+          "icono": "description"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "created (el de siempre)",
-          "Un documento se escribe por primera vez."
-        ],
-        [
-          "updated",
-          "Un documento que ya existía cambia algún valor."
-        ],
-        [
-          "deleted",
-          "Se borra un documento que tenía datos."
-        ],
-        [
-          "written",
-          "Se crea, se actualiza o se borra."
-        ]
-      ],
-      "notas": "ESCENARIO: en el cuaderno, created suena al escribir una página nueva, updated al cambiar una página, deleted al arrancarla y written suena en los tres casos. Cada fila es un evento. Para elegir, pregúntate qué cambio te interesa y escoge el más estrecho. created es el valor por defecto. Cada tipo también tiene una variante withAuthContext que suma información de autenticación. DICCIONARIO: los tipos completos son google.cloud.firestore.document.v1.created, updated, deleted y written. El curso dice que se pasan con la opción de filtro de eventos al desplegar. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions#event_types"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Escoge el evento más estrecho que cubra el cambio que te interesa."
+      },
+      "notas": "ESCENARIO: en el cuaderno, created suena al escribir una página nueva, updated al cambiar una página, deleted al arrancarla y written suena en los tres casos. Cada tarjeta es un evento. Para elegir, pregúntate qué cambio te interesa y escoge el más estrecho. created es el valor por defecto. Cada tipo también tiene una variante withAuthContext que suma información de autenticación. DICCIONARIO: los tipos completos son google.cloud.firestore.document.v1.created, updated, deleted y written. El curso dice que se pasan con la opción de filtro de eventos al desplegar. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions#event_types"
     },
     {
       "tipo": "prediccion",
@@ -181,51 +186,45 @@
       "notas": "ESCENARIO: elige el aviso más estrecho. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Si eliges written, tu función despertaría también cuando cambie o desaparezca un pedido. DICCIONARIO: created se dispara cuando un documento se escribe por primera vez. written se dispara con creación, actualización o borrado. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions#event_types"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c04-firestore-path",
       "subtema": "Ruta del documento",
       "titular": "El [[patrón de ruta]] debe apuntar a documentos y no lleva barra final",
-      "encabezados": [
-        "Resultado",
-        "Qué ocurre",
-        "Patrón"
+      "tarjetas": [
+        {
+          "etiqueta": "Válido",
+          "titulo": "users/{username}",
+          "detalle": "Vigila todos los documentos de users.",
+          "icono": "dataset",
+          "color": "verde"
+        },
+        {
+          "etiqueta": "Válido",
+          "titulo": "users/{user=**}",
+          "detalle": "Suma los documentos de las subcolecciones.",
+          "icono": "account_tree",
+          "color": "verde"
+        },
+        {
+          "etiqueta": "Inválido",
+          "titulo": "users/{username}/addresses",
+          "detalle": "Apunta a una subcolección y no a un documento.",
+          "icono": "folder",
+          "color": "rojo"
+        },
+        {
+          "etiqueta": "Inválido",
+          "titulo": "users/{username}/",
+          "detalle": "La ruta no puede terminar en barra.",
+          "icono": "link",
+          "color": "rojo"
+        }
       ],
-      "col_destacada": 2,
-      "filas": [
-        [
-          {
-            "semaforo": "verde",
-            "texto": "Válido"
-          },
-          "Vigila todos los documentos de users.",
-          "users/{username}"
-        ],
-        [
-          {
-            "semaforo": "verde",
-            "texto": "Válido"
-          },
-          "Suma los documentos de las subcolecciones.",
-          "users/{user=**}"
-        ],
-        [
-          {
-            "semaforo": "rojo",
-            "texto": "Inválido"
-          },
-          "Apunta a una subcolección y no a un documento.",
-          "users/{username}/addresses"
-        ],
-        [
-          {
-            "semaforo": "rojo",
-            "texto": "Inválido"
-          },
-          "La ruta no puede terminar en barra.",
-          "users/{username}/"
-        ]
-      ],
-      "notas": "ESCENARIO: la ruta es la dirección de la página en el cuaderno. Las llaves son comodines: {username} acepta cualquier valor en ese tramo. Fila 1: vigila cada documento de users. Fila 2: el doble asterisco suma también las subcolecciones. Fila 3: addresses es una subcolección y no un documento, por eso no vale. Fila 4: el curso avisa que no debe haber una barra al final. DICCIONARIO: el disparador se define a nivel de documento. No puedes crear un disparador que reaccione a un campo concreto ni a una colección como tal. La documentación usa estos mismos ejemplos de rutas y el curso añade la regla de la barra final. En el laboratorio verás customers/{name}. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions#event_types"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El patrón de ruta debe apuntar a documentos y no lleva barra final."
+      },
+      "notas": "ESCENARIO: la ruta es la dirección de la página en el cuaderno. Las llaves son comodines: {username} acepta cualquier valor en ese tramo. Tarjeta 1: vigila cada documento de users. Tarjeta 2: el doble asterisco suma también las subcolecciones. Tarjeta 3: addresses es una subcolección y no un documento, por eso no vale. Tarjeta 4: el curso avisa que no debe haber una barra al final. DICCIONARIO: el disparador se define a nivel de documento. No puedes crear un disparador que reaccione a un campo concreto ni a una colección como tal. La documentación usa estos mismos ejemplos de rutas y el curso añade la regla de la barra final. En el laboratorio verás customers/{name}. Fuente: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions#event_types"
     },
     {
       "tipo": "tarjetas",
@@ -478,39 +477,53 @@
       "notas": "ESCENARIO: el timbre debe estar en el mismo edificio que el cuaderno. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que, para evitar problemas de rendimiento y de residencia de datos, la ubicación debe coincidir con la del servicio de Google Cloud que genera los eventos. Fuente: https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents"
     },
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c04-firestore-trigger-flags",
       "subtema": "Opciones del disparador",
       "mas_alla": true,
       "titular": "Cinco opciones del comando definen qué evento llama a cuál función",
-      "encabezados": [
-        "Dato",
-        "Opción y qué indica"
+      "tarjetas": [
+        {
+          "etiqueta": "--location",
+          "titulo": "Ubicación",
+          "detalle": "Dónde vive el disparador, igual que la base.",
+          "icono": "language",
+          "color": "azul"
+        },
+        {
+          "etiqueta": "--destination-run-service",
+          "titulo": "Destino",
+          "detalle": "La función que recibe el evento.",
+          "icono": "send",
+          "color": "azul"
+        },
+        {
+          "etiqueta": "--event-filters con type",
+          "titulo": "Evento",
+          "detalle": "El evento de Firestore.",
+          "icono": "bolt",
+          "color": "azul"
+        },
+        {
+          "etiqueta": "--event-filters con database",
+          "titulo": "Base",
+          "detalle": "La base que vigilas.",
+          "icono": "database",
+          "color": "azul"
+        },
+        {
+          "etiqueta": "--service-account",
+          "titulo": "Cuenta",
+          "detalle": "Con la que el disparador invoca la función.",
+          "icono": "manage_accounts",
+          "color": "azul"
+        }
       ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Ubicación",
-          "--location: dónde vive el disparador, igual que la base."
-        ],
-        [
-          "Destino",
-          "--destination-run-service: la función que recibe el evento."
-        ],
-        [
-          "Evento",
-          "--event-filters con type: el evento de Firestore."
-        ],
-        [
-          "Base",
-          "--event-filters con database: la base que vigilas."
-        ],
-        [
-          "Cuenta",
-          "--service-account: con la que el disparador invoca la función."
-        ]
-      ],
-      "notas": "ESCENARIO: piensa en un formulario con cinco casillas para el timbre. Fila 1: dónde está. Fila 2: a quién avisa. Fila 3: con qué tipo de anotación suena. Fila 4: de qué cuaderno. Fila 5: con qué credencial entra a la función. El comando también lleva el formato de los datos, application/protobuf, y el patrón de ruta, document=users/{username}. DICCIONARIO: las opciones salen del comando de la página de disparadores de Firestore. La referencia de gcloud para eventarc triggers create describe el patrón de ruta solo para eventos de Cloud Audit Logs, mientras que la página de Firestore lo usa con document=. Mostramos el comando de la página de Firestore tal como está. Fuentes: https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents y https://docs.cloud.google.com/sdk/gcloud/reference/eventarc/triggers/create"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cinco opciones definen qué evento llama a cuál función."
+      },
+      "notas": "ESCENARIO: piensa en un formulario con cinco casillas para el timbre. Tarjeta 1: dónde está. Tarjeta 2: a quién avisa. Tarjeta 3: con qué tipo de anotación suena. Tarjeta 4: de qué cuaderno. Tarjeta 5: con qué credencial entra a la función. El comando también lleva el formato de los datos, application/protobuf, y el patrón de ruta, document=users/{username}. DICCIONARIO: las opciones salen del comando de la página de disparadores de Firestore. La referencia de gcloud para eventarc triggers create describe el patrón de ruta solo para eventos de Cloud Audit Logs, mientras que la página de Firestore lo usa con document=. Mostramos el comando de la página de Firestore tal como está. Fuentes: https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents y https://docs.cloud.google.com/sdk/gcloud/reference/eventarc/triggers/create"
     },
     {
       "tipo": "ordena_pasos",
@@ -555,30 +568,52 @@
       "notas": "ESCENARIO: es armar el timbre en el orden correcto. Primero existe el cuaderno, luego la función, luego el timbre que los une. Después pruebas escribiendo una página y miras el registro. Antes del clic, intenta ordenarlos en voz alta. Cada clic pone el número de un paso sobre su tarjeta. La base va primero porque la documentación pide crearla antes de desplegar. Desplegar va antes del disparador porque este apunta a la función. DICCIONARIO: orden según la documentación de disparadores de Firestore. Antes de desplegar debes crear la base. Con la CLI debes desplegar y después crear el disparador. Agregar un documento a la colección crea un documento nuevo y dispara la función, y en la pestaña Logs de Observability buscas el texto de la función. Fuentes: https://docs.cloud.google.com/firestore/native/docs/extend-with-cloud-run-functions y https://docs.cloud.google.com/run/docs/triggering/trigger-functions-with-firestore-documents"
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c04-datastore-mode",
       "subtema": "Modo Datastore",
       "mas_alla": true,
       "titular": "Firestore en modo [[Datastore]] ya tiene disparadores con eventos entity",
-      "encabezados": [
-        "Modo",
-        "Eventos",
-        "Dato que cambia"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Native",
-          "google.cloud.firestore.document.v1.*",
-          "Documento"
-        ],
-        [
-          "Datastore",
-          "google.cloud.datastore.entity.v1.*",
-          "Entidad"
-        ]
-      ],
-      "notas": "ESCENARIO: son dos cuadernos con otro nombre para la página: en modo Native se llama documento y en modo Datastore se llama entidad. Fila 1: los eventos que usas en este capítulo. Fila 2: la familia equivalente para el modo Datastore, con created, updated, deleted y written. El curso decía que los disparadores solo existían para el modo Native, la documentación actual ya cubre los dos. DICCIONARIO: Eventarc admite disparadores de Firestore en modo Datastore para crear manejadores de Cloud Run functions, por ejemplo google.cloud.datastore.entity.v1.created, que se dispara cuando una entidad se escribe por primera vez. Fuente: https://docs.cloud.google.com/datastore/docs/extend-with-functions-2nd-gen"
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Modo Native",
+              "color": "blue",
+              "icono": "description",
+              "ejemplo": "google.cloud.firestore.document.v1.*",
+              "nodos": [
+                {
+                  "icono": "dataset",
+                  "texto": "Eventos de este capítulo"
+                },
+                {
+                  "icono": "description",
+                  "texto": "Dato que cambia: documento"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Modo Datastore",
+              "color": "green",
+              "icono": "database",
+              "ejemplo": "google.cloud.datastore.entity.v1.*",
+              "nodos": [
+                {
+                  "icono": "dataset",
+                  "texto": "Familia equivalente"
+                },
+                {
+                  "icono": "database",
+                  "texto": "Dato que cambia: entidad"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "Firestore en modo Datastore ya tiene disparadores con eventos entity.",
+      "notas": "ESCENARIO: son dos cuadernos con otro nombre para la página: en modo Native se llama documento y en modo Datastore se llama entidad. Tarjeta 1: los eventos que usas en este capítulo. Tarjeta 2: la familia equivalente para el modo Datastore, con created, updated, deleted y written. El curso decía que los disparadores solo existían para el modo Native, la documentación actual ya cubre los dos. DICCIONARIO: Eventarc admite disparadores de Firestore en modo Datastore para crear manejadores de Cloud Run functions, por ejemplo google.cloud.datastore.entity.v1.created, que se dispara cuando una entidad se escribe por primera vez. Fuente: https://docs.cloud.google.com/datastore/docs/extend-with-functions-2nd-gen"
     },
     {
       "tipo": "tarjetas",
