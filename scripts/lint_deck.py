@@ -425,8 +425,19 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
         cleaned = bd.URL_RE.sub(" ", "\n".join(chunks)).lower()
         return {w for w in CONTENT_WORD_RE.findall(cleaned) if w not in SPANISH_STOPWORDS}
 
+    meta = bd.load_json(deck_dir / "deck.json")
+    manual_titles = {c.get("titulo") for c in meta.get("capitulos", []) if c.get("editado_en_powerpoint")}
+
     for idx, (lam, origin) in enumerate(zip(spec["laminas"], origins)):
         where = _slide_where(deck_dir.name, origin, lam, by_indice.get(idx))
+        if origin.get("capitulo") not in manual_titles:
+            vis = lam.get("visual")
+            if isinstance(vis, dict) and isinstance(vis.get("comparador"), dict):
+                for i, pan in enumerate(vis["comparador"].get("paneles") or [], 1):
+                    if isinstance(pan, dict) and isinstance(pan.get("pasos"), list) and pan["pasos"]:
+                        errors.append(
+                            f"{where}: comparador panel {i} usa 'pasos' (filas de texto que parecen tabla de Excel). Usa 'nodos' con íconos y flechas"
+                        )
         visible = bd.visible_text(lam)
         non_code_parts = _non_code_visible_strings(lam)
         prior_conceptual_text = "\n".join(prior_conceptual_chunks)
