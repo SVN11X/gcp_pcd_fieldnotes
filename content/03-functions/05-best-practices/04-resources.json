@@ -26,45 +26,48 @@
   ],
   "laminas": [
     {
-      "tipo": "tabla",
+      "tipo": "tarjetas",
       "id": "c05-knobs",
       "subtema": "Ajustes",
       "caso": true,
       "titular": "Cada problema de recursos tiene su [[ajuste]] en el despliegue",
-      "encabezados": [
-        "Problema",
-        "Ajuste",
-        "Bandera"
+      "tarjetas": [
+        {
+          "etiqueta": "--memory",
+          "titulo": "Se queda sin memoria",
+          "detalle": "Ajuste: más memoria.",
+          "icono": "memory"
+        },
+        {
+          "etiqueta": "--timeout",
+          "titulo": "Se corta antes de acabar",
+          "detalle": "Ajuste: timeout mayor.",
+          "icono": "timer"
+        },
+        {
+          "etiqueta": "--concurrency",
+          "titulo": "Muchas peticiones a la vez",
+          "detalle": "Ajuste: concurrencia.",
+          "icono": "groups"
+        },
+        {
+          "etiqueta": "--min-instances",
+          "titulo": "Las primeras son lentas",
+          "detalle": "Ajuste: instancias mínimas.",
+          "icono": "rocket_launch"
+        },
+        {
+          "etiqueta": "--max-instances",
+          "titulo": "La base de datos sufre",
+          "detalle": "Ajuste: instancias máximas.",
+          "icono": "database"
+        }
       ],
-      "col_destacada": 1,
-      "filas": [
-        [
-          "Se queda sin memoria",
-          "Más memoria",
-          "--memory"
-        ],
-        [
-          "Se corta antes de acabar",
-          "Timeout mayor",
-          "--timeout"
-        ],
-        [
-          "Muchas peticiones a la vez",
-          "Concurrencia",
-          "--concurrency"
-        ],
-        [
-          "Las primeras son lentas",
-          "Instancias mínimas",
-          "--min-instances"
-        ],
-        [
-          "La base de datos sufre",
-          "Instancias máximas",
-          "--max-instances"
-        ]
-      ],
-      "notas": "ESCENARIO: es la caja de herramientas del bloque. Cada problema tiene una llave. Las filas entran solas, léelas de izquierda a derecha. En Boletería, vender usa más de una el día de ventas. El curso nombra las banderas memory y timeout con gcloud functions deploy y la concurrencia a través del servicio de Cloud Run. Hoy gcloud functions deploy tiene su propia bandera --concurrency. DICCIONARIO: referencia oficial de las banderas, --min-instances Sets the minimum number of instances for the function. This is helpful for reducing cold start times. Defaults to zero. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy Concurrency: Set the maximum number of concurrent requests allowed per container instance. Leave concurrency unspecified to receive the server default value. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cada problema de recursos tiene su bandera de ajuste en el despliegue."
+      },
+      "notas": "ESCENARIO: es la caja de herramientas del bloque. Cada problema tiene una llave. Las tarjetas entran solas. En Boletería, vender usa más de una el día de ventas. El curso nombra las banderas memory y timeout con gcloud functions deploy y la concurrencia a través del servicio de Cloud Run. Hoy gcloud functions deploy tiene su propia bandera --concurrency. DICCIONARIO: referencia oficial de las banderas, --min-instances Sets the minimum number of instances for the function. This is helpful for reducing cold start times. Defaults to zero. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy Concurrency: Set the maximum number of concurrent requests allowed per container instance. Leave concurrency unspecified to receive the server default value. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy"
     },
     {
       "tipo": "tarjetas",
@@ -101,35 +104,60 @@
       "notas": "ESCENARIO: es una mochila. Más memoria es una mochila más grande y, en las funciones, también te da más procesador. El timeout es el tiempo que aceptas esperar a que termine. Ponlo un poco por encima de lo que tarda normalmente. Las tarjetas entran solas. DICCIONARIO: citas oficiales, By default, a new function is limited to 256MB of memory. y By default, a new function's available CPUs is determined based on its memory value. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy To prevent timeouts, set a timeout higher than your expected execution time. https://docs.cloud.google.com/run/docs/configuring/request-timeout El curso dice que la memoria que eliges se corresponde con una cantidad de CPU, que es cierto para gcloud functions deploy. En gcloud run deploy, CPU y memoria son banderas separadas."
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c05-defaults",
       "subtema": "Valores por defecto",
       "mas_alla": true,
       "titular": "Los valores por defecto cambian entre [[gcloud functions]] y Cloud Run",
-      "encabezados": [
-        "Ajuste",
-        "gcloud functions deploy",
-        "Cloud Run"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Memoria",
-          "256 MB",
-          "512 MiB"
-        ],
-        [
-          "CPU",
-          "Según la memoria",
-          "1 procesador virtual"
-        ],
-        [
-          "Timeout",
-          "60 segundos",
-          "300 segundos"
-        ]
-      ],
-      "notas": "ESCENARIO: la referencia de gcloud functions deploy no distingue la generación en estos valores. El mismo producto tiene dos puertas de entrada con ajustes de fábrica distintos. Si no conoces la puerta, no sabes qué valor tienes. Las filas entran solas. DICCIONARIO: gcloud functions deploy, By default, a new function is limited to 256MB of memory. y Defaults to original value for existing function or 60 seconds for new functions. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy Cloud Run, 1 by default y 512 MiB by default https://docs.cloud.google.com/run/docs/container-contract y The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds). https://docs.cloud.google.com/run/docs/configuring/request-timeout Las funciones de eventos creadas con la API v2 llegan hasta 9 minutos, https://docs.cloud.google.com/run/docs/functions/comparison"
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "gcloud functions deploy",
+              "color": "blue",
+              "icono": "terminal",
+              "ejemplo": "Valores de fábrica de gcloud",
+              "nodos": [
+                {
+                  "icono": "memory",
+                  "texto": "Memoria: 256 MB"
+                },
+                {
+                  "icono": "speed",
+                  "texto": "CPU: según la memoria"
+                },
+                {
+                  "icono": "timer",
+                  "texto": "Timeout: 60 segundos"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Cloud Run",
+              "color": "green",
+              "icono": "cloud",
+              "ejemplo": "Valores de fábrica de Cloud Run",
+              "nodos": [
+                {
+                  "icono": "memory",
+                  "texto": "Memoria: 512 MiB"
+                },
+                {
+                  "icono": "speed",
+                  "texto": "CPU: 1 procesador virtual"
+                },
+                {
+                  "icono": "timer",
+                  "texto": "Timeout: 300 segundos"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "el mismo producto tiene dos puertas de entrada con ajustes de fábrica distintos.",
+      "notas": "ESCENARIO: la referencia de gcloud functions deploy no distingue la generación en estos valores. El mismo producto tiene dos puertas de entrada con ajustes de fábrica distintos. Si no conoces la puerta, no sabes qué valor tienes. Los paneles entran solos. DICCIONARIO: gcloud functions deploy, By default, a new function is limited to 256MB of memory. y Defaults to original value for existing function or 60 seconds for new functions. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy Cloud Run, 1 by default y 512 MiB by default https://docs.cloud.google.com/run/docs/container-contract y The timeout is set by default to 5 minutes (300 seconds) and can be extended up to 60 minutes (3600 seconds). https://docs.cloud.google.com/run/docs/configuring/request-timeout Las funciones de eventos creadas con la API v2 llegan hasta 9 minutos, https://docs.cloud.google.com/run/docs/functions/comparison"
     },
     {
       "tipo": "prediccion",
@@ -211,33 +239,60 @@
       "notas": "ESCENARIO: recuerda la caja de supermercado del capítulo 1. Si dos clientes pagan a la vez y la caja mezcla sus cuentas, el total sale mal. Un bloqueo, o lock, hace que solo una petición toque el contador a la vez. Primero deja que busquen. Clic 1: marca el contador compartido. Clic 2: lo protege con un candado. DICCIONARIO: cita oficial, If you use mutable global variables in a service that serves multiple requests at the same time, make sure to use locks or mutexes to prevent race conditions. https://docs.cloud.google.com/run/docs/tips/general El curso dice que con concurrencia tu código debe ser seguro, porque Cloud Run functions no aísla las peticiones. Un contador en memoria vale solo para esa instancia, así que es un ejemplo de la técnica y no un diseño de numeración real. Las dos primeras líneas del arreglo van arriba del archivo, junto a la variable global. El return va dentro del with, así el número que devuelves es el que sumó esta petición."
     },
     {
-      "tipo": "tabla",
+      "tipo": "concepto_visual",
       "id": "c05-floor-ceiling",
       "subtema": "Suelo y techo",
       "mas_alla": true,
       "titular": "Las instancias mínimas son el [[suelo]] y las máximas son el [[techo]]",
-      "encabezados": [
-        "Ajuste",
-        "Qué fija",
-        "Para qué",
-        "Por defecto"
-      ],
-      "col_destacada": 0,
-      "filas": [
-        [
-          "Mínimas",
-          "El suelo",
-          "Menos arranques y latencia",
-          "Cero"
-        ],
-        [
-          "Máximas",
-          "El techo",
-          "Costo y proteger la base",
-          "100 por revisión"
-        ]
-      ],
-      "notas": "ESCENARIO: un edificio con un piso mínimo de luces encendidas y un tope de personas en el ascensor. Las filas entran solas. DICCIONARIO: mínimas, Defaults to zero. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy máximas, By default, Cloud Run sets 100 instances for each revision. https://docs.cloud.google.com/run/docs/configuring/max-instances El 100 es el valor de Cloud Run. Cada función escala por su cuenta y tiene su propia configuración, como dice el curso."
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Mínimas",
+              "color": "green",
+              "icono": "layers",
+              "ejemplo": "Piso mínimo de luces encendidas",
+              "nodos": [
+                {
+                  "icono": "layers",
+                  "texto": "Fija el suelo"
+                },
+                {
+                  "icono": "speed",
+                  "texto": "Menos arranques y latencia"
+                },
+                {
+                  "icono": "close",
+                  "texto": "Por defecto: cero"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Máximas",
+              "color": "yellow",
+              "icono": "stacks",
+              "ejemplo": "Tope de personas en el ascensor",
+              "nodos": [
+                {
+                  "icono": "stacks",
+                  "texto": "Fija el techo"
+                },
+                {
+                  "icono": "payments",
+                  "texto": "Costo y proteger la base"
+                },
+                {
+                  "icono": "view_agenda",
+                  "texto": "Por defecto: 100 por revisión"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "el suelo reduce arranques y el techo cuida el costo y la base.",
+      "notas": "ESCENARIO: un edificio con un piso mínimo de luces encendidas y un tope de personas en el ascensor. Los paneles entran solos. DICCIONARIO: mínimas, Defaults to zero. https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy máximas, By default, Cloud Run sets 100 instances for each revision. https://docs.cloud.google.com/run/docs/configuring/max-instances El 100 es el valor de Cloud Run. Cada función escala por su cuenta y tiene su propia configuración, como dice el curso."
     },
     {
       "tipo": "prediccion",
