@@ -205,10 +205,27 @@ def _draw_comparador(gl: Any, d: Any, deck: Any, slide: Any, x: float, y: float,
         pw = min(cw - 0.82, d.pill_width(tag, 10.5, pad=0.14))
         out.append(d.pill(slide, cx + 0.62, cy + 0.19, tag, bf, bfg, w=pw, h=0.30, size=10.5, label_name=f"Visual cmp pill {idx + 1}"))
         steps = pan.get("pasos") or []
+        nodes = (pan.get("nodos") or [])[:4]
         ex = str(pan.get("ejemplo") or "")
         body_y = cy + 0.60
         body_h = ch - (1.28 if ex else 0.72)
-        if steps:
+        if len(nodes) >= 2:
+            n_nd = len(nodes)
+            slot = (cw - 0.36) / n_nd
+            cap_h = 0.50
+            isize = min(0.78, max(0.56, body_h - cap_h - 0.30))
+            flow_h = isize + 0.08 + cap_h
+            iy = body_y + max(0.0, (body_h - flow_h) / 2)
+            ncx = [cx + 0.18 + slot * (ni + 0.5) for ni in range(n_nd)]
+            for ni, nd in enumerate(nodes):
+                out += deck.symbol(slide, nd.get("icono", "circle"), ncx[ni] - isize / 2, iy, isize, col, label=f"Visual cmp node chip {idx + 1}.{ni + 1}")
+                out.append(d.text(slide, ncx[ni] - slot / 2 + 0.04, iy + isize + 0.08, slot - 0.08, cap_h, str(nd.get("texto", "")), 12.0, d.C["text_primary"], "medium", PP_ALIGN.CENTER, MSO_ANCHOR.TOP, label=f"Visual cmp node text {idx + 1}.{ni + 1}"))
+                # Arrows only for a real sequence. Parallel traits joined by arrows would read as steps.
+                if pan.get("secuencia") and ni < n_nd - 1:
+                    ax1 = ncx[ni] + isize / 2 + 0.08
+                    ax2 = ncx[ni + 1] - isize / 2 - 0.08
+                    out.append(d.line(slide, ax1, iy + isize / 2, ax2, iy + isize / 2, d.C[col], 2.0, arrow=True, label=f"Visual cmp node arrow {idx + 1}.{ni + 1}"))
+        elif steps:
             n_st = len(steps)
             sgap = 0.10
             sh = (body_h - sgap * (n_st - 1)) / n_st

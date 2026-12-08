@@ -6,3 +6,4 @@ The generated study decks, one `.pptx` per module (stored with Git LFS) and opti
 - Does not go here: hand-edited slides or PDF files over 5 MB outside Git LFS. Change the JSON in `content/` and build again, or the next build overwrites the edit.
 - Naming: `NN-short-name.pptx` and `NN-short-name.pdf`, matching `content/NN-short-name/`.
 - A module whose `deck.json` has `division_por_capitulo` is a folder instead: `NN-short-name/NN-<chapter file>.pptx` plus a generated `README.md`, for example `01-foundations/01-03-data-storage.pptx` (decision 0004).
+- A chapter file marked Edited in PowerPoint in that folder's README is not generated. Edit it in PowerPoint and commit it. The build never overwrites it (decision 0005).
