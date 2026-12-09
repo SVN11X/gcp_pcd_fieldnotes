@@ -120,6 +120,8 @@ def quiz_slide(entry: dict[str, Any], question: dict[str, Any], assets: dict[str
             opt["imagen"] = imgs[0]
         if c["letter"] in verified:
             opt["correcta"] = True
+        elif entry.get("descartes", {}).get(c["letter"]):
+            opt["motivo"] = entry["descartes"][c["letter"]]
         options.append(opt)
     subtema = entry.get("subtema") or f"Quiz {k} de {total}"
     if entry.get("pasada") == 2 and "Pasada" not in subtema:
@@ -171,6 +173,23 @@ def check_own_entry(entry: dict[str, Any], where: str, errors: list[str]) -> Non
         errors.append(f"{where}: una pregunta propia necesita 'evidencia' con un enlace oficial")
 
 
+def check_descartes(entry: dict[str, Any], letters: set[str], where: str, errors: list[str]) -> None:
+    """'descartes' argues every wrong option, one reason per letter, and never the right one."""
+    if "descartes" not in entry:
+        return
+    reasons = entry["descartes"]
+    wrong = letters - set(entry.get("respuesta", []))
+    if not isinstance(reasons, dict):
+        errors.append(f"{where}: 'descartes' es un objeto con una razón por letra incorrecta")
+        return
+    missing = sorted(k for k in wrong if not str(reasons.get(k, "")).strip())
+    extra = sorted(set(reasons) - wrong)
+    if missing:
+        errors.append(f"{where}: faltan 'descartes' para {missing}, argumenta por qué cada alternativa incorrecta falla")
+    if extra:
+        errors.append(f"{where}: 'descartes' trae {extra}, que no son alternativas incorrectas")
+
+
 def check_entry(entry: dict[str, Any], question: dict[str, Any] | None, where: str, errors: list[str]) -> None:
     if question is None:
         errors.append(f"{where}: la pregunta {entry.get('numero')} no existe en el banco")
@@ -181,6 +200,7 @@ def check_entry(entry: dict[str, Any], question: dict[str, Any] | None, where: s
             errors.append(f"{where}: falta '{key}'")
     if set(entry.get("respuesta", [])) - letters:
         errors.append(f"{where}: la respuesta {entry.get('respuesta')} no está entre {sorted(letters)}")
+    check_descartes(entry, letters, where, errors)
     source = sorted(c["letter"] for c in question["choices"] if c["is_correct"])
     if sorted(entry.get("respuesta", [])) != source and not str(entry.get("evidencia", "")).startswith("https://"):
         errors.append(f"{where}: la respuesta difiere de la fuente ({source}), agrega 'evidencia' con un enlace oficial")
@@ -373,11 +393,13 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     meta = load_json(deck_dir / "deck.json")
     errors: list[str] = []
     chapters = meta["capitulos"]
-    selected = [only_chapter] if only_chapter else list(range(1, len(chapters) + 1))
+    # A chapter marked "pendiente" is listed in the agenda but not built yet, so the others keep their real number.
+    pending = not only_chapter and any(ch.get("pendiente") for ch in chapters)
+    selected = [only_chapter] if only_chapter else [i for i in range(1, len(chapters) + 1) if not chapters[i - 1].get("pendiente")]
     split = meta.get("division_por_capitulo") if only_chapter else None
     spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos", "contexto", "division_por_capitulo")}
-    shown = range(1, len(chapters) + 1) if split else selected
-    spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k not in ("archivo", "google_skills")} for i in shown]
+    shown = range(1, len(chapters) + 1) if split or pending else selected
+    spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k not in ("archivo", "google_skills", "pendiente")} for i in shown]
     if split:
         spec["pie_marca"] = f"{split['pie']} | Cap. {only_chapter} de {len(chapters)}: {chapters[only_chapter - 1]['titulo']}"
     terms: dict[str, dict[str, Any]] = {} if split else {t["termino"]: t for t in meta.get("terminos", [])}
@@ -419,7 +441,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     for lam in chapter_opening(deck_dir.name, meta, only_chapter) if split else meta.get("inicio", []):
         push(badges(lam, caso, f"{deck_dir.name}/deck.json", errors))
     for k, i in enumerate(selected, 1):
-        new_number = i if split else k
+        new_number = i if split or pending else k
         chapter = chapters[i - 1]
         if chapter.get("editado_en_powerpoint"):
             # Its .pptx is the source and no JSON is left to read (decision 0006).
@@ -514,7 +536,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
             if t["termino"] not in terms and mentions(t["termino"], taught):
                 terms[t["termino"]] = t
     origin.update(archivo=f"{deck_dir.name}/deck.json", bloque="", capitulo="")
-    last = only_chapter if split else len(selected)
+    last = only_chapter if split else selected[-1] if pending else len(selected)
     for lam in chapter_closing(deck_dir.name, meta, only_chapter) if split else meta.get("final", []):
         slide = {**lam, "capitulo": last} if "capitulo" in lam else dict(lam)
         push(badges(slide, caso, f"{deck_dir.name}/deck.json", errors))
@@ -778,6 +800,19 @@ def answer_key(slides: list[dict[str, Any]]) -> list[str]:
             continue
         lines.append(f"#{s['numero']} {kind} {s['id'] or lam.get('titular', '')[:40]} | respuesta: {' / '.join(right)} | explicación: {why[:140]}")
     return lines
+
+
+def missing_reasons(deck: str, spec: dict[str, Any]) -> list[str]:
+    """Count quiz and prediction slides whose wrong options carry no 'motivo'. Printed as a warning, because decks
+    written before the owner asked for these reasons still lack them."""
+    def unargued(options: list[dict[str, Any]]) -> bool:
+        return any(not o.get("correcta") and not str(o.get("motivo", "")).strip() for o in options)
+
+    quiz = sum(1 for lam in spec["laminas"] if lam["tipo"] == "quiz" and unargued(lam.get("alternativas", [])))
+    pred = sum(1 for lam in spec["laminas"] if lam["tipo"] == "prediccion" and unargued(lam.get("opciones", [])))
+    if not quiz and not pred:
+        return []
+    return [f"{deck}: {quiz} preguntas del quiz y {pred} predicciones sin 'descartes' o 'motivo' que argumenten cada alternativa incorrecta"]
 
 
 def repeated_images(deck: str, spec: dict[str, Any]) -> list[str]:
@@ -1258,7 +1293,7 @@ def write_report(deck: str, title: str, parts: list[tuple[str, Any, list[dict[st
         at = f"{file} " if split else ""
         for q in index:
             slides = where.get(q["numero"], [])
-            refs = link_targets(prs, slides[-1]) if slides else []
+            refs = list(dict.fromkeys(n for s in slides for n in link_targets(prs, s)))
             ch = chapters[q["capitulo"] - 1]["titulo"]
             mark = "corregida" if q["respuesta"] != q["fuente"] else ""
             rows.append(f"| {q['numero']} | {ch} | {at}{'-'.join(map(str, slides))} | {', '.join(q['respuesta'])} | {', '.join(q['fuente'])} | {', '.join(map(str, refs))} | {mark} |")
@@ -1668,7 +1703,7 @@ def main() -> int:
         for name in skipped:
             print(f"AVISO {d.name}/{name}: puntero de Git LFS o archivo ausente, sus preguntas del banco no entran en la cuenta")
     for d, spec, _, _ in built:
-        for w in [*repeated_images(d.name, spec), *repeated_terms(d), *([] if args.chapter else dangling_ids(d.name, spec)), *hardcoded_slide_numbers(d.name, spec)]:
+        for w in [*repeated_images(d.name, spec), *missing_reasons(d.name, spec), *repeated_terms(d),*([] if args.chapter else dangling_ids(d.name, spec)), *hardcoded_slide_numbers(d.name, spec)]:
             print(f"AVISO {w}")
     if not args.chapter:
         errors += check_bank_usage([q for _, _, idx, _ in built for q in idx] + [q for by_ch in manual.values() for idx in by_ch.values() for q in idx], bank)

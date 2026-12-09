@@ -69,8 +69,21 @@ The exported question bank (`content/question-bank/preguntas.json`) contains 0 u
 
 To keep submodule-end testing intact, Module 06 adds 20 original PCD-style questions authored directly inside `content/06-gemini/` (`m06-c1-q1` to `m06-c4-q4`: five in chapter 1, five in chapter 2, six in chapter 3, and four cumulative questions in chapter 4), each verified against live Google Cloud documentation and flagged as original practice questions in `docs/reports/06-gemini-quiz.md`. A conceptual bridge slide (`c01-assist-vs-api-vs-docs`) also teaches the boundary between Gemini Cloud Assist, Gemini API, and official documentation without duplicating `Q379`.
 
-## Not placed yet (76 questions)
+## Module 07, Deploy Kubernetes Applications on Google Cloud (5 bank questions placed, the rest planned)
 
-To be placed when their module is written: GKE objects (module 07), advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicate 261).
+| Chapter | Bank numbers |
+|---|---|
+| 1. Docker por dentro | own questions, no bank question fits |
+| 2. Tu primer clúster GKE | 209, 372, 265, 362, 376 (placed, answers B, C, A, D, A) |
+| 3. Pods, Services y Deployments | 14, 194, 291 (planned) |
+| 4. Reto del laboratorio | own questions that combine chapters 1 to 3 (planned) |
+| 5. GKE para el examen | probes and lifecycle 12, 85, 211, 222. Scaling 106, 146, 198, 203. Rollouts and disruptions 20, 224, 239, 324. Workloads and storage 40, 116, 166, 175, 280. Teams and security 97, 113, 171, 207, 240. Exposure 70, 143, 180. Service mesh 111, 131, 177, 178, 192, 328 (planned) |
+| 6. Repaso integrador LigaBarrio | 258, 246, 277 (planned, near duplicates of 372 and 328 with their OCR typos fixed, as spaced review) |
 
-12, 14, 20, 40, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 97, 106, 107, 111, 113, 116, 131, 143, 146, 153, 155, 157, 166, 167, 168, 169, 171, 175, 177, 178, 180, 186, 187, 189, 192, 194, 198, 203, 207, 209, 211, 222, 224, 225, 236, 239, 240, 246, 258, 261, 265, 277, 280, 281, 291, 294, 305, 307, 317, 324, 328, 331, 336, 347, 362, 372, 375, 376.
+The chapter 2 answers were checked against the live official pages and agree with the bank. 362 is still valid: today the simplest request is `kubernetes.io/arch: arm64` or the `autopilot-arm` compute class, and neither is among the options. 209 shows `--zone` and a stray trailing backslash in its stem image, and today `--location` is preferred. HipLocal questions 43 to 50, 80 to 83, 167 to 169, 186, 187 and 189 go to the cross-module deck. Apigee and API management questions 107, 236, 281, 294, 305, 307, 317, 336, 347 and 375 go to module 09. 153, 155, 157, 225 and 331 stay reserved for module 08.
+
+## Not placed yet (71 questions)
+
+To be placed when their module is written: GKE objects (module 07, the chapter 3 to 6 questions above), advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicate 261).
+
+12, 14, 20, 40, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 97, 106, 107, 111, 113, 116, 131, 143, 146, 153, 155, 157, 166, 167, 168, 169, 171, 175, 177, 178, 180, 186, 187, 189, 192, 194, 198, 203, 207, 211, 222, 224, 225, 236, 239, 240, 246, 258, 261, 277, 280, 281, 291, 294, 305, 307, 317, 324, 328, 331, 336, 347, 375.

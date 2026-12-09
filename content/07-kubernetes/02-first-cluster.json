@@ -1,0 +1,138 @@
+{
+  "notas_portadilla": "PORTADILLA: Tu primer clúster GKE. ESCENARIO: en este capítulo conoces de dónde viene Kubernetes, qué piezas tiene un clúster de GKE y cómo se mantiene solo en el estado que declaras. Eliges entre Autopilot y Standard, haces el laboratorio Deploy an Application to Google Kubernetes Engine con los comandos de hoy y terminas con acceso seguro, canales de versiones y avisos del clúster, que el examen pregunta mucho. El hilo del capítulo es LigaBarrio. DICCIONARIO: el laboratorio es GSP100 en Google Skills. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster",
+  "terminos": [],
+  "bloques": [
+    "02-first-cluster/01-origin.json",
+    "02-first-cluster/02-anatomy-desired-state.json",
+    "02-first-cluster/03-autopilot-standard.json",
+    "02-first-cluster/04-lab-gsp100.json",
+    "02-first-cluster/05-access-contexts-channels.json",
+    "02-first-cluster/06-review.json"
+  ],
+  "quiz": [
+    {
+      "numero": 209,
+      "pasada": 2,
+      "titular": "¿Por qué kubectl desde Cloud Shell se queda sin responder?",
+      "resumen": "Desde Cloud Shell, con un endpoint público, los comandos kubectl vencen por tiempo y no devuelven ningún mensaje de error.",
+      "claves": [
+        "public endpoint",
+        "time out without returning an error message"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un timeout sin ningún error HTTP indica que la conexión nunca llegó al plano de control. Con un endpoint público, el filtro que puede cortarla son las [[redes autorizadas]]: si la IP externa de Cloud Shell no está en la lista, la conexión espera hasta vencer (B).",
+      "descartes": {
+        "A": "Sin permisos, la petición sí llega al plano de control y este responde con un error 401 o 403. Aquí no aparece ningún mensaje, así que la petición nunca llegó.",
+        "C": "El endpoint es público: se alcanza desde internet sin pertenecer a la VPC del clúster. Estar fuera de esa VPC no corta la conexión.",
+        "D": "Las reglas de firewall de la VPC filtran el tráfico de tus VM, no el endpoint público del plano de control. A ese endpoint lo filtran las redes autorizadas."
+      },
+      "referencias": [
+        "c02-authorized-networks",
+        "c02-timeout-error"
+      ],
+      "notas": "ESCENARIO: la imagen del enunciado muestra el comando get-credentials con --zone y una barra invertida suelta al final. Hoy se prefiere --location, y la barra final sobra. No cambia la respuesta. Pide que digan primero si es identidad o red antes de revelar. DICCIONARIO: la documentación de solución de problemas de kubectl dice que debes incluir en las redes autorizadas la IP de salida de la máquina desde la que te conectas, y lista los errores 401 aparte. No afirmes que los paquetes se descartan en silencio. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/kubectl",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/kubectl"
+    },
+    {
+      "numero": 372,
+      "pasada": 2,
+      "titular": "¿Cómo cambian de clúster los desarrolladores con seguridad?",
+      "resumen": "Gestionas tres clústeres GKE y tus desarrolladores cambian entre ellos en su estación de trabajo con acceso individual y seguro.",
+      "claves": [
+        "switch from one cluster to another",
+        "on the same workstation",
+        "individual access"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Con la CLI de gcloud en su propia estación, cada desarrollador ejecuta get-credentials con su cuenta y obtiene su propio contexto en el kubeconfig. Para cambiar de clúster repite el comando o usa kubectl config use-context (C).",
+      "descartes": {
+        "A": "Cloud Shell funciona, pero es otra máquina dentro del navegador. El enunciado pide cambiar de clúster en la estación de trabajo de cada desarrollador.",
+        "B": "Escribir el acceso a mano con kubectl config set, en tres terminales, es lento y propenso a errores. La práctica recomendada es que get-credentials lo genere.",
+        "D": "Un archivo enviado por correo reparte las mismas credenciales a todos y las deja expuestas en el correo. Es lo contrario de un acceso individual y seguro."
+      },
+      "referencias": [
+        "c02-kube-contexts",
+        "c02-pred-context"
+      ],
+      "notas": "ESCENARIO: es el llavero de contextos. Cada desarrollador saca su propia llave con get-credentials. DICCIONARIO: la documentación dice que get-credentials cambia el contexto actual de kubectl a ese clúster. La pregunta Q258 del banco es casi igual y se usará en el repaso del módulo con sus errores de OCR corregidos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl"
+    },
+    {
+      "numero": 265,
+      "pasada": 2,
+      "titular": "¿Cómo te enteras de upgrades y boletines de tu clúster?",
+      "resumen": "Tus clústeres GKE están en un canal de versiones y quieres enterarte de upgrades disponibles y boletines de seguridad.",
+      "claves": [
+        "enrolled in a release channel",
+        "available upgrades and security bulletins"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Las notificaciones de clúster publican en un tema de [[Pub/Sub]] los eventos de tus propios clústeres, como UpgradeAvailableEvent y SecurityBulletinEvent, en cuanto ocurren y sin que tengas que preguntar (A).",
+      "descartes": {
+        "B": "El conjunto de BigQuery reúne las notas de versión de todos los productos de Google Cloud. No sabe qué clústeres tienes y una consulta programada solo ve lo nuevo cuando se ejecuta.",
+        "C": "La API de GKE lista las versiones disponibles, pero no trae boletines de seguridad y te obliga a preguntar una y otra vez.",
+        "D": "El RSS resume las notas de versión generales de GKE una vez al día. No distingue los eventos que afectan a tus clústeres."
+      },
+      "referencias": [
+        "c02-cluster-notifications",
+        "c02-notifications-myths"
+      ],
+      "notas": "ESCENARIO: pregunta cuál opción te avisa y cuál te obliga a preguntar. Pub/Sub se vio en el módulo 02. DICCIONARIO: GKE publica las notificaciones como mensajes a temas de Pub/Sub que configuras. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-notifications"
+    },
+    {
+      "numero": 362,
+      "pasada": 2,
+      "titular": "¿Cómo pides nodos Arm en un clúster Autopilot?",
+      "resumen": "En un clúster Autopilot sin CPU Arm quieres que tus Pods corran en nodos Arm con la mínima operación del clúster.",
+      "claves": [
+        "GKE Autopilot mode cluster",
+        "Arm architecture CPUs",
+        "minimize cluster operations"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "En Autopilot declaras lo que el Pod necesita y GKE crea los nodos. Pedir en el manifiesto la compute class Scale-Out con la arquitectura arm64 hace que Autopilot cree nodos Arm sin que operes nada (D).",
+      "descartes": {
+        "A": "Una toleration solo permite que el Pod se ubique en un nodo con una taint. No lo atrae hacia nodos Arm ni hace que GKE los cree.",
+        "B": "En Autopilot no administras grupos de nodos, así que no puedes ponerles taints. Además, una taint aleja a los Pods, no los atrae.",
+        "C": "Funcionaría, pero suma un clúster Standard con su grupo de nodos para operar, justo lo contrario de minimizar la operación."
+      },
+      "referencias": [
+        "c02-compute-classes",
+        "c02-arm-spot"
+      ],
+      "notas": "ESCENARIO: el truco es que el Pod pide y Autopilot construye. DICCIONARIO: hoy lo más simple es solo kubernetes.io/arch con arm64 o la clase autopilot-arm, y ninguna está entre las opciones, por eso D sigue correcta. La documentación dice que puedes usar la etiqueta Scale-Out junto con arm64 para pedir T2A. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autopilot-arm-workloads"
+    },
+    {
+      "numero": 376,
+      "pasada": 2,
+      "titular": "¿Cómo bajas el costo de Autopilot sin pedir recursos?",
+      "resumen": "Tu app es sin estado y tolerante a fallos, los manifiestos no piden recursos y quieres reducir el gasto lo antes posible.",
+      "claves": [
+        "resource requests are currently not specified",
+        "stateless and fault-tolerant",
+        "as quickly as possible"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Una app sin estado y tolerante a fallos soporta que GKE desaloje un Pod, así que puede usar Spot Pods, que cuestan menos. Se piden con la etiqueta cloud.google.com/gke-spot en el nodeSelector del manifiesto (A).",
+      "descartes": {
+        "B": "Balanced da más CPU y memoria máximas que la clase por defecto, y por eso cuesta más. No baja la factura.",
+        "C": "Autopilot cobra lo que el Pod pide. Pedir 5 vCPU hace que pagues 5 vCPU por Pod, así que el costo sube.",
+        "D": "Juntar 30 días de datos no es rápido, y Cloud Trace mide la latencia de las peticiones, no la memoria."
+      },
+      "referencias": [
+        "c02-cost-myths",
+        "c02-arm-spot"
+      ],
+      "notas": "ESCENARIO: la pista es sin estado y tolerante a fallos más costo. DICCIONARIO: en el manifiesto es una entrada de nodeSelector, y la opción la llama label. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autopilot-spot-pods"
+    }
+  ]
+}

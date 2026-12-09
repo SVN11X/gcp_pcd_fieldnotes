@@ -1,0 +1,437 @@
+{
+  "titulo": "Elegir el modo",
+  "icono": "tune",
+  "pasada": 1,
+  "meta": "elegir el modo del clúster y entender qué pagas en cada uno",
+  "notas": "BLOQUE 3: GKE tiene dos modos. Primero ves la diferencia con una analogía de fútbol, luego los hechos oficiales y al final el costo, las clases de hardware y dos formas de gastar menos. Todo lo que sigue a la predicción de modo es más allá del curso y sirve para el examen.",
+  "terminos": [
+    {
+      "termino": "CPU",
+      "definicion": "Procesador de una máquina, el que ejecuta las instrucciones."
+    },
+    {
+      "termino": "regional",
+      "definicion": "Clúster cuyo plano de control se reparte en varias zonas de una región."
+    },
+    {
+      "termino": "zonal",
+      "definicion": "Clúster cuyo plano de control vive en una sola zona."
+    },
+    {
+      "termino": "SLA",
+      "definicion": "Acuerdo de nivel de servicio: el porcentaje de tiempo que Google promete que funciona."
+    },
+    {
+      "termino": "requests / request",
+      "definicion": "CPU y memoria que un Pod pide. Autopilot cobra según esos valores."
+    },
+    {
+      "termino": "vCPU",
+      "definicion": "CPU virtual: una parte del procesador de una máquina."
+    },
+    {
+      "termino": "compute class",
+      "definicion": "Etiqueta con la que un Pod pide a Autopilot un tipo de hardware."
+    },
+    {
+      "termino": "Spot Pod / Spot Pods",
+      "definicion": "Pod que corre en una VM Spot: cuesta menos pero GKE puede desalojarlo."
+    },
+    {
+      "termino": "Arm",
+      "definicion": "Familia de procesadores distinta de x86. Pide imágenes de contenedor hechas para arm64."
+    },
+    {
+      "termino": "sin estado",
+      "definicion": "Carga que no guarda datos propios en el Pod, así que otro Pod la reemplaza sin pérdida."
+    },
+    {
+      "termino": "nodeSelector",
+      "definicion": "Campo del Pod que lo envía solo a nodos con ciertas etiquetas."
+    },
+    {
+      "termino": "taint / taints",
+      "definicion": "Marca en un nodo que repele los Pods que no la toleran."
+    },
+    {
+      "termino": "toleration / tolerations",
+      "definicion": "Permiso en un Pod para aceptar una taint. Permite, pero no obliga, a ir a ese nodo."
+    },
+    {
+      "termino": "GiB",
+      "definicion": "Gibibyte, unidad de memoria casi igual a un gigabyte."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "antes_despues",
+      "id": "c02-modes-analogy",
+      "subtema": "Dos formas de armar el plantel",
+      "titular": "Standard paga el plantel todo el mes y Autopilot paga los minutos jugados",
+      "etiqueta_actual": "Standard: plantel completo",
+      "etiqueta_propuesta": "Autopilot: pago por lo jugado",
+      "criterios": [
+        {
+          "criterio": "Quién arma el plantel",
+          "actual": "Tú eliges y administras los nodos",
+          "propuesta": "GKE pone los nodos por ti",
+          "delta": "Menos trabajo",
+          "delta_color": "verde",
+          "icono": "groups"
+        },
+        {
+          "criterio": "Qué pagas",
+          "actual": "Las VM, estén llenas o vacías",
+          "propuesta": "Lo que piden tus Pods, por segundo",
+          "delta": "Pagas uso",
+          "delta_color": "azul",
+          "icono": "payments"
+        },
+        {
+          "criterio": "Cuándo conviene",
+          "actual": "Necesitas control fino de los nodos",
+          "propuesta": "Quieres menos operación",
+          "delta": "Recomendado",
+          "delta_color": "amarillo",
+          "icono": "thumb_up"
+        }
+      ],
+      "notas": "ESCENARIO: imagina que LigaBarrio arma su propio equipo de fútbol. En Standard contratas un plantel completo y le pagas todo el mes, juegue o no. Tienes control total de quién entra, pero pagas aunque la banca esté vacía. En Autopilot le pagas a cada jugador solo los minutos que está en la cancha, y el club decide quién sale. Los domingos de 16:00 a 20:00 hay mucho juego y el resto de la semana casi nada, así que pagar por minuto jugado parece mejor. Todavía no es una decisión, es una imagen. En las siguientes láminas ves los hechos. DICCIONARIO: el plantel pagado son los nodos de Standard, VM de Compute Engine que cobran mientras existan. El minuto jugado son las solicitudes de los Pods en Autopilot. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-modes-compare",
+      "subtema": "Los dos modos",
+      "titular": "GKE ofrece dos modos y recomienda [[Autopilot]] para la mayoría de las cargas",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Autopilot (recomendado)",
+              "color": "green",
+              "icono": "auto_awesome",
+              "nodos": [
+                {
+                  "icono": "engineering",
+                  "texto": "GKE administra los nodos"
+                },
+                {
+                  "icono": "pin_drop",
+                  "texto": "Siempre regional"
+                },
+                {
+                  "icono": "autorenew",
+                  "texto": "Repara y actualiza solo"
+                }
+              ],
+              "ejemplo": "Pagas lo que piden tus Pods"
+            },
+            {
+              "etiqueta": "Standard",
+              "color": "blue",
+              "icono": "tune",
+              "nodos": [
+                {
+                  "icono": "workspaces",
+                  "texto": "Tú creas grupos de nodos"
+                },
+                {
+                  "icono": "public",
+                  "texto": "Zonal o regional"
+                },
+                {
+                  "icono": "terminal",
+                  "texto": "Puedes entrar a las VM"
+                }
+              ],
+              "ejemplo": "Pagas las VM mientras existan"
+            }
+          ]
+        }
+      },
+      "hallazgo": "elige Autopilot salvo que necesites controlar tú los nodos.",
+      "notas": "ESCENARIO: ahora los hechos. Haz clic en cada panel y compara. Autopilot es el plantel que el club arma por ti: no ves los nodos, GKE los crea, los repara y los actualiza. Standard es el plantel que tú armas: eliges la máquina, el tamaño y hasta puedes entrar por SSH a las VM. DICCIONARIO: la documentación marca Autopilot como recomendado y dice que lo uses para la mayoría de las cargas. En Autopilot, GKE gestiona la infraestructura del clúster, incluidos nodos y escalado. En Standard creas y administras los nodos en grupos de nodos. Disponibilidad: Autopilot es regional, Standard puede ser zonal o regional. Ambos usan por defecto el canal de versiones Regular. En Autopilot la reparación automática, la actualización automática y las actualizaciones por oleadas vienen preconfiguradas. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode y https://docs.cloud.google.com/kubernetes-engine/docs/resources/autopilot-standard-feature-comparison"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-mode",
+      "caso": true,
+      "titular": "Antes del clic: LigaBarrio no tiene equipo de operaciones. ¿Qué modo eliges?",
+      "consigna": "Piensa en quién cuida los nodos",
+      "opciones": [
+        {
+          "texto": "Standard, con nodos que armo yo",
+          "motivo": "Sin equipo de operaciones, nadie arma ni actualiza esos nodos."
+        },
+        {
+          "texto": "Standard con veinte nodos siempre encendidos",
+          "motivo": "Pagas veinte VM toda la semana por picos que solo llegan el domingo."
+        },
+        {
+          "texto": "Autopilot, GKE administra los nodos",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Autopilot administra los nodos por ti y cobra solo lo que usan los Pods.",
+      "notas": "ESCENARIO: haz que respondan en voz alta antes del clic. LigaBarrio es una liga de barrio sin nadie de guardia para reparar máquinas, y su tráfico se concentra en cuatro horas del domingo. Autopilot le quita el trabajo de nodos y no la hace pagar por una banca vacía de lunes a sábado. DICCIONARIO: esto es el patrón de examen más común, el requisito pide menos operación y la respuesta es Autopilot. Standard sigue siendo válido si piden control de nodos, SSH a las VM o configuraciones que Autopilot no permite. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c02-regional-only",
+      "subtema": "Regional y SLA",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Autopilot es siempre [[regional]] y su [[SLA]] del plano de control es mayor",
+      "pregunta": "¿Qué cambia entre un clúster regional y uno zonal?",
+      "kpis": [
+        {
+          "valor": "99,95 %",
+          "etiqueta": "Autopilot y Standard regional",
+          "evidencia": "SLA del plano de control",
+          "color": "verde",
+          "icono": "verified"
+        },
+        {
+          "valor": "99,5 %",
+          "etiqueta": "Standard zonal",
+          "evidencia": "SLA del plano de control",
+          "color": "oscuro",
+          "icono": "pin_drop"
+        },
+        {
+          "valor": "Varias zonas",
+          "etiqueta": "Plano de control regional",
+          "evidencia": "Sigue accesible durante las actualizaciones",
+          "color": "azul",
+          "icono": "public"
+        }
+      ],
+      "notas": "ESCENARIO: una cancha con un solo árbitro se queda sin partido si él falta. Un clúster zonal tiene el plano de control en una sola zona. Uno regional lo repite en varias zonas, así que si una zona falla, otra sigue arbitrando. Para un servicio con picos como el marcador de LigaBarrio, esa diferencia importa. DICCIONARIO: los clústeres de Autopilot siempre son regionales, no existe Autopilot zonal. Trampa: la sinopsis del comando gcloud container clusters create-auto todavía lista --zone porque el grupo de banderas de ubicación es compartido, y eso no significa que haya Autopilot zonal. En clústeres regionales, incluidos los de Autopilot, el plano de control se replica en varias zonas de la región y puedes acceder a él incluso durante las actualizaciones. La documentación recomienda clústeres regionales para producción. SLA: 99,95 % para el plano de control de Autopilot y de Standard regional, 99,5 % para Standard zonal. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview y https://cloud.google.com/kubernetes-engine/pricing"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-pricing-models",
+      "subtema": "Cómo cobra GKE",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Todo clúster paga una tarifa fija y Autopilot suma el cobro por Pod",
+      "visual": {
+        "estructuras": {
+          "columnas": [
+            {
+              "titulo": "Cada clúster",
+              "complejidad": "0,10 USD/h",
+              "color": "blue",
+              "celdas": [
+                "Tarifa fija por hora",
+                "Cualquier modo",
+                "Cobro por segundo"
+              ],
+              "nota": "Un clúster Autopilot o zonal gratis al mes.",
+              "icono": "schedule"
+            },
+            {
+              "titulo": "Autopilot",
+              "complejidad": "Por Pod",
+              "color": "green",
+              "celdas": [
+                "vCPU pedidas",
+                "Memoria pedida",
+                "Disco temporal pedido"
+              ],
+              "nota": "Por segundo, con el Pod en marcha.",
+              "icono": "deployed_code"
+            },
+            {
+              "titulo": "Standard",
+              "complejidad": "Por nodo",
+              "color": "yellow",
+              "celdas": [
+                "VM de Compute Engine",
+                "Cobra si existe",
+                "Llena o vacía"
+              ],
+              "nota": "Tú decides cuántos nodos.",
+              "icono": "host"
+            }
+          ]
+        }
+      },
+      "hallazgo": "Autopilot cobra Pods, Standard cobra VM.",
+      "notas": "ESCENARIO: es como un club con una cuota fija de socio más el pago por uso. La cuota es la tarifa del clúster, la misma en cualquier modo. Después, en Standard pagas el plantel completo, las VM encendidas aunque estén vacías, y en Autopilot pagas los minutos jugados, o sea la CPU, la memoria y el disco que piden los Pods mientras corren. Un Pod que espera ser programado o que ya terminó no se cobra. DICCIONARIO: tarifa de administración de 0,10 dólares por clúster por hora, cobrada por segundo, para todos los clústeres sin importar el modo. El nivel gratuito da 74,40 dólares al mes en créditos por cuenta de facturación, equivalente a un clúster Autopilot o zonal Standard gratis al mes, no se aplica a clústeres regionales Standard y los créditos no usados no se acumulan. Los Pods de Autopilot que piden hardware específico, como aceleradores o una serie de máquina, usan cobro por nodo: precio de Compute Engine más una prima de administración de Autopilot. Documentación: https://cloud.google.com/kubernetes-engine/pricing"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c02-default-requests",
+      "subtema": "Valores por defecto",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Sin pedir [[requests]], Autopilot aplica valores por defecto y cobra esos",
+      "archivo": "marcador.yaml",
+      "pista": "Mira qué pide el contenedor: ¿cuánta CPU y memoria?",
+      "lineas": [
+        "# Contenedor del marcador de LigaBarrio",
+        "spec:",
+        "  containers:",
+        "  - name: marcador",
+        "    image: us-central1-docker.pkg.dev/PROJECT_ID/liga/marcador:v1",
+        "    ports:",
+        "    - containerPort: 8080"
+      ],
+      "error": {
+        "desde": 4,
+        "hasta": 7,
+        "titulo": "No pide recursos",
+        "detalle": "Autopilot aplica 0,5 vCPU y 2 GiB por contenedor y cobra eso."
+      },
+      "arreglo": {
+        "lineas": [
+          "    resources:",
+          "      requests:",
+          "        cpu: 500m",
+          "        memory: 1Gi"
+        ],
+        "titulo": "Pide lo que necesita",
+        "detalle": "Ejemplo: 0,5 vCPU y 1 GiB. Cobras lo que pides."
+      },
+      "notas": "ESCENARIO: es como llegar al restaurante sin decir cuántos son. La casa te pone en una mesa para cuatro por defecto y te cobra la mesa. Si el marcador de LigaBarrio no declara cuánta CPU y memoria necesita, Autopilot supone una mesa estándar. Clic 1: marca el contenedor que no pide nada. Clic 2: añade la sección resources con requests. Las cifras del arreglo son un ejemplo, tú mides lo que tu API necesita. Aún no hemos visto los archivos YAML a fondo, eso es del capítulo 3: aquí solo mira que hay un campo para pedir recursos. DICCIONARIO: si no especificas requests en algunos contenedores de un Pod, Autopilot aplica valores por defecto. Para las clases de propósito general, Balanced y Scale-Out son 0,5 vCPU y 2 GiB de memoria y 1 GiB de almacenamiento efímero. Autopilot redondea hacia arriba las solicitudes de CPU al múltiplo de 0,25 vCPU más cercano cuando no hay soporte de ráfagas. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-billing",
+      "titular": "Antes del clic: un Pod sin requests corre una hora. ¿Qué paga LigaBarrio?",
+      "consigna": "Recuerda lo que acabas de ver",
+      "opciones": [
+        {
+          "texto": "0,5 vCPU y 2 GiB, los valores por defecto",
+          "correcta": true
+        },
+        {
+          "texto": "Nada, porque no pidió recursos",
+          "motivo": "El Pod igual corre y usa CPU, así que algo se cobra."
+        },
+        {
+          "texto": "Un nodo completo durante la hora",
+          "motivo": "Autopilot cobra el Pod, no el nodo."
+        }
+      ],
+      "explicacion": "Sin requests, Autopilot aplica 0,5 vCPU y 2 GiB por contenedor y cobra eso.",
+      "notas": "ESCENARIO: haz que respondan en voz alta antes del clic. Es una repetición espaciada de la lámina anterior: lo que no se pide, se supone. DICCIONARIO: Autopilot cobra por solicitudes, no por el tamaño del nodo, y con el modelo por Pod el tamaño o la cantidad de nodos no importa para la factura. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests",
+      "mas_alla": true,
+      "pasada": 2
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-compute-classes",
+      "subtema": "Clases de hardware",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Una [[compute class]] le pide a Autopilot un tipo de hardware para el Pod",
+      "tarjetas": [
+        {
+          "etiqueta": "Por defecto",
+          "titulo": "autopilot",
+          "detalle": "Nodos x86 bajo demanda.",
+          "icono": "memory",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Más barato",
+          "titulo": "autopilot-spot",
+          "detalle": "Spot Pods: más baratos, desalojables.",
+          "icono": "savings",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Procesador Arm",
+          "titulo": "autopilot-arm",
+          "detalle": "Nodos Arm. Imagen para arm64.",
+          "icono": "developer_board",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Más potencia",
+          "titulo": "Balanced",
+          "detalle": "Más CPU y memoria, cuesta más.",
+          "icono": "speed",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "A lo ancho",
+          "titulo": "Scale-Out",
+          "detalle": "Pensada para escalar a lo ancho.",
+          "icono": "call_split",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Una etiqueta en el Pod elige el hardware."
+      },
+      "notas": "ESCENARIO: es como pedir en la cancha un tipo de balón: el de siempre, uno más barato que puede pincharse, uno de otra marca o uno de alto rendimiento. Tú no compras el balón, solo lo pides en el Pod y Autopilot lo consigue. DICCIONARIO: las clases integradas son autopilot, que es la predeterminada y crea nodos x86 bajo demanda, autopilot-spot con VM Spot, autopilot-arm para cargas generales en Arm, que pide GKE 1.35.3-gke.1389000 o posterior, y autopilot-arm-spot para cargas Arm tolerantes a fallos, desde 1.36.0-gke.3302001. Balanced da más capacidad máxima de CPU y memoria que la plataforma optimizada de contenedores. Scale-Out desactiva SMT y está optimizada para escalar, con arquitectura arm64 o amd64 y series T2A o T2D. La plataforma por defecto es ideal para servidores web y trabajos por lotes de intensidad media. Se pide con el selector cloud.google.com/compute-class. Existe también una clase Performance con nodo dedicado por Pod. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-built-in-compute-classes y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/balanced-scale-out-autopilot y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-compute-classes"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c02-cost-myths",
+      "subtema": "Ideas sobre el costo",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres ideas sobre el costo en Autopilot, solo una se sostiene",
+      "frases": [
+        {
+          "frase": "Pedir un máximo de 5 vCPU baja la factura.",
+          "veredicto": "mito",
+          "motivo": "Se cobra lo que el Pod pide: más pedido, más pago.",
+          "icono": "speed"
+        },
+        {
+          "frase": "Balanced baja el costo frente a lo estándar.",
+          "veredicto": "mito",
+          "motivo": "Da más CPU y memoria, y cuesta más.",
+          "icono": "balance"
+        },
+        {
+          "frase": "Un Spot Pod sirve para cargas sin estado.",
+          "veredicto": "realidad",
+          "motivo": "Cuesta menos, pero GKE puede desalojarlo.",
+          "icono": "savings"
+        }
+      ],
+      "notas": "ESCENARIO: recuerda que en Autopilot pagas lo que piden tus Pods. Antes del clic de cada frase, pide que digan mito o realidad. Si alguien duda, vuelve a la lámina del cobro. DICCIONARIO: las listas de precio por vCPU hora de la página oficial muestran la plataforma general más barata que Balanced y Spot general mucho más barata que ambas, pero usa solo la idea de que Balanced cuesta más y Spot cuesta menos, no cifras exactas. Los precios Spot son dinámicos y pueden cambiar hasta una vez cada 30 días, con descuentos de 60 % a 91 % sobre el precio regular. Los Spot Pods se excluyen del SLA de Autopilot y no deben usarse para cargas críticas. Documentación: https://cloud.google.com/kubernetes-engine/pricing y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autopilot-spot-pods"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-arm-spot",
+      "subtema": "Pedir Arm o Spot",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Una línea de [[nodeSelector]] pide nodos Arm y otra pide Pods Spot",
+      "archivo": "selectores.yaml",
+      "lineas": [
+        "# Ejemplo 1: la API del marcador en nodos Arm",
+        "nodeSelector:",
+        "  kubernetes.io/arch: arm64",
+        "--- # separa los dos ejemplos",
+        "# Ejemplo 2: el job semanal de estadísticas en Spot",
+        "nodeSelector:",
+        "  cloud.google.com/gke-spot: \"true\""
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "Pide nodos Arm",
+          "detalle": "Autopilot crea el nodo, lo marca con una taint y pone la toleration al Pod."
+        },
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "Pide Spot Pods",
+          "detalle": "Más barato para cargas sin estado. GKE puede desalojarlos."
+        }
+      ],
+      "notas": "ESCENARIO: el job semanal que calcula las estadísticas de LigaBarrio no es urgente y se puede repetir si se corta, así que es un buen candidato para Spot. La API del marcador que atiende a los hinchas no lo es. Clic 1: la línea de Arm. Autopilot crea nodos Arm, los marca con una taint para que no entren Pods que no son Arm, y agrega la toleration al tuyo. Tú solo escribes el selector. Clic 2: la línea de Spot. En los manifiestos es una entrada de nodeSelector, y en el examen la opción la llama label. DICCIONARIO: el selector kubernetes.io/arch con valor arm64 selecciona la plataforma Arm de propósito general. También sirve cloud.google.com/compute-class con autopilot-arm, o la etiqueta Scale-Out junto con arm64 para pedir T2A. La imagen debe estar construida para Arm, conviene usar imágenes multiarquitectura en tu pipeline. Una toleration permite programar pero no garantiza la programación, y una taint repele Pods. Los Spot Pods son ideales para cargas sin estado, por lotes o tolerantes a fallos, y el periodo de gracia máximo durante la preempción es de 15 segundos. Autopilot actualiza los despliegues de Spot con la toleration correspondiente. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autopilot-arm-workloads y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autopilot-spot-pods y https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/"
+    }
+  ]
+}

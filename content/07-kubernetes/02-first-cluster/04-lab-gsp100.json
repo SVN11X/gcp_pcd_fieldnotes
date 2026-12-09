@@ -1,0 +1,299 @@
+{
+  "titulo": "Laboratorio GSP100",
+  "icono": "terminal",
+  "pasada": 1,
+  "meta": "crear un clúster, desplegar hello-server y borrarlo con los comandos de hoy",
+  "notas": "BLOQUE 4: el laboratorio Deploy an Application to Google Kubernetes Engine, paso a paso. Cada tarea es un punto de la lista del día de partido: se marca cuando está hecha. Aquí ves los comandos vigentes de la documentación oficial. El laboratorio de Google Skills todavía usa comandos más antiguos y los sigues allí.",
+  "terminos": [
+    {
+      "termino": "Cloud Shell",
+      "definicion": "Terminal dentro del navegador, con gcloud y kubectl listos para usar."
+    },
+    {
+      "termino": "plugin",
+      "definicion": "Programa extra que añade una función a otro programa."
+    },
+    {
+      "termino": "balanceador de carga",
+      "definicion": "Servicio que reparte las peticiones entre varias copias de una app."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c02-lab-map",
+      "subtema": "El mapa del laboratorio",
+      "titular": "El laboratorio es la lista del día de partido: cinco tareas y cuatro controles",
+      "fases": [
+        {
+          "fase": "Ubicación",
+          "horizonte": "Tarea 1",
+          "color_hex": "#4285F4",
+          "entregable": "Elige dónde vive el clúster con --location.",
+          "icono": "pin_drop"
+        },
+        {
+          "fase": "Crear el clúster",
+          "horizonte": "Tarea 2",
+          "color_hex": "#34A853",
+          "entregable": "Control 1: el clúster hello-cluster existe.",
+          "icono": "hub"
+        },
+        {
+          "fase": "Conectar kubectl",
+          "horizonte": "Tarea 3",
+          "color_hex": "#FBBC04",
+          "entregable": "kubectl recibe las credenciales.",
+          "icono": "key"
+        },
+        {
+          "fase": "Desplegar y exponer",
+          "horizonte": "Tarea 4",
+          "color_hex": "#EA4335",
+          "entregable": "Controles 2 y 3: el Deployment y el Service.",
+          "icono": "rocket_launch"
+        },
+        {
+          "fase": "Borrar",
+          "horizonte": "Tarea 5",
+          "color_hex": "#4285F4",
+          "entregable": "Control 4: el clúster ya no existe.",
+          "icono": "recycling"
+        }
+      ],
+      "notas": "ESCENARIO: un día de partido tiene una lista que se marca de arriba abajo: llegó el árbitro, están las redes, se abrió la puerta, se jugó, se cerró. Este laboratorio es igual. Cinco tareas, y el laboratorio te califica en cuatro puntos de control. Ve nombrando cada tarea con el dedo en la pantalla antes de entrar a los comandos. DICCIONARIO: versión del curso en una línea: la tarea 1 del laboratorio fija compute/region y compute/zone con gcloud config set, y la tarea 2 crea un clúster zonal Standard con gcloud container clusters create --machine-type=e2-medium --zone=ZONA lab-cluster. En esta guía usamos el inicio rápido vigente, que crea un clúster Autopilot con --location. e2-medium y tres nodos por zona siguen siendo los valores por defecto de Standard. El curso dice al menos una máquina maestra del clúster, hoy es el plano de control que administra GKE. El curso es GSP100, actualizado el 11 de diciembre de 2024. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster y https://docs.cloud.google.com/sdk/gcloud/reference/container/clusters/create-auto"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-create",
+      "subtema": "Tareas 1 y 2",
+      "titular": "Dos comandos eligen el proyecto y crean un clúster Autopilot",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "gcloud config set project PROJECT_ID",
+          "titulo": "Elegir el proyecto",
+          "detalle": "Dice en qué proyecto trabajas."
+        },
+        {
+          "comando": [
+            "gcloud container clusters create-auto hello-cluster \\",
+            "    --location=us-east4"
+          ],
+          "titulo": "Crear el clúster",
+          "detalle": "Autopilot es regional, así que la ubicación es una región. Puede tardar varios minutos."
+        }
+      ],
+      "notas": "ESCENARIO: primer punto de la lista de partido, armar la cancha. Escribes el proyecto y luego pides el clúster. Mientras se crea, que lo vean como el montaje del estadio: toma minutos. Clic 1: eliges el proyecto. Clic 2: creas hello-cluster. La región us-east4 es la del inicio rápido, el laboratorio te asigna la suya y LigaBarrio usaría us-central1. DICCIONARIO: gcloud container clusters create-auto crea un clúster Autopilot. La documentación del inicio rápido pide habilitar las API de Artifact Registry y de GKE, el rol roles/container.admin y dice que Cloud Shell trae preinstalados la CLI de Google Cloud y kubectl. La bandera --location tiene prioridad sobre --region y --zone según la referencia de gcloud. En el curso este paso era un clúster zonal Standard con --zone, y mencionaba una máquina maestra: hoy se llama plano de control. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster y https://docs.cloud.google.com/sdk/gcloud/reference/container/clusters/create-auto"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-credentials",
+      "subtema": "Tarea 3",
+      "titular": "[[get-credentials]] conecta kubectl con el clúster y se revisa el plugin",
+      "titulo": "Cloud Shell",
+      "nota_salida": "Salida resumida de la documentación oficial",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud container clusters get-credentials hello-cluster \\",
+            "    --location us-east4"
+          ],
+          "salida": [
+            "Fetching cluster endpoint and auth data.",
+            "kubeconfig entry generated for hello-cluster"
+          ],
+          "titulo": "Guardar credenciales",
+          "detalle": "Escribe la entrada en el kubeconfig y la deja activa."
+        },
+        {
+          "comando": "gke-gcloud-auth-plugin --version",
+          "titulo": "Revisar el plugin",
+          "detalle": "kubectl lo necesita para autenticarse con GKE."
+        },
+        {
+          "comando": "gcloud components install gke-gcloud-auth-plugin",
+          "titulo": "Instalarlo si falta",
+          "detalle": "Sin él, kubectl falla con un error de plugin no encontrado."
+        }
+      ],
+      "notas": "ESCENARIO: segundo punto de la lista, darle la llave del estadio a kubectl. Sin llave, el portero no te deja pasar. Clic 1: get-credentials guarda la llave en tu archivo kubeconfig. Clic 2: comprueba que el plugin existe. Clic 3: si falta, instálalo. DICCIONARIO: con gcloud, create-auto ya agrega una entrada al kubeconfig y cambia el contexto actual a ese clúster, así que get-credentials sirve sobre todo cuando creas el clúster desde la consola o desde otro computador. La salida mostrada viene de la documentación, que usa el nombre my-cluster, y aquí lleva el nombre hello-cluster. El curso muestra kubeconfig entry generated for my-cluster aunque su clúster se llama lab-cluster, es un error de copia. kubectl y otros clientes requieren el plugin gke-gcloud-auth-plugin desde Kubernetes 1.26. También se instala con apt-get install google-cloud-cli-gke-gcloud-auth-plugin. El error si falta es executable gke-gcloud-auth-plugin not found. No afirmes que Cloud Shell ya lo trae: la documentación no lo dice, aunque el laboratorio funciona ahí. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl y https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/kubectl"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-deploy",
+      "subtema": "Tarea 4, primera parte",
+      "titular": "Tres comandos crean el Deployment hello-server y listan sus Pods",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "REPO=us-docker.pkg.dev/google-samples/containers/gke",
+          "titulo": "Guardar la ruta",
+          "detalle": "Una variable guarda la carpeta de imágenes en Artifact Registry."
+        },
+        {
+          "comando": [
+            "kubectl create deployment hello-server \\",
+            "    --image=$REPO/hello-app:1.0"
+          ],
+          "titulo": "Crear el Deployment",
+          "detalle": "Usa la imagen hello-app con la etiqueta 1.0."
+        },
+        {
+          "comando": "kubectl get pods",
+          "titulo": "Ver los Pods",
+          "detalle": "Debes ver un Pod hello-server en ejecución."
+        }
+      ],
+      "notas": "ESCENARIO: tercer punto de la lista, poner a los jugadores en la cancha. Pides un Deployment con una imagen y GKE crea el Pod. Clic 1: crear. Clic 2: comprobar con kubectl get pods. Fíjate que este es el estado deseado de un Pod, el bucle de la lámina {lamina:c02-reconcile-loop} lo mantendrá. DICCIONARIO: el laboratorio es imperativo, esto se hace con un comando y no con un archivo, y en el capítulo 3 verás el archivo. La imagen del curso era gcr.io/google-samples/hello-app:1.0 y venía de un depósito de Container Registry, que se cerró el 18 de marzo de 2025. La imagen vigente es us-docker.pkg.dev/google-samples/containers/gke/hello-app:1.0 en Artifact Registry. El curso decía que sin versión GKE usa la última, pero Kubernetes asume la etiqueta latest si no pones etiqueta y recomienda evitarla en producción. Por eso siempre escribe una etiqueta explícita como 1.0. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster y https://kubernetes.io/docs/concepts/containers/images/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-port",
+      "titular": "Antes del clic: con --port 80 y --target-port 8080, ¿qué dirección abre la app?",
+      "consigna": "--port es el puerto público y --target-port el de tu contenedor",
+      "opciones": [
+        {
+          "texto": "http://EXTERNAL_IP:8080",
+          "motivo": "El 8080 es el puerto del contenedor y no queda abierto hacia afuera."
+        },
+        {
+          "texto": "http://EXTERNAL_IP",
+          "correcta": true
+        },
+        {
+          "texto": "https://EXTERNAL_IP:443",
+          "motivo": "El Service solo abre el puerto 80. El 443 queda cerrado."
+        }
+      ],
+      "explicacion": "El Service publica el puerto 80, el de HTTP por defecto, así que no escribes puerto.",
+      "notas": "ESCENARIO: es la puerta del estadio contra la puerta del vestuario. Los hinchas entran por la puerta pública, la 80, y el Service los lleva hasta la puerta 8080 del contenedor. Haz que respondan en voz alta. DICCIONARIO: la documentación dice que --port inicializa el puerto público 80 a internet y --target-port enruta el tráfico al puerto 8080 de la aplicación. El curso exponía con --port 8080 y abría http://[EXTERNAL-IP]:8080, hoy se abre sin puerto. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-expose",
+      "subtema": "Tarea 4, segunda parte",
+      "titular": "Un [[Service]] de tipo LoadBalancer abre la app a internet",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "kubectl expose deployment hello-server \\",
+            "    --type LoadBalancer \\",
+            "    --port 80 \\",
+            "    --target-port 8080"
+          ],
+          "titulo": "Exponer la app",
+          "detalle": "Crea un Service que pide un balanceador de carga a Google Cloud."
+        },
+        {
+          "comando": "kubectl get service hello-server",
+          "titulo": "Pedir la IP externa",
+          "detalle": "Si EXTERNAL-IP dice pending, repite el comando."
+        }
+      ],
+      "notas": "ESCENARIO: cuarto punto de la lista, abrir las puertas al público. Clic 1: expose crea el Service y Google Cloud prepara un balanceador de carga, que tarda un rato. Clic 2: pide el Service hasta que la columna de IP externa deje de decir pending y muestre un número. Con ese número abres la app en el navegador. DICCIONARIO: los Services de tipo LoadBalancer externos en GKE se implementan con balanceadores de carga de red de paso externos regionales, el curso solo decía un balanceador de Compute Engine. La documentación dice que si la IP externa es pending se vuelve a ejecutar kubectl get. No hay una tabla de salida documentada, por eso aquí no se muestra. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-lab-cleanup",
+      "subtema": "Tarea 5",
+      "titular": "Borra primero el Service y después el clúster para no dejar nada suelto",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "kubectl delete service hello-server",
+          "titulo": "Borrar el Service",
+          "detalle": "Libera el balanceador de carga que se creó."
+        },
+        {
+          "comando": [
+            "gcloud container clusters delete hello-cluster \\",
+            "    --location us-east4"
+          ],
+          "titulo": "Borrar el clúster",
+          "detalle": "GKE conserva los discos persistentes al borrar un clúster."
+        }
+      ],
+      "notas": "ESCENARIO: último punto de la lista, cerrar el estadio. Primero se apagan las luces de la puerta pública, el Service, y después se cierra todo el estadio, el clúster. Si te saltas el primer paso puede quedar el balanceador de carga cobrando. DICCIONARIO: la documentación recomienda borrar los Services antes de borrar el clúster, y dice que GKE retiene los volúmenes de disco persistente durante la eliminación. El curso solo borraba el clúster con gcloud container clusters delete lab-cluster, sin ubicación. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deleting-a-cluster y https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c02-lab-order",
+      "subtema": "Ordena la lista",
+      "titular": "Ordena los cinco pasos del laboratorio como una lista de partido",
+      "consigna": "Antes del clic, ordénalos de memoria",
+      "pasos": [
+        {
+          "titulo": "Crear el clúster",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Conectar kubectl",
+          "icono": "key"
+        },
+        {
+          "titulo": "Crear el Deployment",
+          "icono": "deployed_code"
+        },
+        {
+          "titulo": "Exponer con un Service",
+          "icono": "lan"
+        },
+        {
+          "titulo": "Borrar todo",
+          "icono": "recycling"
+        }
+      ],
+      "desorden": [
+        3,
+        5,
+        1,
+        4,
+        2
+      ],
+      "notas": "ESCENARIO: antes del clic, pide que ordenen las tarjetas mezcladas. Es práctica de recuperación: sacar el orden de la memoria enseña más que releerlo. Cada clic pone un número. DICCIONARIO: el orden es el del laboratorio, crear el clúster, conectar kubectl, crear el Deployment, exponerlo con un Service y borrar primero el Service y luego el clúster. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-lab-checklist",
+      "subtema": "Hazlo tú",
+      "titular": "Hazlo tú: el laboratorio califica cuatro puntos de control",
+      "tarjetas": [
+        {
+          "etiqueta": "Control 1",
+          "titulo": "Clúster creado",
+          "detalle": "El clúster existe y responde.",
+          "icono": "hub",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Control 2",
+          "titulo": "Deployment listo",
+          "detalle": "hello-server corre con un Pod.",
+          "icono": "deployed_code",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Control 3",
+          "titulo": "Service expuesto",
+          "detalle": "La app responde en la IP externa.",
+          "icono": "lan",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Control 4",
+          "titulo": "Clúster borrado",
+          "detalle": "No queda el clúster del laboratorio.",
+          "icono": "recycling",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El laboratorio usa sus comandos más antiguos. Síguelos allí y vuelve aquí para entender cada paso."
+      },
+      "notas": "ESCENARIO: ahora te toca a ti. Abre el laboratorio Deploy an Application to Google Kubernetes Engine en Google Skills. Al final, marca cada control como en una lista de partido. Si un comando del laboratorio no coincide con los de esta guía, es normal: el laboratorio tiene su propia versión y su revisor automático espera lo que él pide. DICCIONARIO: los controles son crear el clúster, crear el Deployment hello-server, crear el Service y borrar el clúster. Si algo falla, vuelve a la lámina del paso. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster"
+    }
+  ]
+}
