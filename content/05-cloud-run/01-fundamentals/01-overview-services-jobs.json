@@ -55,11 +55,6 @@
             "texto": "2. Contenedor (lonchera)",
             "nota": "Corre igual en local o nube.",
             "icono": "deployed_code"
-          },
-          {
-            "texto": "3. Sin servidores",
-            "nota": "Google gestiona las máquinas.",
-            "icono": "cloud"
           }
         ]
       },
@@ -71,13 +66,80 @@
         {
           "titulo": "Aislamiento limpio",
           "detalle": "Cada lonchera lleva sus propias versiones y librerías."
+        }
+      ],
+      "hallazgo": "Empaca tu app en una imagen y el contenedor correrá igual en cualquier lugar.",
+      "notas": "ESCENARIO: Nivel 0 para quien empieza desde cero. Imagina una receta sellada (imagen) y la lonchera lista que preparas con ella (contenedor)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-level0-containers-2",
+      "subtema": "Nivel 0: Contenedores",
+      "titular": "Sin servidores significa que Google gestiona las máquinas por ti",
+      "tarjetas": [
+        {
+          "titulo": "Sin servidores",
+          "detalle": "Google gestiona las máquinas.",
+          "icono": "cloud"
         },
         {
           "titulo": "Cero administración",
-          "detalle": "Sin servidores significa sin parches ni VMs que cuidar."
+          "detalle": "Sin servidores significa sin parches ni VMs que cuidar.",
+          "icono": "build"
         }
       ],
-      "notas": "ESCENARIO: Nivel 0 para quien empieza desde cero. Imagina una receta sellada (imagen) y la lonchera lista que preparas con ella (contenedor). Sin servidores no significa que no existan máquinas físicas, sino que Google las enciende, actualiza y apaga por ti."
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Tú empaquetas la app y Google se encarga de las máquinas donde corre."
+      },
+      "notas": "ESCENARIO: sin servidores no significa que no existan máquinas físicas, sino que Google las enciende, actualiza y apaga por ti."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-level0-containers-resumen",
+      "subtema": "Resumen",
+      "titular": "La imagen se vuelve contenedor y Google gestiona las máquinas",
+      "visual": {
+        "comparador": {
+          "conector": "arrow",
+          "paneles": [
+            {
+              "etiqueta": "Imagen y contenedor",
+              "color": "blue",
+              "icono": "inventory_2",
+              "nodos": [
+                {
+                  "icono": "inventory_2",
+                  "texto": "Imagen (receta)"
+                },
+                {
+                  "icono": "deployed_code",
+                  "texto": "Contenedor (lonchera)"
+                }
+              ],
+              "ejemplo": "Corre igual en local o nube."
+            },
+            {
+              "etiqueta": "Sin servidores",
+              "color": "green",
+              "icono": "cloud",
+              "nodos": [
+                {
+                  "icono": "cloud",
+                  "texto": "Google gestiona las máquinas"
+                },
+                {
+                  "icono": "build",
+                  "texto": "Sin parches ni VMs"
+                }
+              ],
+              "ejemplo": "Tú solo empaquetas la app."
+            }
+          ]
+        }
+      },
+      "hallazgo": "Empacas la imagen, corres el contenedor y Google se encarga de las máquinas.",
+      "notas": "ESCENARIO: resumen del bloque. La imagen es la receta sellada y el contenedor es la lonchera lista. Con ambos, Google gestiona las máquinas y tú no cuidas parches ni VMs."
     },
     {
       "tipo": "antes_despues",
@@ -115,7 +177,7 @@
       "tipo": "concepto_visual",
       "id": "c01-level0-proxy-8080",
       "subtema": "Nivel 0: Proxy y puerto",
-      "titular": "El [[proxy]] revisa el candado TLS y pasa el pedido al puerto 8080",
+      "titular": "El [[proxy]] revisa el candado TLS para que tu app no tenga que hacerlo",
       "visual": {
         "flujo": [
           {
@@ -127,11 +189,6 @@
             "texto": "Proxy frontal",
             "nota": "El guardia abre el sobre afuera.",
             "icono": "security"
-          },
-          {
-            "texto": "Tu app en :8080",
-            "nota": "Recibe tráfico en ventanilla 8080.",
-            "icono": "deployed_code"
           }
         ]
       },
@@ -141,55 +198,82 @@
           "detalle": "Google gestiona el certificado TLS sin configurarlo."
         },
         {
-          "titulo": "Ventanilla interna 8080",
-          "detalle": "Un puerto es la puerta numérica donde escucha tu app."
-        },
-        {
           "titulo": "Sin trabajo duplicado",
           "detalle": "Tu código atiende HTTP simple sin gestionar llaves."
         }
       ],
-      "notas": "ESCENARIO: analogía del guardia en la entrada de un edificio. El visitante entrega un sobre sellado con candado (HTTPS/TLS). El guardia valida y abre el sobre en recepción (proxy) y entrega la hoja lista por la ventanilla interna número 8080 a tu programa."
+      "hallazgo": "No gestiones certificados: tu app solo atiende HTTP simple en su puerto.",
+      "notas": "ESCENARIO: analogía del guardia en la entrada de un edificio. El visitante entrega un sobre sellado con candado (HTTPS/TLS). El guardia valida y abre el sobre en recepción (proxy)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-level0-proxy-8080-2",
+      "subtema": "Nivel 0: Proxy y puerto",
+      "titular": "Tu app recibe el pedido ya abierto por la ventanilla interna 8080",
+      "tarjetas": [
+        {
+          "titulo": "Tu app en :8080",
+          "detalle": "Recibe tráfico en ventanilla 8080.",
+          "icono": "deployed_code"
+        },
+        {
+          "titulo": "Ventanilla interna 8080",
+          "detalle": "Un puerto es la puerta numérica donde escucha tu app.",
+          "icono": "dns"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Tu app escucha en el puerto 8080 y recibe cada pedido ya abierto por el proxy."
+      },
+      "notas": "ESCENARIO: después de abrir el sobre, el guardia entrega la hoja lista por la ventanilla interna número 8080 a tu programa."
     },
     {
       "tipo": "concepto_visual",
-      "id": "c01-level0-exit-zero",
-      "subtema": "Nivel 0: Código de salida",
-      "titular": "Salir con [[código 0]] en un trabajo significa que terminó sin errores",
+      "id": "c01-level0-proxy-8080-resumen",
+      "subtema": "Resumen",
+      "titular": "El proxy abre el candado TLS y tu app atiende en 8080",
       "visual": {
-        "flujo": [
-          {
-            "texto": "Tarea ejecuta lote",
-            "nota": "Procesa archivos hasta acabar.",
-            "icono": "task_alt"
-          },
-          {
-            "texto": "Sale en 0 (éxito)",
-            "nota": "Sistema marca trabajo completo.",
-            "icono": "check_circle"
-          },
-          {
-            "texto": "Sale != 0 (fallo)",
-            "nota": "Avisa error para reintentar.",
-            "icono": "warning"
-          }
-        ]
-      },
-      "pasos": [
-        {
-          "titulo": "Convención universal",
-          "detalle": "En sistemas, código de salida 0 significa éxito."
-        },
-        {
-          "titulo": "Cualquier otro número",
-          "detalle": "Un 1 o distinto de 0 indica que algo falló."
-        },
-        {
-          "titulo": "Reintento automático",
-          "detalle": "Cloud Run reintenta tareas si devuelven error."
+        "comparador": {
+          "conector": "arrow",
+          "paneles": [
+            {
+              "etiqueta": "El proxy",
+              "color": "blue",
+              "icono": "security",
+              "nodos": [
+                {
+                  "icono": "lock",
+                  "texto": "Candado TLS"
+                },
+                {
+                  "icono": "security",
+                  "texto": "Proxy frontal"
+                }
+              ],
+              "ejemplo": "Google gestiona el certificado TLS."
+            },
+            {
+              "etiqueta": "Tu app",
+              "color": "green",
+              "icono": "deployed_code",
+              "nodos": [
+                {
+                  "icono": "dns",
+                  "texto": "Puerto 8080"
+                },
+                {
+                  "icono": "deployed_code",
+                  "texto": "HTTP simple"
+                }
+              ],
+              "ejemplo": "Recibe tráfico en ventanilla 8080."
+            }
+          ]
         }
-      ],
-      "notas": "ESCENARIO: aclara desde cero qué significa que un comando o Job salga en 0 (exit code 0). Cuando cualquier programa termina en Linux, devuelve un número al sistema: 0 quiere decir todo salió bien, mientras que 1, 2 o cualquier número distinto de 0 avisa un error."
+      },
+      "hallazgo": "El proxy abre el candado afuera y tu app recibe el pedido simple por el puerto 8080.",
+      "notas": "ESCENARIO: resumen del bloque. El proxy hace de guardia y abre el sobre con candado TLS afuera. Tu app solo atiende el pedido por la ventanilla 8080."
     },
     {
       "tipo": "prediccion",
@@ -210,6 +294,113 @@
       ],
       "explicacion": "Sin configuraciones extra, Cloud Run escala a cero instancias cuando no hay tráfico y no cobra CPU en reposo.",
       "notas": "ESCENARIO: verificación rápida tras el bloque Nivel 0 antes de entrar en el caso conductor RutaExpress."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-level0-exit-zero",
+      "subtema": "Nivel 0: Código de salida",
+      "titular": "Salir con [[código 0]] en un trabajo significa que terminó sin errores",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Tarea ejecuta lote",
+            "nota": "Procesa archivos hasta acabar.",
+            "icono": "task_alt"
+          },
+          {
+            "texto": "Sale en 0 (éxito)",
+            "nota": "Sistema marca trabajo completo.",
+            "icono": "check_circle"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Convención universal",
+          "detalle": "En sistemas, código de salida 0 significa éxito."
+        },
+        {
+          "titulo": "Trabajo completo",
+          "detalle": "El sistema marca el trabajo como completo."
+        }
+      ],
+      "hallazgo": "Una tarea que termina bien sale en 0 y el sistema marca el trabajo completo.",
+      "notas": "ESCENARIO: aclara desde cero qué significa que un comando o Job salga en 0 (exit code 0). Cuando cualquier programa termina en Linux, devuelve un número al sistema: 0 quiere decir todo salió bien."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-level0-exit-zero-2",
+      "subtema": "Nivel 0: Código de salida",
+      "titular": "Cualquier otro número avisa un fallo y Cloud Run reintenta la tarea",
+      "tarjetas": [
+        {
+          "titulo": "Sale != 0 (fallo)",
+          "detalle": "Avisa error para reintentar.",
+          "icono": "warning"
+        },
+        {
+          "titulo": "Cualquier otro número",
+          "detalle": "Un 1 o distinto de 0 indica que algo falló.",
+          "icono": "error"
+        },
+        {
+          "titulo": "Reintento automático",
+          "detalle": "Cloud Run reintenta tareas si devuelven error.",
+          "icono": "replay"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Haz que tu tarea salga distinto de 0 si falló y Cloud Run la reintentará."
+      },
+      "notas": "ESCENARIO: 1, 2 o cualquier número distinto de 0 avisa un error al sistema."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-level0-exit-zero-resumen",
+      "subtema": "Resumen",
+      "titular": "Sale en 0 si todo va bien y distinto de 0 si falla",
+      "visual": {
+        "comparador": {
+          "conector": "+",
+          "paneles": [
+            {
+              "etiqueta": "Sale en 0",
+              "color": "green",
+              "icono": "check_circle",
+              "nodos": [
+                {
+                  "icono": "task_alt",
+                  "texto": "Tarea ejecuta lote"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "Sale en 0 (éxito)"
+                }
+              ],
+              "ejemplo": "Sistema marca trabajo completo."
+            },
+            {
+              "etiqueta": "Sale distinto de 0",
+              "color": "yellow",
+              "icono": "warning",
+              "nodos": [
+                {
+                  "icono": "warning",
+                  "texto": "Sale != 0 (fallo)"
+                },
+                {
+                  "icono": "replay",
+                  "texto": "Reintento automático"
+                }
+              ],
+              "ejemplo": "Avisa error para reintentar."
+            }
+          ]
+        }
+      },
+      "hallazgo": "Haz que tu tarea salga en 0 si terminó bien y distinto de 0 si falló.",
+      "notas": "ESCENARIO: resumen del bloque. El código 0 marca el trabajo como completo. Cualquier otro número avisa un fallo y Cloud Run reintenta la tarea."
     },
     {
       "tipo": "concepto_visual",

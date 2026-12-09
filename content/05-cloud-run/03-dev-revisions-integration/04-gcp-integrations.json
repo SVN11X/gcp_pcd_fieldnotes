@@ -40,23 +40,18 @@
       "id": "c03-memorystore-cache",
       "subtema": "Memorystore",
       "caso": true,
-      "titular": "Conecta Cloud Run a [[Memorystore]] en caché privada usando Direct VPC egress",
+      "titular": "Conecta Cloud Run a [[Memorystore]] saliendo por Direct VPC egress en la misma región",
       "visual": {
         "flujo": [
           {
             "texto": "1. Cloud Run",
-            "nota": "Pide REDISHOST y REDISPORT.",
+            "nota": "Usa --network y --subnet.",
             "icono": "cloud"
           },
           {
             "texto": "2. Direct VPC egress",
             "nota": "Ruta privada directa en VPC.",
             "icono": "bolt"
-          },
-          {
-            "texto": "3. Memorystore (RAM)",
-            "nota": "Caché Redis o Valkey en RAM.",
-            "icono": "memory"
           }
         ]
       },
@@ -68,13 +63,82 @@
         {
           "titulo": "Salida directa",
           "detalle": "Usa --network y --subnet en la misma región."
-        },
-        {
-          "titulo": "Host y puerto",
-          "detalle": "Pasa REDISHOST y REDISPORT sin IP pública."
         }
       ],
-      "notas": "ESCENARIO: actualización oficial 2026: el curso antiguo mencionaba Serverless VPC Access connectors y Cloud Run Integrations (gcloud run integrations). Cloud Run Integrations fue discontinuado y la recomendación actual para Memorystore for Redis o Valkey es Direct VPC egress (--network y --subnet) o Terraform, sin VMs conectoras intermedias. DICCIONARIO: https://cloud.google.com/memorystore/docs/redis/connect-redis-instance-cloud-run"
+      "hallazgo": "Ubica la VPC de tu caché y sal por Direct VPC egress en la misma región.",
+      "notas": "ESCENARIO: actualización oficial 2026: el curso antiguo mencionaba Serverless VPC Access connectors y Cloud Run Integrations (gcloud run integrations). Cloud Run Integrations fue discontinuado y la recomendación actual para Memorystore for Redis o Valkey es Direct VPC egress (--network y --subnet) o Terraform, sin VMs conectoras intermedias."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-memorystore-cache-2",
+      "subtema": "Memorystore",
+      "caso": true,
+      "titular": "Tu app usa host y puerto para hablar con la caché sin IP pública",
+      "tarjetas": [
+        {
+          "titulo": "Host y puerto",
+          "detalle": "Pasa REDISHOST y REDISPORT sin IP pública.",
+          "icono": "dns"
+        },
+        {
+          "titulo": "Memorystore (RAM)",
+          "detalle": "Caché Redis o Valkey en RAM.",
+          "icono": "memory"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Tu app recibe REDISHOST y REDISPORT y llega a la caché sin usar IP pública."
+      },
+      "notas": "ESCENARIO: la app pide REDISHOST y REDISPORT para llegar a la caché. DICCIONARIO: https://cloud.google.com/memorystore/docs/redis/connect-redis-instance-cloud-run"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-memorystore-cache-resumen",
+      "subtema": "Resumen",
+      "caso": true,
+      "titular": "Sales por Direct VPC egress y llegas a la caché con host y puerto",
+      "visual": {
+        "comparador": {
+          "conector": "arrow",
+          "paneles": [
+            {
+              "etiqueta": "Salida a la VPC",
+              "color": "blue",
+              "icono": "bolt",
+              "nodos": [
+                {
+                  "icono": "cloud",
+                  "texto": "Cloud Run"
+                },
+                {
+                  "icono": "bolt",
+                  "texto": "Direct VPC egress"
+                }
+              ],
+              "ejemplo": "Usa --network y --subnet en la misma región."
+            },
+            {
+              "etiqueta": "Host y puerto",
+              "color": "green",
+              "icono": "dns",
+              "nodos": [
+                {
+                  "icono": "dns",
+                  "texto": "REDISHOST y REDISPORT"
+                },
+                {
+                  "icono": "memory",
+                  "texto": "Memorystore (RAM)"
+                }
+              ],
+              "ejemplo": "Sin IP pública."
+            }
+          ]
+        }
+      },
+      "hallazgo": "Para usar la caché privada, sal por Direct VPC egress y pasa host y puerto.",
+      "notas": "ESCENARIO: resumen del bloque. Primero abres la salida directa a la VPC de tu caché. Después tu app usa REDISHOST y REDISPORT para llegar a Memorystore."
     },
     {
       "tipo": "antes_despues",
