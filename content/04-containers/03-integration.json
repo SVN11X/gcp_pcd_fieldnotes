@@ -37,7 +37,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "[[Google Kubernetes Engine (GKE)]] es la opción diseñada para cargas con estado, almacenamiento durable con PersistentVolume y control completo de red y orquestación. A (Cloud Run) se enfoca en cargas sin estado y no expone políticas de Kubernetes. C corre un contenedor en una VM sin orquestación multi-nodo. D es un servicio de compilación CI/CD.",
+      "explicacion": "[[Google Kubernetes Engine (GKE)]] es la opción diseñada para cargas con estado, almacenamiento durable con PersistentVolume y control completo de red y orquestación.",
+      "descartes": {
+        "A": "Cloud Run se enfoca en cargas sin estado y no administra volúmenes de Kubernetes entre clústeres ni expone sus políticas de red.",
+        "C": "Container-Optimized OS corre contenedores en una sola VM y no orquesta varios nodos ni espacios de nombres, así que no cumple.",
+        "D": "Cloud Build es un servicio de compilación CI/CD, no un lugar para alojar clústeres de contenedores con estado en producción."
+      },
       "referencias": [
         "c02-duel-stateful-control",
         "c03-duel-gke-vs-run"
@@ -75,7 +80,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Arrancar la app como [[PID 1]] con CMD o ENTRYPOINT y capturar SIGTERM permite cerrar peticiones abiertas al apagar el contenedor. Ejecutar [[gcloud artifacts docker images scan]] analiza la imagen en Cloud Build y consultar luego sus hallazgos (con list-vulnerabilities) permite detener la subida ante fallas CVE críticas. B y C ignoran señales y seguridad. D empeora el arranque y salta validaciones.",
+      "explicacion": "Arrancar la app como [[PID 1]] con CMD o ENTRYPOINT y capturar SIGTERM permite cerrar peticiones abiertas al apagar el contenedor. Ejecutar [[gcloud artifacts docker images scan]] analiza la imagen en Cloud Build y consultar luego sus hallazgos (con list-vulnerabilities) permite detener la subida ante fallas CVE críticas.",
+      "descartes": {
+        "B": "Un contenedor dentro de un envoltorio bash sin manejo de señales no recibe SIGTERM, y desactivar el análisis elimina el bloqueo de imágenes vulnerables.",
+        "C": "Usar root aumenta los riesgos, y confiar solo en logs tras desplegar detecta las fallas cuando la imagen vulnerable ya está en producción.",
+        "D": "Leer archivos estáticos de una base al arrancar empeora el arranque, y saltar las pruebas quita validaciones, no cierra peticiones ni bloquea imágenes."
+      },
       "referencias": [
         "c01-pid1-signals",
         "c03-fotolab-pipeline"
