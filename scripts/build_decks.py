@@ -1496,6 +1496,7 @@ def print_problems(problems: list[str], name: str) -> None:
         m = re.search(r"\[([RW]\d+)\]", p)
         by_rule.setdefault(m.group(1) if m else "otros", []).append(p)
     full = Path(tempfile.gettempdir()) / f"{name}-lint.txt"
+    full.parent.mkdir(parents=True, exist_ok=True)
     full.write_text("\n".join(problems) + "\n", encoding="utf-8", newline="\n")
     for rule, items in sorted(by_rule.items()):
         print(f"  {rule}: {len(items)} errores, por ejemplo:")
