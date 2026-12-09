@@ -236,16 +236,32 @@
           "real": 1,
           "reaccion": "Crea 2 Pods nuevos en otros nodos",
           "final": 3
-        },
-        {
-          "accion": "Alguien crea un Pod suelto igual",
-          "real": 4,
-          "reaccion": "El ReplicaSet termina el sobrante",
-          "final": 3
         }
       ],
       "concepto_clave": "Tú declaras el estado deseado y el controlador lo mantiene.",
-      "notas": "ESCENARIO: es un termostato. Tú fijas 22 grados, que es el estado deseado. El termostato mide la temperatura real y enciende o apaga el calefactor hasta que coincidan. No le pides que caliente, le dices cómo quieres que esté el cuarto. En Kubernetes tú fijas replicas: 3. Clic 1 del primer evento: borras un Pod y el panel real muestra un hueco, solo hay dos. Clic 2: el ReplicaSet crea uno nuevo y vuelve a tres. Repite con el segundo evento, donde cae un nodo con dos Pods, y con el tercero, donde alguien crea un Pod de más y el ReplicaSet lo termina porque el total ya sería superior a lo deseado. DICCIONARIO: en Kubernetes los controladores son bucles de control que observan el estado del clúster y piden cambios cuando hacen falta. Cada uno intenta acercar el estado actual al deseado. La página de controladores usa la palabra actual y la de Deployment usa real, ambas son oficiales. El Job controller no ejecuta Pods él mismo, le pide a la API que los cree o los quite. Un ReplicaSet mantiene un conjunto estable de Pods réplica, y los Pods sueltos que coinciden con su selector son adoptados y terminados si sobran. Documentación: https://kubernetes.io/docs/concepts/architecture/controller/ y https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+      "notas": "ESCENARIO: es un termostato. Tú fijas 22 grados, que es el estado deseado. El termostato mide la temperatura real y enciende o apaga el calefactor hasta que coincidan. No le pides que caliente, le dices cómo quieres que esté el cuarto. En Kubernetes tú fijas replicas: 3. Clic 1 del primer evento: borras un Pod y el panel real muestra un hueco, solo hay dos. Clic 2: el ReplicaSet crea uno nuevo y vuelve a tres. Repite con el segundo evento, donde cae un nodo con dos Pods. DICCIONARIO: en Kubernetes los controladores son bucles de control que observan el estado del clúster y piden cambios cuando hacen falta. Cada uno intenta acercar el estado actual al deseado. La página de controladores usa la palabra actual y la de Deployment usa real, ambas son oficiales. Documentación: https://kubernetes.io/docs/concepts/architecture/controller/"
+    },
+    {
+      "tipo": "bucle_reconciliacion",
+      "id": "c02-reconcile-extra",
+      "subtema": "Lo que sobra",
+      "pasada": 2,
+      "titular": "El bucle también quita lo que sobra si hay un Pod de más",
+      "objeto": "Pod",
+      "deseado": {
+        "texto": "replicas: 3",
+        "cantidad": 3
+      },
+      "eventos": [
+        {
+          "accion": "Alguien crea a mano un Pod igual a los del marcador",
+          "real": 4,
+          "reaccion": "El ReplicaSet termina el Pod que sobra",
+          "final": 3
+        }
+      ],
+      "concepto_clave": "Lo deseado es un número exacto: el controlador corrige si falta y si sobra.",
+      "notas": "ESCENARIO: el termostato también enfría. Si el cuarto pasa de 22 grados, enciende el aire hasta volver a 22. Clic 1: alguien crea a mano un Pod igual a los tres del marcador y el panel real muestra cuatro. Clic 2: el ReplicaSet lo adopta, ve que sobra uno y termina un Pod hasta volver a tres. DICCIONARIO: un ReplicaSet mantiene un conjunto estable de Pods réplica. Los Pods sueltos que coinciden con su selector son adoptados y, si con ellos el total supera lo deseado, el ReplicaSet termina los que sobran. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
     },
     {
       "tipo": "flujo_eventos",
