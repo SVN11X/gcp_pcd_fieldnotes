@@ -747,7 +747,7 @@
             {
               "etiqueta": "Se dispara sin datos",
               "titulo": "Ausencia de métrica",
-              "detalle": "Dejan de llegar datos. Ejemplo: el proceso no corre hace 5 minutos.",
+              "detalle": "Dejan de llegar datos. Ejemplo: una VM deja de enviar su uso de CPU.",
               "icono": "timer",
               "color_hex": "#FBBC04"
             }
@@ -756,7 +756,7 @@
             "etiqueta": "Concepto clave",
             "texto": "Elige el sensor según el peligro, como en una alarma de casa."
           },
-          "notas": "ESCENARIO: una alarma de casa tiene sensores distintos: puerta abierta, movimiento, humo. Elige el sensor según el peligro. Esta lámina muestra las condiciones de métrica y la siguiente las de URL y logs. Casos del examen: errores 500 sobre el 15 % de las peticiones en Cloud Run es una política de alertas en Monitoring, no una Cloud Function que consulta la API a diario. Alertar al equipo de guardia con poco desarrollo también es Monitoring. Un uptime check vigila disponibilidad real desde el exterior, mientras que los health checks del balanceador solo dirigen tráfico. DICCIONARIO: canales de notificación: correo, SMS, Pub/Sub y otros. Documentación: https://docs.cloud.google.com/monitoring/alerts"
+          "notas": "ESCENARIO: una alarma de casa tiene sensores distintos: puerta abierta, movimiento, humo. Elige el sensor según el peligro. Esta lámina muestra las condiciones de métrica, la siguiente las de URL y logs, y otra después de la predicción el conteo de procesos. Casos del examen: errores 500 sobre el 15 % de las peticiones en Cloud Run es una política de alertas en Monitoring, no una Cloud Function que consulta la API a diario. Alertar al equipo de guardia con poco desarrollo también es Monitoring. Un uptime check vigila disponibilidad real desde el exterior, mientras que los health checks del balanceador solo dirigen tráfico. DICCIONARIO: canales de notificación: correo, SMS, Pub/Sub y otros. Documentación: https://docs.cloud.google.com/monitoring/alerts"
         },
         {
           "tipo": "tarjetas",
@@ -835,6 +835,34 @@
           ],
           "explicacion": "El uptime check prueba tu URL desde fuera de Google Cloud y dispara alertas, mientras el health check solo dirige tráfico.",
           "notas": "ESCENARIO: pregunta clave al cerrar el bloque de métricas y alertas. Recuerda la diferencia entre medir desde dentro para balancear carga y probar desde fuera como usuario real. Clic 1 marca la correcta y clic 2 da el contraste. DICCIONARIO: los uptime checks de Cloud Monitoring vigilan disponibilidad pública o privada periódicamente y se conectan a políticas de alerta. Documentación: https://docs.cloud.google.com/monitoring/uptime-checks"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c08-alerting-process",
+          "subtema": "Alertas",
+          "pasada": 2,
+          "titular": "Un proceso caído se detecta contando procesos en la VM",
+          "tarjetas": [
+            {
+              "etiqueta": "Lo hace el agente",
+              "titulo": "Ops Agent cuenta",
+              "detalle": "Cuenta los procesos cuyo comando o usuario coincide con tu filtro.",
+              "icono": "memory",
+              "color_hex": "#4285F4"
+            },
+            {
+              "etiqueta": "Lo decide la alerta",
+              "titulo": "Umbral de conteo",
+              "detalle": "Avisa si el conteo cruza tu umbral, como menos de 1 durante 5 minutos.",
+              "icono": "notifications",
+              "color_hex": "#EA4335"
+            }
+          ],
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Sin tocar la app, el conteo de procesos dice si tu proceso sigue vivo."
+          },
+          "notas": "ESCENARIO: es como pasar lista en una sala. El Ops Agent de la VM pasa lista a los procesos que coinciden con un filtro, por ejemplo los que contienen un nombre en su comando o los que inició el usuario root. La política de alertas compara ese conteo con un umbral. Si tu proceso debe estar siempre vivo, la alerta salta cuando el conteo baja de 1 durante 5 minutos. No necesitas cambiar la aplicación ni que emita métricas propias. Para el examen: un proceso Unix que deja de correr se vigila con esta condición de conteo de procesos, no con un uptime check, que prueba URLs. La documentación pide tener instalado el Ops Agent en la VM. Documentación: https://docs.cloud.google.com/monitoring/alerts/monitor-process-count"
         }
       ]
     },
@@ -1755,14 +1783,15 @@
         "not able to change the application"
       ],
       "respuesta": [
-        "C"
+        "B"
       ],
-      "explicacion": "El proceso de Unix está en una VM con agente de monitoreo y no puedes cambiar la aplicación para emitir métricas. Una condición de ausencia de métrica avisa cuando las métricas del proceso dejan de llegar durante la ventana indicada. Un uptime check prueba direcciones web. Un umbral necesita un valor que cruce un límite. Cloud Monitoring también tuvo una política de salud de procesos que cuenta procesos.",
+      "explicacion": "El proceso de Unix corre en una VM con agente y no puedes cambiar la aplicación. Cloud Monitoring tiene una condición que cuenta los procesos de la VM que coinciden con un filtro y avisa cuando el conteo cruza un umbral, por ejemplo menos de 1 durante 5 minutos. La ausencia de métrica avisa cuando una serie deja de llegar, y la documentación no la propone para procesos. Un uptime check prueba direcciones web y un umbral genérico no cuenta procesos.",
       "referencias": [
-        "c08-alerting",
-        "c08-monitoring-metrics"
+        "c08-alerting-process",
+        "c08-alerting"
       ],
-      "notas": "Es ambigua. Existe una política de salud de procesos en la documentación, pero se mantiene la respuesta de la fuente, ausencia de métrica, porque es el tipo de condición vigente."
+      "notas": "El enunciado nombra el agente antiguo de Stackdriver. La documentación vigente pide el Ops Agent para la condición de conteo de procesos, que es la que describe este caso.",
+      "evidencia": "https://docs.cloud.google.com/monitoring/alerts/monitor-process-count"
     },
     {
       "numero": 2,
