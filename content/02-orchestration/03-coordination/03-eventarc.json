@@ -155,14 +155,16 @@
       "consigna": "Piensa tu respuesta antes del clic.",
       "opciones": [
         {
-          "texto": "En un formato propio de cada origen"
+          "texto": "En un formato propio de cada origen",
+          "motivo": "Eventarc usa un solo formato para todos."
         },
         {
           "texto": "En el estándar CloudEvents",
           "correcta": true
         },
         {
-          "texto": "Como texto libre sin estructura"
+          "texto": "Como texto libre sin estructura",
+          "motivo": "Los eventos llegan con campos estructurados."
         }
       ],
       "explicacion": "Eventarc entrega todos los eventos como CloudEvents, sin importar el origen. El mismo código de lectura sirve para cualquier fuente.",
@@ -417,13 +419,15 @@
           "correcta": true
         },
         {
-          "texto": "Disparador directo filtrado por type"
+          "texto": "Disparador directo filtrado por type",
+          "motivo": "Leer un secreto queda en Audit Logs."
         },
         {
-          "texto": "Revisar los logs a mano cada día"
+          "texto": "Revisar los logs a mano cada día",
+          "motivo": "Revisar a mano llega tarde y no reacciona."
         }
       ],
-      "explicacion": "Leer un secreto es una llamada de API y queda en Audit Logs. Esos registros de acceso a datos hay que activarlos antes de crear el disparador.",
+      "explicacion": "Leer un secreto es una llamada de API y queda en Audit Logs. Activa esos registros antes del disparador.",
       "notas": "ESCENARIO: es como la alarma de una caja fuerte. Suena cuando alguien la abre, no cuando pasa el tiempo. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: los registros Admin Activity están siempre activos, pero los de Data Access, que incluyen la lectura de un secreto, se habilitan por separado. Referencia: https://cloud.google.com/eventarc/docs/reference/supported-events"
     }
   ],
@@ -434,7 +438,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El escenario pide activar la app solo cuando cambia un archivo concreto, con disparadores intercambiables y configuración simple. La opción B usa Eventarc con destino Cloud Run. Los eventos directos de Cloud Storage filtran solo por bucket, así que para un archivo se usa un disparador de audit logs con un patrón de ruta en resourceName. A usa Cloud Build, que construye y no ejecuta la app. C y D reaccionan a todos los objetos del bucket.",
+      "explicacion": "El escenario pide activar la app solo cuando cambia un archivo concreto, con disparadores intercambiables y configuración simple. La opción B usa Eventarc con destino Cloud Run. Los eventos directos de Cloud Storage filtran solo por bucket, así que para un archivo se usa un disparador de audit logs con un patrón de ruta en resourceName.",
+      "descartes": {
+        "A": "Cloud Build construye y despliega, no ejecuta la app, y la cadena con Pub/Sub añade piezas que dificultan cambiar el disparador después.",
+        "C": "Una función se dispara con cualquier objeto actualizado del bucket, no solo con el archivo concreto, y ata el proceso a un único tipo de disparador.",
+        "D": "Una función de Firebase también reacciona a todos los objetos del bucket y no ofrece disparadores intercambiables con una configuración simple para el equipo."
+      },
       "referencias": [
         "c03-eventarc-filters"
       ],
@@ -446,7 +455,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El escenario pide que Cloud Run reciba un aviso lo más rápido posible al crearse un bucket, con buenas prácticas de Google. La opción B usa un disparador de Eventarc sobre storage.buckets.create y entrega el evento directo a Cloud Run. A y C usan alertas con webhook. D sí llega a Cloud Run por un tema Pub/Sub con push, pero agrega pasos y demora, y depende de alertas pensadas para operadores, no para entregar eventos a una app.",
+      "explicacion": "El escenario pide que Cloud Run reciba un aviso lo más rápido posible al crearse un bucket, con buenas prácticas de Google. La opción B usa un disparador de Eventarc sobre storage.buckets.create y entrega el evento directo a Cloud Run.",
+      "descartes": {
+        "A": "Una alerta con webhook sirve para avisar a operadores, no para entregar eventos a una aplicación, así que no es la práctica recomendada.",
+        "C": "Una política de alertas sobre los registros también notifica a operadores y no entrega el evento de forma directa a la aplicación, por eso no es la práctica recomendada.",
+        "D": "Sí llega a Cloud Run por un tema Pub/Sub con push, pero agrega pasos y demora, y depende de alertas pensadas para operadores, no para entregar eventos."
+      },
       "referencias": [
         "c03-eventarc-audit-logs"
       ],
@@ -458,7 +472,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El escenario pide etiquetar toda máquina virtual nueva sin cambiar el proceso actual de consola y gcloud, y de la forma más escalable. La opción A usa un disparador de Cloud Audit Logs que invoca una función en cada creación y asigna las etiquetas que falten. B exige Terraform, y eso cambia el proceso. C usa un script programado que llega tarde y revisa todo. D es manual y no escala.",
+      "explicacion": "El escenario pide etiquetar toda máquina virtual nueva sin cambiar el proceso actual de consola y gcloud, y de la forma más escalable. La opción A usa un disparador de Cloud Audit Logs que invoca una función en cada creación y asigna las etiquetas que falten.",
+      "descartes": {
+        "B": "Exige desplegar con Terraform, lo que cambia el proceso actual de consola y gcloud, y además solo valida lo que se crea con Terraform.",
+        "C": "Un script programado llega tarde, porque las máquinas quedan sin etiquetas hasta la siguiente revisión, y recorre todas las máquinas en cada pasada, lo que escala peor.",
+        "D": "Revisar y etiquetar a mano en la consola es lento, propenso a errores y no escala, justo lo que el enunciado pide evitar."
+      },
       "referencias": [
         "c03-eventarc-audit-logs"
       ],

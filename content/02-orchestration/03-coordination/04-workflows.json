@@ -92,14 +92,16 @@
       "consigna": "Piensa y elige antes del clic",
       "opciones": [
         {
-          "texto": "Vuelves a llamar a Pagos"
+          "texto": "Vuelves a llamar a Pagos",
+          "motivo": "Repetir la llamada duplica trabajo innecesario."
         },
         {
           "texto": "Lo guardas en una variable del workflow",
           "correcta": true
         },
         {
-          "texto": "Lo pides a Cocina"
+          "texto": "Lo pides a Cocina",
+          "motivo": "Cocina no tiene el dato de Pagos."
         }
       ],
       "explicacion": "Cada paso puede guardar su respuesta con result o assign. Esa variable vive en la ejecución y cualquier paso posterior la lee.",
@@ -414,14 +416,16 @@
       "consigna": "Piensa y elige antes del clic",
       "opciones": [
         {
-          "texto": "Pregunta cada segundo sin parar"
+          "texto": "Pregunta cada segundo sin parar",
+          "motivo": "Consultar sin parar gasta recursos durante días."
         },
         {
           "texto": "Crea un callback y se detiene",
           "correcta": true
         },
         {
-          "texto": "Termina y empieza de cero después"
+          "texto": "Termina y empieza de cero después",
+          "motivo": "Terminar pierde el estado de la ejecución."
         }
       ],
       "explicacion": "Un callback pausa la ejecución hasta que el sistema externo llama a su dirección. La espera puede durar hasta un año.",
@@ -591,7 +595,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La pregunta pide orquestar funciones, decidir el flujo con la salida de cada una y la menor latencia. Workflows con saltos condicionales, o sea switch y next, lo hace dentro de una sola ejecución. A usa callbacks, que esperan a un sistema externo y añaden demora. C y D usan Cloud Composer, pensado para pipelines de datos, más pesado y lento para iniciar cada tarea.",
+      "explicacion": "La pregunta pide orquestar funciones, decidir el flujo con la salida de cada una y la menor latencia. Workflows con saltos condicionales, o sea switch y next, lo hace dentro de una sola ejecución.",
+      "descartes": {
+        "A": "Los callbacks hacen que el workflow espere a un sistema externo, lo que añade demora y no sirve para decidir con la salida de cada función.",
+        "C": "Cloud Composer con el operador HTTP de Airflow está pensado para pipelines de datos y es pesado y lento para iniciar cada tarea, lo contrario de minimizar la latencia.",
+        "D": "Cualquier operador de Airflow en Cloud Composer comparte ese costo: es un servicio de pipelines de datos, más lento para iniciar cada tarea que Workflows."
+      },
       "referencias": [
         "c03-workflows-switch"
       ],
@@ -603,7 +612,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El escenario pide automatizar varias tareas de imagen, monitorear el flujo y escalar con el menor esfuerzo. Workflows ordena las tareas, escala solo y registra cada ejecución en Cloud Logging. A usa Composer y Dataproc, demasiado pesados para esto. B expone una API con Apigee, que no orquesta. D usa Cloud Build, que sirve para compilar y no para flujos de la aplicación.",
+      "explicacion": "El escenario pide automatizar varias tareas de imagen, monitorear el flujo y escalar con el menor esfuerzo. Workflows ordena las tareas, escala solo y registra cada ejecución en Cloud Logging.",
+      "descartes": {
+        "A": "Composer y Dataproc son demasiado pesados para tareas de imagen simples, y Dataproc sirve para procesar datos, no para monitorear el flujo.",
+        "B": "Apigee expone una API, pero no orquesta los pasos, así que falta quién ordene y coordine las tareas de imagen.",
+        "D": "Cloud Build sirve para compilar y desplegar código, no para ordenar los pasos de un flujo de la aplicación con poco esfuerzo."
+      },
       "referencias": [
         "c03-workflows-when"
       ],
@@ -615,7 +629,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "La pregunta pide ejecutar un trabajo de Cloud Run desde un workflow con la práctica recomendada. El conector de la API de Cloud Run Admin lanza el trabajo y espera su final dentro del workflow. A falla porque un trabajo no se suscribe a temas de Pub/Sub. B falla porque un trigger de Eventarc no es un paso del workflow. D falla porque un trabajo no tiene entrada HTTP.",
+      "explicacion": "La pregunta pide ejecutar un trabajo de Cloud Run desde un workflow con la práctica recomendada. El conector de la API de Cloud Run Admin lanza el trabajo y espera su final dentro del workflow, sin código extra.",
+      "descartes": {
+        "A": "Un trabajo de Cloud Run no se suscribe a temas de Pub/Sub, así que publicar en el tema nunca lo ejecutaría.",
+        "B": "Un disparador de Eventarc no es un paso del workflow: no se puede incluir dentro de él, así que no ejecuta el trabajo desde ahí.",
+        "D": "Un trabajo de Cloud Run no tiene entrada HTTP a la que enviar una petición, así que ese camino no lo inicia."
+      },
       "referencias": [
         "c03-workflows-connectors"
       ],

@@ -146,17 +146,19 @@
       "consigna": "Piensa tu respuesta antes del clic.",
       "opciones": [
         {
-          "texto": "Espera en el tema hasta que alguien se suscriba"
+          "texto": "Espera en el tema hasta que alguien se suscriba",
+          "motivo": "El tema no retiene mensajes para suscriptores futuros."
         },
         {
           "texto": "Se acepta, pero nadie recibe una copia",
           "correcta": true
         },
         {
-          "texto": "Pub/Sub rechaza la publicación con un error"
+          "texto": "Pub/Sub rechaza la publicación con un error",
+          "motivo": "La publicación se acepta sin suscripciones."
         }
       ],
-      "explicacion": "La publicación tiene éxito, pero Pub/Sub copia el mensaje solo a las suscripciones que existen. Una suscripción creada después no lo recibe.",
+      "explicacion": "La publicación tiene éxito, pero solo se copia a las suscripciones existentes. Las nuevas no lo reciben.",
       "notas": "ESCENARIO: es como una radio que transmite un partido. Solo oyen quienes ya sintonizaron, y quien llega tarde no escucha lo que pasó. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: crea las suscripciones antes de publicar. Existe una retención opcional de mensajes en el tema, pero no viene activa por defecto. Referencia: https://cloud.google.com/pubsub/docs/overview"
     },
     {
@@ -373,17 +375,19 @@
       "consigna": "Piensa tu respuesta antes del clic.",
       "opciones": [
         {
-          "texto": "Cualquier respuesta, incluso un error"
+          "texto": "Cualquier respuesta, incluso un error",
+          "motivo": "Un error provoca que Pub/Sub reenvíe el mensaje."
         },
         {
           "texto": "Un código de éxito, como 200 o 204",
           "correcta": true
         },
         {
-          "texto": "Solo una llamada aparte a acknowledge"
+          "texto": "Solo una llamada aparte a acknowledge",
+          "motivo": "En push la respuesta de éxito ya confirma."
         }
       ],
-      "explicacion": "En push no hay acknowledge aparte. Una respuesta de éxito confirma el mensaje. Un error o un tiempo agotado hace que Pub/Sub lo reenvíe.",
+      "explicacion": "En push no hay acknowledge aparte. Una respuesta de éxito confirma. Un error o tiempo agotado provoca reenvío.",
       "notas": "ESCENARIO: es como un portal de entrega con sello automático. El paquete cuenta como recibido cuando el sello marca éxito, no cuando alguien lo promete. Con el primer clic se marca la respuesta y con el segundo aparece la explicación. DICCIONARIO: los códigos de éxito en push son 102, 200, 201, 202 y 204. Cualquier otra respuesta cuenta como rechazo y Pub/Sub reintenta. Referencia: https://cloud.google.com/pubsub/docs/push"
     }
   ],
@@ -394,7 +398,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El escenario pide publicar en Pub/Sub cuando se sube un informe a un bucket, con el menor esfuerzo. La opción A usa las notificaciones de Pub/Sub para Cloud Storage, que publican en un tema al cambiar un objeto y solo necesitan configuración. B y D obligan a construir y operar una aplicación nueva que reciba el archivo. C funciona, pero escribe y mantiene una función que la notificación integrada hace innecesaria.",
+      "explicacion": "El escenario pide publicar en Pub/Sub cuando se sube un informe a un bucket, con el menor esfuerzo. La opción A usa las notificaciones de Pub/Sub para Cloud Storage, que publican en un tema al cambiar un objeto y solo necesitan configuración.",
+      "descartes": {
+        "B": "Obliga a construir y operar una aplicación de App Engine que reciba el archivo, mucho más esfuerzo que configurar una notificación en el bucket.",
+        "C": "Funciona, pero escribe y mantiene una función solo para publicar, algo que la notificación integrada del bucket hace sin código, así que cuesta más esfuerzo.",
+        "D": "Pide mantener un clúster de Google Kubernetes Engine con una aplicación que reciba el archivo, el camino de mayor esfuerzo para un aviso simple."
+      },
       "referencias": [
         "c03-gcs-pubsub-notifications"
       ],
