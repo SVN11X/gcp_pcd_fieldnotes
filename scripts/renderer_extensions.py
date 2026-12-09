@@ -11,6 +11,7 @@ Adds:
    - visual.barras_tiempo (backoff + jitter timeline bars)
    - visual.comparador    (two-column flow/block comparison with examples)
    - visual.estructuras   (hash table O(1), linked list O(n), 2D array)
+   - visual.cluster       (control plane, arrow and 1 to 3 nodes with Pod chips)
    - visual.ui_mockup     (graceful degradation browser UI mockup)
    - visual.http_codes    (retryable vs non-retryable HTTP status matrix)
 """
@@ -264,7 +265,11 @@ def _draw_estructuras(gl: Any, d: Any, deck: Any, slide: Any, x: float, y: float
         out.append(d.rect(slide, cx, cy, cw, ch, fill=d.C["bg_content"], line=d.C[col], line_pt=1.5, radius=0.12, label=f"Visual struct card {idx + 1}"))
         bf, bfg = _badge_fill_fg(d, col)
         badge = str(c.get("complejidad") or c.get("etiqueta") or "")
-        out.append(d.text(slide, cx + 0.16, cy + 0.14, cw - 1.30, 0.34, str(c.get("titulo", "")), 14.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Visual struct title {idx + 1}"))
+        ind = 0.0
+        if c.get("icono"):
+            out += deck.symbol(slide, c["icono"], cx + 0.16, cy + 0.12, 0.36, col, chip=False, label=f"Visual struct icon {idx + 1}")
+            ind = 0.44
+        out.append(d.text(slide, cx + 0.16 + ind, cy + 0.14, cw - 1.30 - ind, 0.34, str(c.get("titulo", "")), 14.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, label=f"Visual struct title {idx + 1}"))
         if badge:
             pw = min(1.10, d.pill_width(badge, 10.5, pad=0.10))
             out.append(d.pill(slide, cx + cw - 0.16 - pw, cy + 0.16, badge, bf, bfg, w=pw, h=0.28, size=10.5, label_name=f"Visual struct pill {idx + 1}"))
@@ -279,6 +284,120 @@ def _draw_estructuras(gl: Any, d: Any, deck: Any, slide: Any, x: float, y: float
         if nota:
             out.append(d.text(slide, cx + 0.18, cy + ch - 0.64, cw - 0.36, 0.52, nota, 12.0, d.C["text_secondary"], "regular", anchor=MSO_ANCHOR.MIDDLE, label=f"Visual struct note {idx + 1}"))
     return out
+
+
+def _note_badge_h(d: Any, text: str, w: float) -> float:
+    return max(0.46, len(d.wrap_lines(text, 12.0, w - 0.78, d.FONT["medium"])) * d.line_height_in(12.0) + 0.20)
+
+
+def _note_badge(gl: Any, d: Any, deck: Any, slide: Any, x: float, y: float, w: float, text: str, icon: str, col: str, label: str) -> list[Any]:
+    h = _note_badge_h(d, text, w)
+    out = [d.rect(slide, x, y, w, h, fill=d.tint(d.C[col], 0.90), line=d.C[col], line_pt=1.0, radius=0.12, label=f"{label} badge")]
+    out += deck.symbol(slide, icon, x + 0.14, y + (h - 0.30) / 2, 0.30, col, chip=False, label=f"{label} icon")
+    out.append(d.text(slide, x + 0.54, y, w - 0.66, h, text, 12.0, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, label=f"{label} text"))
+    return out
+
+
+def _draw_cluster(gl: Any, d: Any, deck: Any, slide: Any, x: float, y: float, w: float, h: float, spec: dict[str, Any]) -> list[Any]:
+    """Full-width cluster diagram: a labeled frame with the control plane on the left and 1 to 3 nodes with Pod chips on the right.
+    Reveal order: control plane, arrow, nodes, notes. The shapes are animated here, so the function returns nothing to animate."""
+    plane = spec.get("plano_control") or {}
+    comps = plane.get("componentes") or []
+    nodes = spec.get("nodos") or []
+    if not 2 <= len(comps) <= 4:
+        raise ValueError("visual.cluster: 'plano_control.componentes' lleva de 2 a 4 componentes")
+    if not 1 <= len(nodes) <= 3:
+        raise ValueError("visual.cluster: 'nodos' lleva de 1 a 3 nodos")
+    for nd in nodes:
+        if not 1 <= len(nd.get("pods") or []) <= 3:
+            raise ValueError(f"visual.cluster: el nodo '{nd.get('nombre', '')}' lleva de 1 a 3 pods")
+
+    frame = [d.rect(slide, x, y, w, h, fill=d.C["bg_architecture"], line=d.C["border"], line_pt=1.0, radius=0.16, label="Visual cluster frame")]
+    frame += deck.symbol(slide, spec.get("icono", "cloud"), x + 0.22, y + 0.12, 0.30, "blue", chip=False, label="Visual cluster icon")
+    frame.append(d.text(slide, x + 0.60, y + 0.10, w - 0.82, 0.34, str(spec.get("nombre", "Clúster")), 13.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Visual cluster name"))
+
+    top = y + 0.54
+    body_h = y + h - 0.16 - top
+    pw = 4.9
+    px = x + 0.22
+    conn = str(spec.get("conector", "")).strip()
+    gap = max(1.30, d.text_width_in(conn, 12.0, d.FONT["medium"]) + 0.30) if conn else 1.30
+    nx = px + pw + gap
+    nw = x + w - 0.22 - nx
+    if nw < 3.6:
+        raise ValueError("visual.cluster: el texto de 'conector' es demasiado largo, acórtalo")
+
+    # Control plane panel
+    plane_note = str(plane.get("nota", "")).strip()
+    nh_plane = _note_badge_h(d, plane_note, pw - 0.40) if plane_note else 0.0
+    rows = -(-len(comps) // 2)
+    cell_w = (pw - 0.40 - 0.12) / 2
+    for c in comps:
+        if len(d.wrap_lines(str(c.get("texto", "")), 12.0, cell_w - 0.62, d.FONT["medium"])) > 2:
+            raise ValueError(f"visual.cluster: el componente '{c.get('texto', '')}' pasa de 2 líneas, acórtalo")
+    grid_top = top + 0.58
+    grid_room = top + body_h - 0.16 - (nh_plane + 0.12 if plane_note else 0.0) - grid_top
+    cell_h = min(0.95, (grid_room - 0.12 * (rows - 1)) / rows)
+    if cell_h < 0.56:
+        raise ValueError("visual.cluster: no hay alto para los componentes del plano de control, usa menos o quita el concepto clave")
+    cp = [d.rect(slide, px, top, pw, body_h, fill=d.C["bg_content"], line=d.C["blue"], line_pt=1.5, radius=0.12, label="Visual cluster plane")]
+    cp += deck.symbol(slide, plane.get("icono", "hub"), px + 0.20, top + 0.14, 0.34, "blue", chip=False, label="Visual cluster plane icon")
+    cp.append(d.text(slide, px + 0.64, top + 0.12, pw - 0.84, 0.38, str(plane.get("etiqueta", "Plano de control")), 14.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label="Visual cluster plane title"))
+    for i, c in enumerate(comps):
+        cx = px + 0.20 + (i % 2) * (cell_w + 0.12)
+        cy = grid_top + (i // 2) * (cell_h + 0.12)
+        cp.append(d.rect(slide, cx, cy, cell_w, cell_h, fill=d.tint(d.C["blue"], 0.92), line=d.C["blue"], line_pt=0.75, radius=0.10, label=f"Visual cluster component {i + 1}"))
+        cp += deck.symbol(slide, c.get("icono", "circle"), cx + 0.12, cy + (cell_h - 0.32) / 2, 0.32, "blue", chip=False, label=f"Visual cluster component icon {i + 1}")
+        cp.append(d.text(slide, cx + 0.54, cy, cell_w - 0.62, cell_h, str(c.get("texto", "")), 12.0, d.C["text_primary"], "medium", anchor=MSO_ANCHOR.MIDDLE, label=f"Visual cluster component text {i + 1}"))
+    notes: list[Any] = []
+    if plane_note:
+        notes += _note_badge(gl, d, deck, slide, px + 0.20, top + body_h - 0.16 - nh_plane, pw - 0.40, plane_note, plane.get("nota_icono", "info"), "blue", "Visual cluster plane note")
+
+    # Arrow with its label
+    mid = top + body_h / 2
+    arrow = [d.line(slide, px + pw + 0.06, mid, nx - 0.06, mid, d.C["blue"], 2.5, arrow=True, label="Visual cluster arrow")]
+    if conn:
+        arrow.append(d.text(slide, px + pw, mid - 0.36, gap, 0.30, conn, 12.0, d.C["text_primary"], "medium", PP_ALIGN.CENTER, MSO_ANCHOR.BOTTOM, wrap=False, label="Visual cluster arrow text"))
+
+    # Nodes with Pod chips
+    node_note = str(spec.get("nota_nodos", "")).strip()
+    nh_note = _note_badge_h(d, node_note, nw) if node_note else 0.0
+    stack_room = body_h - (nh_note + 0.14 if node_note else 0.0)
+    node_h = min(1.25, (stack_room - 0.12 * (len(nodes) - 1)) / len(nodes))
+    if node_h < 0.56:
+        raise ValueError("visual.cluster: no hay alto para los nodos, usa menos nodos o quita el concepto clave")
+    stack_h = node_h * len(nodes) + 0.12 * (len(nodes) - 1)
+    ny0 = top + max(0.0, (stack_room - stack_h) / 2)
+    nd_shapes: list[Any] = []
+    for i, nd in enumerate(nodes):
+        ny = ny0 + i * (node_h + 0.12)
+        name = str(nd.get("nombre", ""))
+        pods = nd["pods"]
+        chip_w = [d.pill_width(str(p.get("nombre", "")), 12.0, pad=0.16) for p in pods]
+        name_w = d.text_width_in(name, 13.0, d.FONT["semibold"]) + 0.52
+        row_w = name_w + 0.12 + sum(chip_w) + 0.10 * (len(pods) - 1)
+        inline = row_w <= nw - 0.36
+        if not inline and (node_h < 0.98 or max(sum(chip_w) + 0.10 * (len(pods) - 1), name_w) > nw - 0.36):
+            raise ValueError(f"visual.cluster: el nodo '{name}' no cabe con sus pods, acorta los nombres")
+        nd_shapes.append(d.rect(slide, nx, ny, nw, node_h, fill=d.C["bg_content"], line=d.C["green"], line_pt=1.5, radius=0.12, label=f"Visual cluster node {i + 1}"))
+        head_y = ny + (node_h - 0.36) / 2 if inline else ny + 0.12
+        nd_shapes += deck.symbol(slide, nd.get("icono", "dns"), nx + 0.16, head_y + 0.03, 0.30, "green", chip=False, label=f"Visual cluster node icon {i + 1}")
+        nd_shapes.append(d.text(slide, nx + 0.52, head_y, name_w - 0.52, 0.36, name, 13.0, d.C["text_primary"], "semibold", anchor=MSO_ANCHOR.MIDDLE, wrap=False, label=f"Visual cluster node name {i + 1}"))
+        cx = nx + 0.16 + name_w + 0.12 if inline else nx + 0.16
+        cy = ny + (node_h - 0.34) / 2 if inline else head_y + 0.36 + 0.10
+        for j, (p, pw_c) in enumerate(zip(pods, chip_w)):
+            pc = gl.color_name(p.get("color"), "blue")
+            bf, bfg = _badge_fill_fg(d, pc)
+            nd_shapes.append(d.pill(slide, cx, cy, str(p.get("nombre", "")), bf, bfg, w=pw_c, h=0.34, size=12.0, label_name=f"Visual cluster pod {i + 1}.{j + 1}"))
+            cx += pw_c + 0.10
+    if node_note:
+        notes += _note_badge(gl, d, deck, slide, nx, top + body_h - nh_note, nw, node_note, spec.get("nota_nodos_icono", "lightbulb"), "green", "Visual cluster nodes note")
+
+    deck.anim(slide, [*frame, *cp], "dissolve")
+    deck.anim(slide, arrow, "wipe_right", follow=True)
+    deck.anim(slide, nd_shapes, "fade")
+    deck.anim(slide, notes, "fade", follow=True)
+    return []
 
 
 def _draw_ui_mockup(gl: Any, d: Any, deck: Any, slide: Any, x: float, y: float, w: float, h: float, spec: dict[str, Any]) -> list[Any]:
@@ -454,6 +573,7 @@ def apply_extensions(gl: Any, repo_root: Path) -> None:
         "barras_tiempo": _draw_barras_tiempo,
         "comparador": _draw_comparador,
         "estructuras": _draw_estructuras,
+        "cluster": _draw_cluster,
         "ui_mockup": _draw_ui_mockup,
         "http_codes": _draw_http_codes,
     }
