@@ -119,7 +119,7 @@
       "tipo": "concepto_visual",
       "id": "c01-direct-vpc",
       "subtema": "Salida a VPC",
-      "titular": "Usa [[Direct VPC egress]] para alcanzar recursos privados sin VMs conectoras",
+      "titular": "Con [[Direct VPC egress]] conectas Cloud Run a tu VPC sin VMs puente",
       "visual": {
         "flujo": [
           {
@@ -131,11 +131,6 @@
             "texto": "2. Direct VPC egress",
             "nota": "Ruta privada sin VMs puente.",
             "icono": "bolt"
-          },
-          {
-            "texto": "3. Memorystore / SQL",
-            "nota": "IP privada sin internet.",
-            "icono": "storage"
           }
         ]
       },
@@ -147,13 +142,80 @@
         {
           "titulo": "Cero VMs en reposo",
           "detalle": "Cero VMs puente 24/7 y hasta 1 Gbps por instancia."
+        }
+      ],
+      "hallazgo": "Para llegar a recursos privados, conecta Cloud Run a tu VPC sin VMs puente.",
+      "notas": "ESCENARIO: actualización crítica frente al material antiguo del curso. El curso hablaba de Serverless VPC Access como única vía, pero hoy Google Cloud recomienda Direct VPC egress como estándar porque no requiere crear ni pagar instancias e2-micro conectoras, soporta spend caps y ofrece menor latencia. DICCIONARIO: comando vigente: gcloud run deploy svc --network=mi-vpc --subnet=mi-subred. Fuente oficial: https://cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-direct-vpc-2",
+      "subtema": "Salida a VPC",
+      "titular": "Con IP privada alcanzas Memorystore o SQL sin pasar por internet",
+      "tarjetas": [
+        {
+          "titulo": "Memorystore / SQL",
+          "detalle": "IP privada sin internet.",
+          "icono": "storage"
         },
         {
           "titulo": "Nombres e IP privada",
-          "detalle": "Alcanza Memorystore o SQL privado sin internet."
+          "detalle": "Alcanza Memorystore o SQL privado sin internet.",
+          "icono": "lock"
         }
       ],
-      "notas": "ESCENARIO: actualización crítica frente al material antiguo del curso. El curso hablaba de Serverless VPC Access como única vía, pero hoy Google Cloud recomienda Direct VPC egress como estándar porque no requiere crear ni pagar instancias e2-micro conectoras, soporta spend caps y ofrece menor latencia. DICCIONARIO: comando vigente: gcloud run deploy svc --network=mi-vpc --subnet=mi-subred. Fuente oficial: https://cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Usa la IP privada de Memorystore o SQL y tu tráfico no sale a internet."
+      },
+      "notas": "ESCENARIO: los recursos privados como Memorystore o SQL se alcanzan por su IP privada dentro de la VPC, sin salir a internet."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-direct-vpc-resumen",
+      "subtema": "Resumen",
+      "titular": "Cloud Run llega por ruta privada a Memorystore o SQL",
+      "visual": {
+        "comparador": {
+          "conector": "arrow",
+          "paneles": [
+            {
+              "etiqueta": "Salida a la VPC",
+              "color": "blue",
+              "icono": "bolt",
+              "nodos": [
+                {
+                  "icono": "cloud",
+                  "texto": "Cloud Run con --network"
+                },
+                {
+                  "icono": "bolt",
+                  "texto": "Direct VPC egress"
+                }
+              ],
+              "ejemplo": "Ruta privada sin VMs puente."
+            },
+            {
+              "etiqueta": "Recursos privados",
+              "color": "green",
+              "icono": "storage",
+              "nodos": [
+                {
+                  "icono": "storage",
+                  "texto": "Memorystore / SQL"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "IP privada sin internet"
+                }
+              ],
+              "ejemplo": "Alcanza Memorystore o SQL privado."
+            }
+          ]
+        }
+      },
+      "hallazgo": "Cloud Run sale por Direct VPC egress y llega a tus recursos privados sin VMs puente.",
+      "notas": "ESCENARIO: resumen del bloque. Con --network y --subnet, Cloud Run usa una ruta privada sin VMs puente. Esa ruta llega por IP privada a Memorystore o SQL."
     },
     {
       "tipo": "duelo_plataformas",

@@ -38,7 +38,7 @@
       "id": "c02-cr-grpc",
       "subtema": "Casos de uso",
       "caso": true,
-      "titular": "[[Cloud Run]] cubre APIs REST y gRPC, sitios, eventos y horarios",
+      "titular": "[[Cloud Run]] sirve APIs REST y gRPC y sitios web sin mantener servidores",
       "tarjetas": [
         {
           "titulo": "APIs REST y gRPC",
@@ -49,7 +49,21 @@
           "titulo": "Sitios web y tiendas",
           "detalle": "Se combina con Cloud CDN, Cloud Armor, Cloud SQL y Memorystore Redis.",
           "icono": "public"
-        },
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Una API o un sitio web corre en Cloud Run sin mantener servidores propios."
+      },
+      "notas": "ESCENARIO: cubre los casos de uso del documento 13 y la pregunta 309 (API gRPC + Pub/Sub con mínimo mantenimiento)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-cr-grpc-2",
+      "subtema": "Casos de uso",
+      "caso": true,
+      "titular": "Cloud Run también reacciona a eventos y corre tareas a hora fija",
+      "tarjetas": [
         {
           "titulo": "Flujos con eventos",
           "detalle": "Reacciona a archivos nuevos en Cloud Storage, Eventarc o Pub/Sub.",
@@ -61,7 +75,59 @@
           "icono": "schedule"
         }
       ],
-      "notas": "ESCENARIO: cubre los casos de uso del documento 13 y la pregunta 309 (API gRPC + Pub/Sub con mínimo mantenimiento). DICCIONARIO: nunca programes esperas largas dentro del contenedor porque fuera de una petición puede apagarse, usa Cloud Scheduler."
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un evento o Cloud Scheduler llaman a Cloud Run para que haga el trabajo."
+      },
+      "notas": "DICCIONARIO: nunca programes esperas largas dentro del contenedor porque fuera de una petición puede apagarse, usa Cloud Scheduler."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-cr-grpc-resumen",
+      "subtema": "Resumen",
+      "caso": true,
+      "titular": "Cloud Run atiende peticiones de usuarios y también responde a eventos y horarios",
+      "visual": {
+        "comparador": {
+          "conector": "+",
+          "paneles": [
+            {
+              "etiqueta": "Peticiones",
+              "color": "blue",
+              "icono": "api",
+              "nodos": [
+                {
+                  "icono": "api",
+                  "texto": "APIs REST y gRPC"
+                },
+                {
+                  "icono": "public",
+                  "texto": "Sitios web"
+                }
+              ],
+              "ejemplo": "Tráfico directo"
+            },
+            {
+              "etiqueta": "Eventos y horarios",
+              "color": "green",
+              "icono": "bolt",
+              "nodos": [
+                {
+                  "icono": "bolt",
+                  "texto": "Cloud Storage, Eventarc, Pub/Sub"
+                },
+                {
+                  "icono": "schedule",
+                  "texto": "Cloud Scheduler a hora fija"
+                }
+              ],
+              "ejemplo": "Llamadas a Cloud Run"
+            }
+          ]
+        }
+      },
+      "hallazgo": "Cloud Run sirve tráfico directo y también reacciona a eventos y a tareas programadas.",
+      "notas": "ESCENARIO: resumen de las dos partes. Cloud Run atiende peticiones de APIs y sitios web. También responde a eventos y a tareas programadas. Los cuatro casos comparten que no mantienes servidores."
     },
     {
       "tipo": "flujo_eventos",
