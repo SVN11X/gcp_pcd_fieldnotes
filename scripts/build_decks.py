@@ -1293,7 +1293,7 @@ def write_report(deck: str, title: str, parts: list[tuple[str, Any, list[dict[st
         at = f"{file} " if split else ""
         for q in index:
             slides = where.get(q["numero"], [])
-            refs = link_targets(prs, slides[-1]) if slides else []
+            refs = list(dict.fromkeys(n for s in slides for n in link_targets(prs, s)))
             ch = chapters[q["capitulo"] - 1]["titulo"]
             mark = "corregida" if q["respuesta"] != q["fuente"] else ""
             rows.append(f"| {q['numero']} | {ch} | {at}{'-'.join(map(str, slides))} | {', '.join(q['respuesta'])} | {', '.join(q['fuente'])} | {', '.join(map(str, refs))} | {mark} |")
