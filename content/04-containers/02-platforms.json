@@ -21,7 +21,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Cuando un pico abre nuevas instancias de Cloud Run, consultar una base de datos en cada arranque frena las primeras respuestas. Empaquetar configuración y datos estáticos dentro de la [[imagen de contenedor]] al compilar elimina ese viaje de red. A empeora los arranques en frío. C procesa después sin acelerar la respuesta inicial. D reinicia instancias y genera aún más arranques.",
+      "explicacion": "Cuando un pico abre nuevas instancias de Cloud Run, consultar una base de datos en cada arranque frena las primeras respuestas. Empaquetar configuración y datos estáticos dentro de la [[imagen de contenedor]] al compilar elimina ese viaje de red.",
+      "descartes": {
+        "A": "Leer la base de datos en cada arranque empeora los arranques en frío, porque cada instancia nueva espera esa consulta antes de responder.",
+        "C": "Trabajar en segundo plano tras responder no acelera la respuesta inicial, que es lo que el usuario nota en el pico.",
+        "D": "Salir rápido ante errores reinicia instancias y genera aún más arranques en frío, lo que empeora la lentitud en el pico."
+      },
       "referencias": [
         "c02-cr-build-static"
       ],
@@ -39,7 +44,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "[[Cloud Run]] soporta tráfico gRPC de forma nativa, escala automáticamente sin administrar servidores ni clústeres y se integra directo con Pub/Sub. A (App Engine) no ofrece soporte gRPC estándar igual ni tanta portabilidad de contenedor. C y D exigen mantener clústeres de Kubernetes, máquinas virtuales y Kafka.",
+      "explicacion": "[[Cloud Run]] soporta tráfico gRPC de forma nativa, escala automáticamente sin administrar servidores ni clústeres y se integra directo con Pub/Sub, así que cumple con la menor carga operativa.",
+      "descartes": {
+        "A": "App Engine no admite una API gRPC porque su plataforma no soporta HTTP/2, que gRPC necesita para funcionar.",
+        "C": "Un clúster de Google Kubernetes Engine y un clúster Kafka son infraestructura que hay que administrar, lo contrario de minimizar la operación.",
+        "D": "Una máquina virtual de Compute Engine y un Kafka propio exigen administrar servidores, parches y escalado, justo la carga que se quiere evitar."
+      },
       "referencias": [
         "c02-cr-grpc"
       ],
@@ -57,7 +67,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Las revisiones inmutables de Cloud Run permiten dividir el tráfico ([[traffic splitting]]) enviando primero un porcentaje pequeño a la revisión nueva y subiendo al 100 % si todo va bien. A prueba solo en local. B corta al 100 % de golpe. C mantiene dos servicios separados y un balanceador innecesario.",
+      "explicacion": "Las revisiones inmutables de Cloud Run permiten dividir el tráfico ([[traffic splitting]]) enviando primero un porcentaje pequeño a la revisión nueva y subiendo al 100 % si todo va bien.",
+      "descartes": {
+        "A": "El emulador de Cloud Run prueba en local, pero no reduce el riesgo del despliegue real en producción con mucho tráfico.",
+        "B": "Cortar al 100 % de golpe expone a todos los usuarios a un fallo, y revertir llega después de que el daño ocurrió.",
+        "C": "Funcionaría, pero obliga a mantener un servicio aparte y un balanceador, más piezas que dividir el tráfico entre revisiones del mismo servicio."
+      },
       "referencias": [
         "c02-cr-revisions"
       ],
@@ -75,7 +90,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Ejecutar [[gcloud run deploy --source]] directamente desde la carpeta del código compila la imagen con Buildpacks, la sube y crea la revisión de Cloud Run en un solo paso, lista para apuntar desde Apigee. A agrega un paso manual en Cloud Storage. B deja el servicio solo local, inaccesible para Apigee en la nube. C añade compilación y push manual.",
+      "explicacion": "Ejecutar [[gcloud run deploy --source]] directamente desde la carpeta del código compila la imagen con Buildpacks, la sube y crea la revisión de Cloud Run en un solo paso, lista para apuntar desde Apigee.",
+      "descartes": {
+        "A": "Guardar el código en un zip en Cloud Storage agrega un paso manual innecesario, porque --source ya toma el código de la carpeta actual.",
+        "B": "El emulador deja el servicio solo en la máquina local, y Apigee en la nube no puede alcanzarlo para probar la integración.",
+        "C": "Construir la imagen y subirla a mano funciona, pero añade pasos que --source hace solo, y el enunciado pide probar lo antes posible."
+      },
       "referencias": [
         "c02-cr-source"
       ],
@@ -93,7 +113,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Para tráfico global con dominio personalizado en Cloud Run, Google recomienda poner un [[Global External Application Load Balancer]] delante del servicio y apuntar el dominio a su IP. A usa Cloud Armor para redirigir, algo que no hace. B opera proxies manuales en máquinas virtuales. D falla con certificados TLS al apuntar directo con un alias.",
+      "explicacion": "Para tráfico global con dominio personalizado en Cloud Run, Google recomienda poner un [[Global External Application Load Balancer]] delante del servicio y apuntar el dominio a su IP.",
+      "descartes": {
+        "A": "Cloud Armor aplica reglas de seguridad al tráfico, no enruta ni redirige hacia el dominio personalizado, así que no resuelve el acceso.",
+        "B": "Operar HAProxy en máquinas virtuales suma servidores que mantener y no es la práctica recomendada frente a un balanceador administrado.",
+        "D": "Un alias que apunta directo al servicio falla con los certificados TLS del dominio propio y no ofrece balanceo global."
+      },
       "referencias": [
         "c02-cr-global-lb"
       ],
@@ -130,7 +155,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "[[Container-Optimized OS]] viene pensado justo para ese caso: imagen basada en Chromium OS con Docker y cloud-init incluidos, firewall cerrado por defecto y actualizaciones automáticas semanales. B es falsa porque no trae gestor de paquetes ni permite módulos de kernel externos. C es falsa porque sí lanza contenedores al crear la VM. D invierte el hecho: solo funciona en Google Cloud.",
+      "explicacion": "[[Container-Optimized OS]] viene pensado justo para ese caso: imagen basada en Chromium OS con Docker y cloud-init incluidos, firewall cerrado por defecto y actualizaciones automáticas semanales.",
+      "descartes": {
+        "B": "Container-Optimized OS no trae gestor de paquetes ni permite módulos de kernel externos, así que no puede instalar drivers al arrancar.",
+        "C": "Container-Optimized OS sí lanza contenedores al crear la VM, así que no hace falta una imagen Debian estándar.",
+        "D": "Container-Optimized OS sí funciona en Google Cloud, y Cloud Run es otro servicio que no ejecuta una imagen de VM propia."
+      },
       "referencias": [
         "c02-cos-limits"
       ],
