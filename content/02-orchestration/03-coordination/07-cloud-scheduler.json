@@ -63,14 +63,16 @@
       "titular": "Un cron clásico vive en una máquina que puede [[apagarse]]",
       "opciones": [
         {
-          "texto": "Otra máquina lo ejecuta"
+          "texto": "Otra máquina lo ejecuta",
+          "motivo": "Un cron vive en una sola máquina."
         },
         {
           "texto": "El trabajo no corre",
           "correcta": true
         },
         {
-          "texto": "Se ejecuta solo al volver"
+          "texto": "Se ejecuta solo al volver",
+          "motivo": "El cron no recupera ejecuciones perdidas."
         }
       ],
       "explicacion": "Un cron clásico depende de su máquina. Si no está, nadie lanza el trabajo. Cloud Scheduler lo ofrece como servicio administrado.",
@@ -164,17 +166,19 @@
       "consigna": "¿Cuándo se ejecuta este trabajo?",
       "opciones": [
         {
-          "texto": "Cada 2 minutos, todos los días"
+          "texto": "Cada 2 minutos, todos los días",
+          "motivo": "El 2 se aplica a las horas."
         },
         {
           "texto": "Cada 2 horas en punto, de lunes a viernes",
           "correcta": true
         },
         {
-          "texto": "Cada 2 días, a medianoche"
+          "texto": "Cada 2 días, a medianoche",
+          "motivo": "La barra 2 está en horas, no en días."
         }
       ],
-      "explicacion": "El campo de hora lleva barra 2, así que salta de dos en dos horas, y el minuto es 0. El último campo 1-5 limita la ejecución de lunes a viernes.",
+      "explicacion": "La hora lleva barra 2, cada dos horas, con minuto 0. El 1-5 limita de lunes a viernes.",
       "notas": "ESCENARIO: lee la fórmula campo por campo como si fuera una frase. Primero aparecen las opciones. Primer clic marca la correcta. Segundo clic explica cada campo. Es como leer un horario de autobuses. DICCIONARIO: minuto 0, hora asterisco barra 2, cualquier día del mes, cualquier mes y días 1 a 5, de lunes a viernes. El rango del día de la semana es inclusivo. Documentación: https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules"
     },
     {
@@ -373,10 +377,12 @@
           "correcta": true
         },
         {
-          "texto": "La hora del cron"
+          "texto": "La hora del cron",
+          "motivo": "La hora no demuestra quién llama."
         },
         {
-          "texto": "El nombre de la región"
+          "texto": "El nombre de la región",
+          "motivo": "La región no identifica al llamante."
         }
       ],
       "explicacion": "El trabajo adjunta un token de una cuenta de servicio a la petición HTTP. El destino lo usa para comprobar quién llama.",
@@ -465,7 +471,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El escenario programa tareas en un Cloud Run con ingress Internal y recibe un 403 aunque la cuenta tiene run.invoker. La opción D publica desde Scheduler en Pub/Sub y una suscripción push llama a Cloud Run como origen interno. Hoy el mismo proyecto con la URL run.app también entra directo, pero la pregunta es anterior y espera D. A falla porque run.developer no añade permiso de invocación. B depende de un cron en máquinas virtuales propias. C cambia el ingress en vez de usar un origen interno.",
+      "explicacion": "El escenario programa tareas en un Cloud Run con ingress Internal y recibe un 403 aunque la cuenta tiene run.invoker. La opción D publica desde Scheduler en Pub/Sub y una suscripción push llama a Cloud Run como origen interno. Hoy el mismo proyecto con la URL run.app también entra directo, pero la pregunta es anterior y espera D.",
+      "descartes": {
+        "A": "El rol run.developer no añade permiso de invocación, y la cuenta ya tenía run.invoker, así que el error 403 seguiría igual.",
+        "B": "Depende de un cron en máquinas virtuales propias, que hay que operar y pueden apagarse, justo lo que Cloud Scheduler evita.",
+        "C": "Cambiar el ingress a Internal and Cloud Load Balancing modifica la red del servicio en vez de usar un origen interno, y exige poner un balanceador."
+      },
       "referencias": [
         "c03-scheduler-targets"
       ],
