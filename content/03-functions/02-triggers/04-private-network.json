@@ -102,17 +102,19 @@
       "titular": "Una función sin red privada llama a una IP interna, ¿qué pasa?",
       "opciones": [
         {
-          "texto": "Recibe la página de la VM"
+          "texto": "Recibe la página de la VM",
+          "motivo": "Sin red privada no llega a esa IP."
         },
         {
           "texto": "Se agota el tiempo sin respuesta",
           "correcta": true
         },
         {
-          "texto": "Google le asigna acceso solo"
+          "texto": "Google le asigna acceso solo",
+          "motivo": "Google no abre acceso sin configurarlo."
         }
       ],
-      "explicacion": "La función no puede alcanzar una IP interna por defecto. La llamada se queda esperando y el laboratorio muestra el error upstream request timeout.",
+      "explicacion": "Sin red privada la llamada a la IP interna agota el tiempo.",
       "notas": "ESCENARIO: tu función llama a una puerta del pasillo interior desde la calle y nadie le abre. Se queda esperando hasta que se acaba su tiempo. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. En el laboratorio la función tiene un límite de 10 segundos. DICCIONARIO: el laboratorio dice, The function times out after approximately 10 seconds since by default your function cannot access the VM on its internal IP address. Salida mostrada, upstream request timeout. Documentación: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
     },
     {
@@ -335,17 +337,19 @@
       "titular": "Un conector casi no recibe tráfico este mes, ¿qué pasa con su cobro?",
       "opciones": [
         {
-          "texto": "No cobra si nadie lo usa"
+          "texto": "No cobra si nadie lo usa",
+          "motivo": "Cobra aunque casi nadie lo use."
         },
         {
           "texto": "Cobra un cargo mensual igualmente",
           "correcta": true
         },
         {
-          "texto": "Solo cobra por cada petición"
+          "texto": "Solo cobra por cada petición",
+          "motivo": "El cargo es mensual, no por petición."
         }
       ],
-      "explicacion": "Un conector genera un cargo mensual. Además sube con la demanda y no baja, así que sus recursos y su costo se quedan asignados.",
+      "explicacion": "Un conector genera un cargo mensual y sus recursos quedan asignados.",
       "notas": "ESCENARIO: el portero del pasillo cobra sueldo aunque nadie pase. La puerta nueva solo cobra cuando alguien cruza. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, Serverless VPC Access connectors incur a monthly charge. Documentación: https://docs.cloud.google.com/run/docs/configuring/vpc-connectors"
     },
     {
@@ -477,13 +481,15 @@
           "correcta": true
         },
         {
-          "texto": "Otra subred /28 para el conector"
+          "texto": "Otra subred /28 para el conector",
+          "motivo": "Una subred no niega el acceso."
         },
         {
-          "texto": "Otra región para la función"
+          "texto": "Otra región para la función",
+          "motivo": "Cambiar la región no bloquea al conector."
         }
       ],
-      "explicacion": "El conector trae una regla implícita de prioridad 1000 que le deja entrar. Una regla de denegar con prioridad menor, o sea más importante, la anula.",
+      "explicacion": "Una regla de denegar con prioridad menor anula la regla implícita de 1000.",
       "notas": "ESCENARIO: el pasillo tiene cerraduras y la regla implícita deja pasar al portero del conector. Para bloquearlo, pones una cerradura que se revisa antes. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, Create an ingress firewall rule with priority lower than 1000 on your VPC network to deny ingress from the connector network tag. This overrides the implicit firewall rule that Serverless VPC Access creates on your VPC network by default. https://docs.cloud.google.com/run/docs/configuring/vpc-connectors"
     },
     {

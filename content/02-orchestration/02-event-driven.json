@@ -77,14 +77,16 @@
           "consigna": "Elige antes del clic",
           "opciones": [
             {
-              "texto": "Cobra el pedido 14"
+              "texto": "Cobra el pedido 14",
+              "motivo": "Es una orden, no un hecho pasado."
             },
             {
               "texto": "pago.aprobado del pedido 14",
               "correcta": true
             },
             {
-              "texto": "Prepara la cocina ya"
+              "texto": "Prepara la cocina ya",
+              "motivo": "Es una instrucción, no algo ya ocurrido."
             }
           ],
           "explicacion": "Un evento cuenta un hecho pasado, como un pago aprobado. Las otras dos opciones son órdenes que piden hacer algo.",
@@ -411,10 +413,12 @@
               "correcta": true
             },
             {
-              "texto": "Pedidos debe llamar también a Avisos"
+              "texto": "Pedidos debe llamar también a Avisos",
+              "motivo": "Pedidos solo publica, no llama a nadie."
             },
             {
-              "texto": "Pedidos debe guardar la dirección de Avisos"
+              "texto": "Pedidos debe guardar la dirección de Avisos",
+              "motivo": "Pedidos no conoce a quién lee."
             }
           ],
           "explicacion": "Pedidos publica al intermediario y no sabe quién lee. Avisos se suscribe por su cuenta y Pedidos queda igual.",
@@ -528,10 +532,12 @@
               "correcta": true
             },
             {
-              "texto": "Eventarc"
+              "texto": "Eventarc",
+              "motivo": "Eventarc llegó después, en 2021, no primero."
             },
             {
-              "texto": "Llegaron el mismo año"
+              "texto": "Llegaron el mismo año",
+              "motivo": "Pub/Sub es de 2015 y Eventarc de 2021."
             }
           ],
           "explicacion": "Pub/Sub está disponible desde 2015. Eventarc llegó en 2021 y usa Pub/Sub por debajo para mover los eventos.",
@@ -772,14 +778,16 @@
           "consigna": "Elige antes del clic",
           "opciones": [
             {
-              "texto": "Se pierden y hay que cobrar de nuevo"
+              "texto": "Se pierden y hay que cobrar de nuevo",
+              "motivo": "El intermediario guarda los eventos, no se pierden."
             },
             {
               "texto": "Esperan y Cocina los recibe al volver",
               "correcta": true
             },
             {
-              "texto": "Pagos también deja de funcionar"
+              "texto": "Pagos también deja de funcionar",
+              "motivo": "Pagos publica sin esperar a Cocina."
             }
           ],
           "explicacion": "Los eventos son asíncronos. El intermediario los guarda y los reentrega cuando Cocina vuelve, y Pagos sigue sin esperar.",
@@ -1012,10 +1020,12 @@
               "correcta": true
             },
             {
-              "texto": "Pide al intermediario que nunca repita"
+              "texto": "Pide al intermediario que nunca repita",
+              "motivo": "El intermediario no puede evitar toda repetición."
             },
             {
-              "texto": "Cocina siempre el pedido de nuevo"
+              "texto": "Cocina siempre el pedido de nuevo",
+              "motivo": "Cocinar de nuevo duplica el pedido."
             }
           ],
           "explicacion": "No puedes impedir toda repetición. El consumidor recuerda los ids ya procesados y descarta los repetidos. Eso lo hace idempotente.",
@@ -1245,7 +1255,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El escenario pide varios pasos independientes, con equipos que sumarán pasos y manejarán sus propios errores. La opción C publica en un solo tema y cada equipo tiene su suscripción, así que todos reciben cada evento y un paso nuevo no toca al productor. A acopla el productor a cada sistema. B obliga a publicar en un tema por paso. D es una cadena síncrona y secuencial.",
+      "explicacion": "El escenario pide varios pasos independientes, con equipos que sumarán pasos y manejarán sus propios errores. La opción C publica en un solo tema y cada equipo tiene su suscripción, así que todos reciben cada evento y un paso nuevo no toca al productor.",
+      "descartes": {
+        "A": "Una función por paso acopla al productor con cada sistema destino. Cada paso nuevo obliga a cambiar y desplegar el código que llama a ese sistema.",
+        "B": "Un tema por paso obliga al productor a publicar el mismo envío varias veces. Cada paso nuevo exige otro tema y otro cambio en el productor.",
+        "D": "Un microservicio que llama a cada paso y espera la respuesta antes del siguiente crea una cadena síncrona y secuencial, lo contrario de pasos independientes."
+      },
       "referencias": [
         "c02-add-consumers"
       ],
@@ -1257,7 +1272,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El escenario pide no perder correos mientras la función devuelve errores HTTP 500. La opción B publica los correos en un tema de Pub/Sub, así el emisor queda desacoplado y los mensajes esperan en la suscripción y se reentregan hasta que la función los confirma. A alarga un tiempo límite que no arregla la falla. C usa una caché sin garantía de entrega. D reintenta cada segundo y satura al servicio caído.",
+      "explicacion": "El escenario pide no perder correos mientras la función devuelve errores HTTP 500. La opción B publica los correos en un tema de Pub/Sub, así el emisor queda desacoplado y los mensajes esperan en la suscripción y se reentregan hasta que la función los confirma.",
+      "descartes": {
+        "A": "Alargar el tiempo límite no arregla los errores 500 ni guarda nada: si la función falla, el correo se pierde igual.",
+        "C": "Guardar el correo en una caché no ofrece reentrega garantizada: si la función falla después de leerlo, nada vuelve a intentar enviarlo.",
+        "D": "Reintentar cada segundo desde el emisor satura al servicio que ya está caído y empeora los errores, y si el emisor falla el correo se pierde."
+      },
       "referencias": [
         "c02-async-resilience"
       ],

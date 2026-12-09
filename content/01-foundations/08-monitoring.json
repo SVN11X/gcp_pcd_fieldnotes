@@ -92,6 +92,10 @@
     {
       "termino": "Dataflow",
       "definicion": "Servicio de procesamiento de datos en flujo y por lotes."
+    },
+    {
+      "termino": "Error Reporting",
+      "definicion": "Agrupa errores de la aplicación leídos desde los logs."
     }
   ],
   "bloques": [
@@ -331,13 +335,15 @@
               "correcta": true
             },
             {
-              "texto": "Reiniciar la VM sin cambiar ninguna configuración"
+              "texto": "Reiniciar la VM sin cambiar ninguna configuración",
+              "motivo": "Reiniciar no indica qué archivo leer."
             },
             {
-              "texto": "Crear un sink en Logging antes de leer el archivo"
+              "texto": "Crear un sink en Logging antes de leer el archivo",
+              "motivo": "Un sink exporta logs que ya llegaron."
             }
           ],
-          "explicacion": "El agente solo vigila rutas conocidas como syslog hasta que agregas un receptor de tipo files en su configuración.",
+          "explicacion": "El agente solo vigila rutas conocidas hasta que agregas un receptor de tipo files.",
           "notas": "ESCENARIO: pausa justo antes de ver el archivo de configuración del agente. Pide que respondan en voz alta antes del clic. Clic 1 marca la opción correcta y clic 2 muestra el motivo, que enlaza directo con la lámina siguiente. DICCIONARIO: el Ops Agent lee syslog por defecto, pero cualquier log propio exige declararlo en /etc/google-cloud-ops-agent/config.yaml. Documentación: https://docs.cloud.google.com/logging/docs/agent/ops-agent/configuration"
         },
         {
@@ -583,17 +589,19 @@
           "titular": "Debes contar peticiones a una ruta en [[Cloud Logging]], ¿qué creas primero?",
           "opciones": [
             {
-              "texto": "Un sink hacia Cloud Storage para contar líneas"
+              "texto": "Un sink hacia Cloud Storage para contar líneas",
+              "motivo": "Cloud Storage solo guarda archivos, no cuenta."
             },
             {
-              "texto": "Una consulta diaria con kubectl en cada clúster"
+              "texto": "Una consulta diaria con kubectl en cada clúster",
+              "motivo": "Consultar a mano cada clúster es lento."
             },
             {
               "texto": "Una métrica basada en logs con filtro de ruta",
               "correcta": true
             }
           ],
-          "explicacion": "Una métrica de tipo contador basada en logs cuenta las entradas que cumplen el filtro dentro de Logging, sin exportar archivos.",
+          "explicacion": "Una métrica contador basada en logs cuenta las entradas que cumplen el filtro.",
           "notas": "ESCENARIO: predicción antes de ver las métricas basadas en logs. Muchos principiantes exportan archivos a Storage o escriben scripts para contar líneas. Clic 1 revela la opción correcta y clic 2 explica por qué evita trabajo extra. DICCIONARIO: las métricas basadas en logs de tipo contador alimentan gráficos y alertas en Cloud Monitoring. Documentación: https://docs.cloud.google.com/logging/docs/logs-based-metrics"
         },
         {
@@ -823,17 +831,19 @@
           "titular": "Tus usuarios no pueden abrir la web detrás del balanceador, ¿qué [[alerta]] avisa?",
           "opciones": [
             {
-              "texto": "Un health check interno del grupo de instancias"
+              "texto": "Un health check interno del grupo de instancias",
+              "motivo": "El health check solo dirige tráfico."
             },
             {
               "texto": "Un uptime check externo en Cloud Monitoring",
               "correcta": true
             },
             {
-              "texto": "Un bucket _Required con retención de 400 días"
+              "texto": "Un bucket _Required con retención de 400 días",
+              "motivo": "Un bucket _Required no vigila disponibilidad."
             }
           ],
-          "explicacion": "El uptime check prueba tu URL desde fuera de Google Cloud y dispara alertas, mientras el health check solo dirige tráfico.",
+          "explicacion": "El uptime check prueba tu URL desde fuera y dispara alertas.",
           "notas": "ESCENARIO: pregunta clave al cerrar el bloque de métricas y alertas. Recuerda la diferencia entre medir desde dentro para balancear carga y probar desde fuera como usuario real. Clic 1 marca la correcta y clic 2 da el contraste. DICCIONARIO: los uptime checks de Cloud Monitoring vigilan disponibilidad pública o privada periódicamente y se conectan a políticas de alerta. Documentación: https://docs.cloud.google.com/monitoring/uptime-checks"
         },
         {
@@ -1046,13 +1056,15 @@
               "correcta": true
             },
             {
-              "texto": "Cloud Trace con las cabeceras de cada petición"
+              "texto": "Cloud Trace con las cabeceras de cada petición",
+              "motivo": "Cloud Trace mide latencia, no CPU por función."
             },
             {
-              "texto": "Error Reporting agrupando trazas de pila iguales"
+              "texto": "Error Reporting agrupando trazas de pila iguales",
+              "motivo": "Error Reporting agrupa errores, no mide CPU."
             }
           ],
-          "explicacion": "Cloud Profiler muestrea el consumo continuo en producción y el ancho del flame graph muestra qué función consume más CPU.",
+          "explicacion": "Cloud Profiler muestrea en producción y el flame graph muestra qué función gasta más CPU.",
           "notas": "ESCENARIO: pausa justo antes de la tabla comparativa de herramientas. Pide distinguir latencia de red, errores repetidos y gasto de procesador por función. Clic 1 marca Profiler y clic 2 resume el flame graph. DICCIONARIO: Cloud Profiler soporta Go, Java, Node.js y Python con sobrecarga mínima en producción. Documentación: https://docs.cloud.google.com/profiler/docs"
         },
         {
@@ -1276,17 +1288,19 @@
           "titular": "Bookshelf responde [[Service Unavailable]] en su primer despliegue, ¿dónde miras primero?",
           "opciones": [
             {
-              "texto": "Subes la memoria de Cloud Run y vuelves a compilar"
+              "texto": "Subes la memoria de Cloud Run y vuelves a compilar",
+              "motivo": "Subir memoria es adivinar la causa."
             },
             {
-              "texto": "Creas una prueba de carga distribuida en GKE"
+              "texto": "Creas una prueba de carga distribuida en GKE",
+              "motivo": "Una prueba de carga no explica este fallo."
             },
             {
               "texto": "Lees los errores en Cloud Logging para ver la causa",
               "correcta": true
             }
           ],
-          "explicacion": "Los logs muestran de inmediato el permiso denegado en Secret Manager porque la cuenta predeterminada carece de acceso.",
+          "explicacion": "Los logs muestran el permiso denegado en Secret Manager.",
           "notas": "ESCENARIO: pausa del caso Bookshelf justo antes de corregir el fallo en la terminal. Invita a diagnosticar por evidencia en lugar de adivinar cambiando memoria o CPU. Clic 1 revela Logging y clic 2 anticipa el error de permisos que veremos en el comando siguiente. DICCIONARIO: en Cloud Run los errores de arranque y de permisos aparecen al instante filtrando resource.type=cloud_run_revision. Documentación: https://docs.cloud.google.com/run/docs/logging"
         },
         {
@@ -1408,7 +1422,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Piden ver logs que la aplicación escribe en disco sin modificarla. Lo correcto es instalar el agente de logging y configurar esos archivos como origen. Hoy ese agente se llama [[Ops Agent]] y reemplaza al antiguo Logging agent de Stackdriver. La biblioteca cliente exige cambiar el código. La metadata de la instancia no configura rutas. Escribir en /var/log solo ayuda si el agente está instalado y lee esa ruta.",
+      "explicacion": "Piden ver en Logging los archivos que la aplicación escribe en disco sin modificarla. Lo correcto es instalar el agente de logging y configurar esos archivos como origen. Hoy ese agente se llama [[Ops Agent]] y reemplaza al antiguo Logging agent de Stackdriver.",
+      "descartes": {
+        "B": "La biblioteca cliente de logging obliga a cambiar el código de la aplicación para enviar los registros, y el enunciado prohíbe tocar ese código.",
+        "C": "La metadata de la instancia no sirve para indicar rutas de archivos de log. Ninguna configuración de metadata hace que la máquina envíe esos archivos a Logging.",
+        "D": "Escribir en /var/log obliga a cambiar la aplicación y solo ayuda si el agente está instalado y lee esa ruta, así que por sí solo no envía nada."
+      },
       "referencias": [
         "c08-ops-agent",
         "c08-custom-log-source"
@@ -1426,7 +1445,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Después de instalar el agente, este todavía no sabe qué archivo leer. Lo primero es declarar el archivo de la aplicación como fuente personalizada en su configuración. Activar Error Reporting o dar acceso total a las APIs no envía el archivo. Un sink exporta logs que ya están en Cloud Logging, así que se crea después. En el Ops Agent actual es un receptor de tipo files.",
+      "explicacion": "Tras instalar el agente, este no sabe qué archivo leer. Lo primero es declarar el archivo de la aplicación como fuente personalizada. En el [[Ops Agent]] es un receptor de tipo files.",
+      "descartes": {
+        "A": "Activar la API del servicio de errores no le dice al agente qué archivo leer, así que el log de la aplicación seguiría sin enviarse.",
+        "B": "Dar acceso total a todas las APIs de Cloud a la instancia es excesivo y tampoco indica qué archivo debe leer el agente.",
+        "D": "Un sink exporta logs que ya están en Cloud Logging. Antes de crearlo, el agente debe enviar el archivo, por eso viene después de configurar la fuente."
+      },
       "referencias": [
         "c08-custom-log-source",
         "c08-ops-agent"
@@ -1444,7 +1468,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Varias aplicaciones escriben texto en archivos locales y hay que enviarlo a Cloud Logging. La respuesta es instalar el agente de Google basado en fluentd, que hoy es el Ops Agent con Fluent Bit. collectd recoge métricas, no logs. Redirigir a syslog es manual e ineficiente. Copiar archivos a Cloud Storage una vez al día no da logs consultables en tiempo casi real.",
+      "explicacion": "Varias aplicaciones escriben texto en archivos locales y hay que enviarlo a Cloud Logging. La respuesta es instalar el agente de Google basado en fluentd, que hoy es el [[Ops Agent]] con Fluent Bit y lee esos archivos de forma continua.",
+      "descartes": {
+        "A": "Redirigir el contenido de los archivos a syslog es un paso manual y poco eficiente que hay que repetir por cada aplicación.",
+        "C": "collectd es un agente que recoge métricas del sistema, no logs, así que no llevaría los archivos de texto de las aplicaciones a Cloud Logging.",
+        "D": "Copiar los archivos a Cloud Storage una vez al día no produce logs consultables en Cloud Logging ni en tiempo casi real."
+      },
       "referencias": [
         "c08-ops-agent",
         "c08-custom-log-source"
@@ -1464,7 +1493,12 @@
         "A",
         "C"
       ],
-      "explicacion": "Se piden dos prácticas. Escribir en stdout una línea de JSON hace que Cloud Logging los ingiera como logs estructurados sin configurar nada extra. Además, una exportación agregada de los logs de aplicación a BigQuery permite analizarlos con SQL. Exportar a Cloud Storage no facilita análisis. Obligar a usar la Logging API en el código o montar Pub/Sub y Dataflow añade esfuerzo que no es necesario.",
+      "explicacion": "Se piden dos prácticas. Escribir en stdout una línea de JSON hace que Cloud Logging los ingiera como logs estructurados sin configurar nada extra. Una exportación agregada de los logs de aplicación a BigQuery permite analizarlos con SQL.",
+      "descartes": {
+        "B": "Exportar a Cloud Storage archiva los logs, pero no facilita analizarlos, porque ahí no se pueden consultar con SQL como en BigQuery.",
+        "D": "Obligar a usar la Logging API en el código añade esfuerzo de desarrollo, cuando escribir JSON en stdout ya produce logs estructurados en menos pasos.",
+        "E": "Montar Pub/Sub y un flujo de Dataflow para normalizar logs es mucho trabajo extra que Cloud Logging ya resuelve solo con JSON en stdout."
+      },
       "referencias": [
         "c08-structured-logs",
         "c08-log-routing"
@@ -1482,7 +1516,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Cloud Logging indexa y analiza de forma automática los campos de un log en JSON. Emitir los logs de los microservicios en formato JSON mejora la búsqueda con el menor cambio. Managed Service for Prometheus y OpenTelemetry trabajan con métricas y trazas, no con la indexación de logs. Un volumen emptyDir con un sidecar es una solución compleja y manual que no mejora la búsqueda por sí misma.",
+      "explicacion": "Cloud Logging indexa y analiza de forma automática los campos de un log en JSON. Emitir los logs de los microservicios en formato JSON mejora la búsqueda con el menor cambio posible.",
+      "descartes": {
+        "A": "Managed Service for Prometheus trabaja con métricas, no con logs, así que no mejora la indexación ni la búsqueda de logs en Cloud Logging.",
+        "B": "Un volumen emptyDir con un agente auxiliar es una solución compleja y manual que no mejora la búsqueda por sí misma, y exige mucho más esfuerzo.",
+        "D": "OpenTelemetry sirve para instrumentar trazas y métricas, no para indexar logs, además de exigir instrumentar todo el código de los microservicios."
+      },
       "referencias": [
         "c08-structured-logs"
       ],
@@ -1499,7 +1538,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "La pregunta pide exportar a Cloud Logging con metadatos de cada solicitud de la forma más simple. La biblioteca de Cloud Logging completa campos de la petición como httpRequest, traza y etiquetas del recurso. Cambiar a JSON o CSV obliga a construir esos metadatos a mano y CSV ni siquiera se interpreta como estructura. Instalar Fluent Bit en cada nodo exporta lo que hay en /var/log sin añadir contexto.",
+      "explicacion": "Pide exportar a Cloud Logging con metadatos de cada solicitud de la forma más simple. La biblioteca de Cloud Logging completa campos de la petición como httpRequest, traza y etiquetas del recurso sin armarlos a mano.",
+      "descartes": {
+        "B": "Con JSON hay que construir y añadir a mano los metadatos de cada petición, algo que la biblioteca ya hace sola, así que no es lo más simple.",
+        "C": "CSV no se interpreta como estructura en Cloud Logging, y además habría que construir a mano los metadatos de cada petición.",
+        "D": "Instalar Fluent Bit en cada nodo exporta lo que hay en /var/log, pero no agrega el contexto de cada petición que se pide."
+      },
       "referencias": [
         "c08-client-libraries",
         "c08-structured-logs"
@@ -1517,7 +1561,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Hay varios clústeres con muchas réplicas y se quiere ver stdout de todas. El stdout de los contenedores de GKE ya está en Cloud Logging, y gcloud logging read consulta ese almacén central con filtros por recurso. kubectl logs funciona por Pod y por clúster. kubectl exec con journalctl o entrar por consola remota a una VM lee un solo nodo y no es el camino para logs de contenedores.",
+      "explicacion": "Hay varios clústeres con muchas réplicas y se quiere ver stdout de todas. Ese stdout ya está en Cloud Logging, y gcloud logging read consulta ese almacén central con filtros.",
+      "descartes": {
+        "A": "kubectl logs lee los logs de un Pod concreto en un clúster, así que habría que repetirlo por cada réplica y cada clúster.",
+        "C": "kubectl exec con journalctl abre una sesión dentro de un Pod y lee el registro del sistema de un solo nodo, no el stdout de todas las réplicas.",
+        "D": "Entrar a una VM por conexión remota y usar journalctl lee un solo nodo y no es el camino para ver logs de contenedores de todos los clústeres."
+      },
       "referencias": [
         "c08-logging-query",
         "c08-log-sources"
@@ -1535,7 +1584,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Se necesitan todos los logs stdout de los contenedores en nodos TPU, no solo los de un trabajo. La consulta B filtra resource.type de contenedor, una etiqueta con el nombre del recurso por expresión regular que cubre los nodos gke-tpu y log_id de stdout. La A filtra por el nombre de un solo job. Las C y D son comandos sobre k8s_node, que no es el tipo de recurso de los logs de contenedores.",
+      "explicacion": "Se necesitan todos los logs stdout de los contenedores en nodos TPU, no solo los de un trabajo. La consulta B filtra el recurso k8s_container, un nombre de nodo que cubre todos los gke-tpu con una coincidencia por patrón y el log_id de stdout.",
+      "descartes": {
+        "A": "Filtra por el nombre de un solo job, así que deja fuera la salida de otros contenedores que corren en los mismos nodos TPU.",
+        "C": "Usa el recurso k8s_node, que guarda logs del nodo y no la salida de los contenedores. Además usa una igualdad exacta donde hace falta una coincidencia por patrón.",
+        "D": "También usa k8s_node, que no guarda la salida de los contenedores, y además filtra un solo job en vez de todos los nodos TPU."
+      },
       "referencias": [
         "c08-logging-query"
       ],
@@ -1553,7 +1607,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Se necesita retener 1 y 3 años con búsqueda sencilla y poco esfuerzo. Guardar como logs personalizados en Cloud Logging con una retención propia, hasta 3650 días, cumple ambas cosas y se busca con el Explorador de logs. Cloud Storage con retención o bucket lock conserva los archivos, pero no ofrece búsqueda y obliga a montar más piezas. Mover entre buckets complica sin necesidad.",
+      "explicacion": "Se necesita retener 1 y 3 años con búsqueda sencilla y poco esfuerzo. Guardar los logs personalizados en Cloud Logging con una retención propia, hasta 3650 días, cumple ambas cosas y se busca con el Explorador de logs.",
+      "descartes": {
+        "A": "Bucket lock en Cloud Storage conserva los archivos, pero no ofrece búsqueda sencilla de logs y obliga a montar piezas adicionales para consultarlos.",
+        "B": "Una retención de tres años en Cloud Storage conserva los archivos, pero no permite buscar entre logs con facilidad, que es un requisito del enunciado.",
+        "D": "Mover los logs entre buckets tras un año complica la operación sin necesidad y sigue sin dar búsqueda sencilla, a diferencia de Cloud Logging."
+      },
       "referencias": [
         "c08-log-buckets"
       ],
@@ -1570,7 +1629,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Se quiere empujar logs a una aplicación de terceros casi en tiempo real. Una exportación de Cloud Logging a Pub/Sub entrega cada entrada a un tema al que el tercero se suscribe. BigQuery y Cloud Storage sirven para analizar y archivar, no para entregar en vivo. Crear una Cloud Function que lea los logs es un desarrollo adicional cuando el sink ya lo hace de forma nativa.",
+      "explicacion": "Se quiere empujar logs a una aplicación de terceros casi en tiempo real. Una exportación de Cloud Logging a Pub/Sub entrega cada entrada a un tema al que el tercero se suscribe.",
+      "descartes": {
+        "B": "BigQuery sirve para analizar logs con SQL, no para entregarlos en vivo a una aplicación externa que los procese.",
+        "C": "Cloud Storage sirve para archivar logs en archivos, no para entregarlos en vivo a una aplicación de terceros.",
+        "D": "Crear una Cloud Function que lea los logs es un desarrollo adicional, cuando el sink de exportación ya lo hace de forma nativa."
+      },
       "referencias": [
         "c08-log-routing",
         "c08-sinks-commands"
@@ -1588,7 +1652,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "La norma exige una copia de ciertos logs en un proyecto restringido. Un sink de Cloud Logging enruta una copia de esas entradas a log buckets creados en el proyecto del equipo de seguridad, de forma automática y continua. Los trabajos que copian desde _Required son manuales y no cubren los logs de aplicación. Cambiar el sink de _Default redirige en vez de duplicar y afecta al proyecto original.",
+      "explicacion": "La norma exige una copia de ciertos logs en un proyecto restringido. Un sink de Cloud Logging enruta una copia de esas entradas a log buckets creados en el proyecto del equipo de seguridad, de forma automática y continua.",
+      "descartes": {
+        "B": "Un trabajo que copia desde _Required es manual y no cubre los logs de la aplicación, que es lo que la norma obliga a duplicar.",
+        "C": "Modificar el sink de _Default redirige los logs en vez de duplicarlos, así que el proyecto original dejaría de recibirlos.",
+        "D": "Copiar solo los System Event logs desde _Required, con un trabajo manual, no incluye los logs de la aplicación que la norma exige duplicar."
+      },
       "referencias": [
         "c08-sinks-commands",
         "c08-log-buckets"
@@ -1607,7 +1676,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El programador necesita saber en tiempo casi real qué VMs están en ejecución, incluso al detenerse o suspenderse. Un sink de nivel organización hacia Pub/Sub con los logs de auditoría de Compute Engine empuja cada evento, y Eventarc lo entrega a la aplicación. Cloud Storage solo avisa al escribir archivos. BigQuery consultado cada minuto deja la caché desactualizada. La opción del feed de inventario solo habla de inserciones y borrados.",
+      "explicacion": "El programador necesita saber en tiempo casi real qué VMs están en ejecución, incluso al detenerse o suspenderse. Un sink de nivel organización hacia Pub/Sub con los logs de auditoría de Compute Engine empuja cada evento, y Eventarc lo entrega a la aplicación.",
+      "descartes": {
+        "A": "Un sink hacia Cloud Storage solo avisa cuando se escribe un archivo, así que la caché se actualizaría con retraso y no en tiempo casi real.",
+        "B": "El feed de inventario de activos solo cubre inserciones y borrados, y no detecta VMs que se detienen o suspenden, así que la caché quedaría desactualizada.",
+        "D": "Consultar BigQuery cada minuto deja la caché hasta un minuto desactualizada, y el enunciado exige que no esté obsoleta."
+      },
       "referencias": [
         "c08-sinks-commands",
         "c08-log-routing"
@@ -1625,7 +1699,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Quieres analizar con precisión de segundos cómo responde Cloud Run ante picos y con poco esfuerzo. Un sink hacia BigQuery con filtro del servicio permite consultar con SQL cada entrada. Estimar con gráficos resumidos es impreciso. La consola de Monitoring no es una herramienta de análisis de logs fila a fila. Mover logs a Cloud SQL con Pub/Sub y Dataflow añade piezas innecesarias.",
+      "explicacion": "Quieres analizar con precisión de segundos cómo responde Cloud Run ante picos y con poco esfuerzo. Un sink hacia BigQuery con filtro del servicio permite consultar con SQL cada entrada del log.",
+      "descartes": {
+        "A": "Estimar con gráficos resumidos es impreciso y no permite ver segundo a segundo cómo respondió el servicio ante los picos de tráfico.",
+        "C": "La consola de Monitoring no es una herramienta de análisis de logs fila a fila, así que no sirve para estudiar cada segundo de la prueba.",
+        "D": "Mover logs a Cloud SQL con Pub/Sub y Dataflow añade piezas innecesarias, lo contrario de minimizar el esfuerzo que pide el enunciado."
+      },
       "referencias": [
         "c08-sinks-commands",
         "c08-load-testing"
@@ -1643,7 +1722,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Se quiere contar peticiones de un prefijo de ruta a partir de los logs. Una métrica de tipo contador basada en logs, con filtro sobre esa ruta, lo hace dentro de Cloud Logging y Monitoring. Exportar a Cloud Storage o Pub/Sub para contar líneas es mucho más trabajo. La opción B usa un asterisco en un campo que no es la sintaxis de filtro correcta, por eso se elige la A.",
+      "explicacion": "Se quiere contar peticiones de un prefijo de ruta a partir de los logs. Una métrica de tipo contador basada en logs, con filtro sobre la ruta, lo hace dentro de Cloud Logging y Monitoring, y es la opción con la sintaxis de filtro correcta.",
+      "descartes": {
+        "B": "Es la misma idea de métrica contador, pero usa un asterisco en un campo llamado endpoint, que no es la sintaxis de filtro válida de los logs.",
+        "C": "Exportar a Cloud Storage y contar líneas a mano es mucho más trabajo, porque Logging ya puede contar las entradas con una métrica.",
+        "D": "Exportar a Pub/Sub y contar líneas exige construir un consumidor propio, cuando una métrica contador basada en logs hace ese conteo directamente."
+      },
       "referencias": [
         "c08-log-based-metrics"
       ],
@@ -1661,7 +1745,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Hay logs en Cloud Logging y métricas de Prometheus, y se quiere correlacionarlos con alertas en tiempo real al menor costo. Cloud Monitoring puede ver las métricas de Prometheus como externas y crear métricas basadas en logs, así ambas quedan en un solo lugar con alertas. Exportar a Bigtable o BigQuery y unir con consultas añade costo y retraso. Importar métricas de logs de vuelta a Prometheus es un rodeo.",
+      "explicacion": "Hay logs en Cloud Logging y métricas de Prometheus, y se quiere correlacionarlos con alertas en tiempo real al menor costo. Cloud Monitoring ve las métricas de Prometheus como externas y crea métricas basadas en logs, así todo queda en un solo lugar con alertas.",
+      "descartes": {
+        "A": "Importar de vuelta a Prometheus las métricas creadas desde logs es un rodeo por la API de Monitoring que añade pasos sin dar alertas integradas.",
+        "B": "Exportar a Bigtable y unir resultados con consultas añade costo y retraso, y no ofrece alertas en tiempo real, que el enunciado pide.",
+        "C": "Exportar a BigQuery, unir con consultas recurrentes y notificar con Cloud Tasks añade costo y retraso, y no da alertas en tiempo real."
+      },
       "referencias": [
         "c08-prometheus",
         "c08-log-based-metrics"
@@ -1679,7 +1768,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Compute Engine no informa la memoria interna de la VM sin ayuda, porque el hipervisor no la ve. Hay que instalar el agente de monitoreo, que hoy es el Ops Agent, y las métricas de memoria llegan a Cloud Monitoring. La biblioteca cliente sirve para métricas propias de la aplicación. Metrics Explorer y la consola solo muestran lo que ya se recoge, y la memoria del sistema operativo no está entre esos datos.",
+      "explicacion": "Compute Engine no informa la memoria interna de la VM sin ayuda, porque el hipervisor no la ve. Hay que instalar el agente de monitoreo, hoy el [[Ops Agent]], y la memoria llega a Cloud Monitoring.",
+      "descartes": {
+        "A": "La biblioteca cliente sirve para enviar métricas propias que programa la aplicación, no para obtener la memoria del sistema operativo de la VM.",
+        "C": "Metrics Explorer solo muestra las métricas que ya se recogen, y la memoria del sistema operativo no está entre esos datos sin agente.",
+        "D": "La consola de Google Cloud solo muestra lo que ya se recoge, y la memoria interna de la VM no está entre esos datos sin agente."
+      },
       "referencias": [
         "c08-monitoring-metrics",
         "c08-ops-agent"
@@ -1697,7 +1791,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Quieres saber cuánto tardan cientos de consultas de BigQuery. BigQuery publica métricas de tiempos de ejecución que se grafican en Cloud Monitoring con paneles. Los slots miden capacidad, no duración. Cloud Trace sirve para latencia dentro de una aplicación instrumentada, no para consultas ejecutadas con la API de BigQuery. Es una métrica agregada, por eso Monitoring es la herramienta.",
+      "explicacion": "Quieres saber cuánto tardan cientos de consultas de BigQuery. BigQuery publica métricas de tiempos de ejecución que se grafican en Cloud Monitoring con paneles, y por ser una métrica agregada Monitoring es la herramienta adecuada.",
+      "descartes": {
+        "A": "Los slots miden la capacidad usada, no cuánto dura cada consulta, así que no responde el tiempo de ejecución que se pide.",
+        "B": "Cloud Trace sirve para latencia dentro de una aplicación instrumentada, no para consultas ejecutadas con la API de BigQuery, y no grafica tiempos de ejecución de API.",
+        "C": "Cloud Trace sirve para trazar la latencia dentro de una aplicación instrumentada, y las consultas de BigQuery se miden con métricas en Monitoring."
+      },
       "referencias": [
         "c08-monitoring-metrics",
         "c08-which-tool"
@@ -1715,7 +1814,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Hay que notificar a los ingenieros de guardia sobre una degradación y gastar poco tiempo de desarrollo. Cloud Monitoring ya ofrece métricas y políticas de alertas con canales de notificación, sin código. Una Cloud Function o Pub/Sub para evaluar umbrales exige programar y mantener la lógica. Error Reporting agrupa errores y avisa de fallos, pero no vigila degradación de recursos como latencia o saturación.",
+      "explicacion": "Hay que notificar a los ingenieros de guardia sobre una degradación gastando poco tiempo de desarrollo. Cloud Monitoring ya ofrece métricas y políticas de alertas con canales de notificación, sin escribir código.",
+      "descartes": {
+        "A": "Una Cloud Function que vigile recursos exige programar y mantener la lógica de umbrales, lo contrario de minimizar el tiempo de desarrollo.",
+        "B": "Pub/Sub transporta mensajes, no vigila recursos. Habría que programar la lógica de monitoreo y alertas, con más tiempo de desarrollo.",
+        "C": "El agrupador de errores avisa de fallos, pero no vigila la degradación de recursos como la latencia o la saturación."
+      },
       "referencias": [
         "c08-alerting",
         "c08-suite-overview"
@@ -1734,7 +1838,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Se quiere ser alertado cuando los errores superen el 15 % de las peticiones en una ventana de tiempo. Una política de alertas en Cloud Monitoring evalúa la métrica continuamente y notifica. Una Cloud Function activada una vez al día con Scheduler o Composer reacciona tarde y añade piezas. Mirar la pestaña Metrics y refrescar la página es manual y nadie avisa al equipo.",
+      "explicacion": "Se quiere ser alertado cuando los errores superen el 15 % de las peticiones en una ventana de tiempo. Una política de alertas en Cloud Monitoring evalúa la métrica de forma continua y notifica por sí sola.",
+      "descartes": {
+        "A": "Una Cloud Function activada una vez al día con Scheduler reacciona tarde y añade piezas que mantener, mientras que una política de alertas evalúa de forma continua.",
+        "B": "Mirar la pestaña Metrics y refrescar la página es manual, y nadie avisa al equipo cuando los errores superan el umbral.",
+        "D": "Una Cloud Function activada una vez al día con Composer reacciona tarde y añade piezas que mantener, frente a una política de alertas continua."
+      },
       "referencias": [
         "c08-alerting"
       ],
@@ -1751,7 +1860,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Se pide aviso cuando la memoria media de los contenedores baje del 20 % o supere el 80 %. Cloud Monitoring recoge métricas de GKE y permite una política de alertas con umbrales por ambos lados. Una Cloud Function con kubectl top o un script en el sistema operativo hacen lo mismo con código y servidores que hay que mantener. Una función que consulta la API cada hora tarda y complica sin necesidad.",
+      "explicacion": "Se pide aviso cuando la memoria media de los contenedores baje del 20 % o supere el 80 %. Cloud Monitoring recoge métricas de GKE y permite una política de alertas con umbrales por ambos lados, sin código.",
+      "descartes": {
+        "A": "Una Cloud Function que consulta la API cada hora tarda en avisar y complica la solución, cuando una política de alertas ya lo hace.",
+        "C": "Una función programada con kubectl top hace lo mismo con código y servicios que hay que mantener, y avisa solo cuando se ejecuta.",
+        "D": "Un script que lee la memoria del sistema operativo exige código y servidores que mantener, y mide la instancia, no la memoria media de los contenedores."
+      },
       "referencias": [
         "c08-alerting"
       ],
@@ -1768,7 +1882,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Quieres una alerta cuando la aplicación no está disponible para los usuarios. Un uptime check de Cloud Monitoring prueba la URL desde fuera y una política de alertas avisa si falla. Los health checks del balanceador y del grupo de instancias dirigen tráfico o recrean VMs, pero no te notifican. Las pruebas de humo se ejecutan al desplegar y no vigilan de manera continua.",
+      "explicacion": "Quieres una alerta cuando la aplicación no está disponible para los usuarios. Un uptime check de Cloud Monitoring prueba la URL desde fuera de forma continua y una política de alertas avisa si falla.",
+      "descartes": {
+        "A": "Las pruebas de humo se ejecutan al desplegar y no vigilan de manera continua, así que no avisarían de una caída posterior.",
+        "C": "Los health checks del balanceador solo deciden a qué instancias dirigir el tráfico, y no envían ninguna notificación al equipo.",
+        "D": "Los health checks del grupo de instancias solo recrean las VMs que fallan, y no envían ninguna notificación al equipo."
+      },
       "referencias": [
         "c08-alerting"
       ],
@@ -1785,7 +1904,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El proceso de Unix corre en una VM con agente y no puedes cambiar la aplicación. Cloud Monitoring tiene una condición que cuenta los procesos de la VM que coinciden con un filtro y avisa cuando el conteo cruza un umbral, por ejemplo menos de 1 durante 5 minutos. La ausencia de métrica avisa cuando una serie deja de llegar, y la documentación no la propone para procesos. Un uptime check prueba direcciones web y un umbral genérico no cuenta procesos.",
+      "explicacion": "Cloud Monitoring cuenta los procesos que coinciden con un filtro y avisa si el conteo baja de un umbral, por ejemplo menos de 1 durante 5 minutos.",
+      "descartes": {
+        "A": "Un uptime check prueba direcciones web o puertos desde fuera, así que no ve si un proceso de Unix dentro de la VM está corriendo.",
+        "C": "La ausencia de métrica avisa cuando una serie deja de llegar, y la documentación no la propone para vigilar procesos del sistema operativo.",
+        "D": "Un umbral genérico compara el valor de una métrica y no cuenta procesos, así que no detecta que el proceso dejó de correr."
+      },
       "referencias": [
         "c08-alerting-process",
         "c08-alerting"
@@ -1804,7 +1928,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Migraste a Google Cloud y mantienes una plataforma de monitoreo cuyo sistema de notificaciones es lento. La solución es usar Cloud Logging y Cloud Monitoring, antes Stackdriver, para capturar y alertar sobre logs y luego enviarlos a la plataforma existente. Reemplazar todo es costoso. Instalar agentes no acelera el notificador. Devolver tráfico y hacer pruebas A/B no resuelve la lentitud.",
+      "explicacion": "Migraste a Google Cloud y mantienes una plataforma de monitoreo cuyo sistema de notificaciones es lento. La solución es usar Cloud Logging y Cloud Monitoring, antes Stackdriver, para capturar y alertar sobre logs y luego enviarlos a la plataforma existente.",
+      "descartes": {
+        "A": "Reemplazar toda la plataforma es costoso y el enunciado dice que se quiere mantener la plataforma actual de monitoreo.",
+        "B": "Instalar los agentes de Stackdriver en las instancias recoge más datos, pero no acelera el sistema de notificaciones, que es lo que va lento.",
+        "D": "Devolver tráfico a la plataforma antigua y hacer pruebas A/B no resuelve la lentitud de las notificaciones, solo compara plataformas."
+      },
       "referencias": [
         "c08-alerting",
         "c08-log-routing"
@@ -1822,7 +1951,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Parte de las aplicaciones está en Google Cloud y la plataforma local avisa tarde. Usa Cloud Logging y Cloud Monitoring para capturar logs, vigilar y alertar rápido, y envía esa información a la plataforma existente. Reemplazar la plataforma ignora lo que sigue en el centro de datos. Instalar el agente de Monitoring no acelera el sistema de notificaciones. Las pruebas A/B no atacan el problema.",
+      "explicacion": "Parte de las aplicaciones está en Google Cloud y la plataforma local avisa tarde. Usa Cloud Logging y Cloud Monitoring para capturar logs, vigilar y alertar rápido, y envía esa información a la plataforma existente.",
+      "descartes": {
+        "A": "Reemplazar la plataforma ignora que parte de las aplicaciones sigue en el centro de datos local y que ese monitoreo debe conservarse.",
+        "B": "Instalar el agente de Monitoring en las instancias recoge más datos, pero no acelera el sistema de notificaciones de la plataforma anterior.",
+        "C": "Devolver tráfico a la plataforma antigua y comparar con pruebas A/B no ataca el problema de las notificaciones lentas."
+      },
       "referencias": [
         "c08-alerting",
         "c08-log-routing"
@@ -1841,7 +1975,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "La traza muestra una llamada principal de unos 133 ms que invoca cuatro veces seguidas a /sku-details, de unos 30 ms cada una. La suma secuencial explica la latencia. Hacer las cuatro llamadas en paralelo baja el tiempo cerca de una sola llamada. Más tamaño de instancia o un disco más veloz no cambian la espera por la red entre llamadas. Guardar datos en una base reemplaza el diseño y no es necesario.",
+      "explicacion": "La traza muestra una llamada principal de unos 133 ms que invoca cuatro veces seguidas a /sku-details, de unos 30 ms cada una. La suma secuencial explica la latencia. Hacer las cuatro llamadas en paralelo baja el tiempo cerca de una sola llamada.",
+      "descartes": {
+        "A": "Una instancia más grande no cambia la espera de cuatro llamadas seguidas por la red, que es lo que consume el tiempo en la traza.",
+        "B": "Un disco más rápido acelera el acceso a disco, pero la traza muestra espera por llamadas de red seguidas, no lectura de disco.",
+        "D": "Guardar los datos en una base reemplaza el diseño sin necesidad. El problema es que las cuatro llamadas van una tras otra y no en paralelo."
+      },
       "referencias": [
         "c08-trace"
       ],
@@ -1860,7 +1999,12 @@
         "A",
         "C"
       ],
-      "explicacion": "El backend corre en varias nubes y se quiere un reporte de latencia de red. Un colector Zipkin recoge los datos de trazas desde cualquier entorno y Cloud Trace los analiza y genera reportes. Fluentd recoge logs, no latencia. Debugger inspecciona código en ejecución y Profiler mide uso de CPU y memoria, ninguno genera reportes de latencia entre servicios.",
+      "explicacion": "El backend corre en varias nubes y se quiere un reporte de latencia de red. Un colector Zipkin recoge los datos de trazas desde cualquier entorno y Cloud Trace los analiza y genera reportes.",
+      "descartes": {
+        "B": "Fluentd recoge logs, no mide la latencia de las peticiones entre servicios, así que no da los datos necesarios para el reporte.",
+        "D": "Debugger inspecciona el estado del código en ejecución y no genera reportes de latencia entre servicios.",
+        "E": "Profiler mide el uso de CPU y memoria del código, y no genera reportes de latencia de red entre servicios."
+      },
       "referencias": [
         "c08-trace-instrumentation",
         "c08-trace"
@@ -1878,7 +2022,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Con OpenTelemetry ya instrumentado, quieres que una petición específica siempre aparezca en Cloud Trace. Se agrega la cabecera X-Cloud-Trace-Context con los parámetros adecuados, que fuerza el muestreo de esa solicitud. Esperar diez minutos depende del muestreo. Enviar peticiones repetidas desde desarrollo no garantiza nada. Agregar atributos personalizados no decide qué trazas se capturan.",
+      "explicacion": "Con OpenTelemetry ya instrumentado, quieres que una petición específica siempre aparezca en Cloud Trace. Se agrega la cabecera X-Cloud-Trace-Context con los parámetros adecuados, que fuerza el muestreo de esa solicitud.",
+      "descartes": {
+        "A": "Esperar diez minutos depende del muestreo automático, que solo captura una parte de las peticiones, así que no garantiza que esa petición quede trazada.",
+        "B": "Enviar peticiones repetidas desde desarrollo aumenta las probabilidades de que alguna se muestree, pero no garantiza que una petición concreta quede trazada.",
+        "C": "Aplicar atributos personalizados a una traza solo añade datos a las trazas ya capturadas y no decide qué solicitudes se muestrean."
+      },
       "referencias": [
         "c08-trace-instrumentation"
       ],
@@ -1895,7 +2044,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "En una aplicación de microservicios hay que identificar peticiones con spans de latencia alta. Instrumentar con OpenTelemetry y enviar las trazas a Cloud Trace permite ver el recorrido y el reporte de análisis. Las métricas agregadas de Monitoring no muestran el recorrido de una petición. Calcular latencia con logs manuales es laborioso. tcpdump y Wireshark capturan red de bajo nivel y no relacionan servicios.",
+      "explicacion": "En una aplicación de microservicios hay que identificar peticiones con spans de latencia alta. Instrumentar con OpenTelemetry y enviar las trazas a Cloud Trace permite ver el recorrido de cada petición y generar el reporte de análisis.",
+      "descartes": {
+        "A": "Las métricas agregadas de Monitoring muestran la salud general del clúster, pero no el recorrido de una petición ni qué URL concreta tarda más.",
+        "B": "Calcular latencias con logs de métodos y rutas es laborioso, hay que modificar los servicios y no muestra el recorrido entre microservicios.",
+        "D": "tcpdump y Wireshark capturan tráfico de red de bajo nivel durante mucho tiempo, y no relacionan los datos con los servicios ni con las peticiones HTTP."
+      },
       "referencias": [
         "c08-trace",
         "c08-trace-instrumentation"
@@ -1914,7 +2068,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "La aplicación llama a terceros y no reporta métricas. Para saber cuál llamada causa la lentitud hay que instrumentarla. La biblioteca de OpenTelemetry captura trazas y métricas de las llamadas salientes. El Ops Agent no entra en contenedores de GKE para esto. Reenviar la cabecera X-Cloud-Trace-Context sin instrumentar no crea datos. Prometheus necesita métricas expuestas por la aplicación.",
+      "explicacion": "La aplicación llama a terceros y no reporta métricas. Para saber cuál llamada causa la lentitud hay que instrumentarla. La biblioteca de OpenTelemetry captura trazas y métricas de las llamadas salientes que hace el código.",
+      "descartes": {
+        "B": "El Ops Agent no está pensado para recoger estas métricas dentro de contenedores de GKE, y la aplicación no expone ninguna métrica que pueda recoger.",
+        "C": "Reenviar la cabecera X-Cloud-Trace-Context sin instrumentar la aplicación no crea datos de tiempos, así que no revela qué llamada es lenta.",
+        "D": "Managed Service for Prometheus necesita que la aplicación exponga métricas, y esta no reporta ninguna, así que no habría nada que recoger."
+      },
       "referencias": [
         "c08-trace-instrumentation"
       ],
@@ -1931,7 +2090,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "En una prueba de carga sobre microservicios en Cloud Run se buscan cuellos de botella. La práctica recomendada es capturar con Cloud Trace las peticiones del cliente de carga y revisar los tiempos de cada tramo. Añadir series de tiempo en la respuesta, exponer métricas con Prometheus o registrar tiempos en logs para BigQuery obliga a medir a mano y no muestra el recorrido de la solicitud.",
+      "explicacion": "En una prueba de carga sobre microservicios en Cloud Run se buscan cuellos de botella. La práctica recomendada es capturar con Cloud Trace las peticiones del cliente de carga y revisar los tiempos de cada tramo del recorrido.",
+      "descartes": {
+        "A": "Añadir series de tiempo a la respuesta y armar un mapa de calor en logs obliga a medir a mano y no muestra el recorrido de la solicitud.",
+        "C": "Exponer latencias por servicio y recogerlas con Prometheus obliga a medir cada servicio a mano y no muestra el recorrido de la solicitud.",
+        "D": "Registrar tiempos en logs y analizarlos en BigQuery obliga a medir a mano y no muestra el recorrido de la solicitud entre servicios."
+      },
       "referencias": [
         "c08-trace",
         "c08-load-testing"
@@ -1949,7 +2113,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "La aplicación va bien en local y lenta en una VM, y hay que diagnosticar. Cloud Profiler muestrea CPU y memoria en producción e indica qué funciones tardan más. Abrir un ticket no resuelve el diagnóstico. Los snapshots de Cloud Debugger, hoy retirado, miran un instante y no el consumo. Agregar logs sirve, pero requiere cambiar el código y añade ruido y trabajo manual.",
+      "explicacion": "La aplicación va bien en local y lenta en una VM, y hay que diagnosticar. Cloud Profiler muestrea CPU y memoria en producción con poco impacto e indica qué funciones tardan más.",
+      "descartes": {
+        "A": "Abrir un ticket a soporte indicando que va más rápido en local no diagnostica nada, solo traslada el problema sin aportar datos del código.",
+        "B": "Los snapshots de Cloud Debugger, hoy retirado, miran un instante de la ejecución y no muestran qué funciones consumen más tiempo.",
+        "D": "Agregar logs sirve, pero requiere cambiar el código y añade ruido y trabajo manual, mientras que Profiler indica las funciones lentas directamente."
+      },
       "referencias": [
         "c08-profiler",
         "c08-which-tool"
@@ -1967,7 +2136,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Se quiere medir rendimiento y uso de recursos de un microservicio en Java. Cloud Profiler mide la utilización de CPU y los tiempos por método. Debugger investiga errores, y hoy está retirado. Cloud Trace mide latencia de peticiones, no consumo de recursos. OpenCensus con métricas propias a Monitoring sirve para latencia a nivel de servicio, pero no atribuye el gasto a cada método.",
+      "explicacion": "Se quiere medir rendimiento y uso de recursos de un microservicio en Java. Cloud Profiler mide la utilización de CPU y los tiempos por método, que es justo lo que pide el enunciado.",
+      "descartes": {
+        "B": "Debugger investiga errores del código en ejecución, no mide rendimiento ni consumo de recursos, y hoy está retirado.",
+        "C": "Cloud Trace mide la latencia de las peticiones entre servicios, pero no el consumo de CPU ni los tiempos por método.",
+        "D": "OpenCensus con métricas propias a Monitoring sirve para latencia a nivel de servicio, pero no atribuye el gasto de CPU a cada método."
+      },
       "referencias": [
         "c08-profiler",
         "c08-which-tool"
@@ -1985,7 +2159,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Para saber qué funciones concretas de Go consumen más CPU se necesita perfilado a nivel de código. Modificar la aplicación para capturar perfiles y analizarlos en flame graphs de Cloud Profiler lo logra. Un panel de Monitoring solo muestra CPU agregada. Fluent Bit y logs no miden funciones. Conectarte por SSH a los nodos y usar top muestra procesos, no funciones, y rompe las prácticas de GKE.",
+      "explicacion": "Para saber qué funciones concretas de Go consumen más CPU se necesita perfilado a nivel de código. Modificar la aplicación para capturar perfiles y analizarlos en flame graphs de Cloud Profiler lo logra.",
+      "descartes": {
+        "A": "Fluent Bit solo envía logs a Cloud Logging, y los logs no miden cuánta CPU consume cada función del código.",
+        "B": "Un panel de Monitoring solo muestra la CPU agregada de la aplicación, sin decir qué funciones la consumen.",
+        "C": "Conectarse a los nodos por conexión remota y usar top muestra procesos, no funciones, y va en contra de las prácticas recomendadas de GKE."
+      },
       "referencias": [
         "c08-profiler"
       ],
@@ -2003,7 +2182,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Una aplicación en Go sobre GKE consume más CPU y memoria y quieres saber qué función es la causa. Cloud Profiler recoge perfiles continuos con bajo impacto y los muestra en flame graphs. Agregar mensajes de impresión y redesplegar exige cambiar código y no mide recursos. Un script sobre timestamps de logs es manual. OpenTelemetry y Trace miden latencia, no consumo.",
+      "explicacion": "Una aplicación en Go sobre GKE consume más CPU y memoria y quieres saber qué función es la causa. Cloud Profiler recoge perfiles continuos con bajo impacto y los muestra en flame graphs.",
+      "descartes": {
+        "A": "Agregar mensajes de impresión y redesplegar exige cambiar el código, y registrar cuándo se llama una función no mide cuánta CPU o memoria usa.",
+        "B": "Un script que calcula diferencias de timestamps en los logs es manual y solo estima tiempos, no el consumo de CPU y memoria por función.",
+        "C": "OpenTelemetry y Trace miden latencia de las peticiones, no el consumo de CPU y memoria de cada función."
+      },
       "referencias": [
         "c08-profiler"
       ],
@@ -2020,7 +2204,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La pregunta es histórica. Hace años la respuesta era Debug Logpoints de Stackdriver, porque inyectaban mensajes en el código en ejecución durante un tiempo sin redesplegar. Cloud Debugger se apagó el 31 de mayo de 2023, así que hoy no existe. Trace y Monitoring no entran al código. Hoy se añaden logs estructurados, se usa Profiler o Cloud Code, o el Snapshot Debugger abierto y archivado.",
+      "explicacion": "La pregunta es histórica. La respuesta era Debug Logpoints, porque inyectaban mensajes en el código en ejecución durante un tiempo sin redesplegar. Cloud Debugger se apagó el 31 de mayo de 2023. Hoy se añaden logs estructurados o se usa Cloud Code.",
+      "descartes": {
+        "A": "Trace mide la latencia de las peticiones, pero no entra al código en ejecución para registrar valores sin redesplegar la aplicación.",
+        "B": "Monitoring muestra métricas y alertas de la aplicación, pero no entra al código en ejecución para diagnosticar el comportamiento sin redesplegar.",
+        "C": "Los snapshots capturaban el estado en un instante, así que no servían para vigilar la aplicación a lo largo del tiempo."
+      },
       "referencias": [
         "c08-debugger-retired"
       ],
@@ -2037,7 +2226,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Es una pregunta histórica sobre Cloud Debugger, retirado el 31 de mayo de 2023. Los logpoints permitían registrar valores en una línea de código durante un tiempo, aquí 12 horas, sin cambiar la aplicación. Los snapshots capturaban un instante, por eso no encajan con vigilar horas. Trace y Monitoring no inspeccionan variables. Hoy se usan logs estructurados nuevos y depuración con Cloud Code.",
+      "explicacion": "Es una pregunta histórica sobre Cloud Debugger, retirado el 31 de mayo de 2023. Los logpoints permitían registrar valores en una línea de código durante un tiempo, aquí 12 horas, sin cambiar la aplicación. Hoy se usan logs estructurados y Cloud Code.",
+      "descartes": {
+        "A": "Cloud Trace mide la latencia de las peticiones y no inspecciona variables del código a lo largo de doce horas sin redesplegar.",
+        "B": "Cloud Monitoring muestra métricas y alertas, y no inspecciona variables del código a lo largo de doce horas sin redesplegar.",
+        "D": "Los snapshots capturaban un instante, por eso no encajan con vigilar el código durante doce horas, que sí permitían los logpoints."
+      },
       "referencias": [
         "c08-debugger-retired"
       ],
@@ -2055,7 +2249,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Hay que verificar una carga alta con infraestructura de pruebas que escale y detectar cuellos de botella. Un clúster de GKE con Locust o JMeter genera carga distribuida añadiendo Pods, y Cloud Trace muestra dónde se pierde el tiempo. Cloud Run como generador no es lo habitual y los registros de flujo de red no miden latencia. Cloud Tasks con Scheduler no escala a esa carga. Una VM con Apache Bench no escala.",
+      "explicacion": "Hay que verificar una carga alta con infraestructura de pruebas que escale y detectar cuellos de botella. Un clúster de GKE con Locust o JMeter genera carga distribuida añadiendo Pods, y Cloud Trace muestra dónde se pierde el tiempo.",
+      "descartes": {
+        "A": "Los registros de flujo de red no miden latencia ni localizan cuellos de botella, y Cloud Run no es el generador de carga habitual.",
+        "C": "Cloud Tasks con Scheduler no escala hasta la carga pedida de lecturas y escrituras por segundo, y Monitoring no localiza cuellos de botella.",
+        "D": "Una sola VM con Apache Bench no escala de forma automática, y el enunciado exige que la infraestructura de pruebas pueda autoescalar."
+      },
       "referencias": [
         "c08-load-testing",
         "c08-trace"
@@ -2074,7 +2273,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "La prueba necesita hilos paralelos, varias direcciones IP de origen y poder crecer con más instancias. Una plataforma de pruebas distribuida en un clúster privado de GKE lo cumple, y se añaden Pods para más usuarios. cURL en grupos de instancias de VM escala mal y es manual. Iniciar contenedores uno por uno en Cloud Shell no es escalable ni reparte direcciones de origen.",
+      "explicacion": "La prueba necesita hilos paralelos, varias direcciones IP de origen y poder crecer con más instancias. Una plataforma de pruebas distribuida en un clúster privado de GKE lo cumple, y se añaden Pods para más usuarios.",
+      "descartes": {
+        "A": "cURL en un grupo de instancias administrado escala mal y la prueba se maneja a mano, sin un framework distribuido que reparta la carga.",
+        "B": "cURL en un grupo de instancias no administrado escala mal, no crece de forma automática y la prueba se maneja a mano.",
+        "D": "Iniciar contenedores uno por uno en Cloud Shell no escala, no reparte la carga entre direcciones IP de origen distintas y es manual."
+      },
       "referencias": [
         "c08-load-testing"
       ],
@@ -2091,7 +2295,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Para una prueba con JMeter siguiendo prácticas recomendadas se instala en una VM de Compute Engine, no en una máquina local, y los logs se envían con un sink a BigQuery donde se analizan con Looker Studio. Un sink a Cloud Storage no deja consultar con SQL. Looker es una herramienta de pago de empresa, mientras que Looker Studio es la apropiada para este análisis. Probar desde tu equipo limita la carga.",
+      "explicacion": "Para una prueba con JMeter siguiendo prácticas recomendadas se instala en una VM de Compute Engine y los logs se envían con un sink a BigQuery, donde se analizan con Looker Studio.",
+      "descartes": {
+        "A": "Probar desde tu equipo local limita la carga que se puede generar, y no sigue la práctica recomendada de usar una VM de Compute Engine.",
+        "B": "Un sink a Cloud Storage guarda archivos que no se pueden consultar con SQL, así que el análisis de los resultados sería más difícil.",
+        "C": "Un sink a Cloud Storage no permite consultar con SQL, y Looker es una herramienta de pago de empresa, no la apropiada aquí."
+      },
       "referencias": [
         "c08-load-testing",
         "c08-sinks-commands"

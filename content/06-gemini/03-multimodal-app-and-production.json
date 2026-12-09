@@ -20,7 +20,12 @@
         {"letra": "D", "texto": "Use Context Caching without specifying response_mime_type."}
       ],
       "respuesta": ["A"],
-      "explicacion": "El escenario pide extracción determinista y JSON estricto sin texto decorativo. A acierta usando temperature=0.0 y Structured Outputs (response_mime_type y response_schema). B depende de texto libre con alta aleatoriedad. C no restringe formato. D optimiza tokens repetidos pero no impone esquema JSON.",
+      "explicacion": "Se necesita extracción determinista y JSON estricto sin texto extra. temperature=0.0 reduce la variación, y response_mime_type con response_schema fuerzan que la salida cumpla tu modelo Pydantic. Así los servicios siguientes reciben un formato fijo (A).",
+      "descartes": {
+        "B": "Una temperatura de 0.95 añade variación, lo contrario de determinista, y pedir en texto libre que no use markdown no garantiza un esquema.",
+        "C": "Desactivar filtros de seguridad y subir max_output_tokens a 65536 no limita el formato, así que la salida puede traer texto extra sin esquema.",
+        "D": "Context Caching ahorra tokens repetidos, pero sin response_mime_type nada obliga a responder JSON. No impone el esquema que piden los servicios."
+      },
       "referencias": ["c03-structured-outputs", "c01-temperature-lab"],
       "notas": "ESCENARIO: pregunta clave sobre Structured Outputs y temperatura baja.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output"
@@ -38,7 +43,12 @@
         {"letra": "D", "texto": "Use Gemini Cloud Assist to transcribe the bucket URL."}
       ],
       "respuesta": ["B"],
-      "explicacion": "Se requiere analizar videos pesados desde Cloud Storage sin cargar bytes en memoria ni exceder límites HTTP. B acierta pasando la URI gs:// con types.Part.from_uri y el mime_type correcto. A infla el tamaño y agota RAM. C es para secretos pequeños. D no procesa archivos multimedia de apps.",
+      "explicacion": "El video pesa 150 MB y está en Cloud Storage, así que no conviene cargarlo en la memoria del contenedor. Pasar su URI gs:// con types.Part.from_uri y el mime_type correcto deja que Gemini lo lea directo desde el bucket (B).",
+      "descartes": {
+        "A": "Codificar en base64 y meter el video como texto infla el tamaño, agota la memoria del contenedor y puede superar los límites de la solicitud HTTP.",
+        "C": "Secret Manager está pensado para secretos pequeños como claves, no para guardar un video de 150 MB, y Gemini no lo lee desde ahí.",
+        "D": "Gemini Cloud Assist ayuda en la consola de Google Cloud. No procesa archivos multimedia dentro de tu aplicación ni recibe un video desde tu código."
+      },
       "referencias": ["c03-gcs-uri-vs-base64", "c03-video-playground"],
       "notas": "ESCENARIO: evalúa la ventaja operativa de Part.from_uri con gs://.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding"
@@ -56,7 +66,12 @@
         {"letra": "D", "texto": "Enable Google Search Grounding so Gemini can index the private Cloud SQL database."}
       ],
       "respuesta": ["B"],
-      "explicacion": "Function Calling delega la ejecución a tu aplicación para mantener control de permisos. B acierta: el modelo devuelve function_calls con los argumentos, tu backend valida autorización y ejecuta contra Cloud SQL, y luego devuelve el resultado al modelo. A y C son falsos e inseguros. D busca en la web pública, no en Cloud SQL privado.",
+      "explicacion": "Function Calling deja la ejecución en tu aplicación para que controles los permisos. El modelo devuelve function_calls con argumentos, tu backend verifica la autorización, ejecuta la consulta en Cloud SQL y devuelve el resultado a Gemini (B).",
+      "descartes": {
+        "A": "Gemini no se conecta a tu base de datos con una identidad propia. Si lo hiciera, no podrías comprobar la autorización del usuario antes de consultar.",
+        "C": "Poner credenciales de SQL en system_instruction las expone dentro del prompt, y Gemini no ejecuta consultas por sí mismo. Es inseguro y no verifica permisos.",
+        "D": "Google Search Grounding busca en la web pública y no indexa bases privadas. No consulta Cloud SQL ni aplica la autorización que el enunciado exige."
+      },
       "referencias": ["c03-function-calling"],
       "notas": "ESCENARIO: pregunta fundamental para no creer que el LLM ejecuta código por sí mismo.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling"
@@ -74,7 +89,12 @@
         {"letra": "D", "texto": "Switch from streamGenerateContent to synchronous generateContent."}
       ],
       "respuesta": ["A"],
-      "explicacion": "El escenario exige hechos públicos recientes, menos alucinaciones y citas verificables. A acierta activando Grounding con Google Search, que consulta fuentes reales y retorna metadatos de citas en grounding_metadata. B incrementa alucinaciones. C reutiliza documentos fijos previos. D solo cambia el modo de transporte.",
+      "explicacion": "Se piden hechos públicos recientes con citas verificables para reducir alucinaciones. Grounding con Google Search consulta fuentes reales y devuelve metadatos de citas en grounding_metadata, que los revisores pueden comprobar (A).",
+      "descartes": {
+        "B": "Subir la temperatura a 1.0 aumenta la creatividad y las alucinaciones, y quitar safety_settings no agrega fuentes ni citas verificables a las respuestas.",
+        "C": "Context Caching reutiliza documentos fijos como documentos antiguos. No consulta hechos públicos recientes ni devuelve citas de fuentes que se puedan verificar.",
+        "D": "Pasar de streamGenerateContent a generateContent solo cambia cómo viaja la respuesta. No añade fuentes, así que no reduce alucinaciones ni genera citas."
+      },
       "referencias": ["c03-grounding-rag", "c03-production-patterns-lab"],
       "notas": "ESCENARIO: diferencia Grounding (hechos + citas) de Context Caching (costo/latencia en contexto repetido).",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview"
@@ -92,7 +112,12 @@
         {"letra": "D", "texto": "Set max_output_tokens to 10."}
       ],
       "respuesta": ["A"],
-      "explicacion": "El problema es repetir un contexto enorme idéntico miles de veces por hora. A acierta usando Context Caching explícito (client.caches.create con un ttl), evitando reprocesar y pagar tarifa completa por los 400 mil tokens en cada pregunta. B empeora el payload. C programa tareas. D corta la respuesta útil.",
+      "explicacion": "El mismo manual de 400 mil tokens se reenvía miles de veces por hora, lo que sube costo y latencia. Un Context Cache explícito (client.caches.create con ttl) lo procesa una vez y cada consulta lo reutiliza con cached_content (A).",
+      "descartes": {
+        "B": "Convertir el PDF a base64 en cada prompt empeora el problema, porque cada solicitud sigue enviando todo el manual y además crece el tamaño.",
+        "C": "Cloud Scheduler programa tareas periódicas. Reemplazar Cloud Run por él no reduce los tokens de entrada que se repiten en cada consulta.",
+        "D": "Poner max_output_tokens en 10 solo corta la respuesta y la vuelve inútil. Los 400 mil tokens de entrada se siguen enviando y cobrando."
+      },
       "referencias": ["c03-context-caching", "c03-pred-patterns"],
       "notas": "ESCENARIO: caso de libro de Context Caching explícito.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
@@ -110,7 +135,12 @@
         {"letra": "D", "texto": "Run gcloud auth application-default login inside the container entrypoint."}
       ],
       "respuesta": ["A"],
-      "explicacion": "Producción exige puerto 8080 en 0.0.0.0, Artifact Registry y ADC con cuenta de servicio dedicada. A acierta combinando estos tres puntos con roles/aiplatform.user. B falla por localhost, puerto incorrecto, gcr.io legado y llave JSON en imagen. C expone llave estática. D pide login interactivo en contenedor.",
+      "explicacion": "Producción pide tres cosas: escuchar en 0.0.0.0:8080 para que Cloud Run enrute el tráfico, guardar la imagen en Artifact Registry y autenticar con una cuenta de servicio y ADC. La opción A combina las tres con roles/aiplatform.user (A).",
+      "descartes": {
+        "B": "Escuchar en 127.0.0.1:5000 impide que Cloud Run llegue al contenedor, gcr.io es el registro legado y la llave JSON en el Dockerfile queda expuesta.",
+        "C": "--allow-unauthenticated abre el servicio a todo internet y una llave de API de prueba en --set-env-vars es una credencial estática, justo lo que se quiere evitar.",
+        "D": "gcloud auth application-default login pide el inicio de sesión interactivo de una persona, imposible en un contenedor y contrario a autenticar sin llaves."
+      },
       "referencias": ["c03-dockerfile-streamlit", "c03-cloudrun-security", "c03-bughunt-deploy-legacy"],
       "notas": "ESCENARIO: cierra el capítulo integrando Dockerfile, Artifact Registry y Cloud Run IAM.",
       "evidencia": "https://docs.cloud.google.com/run/docs/configuring/services/service-identity"

@@ -53,13 +53,15 @@
           "correcta": true
         },
         {
-          "texto": "Crear una URL pública para cada función"
+          "texto": "Crear una URL pública para cada función",
+          "motivo": "Crear direcciones web no distingue a un flujo."
         },
         {
-          "texto": "Cambiar la región de un bucket"
+          "texto": "Cambiar la región de un bucket",
+          "motivo": "La región de un bucket no coordina funciones."
         }
       ],
-      "explicacion": "Un flujo ejecuta pasos en orden, guarda el estado entre ellos, reintenta y puede esperar hasta un año. Un disparador solo despierta una función.",
+      "explicacion": "Un flujo guarda estado entre pasos y puede esperar hasta un año.",
       "notas": "ESCENARIO: el timbre avisa que alguien llegó y ahí termina su trabajo. El director de orquesta recuerda qué músico ya tocó, espera y decide quién sigue. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, A workflow can hold state, retry, poll, or wait for up to a year. Documentación: https://docs.cloud.google.com/workflows/docs/overview"
     },
     {
@@ -229,17 +231,19 @@
       "titular": "Un flujo llama a una función, ¿qué rol necesita su cuenta de servicio?",
       "opciones": [
         {
-          "texto": "Cloud Functions Invoker"
+          "texto": "Cloud Functions Invoker",
+          "motivo": "Ese rol es de la primera generación."
         },
         {
           "texto": "Cloud Run Invoker",
           "correcta": true
         },
         {
-          "texto": "Eventarc Event Receiver"
+          "texto": "Eventarc Event Receiver",
+          "motivo": "Sirve para recibir eventos, no para llamar."
         }
       ],
-      "explicacion": "Una función de Cloud Run functions corre como servicio de Cloud Run. La cuenta del flujo necesita Cloud Run Invoker, no el rol de Cloud Functions Invoker.",
+      "explicacion": "La función corre como servicio de Cloud Run, así que va Cloud Run Invoker.",
       "notas": "ESCENARIO: el director necesita el pase de entrada correcto para cada sala. Las funciones actuales son salas de Cloud Run y su pase se llama Cloud Run Invoker. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. NOTA DEL CURSO: se escribía en tiempos de Cloud Functions, hoy el rol es el de Cloud Run. DICCIONARIO: cita oficial, If your workflow is invoking a Cloud Run functions service, you do not need to grant the caller service account the Cloud Functions Invoker IAM role. Instead, you must grant the Cloud Run Invoker IAM role. El rol es roles/run.invoker. Documentación: https://docs.cloud.google.com/workflows/docs/calling-run-functions"
     },
     {
@@ -359,14 +363,16 @@
       "titular": "Un paso HTTP del flujo llama a una función lenta, ¿cuánto espera por defecto?",
       "opciones": [
         {
-          "texto": "Treinta segundos"
+          "texto": "Treinta segundos",
+          "motivo": "Treinta segundos es menos de los cinco minutos por defecto."
         },
         {
           "texto": "Cinco minutos",
           "correcta": true
         },
         {
-          "texto": "Una hora"
+          "texto": "Una hora",
+          "motivo": "Una hora supera el máximo permitido de treinta minutos."
         }
       ],
       "explicacion": "Los pasos HTTP síncronos esperan cinco minutos por defecto. Puedes subir el límite hasta treinta minutos.",

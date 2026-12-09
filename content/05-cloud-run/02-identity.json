@@ -21,7 +21,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Crear una cuenta de servicio dedicada con un rol IAM [[personalizado]] otorga exactamente los permisos de lectura y escritura de objetos sin permisos administrativos sobre el bucket (A). B otorga Storage Admin, que permite borrar el bucket o cambiar sus políticas. C da Project Editor sobre todo el proyecto. D usa la cuenta por defecto, que también posee permisos excesivos.",
+      "explicacion": "El menor privilegio pide solo leer y escribir objetos del bucket. Una cuenta de servicio dedicada con un rol IAM [[personalizado]] da exactamente esos permisos y nada de permisos administrativos sobre el bucket (A).",
+      "descartes": {
+        "B": "Storage Admin permite borrar el bucket o cambiar sus políticas. Concede mucho más de lo que necesita una app que solo lee y escribe objetos.",
+        "C": "Project Editor da permisos de edición sobre casi todo el proyecto, no solo sobre el bucket. Es lo contrario del menor privilegio que pide el enunciado.",
+        "D": "La cuenta por defecto suele traer permisos amplios que la app no necesita y que comparten otros recursos. No limita el acceso a leer y escribir en el bucket."
+      },
       "referencias": [
         "c02-iam-role-types",
         "c02-predict-storage-role"
@@ -41,7 +46,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Activar la prevención de acceso público blinda el bucket contra exposiciones accidentales, y asignar una cuenta de servicio dedicada con [[Storage Object Viewer]] evita usar la cuenta por defecto de Compute Engine (D). A y B mantienen la cuenta por defecto con privilegios amplios. C usa enlaces firmados innecesarios cuando la app accede directo por IAM.",
+      "explicacion": "El bucket privado debe quedar protegido de la exposición pública y la app necesita acceso por IAM. La prevención de acceso público lo blinda y una cuenta de servicio dedicada con [[Storage Object Viewer]] da solo el permiso de lectura necesario (D).",
+      "descartes": {
+        "A": "Mantiene la cuenta por defecto de Compute Engine, con privilegios amplios, en lugar de una dedicada. Además, las URL firmadas no hacen falta cuando la app accede por IAM.",
+        "B": "Bloquea el acceso público, pero usa la cuenta por defecto de Compute Engine, con privilegios amplios. Falta la cuenta dedicada que pide la práctica recomendada de Google.",
+        "C": "Crea la cuenta dedicada, pero fuerza enlaces firmados que sobran cuando la app accede directo por IAM, y no activa la prevención de acceso público que blinda el bucket."
+      },
       "referencias": [
         "c02-least-privilege-why",
         "c02-default-sa-risk"
@@ -61,7 +71,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Adjuntar una [[cuenta de servicio]] dedicada directamente a cada servicio de Cloud Run evita exportar, guardar y rotar llaves estáticas manualmente, y entrega tokens cortos firmados de forma automática (D). A exporta llaves en JSON a Secret Manager, añadiendo riesgo y gestión. B y C comparten llaves API estáticas, menos seguras para autenticación entre servicios.",
+      "explicacion": "Adjuntar una [[cuenta de servicio]] propia a cada servicio de Cloud Run evita exportar, guardar y rotar llaves manualmente, y entrega tokens cortos firmados de forma automática (D). Así se maximiza la seguridad y se reduce la gestión para los tres equipos.",
+      "descartes": {
+        "A": "Autoriza con cuentas de servicio, pero exporta sus llaves JSON a Secret Manager y crea tokens a mano. Añade riesgo y rotación manual que el enunciado quiere evitar.",
+        "B": "Comparte una llave API estática entre equipos y la guarda en Secret Manager. Una llave compartida identifica poco, hay que gestionarla y Apigee hybrid suma otra plataforma que operar.",
+        "C": "Comparte una llave API estática con los otros equipos. No identifica quién llama, hay que guardarla y rotarla, y es menos segura que una identidad de servicio."
+      },
       "referencias": [
         "c02-oauth-vs-oidc",
         "c02-lab1-impersonation"
@@ -101,7 +116,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Las políticas IAM se [[heredan]] desde los recursos padre hacia los hijos, por lo que un permiso asignado en el proyecto aplica a todos los servicios Cloud Run creados dentro y no puede quitarse abajo (B). A, C y D son falsos: el menor privilegio exige asignar roles/run.invoker solo sobre el servicio específico.",
+      "explicacion": "Las políticas IAM se [[heredan]] de los recursos padre a los hijos. Un rol asignado en el proyecto aplica a todo servicio de Cloud Run creado dentro, aunque sea privado y sin enlace propio, y no puede quitarse más abajo (B). Por eso el menor privilegio pide asignar run.invoker solo sobre cada servicio.",
+      "descartes": {
+        "A": "--no-allow-unauthenticated exige autenticación sin importar la región. Lo que deja pasar a la cuenta es el permiso heredado del proyecto, no que se ignore ese indicador.",
+        "C": "Una cuenta de servicio no recibe roles automáticamente. El rol lo asignaste tú en este proyecto y no vale para otros proyectos.",
+        "D": "IAM también se evalúa para las cuentas por defecto de Compute Engine, sin excepciones. La cuenta entra por el rol heredado del proyecto, no por saltarse IAM."
+      },
       "referencias": [
         "c02-iam-cascade",
         "c02-lab1-project-trap"
@@ -141,7 +161,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Montar el secreto como [[volumen]] hace que cada lectura en archivo consulte la versión vigente en Secret Manager, y otorgar [[secretAccessor]] a la cuenta dedicada cumple el menor privilegio (B). A y C exponen la clave en configuración o imagen. D falla porque las variables de entorno se resuelven solo al arrancar la instancia.",
+      "explicacion": "Montar el secreto como [[volumen]] hace que cada lectura de archivo consulte la versión vigente en Secret Manager, así la rotación llega sin redesplegar. Otorgar [[secretAccessor]] a la cuenta dedicada cumple el menor privilegio (B).",
+      "descartes": {
+        "A": "Poner la clave en texto plano en variables de entorno la deja visible en la configuración, y roles/editor da permisos muy amplios. No sigue el menor privilegio.",
+        "C": "Con una instrucción de entorno en el Dockerfile la clave queda grabada en las capas de la imagen y cualquiera con la imagen puede leerla. Rotarla exigiría reconstruir y redesplegar.",
+        "D": "Las variables de entorno se resuelven solo cuando arranca la instancia. Una rotación no llega a las instancias vivas aunque apunte a :latest, y el enunciado pide no redesplegar."
+      },
       "referencias": [
         "c02-secret-mount-vs-env",
         "c02-secret-manager-vault"

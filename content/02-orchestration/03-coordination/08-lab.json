@@ -97,14 +97,16 @@
       "titular": "¿Quién decide si una foto es [[segura]] antes de guardarla?",
       "opciones": [
         {
-          "texto": "El trigger de Eventarc"
+          "texto": "El trigger de Eventarc",
+          "motivo": "Eventarc solo entrega el evento, no revisa."
         },
         {
           "texto": "El workflow, con la respuesta de Vision",
           "correcta": true
         },
         {
-          "texto": "Cloud Scheduler"
+          "texto": "Cloud Scheduler",
+          "motivo": "Scheduler dispara por horario y no analiza."
         }
       ],
       "explicacion": "Eventarc solo entrega el evento. El workflow llama a Vision, revisa SafeSearch y recién entonces guarda y encola la miniatura.",
@@ -389,23 +391,26 @@
       "id": "c03-lab-delete-predict",
       "subtema": "Borrado",
       "titular": "Borras una foto del bucket. ¿Qué [[limpia]] lo que se creó?",
-      "consigna": "Borras una imagen del bucket de subidas. ¿Qué ocurre?",
+      "consigna": "¿Qué ocurre con la miniatura?",
       "opciones": [
         {
           "texto": "Eventarc llama al servicio delete-image",
           "correcta": true
         },
         {
-          "texto": "Se ejecuta de nuevo el workflow de alta"
+          "texto": "Se ejecuta de nuevo el workflow de alta",
+          "motivo": "Ese workflow solo atiende las subidas."
         },
         {
-          "texto": "Cloud Scheduler borra la miniatura"
+          "texto": "Cloud Scheduler borra la miniatura",
+          "motivo": "Scheduler solo dispara según el horario."
         },
         {
-          "texto": "No pasa nada con la miniatura"
+          "texto": "No pasa nada con la miniatura",
+          "motivo": "El borrado sí activa una limpieza."
         }
       ],
-      "explicacion": "El evento object.v1.deleted activa image-delete-trigger. Eventarc llama a delete-image, que borra la miniatura y el documento de Firestore.",
+      "explicacion": "Eventarc llama a delete-image, que borra la miniatura y su documento.",
       "notas": "ESCENARIO: es como cancelar un pedido en una tienda. Al retirar la prenda del escaparate, otro empleado quita también la etiqueta y el registro. Pide al grupo que elija antes del clic. Clic 1: se marca la opción correcta. Clic 2: aparece la explicación. DICCIONARIO: este trigger se crea desde Cloud Run, en la pestaña Triggers de delete-image, con la cuenta delete-image-trigger-sa con eventReceiver y run.invoker. El alta usa finalized y el borrado usa deleted. Documentación: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-console"
     },
     {

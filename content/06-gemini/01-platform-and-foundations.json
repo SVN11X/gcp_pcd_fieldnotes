@@ -19,7 +19,12 @@
         {"letra": "D", "texto": "Enable ml.googleapis.com and embed a personal OAuth token in the container."}
       ],
       "respuesta": ["A"],
-      "explicacion": "El escenario pide habilitar el servicio correcto con menor privilegio. A acierta porque Agent Platform usa aiplatform.googleapis.com y roles/aiplatform.user. B usa una API inexistente y un rol excesivo. C otorga privilegios de administrador innecesarios. D usa una API heredada y credenciales personales.",
+      "explicacion": "El escenario pide habilitar el servicio correcto y dar el menor privilegio. Agent Platform usa aiplatform.googleapis.com, y roles/aiplatform.user basta para invocar modelos sin administrar nada más. Eso cubre los dos requisitos del enunciado (A).",
+      "descartes": {
+        "B": "agentstudio.googleapis.com no es la API que usa Agent Platform, y roles/owner da control total del proyecto, mucho más que invocar modelos.",
+        "C": "Habilita la API correcta, pero roles/aiplatform.admin otorga administración completa de recursos de IA, más de lo que necesita quien solo invoca modelos.",
+        "D": "ml.googleapis.com es una API heredada, no la de Agent Platform, y un token OAuth personal dentro del contenedor ata el servicio a una persona y se puede filtrar."
+      },
       "referencias": ["c01-platform-vertex-bridge"],
       "notas": "ESCENARIO: pregunta de verificación de nomenclatura y menor privilegio. Deja leer las opciones antes del clic.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
@@ -37,7 +42,12 @@
         {"letra": "D", "texto": "Cloud Armor security policies"}
       ],
       "respuesta": ["A"],
-      "explicacion": "El escenario exige comparar modelos abiertos y de socios con gobierno central. A acierta porque Model Garden centraliza modelos Google, Partner y Open. B es un asistente de consola, no un catálogo de modelos desplegables. C construye contenedores. D protege contra ataques web.",
+      "explicacion": "Se pide comparar modelos abiertos y de socios con gobierno central de Google Cloud. Model Garden en Agent Platform es el catálogo que reúne modelos de Google, de socios y abiertos en un solo lugar gobernado (A).",
+      "descartes": {
+        "B": "Gemini Cloud Assist es un asistente dentro de la consola que ayuda a operar recursos. No es un catálogo de modelos desplegables ni permite compararlos.",
+        "C": "Cloud Build ejecuta compilaciones y construye contenedores. No ofrece modelos de socios ni abiertos para comparar, así que no responde a la necesidad de benchmark.",
+        "D": "Cloud Armor aplica políticas de seguridad contra ataques web a una aplicación. No ofrece un catálogo de modelos, así que no sirve para elegir uno."
+      },
       "referencias": ["c01-model-garden", "c01-model-garden-families"],
       "notas": "ESCENARIO: distingue Model Garden de herramientas de consola o seguridad perimetral.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models"
@@ -55,7 +65,12 @@
         {"letra": "D", "texto": "Switch to a smaller max_output_tokens value without changing the prompt."}
       ],
       "respuesta": ["B"],
-      "explicacion": "El requisito busca consistencia y menor latencia simplificando prompts complejos. B acierta porque model tuning adapta el comportamiento del modelo para responder con precisión ante prompts cortos. A aumenta aleatoriedad. C desactiva filtros sin mejorar formato ni latencia. D solo trunca respuestas.",
+      "explicacion": "Los prompts largos con muchas reglas suben el costo y la espera. El ajuste supervisado adapta el modelo para que siga el formato con prompts cortos, lo que da salida consistente y baja la latencia (B).",
+      "descartes": {
+        "A": "Subir la temperatura a 1.0 aumenta la aleatoriedad, justo lo contrario de una salida con formato consistente. No acorta el prompt ni baja la latencia.",
+        "C": "Desactivar los filtros de seguridad no mejora el formato ni la velocidad, y deja la app sin una protección que el enunciado no pide quitar.",
+        "D": "Reducir max_output_tokens solo recorta la respuesta y puede cortarla a medias. Las reglas de formato siguen en el prompt, así que el costo de entrada no baja."
+      },
       "referencias": ["c01-model-tuning", "c01-temperature-lab"],
       "notas": "ESCENARIO: conecta la lección teórica de model tuning con síntomas de costo y latencia.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use"
@@ -73,7 +88,12 @@
         {"letra": "D", "texto": "Secret Manager, Cloud KMS, and Cloud Logging"}
       ],
       "respuesta": ["B"],
-      "explicacion": "Se piden tres piezas específicas de gobernanza de agentes: catálogo, identidad criptográfica y enrutamiento con políticas. B acierta con Agent Registry, Agent Identity y Agent Gateway. A y C cubren redes generales o CI/CD de contenedores. D gestiona secretos, cifrado y registros sin gobierno de agentes.",
+      "explicacion": "Se piden tres funciones de gobierno de agentes: un catálogo, una identidad criptográfica por agente y una ruta con políticas para el tráfico. Agent Registry, Agent Identity y Agent Gateway cubren cada una (B).",
+      "descartes": {
+        "A": "Cloud DNS resuelve nombres, Cloud NAT da salida a internet y Cloud Armor filtra ataques. Son redes y seguridad generales, sin catálogo ni identidad de agentes.",
+        "C": "Artifact Registry guarda imágenes, Cloud Build las compila y Cloud Tasks encola trabajos. Son piezas de entrega de software, no de gobierno de agentes.",
+        "D": "Secret Manager guarda secretos, Cloud KMS gestiona claves de cifrado y Cloud Logging reúne registros. Ninguno cataloga agentes, les da identidad ni enruta su tráfico."
+      },
       "referencias": ["c01-agent-anatomy-govern", "c01-governance-pillars"],
       "notas": "ESCENARIO: pregunta sobre la arquitectura completa de gobernanza de agentes vista en el bloque 2.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale"
@@ -91,7 +111,12 @@
         {"letra": "D", "texto": "Use deprecated PaLM APIs in the editor and Google Search Grounding to read private Cloud Billing."}
       ],
       "respuesta": ["B"],
-      "explicacion": "La documentación oficial distingue tres roles claros: Gemini Cloud Assist opera en la consola (arquitectura, comparación de servicios, logs y costos), Gemini Code Assist trabaja dentro del editor de código para escribir y probar código, y el Google Gen AI SDK integra modelos Gemini en tu backend. A y C mezclan copilotos y fuentes de cuotas. D usa modelos retirados.",
+      "explicacion": "Cada flujo tiene su herramienta. Gemini Cloud Assist ayuda en la consola con arquitectura y errores de logs, Gemini Code Assist ayuda en el editor a escribir y probar código, y el Google Gen AI SDK llama a Gemini desde tu backend (B).",
+      "descartes": {
+        "A": "Una llave de API de prueba no analiza Cloud Logging, Cloud Shell no es un asistente de pruebas y Cloud Assist no es un SDK para el backend.",
+        "C": "Usa Code Assist para todo, aunque está pensado para el editor, y propone verificar cuotas sin la documentación oficial, que es la fuente que el enunciado pide seguir.",
+        "D": "Esos modelos antiguos están retirados y Google Search Grounding consulta la web pública, así que no puede leer la facturación privada de Cloud Billing."
+      },
       "referencias": ["c01-assist-vs-api-vs-docs", "c01-platform-vertex-bridge"],
       "notas": "ESCENARIO: alinea el examen PCD con la frontera oficial vigente entre Gemini Cloud Assist, Gemini Code Assist y Gemini API / SDK, recordando consultar la documentación oficial para límites exactos.",
       "evidencia": "https://docs.cloud.google.com/gemini/docs/codeassist/overview"
