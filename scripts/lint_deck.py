@@ -1010,7 +1010,7 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
     meta_json = bd.load_json(deck_dir / "deck.json")
     term_def_chapter: dict[str, int] = {t["termino"].lower(): 0 for t in meta_json.get("terminos", []) if t.get("termino")}
     for c_idx, ch_cfg in enumerate(meta_json.get("capitulos", []), 1):
-        if ch_cfg.get("editado_en_powerpoint"):
+        if ch_cfg.get("editado_en_powerpoint") or ch_cfg.get("pendiente"):
             continue
         ch_data = bd.load_json(deck_dir / ch_cfg["archivo"])
         tlist = list(ch_data.get("terminos", []))

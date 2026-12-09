@@ -1,0 +1,452 @@
+{
+  "titulo": "Acceso y avisos",
+  "icono": "vpn_key",
+  "pasada": 2,
+  "meta": "llegar al clúster con seguridad, cambiar de clúster y recibir avisos de versiones",
+  "notas": "BLOQUE 5: es la parte que el examen más pregunta de este capítulo. Aprendes a cambiar entre varios clústeres con un llavero de contextos, qué puertas tiene el plano de control, por qué un timeout apunta a la red y no a la identidad, y cómo GKE te avisa de actualizaciones y boletines de seguridad.",
+  "terminos": [
+    {
+      "termino": "contexto / contextos",
+      "definicion": "Entrada del kubeconfig con tres datos: clúster, namespace y usuario. Es la llave que kubectl usa ahora."
+    },
+    {
+      "termino": "namespace / namespaces",
+      "definicion": "Espacio dentro de un clúster que aísla grupos de recursos. LigaBarrio usará uno por club."
+    },
+    {
+      "termino": "CLI de gcloud",
+      "definicion": "Herramienta de línea de comandos de Google Cloud. Trae el comando get-credentials."
+    },
+    {
+      "termino": "endpoint / endpoints",
+      "definicion": "Dirección por la que se llega al plano de control de un clúster."
+    },
+    {
+      "termino": "DNS",
+      "definicion": "Sistema que traduce un nombre como un sitio web en una dirección de red."
+    },
+    {
+      "termino": "IP",
+      "definicion": "Dirección numérica que identifica a una máquina en una red."
+    },
+    {
+      "termino": "VPC",
+      "definicion": "Red privada virtual de tu proyecto en Google Cloud."
+    },
+    {
+      "termino": "redes autorizadas",
+      "definicion": "Lista de rangos de IP que pueden llegar al endpoint externo del plano de control."
+    },
+    {
+      "termino": "firewall",
+      "definicion": "Filtro que deja pasar o bloquea conexiones según reglas."
+    },
+    {
+      "termino": "CIDR",
+      "definicion": "Notación de rango de IP como 203.0.113.0/29. Un rango terminado en /32 es una sola IP."
+    },
+    {
+      "termino": "IAM",
+      "definicion": "Sistema de Google Cloud que define quién puede hacer qué en cada recurso."
+    },
+    {
+      "termino": "canal de versiones / release channel",
+      "definicion": "Opción que decide qué tan pronto recibe tu clúster cada versión nueva de Kubernetes."
+    },
+    {
+      "termino": "boletín de seguridad",
+      "definicion": "Aviso de Google sobre una falla de seguridad que afecta a GKE."
+    },
+    {
+      "termino": "Pub/Sub",
+      "definicion": "Servicio de mensajes de Google Cloud: alguien publica en un tema y otros reciben."
+    },
+    {
+      "termino": "RSS",
+      "definicion": "Formato de feed que avisa de novedades de un sitio en un lector."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-kube-contexts",
+      "subtema": "El llavero de contextos",
+      "mas_alla": true,
+      "titular": "Un [[contexto]] es una llave del llavero y use-context elige cuál usas",
+      "titulo": "Terminal",
+      "pasos": [
+        {
+          "comando": "kubectl config get-contexts",
+          "titulo": "Ver las llaves",
+          "detalle": "Lista los contextos del kubeconfig. En GKE se ven como gke_PROJECT_ID_LOCATION_CLUSTER."
+        },
+        {
+          "comando": "kubectl config current-context",
+          "titulo": "Ver la actual",
+          "detalle": "Muestra el contexto que usa kubectl ahora."
+        },
+        {
+          "comando": "kubectl config use-context my-cluster-name",
+          "titulo": "Cambiar de clúster",
+          "detalle": "Elige la llave de otro clúster."
+        },
+        {
+          "comando": "kubectl config set-context --current --namespace=leones",
+          "titulo": "Fijar el namespace",
+          "detalle": "El contexto actual apunta al espacio de un club."
+        }
+      ],
+      "notas": "ESCENARIO: LigaBarrio tiene un estadio por clúster, el de desarrollo, el de pruebas y el de producción, y un llavero con una llave para cada uno. Cada llave es un contexto: dice a qué estadio vas, en qué sector del estadio y con qué credencial. use-context es sacar del llavero la llave que quieres usar. Clic 1: miras todas las llaves. Clic 2: cuál tienes en la mano. Clic 3: cambias. Clic 4: dentro de un estadio, fijas el espacio de un club, que más adelante será un namespace por club. DICCIONARIO: un contexto tiene tres parámetros, clúster, namespace y usuario. Los nombres de contexto de GKE suelen verse como gke_PROJECT_ID_LOCATION_CLUSTER, y la documentación muestra cómo acortarlos con kubectl config rename-context gke_PROJECT_ID_us-west1-a_gke-west-1 gke-west-1, para facilitar el cambio de clúster. Los namespaces iniciales son default, kube-node-lease, kube-public y kube-system. Con KUBECONFIG puedes unir varios archivos. Documentación: https://kubernetes.io/docs/reference/kubectl/quick-reference/ y https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/ y https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-context",
+      "mas_alla": true,
+      "titular": "Antes del clic: corres get-credentials para otro clúster. ¿Qué cambia en kubectl?",
+      "consigna": "get-credentials viene con la CLI de gcloud de tu computador",
+      "opciones": [
+        {
+          "texto": "El contexto actual pasa a ese clúster",
+          "correcta": true
+        },
+        {
+          "texto": "Se borra el contexto del clúster anterior"
+        },
+        {
+          "texto": "Nada, hay que cambiarlo siempre a mano"
+        }
+      ],
+      "explicacion": "get-credentials agrega o actualiza la entrada de ese clúster y cambia el contexto actual a él. Las demás llaves siguen en el kubeconfig.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es como agregar una llave nueva al llavero y quedarte con ella en la mano, sin tirar las anteriores. DICCIONARIO: la documentación dice que ejecutar gcloud container clusters get-credentials también cambia el contexto actual de kubectl a ese clúster, y que la configuración de kubectl es necesaria si trabajas con varios clústeres. Para un solo comando contra otro clúster puedes usar --cluster=CLUSTER_NAME. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c02-anatomy-multicluster",
+      "subtema": "Varios clústeres",
+      "mas_alla": true,
+      "titular": "Tres frases del enunciado deciden cómo se accede a varios clústeres",
+      "fuente": "Práctica propia",
+      "enunciado": "LigaBarrio runs three GKE clusters: dev, staging and production. Each developer works on a personal laptop and switches between clusters several times a day. You want each developer to use their own credentials and follow Google-recommended practices. What should you do?",
+      "pistas": [
+        {
+          "frase": "personal laptop",
+          "nota": "Su computador, no Cloud Shell."
+        },
+        {
+          "frase": "their own credentials",
+          "nota": "Cada quien usa las suyas."
+        },
+        {
+          "frase": "switches between clusters",
+          "nota": "Un contexto por clúster."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Email each developer a kubeconfig file that holds a shared admin key."
+        },
+        {
+          "letra": "B",
+          "texto": "Install the gcloud CLI on each laptop and run get-credentials for each cluster."
+        },
+        {
+          "letra": "C",
+          "texto": "Ask developers to connect to a node over SSH and run kubectl there."
+        },
+        {
+          "letra": "D",
+          "texto": "Create one Cloud Shell and share its home folder with the team."
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "Cada persona corre get-credentials con la CLI de gcloud y tiene su contexto. Los archivos compartidos, los nodos y un Cloud Shell común rompen lo individual.",
+      "notas": "ESCENARIO: antes del quiz, practica la técnica de leer el enunciado. Cada clic enciende una frase: el computador personal descarta Cloud Shell, las credenciales propias descartan los archivos compartidos y el cambio frecuente pide varios contextos. El último clic marca la respuesta. Esta pregunta es de práctica propia y distinta a la del quiz. DICCIONARIO: la práctica recomendada para varios clústeres es instalar la CLI de gcloud donde trabaja cada desarrollador, ejecutar get-credentials una vez por clúster, y cambiar con get-credentials otra vez o con kubectl config use-context. No se copian credenciales a mano ni se comparten por correo. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-endpoints",
+      "subtema": "Puertas del plano de control",
+      "mas_alla": true,
+      "titular": "El plano de control tiene [[endpoints]] por DNS y por IP",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Endpoint por DNS",
+              "color": "green",
+              "icono": "dns",
+              "nodos": [
+                {
+                  "icono": "fingerprint",
+                  "texto": "Un nombre único e inmutable"
+                },
+                {
+                  "icono": "key",
+                  "texto": "Pide roles y token"
+                },
+                {
+                  "icono": "verified_user",
+                  "texto": "Seguridad con políticas"
+                }
+              ],
+              "ejemplo": "La documentación lo recomienda"
+            },
+            {
+              "etiqueta": "Endpoints por IP",
+              "color": "blue",
+              "icono": "router",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Externo: desde internet"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "Interno: desde tu VPC"
+                },
+                {
+                  "icono": "shield",
+                  "texto": "Se filtra por IP"
+                }
+              ],
+              "ejemplo": "El externo era el endpoint público"
+            }
+          ]
+        }
+      },
+      "hallazgo": "el endpoint externo se alcanza desde internet y no exige estar en tu VPC.",
+      "notas": "ESCENARIO: el estadio tiene puertas. La puerta por DNS es la entrada con nombre fijo: llegas, muestras tu credencial y entras, sin importar de qué calle vengas. Las puertas por IP son la entrada principal, abierta a la calle, y una entrada interna que solo se alcanza desde dentro del recinto, tu VPC. Los guardias de la puerta externa miran tu dirección. DICCIONARIO: el plano de control tiene dos clases de endpoints, el basado en DNS y los basados en IP. La mejor práctica es usar solo el endpoint basado en DNS para una configuración más simple y una capa de seguridad flexible basada en políticas. El endpoint DNS da un nombre único e inmutable por clúster, y exige roles IAM, políticas y tokens de autenticación. get-credentials con --dns-endpoint escribe una entrada para él. Con IP, el endpoint externo es accesible desde una dirección externa y el interno desde la VPC del clúster, y si solo queda el interno los clientes de internet no pueden conectar. Los documentos ya no dicen clúster público o privado, dicen aislamiento de red y nodos privados, pero el examen todavía habla de endpoint público. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-authorized-networks",
+      "subtema": "Redes autorizadas",
+      "mas_alla": true,
+      "titular": "Las [[redes autorizadas]] son un [[firewall]] de IP delante del plano de control",
+      "etiqueta_actual": "Tu IP está en la lista",
+      "etiqueta_propuesta": "Tu IP no está en la lista",
+      "criterios": [
+        {
+          "criterio": "Qué hace kubectl",
+          "actual": "Responde con normalidad",
+          "propuesta": "Se queda esperando y vence el tiempo",
+          "delta": "Timeout",
+          "delta_color": "amarillo"
+        },
+        {
+          "criterio": "Qué ves",
+          "actual": "Tus Pods o un error de la API",
+          "propuesta": "connection timed out, sin código HTTP",
+          "delta": "Sin error HTTP",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Qué haces",
+          "actual": "Nada, sigue trabajando",
+          "propuesta": "Agrega tu IP de salida a la lista",
+          "delta": "Arreglo",
+          "delta_color": "verde"
+        }
+      ],
+      "notas": "ESCENARIO: es la lista de acreditados en la puerta del estadio. Si tu nombre está en la lista, pasas. Si no, el guardia ni siquiera te contesta y tú te quedas esperando en la puerta. Esa espera sin respuesta es el timeout. DICCIONARIO: las redes autorizadas son un firewall basado en IP que controla el acceso al plano de control de GKE. Se activan con --enable-master-authorized-networks, que restringe el acceso del endpoint externo a los rangos que autorizas, y los rangos CIDR van en --master-authorized-networks. --enable-private-endpoint desactiva el acceso al endpoint externo, y --no-enable-google-cloud-access niega el acceso desde IP externas de Google Cloud. Las banderas todavía dicen master aunque la documentación diga plano de control. No son reglas de firewall de la VPC: esas reglas permiten o niegan conexiones hacia o desde instancias de VM de tu red, no filtran este endpoint. La documentación de solución de problemas explica que estos errores indican que kubectl no puede comunicarse con el plano de control, y que la lista de redes autorizadas debe incluir la IP de salida de la máquina desde donde te conectas. No digas que los paquetes se descartan en silencio, la documentación no lo afirma. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/private-clusters y https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/kubectl y https://docs.cloud.google.com/firewall/docs/firewalls"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-cloudshell-ip",
+      "subtema": "Cloud Shell y la lista",
+      "mas_alla": true,
+      "titular": "Para usar Cloud Shell agrega su IP externa a las redes autorizadas",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "dig +short myip.opendns.com @resolver1.opendns.com",
+          "titulo": "Averiguar la IP",
+          "detalle": "Muestra la IP externa de tu Cloud Shell."
+        },
+        {
+          "comando": [
+            "gcloud container clusters update CLUSTER_NAME \\",
+            "    --enable-master-authorized-networks \\",
+            "    --master-authorized-networks \\",
+            "    EXISTING_AUTH_NETS,SHELL_IP/32"
+          ],
+          "titulo": "Agregarla a la lista",
+          "detalle": "La suma a tus rangos CIDR. El /32 es una sola IP."
+        }
+      ],
+      "notas": "ESCENARIO: tu Cloud Shell es un visitante más. Su IP no está en la lista de acreditados hasta que la anotas. Clic 1: averiguas su IP externa. Clic 2: la anotas junto a las que ya estaban. Reemplaza EXISTING_AUTH_NETS por tus rangos actuales, si lo dejas fuera los borras. DICCIONARIO: la documentación dice que con un endpoint privado no puedes acceder al plano de control desde Cloud Shell, y que para hacerlo debes agregar la IP externa de tu Cloud Shell a la lista de redes autorizadas. El comando completo sale de la página de aislamiento de red heredada, que sigue publicada. SHELL_IP es la IP externa de tu Cloud Shell. Para ver tus redes autorizadas: gcloud container clusters describe CLUSTER_NAME --format con flattened de masterAuthorizedNetworksConfig.cidrBlocks. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/legacy/network-isolation"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c02-timeout-error",
+      "subtema": "Timeout contra 401",
+      "mas_alla": true,
+      "titular": "Un timeout apunta a la red y un 401 apunta a la identidad",
+      "arbol": {
+        "pregunta": "¿kubectl muestra un error 401 Unauthorized?",
+        "etiqueta_si": "Sí",
+        "etiqueta_no": "No",
+        "si": {
+          "respuesta": "Falla la identidad",
+          "detalle": "Revisa tu cuenta y sus roles de IAM.",
+          "icono": "manage_accounts"
+        },
+        "no": {
+          "pregunta": "¿El comando vence con connection timed out?",
+          "etiqueta_si": "Sí",
+          "etiqueta_no": "No",
+          "si": {
+            "respuesta": "Falla la ruta de red",
+            "detalle": "Revisa las redes autorizadas.",
+            "icono": "vpn_lock"
+          },
+          "no": {
+            "respuesta": "Lee el mensaje",
+            "detalle": "Por ejemplo, falta el plugin de gke.",
+            "icono": "troubleshoot"
+          }
+        }
+      },
+      "notas": "ESCENARIO: en la puerta del estadio hay dos problemas distintos. Si el guardia te contesta y dice no tienes acreditación, tu problema es de identidad: te respondieron, el error es un 401. Si el guardia no contesta y te quedas esperando, tu problema es de ruta: tu dirección no llegó a ninguna ventanilla. Fíjate en la diferencia, un error con código contra un silencio. DICCIONARIO: la página de solución de problemas de kubectl muestra los errores Unable to connect to the server: dial tcp IP_ADDRESS: connect: connection timed out y la variante i/o timeout, y dice que indican que kubectl no puede comunicarse con el plano de control. La corrección es asegurar que la lista de redes autorizadas incluya la IP de salida de la máquina desde la que te conectas. Los problemas de autenticación son otro error en la misma página, Error: 401 (Unauthorized). Si falta el plugin, el error es executable gke-gcloud-auth-plugin not found. Las reglas de firewall de la VPC protegen VM y no son el filtro de este endpoint. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/kubectl"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-channels",
+      "mas_alla": true,
+      "titular": "Antes del clic: ¿puede un clúster Autopilot no estar en ningún canal de versiones?",
+      "consigna": "Piensa en quién actualiza los nodos",
+      "opciones": [
+        {
+          "texto": "Sí, el canal es opcional"
+        },
+        {
+          "texto": "Sí, si el clúster es regional"
+        },
+        {
+          "texto": "No, Autopilot siempre está en un canal",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Los clústeres Autopilot solo pueden estar inscritos en un canal. Por defecto entran al canal Regular.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Como Autopilot actualiza los nodos por ti, necesita saber a qué ritmo hacerlo, y eso lo dice el canal. DICCIONARIO: la documentación dice que los clústeres Autopilot solo pueden inscribirse en un canal de versiones, y que GKE inscribe los nuevos en el canal Regular por defecto. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-release-channels",
+      "subtema": "Canales de versiones",
+      "mas_alla": true,
+      "titular": "Un [[canal de versiones]] decide qué tan pronto llegan las versiones nuevas",
+      "tarjetas": [
+        {
+          "etiqueta": "Lo más nuevo",
+          "titulo": "Rapid",
+          "detalle": "Recibe cada versión de Kubernetes lo antes posible.",
+          "icono": "rocket_launch",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Recomendado",
+          "titulo": "Regular",
+          "detalle": "Equilibra novedades y estabilidad. Es el canal por defecto.",
+          "icono": "balance",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Más estable",
+          "titulo": "Stable",
+          "detalle": "Prioriza la estabilidad sobre las novedades.",
+          "icono": "verified_user",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Largo plazo",
+          "titulo": "Extended",
+          "detalle": "Da soporte de larga duración.",
+          "icono": "schedule",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Autopilot siempre está en un canal. Sin canal quedó obsoleto y se elimina el 14 de junio de 2027."
+      },
+      "notas": "ESCENARIO: es como decidir cuándo estrenar la camiseta nueva del club. Rapid la estrena el primer día, aunque pueda tener detalles. Stable espera a que otros la prueben. Regular está en el medio y es lo que la documentación recomienda a la mayoría. Extended es para quien necesita mantener una versión por mucho tiempo. DICCIONARIO: los canales son Rapid, Regular, Stable y Extended. Rapid busca obtener la última versión de Kubernetes lo antes posible. Regular ofrece un equilibrio entre disponibilidad de funciones y estabilidad y es el recomendado para la mayoría. Stable prioriza la estabilidad sobre las funciones nuevas. Extended es de soporte a largo plazo, con un cobro extra durante el periodo de soporte extendido de 0,50 dólares por clúster por hora. La opción Sin canal está obsoleta y se eliminará el 14 de junio de 2027. Sin versión ni canal, gcloud inscribe el clúster en Regular. A menos que necesites una versión específica, se recomienda conservar el canal por defecto. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/creating-an-autopilot-cluster y https://docs.cloud.google.com/sdk/gcloud/reference/container/clusters/create"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-cluster-notifications",
+      "subtema": "Avisos del clúster",
+      "mas_alla": true,
+      "disposicion": "fila",
+      "titular": "GKE publica en un tema de [[Pub/Sub]] los avisos de actualización y seguridad",
+      "nodos": [
+        {
+          "id": "gke",
+          "titulo": "GKE",
+          "detalle": "Detecta el evento",
+          "icono": "hub"
+        },
+        {
+          "id": "tema",
+          "titulo": "Tema de Pub/Sub",
+          "detalle": "Buzón del módulo 02",
+          "icono": "mail"
+        },
+        {
+          "id": "equipo",
+          "titulo": "Tu equipo",
+          "detalle": "Se suscribe y actúa",
+          "icono": "notifications"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "gke",
+          "hasta": "tema",
+          "evento": "UpgradeAvailableEvent",
+          "detalle": "Hay una versión disponible."
+        },
+        {
+          "desde": "gke",
+          "hasta": "tema",
+          "evento": "SecurityBulletinEvent",
+          "detalle": "Hay un boletín de seguridad."
+        },
+        {
+          "desde": "tema",
+          "hasta": "equipo",
+          "evento": "Mensaje entregado",
+          "detalle": "La suscripción lo recibe."
+        }
+      ],
+      "notas": "ESCENARIO: es un aviso por mensaje al grupo del club. Cuando algo pasa en tus clústeres, GKE escribe en un buzón, y quien esté suscrito se entera al instante, sin tener que preguntar. Recuerda Pub/Sub del módulo 02, lámina {lamina:02-orchestration:c02-pubsub-origin}: alguien publica en un tema y los suscriptores reciben. Clic 1 y 2: los dos avisos más importantes. Clic 3: llegan a quien los necesita. DICCIONARIO: GKE también publica notificaciones sobre esos eventos como mensajes en temas de Pub/Sub que tú configuras. Los tipos son SecurityBulletinEvent, UpgradeAvailableEvent, UpgradeEvent y UpgradeInfoEvent, y los tipos filtrados nunca se envían. El comando es gcloud container clusters update CLUSTER_NAME --location=CONTROL_PLANE_LOCATION --notification-config=pubsub=ENABLED,pubsub-topic=projects/TOPIC_PROJECT_ID/topics/TOPIC_NAME,filter=NOTIFICATION_TYPE, y un filtro de ejemplo es UpgradeEvent|SecurityBulletinEvent. La guía dice que el tema puede estar en el proyecto del clúster o en otro de tu organización, y la referencia de gcloud todavía dice que debe ser el mismo: evita ese detalle. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-notifications y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-notifications"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c02-notifications-myths",
+      "subtema": "Avisos de tu clúster",
+      "mas_alla": true,
+      "titular": "Tres formas de enterarte de tu clúster, solo una sirve",
+      "frases": [
+        {
+          "frase": "Un RSS o una consulta en BigQuery avisa de tu clúster.",
+          "veredicto": "mito",
+          "motivo": "Son notas de todo el producto y hay que consultar."
+        },
+        {
+          "frase": "Preguntar a la API de GKE por versiones trae boletines.",
+          "veredicto": "mito",
+          "motivo": "Solo lista versiones y obliga a consultar."
+        },
+        {
+          "frase": "Una notificación de clúster llega sola a Pub/Sub.",
+          "veredicto": "realidad",
+          "motivo": "GKE la publica cuando ocurre."
+        }
+      ],
+      "notas": "ESCENARIO: antes de cada clic pide que digan mito o realidad. La diferencia clave es entre recibir un aviso y salir a preguntar. Un buzón te avisa, un RSS o una consulta programada te obliga a mirar, y además hablan de todo el producto y no de tu clúster. DICCIONARIO: la página de notas de versión de GKE dice que puedes filtrar todas las notas en la consola, acceder a ellas desde BigQuery o agregar la URL a un lector de noticias, y esas notas son de todo el producto, no de eventos de cada clúster. Las notificaciones de clúster son el mecanismo por clúster. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/release-notes y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-notifications"
+    }
+  ]
+}

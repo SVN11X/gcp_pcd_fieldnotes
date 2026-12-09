@@ -1,0 +1,331 @@
+{
+  "titulo": "Anatomía y estado deseado",
+  "icono": "hub",
+  "pasada": 1,
+  "meta": "entender las piezas del clúster y el bucle que mantiene lo que declaraste",
+  "notas": "BLOQUE 2: ya sabes de dónde viene GKE. Ahora abres el clúster: qué es el plano de control, qué son los nodos y cómo Kubernetes repara solo lo que se rompe. Cierras con kubectl, la herramienta para hablarle al clúster.",
+  "terminos": [
+    {
+      "termino": "nodo / nodos",
+      "definicion": "Máquina del clúster donde corren tus Pods. En GKE es una VM de Compute Engine."
+    },
+    {
+      "termino": "VM",
+      "definicion": "Máquina virtual: un computador simulado que corre dentro de otro."
+    },
+    {
+      "termino": "Pod / Pods",
+      "definicion": "La unidad más pequeña de Kubernetes: un grupo de uno o más contenedores."
+    },
+    {
+      "termino": "Standard",
+      "definicion": "Modo de GKE en que tú creas y administras los nodos y pagas por sus VM.",
+      "capitulos": [
+        2
+      ]
+    },
+    {
+      "termino": "node pool / grupo de nodos",
+      "definicion": "Grupo de nodos de un clúster que comparten la misma configuración."
+    },
+    {
+      "termino": "Deployment",
+      "definicion": "Objeto que declara cuántas copias de un Pod quieres y las mantiene.",
+      "capitulos": [
+        2
+      ]
+    },
+    {
+      "termino": "Service",
+      "definicion": "Objeto que da un nombre y una dirección estables a un grupo de Pods."
+    },
+    {
+      "termino": "ReplicaSet",
+      "definicion": "Objeto que mantiene siempre el número de copias de Pod que se le pidió."
+    },
+    {
+      "termino": "controlador / controladores",
+      "definicion": "Proceso que vigila el clúster y actúa hasta que lo real iguale lo deseado."
+    },
+    {
+      "termino": "kubectl",
+      "definicion": "Herramienta de línea de comandos para hablarle al plano de control de Kubernetes."
+    },
+    {
+      "termino": "kubeconfig",
+      "definicion": "Archivo que guarda a qué clústeres puede hablar kubectl y con qué credenciales."
+    },
+    {
+      "termino": "imperativo / imperativos",
+      "definicion": "Estilo en que das una orden directa sobre un objeto vivo, por ejemplo crear ya."
+    },
+    {
+      "termino": "declarativo / declarativos",
+      "definicion": "Estilo en que describes el resultado en un archivo y Kubernetes lo alcanza."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-cluster-anatomy",
+      "subtema": "Las dos mitades del clúster",
+      "titular": "Un clúster tiene un [[plano de control]] que decide y nodos que ejecutan",
+      "visual": {
+        "comparador": {
+          "conector": "+",
+          "paneles": [
+            {
+              "etiqueta": "Plano de control",
+              "color": "blue",
+              "icono": "hub",
+              "nodos": [
+                {
+                  "icono": "api",
+                  "texto": "Recibe tus órdenes"
+                },
+                {
+                  "icono": "account_tree",
+                  "texto": "Decide dónde va cada Pod"
+                },
+                {
+                  "icono": "database",
+                  "texto": "Guarda el estado"
+                },
+                {
+                  "icono": "sync",
+                  "texto": "Vigila y repara"
+                }
+              ],
+              "ejemplo": "GKE lo administra en los dos modos"
+            },
+            {
+              "etiqueta": "Nodos",
+              "color": "green",
+              "icono": "dns",
+              "nodos": [
+                {
+                  "icono": "host",
+                  "texto": "VM de Compute Engine"
+                },
+                {
+                  "icono": "deployed_code",
+                  "texto": "Corren tus Pods"
+                },
+                {
+                  "icono": "memory",
+                  "texto": "Aportan procesador y memoria"
+                }
+              ],
+              "ejemplo": "Autopilot: GKE. Standard: tú"
+            }
+          ]
+        }
+      },
+      "hallazgo": "un clúster es un plano de control que decide y nodos que ejecutan tus Pods.",
+      "notas": "ESCENARIO: piensa en el estadio de LigaBarrio un domingo. El plano de control es la mesa de la organización: recibe el fixture, decide en qué cancha juega cada partido y anota el marcador. Los nodos son las canchas, donde se juega de verdad. Tus Pods son los partidos. En el clic de cada panel muestra las cuatro tareas de la mesa y las tres propiedades de una cancha. DICCIONARIO: un clúster de GKE consta de un plano de control y de máquinas de trabajo llamadas nodos. El plano de control ejecuta el servidor de la API de Kubernetes, los controladores, el planificador y el almacén del estado del clúster, y GKE lo administra desde la creación hasta la eliminación. Los nodos son VMs de Compute Engine que crea GKE: en Autopilot los gestiona GKE y en Standard los gestionas tú. Todos tus Pods corren en nodos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-architecture"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-node-pools",
+      "subtema": "Grupos de nodos",
+      "titular": "Un [[grupo de nodos]] reúne máquinas con la misma configuración",
+      "tarjetas": [
+        {
+          "etiqueta": "Standard",
+          "titulo": "Un grupo por defecto",
+          "detalle": "El primero, default-pool, trae tres nodos.",
+          "icono": "workspaces",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Standard",
+          "titulo": "Tú eliges la máquina",
+          "detalle": "Por defecto es e2-medium. Otro grupo puede usar otra.",
+          "icono": "tune",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Autopilot",
+          "titulo": "Sin grupos que configurar",
+          "detalle": "GKE administra los nodos por ti.",
+          "icono": "auto_awesome",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "En Standard administras grupos de nodos. En Autopilot ya no hay grupos que configurar."
+      },
+      "notas": "ESCENARIO: un grupo de nodos es como un vestuario con casilleros todos iguales. Si necesitas casilleros más grandes, abres otro vestuario. En Standard tú decides cuántos vestuarios hay y de qué tamaño. En Autopilot el club los arma por ti según lo que pidan tus equipos. DICCIONARIO: un node pool es un grupo de nodos de un clúster que comparten la misma configuración. En Standard, el primer grupo se llama default-pool y por defecto tiene tres nodos. Con gcloud, el tipo de máquina por defecto es e2-medium y --num-nodes vale 3 por cada zona del clúster. En Autopilot no necesitas configurar grupos de nodos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pools y https://docs.cloud.google.com/sdk/gcloud/reference/container/clusters/create"
+    },
+    {
+      "tipo": "pilares",
+      "id": "c02-objects-recall",
+      "subtema": "Tres objetos que ya conoces",
+      "titular": "Tres objetos bastan por ahora: Pod, Deployment y Service",
+      "columnas": [
+        {
+          "titulo": "Pod",
+          "color": "#4285F4",
+          "vinetas": [
+            "Grupo de uno o más contenedores.",
+            "Ejemplo: una copia de la API marcador."
+          ],
+          "icono": "deployed_code"
+        },
+        {
+          "titulo": "Deployment",
+          "color": "#34A853",
+          "vinetas": [
+            "Declara cuántas copias quieres.",
+            "Ejemplo: tres Pods del marcador."
+          ],
+          "icono": "layers"
+        },
+        {
+          "titulo": "Service",
+          "color": "#FBBC04",
+          "vinetas": [
+            "Da una dirección estable a los Pods.",
+            "Ejemplo: el frontend siempre llega al marcador."
+          ],
+          "icono": "lan"
+        }
+      ],
+      "notas": "ESCENARIO: en LigaBarrio el marcador son tres copias idénticas de la misma API. Cada copia es un Pod. El Deployment es la orden que dice quiero tres copias. El Service es el número de teléfono fijo del marcador: aunque un Pod cambie, el frontend marca siempre el mismo número. Esto ya lo viste con detalle en el módulo 04, lámina {lamina:04-containers:c02-k8s-layers-map}. Aquí solo lo necesitas para entender el bucle y el laboratorio. DICCIONARIO: Pod es la unidad desplegable más pequeña y suele crearse mediante un Deployment, no directamente. Un Deployment describe un estado deseado y su controlador lo alcanza a un ritmo controlado. Un Service expone una app que corre en uno o más Pods, y por defecto es de tipo ClusterIP. Etiquetas, selectores y manifiestos se ven en el capítulo 3. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/ y https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ y https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-pod-deleted",
+      "titular": "Antes del clic: borras uno de tres Pods del marcador. ¿Qué pasa?",
+      "consigna": "Piensa en lo que pediste que existiera",
+      "opciones": [
+        {
+          "texto": "Quedan dos Pods hasta que alguien lo arregle"
+        },
+        {
+          "texto": "Kubernetes crea otro Pod y vuelve a tres",
+          "correcta": true
+        },
+        {
+          "texto": "Se reinician los tres Pods del marcador"
+        }
+      ],
+      "explicacion": "El Deployment declaró tres copias. Al ver solo dos, Kubernetes crea una nueva sin que tú hagas nada.",
+      "notas": "ESCENARIO: haz que respondan en voz alta antes del clic. Es como pedir tres jugadores en la cancha: si uno se lesiona, el árbitro llama al suplente sin esperar a que el entrenador lo pida otra vez. DICCIONARIO: esto es lo que la lámina siguiente dibuja paso a paso. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+    },
+    {
+      "tipo": "bucle_reconciliacion",
+      "id": "c02-reconcile-loop",
+      "subtema": "El bucle de reconciliación",
+      "titular": "Como un termostato, Kubernetes compara lo deseado con lo real y actúa",
+      "objeto": "Pod",
+      "deseado": {
+        "texto": "replicas: 3",
+        "cantidad": 3
+      },
+      "eventos": [
+        {
+          "accion": "Borras un Pod de la API del marcador",
+          "real": 2,
+          "reaccion": "El ReplicaSet crea un Pod nuevo",
+          "final": 3
+        },
+        {
+          "accion": "Cae un nodo con 2 de los Pods",
+          "real": 1,
+          "reaccion": "Crea 2 Pods nuevos en otros nodos",
+          "final": 3
+        },
+        {
+          "accion": "Alguien crea un Pod suelto igual",
+          "real": 4,
+          "reaccion": "El ReplicaSet termina el sobrante",
+          "final": 3
+        }
+      ],
+      "concepto_clave": "Tú declaras el estado deseado y el controlador lo mantiene.",
+      "notas": "ESCENARIO: es un termostato. Tú fijas 22 grados, que es el estado deseado. El termostato mide la temperatura real y enciende o apaga el calefactor hasta que coincidan. No le pides que caliente, le dices cómo quieres que esté el cuarto. En Kubernetes tú fijas replicas: 3. Clic 1 del primer evento: borras un Pod y el panel real muestra un hueco, solo hay dos. Clic 2: el ReplicaSet crea uno nuevo y vuelve a tres. Repite con el segundo evento, donde cae un nodo con dos Pods, y con el tercero, donde alguien crea un Pod de más y el ReplicaSet lo termina porque el total ya sería superior a lo deseado. DICCIONARIO: en Kubernetes los controladores son bucles de control que observan el estado del clúster y piden cambios cuando hacen falta. Cada uno intenta acercar el estado actual al deseado. La página de controladores usa la palabra actual y la de Deployment usa real, ambas son oficiales. El Job controller no ejecuta Pods él mismo, le pide a la API que los cree o los quite. Un ReplicaSet mantiene un conjunto estable de Pods réplica, y los Pods sueltos que coinciden con su selector son adoptados y terminados si sobran. Documentación: https://kubernetes.io/docs/concepts/architecture/controller/ y https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-kubectl-kubeconfig",
+      "subtema": "Hablarle al clúster",
+      "disposicion": "fila",
+      "titular": "[[kubectl]] lee el kubeconfig para saber a qué clúster hablar",
+      "nodos": [
+        {
+          "id": "yo",
+          "titulo": "Tú con kubectl",
+          "detalle": "Escribes un comando",
+          "icono": "terminal"
+        },
+        {
+          "id": "cfg",
+          "titulo": "kubeconfig",
+          "detalle": "Clúster y credenciales",
+          "icono": "key"
+        },
+        {
+          "id": "cp",
+          "titulo": "Plano de control",
+          "detalle": "Atiende la petición",
+          "icono": "hub"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "yo",
+          "hasta": "cfg",
+          "evento": "Busca el clúster",
+          "detalle": "Lee la dirección y tu usuario."
+        },
+        {
+          "desde": "cfg",
+          "hasta": "cp",
+          "evento": "Envía la petición",
+          "detalle": "Con las credenciales del archivo."
+        },
+        {
+          "desde": "cp",
+          "hasta": "yo",
+          "evento": "Responde",
+          "detalle": "Por ejemplo, la lista de Pods."
+        }
+      ],
+      "notas": "ESCENARIO: kubectl es el teléfono y el kubeconfig es la agenda de contactos. Marcas un comando, kubectl busca en la agenda a quién llamar y con qué clave, y el plano de control contesta. Sin agenda, el teléfono no sabe a quién llamar. Clic 1, kubectl busca el clúster. Clic 2, envía la petición. Clic 3, llega la respuesta. DICCIONARIO: kubectl es la herramienta de línea de comandos que se comunica con el plano de control mediante la API de Kubernetes. Un kubeconfig es un archivo que configura el acceso a clústeres, y por defecto kubectl busca el archivo config en el directorio $HOME/.kube. Documentación: https://kubernetes.io/docs/reference/kubectl/ y https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-imperative-declarative",
+      "subtema": "Dos formas de pedir",
+      "titular": "El laboratorio da órdenes [[imperativas]] y producción usa archivos declarativos",
+      "etiqueta_actual": "Imperativo (el laboratorio)",
+      "etiqueta_propuesta": "Declarativo (capítulo 3)",
+      "criterios": [
+        {
+          "criterio": "Cómo lo pides",
+          "actual": "kubectl create deployment",
+          "propuesta": "kubectl apply -f archivo",
+          "delta": "Orden o archivo",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Rastro de cambios",
+          "actual": "El comando no deja registro",
+          "propuesta": "El archivo guarda el historial",
+          "delta": "Más control",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Cuándo conviene",
+          "actual": "Pruebas y desarrollo",
+          "propuesta": "Proyectos en producción",
+          "delta": "Según el caso",
+          "delta_color": "amarillo"
+        }
+      ],
+      "notas": "ESCENARIO: pedir una pizza por teléfono es imperativo: le dices al local exactamente qué hacer ahora. Entregar una receta escrita para que la cocina la repita siempre igual es declarativo. En el laboratorio de este capítulo vas a dar órdenes directas porque es rápido para aprender. En el capítulo 3 escribirás el archivo, que es lo que se usa en producción. DICCIONARIO: con comandos imperativos el usuario opera directamente sobre objetos vivos del clúster, y la documentación advierte que los comandos no dejan un rastro de auditoría asociado a los cambios. La técnica recomendada para proyectos de desarrollo es imperativa y para producción es la configuración de objetos con archivos. Ejemplo declarativo: kubectl diff -f configs/ y luego kubectl apply -f configs/. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/"
+    }
+  ]
+}
