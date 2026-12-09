@@ -73,13 +73,15 @@
           "correcta": true
         },
         {
-          "texto": "Abrir también una IP pública"
+          "texto": "Abrir también una IP pública",
+          "motivo": "Una IP pública deja de ser tráfico privado."
         },
         {
-          "texto": "Un rol en la función de Firestore"
+          "texto": "Un rol en la función de Firestore",
+          "motivo": "Un rol de Firestore no da salida a la red."
         }
       ],
-      "explicacion": "Una IP privada solo se alcanza desde dentro de la red. Cloud Run necesita un camino de salida a la VPC, hoy con Direct VPC egress.",
+      "explicacion": "Una IP privada solo se alcanza desde dentro.",
       "notas": "ESCENARIO: la sala está dentro del edificio y necesitas el pasillo interior. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que si envías todo el tráfico de salida por Direct VPC egress o por un conector de Serverless VPC Access, debes usar una IP privada. Fuente: https://docs.cloud.google.com/sql/docs/postgres/connect-run"
     },
     {
@@ -269,17 +271,19 @@
       "titular": "¿Dónde creas el pool para reutilizarlo entre invocaciones?",
       "opciones": [
         {
-          "texto": "Dentro de la función, en cada llamada"
+          "texto": "Dentro de la función, en cada llamada",
+          "motivo": "Se pierde en cada llamada."
         },
         {
           "texto": "En el ámbito global del archivo",
           "correcta": true
         },
         {
-          "texto": "En un archivo temporal del disco"
+          "texto": "En un archivo temporal del disco",
+          "motivo": "Un archivo temporal no guarda conexiones abiertas."
         }
       ],
-      "explicacion": "Lo que declaras en ámbito global sobrevive entre invocaciones de la misma instancia. Un pool creado dentro de la función nace y se pierde en cada llamada.",
+      "explicacion": "Lo que declaras en ámbito global sobrevive entre invocaciones.",
       "notas": "ESCENARIO: la parada de taxis debe estar fuera del viaje, no ser un taxi nuevo por viaje. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. La lámina siguiente muestra el error en código. DICCIONARIO: la documentación dice que una variable de ámbito global se puede reutilizar en invocaciones posteriores sin recalcularse, y que es importante guardar en él las conexiones de red, las referencias a bibliotecas y los clientes de API. Fuente: https://docs.cloud.google.com/run/docs/tips/functions-best-practices#use_global_variables_to_reuse_objects_in_future_invocations"
     },
     {
@@ -506,14 +510,16 @@
       "titular": "¿Qué recurso creas primero para una función remota de BigQuery?",
       "opciones": [
         {
-          "texto": "Un tema de Pub/Sub"
+          "texto": "Un tema de Pub/Sub",
+          "motivo": "Pub/Sub transporta mensajes, no conecta BigQuery con una función remota."
         },
         {
           "texto": "Una conexión CLOUD_RESOURCE",
           "correcta": true
         },
         {
-          "texto": "Una copia de la tabla"
+          "texto": "Una copia de la tabla",
+          "motivo": "Copiar la tabla no crea la conexión que BigQuery necesita."
         }
       ],
       "explicacion": "Para crear una función remota necesitas una conexión CLOUD_RESOURCE. BigQuery crea con ella una cuenta de servicio propia.",
@@ -673,17 +679,19 @@
       "titular": "BigQuery envía un lote de tres filas. ¿Qué debe devolver tu función?",
       "opciones": [
         {
-          "texto": "Un único resultado con el total"
+          "texto": "Un único resultado con el total",
+          "motivo": "El tamaño debe coincidir con las llamadas."
         },
         {
           "texto": "Una lista de tres resultados",
           "correcta": true
         },
         {
-          "texto": "Cualquier número de resultados"
+          "texto": "Cualquier número de resultados",
+          "motivo": "Debe haber un resultado por cada fila."
         }
       ],
-      "explicacion": "La respuesta debe traer un resultado por cada fila del lote. El tamaño de la lista de respuestas debe coincidir con el de las llamadas.",
+      "explicacion": "La respuesta debe traer un resultado por cada fila del lote.",
       "notas": "ESCENARIO: un lote es una caja con varias fichas y devuelves una caja con tantas respuestas como fichas. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. La lámina siguiente muestra la forma exacta. DICCIONARIO: la documentación dice que el tamaño del arreglo de respuestas debe coincidir con el del arreglo de llamadas de la solicitud. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions#input_format"
     },
     {
