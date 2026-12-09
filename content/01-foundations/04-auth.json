@@ -308,17 +308,19 @@
           "titular": "Si asignas Viewer a una [[carpeta]], ¿qué ocurre en sus [[proyectos]] hijos?",
           "opciones": [
             {
-              "texto": "Solo aplica a la carpeta y cada proyecto pide rol"
+              "texto": "Solo aplica a la carpeta y cada proyecto pide rol",
+              "motivo": "Los roles se heredan hacia abajo."
             },
             {
               "texto": "Heredan el rol hacia abajo y no se quita abajo",
               "correcta": true
             },
             {
-              "texto": "Se bloquea en los buckets si marcas el recurso privado"
+              "texto": "Se bloquea en los buckets si marcas el recurso privado",
+              "motivo": "Marcar privado no bloquea la herencia."
             }
           ],
-          "explicacion": "Las políticas se heredan hacia abajo. Conviene otorgar roles en el nivel más bajo.",
+          "explicacion": "Cada proyecto hijo hereda el rol.",
           "notas": "ESCENARIO: pausa para predecir antes de ver casos reales. Pide al grupo que elija en voz alta qué pasa con un permiso dado a nivel de carpeta. DICCIONARIO: en IAM los permisos se heredan desde organización y carpeta hasta proyecto y recurso, y una política normal abajo no revoca lo heredado de arriba."
         },
         {
@@ -556,17 +558,19 @@
           "titular": "En una VM, ¿qué busca [[ADC]] antes de usar la [[cuenta adjunta]]?",
           "opciones": [
             {
-              "texto": "Archivo JSON guardado junto al código fuente de tu app"
+              "texto": "Archivo JSON guardado junto al código fuente de tu app",
+              "motivo": "No busca archivos junto al código."
             },
             {
-              "texto": "Clave API guardada en la consola de Cloud Storage"
+              "texto": "Clave API guardada en la consola de Cloud Storage",
+              "motivo": "No usa claves API."
             },
             {
               "texto": "Variable de entorno de credenciales y el login de gcloud",
               "correcta": true
             }
           ],
-          "explicacion": "ADC revisa primero la variable de entorno, luego gcloud y al final la cuenta adjunta.",
+          "explicacion": "Primero la variable de entorno, luego gcloud y la cuenta adjunta.",
           "notas": "ESCENARIO: verifica que el orden de ADC quedó claro antes de elegir método según dónde corre el código. Pide responder antes de hacer clic. DICCIONARIO: si GOOGLE_APPLICATION_CREDENTIALS está definida en el entorno, gana sobre las credenciales de gcloud y sobre la cuenta adjunta."
         },
         {
@@ -788,13 +792,15 @@
               "correcta": true
             },
             {
-              "texto": "Adjunta una cuenta de servicio de Compute Engine"
+              "texto": "Adjunta una cuenta de servicio de Compute Engine",
+              "motivo": "Esa cuenta solo existe dentro de Google Cloud."
             },
             {
-              "texto": "Descarga una llave privada JSON en disco local"
+              "texto": "Descarga una llave privada JSON en disco local",
+              "motivo": "Esa llave es justo lo que se evita."
             }
           ],
-          "explicacion": "Fuera de Google Cloud, la federación cambia un token externo confiable por acceso temporal.",
+          "explicacion": "La federación cambia un token externo confiable por acceso temporal.",
           "notas": "ESCENARIO: ayuda a distinguir cuenta adjunta en Google Cloud, Workload Identity en GKE y federación fuera de Google Cloud. DICCIONARIO: Workload Identity Federation valida tokens OIDC o SAML externos y entrega credenciales de corta duración sin archivos de llave."
         },
         {
@@ -1054,17 +1060,19 @@
           "titular": "Tu app recibe error [[403]] de Cloud Storage. ¿Qué falló primero al [[revisar]]?",
           "opciones": [
             {
-              "texto": "La solicitud llegó sin token y falta autenticarse"
+              "texto": "La solicitud llegó sin token y falta autenticarse",
+              "motivo": "Sin token sería 401, no 403."
             },
             {
               "texto": "La identidad es válida, pero tu rol no tiene permiso",
               "correcta": true
             },
             {
-              "texto": "El nombre del bucket o el objeto ya no existen"
+              "texto": "El nombre del bucket o el objeto ya no existen",
+              "motivo": "Un objeto inexistente da 404."
             }
           ],
-          "explicacion": "Con 403 la autenticación pasó, así que revisa roles. 401 pide credencial y 404 falta ruta.",
+          "explicacion": "Con 403 la autenticación pasó: revisa los roles.",
           "notas": "ESCENARIO: conecta la tabla de errores HTTP con casos reales del examen antes de ver IAP TCP y URLs firmadas. DICCIONARIO: en Cloud Storage un 403 Permission Denied suele apuntar a permisos faltantes o modificados en el rol de la cuenta."
         },
         {
@@ -1323,17 +1331,19 @@
           "titular": "Al rotar una clave en [[Secret Manager]], ¿cómo evitas [[caídas]] sin redesplegar?",
           "opciones": [
             {
-              "texto": "Edita la versión 1 en sitio para actualizar todo"
+              "texto": "Edita la versión 1 en sitio para actualizar todo",
+              "motivo": "Las versiones no se editan en sitio."
             },
             {
-              "texto": "Fija la versión 2 en código y reinicia instancias"
+              "texto": "Fija la versión 2 en código y reinicia instancias",
+              "motivo": "Obliga a cambiar código y reiniciar."
             },
             {
               "texto": "Agrega versión nueva, lee latest y espera la caché",
               "correcta": true
             }
           ],
-          "explicacion": "Las versiones son inmutables. Leer latest deja que la caché actualice sin caída antes de retirar la vieja.",
+          "explicacion": "Con latest la caché toma la versión nueva sin caída.",
           "notas": "ESCENARIO: comprueba la intuición sobre versiones inmutables y rotación gradual antes de comparar variables de entorno y volúmenes. DICCIONARIO: esperar la ventana de caché antes de desactivar la versión anterior evita errores durante la transición."
         },
         {
@@ -1496,7 +1506,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El escenario pide dar acceso eficiente a varios equipos. La opción C asigna roles a grupos, así que sumar o quitar personas no obliga a tocar cada permiso, y entrega el ID del proyecto, que es el identificador legible que usan la consola y los comandos. A y B asignan roles persona por persona. B y D usan el número del proyecto, que es un valor interno.",
+      "explicacion": "Se pide dar acceso eficiente y seguir la práctica de Google. La opción C asigna roles a grupos, así que sumar o quitar personas no obliga a tocar cada permiso, y entrega el ID del proyecto, el identificador legible que usan la consola y los comandos.",
+      "descartes": {
+        "A": "Asigna los roles persona por persona, así que cada alta o baja exige editar permisos uno a uno. Funciona, pero no es eficiente ni la práctica recomendada.",
+        "B": "Asigna roles a cada usuario por separado y además entrega el número del proyecto, un valor interno que las herramientas del día a día no usan para identificarlo.",
+        "D": "Los grupos están bien, pero entrega el número del proyecto, un valor interno. Los comandos y la consola trabajan con el ID del proyecto, que es el identificador legible."
+      },
       "referencias": [
         "c04-least-privilege",
         "c04-iam-roles"
@@ -1514,7 +1529,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cada usuario debe publicar y leer solo en su tema y su suscripción. La opción A concede los roles Publisher y Subscriber directamente sobre esos recursos, que es el mínimo privilegio. B los da en el proyecto y permitiría acceder a todos los temas. C da permisos de creación, no de uso. D usa una sola cuenta de servicio y no distingue entre usuarios.",
+      "explicacion": "Cada usuario debe publicar y leer solo en su propio tema y su propia suscripción. La opción A concede los roles Publisher y Subscriber directamente sobre esos recursos, que es el mínimo privilegio posible y mantiene cada usuario aislado.",
+      "descartes": {
+        "B": "Dar los roles en el proyecto abarca todos los temas y suscripciones, no solo los del usuario, y rompe el mínimo privilegio que pide el escenario.",
+        "C": "Un rol con permisos para crear temas y suscripciones permite crear recursos, pero no publicar ni leer mensajes en los propios, que es lo que el escenario necesita.",
+        "D": "Una sola cuenta de servicio compartida actúa igual para todos y no distingue entre usuarios, así que no limita a cada persona a su tema y su suscripción."
+      },
       "referencias": [
         "c04-role-examples",
         "c04-hierarchy"
@@ -1533,7 +1553,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "La consulta lee datos y además crea un trabajo de consulta, así que la cuenta necesita BigQuery Data Viewer para leer y BigQuery Job User para ejecutar. B incluye Data Editor, que permite modificar datos y excede lo necesario, y no trae permiso para crear trabajos. C y D cambian la estructura de datos sin corregir el permiso que falta.",
+      "explicacion": "La consulta lee datos y además crea un trabajo de consulta, así que la cuenta necesita BigQuery Data Viewer para leer y BigQuery Job User para poder ejecutar el trabajo. Con esos dos roles se corrige el error de permisos sin dar más acceso del necesario.",
+      "descartes": {
+        "B": "Data Editor permite modificar datos y excede lo necesario. Además, ninguno de los dos roles permite crear trabajos de consulta, así que el permiso que falta sigue faltando.",
+        "C": "Una vista cambia dónde se define la consulta, pero ejecutarla sigue exigiendo permiso para crear trabajos. El error de permisos continuaría tal cual.",
+        "D": "Copiar la tabla a otro dataset no concede el permiso para ejecutar consultas. La cuenta seguiría sin poder crear el trabajo y el error se repetiría."
+      },
       "referencias": [
         "c04-role-examples",
         "c04-least-privilege"
@@ -1552,7 +1577,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El proxy solo necesita conectarse a la instancia con la cuenta de servicio de la VM. Cloud SQL Client incluye exactamente ese permiso, por eso cumple el mínimo privilegio. Editor y Owner de proyecto son roles básicos, muy amplios. Cloud SQL Editor permite administrar instancias, algo que una aplicación no necesita para conectarse.",
+      "explicacion": "El proxy solo necesita conectarse a la instancia con la cuenta de servicio de la VM. Cloud SQL Client incluye exactamente ese permiso, por eso cumple el mínimo privilegio que recomienda Google.",
+      "descartes": {
+        "A": "Project Editor es un rol básico muy amplio. Permite cambiar casi todo el proyecto, mucho más que conectarse a la base.",
+        "B": "Project Owner es el rol básico más amplio y hasta gestiona permisos. Es lo contrario del mínimo acceso que pide el escenario para una simple conexión.",
+        "D": "Cloud SQL Editor permite administrar instancias, como crearlas o modificarlas. Una aplicación que solo se conecta no lo necesita, así que sobra permiso."
+      },
       "referencias": [
         "c04-role-examples",
         "c04-iam-roles"
@@ -1572,7 +1602,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Con una cuenta personalizada y mínimo privilegio, un rol personalizado con cloudsql.instances.connect basta para conectar, y el proxy se inicia con el nombre de conexión de la instancia. B falla porque los sockets Unix no existen en Windows. C da permisos de edición innecesarios. D, con rol de solo lectura, no incluye el permiso de conexión.",
+      "explicacion": "Con una cuenta personalizada y mínimo privilegio, un rol personalizado con cloudsql.instances.connect basta para conectar, y el proxy se inicia con el nombre de conexión de la instancia, que funciona también en Windows.",
+      "descartes": {
+        "B": "El permiso de conexión sí queda cubierto, pero la opción --unix-socket usa sockets Unix, que no existen en Windows. El proxy no funcionaría en esta máquina.",
+        "C": "El rol de editor da permisos de edición que una aplicación no necesita para conectarse. Rompe el mínimo privilegio y tampoco indica cómo iniciar el proxy.",
+        "D": "El rol de solo lectura no incluye el permiso de conexión. Aunque el proxy se inicie bien con el nombre de la instancia, la conexión sería rechazada."
+      },
       "referencias": [
         "c04-role-examples",
         "c04-iam-roles"
@@ -1591,7 +1626,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Se pide el menor número de pasos. La opción C crea una vista por departamento dentro del dataset Master y da acceso solo a esa vista, sin copiar datos. A añade datasets y vistas autorizadas, más trabajo. B copia datos con una canalización por departamento y D separa tablas, lo que duplica información. Hoy también existen políticas de acceso por filas.",
+      "explicacion": "Se pide aplicar la seguridad con el menor número de pasos. La opción C crea una vista por departamento dentro del dataset Master y da acceso solo a esa vista, sin copiar datos. Hoy también existen políticas de acceso por filas.",
+      "descartes": {
+        "A": "Funcionaría, pero añade un dataset por departamento, vistas y autorizaciones sobre Master. Son muchos más pasos de los necesarios, contra el menor número de pasos.",
+        "B": "Funcionaría, pero obliga a crear y mantener una canalización por departamento que copia datos. Son más pasos y se duplica la información.",
+        "D": "Separar tablas por departamento duplica la información dentro de Master. Hay que cargar y mantener cada tabla aparte, más trabajo que usar una vista."
+      },
       "referencias": [
         "c04-role-examples",
         "c04-least-privilege"
@@ -1611,7 +1651,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Una VM puede obtener credenciales de su cuenta de servicio adjunta mediante ADC, sin guardar ningún archivo. C copia una llave a mano y D sube un JSON al repositorio, dos formas de filtrar credenciales. A, los enlaces firmados, dan acceso temporal a objetos, no autentican una cuenta de servicio ante los productos.",
+      "explicacion": "Una VM puede obtener credenciales de su cuenta de servicio adjunta mediante ADC, sin guardar ningún archivo. Así las credenciales se entregan de la forma más segura posible, porque nadie las copia, las sube ni las rota a mano, y la aplicación las encuentra sola.",
+      "descartes": {
+        "A": "Los enlaces firmados dan acceso temporal a objetos de almacenamiento. No autentican una cuenta de servicio ante los productos de Google Cloud, que es lo que se pide.",
+        "C": "Copiar a mano un archivo con la llave a cada máquina deja una credencial en disco y hay que repartirla y protegerla. Es una vía de filtración.",
+        "D": "Subir el archivo JSON de la llave al repositorio expone la credencial a todos los que lo lean. Es una de las peores formas de filtrar credenciales."
+      },
       "referencias": [
         "c04-attached-sa",
         "c04-adc-order"
@@ -1630,7 +1675,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La VM usa una cuenta de servicio del proyecto A y esa cuenta recibe el rol Publisher sobre el tema, que está en el proyecto B. Así no se comparten llaves. A y C conceden el rol en el proyecto equivocado. C y D usan una llave privada como credencial, algo que se evita con una cuenta adjunta.",
+      "explicacion": "La VM usa una cuenta de servicio del proyecto A y esa cuenta recibe el rol Publisher sobre el tema, que está en el proyecto B. Así se autentica de forma segura y sin compartir llaves.",
+      "descartes": {
+        "A": "Usa una cuenta de otro proyecto y da el rol en el proyecto equivocado. El permiso debe darse sobre el tema, que vive en el proyecto B.",
+        "C": "Usa una llave privada como credencial, algo que se evita con una cuenta adjunta, y concede el rol en el proyecto equivocado, no sobre el tema del proyecto B.",
+        "D": "Concede el rol sobre el tema correcto, pero autentica con una llave privada. Con una cuenta adjunta a la VM no hace falta guardar ni mover ninguna llave."
+      },
       "referencias": [
         "c04-cross-project",
         "c04-attached-sa"
@@ -1649,7 +1699,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Un 403 significa que la solicitud llegó identificada pero sin permiso. Lo más coherente es que cambiaron los permisos del rol de la cuenta de servicio, opción B. Una llave rotada y no actualizada falla al autenticar y suele dar un error de credenciales, no 403. Una ruta cambiada devuelve 404 y una caída del Interconnect produce errores de conexión.",
+      "explicacion": "Un 403 significa que la solicitud llegó identificada pero sin permiso. La aplicación se autentica bien con su llave, pero la cuenta ya no puede leer los objetos. Lo más coherente es que cambiaron los permisos del rol de la cuenta de servicio, opción B.",
+      "descartes": {
+        "A": "Si cambiara la ruta de un objeto, el servicio respondería que no existe, un 404, y no un 403 de permiso denegado.",
+        "C": "Una llave rotada y no actualizada falla al autenticar y suele dar un error de credenciales, no un 403. El 403 indica que la identidad sí fue reconocida.",
+        "D": "Una caída del enlace Interconnect produce errores de conexión o tiempos agotados. Ninguna respuesta de permiso denegado llegaría a la aplicación, porque la solicitud no llega a Google."
+      },
       "referencias": [
         "c04-http-errors",
         "c04-service-accounts"
@@ -1669,7 +1724,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Tu usuario ya tiene el rol Service Account Token Creator, así que puede actuar como la cuenta de servicio con tokens de corta duración, sin llaves. B usa esa suplantación. A descarga una llave JSON a disco. C usa tus credenciales personales, no la cuenta de servicio exigida. D sigue guardando una llave, ahora en Vault.",
+      "explicacion": "Tu usuario ya tiene el rol Service Account Token Creator, así que puede actuar como la cuenta de servicio con tokens de corta duración, sin llaves. La opción B usa esa suplantación, que es la práctica recomendada para desplegar desde un portátil.",
+      "descartes": {
+        "A": "Descarga una llave JSON a disco, una credencial de larga vida que puede filtrarse. Funcionaría, pero Google recomienda evitar llaves cuando existe suplantación con tokens.",
+        "C": "Autentica con tus credenciales personales, así que Terraform crea los recursos con tu usuario y no con la cuenta de servicio, que el escenario exige.",
+        "D": "Sigue guardando una llave de la cuenta de servicio, ahora en Vault. Añade una pieza más que operar y no elimina la credencial de larga vida."
+      },
       "referencias": [
         "c04-impersonation",
         "c04-sa-key-risks"
@@ -1689,7 +1749,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Workload Identity deja que los Pods actúen como una cuenta de servicio de Google con tokens temporales, sin llaves y casi sin cambios de código porque ADC lo resuelve. B guarda credenciales en Secrets y exige rotarlas. C conecta la red, pero no autentica. D usa KMS, que cifra llaves y no entrega identidad.",
+      "explicacion": "Se pide seguir las buenas prácticas de seguridad con pocos cambios de código. Workload Identity deja que los Pods actúen como una cuenta de servicio de Google con tokens temporales, sin llaves, y ADC lo resuelve solo en el código.",
+      "descartes": {
+        "B": "Guarda credenciales en Secrets de Kubernetes y las expone como variables. Son llaves que hay que proteger y rotar a mano, lo contrario de la mejor práctica.",
+        "C": "Una red directa al servicio conecta los caminos, pero no autentica a la aplicación. Spanner seguiría sin saber qué identidad hace las peticiones ni qué permisos tiene.",
+        "D": "KMS cifra y gestiona llaves de cifrado, no entrega la identidad de una aplicación. Habría que guardar y recuperar credenciales en cada conexión, con más código."
+      },
       "referencias": [
         "c04-workload-identity",
         "c04-gke-options"
@@ -1708,7 +1773,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La práctica recomendada es ejecutar el Pod con una cuenta de servicio de Google mediante Workload Identity, así no hay llaves de larga vida. A da a todos los Pods del nodo los permisos de la cuenta del nodo. C guarda una llave en un Secret. D usa el control de acceso de Kubernetes, que gobierna el clúster y no las APIs de Google Cloud.",
+      "explicacion": "La práctica recomendada es ejecutar el Pod con una cuenta de servicio de Google mediante Workload Identity. Así cada aplicación tiene su propia identidad y no hay llaves de larga vida que proteger.",
+      "descartes": {
+        "A": "Da a todos los Pods del nodo los permisos de la cuenta del nodo. Es una identidad compartida y demasiado amplia, en vez de una por aplicación.",
+        "C": "Guarda una llave de la cuenta de servicio en un Secret. Es una credencial de larga vida que hay que proteger y rotar, justo lo que Workload Identity evita.",
+        "D": "El control de acceso de Kubernetes gobierna lo que se puede hacer dentro del clúster, no el acceso a las APIs de Google Cloud, que se decide con IAM."
+      },
       "referencias": [
         "c04-workload-identity",
         "c04-gke-options"
@@ -1729,7 +1799,12 @@
         "B",
         "E"
       ],
-      "explicacion": "Se necesitan activar Workload Identity en el clúster y vincular la cuenta de Kubernetes con la cuenta de Google mediante el rol de usuario de Workload Identity. A usa la cuenta del nodo, demasiado amplia. C y D guardan llaves en un servicio de secretos, justo lo que se quiere evitar. El rol real se llama iam.workloadIdentityUser.",
+      "explicacion": "Se necesitan dos pasos: activar Workload Identity en el clúster y vincular la cuenta de Kubernetes con la cuenta de Google mediante el rol de usuario de Workload Identity, iam.workloadIdentityUser. Así los servicios acceden a las APIs sin llaves.",
+      "descartes": {
+        "A": "Usa la cuenta del nodo, que comparten todos los Pods del nodo. Es demasiado amplia y no da una identidad distinta a cada servicio.",
+        "C": "Obtener llaves de una cuenta de servicio desde un servicio de secretos sigue usando llaves de larga vida, justo lo que la práctica recomendada quiere evitar.",
+        "D": "Guardar las llaves de la cuenta de servicio en un servicio de secretos las protege mejor, pero siguen existiendo y hay que rotarlas. Se quiere evitarlas por completo."
+      },
       "referencias": [
         "c04-workload-identity",
         "c04-gke-options"
@@ -1749,7 +1824,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Se pide configurar una sola vez, con llaves que rotan solas y guardadas de forma cifrada. Workload Identity entrega tokens temporales a los Pods y no usa archivos de llave, así que cumple todo. B y C exportan una llave, que hay que rotar a mano y se guarda en un Secret o en el código. D mueve la llave a otro almacén sin eliminarla.",
+      "explicacion": "Se pide configurar una sola vez, con llaves que rotan solas y guardadas de forma cifrada. Workload Identity entrega tokens temporales a los Pods sin archivos de llave, así que cumple todo con la cuenta ya creada.",
+      "descartes": {
+        "B": "Exporta una llave de la cuenta y la comparte como Secret. Esa llave dura mucho, hay que rotarla a mano y no se renueva sola.",
+        "C": "Incrusta la llave en el código fuente, donde cualquiera con acceso al repositorio puede leerla. No rota sola ni queda en un almacén cifrado.",
+        "D": "Exporta la llave y la mueve a otro almacén, sin eliminarla. La llave original sigue existiendo y hay que protegerla, además de operar una herramienta externa."
+      },
       "referencias": [
         "c04-workload-identity",
         "c04-key-responsibility"
@@ -1769,7 +1849,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La práctica de Google es crear una cuenta de servicio de Google, una de Kubernetes, activar Workload Identity y referenciar la cuenta de Kubernetes en el Deployment. A, B y C usan una llave JSON, ya sea en Secret Manager o en un Secret, y obligan a rotarla y protegerla manualmente.",
+      "explicacion": "La práctica de Google es crear una cuenta de servicio de Google y una de Kubernetes, activar Workload Identity en el clúster y referenciar la cuenta de Kubernetes en el Deployment. Así la aplicación accede a BigQuery sin llaves.",
+      "descartes": {
+        "A": "Guarda la llave JSON en Secret Manager y la lee desde el código. Sigue siendo una llave de larga vida que hay que rotar y proteger manualmente.",
+        "B": "Guarda la llave JSON como Secret de Kubernetes. Cualquiera con acceso al clúster puede leerla y hay que rotarla y protegerla a mano.",
+        "C": "Usa un contenedor de inicio para leer la llave de Secret Manager. Añade una pieza más y sigue dependiendo de una llave JSON que se debe rotar manualmente."
+      },
       "referencias": [
         "c04-workload-identity",
         "c04-gke-options"
@@ -1789,7 +1874,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La opción D describe Workload Identity: una cuenta de Kubernetes vinculada por política a la cuenta de servicio de IAM y anotada con su nombre. A da los permisos a todo el grupo de nodos. B y C guardan una llave, cifrada o en base64, que aún debe protegerse y rotarse. Con D no hay llaves y el acceso es mínimo.",
+      "explicacion": "La opción D describe Workload Identity: una cuenta de Kubernetes vinculada por política a la cuenta de servicio de IAM y anotada con su nombre. Con ella no hay llaves y el acceso del Pod es el mínimo que necesita.",
+      "descartes": {
+        "A": "Asigna la cuenta de servicio a todo el grupo de nodos, así que todos los Pods que corren allí heredan sus permisos. Es una identidad compartida y amplia.",
+        "B": "Guarda una llave cifrada en un volumen y su clave en Secret Manager. La llave sigue existiendo, hay que protegerla y rotarla, y la cuenta se asigna a todo el nodo.",
+        "C": "Pone la llave en un Secret en base64, que codifica pero no cifra. Sigue siendo una credencial de larga vida que se debe proteger y rotar."
+      },
       "referencias": [
         "c04-workload-identity",
         "c04-gke-options"
@@ -1809,7 +1899,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Terraform Cloud corre fuera de Google Cloud, por lo que la federación de identidad de cargas de trabajo es lo más seguro: intercambia un token externo por acceso temporal y no hay llaves. A y B montan infraestructura nueva en Google Cloud. D importa una llave de cuenta de servicio, que es un secreto de larga vida.",
+      "explicacion": "Terraform Cloud corre fuera de Google Cloud, y se pide lo más seguro con pocos cambios. La opción C usa federación de identidad de cargas de trabajo: intercambia un token externo por acceso temporal, sin llaves y sin infraestructura nueva.",
+      "descartes": {
+        "A": "Funcionaría, pero obliga a montar y operar un clúster de GKE solo para ejecutar Terraform, que ya corre en Terraform Cloud. Cambia mucho la configuración.",
+        "B": "Funcionaría, pero obliga a instalar y mantener una máquina virtual para ejecutar Terraform. Eso reemplaza el flujo de Terraform Cloud en vez de minimizar cambios.",
+        "D": "Importa una llave de cuenta de servicio, un secreto de larga vida que puede filtrarse y hay que rotar. No es la forma más segura de autenticar."
+      },
       "referencias": [
         "c04-workload-federation",
         "c04-key-responsibility"
@@ -1829,7 +1924,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Workforce Identity Federation permite iniciar sesión en la consola con un proveedor de identidad externo y el mapeo de atributos trae nombre y foto. B usa cuentas de servicio, que son para máquinas. C usa federación de cargas de trabajo, pensada para aplicaciones. D obliga a crear cuentas de Google duplicadas.",
+      "explicacion": "Se pide entrar a la consola con un proveedor de identidad externo y mostrar nombre y foto. La opción A usa Workforce Identity Federation, que permite iniciar sesión con ese proveedor, y el mapeo de atributos trae el nombre y la foto.",
+      "descartes": {
+        "B": "Las cuentas de servicio son identidades de máquinas, no de personas. Crear una por empleado y suplantarla es muy engorroso y no muestra nombre ni foto reales.",
+        "C": "La federación de cargas de trabajo está pensada para aplicaciones y procesos, no para que personas inicien sesión en la consola con su proveedor externo.",
+        "D": "Obliga a crear cuentas de Google duplicadas y a registrar contraseñas aparte. No reutiliza el proveedor de identidad externo que el escenario quiere aprovechar."
+      },
       "referencias": [
         "c04-workforce-federation",
         "c04-workload-federation"
@@ -1849,7 +1949,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "La aplicación actúa en nombre de cada usuario, así que necesita un ID de cliente OAuth y el ámbito drive.file para obtener un token por usuario. B y D usan delegación de dominio, que opera dentro de un solo dominio de Workspace. C y D usan la cuenta de App Engine, y la aplicación corre en Compute Engine y necesita permiso individual.",
+      "explicacion": "La aplicación actúa en nombre de cada usuario, así que necesita un ID de cliente OAuth y el ámbito drive.file para obtener un token por usuario. Así cada persona da su permiso individual para escribir en su propio Drive.",
+      "descartes": {
+        "B": "La delegación de dominio opera dentro de un solo dominio de Workspace. La aplicación debe escribir en el Drive de cualquier usuario, no solo de los de un dominio.",
+        "C": "Usa la cuenta de App Engine, pero la aplicación corre en Compute Engine. Además una cuenta de servicio no obtiene el permiso individual de cada usuario sobre su Drive.",
+        "D": "Combina la cuenta de App Engine con delegación de dominio. La aplicación corre en Compute Engine y necesita permiso de usuarios de cualquier dominio, no solo de uno."
+      },
       "referencias": [
         "c04-oauth-flow",
         "c04-api-keys"
@@ -1869,7 +1974,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Para pedir permiso a cada usuario y guardar archivos en su Drive se crea un ID de cliente OAuth. Una API key solo identifica el proyecto. Un token SAML sirve para inicio de sesión federado, no para autorizar la API de Drive. Una cuenta de servicio no puede actuar en nombre de usuarios concretos.",
+      "explicacion": "Para pedir permiso a cada usuario y guardar archivos en su Drive se crea un ID de cliente OAuth, que lleva al usuario a dar su consentimiento y devuelve un token para esa cuenta.",
+      "descartes": {
+        "A": "Una API key solo identifica el proyecto que llama. No pide permiso al usuario ni da acceso a archivos privados de su Drive.",
+        "B": "Un token SAML sirve para el inicio de sesión federado. No autoriza a una aplicación a llamar a la API de Drive en nombre del usuario.",
+        "C": "Una cuenta de servicio es una identidad de aplicación y no actúa en nombre de usuarios concretos ni obtiene su permiso."
+      },
       "referencias": [
         "c04-oauth-flow",
         "c04-api-keys"
@@ -1889,7 +1999,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El servidor debe actuar en nombre de cada usuario con su identidad de Google. El flujo OAuth 2.0 de código de autorización lleva al usuario a la pantalla de consentimiento, recibe un código y lo cambia en el servidor por un [[token de acceso]]. Pedir la contraseña viola el modelo, y el código solo no sirve para llamar la API.",
+      "explicacion": "El servidor debe actuar en nombre de cada usuario con su identidad de Google. El flujo OAuth 2.0 de código de autorización lleva al usuario a la pantalla de consentimiento, recibe un código y el servidor lo cambia por un [[token de acceso]] para llamar a la API.",
+      "descartes": {
+        "A": "Pide la contraseña y guarda un hash para enviarlo en cada llamada. La aplicación nunca debe manejar la contraseña de Google, y la API no acepta ese hash como credencial.",
+        "B": "Pide la contraseña al usuario y la reenvía al servidor de Google. La aplicación vería la contraseña, algo que el flujo de consentimiento está diseñado para evitar.",
+        "C": "Guarda el código de autorización en una cookie y lo usa contra la API. Ese código no sirve para llamarla, hay que cambiarlo por un token de acceso."
+      },
       "referencias": [
         "c04-oauth-flow"
       ],
@@ -1907,7 +2022,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "IAP, con restricción a un grupo de Google, autentica al usuario y comprueba su pertenencia. Tu aplicación valida el JWT que IAP añade a cada solicitud. B pide certificados de cliente, innecesarios. C y D usan Cloud Armor, que filtra por IP pero no identifica usuarios ni grupos. G Suite hoy se llama Google Workspace.",
+      "explicacion": "Se debe autenticar a los usuarios y comprobar que son de finanzas. La opción A usa IAP restringido a un grupo de Google, que autentica y comprueba la pertenencia, y la aplicación valida el JWT que IAP añade a cada solicitud. G Suite hoy se llama Google Workspace.",
+      "descartes": {
+        "B": "Los certificados de cliente son innecesarios, porque IAP ya autentica al usuario y comprueba su grupo. Repartirlos y verificarlos añade trabajo sin aportar seguridad nueva.",
+        "C": "Cloud Armor filtra por direcciones IP corporativas, pero no identifica al usuario ni comprueba su grupo de finanzas. Cualquiera dentro de esas IP pasaría.",
+        "D": "Cloud Armor solo filtra por IP y no sabe quién es cada persona ni su departamento. Los certificados de cliente añaden trabajo y no reemplazan esa comprobación."
+      },
       "referencias": [
         "c04-iap-web",
         "c04-principals"
@@ -1927,7 +2047,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Con un balanceador de carga web e IAP restringido al dominio de la empresa, cualquier empleado entra con su cuenta de Google Workspace desde donde esté. A depende de una IP corporativa y C de una red privada virtual, que obligan a estar en la red. D usa un nombre secreto, que no autentica a nadie.",
+      "explicacion": "Con un balanceador de carga web e IAP restringido al dominio de la empresa, cualquier empleado entra con su cuenta de Google Workspace desde donde esté, sin depender de una red concreta.",
+      "descartes": {
+        "A": "Depende de una IP del proxy corporativo como único origen permitido. Un empleado que viaja y no pasa por ese proxy queda bloqueado.",
+        "C": "Una red privada virtual obliga a estar conectado a la red de la empresa, así que los empleados no podrían entrar desde cualquier lugar sin montar la conexión.",
+        "D": "Un nombre con un código aleatorio no autentica a nadie. Quien conozca o adivine la dirección puede entrar, porque el sitio queda abierto a internet."
+      },
       "referencias": [
         "c04-iap-web",
         "c04-principals"
@@ -1947,7 +2072,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "IAP protege la aplicación en su dirección pública, autentica a los empleados y casi no obliga a cambiar el código. A exige programar la autenticación en cada solicitud. C y D construyen un proxy propio en Compute Engine, más complejo y con más piezas que mantener.",
+      "explicacion": "IAP protege la aplicación en su dirección pública, autentica a los empleados donde estén y casi no obliga a cambiar el código. Así la aplicación queda disponible solo para la empresa con mínimos cambios.",
+      "descartes": {
+        "A": "Exige programar la comprobación de credenciales en cada solicitud dentro de la aplicación. Es justo el cambio de código que el escenario quiere minimizar.",
+        "C": "Funcionaría, pero obliga a construir y mantener un proxy propio en una máquina virtual. Es más complejo y tiene más piezas que mantener que usar IAP.",
+        "D": "Funcionaría, pero monta un proxy propio y luego redirige a una IP pública donde la aplicación sigue abierta. Quien conozca esa IP evita el inicio de sesión."
+      },
       "referencias": [
         "c04-iap-web",
         "c04-choose-method"
@@ -1967,7 +2097,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "IAP con Cloud Load Balancing aporta la autenticación gestionada y los certificados administrados por Google se encargan del cifrado del tráfico, sin escribir ese código. A y B dependen de componentes que tú debes operar, como un controlador Ingress propio o cert-manager. C usa Cloud Endpoints, que gestiona APIs, no el acceso de usuarios a una web.",
+      "explicacion": "Se pide no programar autenticación, delegar el cifrado y usar servicios gestionados. La opción D usa IAP con Cloud Load Balancing para la autenticación y certificados administrados por Google para el cifrado, sin escribir ese código.",
+      "descartes": {
+        "A": "Ese controlador Ingress es un componente que tú despliegas y operas, no un servicio gestionado. Tendrías que configurar la autenticación con él.",
+        "B": "cert-manager resuelve los certificados, pero lo despliegas y operas tú, y no aporta autenticación. El escenario pide servicios gestionados y no desarrollar la autenticación.",
+        "C": "Cloud Endpoints gestiona y protege APIs, no el acceso de usuarios a una aplicación web. Tampoco se encarga de los certificados del balanceador global."
+      },
       "referencias": [
         "c04-iap-web",
         "c04-attached-sa"
@@ -1987,7 +2122,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Las VMs sin IP pública quedan tras un balanceador HTTP(S) para el tráfico web, y el SSH de mantenimiento entra por el reenvío de IAP, sin abrir el puerto 22 a internet. A no cubre el tráfico web seguro. B expone todas las VMs. D agrega un bastión público que hay que mantener y proteger.",
+      "explicacion": "Las VMs sin IP pública quedan tras un balanceador HTTP(S) para el tráfico web, y el SSH de mantenimiento entra por el reenvío de IAP, sin abrir el puerto 22 a internet. Es la combinación que sigue las prácticas recomendadas.",
+      "descartes": {
+        "A": "El balanceador de la opción A no está pensado para el tráfico web HTTP y HTTPS del escenario. Tampoco resuelve cómo entrar por SSH para el mantenimiento.",
+        "B": "Dejar todo el tráfico de entrada abierto y una IP externa en cada VM expone todas las máquinas. Es lo contrario de las prácticas de seguridad recomendadas.",
+        "D": "Funcionaría, pero agrega un bastión con IP pública y puertos abiertos que hay que mantener y proteger. IAP da el mismo acceso SSH sin esa máquina."
+      },
       "referencias": [
         "c04-iap-tcp",
         "c04-iap-web"
@@ -2007,7 +2147,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Cloud SQL ya no tiene IP externa, así que una VM en la misma red, accesible con el reenvío de IAP y con Cloud SQL Auth Proxy, permite probar con datos actuales y sin exponer puertos. A copia datos y no son los más recientes. B monta una red privada virtual costosa. C autoriza una IP pública que ya no existe.",
+      "explicacion": "Cloud SQL ya no tiene IP externa, así que una VM en la misma red, accesible con el reenvío de IAP y con Cloud SQL Auth Proxy, permite probar con datos actuales y sin exponer puertos.",
+      "descartes": {
+        "A": "Exportar e importar copia los datos a tu equipo, así que no son los más actualizados. Hay que repetirlo y mantener una base local.",
+        "B": "Funcionaría, pero obliga a montar y mantener un túnel de red privada desde tu equipo. Es más infraestructura que el reenvío de IAP con una VM, lo recomendado.",
+        "C": "Autoriza una IP pública, pero la instancia ya no tiene IP externa. Esa autorización no abre ningún camino para conectarse desde fuera."
+      },
       "referencias": [
         "c04-iap-tcp",
         "c04-role-examples"
@@ -2027,7 +2172,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La opción D guarda el secreto en Secret Manager y usa Workload Identity para que el Pod lo lea con su cuenta, sin llaves. A usa un Secret de Kubernetes, que solo está codificado. B cifra Secrets pero sigue en el clúster. C guarda el secreto en Cloud KMS, que es para llaves, y exporta una llave JSON.",
+      "explicacion": "La opción D guarda el secreto en Secret Manager y usa Workload Identity para que el Pod lo lea con su cuenta de servicio, sin llaves. Es el enfoque seguro para entregar un secreto al contenedor.",
+      "descartes": {
+        "A": "Un Secret de Kubernetes solo está codificado y queda disponible como variable de entorno. Cualquiera con acceso al clúster o al contenedor puede leerlo con facilidad.",
+        "B": "Cifra los Secrets del clúster con una llave de KMS, pero el secreto sigue viviendo y gestionándose dentro del clúster, sin un almacén dedicado para secretos.",
+        "C": "Cloud KMS gestiona llaves de cifrado, no guarda secretos. Además exporta una llave JSON de la cuenta de servicio, una credencial de larga vida que se evita."
+      },
       "referencias": [
         "c04-secret-manager",
         "c04-workload-identity"
@@ -2047,7 +2197,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Se guarda solo la contraseña nueva y las aplicaciones leen la versión latest, que cacheada 15 minutos se actualiza sin redeploy. A también cambia el usuario, lo que rompe a las aplicaciones que aún cachean el valor viejo. B solo lee al inicio. D fija una versión y exige redeploy en una ventana de mantenimiento.",
+      "explicacion": "Se guarda solo la contraseña nueva y las aplicaciones leen la versión latest, que con el caché de 15 minutos se actualiza sin volver a desplegar. Así rotar el secreto no genera caída de servicio.",
+      "descartes": {
+        "A": "Cambia también el usuario, y las aplicaciones que aún tienen en caché el valor viejo fallarían hasta que el caché de 15 minutos expire, y eso causa caída.",
+        "B": "Lee el secreto solo al iniciar y lo usa mientras corre. Una instancia en marcha nunca vería la contraseña nueva, así que fallaría tras la rotación.",
+        "D": "Funcionaría, pero fija una versión concreta y obliga a cambiar el código y desplegar en una ventana de mantenimiento, lo que genera trabajo y riesgo de caída."
+      },
       "referencias": [
         "c04-secret-rotation",
         "c04-secret-delivery"
@@ -2068,7 +2223,12 @@
         "A",
         "B"
       ],
-      "explicacion": "Para separar funciones, Cloud KMS se aprovisiona en su propio proyecto y ese proyecto no tiene propietario, de modo que nadie controla todo el material criptográfico. C lo coloca en el proyecto que usa las llaves. D y E dan administración a propietarios del proyecto que usa las llaves, y se pierde la separación.",
+      "explicacion": "Para separar funciones, Cloud KMS se aprovisiona en su propio proyecto y ese proyecto no tiene propietario, de modo que nadie controla todo el material criptográfico. Así quien usa las llaves no puede administrarlas.",
+      "descartes": {
+        "C": "Poner KMS en el proyecto donde se usan las llaves junta en un solo lugar a quien usa y a quien administra las llaves. Eso rompe la separación de funciones.",
+        "D": "Da la administración de las llaves al dueño del proyecto que las usa. Así la misma persona usa y administra las llaves, y se pierde la separación de funciones.",
+        "E": "Pone un propietario en el proyecto de KMS, y un propietario puede controlar todo el material criptográfico. La práctica recomendada es no asignar ninguno."
+      },
       "referencias": [
         "c04-kms-separation",
         "c04-secret-manager"
@@ -2088,7 +2248,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Web Security Scanner, antes Cloud Security Scanner, rastrea aplicaciones desplegadas y detecta XSS, contenido mixto y bibliotecas vulnerables. Cloud Armor, que aparece como Cloud Amor, filtra tráfico. Debugger y Error Reporting, antes de Stackdriver, ayudan con fallos en ejecución, no analizan vulnerabilidades.",
+      "explicacion": "Web Security Scanner, antes Cloud Security Scanner, rastrea aplicaciones desplegadas y detecta XSS, contenido mixto y bibliotecas vulnerables. Es el servicio que revisa vulnerabilidades en una aplicación de App Engine heredada.",
+      "descartes": {
+        "A": "Cloud Armor, que aparece como Cloud Amor, filtra y protege el tráfico de entrada. No rastrea la aplicación para encontrar binarios inseguros ni fallos de XSS.",
+        "B": "Stackdriver Debugger sirve para inspeccionar el código en ejecución y depurar. No analiza la aplicación en busca de vulnerabilidades de seguridad.",
+        "D": "Stackdriver Error Reporting agrupa y muestra los errores que ocurren en ejecución. No revisa si la aplicación es vulnerable a XSS ni si usa binarios inseguros."
+      },
       "referencias": [
         "c04-web-security-scanner"
       ],
@@ -2107,7 +2272,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Web Security Scanner rastrea la aplicación en ejecución y detecta XSS y bibliotecas con vulnerabilidades conocidas, también en GKE. Cloud Armor es un firewall de aplicaciones web. Debugger y Error Reporting analizan comportamiento y errores, no seguridad. Web Security Scanner es la opción que cubre esa revisión dentro de Security Command Center.",
+      "explicacion": "Web Security Scanner rastrea la aplicación en ejecución y detecta XSS y bibliotecas con vulnerabilidades conocidas, también en GKE. Es la herramienta pensada para revisar la seguridad de una aplicación que ya funciona y que heredaste sin conocerla.",
+      "descartes": {
+        "A": "Cloud Armor es un firewall de aplicaciones web que filtra tráfico. No rastrea la aplicación para detectar XSS ni bibliotecas con vulnerabilidades conocidas.",
+        "B": "Debugger inspecciona el comportamiento del código en ejecución. No analiza si la aplicación tiene vulnerabilidades de seguridad ni bibliotecas inseguras.",
+        "D": "Error Reporting reúne los errores que produce la aplicación. No explora vulnerabilidades como XSS ni revisa las bibliotecas conocidas por tener fallos."
+      },
       "referencias": [
         "c04-web-security-scanner"
       ],

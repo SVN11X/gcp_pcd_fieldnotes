@@ -383,17 +383,19 @@
           "titular": "Un pipeline compila la imagen pero [[olvida publicarla]], ¿qué pasa al desplegar?",
           "opciones": [
             {
-              "texto": "Cloud Run la toma directo del disco del build"
+              "texto": "Cloud Run la toma directo del disco del build",
+              "motivo": "El disco del build desaparece al terminar."
             },
             {
               "texto": "El despliegue falla porque no está en el registro",
               "correcta": true
             },
             {
-              "texto": "Cloud Build la publica solo aunque omitas images"
+              "texto": "Cloud Build la publica solo aunque omitas images",
+              "motivo": "Solo publica lo declarado con images."
             }
           ],
-          "explicacion": "Sin el campo images ni un paso de push, la imagen no llega a Artifact Registry y el despliegue falla.",
+          "explicacion": "Sin images ni push, la imagen no llega al registro y el despliegue falla.",
           "notas": "ESCENARIO: pide que predigan el error antes del clic. Primer clic marca la opción correcta y segundo clic muestra la explicación. Recalca que cada build desaparece al terminar si no guardas la imagen en el registro. DICCIONARIO: en cloudbuild.yaml, el campo images publica las imágenes construidas hacia Artifact Registry al finalizar los pasos con éxito. Documentación: https://cloud.google.com/build/docs/build-config-file-schema"
         },
         {
@@ -628,13 +630,15 @@
               "correcta": true
             },
             {
-              "texto": "Subiendo el código fuente directo a Artifact Registry"
+              "texto": "Subiendo el código fuente directo a Artifact Registry",
+              "motivo": "Artifact Registry solo guarda imágenes ya hechas."
             },
             {
-              "texto": "Copiando un archivo zip dentro de una máquina virtual"
+              "texto": "Copiando un archivo zip dentro de una máquina virtual",
+              "motivo": "Una VM no crea contenedores desde un zip."
             }
           ],
-          "explicacion": "Los buildpacks detectan el lenguaje y arman la imagen solos. Artifact Registry solo guarda imágenes y una máquina virtual no crea contenedores.",
+          "explicacion": "Los buildpacks detectan el lenguaje y arman la imagen solos.",
           "notas": "ESCENARIO: pausa rápida para fijar la diferencia entre escribir la receta a mano (Dockerfile) y delegar la construcción automática (buildpacks). Primer clic revela la respuesta y segundo la explicación. DICCIONARIO: gcloud builds submit --pack y gcloud run deploy --source usan Google Cloud Buildpacks para detectar el lenguaje y empaquetar la imagen sin Dockerfile. Documentación: https://cloud.google.com/docs/buildpacks/overview"
         },
         {
@@ -820,17 +824,19 @@
           "titular": "[[Binary Authorization]] exige firma de pruebas, pero llega un arreglo [[urgente]] sin firma",
           "opciones": [
             {
-              "texto": "Desactivar la política en toda la organización"
+              "texto": "Desactivar la política en toda la organización",
+              "motivo": "Quita el control en todos los proyectos."
             },
             {
               "texto": "Desplegar con breakglass para dejar rastro auditado",
               "correcta": true
             },
             {
-              "texto": "Subir la imagen con etiqueta latest para evitar bloqueo"
+              "texto": "Subir la imagen con etiqueta latest para evitar bloqueo",
+              "motivo": "La etiqueta latest no evita la política."
             }
           ],
-          "explicacion": "Breakglass permite desplegar en emergencias dejando registro auditado. Desactivar la política expone al proyecto y latest no salta el control.",
+          "explicacion": "Breakglass despliega en emergencias y deja un registro auditado.",
           "notas": "ESCENARIO: conecta la lámina anterior con un caso real del examen. Pregunta qué hace un equipo regulado cuando hay un incidente crítico de seguridad antes de la ventana de cambio. DICCIONARIO: en Cloud Run se usa gcloud run deploy --breakglass. En GKE se anota el pod con alpha.image-policy.k8s.io/break-glass. Documentación: https://cloud.google.com/binary-authorization/docs/run/using-breakglass"
         }
       ]
@@ -1036,17 +1042,19 @@
           "titular": "Quieres medir carga real sin [[exponer]] respuestas nuevas a los [[usuarios]]",
           "opciones": [
             {
-              "texto": "Usar blue-green y cambiar todo el tráfico de golpe"
+              "texto": "Usar blue-green y cambiar todo el tráfico de golpe",
+              "motivo": "Manda todo el tráfico de golpe."
             },
             {
-              "texto": "Enviar 5 por ciento con canary y vigilar métricas"
+              "texto": "Enviar 5 por ciento con canary y vigilar métricas",
+              "motivo": "Expone usuarios reales a la versión nueva."
             },
             {
               "texto": "Usar mirroring para copiar tráfico sin servir respuestas",
               "correcta": true
             }
           ],
-          "explicacion": "El mirroring o prueba shadow duplica tráfico real hacia la versión nueva, pero los usuarios solo reciben respuestas de la versión estable.",
+          "explicacion": "El mirroring duplica tráfico real y los usuarios solo ven la versión estable.",
           "notas": "ESCENARIO: contraste clave antes de seguir con feature flags. Pide que recuerden la analogía de la heladería donde el cocinero prepara la receta nueva en secreto sin servirla. DICCIONARIO: también aparece en el examen como shadow test o traffic mirroring. A diferencia de canary y blue-green, ningún usuario final recibe respuestas de la nueva versión. Documentación: https://cloud.google.com/architecture/application-deployment-and-testing-strategies"
         },
         {
@@ -1223,7 +1231,12 @@
         "A",
         "D"
       ],
-      "explicacion": "El escenario pide construir una imagen y publicarla en Artifact Registry con Cloud Build. La opción D define el archivo cloudbuild.yaml con los pasos de build y push, y la opción A ejecuta gcloud builds submit para que Cloud Build lo lea. Las opciones B y C usan comandos de Cloud Run y de etiquetado de Container Registry, el servicio anterior que Artifact Registry reemplazó, y ninguno construye la imagen.",
+      "explicacion": "El escenario pide construir una imagen y publicarla en Artifact Registry con Cloud Build. El archivo cloudbuild.yaml correcto define los pasos de build y push, y gcloud builds submit ejecuta Cloud Build para que lo lea.",
+      "descartes": {
+        "B": "gcloud run deploy despliega una imagen ya construida en Cloud Run y no la construye, además de que el destino es GKE y no Cloud Run.",
+        "C": "gcloud container images add-tag solo pone otra etiqueta a una imagen que ya existe en el registro anterior, así que no construye ninguna imagen.",
+        "E": "Ese cloudbuild.yaml solo ejecuta gcloud app deploy, que despliega en App Engine. No construye ninguna imagen ni la sube al registro."
+      },
       "referencias": [
         "c06-build-config"
       ],
@@ -1241,7 +1254,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El último paso despliega una imagen que nunca llegó al registro. El pipeline solo construye y prueba, y Cloud Run necesita descargarla desde Artifact Registry, por eso falla. La solución es añadir un paso de push o el campo images. No se trata del nombre del servicio, de permitir invocaciones sin autenticar ni de las pruebas, que ya pasaron antes del despliegue.",
+      "explicacion": "El último paso despliega una imagen que nunca llegó al registro. El pipeline solo construye y prueba, y Cloud Run necesita descargarla desde Artifact Registry, por eso falla. La solución es añadir un paso de push o el campo images.",
+      "descartes": {
+        "A": "El nombre del servicio de Cloud Run no necesita coincidir con el nombre del contenedor, así que cambiarlo no resuelve que la imagen falte en el registro.",
+        "C": "Permitir invocaciones sin autenticar controla quién llama al servicio ya desplegado, y no explica que el paso de despliegue falle al no encontrar la imagen.",
+        "D": "Las pruebas unitarias ya pasaron antes del despliegue, así que no son la causa de que falle el último paso."
+      },
       "referencias": [
         "c06-build-config"
       ],
@@ -1259,7 +1277,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El requisito es una solución gestionada con mínima operación que construya y pruebe en cada commit. Cloud Build con un trigger lo hace sin servidores propios. Jenkins del Marketplace y una VM con una herramienta open source obligan a mantener máquinas y software. La opción con Pub/Sub y un servicio de App Engine añade piezas que tú debes programar. Cloud Source Repositories está cerrado a clientes nuevos, hoy se usan otros repositorios Git.",
+      "explicacion": "El requisito es una solución gestionada con mínima operación que construya y pruebe en cada commit. Cloud Build con un trigger lo hace sin servidores propios. Cloud Source Repositories está cerrado a clientes nuevos, y hoy se usan otros repositorios Git.",
+      "descartes": {
+        "B": "Jenkins del Marketplace obliga a mantener máquinas y software propios, así que no es una solución gestionada con mínima operación.",
+        "C": "Una VM con una herramienta open source obliga a mantener la máquina y el software, lo contrario de mínima operación.",
+        "D": "Mandar un mensaje a Pub/Sub para activar un servicio de App Engine añade piezas que tú debes programar y mantener."
+      },
       "referencias": [
         "c06-build-config",
         "c06-build-triggers"
@@ -1279,7 +1302,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Para recibir feedback rápido hay que automatizar la construcción y las pruebas en cuanto se etiqueta código. Cloud Build lo hace de forma nativa con triggers por tag. Spinnaker es una herramienta de entrega, no el paso de build y prueba. Construir a partir de forks no refleja el flujo del equipo. Cloud Source Repositories, mencionado en la pregunta, ya no admite clientes nuevos, pero el razonamiento sigue igual con otro Git.",
+      "explicacion": "Para recibir feedback rápido hay que automatizar la construcción y las pruebas en cuanto se etiqueta código. Cloud Build lo hace de forma nativa con triggers por tag. Cloud Source Repositories ya no admite clientes nuevos, pero el razonamiento sigue igual con otro Git.",
+      "descartes": {
+        "A": "Spinnaker es una herramienta de entrega continua que hay que instalar y operar, y no es el paso de build y prueba que da feedback rápido.",
+        "C": "Spinnaker despliega imágenes en producción, y eso ocurre después. No detecta errores del código antes de llegar a producción, que es lo que se pide.",
+        "D": "Construir a partir de versiones bifurcadas, o forks, no refleja el flujo del equipo, que etiqueta el código en su propio repositorio."
+      },
       "referencias": [
         "c06-build-triggers",
         "c06-build-config"
@@ -1299,7 +1327,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Se busca un pipeline gestionado y automático que se ejecute con cada commit, y lo más simple posible. Cloud Build con un trigger construye y despliega sin infraestructura propia. Un cron en estaciones de trabajo no reacciona a commits. Jenkins requiere operar un servidor. El despliegue continuo con buildpacks se configura a mano y, en este contexto, no es la solución estándar que la pregunta espera.",
+      "explicacion": "Se busca un pipeline gestionado y automático que se ejecute con cada commit, y lo más simple posible. Cloud Build con un trigger construye y despliega sin infraestructura propia y reacciona de inmediato a cada commit.",
+      "descartes": {
+        "A": "Un cron en estaciones de trabajo corre cada cierto tiempo, no al hacer un commit, y depende de máquinas personales en lugar de un servicio gestionado.",
+        "B": "Jenkins requiere instalar y operar un servidor propio, así que no es una solución totalmente gestionada ni la más simple.",
+        "C": "El despliegue continuo con buildpacks se configura a mano y, en este contexto, no es la solución estándar que la pregunta espera."
+      },
       "referencias": [
         "c06-build-triggers",
         "c06-dockerfile-buildpacks"
@@ -1318,7 +1351,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Ya tienes el archivo de Cloud Build que construye y ejecuta gcloud run deploy. Lo único que falta es dispararlo cuando alguien sube código, y un trigger por rama lo hace de forma nativa. Un trigger de Pub/Sub o un webhook añaden piezas que no hacen falta. Un cron cada 24 horas no despliega en cada cambio y retrasa la entrega, además de ser menos eficiente.",
+      "explicacion": "Ya tienes el archivo de Cloud Build que construye y ejecuta gcloud run deploy. Lo único que falta es dispararlo cuando alguien sube código, y un trigger por rama lo hace de forma nativa.",
+      "descartes": {
+        "A": "Un tema de Pub/Sub con su propio disparador añade piezas que no hacen falta, porque un trigger de repositorio ya reacciona a cada push.",
+        "C": "Un webhook añade una pieza que no hace falta, porque habría que llamar a su dirección con HTTP POST en lugar de reaccionar al push.",
+        "D": "Un cron cada 24 horas no despliega en cada cambio, retrasa la entrega y es menos eficiente que un trigger por push."
+      },
       "referencias": [
         "c06-build-triggers"
       ],
@@ -1336,7 +1374,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El historial de Cloud Build registra estado, duración y resultado de cada paso. Si compilas y ejecutas las pruebas unitarias y de integración en pasos separados, verás con claridad cuál falló. Meter las pruebas dentro del Dockerfile esconde el detalle en un solo paso. Un único paso o un pipeline aparte pierden esa visibilidad y complican el flujo.",
+      "explicacion": "El historial de Cloud Build registra estado, duración y resultado de cada paso. Si compilas y ejecutas las pruebas unitarias y de integración en pasos separados, verás con claridad cuál falló.",
+      "descartes": {
+        "A": "Meter las pruebas dentro del Dockerfile esconde el detalle en un solo paso, así que el historial no muestra qué etapa falló.",
+        "B": "Un único paso para todo pierde la visibilidad, porque el historial solo mostraría un paso fallido sin distinguir compilación de pruebas.",
+        "C": "Lanzar un pipeline de Cloud Build aparte complica el flujo y reparte el historial en dos builds, sin mostrar la etapa que falló."
+      },
       "referencias": [
         "c06-build-workspace",
         "c06-pipeline-tests"
@@ -1355,7 +1398,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Los pasos de un build comparten la carpeta /workspace, donde el código fuente queda montado. Un archivo escrito por un paso lo lee el siguiente directamente. Los metadatos de Compute Engine, un objeto en Cloud Storage o un servidor web con curl también funcionarían en teoría, pero añaden servicios, permisos y latencia sin necesidad.",
+      "explicacion": "Los pasos de un build comparten la carpeta /workspace, donde el código fuente queda montado. Un archivo escrito por un paso lo lee el siguiente directamente, sin servicios adicionales ni permisos extra.",
+      "descartes": {
+        "A": "Los metadatos de Compute Engine funcionarían en teoría, pero añaden un servicio, permisos y latencia sin necesidad para compartir un archivo entre pasos.",
+        "C": "Un objeto en Cloud Storage funcionaría, pero añade un servicio, permisos y latencia sin necesidad cuando /workspace ya se comparte entre pasos.",
+        "D": "Un servidor web con curl funcionaría, pero obliga a mantener otro servicio y añade permisos y latencia sin necesidad para compartir un archivo."
+      },
       "referencias": [
         "c06-build-workspace"
       ],
@@ -1374,7 +1422,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El paso personalizado revisa los archivos en /workspace y agrega el comentario si falta. Los pasos posteriores leen esa misma carpeta, así que ya ven los cambios sin necesidad de volver a confirmarlos en el repositorio. Subirlos al repositorio no es necesario para el siguiente paso y puede disparar otro build en bucle. Cloud Storage es una vía innecesaria para este caso.",
+      "explicacion": "El paso personalizado revisa los archivos en /workspace y agrega el comentario si falta. Los pasos posteriores leen esa misma carpeta, así que ya ven los cambios sin necesidad de volver a confirmarlos en el repositorio.",
+      "descartes": {
+        "A": "Subir los cambios al repositorio no es necesario para el siguiente paso y puede disparar otro build en bucle.",
+        "C": "Revisar archivos en un bucket de Cloud Storage es una vía innecesaria, porque el código ya está en /workspace y los pasos siguientes leen esa carpeta.",
+        "D": "Combina dos rodeos innecesarios, usar un bucket de Cloud Storage en vez de /workspace y confirmar los cambios en el repositorio, lo que puede repetir el build."
+      },
       "referencias": [
         "c06-build-workspace"
       ],
@@ -1393,7 +1446,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Para automatizar el proceso conviene añadir un paso en cloudbuild.yaml antes de la promoción que copie de forma recursiva el contenido del bucket de staging al de producción. Hacerlo a mano no se automatiza. Un script de arranque en el archivo de configuración de App Engine no sirve de forma fiable para mover datos entre buckets. Hoy el comando equivalente es gcloud storage cp.",
+      "explicacion": "Para automatizar el proceso conviene añadir un paso en cloudbuild.yaml antes de la promoción que copie de forma recursiva el contenido del bucket de staging al de producción. Hoy el comando equivalente es gcloud storage cp.",
+      "descartes": {
+        "A": "Hacerlo a mano no automatiza el proceso, y el enunciado pide automatizar siempre que sea posible.",
+        "B": "Un script de arranque en la configuración de App Engine no sirve de forma fiable para mover datos entre buckets de Cloud Storage.",
+        "D": "Usa la imagen de gcloud con cp -A, pero gcloud no tiene un comando cp suelto, y -A copia versiones de objetos, no carpetas completas."
+      },
       "referencias": [
         "c06-build-config",
         "c06-build-workspace"
@@ -1412,7 +1470,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Quieres liberar de forma automática solo ciertos commits de la rama principal. Un trigger por patrón de tag lo logra: se dispara cuando alguien etiqueta un commit con una versión. Un trigger por nombre de rama obliga a crear ramas nuevas. Un segundo repositorio duplica el código. Disparar a mano no es automático. Cloud Source Repositories está cerrado a clientes nuevos.",
+      "explicacion": "Quieres liberar de forma automática solo ciertos commits de la rama principal. Un trigger por patrón de tag lo logra, porque se dispara cuando alguien etiqueta un commit con una versión. Cloud Source Repositories está cerrado a clientes nuevos.",
+      "descartes": {
+        "A": "Disparar el build a mano no es automático, y el enunciado pide liberar los commits elegidos de forma automatizada.",
+        "C": "Un trigger por nombre de rama obliga a crear ramas nuevas para cada lanzamiento, en lugar de marcar con una etiqueta el commit concreto.",
+        "D": "Un segundo repositorio duplica el código y obliga a copiar los commits entre repositorios, lo que añade trabajo sin necesidad."
+      },
       "referencias": [
         "c06-build-triggers"
       ],
@@ -1431,7 +1494,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Las imágenes pueden subirse a mano o en emergencias, por lo que disparar desde el pipeline de CI no basta. Artifact Registry publica un mensaje en Pub/Sub cuando llega una imagen, y un trigger de Pub/Sub de Cloud Build inicia el pipeline de escaneo directamente. Añadir una Cloud Function es una pieza extra. Cloud Scheduler consulta por tiempo y no reacciona al evento.",
+      "explicacion": "Las imágenes pueden subirse a mano o en emergencias, por lo que disparar desde el pipeline de CI no basta. Artifact Registry publica un mensaje en Pub/Sub cuando llega una imagen, y un trigger de Pub/Sub de Cloud Build inicia el pipeline de escaneo directamente.",
+      "descartes": {
+        "B": "Enviar el mensaje desde el pipeline de CI no cubre las imágenes subidas a mano o en una emergencia, que no pasan por ese pipeline.",
+        "C": "Añadir una Cloud Function entre Pub/Sub y el escaneo es una pieza extra que programar y mantener, cuando Cloud Build ya acepta ese disparador.",
+        "D": "Cloud Scheduler consulta por tiempo y no reacciona al evento de una imagen nueva, así que el escaneo llegaría tarde y con más esfuerzo."
+      },
       "referencias": [
         "c06-build-triggers"
       ],
@@ -1450,7 +1518,12 @@
         "A",
         "C"
       ],
-      "explicacion": "Para acortar el build se suman dos mejoras oficiales. Una máquina con más vCPU acelera compilación y pruebas. El caché de capas con --cache-from reutiliza lo que no cambió. Alojar un registry propio en una VM añade operación sin acelerar. Cambiar a una imagen base mayor empeora el tamaño. Bajar el código desde Cloud Storage con gsutil agrega un paso innecesario.",
+      "explicacion": "Para acortar el build se suman dos mejoras oficiales. Una máquina con más vCPU acelera compilación y pruebas. El caché de capas con --cache-from reutiliza lo que no cambió entre ejecuciones.",
+      "descartes": {
+        "B": "Alojar un registro propio en una VM añade operación y no hace más rápido el build, que sigue construyendo las mismas capas.",
+        "D": "Cambiar a una imagen base mayor como ubuntu y reinstalar Python empeora el tamaño y alarga el build en vez de acortarlo.",
+        "E": "Bajar el código desde Cloud Storage con gsutil agrega un paso innecesario y no acelera la compilación ni las pruebas."
+      },
       "referencias": [
         "c06-build-speed"
       ],
@@ -1468,7 +1541,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La opción que reduce el tiempo sin romper el despliegue es añadir --cache-from al paso de build de Docker, porque permite reutilizar capas de imágenes previas. Quitar el push al registro haría que Cloud Run no encuentre la imagen. Un registry nuevo con private pools en una VPC y guardar artefactos en Cloud Storage añaden complejidad sin mejorar el tiempo de forma directa.",
+      "explicacion": "La opción que reduce el tiempo sin romper el despliegue es añadir --cache-from al paso de build de Docker, porque permite reutilizar capas de imágenes previas en lugar de reconstruirlas.",
+      "descartes": {
+        "A": "Quitar el push al registro haría que Cloud Run no encuentre la imagen al desplegar, así que el despliegue fallaría.",
+        "B": "Un registro nuevo con private pools en una VPC añade complejidad sin mejorar el tiempo de forma directa, y hay que operar más infraestructura.",
+        "C": "Guardar artefactos en un bucket de Cloud Storage de la misma región añade un paso y no reduce el tiempo de construcción."
+      },
       "referencias": [
         "c06-build-speed"
       ],
@@ -1486,7 +1564,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Cloud Build corre en máquinas efímeras que no guardan el caché entre ejecuciones. Con --cache-from indicas una imagen anterior de Artifact Registry de la que tomar capas, y se reconstruye solo lo que cambió. --squash junta capas y no acelera la reutilización. Un private pool aísla la red pero no acelera. Cloud CDN sirve contenido a usuarios y no acelera builds.",
+      "explicacion": "Cloud Build corre en máquinas efímeras que no guardan el caché entre ejecuciones. Con --cache-from indicas una imagen anterior de Artifact Registry de la que tomar capas, y se reconstruye solo lo que cambió.",
+      "descartes": {
+        "A": "--squash junta las capas nuevas en una sola, y eso no acelera la reutilización de capas repetidas entre los pasos del build.",
+        "B": "Un private pool aísla la red de la ejecución, pero no acelera el build ni reutiliza capas.",
+        "D": "Cloud CDN sirve contenido en caché a usuarios desde ubicaciones cercanas, y no acelera la construcción de imágenes dentro de Cloud Build."
+      },
       "referencias": [
         "c06-build-speed"
       ],
@@ -1504,7 +1587,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Hay dos requisitos: desplegar solo imágenes del pipeline y evitar la exfiltración de datos. Un private pool en la red de la organización, VPC Service Controls como perímetro y Binary Authorization en el clúster los cumplen. Usar el pool predeterminado deja los builds fuera de tu red. Cifrar con claves propias protege los datos en reposo, pero no frena la salida de datos ni impone qué imágenes se despliegan.",
+      "explicacion": "Hay dos requisitos: desplegar solo imágenes del pipeline y evitar la exfiltración de datos. Un private pool en la red de la organización, VPC Service Controls como perímetro y Binary Authorization en el clúster los cumplen.",
+      "descartes": {
+        "A": "El pool predeterminado deja los builds fuera de tu red, y un firewall no impone que solo se desplieguen las imágenes del pipeline.",
+        "C": "Cifrar con claves propias protege los datos en reposo, pero no frena la salida de datos ni impone qué imágenes se despliegan.",
+        "D": "El pool predeterminado deja los builds fuera de tu red y no hay perímetro que evite la exfiltración, aunque Binary Authorization sí limite imágenes."
+      },
       "referencias": [
         "c06-build-security",
         "c06-binary-authorization"
@@ -1524,7 +1612,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La organización no aprobó contenedores, así que se descartan Cloud Run y GKE. Con Cloud Build se genera una imagen de Compute Engine por cada build y se usa la misma en todos los entornos, lo que evita diferencias entre ellos y mantiene el costo bajo. Instalar con Web Deploy sobre la imagen más reciente del sistema cambia con el tiempo y rompe la consistencia.",
+      "explicacion": "La organización no aprobó contenedores, así que se descartan Cloud Run y GKE. Con Cloud Build se genera una imagen de Compute Engine por cada build y se usa la misma en todos los entornos, lo que evita diferencias entre ellos y mantiene el costo bajo.",
+      "descartes": {
+        "A": "Reescribir la aplicación y desplegarla en Cloud Run usa contenedores, que la organización todavía no aprobó, además de exigir reescribir el código.",
+        "C": "Instalar con Web Deploy sobre la imagen más reciente del sistema cambia con el tiempo y rompe la consistencia entre entornos.",
+        "D": "Desplegar en un clúster de GKE usa contenedores, que la organización todavía no aprobó, así que el enunciado lo excluye."
+      },
       "referencias": [
         "c06-containers-vs-vms"
       ],
@@ -1543,7 +1636,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Un proyecto de operaciones aloja el registro y la cuenta de servicio de Cloud Build de cada proyecto recibe permiso de escritura sobre él. Así las imágenes quedan centralizadas con IAM nativo. Un registro por proyecto no centraliza. Una cuenta de servicio por equipo complica los permisos. Un Docker Registry open source con usuario y contraseña en una VM exige operarlo. Container Registry hoy es Artifact Registry.",
+      "explicacion": "Un proyecto de operaciones aloja el registro y la cuenta de servicio de Cloud Build de cada proyecto recibe permiso de escritura sobre él. Así las imágenes quedan centralizadas con IAM nativo. Container Registry hoy es Artifact Registry.",
+      "descartes": {
+        "A": "Un registro por proyecto de equipo no centraliza las imágenes, y el equipo de operaciones tendría que gestionar el acceso a muchos registros.",
+        "C": "Una cuenta de servicio por equipo complica los permisos, y guardar su llave en el repositorio de código es una mala práctica de seguridad.",
+        "D": "Un Docker Registry open source en una VM exige operarlo, y guardar usuario y contraseña en el repositorio de código es inseguro."
+      },
       "referencias": [
         "c06-artifact-registry",
         "c06-build-security"
@@ -1562,7 +1660,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El digest es un hash del contenido de la imagen, por lo que identifica de forma única e inmutable un manifiesto concreto. Con él, Desarrollo, Pruebas y Producción ejecutan exactamente lo mismo. Un tag como latest o una versión semántica puede reasignarse a otro contenido, y un nombre único no impide que el contenido cambie.",
+      "explicacion": "El digest es un hash del contenido de la imagen, por lo que identifica de forma única e inmutable un manifiesto concreto. Con él, Desarrollo, Pruebas y Producción ejecutan exactamente lo mismo.",
+      "descartes": {
+        "A": "El tag latest puede reasignarse a otra imagen en cualquier momento, así que cada entorno podría terminar con contenido distinto.",
+        "B": "Un nombre único no impide que el contenido cambie, porque una imagen con ese nombre puede reconstruirse con otro contenido.",
+        "D": "Un tag de versión semántica también puede reasignarse a otro contenido, así que no garantiza la misma imagen en todos los entornos."
+      },
       "referencias": [
         "c06-tags-digests"
       ],
@@ -1581,7 +1684,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El tag latest se sobrescribe en cada build, por eso el rollback fue difícil. Construir una imagen por versión y etiquetarla con su número deja cada versión disponible en el registro. Reconstruir por entorno genera imágenes distintas. Helm gestiona manifiestos pero no resuelve el tag. Un repositorio por versión es excesivo y poco eficiente.",
+      "explicacion": "El tag latest se sobrescribe en cada build, por eso el rollback fue difícil. Construir una imagen por versión y etiquetarla con su número deja cada versión disponible en el registro para volver atrás.",
+      "descartes": {
+        "A": "Reconstruir la imagen por entorno genera imágenes distintas con un tag que sigue cambiando, así que no conserva versiones para un rollback.",
+        "C": "Helm gestiona los manifiestos de despliegue, pero no resuelve que el tag latest se sobrescriba y se pierdan versiones de la imagen.",
+        "D": "Un repositorio separado por versión es excesivo y poco eficiente, cuando bastaba etiquetar cada imagen con su número de versión."
+      },
       "referencias": [
         "c06-tags-digests"
       ],
@@ -1600,7 +1708,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Cloud Build genera una procedencia verificable que cumple SLSA nivel 3 para imágenes guardadas en Artifact Registry, y Binary Authorization puede exigirla en Cloud Run. La fuente marcaba que lo hace Cloud Deploy, pero su documentación no lo indica. Construir en local no ofrece garantías. Cloud Scheduler no entrega ni protege la cadena de suministro y no sustituye un pipeline con política de despliegue.",
+      "explicacion": "Cloud Build genera una procedencia verificable que cumple SLSA nivel 3 para imágenes guardadas en Artifact Registry, y Binary Authorization puede exigirla en Cloud Run. Construir ahí la imagen es lo que da esa garantía.",
+      "descartes": {
+        "A": "Construir imágenes en local no ofrece garantías de procedencia, porque nadie puede verificar cómo se construyó la imagen en cada equipo.",
+        "C": "Cloud Deploy automatiza la entrega entre entornos, pero la procedencia verificable de la imagen la genera Cloud Build al construirla.",
+        "D": "Cloud Scheduler no entrega ni protege la cadena de suministro, y no sustituye un pipeline con política de despliegue ni genera procedencia."
+      },
       "referencias": [
         "c06-supply-chain"
       ],
@@ -1618,7 +1731,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Cloud Build construye las imágenes, Artifact Registry las guarda y Binary Authorization permite desplegar en GKE solo las que cumplen la política. Cloud Storage no es un registro de contenedores. Cloud Armor protege tráfico web y no controla qué imágenes entran al clúster. Cloud Deploy automatiza la entrega pero por sí solo no verifica el origen de las imágenes.",
+      "explicacion": "Cloud Build construye las imágenes, Artifact Registry las guarda y Binary Authorization permite desplegar en GKE solo las que cumplen la política, así que solo llegan al clúster las imágenes del pipeline.",
+      "descartes": {
+        "A": "Cloud Storage no es un registro de contenedores, así que no guarda las imágenes en el formato que GKE necesita descargar.",
+        "B": "Cloud Storage no es un registro de contenedores y Cloud Armor protege tráfico web, sin controlar qué imágenes entran al clúster.",
+        "C": "Cloud Armor protege tráfico web y no controla qué imágenes entran al clúster, y Cloud Deploy por sí solo no verifica el origen de las imágenes."
+      },
       "referencias": [
         "c06-pipeline-architecture",
         "c06-binary-authorization"
@@ -1637,7 +1755,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Con Binary Authorization ya activo en los clústeres falta crear un attestor y una política, y firmar una atestación cuando pasan las pruebas. Kritis Signer es la herramienta documentada para crearla desde Cloud Build. Voucher es un proyecto aparte que no necesitas. Los Pod Security Standards limitan permisos de pods y no verifican el origen de una imagen. La opción D es parecida pero menos precisa.",
+      "explicacion": "Con Binary Authorization ya activo en los clústeres falta crear un attestor y una política, y firmar una atestación cuando pasan las pruebas. Kritis Signer es la herramienta documentada para crearla desde Cloud Build.",
+      "descartes": {
+        "B": "Voucher es un proyecto aparte que hay que desplegar y operar, y no hace falta cuando Cloud Build ya puede crear la atestación.",
+        "C": "Los Pod Security Standards limitan los permisos de los pods y no verifican el origen de una imagen, así que no aseguran que pasó las pruebas.",
+        "D": "Es parecida, pero menos precisa. No nombra a Kritis Signer, la herramienta documentada para crear la atestación desde Cloud Build."
+      },
       "referencias": [
         "c06-binary-authorization"
       ],
@@ -1655,7 +1778,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Binary Authorization verifica atestaciones antes de admitir una imagen. Debes crear un attestor y una política y, en un paso de Cloud Build, generar la atestación cuando pasan las pruebas de regresión. Un escaneo de vulnerabilidades no demuestra que las pruebas pasaron. Voucher no es lo habitual y los Pod Security Standards no verifican la firma de la imagen.",
+      "explicacion": "Binary Authorization verifica atestaciones antes de admitir una imagen. Debes crear un attestor y una política y, en un paso de Cloud Build, generar la atestación cuando pasan las pruebas de regresión.",
+      "descartes": {
+        "A": "Voucher no es lo habitual, porque obliga a desplegar y operar componentes aparte cuando Cloud Build puede generar la atestación.",
+        "B": "Un escaneo de vulnerabilidades no demuestra que las pruebas de regresión pasaron, así que esa atestación no cumple lo que se exige.",
+        "D": "Los Pod Security Standards no verifican la firma de la imagen, así que no aseguran que solo se despliegan las imágenes que pasaron las pruebas."
+      },
       "referencias": [
         "c06-binary-authorization"
       ],
@@ -1674,7 +1802,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La firma de la atestación debe usar una clave almacenada en Cloud KMS, no un secreto de Kubernetes. La política se configura en el proyecto de producción, donde se despliega, con una regla específica del clúster. Una regla por defecto en el proyecto de UAT no protege producción. Por eso solo la opción D combina clave en Cloud KMS y política en producción.",
+      "explicacion": "La firma de la atestación debe usar una clave almacenada en Cloud KMS, no un secreto de Kubernetes. La política se configura en el proyecto de producción, donde se despliega, con una regla específica del clúster.",
+      "descartes": {
+        "A": "Combina una clave en un secreto de Kubernetes, que es menos seguro que Cloud KMS, con una regla en el proyecto de UAT, que no protege producción.",
+        "B": "La política está bien en producción, pero firmar con una clave guardada como secreto de Kubernetes es menos seguro que usar Cloud KMS.",
+        "C": "Una regla por defecto en el proyecto de UAT no protege producción, que es donde se quiere permitir solo las imágenes que superaron UAT."
+      },
       "referencias": [
         "c06-binary-authorization"
       ],
@@ -1693,7 +1826,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Activa Binary Authorization en el servicio de Cloud Run, crea una atestación cuando la imagen pasa todas las pruebas y exige atestaciones en la política. Así el control es automático y de baja operación. Probar una revisión con tag a mano requiere intervención. Crear un clúster de GKE añade infraestructura. Configurar solo la procedencia del build registra información, pero no bloquea imágenes sin verificar.",
+      "explicacion": "Activa Binary Authorization en el servicio de Cloud Run, crea una atestación cuando la imagen pasa todas las pruebas y exige atestaciones en la política. Así el control es automático y de baja operación.",
+      "descartes": {
+        "A": "Probar una revisión con tag a mano requiere intervención de una persona, así que no es automático ni de baja operación.",
+        "C": "Crear un clúster de GKE añade infraestructura que operar, cuando el despliegue ya es en Cloud Run y se pide minimizar la operación.",
+        "D": "Configurar solo la procedencia del build registra información, pero no bloquea el despliegue de imágenes que no pasaron las pruebas."
+      },
       "referencias": [
         "c06-binary-authorization"
       ],
@@ -1711,7 +1849,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Binary Authorization aplica una política que solo admite imágenes firmadas con una clave de confianza, y eso controla lo que llega a producción. Cloud Armor protege el tráfico de entrada, no valida imágenes. Artifact Analysis escanea vulnerabilidades, pero cifrar la imagen con Cloud KMS no es un control de despliegue. Secret Manager guarda secretos, no imágenes.",
+      "explicacion": "Binary Authorization aplica una política que solo admite imágenes firmadas con una clave de confianza, y eso controla lo que llega a producción, así que solo se despliegan imágenes seguras y verificadas.",
+      "descartes": {
+        "A": "Cloud Armor protege el tráfico de entrada del servicio contra ataques, pero no valida las imágenes de contenedor que se despliegan.",
+        "B": "Artifact Analysis escanea vulnerabilidades, pero cifrar la imagen con Cloud KMS no es un control de despliegue, porque no impide desplegar imágenes inseguras.",
+        "C": "Secret Manager guarda secretos como contraseñas y claves, no imágenes de contenedor, y no controla qué se despliega."
+      },
       "referencias": [
         "c06-binary-authorization",
         "c06-supply-chain"
@@ -1731,7 +1874,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Binary Authorization permite reglas por clúster en clusterAdmissionRules, de modo que producción exija atestaciones y desarrollo sea más flexible. Eximir imágenes fuera de producción no define confianza. Escanear y etiquetar como no confiable no impide que se despliegue. Una Cloud Function que filtre lo que se almacena no controla qué se ejecuta en el clúster.",
+      "explicacion": "Binary Authorization permite reglas por clúster en clusterAdmissionRules, de modo que producción exija atestaciones y desarrollo sea más flexible, siguiendo la práctica recomendada por Google para controlar qué imágenes entran.",
+      "descartes": {
+        "B": "Eximir imágenes que no van al clúster de producción no define qué imágenes son de confianza dentro de ese clúster.",
+        "C": "Escanear y etiquetar como no confiable no impide que la imagen se despliegue, porque nada bloquea la admisión en el clúster.",
+        "D": "Una Cloud Function que filtre lo que se almacena en Artifact Registry no controla qué imágenes se ejecutan en el clúster de producción."
+      },
       "referencias": [
         "c06-binary-authorization"
       ],
@@ -1750,7 +1898,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El breakglass permite desplegar una imagen sin atestación en una emergencia y deja un registro auditable de la excepción. Añadir la imagen a los patrones exentos debilita la política para siempre. Cambiar la clave pública del attestor exige a un administrador y afecta a toda la organización. Desactivar la política en el nivel de organización elimina el control en todos los proyectos.",
+      "explicacion": "El breakglass permite desplegar una imagen sin atestación en una emergencia y deja un registro auditable de la excepción, que es lo que pide un arreglo urgente aprobado fuera de la ventana de cambio.",
+      "descartes": {
+        "A": "Añadir la imagen a los patrones exentos debilita la política de forma permanente, cuando solo se necesita una excepción puntual y auditable.",
+        "B": "Cambiar la clave pública del attestor exige a un administrador del proyecto y afecta a todas las aplicaciones de la organización.",
+        "C": "Desactivar la política en la organización elimina el control en todos los proyectos, algo desproporcionado para desplegar un solo arreglo."
+      },
       "referencias": [
         "c06-binary-authorization"
       ],
@@ -1769,7 +1922,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cloud Deploy publica mensajes en el tema clouddeploy-operations. Un trigger de Cloud Build suscrito a los mensajes SUCCEEDED ejecuta un paso que promueve la versión al siguiente destino. El tema cloud-builds informa del estado de los builds y no del despliegue. Una Cloud Function es una pieza adicional que no hace falta. El builder gke-deploy no promueve entre destinos.",
+      "explicacion": "Cloud Deploy publica mensajes en el tema clouddeploy-operations. Un trigger de Cloud Build suscrito a los mensajes SUCCEEDED ejecuta un paso que promueve la versión al siguiente destino, sin código adicional.",
+      "descartes": {
+        "B": "El tema cloud-builds informa del estado de los builds y no del despliegue de Cloud Deploy, y la Cloud Function es una pieza adicional.",
+        "C": "Sí escucha el tema correcto, pero una Cloud Function es una pieza adicional que programar y mantener cuando un trigger de Cloud Build basta.",
+        "D": "El builder gke-deploy no promueve entre destinos de Cloud Deploy, y el tema cloud-builds no informa del despliegue en Dev."
+      },
       "referencias": [
         "c06-deploy-automation",
         "c06-cloud-deploy"
@@ -1788,7 +1946,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Blue-green mantiene dos entornos idénticos, cambia todo el tráfico a la versión nueva y deja la anterior desplegada para volver si hay un problema. Canary envía solo una parte del tráfico. Rolling reemplaza las instancias poco a poco. Recreate apaga la versión anterior antes de iniciar la nueva y no la conserva.",
+      "explicacion": "Blue-green mantiene dos entornos idénticos, cambia todo el tráfico a la versión nueva y deja la anterior desplegada para volver si hay un problema con la versión nueva, que es justo lo que se pide.",
+      "descartes": {
+        "B": "Canary envía solo una parte del tráfico a la versión nueva, y el enunciado pide que todo el tráfico de producción vaya a ella.",
+        "C": "Rolling reemplaza las instancias poco a poco y no deja la versión anterior desplegada para volver a ella con facilidad.",
+        "D": "Recreate apaga la versión anterior antes de iniciar la nueva y no la conserva, así que no permite revertir."
+      },
       "referencias": [
         "c06-release-strategies",
         "c06-blue-green-vs-canary"
@@ -1807,7 +1970,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Con blue-green tienes dos entornos y cambias el tráfico de uno al otro, así que volver es redirigir hacia el anterior sin redesplegar. Rolling reemplaza instancias de forma gradual y revertir lleva tiempo. Canary y A/B testing sirven para probar con parte de los usuarios, no para una reversión inmediata de toda la versión.",
+      "explicacion": "Con blue-green tienes dos entornos y cambias el tráfico de uno al otro, así que volver es redirigir hacia el anterior sin redesplegar nada, y la reversión es inmediata para todos los usuarios.",
+      "descartes": {
+        "A": "Rolling reemplaza las instancias de forma gradual, así que revertir lleva tiempo y no es una reversión inmediata.",
+        "B": "A/B testing sirve para probar con parte de los usuarios, no para una reversión inmediata de toda la versión.",
+        "D": "Canary sirve para probar con parte de los usuarios, no para una reversión inmediata de toda la versión."
+      },
       "referencias": [
         "c06-release-strategies",
         "c06-blue-green-vs-canary"
@@ -1826,7 +1994,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Canary envía un porcentaje pequeño del tráfico a la versión nueva, así los problemas que solo surgen con usuarios reales afectan a pocos. Blue-green cambia todo el tráfico de golpe. Rolling expone cada vez más instancias y revertir es más lento. Recreate apaga todo y reinicia, con corte para todos.",
+      "explicacion": "Canary envía un porcentaje pequeño del tráfico a la versión nueva, así los problemas que solo surgen con usuarios reales afectan a pocos y se pueden detener a tiempo antes de llegar al resto.",
+      "descartes": {
+        "A": "Blue-green cambia todo el tráfico de golpe, así que un fallo de producción afectaría a todos los usuarios a la vez.",
+        "C": "Rolling expone cada vez más instancias y revertir es más lento, así que el fallo llega a más usuarios antes de detectarse.",
+        "D": "Recreate apaga todo y reinicia, con un corte para todos los usuarios, así que no reduce el número de usuarios afectados."
+      },
       "referencias": [
         "c06-blue-green-vs-canary"
       ],
@@ -1845,7 +2018,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Sin prueba de carga previa, canary con un pipeline de entrega automatizado y Cloud Monitoring permite subir el tráfico gradualmente según las métricas de rendimiento. Ajustar un balanceador a mano no es un despliegue automatizado. Blue-green lanza todo de golpe sin validación gradual. Rolling con kubectl reemplaza instancias y detecta el problema cuando ya llegó a muchos usuarios.",
+      "explicacion": "Sin prueba de carga previa, canary con un pipeline de entrega automatizado y Cloud Monitoring permite subir el tráfico gradualmente según las métricas de rendimiento, y detener el despliegue si algo falla.",
+      "descartes": {
+        "A": "Ajustar un balanceador a mano para subir el tráfico no es un despliegue automatizado, y el enunciado exige que el despliegue sea automatizado.",
+        "C": "Blue-green lanza todo el tráfico de golpe a la versión nueva, sin validación gradual, así que un problema de rendimiento afectaría a todos.",
+        "D": "Rolling con kubectl reemplaza instancias y detecta el problema cuando ya llegó a muchos usuarios, y el rollback es manual, no automatizado."
+      },
       "referencias": [
         "c06-blue-green-vs-canary"
       ],
@@ -1864,7 +2042,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La prueba shadow duplica el tráfico real hacia la versión nueva sin que los usuarios reciban sus respuestas. Así hay cero corte, pruebas automatizadas antes del lanzamiento y retirada rápida si falla. Las pruebas A/B y canary exponen a usuarios reales a la versión nueva, y una canary por Spinnaker o por Cloud Build tampoco cumple el requisito de probar antes de exponer a nadie.",
+      "explicacion": "La prueba shadow duplica el tráfico real hacia la versión nueva sin que los usuarios reciban sus respuestas. Así hay cero corte, pruebas automatizadas antes del lanzamiento y retirada rápida si falla.",
+      "descartes": {
+        "A": "Una prueba A/B expone a usuarios reales a la versión nueva, así que no cumple el requisito de probar antes de exponer a nadie.",
+        "B": "Una canary expone a una parte de los usuarios reales a la versión nueva, así que no prueba antes de exponer a nadie.",
+        "C": "Una canary lanzada con Cloud Build también expone a una parte de los usuarios reales a la versión nueva, y no prueba antes de exponer a nadie."
+      },
       "referencias": [
         "c06-traffic-splitting",
         "c06-release-strategies"
@@ -1883,7 +2066,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Para validar el rendimiento con todo el tráfico de producción antes del lanzamiento sirve duplicar el tráfico real hacia la versión nueva, sin afectar a los usuarios. Canary y rolling solo exponen una fracción del tráfico. Blue-green cambia todo el tráfico de golpe y no mide antes del lanzamiento. La opción correcta combina A/B testing con traffic mirroring.",
+      "explicacion": "Para validar el rendimiento con todo el tráfico de producción antes del lanzamiento sirve duplicar el tráfico real hacia la versión nueva, sin afectar a los usuarios. Eso lo da A/B testing con traffic mirroring.",
+      "descartes": {
+        "A": "Canary solo expone una fracción del tráfico a la versión nueva, así que no prueba con la carga completa de producción antes del lanzamiento.",
+        "B": "Blue-green cambia todo el tráfico de golpe en el lanzamiento y no mide con carga real antes de lanzar.",
+        "C": "Rolling solo expone una fracción del tráfico en cada paso, así que no prueba con la carga completa de producción antes del lanzamiento."
+      },
       "referencias": [
         "c06-traffic-splitting"
       ],
@@ -1901,7 +2089,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "App Engine permite desplegar varias versiones de un servicio y repartir un porcentaje del tráfico a cada una, ideal para probar tres diseños. Tres servicios separados no dividen el tráfico entrante. Cloud Functions no tiene este reparto proporcional entre versiones de forma nativa, así que tendrías que añadir infraestructura adicional.",
+      "explicacion": "App Engine permite desplegar varias versiones de un servicio y repartir un porcentaje del tráfico a cada una, ideal para probar tres diseños distintos y comparar cuál convierte más visitantes.",
+      "descartes": {
+        "B": "Tres servicios separados tienen cada uno su propia dirección y no dividen el tráfico entrante, así que no reparten visitantes entre los diseños.",
+        "C": "Cloud Functions no tiene este reparto proporcional entre versiones de forma nativa, así que habría que añadir infraestructura adicional para dividir el tráfico.",
+        "D": "Tres funciones separadas tienen cada una su propia dirección y no dividen el tráfico entrante, y habría que añadir infraestructura para repartirlo."
+      },
       "referencias": [
         "c06-traffic-splitting"
       ],
@@ -1920,7 +2113,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Es la misma pregunta en una variante que usa el nombre actual del balanceador, external Application Load Balancer. Para medir de forma aleatoria el efecto en ventas, se reparte el tráfico con pesos. Un flag en una instancia, el mirroring y el enrutamiento por encabezado no producen una asignación aleatoria visible para los usuarios.",
+      "explicacion": "Es la misma pregunta que otra anterior, ahora con el nombre actual del balanceador, external Application Load Balancer. Para medir de forma aleatoria el efecto en ventas, se reparte el tráfico con pesos entre las versiones.",
+      "descartes": {
+        "B": "Un flag en una sola instancia solo expone la función a los usuarios que lleguen a esa instancia, sin una asignación aleatoria.",
+        "C": "El mirroring duplica el tráfico hacia la versión nueva sin mostrarle los resultados a los usuarios, así que no mide el efecto en las ventas.",
+        "D": "El enrutamiento por encabezado HTTP elige la versión por una regla fija, no de forma aleatoria, así que no sirve para un A/B test."
+      },
       "referencias": [
         "c06-traffic-splitting"
       ],
@@ -1939,7 +2137,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El balanceador HTTP(S) externo puede enviar un porcentaje fijo del tráfico a cada versión de Cloud Run, y luego se analizan las ventas para ver si hay diferencia estadística. Redirigir todo al final no es una prueba. El mirroring no muestra el nuevo diseño a los usuarios. Un flag al 50 por ciento de usuarios también funciona en teoría pero la pregunta pide el diseño con el balanceador.",
+      "explicacion": "El balanceador HTTP(S) externo puede enviar un porcentaje fijo del tráfico a cada versión de Cloud Run, y luego se analizan las ventas para ver si hay una diferencia estadística entre los dos diseños.",
+      "descartes": {
+        "B": "Redirigir todo el tráfico al final no es una prueba comparativa, porque nunca hay dos grupos de usuarios al mismo tiempo.",
+        "C": "El mirroring no muestra el nuevo diseño a los usuarios, así que no puede medir si cambian las ventas.",
+        "D": "Un flag al 50 por ciento de usuarios también funciona en teoría, pero la pregunta pide diseñar el estudio con el balanceador."
+      },
       "referencias": [
         "c06-traffic-splitting"
       ],
@@ -1957,7 +2160,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Un feature flag decide por usuario o cliente quién ve la función, sin importar qué revisión atienda la solicitud. Dividir tráfico por porcentaje no distingue clientes registrados. Blue-green cambia todo el tráfico y la afinidad de sesión solo mantiene a un usuario en la misma instancia, no elige quién ve qué.",
+      "explicacion": "Un feature flag decide por usuario o cliente quién ve la función, sin importar qué revisión atienda la solicitud, así que solo los clientes registrados reciben la mejora antes del lanzamiento general.",
+      "descartes": {
+        "A": "Dividir tráfico por porcentaje no distingue a los clientes registrados, así que la mejora llegaría a clientes elegidos al azar.",
+        "B": "Blue-green cambia todo el tráfico a la versión nueva, así que todos los clientes recibirían la mejora y no solo los registrados.",
+        "D": "La afinidad de sesión solo mantiene a un usuario en la misma instancia, y no elige qué clientes ven la mejora."
+      },
       "referencias": [
         "c06-feature-flags"
       ],
@@ -1976,7 +2184,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Con un feature flag se despliega el código apagado y se activa bajo demanda para más usuarios cuando el servicio externo funciona, y se apaga al instante si falla. A/B, blue-green y rolling cambian la versión desplegada pero no controlan la dependencia externa, y revertir implicaría redesplegar.",
+      "explicacion": "Con un feature flag se despliega el código apagado y se activa bajo demanda para más usuarios cuando el servicio externo funciona, y se apaga al instante si falla, sin redesplegar.",
+      "descartes": {
+        "A": "A/B cambia la versión desplegada pero no controla la dependencia externa, y revertir implicaría redesplegar la aplicación.",
+        "B": "Blue-green hacia todos los usuarios expone a todos a la dependencia poco confiable, y revertir implicaría cambiar de entorno.",
+        "D": "Rolling cambia la versión desplegada pero no controla la dependencia externa, y revertir implicaría redesplegar la aplicación."
+      },
       "referencias": [
         "c06-feature-flags"
       ],
@@ -1995,7 +2208,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cloud Build ejecuta scripts de Terraform que crean un proyecto nuevo con su propia instancia de Cloud Run. Eso aporta aislamiento total y automatización declarativa con poco esfuerzo. Usar gcloud también automatiza, pero requiere más código. Una revisión nueva en el proyecto existente con traffic splitting no aísla del entorno de producción.",
+      "explicacion": "Cloud Build ejecuta scripts de Terraform que crean un proyecto nuevo con su propia instancia de Cloud Run. Eso aporta aislamiento total y automatización declarativa, con poco esfuerzo y listo para ejecutar pruebas.",
+      "descartes": {
+        "B": "Una revisión nueva en el proyecto existente con traffic splitting no aísla el entorno de pruebas del de producción.",
+        "C": "gcloud también automatiza, pero requiere más código que mantener que un script declarativo de Terraform, y se pide el menor esfuerzo.",
+        "D": "Una revisión nueva en el proyecto existente con traffic splitting no aísla el entorno de pruebas del de producción, aunque use gcloud."
+      },
       "referencias": [
         "c06-ephemeral-environments"
       ],
@@ -2013,7 +2231,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Cada build crea su propia instancia de Cloud Spanner, carga los datos y la elimina al terminar, así los commits concurrentes no se interfieren. Un proyecto nuevo por build es excesivo. Una instancia compartida con restauración de datos choca con las ejecuciones simultáneas. El emulador no reproduce el rendimiento de producción.",
+      "explicacion": "Cada build crea su propia instancia de Cloud Spanner, carga los datos y la elimina al terminar, así los commits concurrentes no se interfieren entre sí y se mide el rendimiento real.",
+      "descartes": {
+        "A": "Crear un proyecto nuevo con nombre aleatorio por build es excesivo, cuando una instancia propia de Spanner por build ya aísla las pruebas.",
+        "C": "Una instancia compartida con restauración de datos choca cuando hay ejecuciones simultáneas, porque los commits concurrentes se interfieren.",
+        "D": "El emulador de Spanner no reproduce el rendimiento de producción, así que no sirve para detectar regresiones de rendimiento."
+      },
       "referencias": [
         "c06-ephemeral-environments",
         "c06-pipeline-tests"

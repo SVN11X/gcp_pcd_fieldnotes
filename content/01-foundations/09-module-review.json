@@ -8,10 +8,6 @@
     {
       "termino": "VPC Service Controls / VPC-SC",
       "definicion": "Perímetro que impide sacar datos de servicios de Google fuera de una zona permitida."
-    },
-    {
-      "termino": "Error Reporting",
-      "definicion": "Agrupa errores de la aplicación leídos desde los logs."
     }
   ],
   "bloques": [
@@ -167,17 +163,19 @@
           "consigna": "Aplica el método de cuatro pasos antes de avanzar.",
           "opciones": [
             {
-              "texto": "VMs en grupo administrado con tabla de claves"
+              "texto": "VMs en grupo administrado con tabla de claves",
+              "motivo": "Las VMs cobran paradas, y la tabla es insegura."
             },
             {
               "texto": "Cloud Run con IAP y rol httpsResourceAccessor",
               "correcta": true
             },
             {
-              "texto": "Cloud Run con IAP y rol tunnelResourceAccessor"
+              "texto": "Cloud Run con IAP y rol tunnelResourceAccessor",
+              "motivo": "tunnelResourceAccessor abre túneles, no aplicaciones web."
             }
           ],
-          "explicacion": "Cloud Run escala a cero e IAP valida con Google Workspace usando httpsResourceAccessor. Las VMs cobran paradas y tunnelResourceAccessor abre túneles.",
+          "explicacion": "Cloud Run escala a cero e IAP valida con Workspace usando httpsResourceAccessor.",
           "notas": "ESCENARIO: pide responder en voz alta aplicando el orden del método antes de hacer clic. Clic 1 marca la alternativa correcta y clic 2 muestra por qué caen las otras dos. Una app interna con Workspace funciona como una oficina con credencial corporativa en la entrada: no fabricas llaves propias ni pagas por luces encendidas de noche. DICCIONARIO: en preguntas mixtas basta que una pieza falle (como el rol tunnelResourceAccessor en vez de httpsResourceAccessor o pagar VMs ociosas) para descartar toda la opción. Documentación: https://cloud.google.com/iap/docs/concepts-overview"
         }
       ]
@@ -334,7 +332,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Pide escalar solo y minimizar costo con días sin tráfico. [[Cloud Run]] escala a cero y Firestore se cobra por uso, así que sin tráfico casi no hay gasto. App Engine flexible mantiene al menos una instancia, Cloud SQL tiene una instancia siempre encendida y un grupo de VMs cobra aunque esté ocioso.",
+      "explicacion": "Pide escalar solo y minimizar el costo con días sin tráfico. [[Cloud Run]] escala a cero y Firestore se cobra por uso, así que sin visitas casi no hay gasto. Es la única combinación donde ninguna pieza cobra mientras está ociosa.",
+      "descartes": {
+        "B": "App Engine flexible mantiene siempre al menos una instancia encendida, así que cobra incluso los días sin tráfico y no cumple con minimizar el costo.",
+        "C": "App Engine estándar sí escala a cero, pero Cloud SQL es una instancia siempre encendida que se cobra aunque nadie use la aplicación esos días.",
+        "D": "Un grupo de máquinas virtuales con autoescalado mantiene máquinas ociosas y cobra por ellas aunque no haya tráfico, así que no minimiza el costo."
+      },
       "referencias": [
         "c09-serverless-stack",
         "c09-method"
@@ -353,7 +356,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Tráfico de día, nada de noche, mínimo costo y esfuerzo: Cloud Run escala a cero de noche. Si el código escribe en la salida de error estándar, Cloud Logging lo recibe y [[Error Reporting]] lo agrupa sin más configuración. Un bucket no alimenta Error Reporting y GKE Autopilot suma operación de clúster.",
+      "explicacion": "Hay tráfico de día, nada de noche, y se pide mínimo costo y esfuerzo. [[Cloud Run]] escala a cero de noche. Si el código escribe en la salida de error estándar, Cloud Logging lo recibe y [[Error Reporting]] lo agrupa sin más configuración.",
+      "descartes": {
+        "B": "Enviar errores a un bucket de Cloud Storage no alimenta Error Reporting, que lee de Cloud Logging, así que los errores no aparecerían agrupados allí.",
+        "C": "Funcionaría para los errores, pero GKE Autopilot suma la operación de un clúster y no escala a cero de noche, lo contrario de minimizar costo y esfuerzo.",
+        "D": "Combina dos fallos: un clúster que añade operación y costo, y un bucket que no alimenta Error Reporting, así que los errores no se verían."
+      },
       "referencias": [
         "c09-serverless-stack"
       ],
@@ -371,7 +379,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Es la misma situación que la pregunta anterior con otras palabras. Un contenedor construido con Cloud Build contiene el binario C++ y sus bibliotecas, y [[Cloud Run]] lo ejecuta sin administrar nada. Cloud Run functions está pensado para lenguajes soportados y código corto, y GKE Standard o una VM requieren mantener la infraestructura.",
+      "explicacion": "Se pide desplegar un contenedor C++ con bibliotecas propias sin mantener infraestructura. Cloud Build construye la imagen con el binario y sus bibliotecas, y [[Cloud Run]] la ejecuta sin administrar servidores ni clústeres.",
+      "descartes": {
+        "A": "Cloud Run functions está pensado para código corto en lenguajes soportados, y aquí hay un servicio C++ con bibliotecas propias que exige su propio contenedor.",
+        "C": "Funcionaría, pero GKE Standard obliga a administrar nodos y el clúster, justo lo contrario de minimizar el mantenimiento de la infraestructura que pide el enunciado.",
+        "D": "Una máquina virtual con Container-Optimized OS también corre el contenedor, pero hay que parchearla y operarla, así que no minimiza el mantenimiento de la infraestructura."
+      },
       "referencias": [
         "c09-serverless-stack"
       ],
@@ -390,7 +403,12 @@
         "B",
         "D"
       ],
-      "explicacion": "Pide autenticar usuarios de Workspace y minimizar la administración. Cloud Run quita servidores e [[IAP]] valida la identidad de Google antes de llegar a la app. El rol que abre aplicaciones web es roles/iap.httpsResourceAccessor. tunnelResourceAccessor sirve para túneles a máquinas, una VM suma operación y una tabla de contraseñas propia es inseguro y laborioso.",
+      "explicacion": "Pide autenticar usuarios de Workspace y minimizar la administración. Cloud Run quita servidores e [[IAP]] valida la identidad de Google antes de llegar a la app. Para aplicaciones web el rol correcto es roles/iap.httpsResourceAccessor.",
+      "descartes": {
+        "A": "Una máquina virtual con servidor web y VPC obliga a administrar el sistema operativo y el servidor, lo contrario de minimizar el esfuerzo de infraestructura.",
+        "C": "Una tabla propia de contraseñas obliga a construir y proteger la autenticación a mano, es insegura y laboriosa, y no aprovecha la identidad de Workspace.",
+        "E": "roles/iap.tunnelResourceAccessor sirve para abrir túneles hacia máquinas, no para abrir aplicaciones web, que usan el rol httpsResourceAccessor."
+      },
       "referencias": [
         "c09-internal-app"
       ],
@@ -408,7 +426,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Pide datos jerárquicos, sincronizar al volver la conexión y un backend que enriquece datos. [[Firestore]] en modo nativo trae sincronización sin conexión en sus bibliotecas móviles y roles/datastore.user permite leer y escribir. Cloud SQL y Bigtable no sincronizan en el móvil, y un rol viewer no deja escribir.",
+      "explicacion": "Pide datos jerárquicos, sincronización al volver la conexión y un backend que enriquece datos. [[Firestore]] en modo nativo trae sincronización sin conexión en sus bibliotecas móviles y roles/datastore.user permite leer y escribir.",
+      "descartes": {
+        "A": "Cloud SQL es una base relacional sin sincronización sin conexión para móviles ni estructura jerárquica nativa, así que no cubre lo que la aplicación necesita.",
+        "B": "Bigtable no sincroniza cambios desde el móvil, y el rol viewer solo permite leer, así que el backend no podría escribir los datos enriquecidos.",
+        "D": "El modo Datastore no incluye las bibliotecas móviles con sincronización sin conexión, y el rol viewer solo lee, así que el backend no podría enriquecer datos."
+      },
       "referencias": [
         "c09-mobile-offline"
       ],
@@ -426,7 +449,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El riesgo con datos personales es que salgan del entorno. IP privada para Cloud SQL y un perímetro de [[VPC Service Controls]] con la base y el bucket juntos impiden copiarlos afuera. Firewall y permisos solo controlan quién entra, y perímetros separados cortarían la comunicación entre ambos recursos.",
+      "explicacion": "El riesgo con datos personales es que salgan del entorno. IP privada para Cloud SQL y un perímetro de [[VPC Service Controls]] con la base y el bucket juntos impiden copiarlos afuera y permiten que se comuniquen entre sí.",
+      "descartes": {
+        "A": "Las reglas de firewall y los permisos solo controlan quién entra, no impiden que un acceso autorizado copie los datos fuera del entorno.",
+        "B": "El firewall limita quién llega a la base, y el acceso privado al bucket solo cambia la ruta de red, así que no frena la exfiltración de datos.",
+        "D": "Con la base y el bucket en perímetros distintos, la comunicación entre ambos recursos quedaría bloqueada, así que la aplicación dejaría de funcionar."
+      },
       "referencias": [
         "c09-pii-perimeter"
       ],
@@ -444,7 +472,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Pide infraestructura versionada y auditable, servicios administrados y ejecución serverless. Git con Terraform ejecutado por [[Cloud Build]] cumple las tres y despliega en funciones. Jenkins no es administrado por Google, los comandos gcloud manuales no quedan versionados y una VM de Compute Engine no es serverless.",
+      "explicacion": "Pide infraestructura versionada y auditable, servicios administrados y ejecución serverless. Guardar todo en Git y usar Terraform ejecutado por [[Cloud Build]] cumple las tres, y la aplicación se despliega en funciones, que no requieren servidores.",
+      "descartes": {
+        "B": "Jenkins desde Marketplace es una herramienta que hay que instalar y operar, no un servicio administrado por Google, y no cumple servicios administrados al máximo.",
+        "C": "Plantillas de Deployment Manager sí versionan, pero desplegar en una instancia de Compute Engine rompe el requisito de ejecutar en una plataforma serverless.",
+        "D": "Crear la infraestructura con comandos gcloud manuales no queda versionada ni auditable en Git, así que incumple el primer requisito del enunciado."
+      },
       "referencias": [
         "c09-iac-pipeline"
       ],
