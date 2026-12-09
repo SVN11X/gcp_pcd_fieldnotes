@@ -13,7 +13,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El 403 dice que quien escribe en el bucket del proyecto B no tiene permiso. A y B dan permisos a una persona, y D habilita una API que ya funciona. C es la única que da [[roles/storage.objectCreator]] sobre el bucket a una cuenta de servicio de la función, que es la idea correcta. El examen nombra el agente de Cloud Functions por su nombre de la época. Hoy el código corre con la cuenta de ejecución.",
+      "explicacion": "El 403 dice que quien escribe en el bucket del proyecto B no tiene permiso. C da [[roles/storage.objectCreator]] sobre el bucket a una cuenta de servicio de la función, que es la identidad que escribe. El examen nombra el agente de Cloud Functions por su nombre de la época. Hoy el código corre con la cuenta de ejecución.",
+      "descartes": {
+        "A": "Da el permiso a tu cuenta de usuario, pero quien escribe en el bucket es la función con su cuenta de servicio. El 403 seguiría igual.",
+        "B": "El rol serviceAccountUser deja a tu usuario actuar como la cuenta, pero no le da a la cuenta ningún permiso sobre el bucket que causa el 403.",
+        "D": "El 403 es un fallo de permiso y no de una API desactivada, porque la API de Cloud Storage ya funciona. Activarla no cambia quién puede escribir."
+      },
       "referencias": [
         "c03-runtime-sa",
         "c03-cross-project-flow"
@@ -31,7 +36,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El mínimo privilegio pide una cuenta de servicio nueva con un [[rol personalizado]] que tenga solo lo necesario, y que quien despliega pueda actuar como ella con actAs. A y C usan Editor, un rol básico muy amplio. B y A dan a quien despliega la opción de obtener un token de acceso, y eso no es lo que hace falta para adjuntar la cuenta a la función.",
+      "explicacion": "El mínimo privilegio pide una cuenta de servicio nueva con un [[rol personalizado]] que tenga solo lo necesario, y que quien despliega pueda actuar como ella con actAs. D reúne ambas partes.",
+      "descartes": {
+        "A": "Editor es un rol básico muy amplio, contra el mínimo privilegio, y obtener un token de acceso no es el permiso que hace falta para adjuntar la cuenta.",
+        "B": "El rol personalizado es correcto, pero dar a quien despliega la opción de obtener un token no permite adjuntar la cuenta a la función. Falta actAs.",
+        "C": "Permite actuar como la cuenta con actAs, pero la cuenta tiene Editor, un rol básico muy amplio que da muchos más permisos de los necesarios."
+      },
       "referencias": [
         "c03-least-privilege",
         "c03-actas-deployer"
@@ -50,7 +60,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El servicio que llama usa una cuenta de servicio con el rol de invocador. C lo dice con el nombre del banco, Cloud Functions Invoker. Hoy, en una función de Cloud Run functions, ese rol es Cloud Run Invoker. B usa Viewer, que solo lee. D usa un ID de cliente OAuth, y los servicios se identifican con un token de ID. A usa IAP, pensado para personas.",
+      "explicacion": "El servicio que llama usa una cuenta de servicio con el rol de invocador. C lo nombra Cloud Functions Invoker, el nombre de la primera generación. Hoy, en una función de Cloud Run functions, ese rol es Cloud Run Invoker.",
+      "descartes": {
+        "A": "IAP está pensado para personas que entran con su cuenta desde un navegador, no para que un servicio llame a otro de forma autorizada.",
+        "B": "El rol Viewer solo permite leer la configuración de la función. No incluye el permiso para invocarla, así que la llamada sería rechazada.",
+        "D": "Un ID de cliente OAuth identifica una aplicación para pedir acceso de usuarios. Los servicios se identifican con un token de ID de su cuenta de servicio."
+      },
       "referencias": [
         "c03-invoker-by-gen",
         "c03-s2s-grant"
@@ -69,7 +84,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Los usuarios solo necesitan poder invocar la función, así que el rol es el de invocador, B. Hoy, para Cloud Run functions, equivale a Cloud Run Invoker. A usa Viewer, que no permite invocar. C usa Admin y D usa Developer, que administran funciones y dan más de lo necesario. Desde dónde despliegas es un distractor y no cambia la respuesta.",
+      "explicacion": "Los usuarios solo necesitan poder invocar la función, así que el rol es el de invocador, B. Hoy, para Cloud Run functions, equivale a Cloud Run Invoker. Desde dónde despliegas es un distractor y no cambia la respuesta.",
+      "descartes": {
+        "A": "Viewer solo permite ver la función y su configuración. No permite invocarla, así que los usuarios autorizados no podrían usarla desde la aplicación.",
+        "C": "Admin permite administrar funciones, mucho más de lo que necesitan los usuarios que solo la llaman. Rompe el mínimo privilegio que Google recomienda.",
+        "D": "Developer permite crear y modificar funciones, un permiso de más para quien solo debe llamarla, así que no respeta el mínimo privilegio."
+      },
       "referencias": [
         "c03-invoker-by-gen",
         "c03-public-ladder"
@@ -88,7 +108,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La mejor opción es una cuenta de servicio propia en el proyecto A, la de la función, con [[roles/storage.objectCreator]] solo sobre el bucket del proyecto B. A crea la cuenta en el proyecto B, y usar una cuenta de otro proyecto está bloqueado por defecto. C y D usan la cuenta por defecto de App Engine, que Google aconseja evitar y que puede tener permisos de más.",
+      "explicacion": "La mejor opción es una cuenta de servicio propia en el proyecto A, la de la función, con [[roles/storage.objectCreator]] solo sobre el bucket del proyecto B. Así tiene el mínimo permiso necesario y vive junto a la función.",
+      "descartes": {
+        "A": "Crea la cuenta en el proyecto B, y adjuntar a la función una cuenta de otro proyecto está bloqueado por defecto, así que el despliegue no funcionaría tal cual.",
+        "C": "Usa la cuenta por defecto de App Engine, que Google aconseja evitar porque puede tener permisos de más, contra el principio de mínimo privilegio.",
+        "D": "Además de usar la cuenta por defecto de App Engine, la toma del proyecto B para una función del proyecto A, una cuenta de otro proyecto bloqueada por defecto."
+      },
       "referencias": [
         "c03-dedicated-sa-terminal",
         "c03-cross-project-flow"
@@ -107,7 +132,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Un disparador de Cloud Storage despierta la función con cada archivo, sin sondear. La autenticación recomendada es adjuntar la cuenta de servicio python-script a la función con un permiso de IAM, sin llaves. B y D crean una llave de cuenta, que Google aconseja evitar. C y D usan Cloud Scheduler cada minuto, que sondea aunque no haya archivos nuevos.",
+      "explicacion": "Un disparador de Cloud Storage despierta la función con cada archivo, sin sondear. La autenticación recomendada es adjuntar la cuenta de servicio python-script a la función con un permiso de IAM, sin llaves. A reúne ambas cosas.",
+      "descartes": {
+        "B": "Crear una llave de cuenta de servicio deja un secreto descargable que Google aconseja evitar, cuando la cuenta adjunta ya permite autenticar sin llaves.",
+        "C": "Cloud Scheduler llama al servicio cada minuto aunque no haya archivos nuevos. Sondea y paga ejecuciones inútiles en vez de reaccionar a cada archivo.",
+        "D": "Junta dos problemas: sondea cada minuto con Cloud Scheduler aunque no haya archivos y usa una llave de cuenta que Google aconseja evitar."
+      },
       "referencias": [
         "c03-no-keys",
         "c03-runtime-sa"
@@ -126,7 +156,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "D separa los servicios públicos de los restringidos, activa IAP solo en los restringidos y usa un ingress que no acepta llamadas directas de internet. A suma un microservicio extra que mantener. B usa allAuthenticatedUsers, que significa cualquier cuenta de Google y no el público. C cambia a Cloud Endpoints con reglas de Firebase, mucho más trabajo que los ajustes que Cloud Run ya trae.",
+      "explicacion": "D separa los servicios públicos de los restringidos, activa IAP solo en los restringidos y usa un ingress que no acepta llamadas directas de internet. Es la opción más segura con los ajustes que Cloud Run ya trae y sin código nuevo que mantener.",
+      "descartes": {
+        "A": "Suma un microservicio extra que decide el acceso, un código nuevo que mantener. Cloud Run e IAP ya controlan quién entra, y se pide minimizar la gestión.",
+        "B": "allAuthenticatedUsers significa cualquier cuenta de Google y no el público, así que los servicios públicos pedirían inicio de sesión. Además suma listas de acceso que gestionar.",
+        "C": "Cloud Endpoints con reglas de Firebase suma otro producto y reglas por servicio, mucho más trabajo que los ajustes que Cloud Run ya trae para este caso."
+      },
       "referencias": [
         "c03-iap-direct",
         "c03-ingress-table"
@@ -145,7 +180,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Las instancias de Cloud Run exponen un servidor de metadatos que entrega el ID del proyecto y la región. Se consulta con HTTP a metadata.google.internal con la cabecera [[Metadata-Flavor: Google]]. B copia valores a mano en variables, C los escribe en un sistema de archivos en memoria y D llama a Cloud Asset Inventory, una API externa más lenta y compleja.",
+      "explicacion": "Las instancias de Cloud Run exponen un servidor de metadatos que entrega el ID del proyecto y la región. Se consulta con HTTP a metadata.google.internal con la cabecera [[Metadata-Flavor: Google]]. A es la vía directa y rápida.",
+      "descartes": {
+        "B": "Obliga a copiar valores a mano en variables de entorno, un paso manual que puede quedar desactualizado, en vez de leer el dato de la instancia en ejecución.",
+        "C": "Escribir la configuración en el sistema de archivos en memoria también exige copiarla a mano desde la consola y gasta memoria del contenedor sin necesidad.",
+        "D": "Cloud Asset Inventory es una API externa que añade una llamada de red más lenta y compleja, cuando el servidor de metadatos responde dentro de la instancia."
+      },
       "referencias": [
         "c03-metadata-server"
       ],

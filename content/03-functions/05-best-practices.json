@@ -39,7 +39,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Las [[instancias mínimas]] mantienen instancias listas, así que la primera petición no espera un arranque en frío. Se facturan, y el enunciado acepta ese costo. A y C son opciones de los eventos y no afectan al arranque. D cambia el código y solo difiere trabajo, no evita que una instancia nueva tenga que iniciar.",
+      "explicacion": "Las [[instancias mínimas]] mantienen instancias listas, así que la primera petición no espera un arranque en frío. Se facturan, y el enunciado acepta ese costo y pide no cambiar el código. B lo logra solo con un ajuste de despliegue.",
+      "descartes": {
+        "A": "Los reintentos repiten eventos que fallan y no tocan el arranque. La primera petición seguiría esperando una instancia nueva.",
+        "C": "El tema de eventos fallidos guarda los que no se procesaron. No mantiene instancias listas, así que el arranque sigue igual.",
+        "D": "Inicializar tarde cambia el código y solo difiere trabajo. Una instancia nueva igual debe iniciar, y se pide no cambiar el código."
+      },
       "referencias": [
         "c05-min-instances",
         "c05-predict-min-cost"
@@ -77,7 +82,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "La [[inicialización perezosa]] crea el objeto solo cuando una petición lo necesita, así el arranque no paga por algo que casi nunca se usa. A mantiene instancias pero se factura y no acorta el arranque de las nuevas. B rehace el trabajo en cada petición. D limita el escalado y no acelera ningún arranque.",
+      "explicacion": "La [[inicialización perezosa]] crea el objeto solo cuando una petición lo necesita. Como solo una de cada diez peticiones usa el cliente de pago, el arranque deja de pagar por algo que casi nunca se usa y la función hace lo mismo que antes. C lo cumple.",
+      "descartes": {
+        "A": "Mantiene instancias listas, pero se factura y no acorta el arranque de las nuevas. El cliente se crearía igual.",
+        "B": "Rehace el trabajo en cada petición, así que paga crear el cliente aun sin necesidad y empeora la latencia.",
+        "D": "Bajar el máximo limita el escalado, pero no acelera ningún arranque. El cliente de pago se crearía igual al cargar."
+      },
       "referencias": [
         "c05-lazy-init",
         "c05-global-or-lazy"
@@ -115,7 +125,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "La [[condición de fin]] por edad descarta los eventos más viejos que un límite, así el fallo persistente deja de reintentarse y los eventos recientes sí se siguen reintentando. B apaga también los reintentos útiles. C reduce arranques en frío y D sube el techo de instancias, ninguna corta el ciclo.",
+      "explicacion": "La [[condición de fin]] por edad descarta los eventos más viejos que un límite. Así el fallo persistente deja de reintentarse y los eventos recientes sí se siguen reintentando, que es lo que pide el enunciado. A lo cumple.",
+      "descartes": {
+        "B": "Apagar todos los reintentos también descarta los que ayudan con fallos temporales, y el enunciado pide conservarlos.",
+        "C": "Las instancias mínimas reducen arranques en frío, pero no cambian qué pasa con un evento viejo que se sigue reintentando.",
+        "D": "Un máximo más alto solo sube el techo de escalado y no corta el ciclo, porque el evento viejo seguiría reintentándose."
+      },
       "referencias": [
         "c05-no-end-condition",
         "c05-retry-brakes"
@@ -153,7 +168,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Un [[máximo de instancias]] limita cuántas instancias hablan con la base a la vez, y es un ajuste de despliegue sin cambiar código. A mantiene más instancias calientes, así que suma conexiones en vez de reducirlas. B y C cambian memoria y tiempo, que no controlan cuántas instancias se crean en el pico.",
+      "explicacion": "Un [[máximo de instancias]] limita cuántas instancias hablan con la base a la vez. Es un ajuste de despliegue, sin cambiar código, y por eso cumple con el menor esfuerzo. D es la opción que pone ese tope.",
+      "descartes": {
+        "A": "Un mínimo más alto mantiene más instancias calientes y suma conexiones a la base en vez de reducirlas.",
+        "B": "Más memoria por instancia no controla cuántas instancias se crean en el pico, así que las conexiones siguen sin límite.",
+        "C": "Alargar el tiempo de espera cambia cuánto dura cada llamada, pero no limita cuántas instancias se conectan a la base."
+      },
       "referencias": [
         "c05-max-instances",
         "c05-floor-ceiling"

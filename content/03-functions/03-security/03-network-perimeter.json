@@ -64,17 +64,19 @@
       "titular": "La pasarela llama a pago-confirmado desde internet. ¿Qué [[ingress]] conserva?",
       "opciones": [
         {
-          "texto": "internal, el más restrictivo"
+          "texto": "internal, el más restrictivo",
+          "motivo": "internal dejaría fuera a la pasarela."
         },
         {
           "texto": "all, el valor por defecto",
           "correcta": true
         },
         {
-          "texto": "Solo con balanceador"
+          "texto": "Solo con balanceador",
+          "motivo": "Solo admite el balanceador externo."
         }
       ],
-      "explicacion": "La pasarela llega desde internet a la URL run.app. Internal la dejaría fuera y el valor con balanceador solo admite el balanceador externo.",
+      "explicacion": "La pasarela llega desde internet, así que se conserva all.",
       "notas": "ESCENARIO: la pasarela de pagos es un visitante externo que llega por la calle, y pago-confirmado es su webhook. Si cerramos la puerta a la calle, no puede entrar por muy buenos papeles que traiga, así que esa función conserva all. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. Esto prepara la matriz que viene después. DICCIONARIO: la documentación dice que internal es la más restrictiva y que las peticiones de otras fuentes, incluido internet, no pueden llegar al servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
@@ -234,17 +236,19 @@
       "titular": "Una función privada tiene ingress all. ¿Sigue pidiendo [[token]]?",
       "opciones": [
         {
-          "texto": "No, ingress all abre todo"
+          "texto": "No, ingress all abre todo",
+          "motivo": "Ingress no quita la autenticación de IAM."
         },
         {
           "texto": "Sí, IAM sigue aplicando",
           "correcta": true
         },
         {
-          "texto": "Solo si viene de tu proyecto"
+          "texto": "Solo si viene de tu proyecto",
+          "motivo": "IAM exige token venga de donde venga."
         }
       ],
-      "explicacion": "El ingress solo decide desde qué red se llega. La autenticación de IAM sigue aplicándose a las peticiones que llegan.",
+      "explicacion": "El ingress decide desde qué red se llega e IAM sigue aplicándose.",
       "notas": "ESCENARIO: la puerta a la calle está abierta, pero el guardia del documento sigue en su sitio. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que la autenticación de IAM sigue aplicándose a las peticiones que llegan a los puntos de acceso del servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/ingress"
     },
     {
@@ -404,17 +408,19 @@
       "titular": "Con ingress interno y perímetro, ¿qué tráfico acepta una función [[HTTP]]?",
       "opciones": [
         {
-          "texto": "El de cualquier red de internet"
+          "texto": "El de cualquier red de internet",
+          "motivo": "No entra tráfico de cualquier red."
         },
         {
           "texto": "Solo el de una red dentro del perímetro",
           "correcta": true
         },
         {
-          "texto": "Solo el que lleva un token"
+          "texto": "Solo el que lleva un token",
+          "motivo": "El token es otra capa, la red cuenta."
         }
       ],
-      "explicacion": "Con las políticas de ingress internas, los servicios solo aceptan tráfico que viene de una red dentro del perímetro. El token es otra capa.",
+      "explicacion": "Los servicios solo aceptan tráfico de una red dentro del perímetro.",
       "notas": "ESCENARIO: con la valla y la puerta de personal, solo entra quien ya está dentro del recinto. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la guía de VPC Service Controls dice que, con esas políticas, los servicios de Cloud Run solo pueden aceptar tráfico que se origina en una red de VPC dentro del perímetro de servicio. Fuente: https://docs.cloud.google.com/run/docs/securing/using-vpc-service-controls"
     },
     {

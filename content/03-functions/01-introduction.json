@@ -25,7 +25,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El escenario valida bien el código y falla justo al desplegar, así que el problema es de permisos y no del código. La cuenta de servicio de Cloud Build necesita el rol [[Cloud Functions Developer]] para crear o actualizar funciones. A revisa el máximo de instancias, que no impide desplegar. B revisa los parámetros del disparador, que fallarían antes de validar. C reintenta pruebas que ya pasaron.",
+      "explicacion": "El código se valida bien y el fallo llega justo al desplegar, así que el problema es de permisos y no del código. La cuenta de servicio de Cloud Build necesita el rol [[Cloud Functions Developer]] para crear o actualizar funciones. D revisa esa asignación.",
+      "descartes": {
+        "A": "Revisar el máximo de instancias mira cuánto escala una función ya desplegada. Un límite de instancias no impide que Cloud Build cree o actualice la función.",
+        "B": "Los parámetros del disparador se usan al iniciar el build, antes de validar. Como la validación ya salió bien, ese ajuste no explica un fallo posterior.",
+        "C": "Reintentar con espera creciente ayuda con pruebas que fallan a ratos. Aquí las pruebas ya pasaron y el error aparece después, justo al desplegar."
+      },
       "referencias": [
         "c01-build-account-roles",
         "c01-deploy-roles"
@@ -44,7 +49,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Solo una cuenta de servicio puede desplegar y las pruebas deben pasar antes. D lo cumple: Cloud Build corre las [[pruebas unitarias]] con esa cuenta y despliega solo si pasan. A despliega antes de saber si pasan y suma una aprobación manual. B prueba después de desplegar, demasiado tarde. C deja el despliegue al desarrollador, que no tiene el permiso.",
+      "explicacion": "Solo una cuenta de servicio puede desplegar y el código no debe desplegarse sin pasar las pruebas. D hace que Cloud Build corra las [[pruebas unitarias]] con esa cuenta y despliegue solo si pasan, así el permiso y la condición quedan en el mismo proceso.",
+      "descartes": {
+        "A": "Despliega antes de conocer el resultado de las pruebas y suma una aprobación manual. Cuando alguien decide, el código sin probar ya llegó a producción.",
+        "B": "Las pruebas corren después de desplegar, así que el código que falla ya está publicado. El enunciado pide impedir el despliegue si no pasan.",
+        "C": "El desarrollador despliega con su propia cuenta, pero solo la cuenta de servicio específica tiene el permiso de desplegar. Ese último paso no se podría ejecutar."
+      },
       "referencias": [
         "c01-build-tests-gate",
         "c01-lab-unit-tests"
@@ -64,7 +74,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Se busca probar rápido una función de Cloud Storage sin tocar producción. C usa el [[Functions Framework]] para correr la función en localhost y llamarla con curl en segundos. A arma un circuito con registros de auditoría que no acelera nada. B reescribe la función como HTTP y cambia su código. D edita en la consola y prueba en producción.",
+      "explicacion": "Se busca probar rápido una función de Cloud Storage sin tocar producción y con buenas prácticas de Google. C usa el [[Functions Framework]] para correr la función en localhost y llamarla con curl en segundos, sin desplegar nada.",
+      "descartes": {
+        "A": "Cada prueba exige subir una versión y esperar el registro de auditoría que despierta la función nueva. Es un circuito largo que no acelera el desarrollo.",
+        "B": "Reescribir la función como HTTP cambia el código que luego se despliega, así que lo que se prueba ya no es la función original de Cloud Storage.",
+        "D": "Edita en la consola y prueba en producción, llamando a la copia desde la aplicación web. Es justo lo que se quiere evitar y además es lento."
+      },
       "referencias": [
         "c01-local-framework"
       ],
