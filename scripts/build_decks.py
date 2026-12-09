@@ -373,11 +373,13 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     meta = load_json(deck_dir / "deck.json")
     errors: list[str] = []
     chapters = meta["capitulos"]
-    selected = [only_chapter] if only_chapter else list(range(1, len(chapters) + 1))
+    # A chapter marked "pendiente" is listed in the agenda but not built yet, so the others keep their real number.
+    pending = not only_chapter and any(ch.get("pendiente") for ch in chapters)
+    selected = [only_chapter] if only_chapter else [i for i in range(1, len(chapters) + 1) if not chapters[i - 1].get("pendiente")]
     split = meta.get("division_por_capitulo") if only_chapter else None
     spec = {k: v for k, v in meta.items() if k not in ("capitulos", "inicio", "final", "terminos", "contexto", "division_por_capitulo")}
-    shown = range(1, len(chapters) + 1) if split else selected
-    spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k not in ("archivo", "google_skills")} for i in shown]
+    shown = range(1, len(chapters) + 1) if split or pending else selected
+    spec["capitulos"] = [{k: v for k, v in chapters[i - 1].items() if k not in ("archivo", "google_skills", "pendiente")} for i in shown]
     if split:
         spec["pie_marca"] = f"{split['pie']} | Cap. {only_chapter} de {len(chapters)}: {chapters[only_chapter - 1]['titulo']}"
     terms: dict[str, dict[str, Any]] = {} if split else {t["termino"]: t for t in meta.get("terminos", [])}
@@ -419,7 +421,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
     for lam in chapter_opening(deck_dir.name, meta, only_chapter) if split else meta.get("inicio", []):
         push(badges(lam, caso, f"{deck_dir.name}/deck.json", errors))
     for k, i in enumerate(selected, 1):
-        new_number = i if split else k
+        new_number = i if split or pending else k
         chapter = chapters[i - 1]
         if chapter.get("editado_en_powerpoint"):
             # Its .pptx is the source and no JSON is left to read (decision 0006).
@@ -514,7 +516,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
             if t["termino"] not in terms and mentions(t["termino"], taught):
                 terms[t["termino"]] = t
     origin.update(archivo=f"{deck_dir.name}/deck.json", bloque="", capitulo="")
-    last = only_chapter if split else len(selected)
+    last = only_chapter if split else selected[-1] if pending else len(selected)
     for lam in chapter_closing(deck_dir.name, meta, only_chapter) if split else meta.get("final", []):
         slide = {**lam, "capitulo": last} if "capitulo" in lam else dict(lam)
         push(badges(slide, caso, f"{deck_dir.name}/deck.json", errors))
