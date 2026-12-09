@@ -233,21 +233,24 @@
           "actual": "Responde con normalidad",
           "propuesta": "Se queda esperando y vence el tiempo",
           "delta": "Timeout",
-          "delta_color": "amarillo"
+          "delta_color": "amarillo",
+          "icono": "terminal"
         },
         {
           "criterio": "Qué ves",
           "actual": "Tus Pods o un error de la API",
           "propuesta": "connection timed out, sin código HTTP",
           "delta": "Sin error HTTP",
-          "delta_color": "azul"
+          "delta_color": "azul",
+          "icono": "visibility"
         },
         {
           "criterio": "Qué haces",
           "actual": "Nada, sigue trabajando",
           "propuesta": "Agrega tu IP de salida a la lista",
           "delta": "Arreglo",
-          "delta_color": "verde"
+          "delta_color": "verde",
+          "icono": "build"
         }
       ],
       "notas": "ESCENARIO: es la lista de acreditados en la puerta del estadio. Si tu nombre está en la lista, pasas. Si no, el guardia ni siquiera te contesta y tú te quedas esperando en la puerta. Esa espera sin respuesta es el timeout. DICCIONARIO: las redes autorizadas son un firewall basado en IP que controla el acceso al plano de control de GKE. Se activan con --enable-master-authorized-networks, que restringe el acceso del endpoint externo a los rangos que autorizas, y los rangos CIDR van en --master-authorized-networks. --enable-private-endpoint desactiva el acceso al endpoint externo, y --no-enable-google-cloud-access niega el acceso desde IP externas de Google Cloud. Las banderas todavía dicen master aunque la documentación diga plano de control. No son reglas de firewall de la VPC: esas reglas permiten o niegan conexiones hacia o desde instancias de VM de tu red, no filtran este endpoint. La documentación de solución de problemas explica que estos errores indican que kubectl no puede comunicarse con el plano de control, y que la lista de redes autorizadas debe incluir la IP de salida de la máquina desde donde te conectas. No digas que los paquetes se descartan en silencio, la documentación no lo afirma. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/network-isolation y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/private-clusters y https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/kubectl y https://docs.cloud.google.com/firewall/docs/firewalls"
@@ -433,17 +436,20 @@
         {
           "frase": "Un RSS o una consulta en BigQuery avisa de tu clúster.",
           "veredicto": "mito",
-          "motivo": "Son notas de todo el producto y hay que consultar."
+          "motivo": "Son notas de todo el producto y hay que consultar.",
+          "icono": "rss_feed"
         },
         {
           "frase": "Preguntar a la API de GKE por versiones trae boletines.",
           "veredicto": "mito",
-          "motivo": "Solo lista versiones y obliga a consultar."
+          "motivo": "Solo lista versiones y obliga a consultar.",
+          "icono": "api"
         },
         {
           "frase": "Una notificación de clúster llega sola a Pub/Sub.",
           "veredicto": "realidad",
-          "motivo": "GKE la publica cuando ocurre."
+          "motivo": "GKE la publica cuando ocurre.",
+          "icono": "notifications"
         }
       ],
       "notas": "ESCENARIO: antes de cada clic pide que digan mito o realidad. La diferencia clave es entre recibir un aviso y salir a preguntar. Un buzón te avisa, un RSS o una consulta programada te obliga a mirar, y además hablan de todo el producto y no de tu clúster. DICCIONARIO: la página de notas de versión de GKE dice que puedes filtrar todas las notas en la consola, acceder a ellas desde BigQuery o agregar la URL a un lector de noticias, y esas notas son de todo el producto, no de eventos de cada clúster. Las notificaciones de clúster son el mecanismo por clúster. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/release-notes y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-notifications"

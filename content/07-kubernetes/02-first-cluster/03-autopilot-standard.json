@@ -76,21 +76,24 @@
           "actual": "Tú eliges y administras los nodos",
           "propuesta": "GKE pone los nodos por ti",
           "delta": "Menos trabajo",
-          "delta_color": "verde"
+          "delta_color": "verde",
+          "icono": "groups"
         },
         {
           "criterio": "Qué pagas",
           "actual": "Las VM, estén llenas o vacías",
           "propuesta": "Lo que piden tus Pods, por segundo",
           "delta": "Pagas uso",
-          "delta_color": "azul"
+          "delta_color": "azul",
+          "icono": "payments"
         },
         {
           "criterio": "Cuándo conviene",
           "actual": "Necesitas control fino de los nodos",
           "propuesta": "Quieres menos operación",
           "delta": "Recomendado",
-          "delta_color": "amarillo"
+          "delta_color": "amarillo",
+          "icono": "thumb_up"
         }
       ],
       "notas": "ESCENARIO: imagina que LigaBarrio arma su propio equipo de fútbol. En Standard contratas un plantel completo y le pagas todo el mes, juegue o no. Tienes control total de quién entra, pero pagas aunque la banca esté vacía. En Autopilot le pagas a cada jugador solo los minutos que está en la cancha, y el club decide quién sale. Los domingos de 16:00 a 20:00 hay mucho juego y el resto de la semana casi nada, así que pagar por minuto jugado parece mejor. Todavía no es una decisión, es una imagen. En las siguientes láminas ves los hechos. DICCIONARIO: el plantel pagado son los nodos de Standard, VM de Compute Engine que cobran mientras existan. El minuto jugado son las solicitudes de los Pods en Autopilot. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
@@ -184,19 +187,22 @@
           "valor": "99,95 %",
           "etiqueta": "Autopilot y Standard regional",
           "evidencia": "SLA del plano de control",
-          "color": "verde"
+          "color": "verde",
+          "icono": "verified"
         },
         {
           "valor": "99,5 %",
           "etiqueta": "Standard zonal",
           "evidencia": "SLA del plano de control",
-          "color": "oscuro"
+          "color": "oscuro",
+          "icono": "pin_drop"
         },
         {
           "valor": "Varias zonas",
           "etiqueta": "Plano de control regional",
           "evidencia": "Sigue accesible durante las actualizaciones",
-          "color": "azul"
+          "color": "azul",
+          "icono": "public"
         }
       ],
       "notas": "ESCENARIO: una cancha con un solo árbitro se queda sin partido si él falta. Un clúster zonal tiene el plano de control en una sola zona. Uno regional lo repite en varias zonas, así que si una zona falla, otra sigue arbitrando. Para un servicio con picos como el marcador de LigaBarrio, esa diferencia importa. DICCIONARIO: los clústeres de Autopilot siempre son regionales, no existe Autopilot zonal. Trampa: la sinopsis del comando gcloud container clusters create-auto todavía lista --zone porque el grupo de banderas de ubicación es compartido, y eso no significa que haya Autopilot zonal. En clústeres regionales, incluidos los de Autopilot, el plano de control se replica en varias zonas de la región y puedes acceder a él incluso durante las actualizaciones. La documentación recomienda clústeres regionales para producción. SLA: 99,95 % para el plano de control de Autopilot y de Standard regional, 99,5 % para Standard zonal. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview y https://cloud.google.com/kubernetes-engine/pricing"
@@ -220,7 +226,8 @@
                 "Cualquier modo",
                 "Cobro por segundo"
               ],
-              "nota": "Un clúster Autopilot o zonal gratis al mes."
+              "nota": "Un clúster Autopilot o zonal gratis al mes.",
+              "icono": "schedule"
             },
             {
               "titulo": "Autopilot",
@@ -231,7 +238,8 @@
                 "Memoria pedida",
                 "Disco temporal pedido"
               ],
-              "nota": "Por segundo, con el Pod en marcha."
+              "nota": "Por segundo, con el Pod en marcha.",
+              "icono": "deployed_code"
             },
             {
               "titulo": "Standard",
@@ -242,7 +250,8 @@
                 "Cobra si existe",
                 "Llena o vacía"
               ],
-              "nota": "Tú decides cuántos nodos."
+              "nota": "Tú decides cuántos nodos.",
+              "icono": "host"
             }
           ]
         }
@@ -369,17 +378,20 @@
         {
           "frase": "Pedir un máximo de 5 vCPU baja la factura.",
           "veredicto": "mito",
-          "motivo": "Se cobra lo que el Pod pide: más pedido, más pago."
+          "motivo": "Se cobra lo que el Pod pide: más pedido, más pago.",
+          "icono": "speed"
         },
         {
           "frase": "Balanced baja el costo frente a lo estándar.",
           "veredicto": "mito",
-          "motivo": "Da más CPU y memoria, y cuesta más."
+          "motivo": "Da más CPU y memoria, y cuesta más.",
+          "icono": "balance"
         },
         {
           "frase": "Un Spot Pod sirve para cargas sin estado.",
           "veredicto": "realidad",
-          "motivo": "Cuesta menos, pero GKE puede desalojarlo."
+          "motivo": "Cuesta menos, pero GKE puede desalojarlo.",
+          "icono": "savings"
         }
       ],
       "notas": "ESCENARIO: recuerda que en Autopilot pagas lo que piden tus Pods. Antes del clic de cada frase, pide que digan mito o realidad. Si alguien duda, vuelve a la lámina del cobro. DICCIONARIO: las listas de precio por vCPU hora de la página oficial muestran la plataforma general más barata que Balanced y Spot general mucho más barata que ambas, pero usa solo la idea de que Balanced cuesta más y Spot cuesta menos, no cifras exactas. Los precios Spot son dinámicos y pueden cambiar hasta una vez cada 30 días, con descuentos de 60 % a 91 % sobre el precio regular. Los Spot Pods se excluyen del SLA de Autopilot y no deben usarse para cargas críticas. Documentación: https://cloud.google.com/kubernetes-engine/pricing y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autopilot-spot-pods"

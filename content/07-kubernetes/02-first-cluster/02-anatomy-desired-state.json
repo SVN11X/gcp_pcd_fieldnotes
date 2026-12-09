@@ -71,54 +71,71 @@
       "subtema": "Las dos mitades del clúster",
       "titular": "Un clúster tiene un [[plano de control]] que decide y nodos que ejecutan",
       "visual": {
-        "comparador": {
-          "conector": "+",
-          "paneles": [
+        "cluster": {
+          "nombre": "Clúster de LigaBarrio",
+          "plano_control": {
+            "etiqueta": "Plano de control",
+            "componentes": [
+              {
+                "icono": "api",
+                "texto": "Recibe tus órdenes"
+              },
+              {
+                "icono": "account_tree",
+                "texto": "Decide dónde va cada Pod"
+              },
+              {
+                "icono": "database",
+                "texto": "Guarda el estado"
+              },
+              {
+                "icono": "sync",
+                "texto": "Vigila y repara"
+              }
+            ],
+            "nota": "Lo administra GKE en los dos modos",
+            "nota_icono": "manage_accounts"
+          },
+          "conector": "envía órdenes",
+          "nodos": [
             {
-              "etiqueta": "Plano de control",
-              "color": "blue",
-              "icono": "hub",
-              "nodos": [
+              "nombre": "nodo-1",
+              "pods": [
                 {
-                  "icono": "api",
-                  "texto": "Recibe tus órdenes"
+                  "nombre": "marcador",
+                  "color": "blue"
                 },
                 {
-                  "icono": "account_tree",
-                  "texto": "Decide dónde va cada Pod"
-                },
-                {
-                  "icono": "database",
-                  "texto": "Guarda el estado"
-                },
-                {
-                  "icono": "sync",
-                  "texto": "Vigila y repara"
+                  "nombre": "auth",
+                  "color": "yellow"
                 }
-              ],
-              "ejemplo": "GKE lo administra en los dos modos"
+              ]
             },
             {
-              "etiqueta": "Nodos",
-              "color": "green",
-              "icono": "dns",
-              "nodos": [
+              "nombre": "nodo-2",
+              "pods": [
                 {
-                  "icono": "host",
-                  "texto": "VM de Compute Engine"
+                  "nombre": "marcador",
+                  "color": "blue"
                 },
                 {
-                  "icono": "deployed_code",
-                  "texto": "Corren tus Pods"
-                },
-                {
-                  "icono": "memory",
-                  "texto": "Aportan procesador y memoria"
+                  "nombre": "frontend",
+                  "color": "green"
                 }
-              ],
-              "ejemplo": "Autopilot: GKE. Standard: tú"
+              ]
+            },
+            {
+              "nombre": "nodo-3",
+              "pods": [
+                {
+                  "nombre": "marcador",
+                  "color": "blue"
+                }
+              ]
             }
-          ]
+          ],
+          "nota_nodos": "Autopilot: los administra GKE. Standard: tú.",
+          "nota_nodos_icono": "manage_accounts"
         }
       },
       "hallazgo": "un clúster es un plano de control que decide y nodos que ejecutan tus Pods.",
@@ -229,13 +246,15 @@
           "accion": "Borras un Pod de la API del marcador",
           "real": 2,
           "reaccion": "El ReplicaSet crea un Pod nuevo",
-          "final": 3
+          "final": 3,
+          "icono": "delete"
         },
         {
           "accion": "Cae un nodo con 2 de los Pods",
           "real": 1,
           "reaccion": "Crea 2 Pods nuevos en otros nodos",
-          "final": 3
+          "final": 3,
+          "icono": "cloud_off"
         }
       ],
       "concepto_clave": "Tú declaras el estado deseado y el controlador lo mantiene.",
@@ -257,7 +276,8 @@
           "accion": "Alguien crea a mano un Pod igual a los del marcador",
           "real": 4,
           "reaccion": "El ReplicaSet termina el Pod que sobra",
-          "final": 3
+          "final": 3,
+          "icono": "add_circle"
         }
       ],
       "concepto_clave": "Lo deseado es un número exacto: el controlador corrige si falta y si sobra.",
@@ -324,21 +344,24 @@
           "actual": "kubectl create deployment",
           "propuesta": "kubectl apply -f archivo",
           "delta": "Con un archivo",
-          "delta_color": "azul"
+          "delta_color": "azul",
+          "icono": "terminal"
         },
         {
           "criterio": "Rastro de cambios",
           "actual": "El comando no deja registro",
           "propuesta": "El archivo guarda el historial",
           "delta": "Más control",
-          "delta_color": "verde"
+          "delta_color": "verde",
+          "icono": "history"
         },
         {
           "criterio": "Cuándo conviene",
           "actual": "Pruebas y desarrollo",
           "propuesta": "Proyectos en producción",
           "delta": "Según el caso",
-          "delta_color": "amarillo"
+          "delta_color": "amarillo",
+          "icono": "event_available"
         }
       ],
       "notas": "ESCENARIO: pedir una pizza por teléfono es imperativo: le dices al local exactamente qué hacer ahora. Entregar una receta escrita para que la cocina la repita siempre igual es declarativo. En el laboratorio de este capítulo vas a dar órdenes directas porque es rápido para aprender. En el capítulo 3 escribirás el archivo, que es lo que se usa en producción. DICCIONARIO: con comandos imperativos el usuario opera directamente sobre objetos vivos del clúster, y la documentación advierte que los comandos no dejan un rastro de auditoría asociado a los cambios. La técnica recomendada para proyectos de desarrollo es imperativa y para producción es la configuración de objetos con archivos. Ejemplo declarativo: kubectl diff -f configs/ y luego kubectl apply -f configs/. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/"

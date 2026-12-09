@@ -14,8 +14,8 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 
 | Bank # or own id | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |
 |---|---|---|---|---|---|---|
-| 209 | Tu primer clúster GKE | 68-69 | B | B | 55, 57 |  |
-| 372 | Tu primer clúster GKE | 70-71 | C | C | 50, 51 |  |
-| 265 | Tu primer clúster GKE | 72-73 | A | A | 61, 62 |  |
-| 362 | Tu primer clúster GKE | 74-75 | D | D | 33, 35 |  |
-| 376 | Tu primer clúster GKE | 76-77 | A | A | 34, 35 |  |
+| 209 | Tu primer clúster GKE | 69-70 | B | B | 56, 58 |  |
+| 372 | Tu primer clúster GKE | 71-72 | C | C | 51, 52 |  |
+| 265 | Tu primer clúster GKE | 73-74 | A | A | 62, 63 |  |
+| 362 | Tu primer clúster GKE | 75-76 | D | D | 34, 36 |  |
+| 376 | Tu primer clúster GKE | 77-78 | A | A | 35, 36 |  |
