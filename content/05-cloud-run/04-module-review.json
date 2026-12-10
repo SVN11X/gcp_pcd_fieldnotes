@@ -218,14 +218,16 @@
       "consigna": "Piensa en las revisiones inmutables",
       "opciones": [
         {
-          "texto": "Recompilar el contenedor en Cloud Build"
+          "texto": "Recompilar el contenedor en Cloud Build",
+          "motivo": "Recompilar tarda más que redirigir el tráfico."
         },
         {
           "texto": "Devolver 100 % tráfico a rev-01",
           "correcta": true
         },
         {
-          "texto": "Borrar el servicio y recrearlo"
+          "texto": "Borrar el servicio y recrearlo",
+          "motivo": "Borrar y recrear causa caída, no es retroceso rápido."
         }
       ],
       "explicacion": "Como rev-01 sigue inmutable en Cloud Run, el rollback consiste solo en enrutar el 100 % hacia ella con update-traffic.",
@@ -265,7 +267,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Combinar --no-allow-unauthenticated con --ingress internal cierra internet y permite llamadas internas de Pub/Sub en el proyecto. Otorgar [[roles/run.invoker]] solo en order-service y usar [[--push-auth-service-account]] autentica vía OIDC sin llaves JSON (A). B expone el endpoint público. C viola menor privilegio. D expone llaves estáticas.",
+      "explicacion": "El servicio de órdenes debe ser privado, aceptar solo a la suscripción de Pub/Sub y no usar llaves exportadas. --no-allow-unauthenticated con --ingress internal cierra internet, [[roles/run.invoker]] solo en order-service da el permiso mínimo y [[--push-auth-service-account]] autentica por OIDC sin llaves JSON (A).",
+      "descartes": {
+        "B": "Con --allow-unauthenticated el endpoint queda abierto a internet y un secreto compartido en una cabecera es una defensa débil. No cumple que el servicio sea privado.",
+        "C": "Dar roles/editor a la cuenta por defecto de Compute Engine viola el menor privilegio, y una suscripción pull dentro del servicio no es el push autenticado que se pide.",
+        "D": "Exportar una llave JSON y pasarla en los atributos del tema incumple el requisito de no usar llaves exportadas, y expone una credencial estática en cada mensaje."
+      },
       "referencias": [
         "c04-rutaexpress-e2e",
         "c03-lab2-topic-sa-sub"
@@ -305,7 +312,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "[[Direct VPC egress]] conecta con Memorystore sin pagar VMs conectoras en reposo. Desplegar con --no-traffic y --tag evita impactar antes de validar, y la inmutabilidad permite [[rollback]] inmediato moviendo el 100 % a la revisión previa (A). B usa método heredado y niega la inmutabilidad. C expone datos e impacta a todos. D mezcla Jobs sin HTTP con división de tráfico.",
+      "explicacion": "[[Direct VPC egress]] llega a Memorystore sin pagar VMs conectoras en reposo. Desplegar con --no-traffic y --tag permite validar antes de recibir clientes, y como las revisiones son inmutables el [[rollback]] es mover el 100 % a la revisión previa (A).",
+      "descartes": {
+        "B": "Serverless VPC Access es el método heredado, con VMs conectoras en reposo. Sobrescribir la revisión en el lugar choca con la inmutabilidad y quita el retroceso inmediato.",
+        "C": "Exponer Memorystore con IP pública rompe la privacidad de la red. Desplegar al 100 % impacta a todos los usuarios y --min-instances no hace retroceder ninguna revisión.",
+        "D": "Un Cloud Run Job no atiende HTTP ni divide tráfico entre ejecuciones. El reparto por porcentajes pertenece a las revisiones de un servicio, no a los jobs."
+      },
       "referencias": [
         "c03-memorystore-cache",
         "c03-traffic-split"
@@ -345,7 +357,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Los Services HTTP tienen un techo estricto de 60 minutos por solicitud, por lo que 90 minutos siempre devolverán 504 (A es imposible). Migrar a un [[Cloud Run Job]] con múltiples tareas paralelas (Array Job) permite correr cada lote hasta terminar y salir con código 0 (B). C queda estrangulado a los 100 ms por facturación por solicitud. D no amplía el timeout ni paraleliza un script único.",
+      "explicacion": "Un servicio HTTP tiene un techo de 60 minutos por solicitud, así que 90 minutos siempre darán 504. Un [[Cloud Run Job]] con varias tareas paralelas (Array Job) corre cada lote hasta terminar y sale con código 0, es decir, termina sin errores (B).",
+      "descartes": {
+        "A": "Un timeout de 120 minutos es imposible: el máximo de un servicio HTTP es 60 minutos por solicitud. Aunque se configure, 90 minutos seguirán devolviendo 504.",
+        "C": "Con facturación por solicitud, tras responder 200 el procesamiento baja casi a cero a los 100 ms y el hilo en segundo plano se congela. Subir min-instances no lo evita.",
+        "D": "Cambiar de generación y subir la concurrencia no amplía el timeout ni divide un script único en tareas paralelas. El lote seguiría siendo una solicitud de 90 minutos."
+      },
       "referencias": [
         "c01-jobs-vs-services",
         "c03-runtime-contract"

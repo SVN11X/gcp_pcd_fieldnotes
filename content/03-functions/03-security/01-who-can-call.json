@@ -118,17 +118,19 @@
       "titular": "Despliegas una función sin tocar nada. ¿Qué recibe un visitante [[anónimo]]?",
       "opciones": [
         {
-          "texto": "La respuesta normal de la función"
+          "texto": "La respuesta normal de la función",
+          "motivo": "La función exige token, no responde a anónimos."
         },
         {
           "texto": "Un rechazo porque falta el token",
           "correcta": true
         },
         {
-          "texto": "Una pantalla de inicio de sesión de Google"
+          "texto": "Una pantalla de inicio de sesión de Google",
+          "motivo": "Solo rechaza, no muestra inicio de sesión."
         }
       ],
-      "explicacion": "Por defecto cada petición debe llevar un token firmado por Google que identifique a quien llama. Sin él, la llamada se rechaza.",
+      "explicacion": "Cada petición lleva un token firmado por Google, o se rechaza.",
       "notas": "ESCENARIO: es llegar al recinto sin documento. El guardia no pregunta quién eres, directamente no te deja pasar. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que por defecto cada petición debe incluir un token de ID o de acceso firmado por Google que identifique a quien llama. Fuente: https://docs.cloud.google.com/run/docs/authenticating/overview"
     },
     {
@@ -273,17 +275,19 @@
       "titular": "El token de Ana se creó hace dos horas. ¿Todavía [[sirve]]?",
       "opciones": [
         {
-          "texto": "Sí, los tokens no caducan"
+          "texto": "Sí, los tokens no caducan",
+          "motivo": "Un token de ID sí caduca."
         },
         {
           "texto": "No, caducan en una hora como máximo",
           "correcta": true
         },
         {
-          "texto": "Sí, mientras ella siga con la sesión abierta"
+          "texto": "Sí, mientras ella siga con la sesión abierta",
+          "motivo": "La sesión abierta no alarga el token."
         }
       ],
-      "explicacion": "Un token de ID caduca más o menos una hora después de crearse. Ana debe pedir uno nuevo para seguir llamando.",
+      "explicacion": "Un token de ID caduca más o menos una hora después de crearse.",
       "notas": "ESCENARIO: es una pulsera de evento con hora de caducidad. Pasada la hora, el guardia ya no la acepta y toca ir a la taquilla por otra. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: la documentación dice que los tokens de ID son JWT que caducan aproximadamente una hora después de crearse. El curso explica que la vida limitada reduce el daño si se filtra una credencial. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
     },
     {
@@ -397,17 +401,19 @@
       "titular": "Ana manda un token válido pero no tiene el rol de invocador. ¿[[Entra]]?",
       "opciones": [
         {
-          "texto": "Sí, el token prueba quién es"
+          "texto": "Sí, el token prueba quién es",
+          "motivo": "El token no da permiso para invocar."
         },
         {
           "texto": "No, saber quién es no le da permiso",
           "correcta": true
         },
         {
-          "texto": "Sí, porque es desarrolladora"
+          "texto": "Sí, porque es desarrolladora",
+          "motivo": "Ser desarrolladora no da permiso de invocar."
         }
       ],
-      "explicacion": "El token solo autentica. Para invocar, la cuenta además necesita el permiso, que llega con el rol de invocador.",
+      "explicacion": "El token solo autentica. Para invocar hace falta el rol de invocador.",
       "notas": "ESCENARIO: el guardia ya vio el documento de Ana y sabe quién es, pero su nombre no está en la lista. Las opciones entran solas, el clic 1 marca la correcta y el clic 2 explica. Esto prepara la matriz de la lámina siguiente, donde Ana aparece otra vez. DICCIONARIO: para invocar una función autenticada hacen falta dos cosas, tener permiso para invocarla y entregar un token de ID. Fuente: https://docs.cloud.google.com/functions/docs/securing/authenticating"
     },
     {

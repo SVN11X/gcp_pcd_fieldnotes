@@ -30,7 +30,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Se pide tráfico privado, servicios administrados y buenas prácticas. A lo cumple: Cloud SQL es la base administrada, tiene IP privada con private services access y Cloud Run llega por un conector de Serverless VPC Access. B y D instalan PostgreSQL en una máquina virtual, que no es administrada. C separa los proyectos y suma una VPN que nada exige. Hoy Direct VPC egress reemplaza al conector, pero ninguna opción lo ofrece.",
+      "explicacion": "Se pide tráfico privado, servicios administrados y buenas prácticas. A lo cumple: Cloud SQL es la base administrada, tiene IP privada con private services access y Cloud Run llega por un conector de Serverless VPC Access. Hoy Direct VPC egress reemplaza al conector, pero ninguna opción lo ofrece.",
+      "descartes": {
+        "B": "Usa una máquina virtual con PostgreSQL, algo que no es administrado como pide el enunciado.",
+        "C": "Separa los proyectos y suma un enlace entre redes que nada del enunciado pide ni exige.",
+        "D": "Mezcla una base no administrada en máquina virtual con proyectos separados y un enlace innecesario."
+      },
       "referencias": [
         "c04-sql-private",
         "c04-sql-psc-vs-psa"
@@ -49,7 +54,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La IP interna solo se alcanza desde dentro de la red, así que Cloud Run necesita un camino de salida a la VPC. B lo da con un conector de Serverless VPC Access. Hoy Google recomienda Direct VPC egress, y el conector queda como alternativa. A es la ruta de IP pública con el Auth Proxy. C, el conector de Java, elige la IP privada pero no crea la ruta de red. D suma un proxy que operar sin ganar nada.",
+      "explicacion": "La IP interna solo se alcanza desde dentro de la red, así que Cloud Run necesita un camino de salida a la VPC. B lo da con un conector de Serverless VPC Access. Hoy Google recomienda Direct VPC egress, y el conector queda como alternativa.",
+      "descartes": {
+        "A": "Esa conexión integrada usa por defecto la ruta de IP pública con el Auth Proxy. El requisito exige la dirección interna, que necesita salida a la red privada.",
+        "C": "El conector de Java elige la IP privada, pero solo decide a qué dirección conectarse. No crea la ruta de red que lleva a Cloud Run hasta esa red privada.",
+        "D": "Suma un proxy que hay que operar y no da por sí mismo un camino hacia la red privada, así que no gana nada frente a la opción correcta."
+      },
       "referencias": [
         "c04-sql-private",
         "c04-sql-two-paths"
@@ -69,7 +79,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "La base vive en otro proyecto, en una red aislada y sin IP pública. A usa un endpoint de Private Service Connect en tu red, un conector que da salida a Cloud Run y los conectores de lenguaje, que admiten ese tipo de IP. B falla porque el peering de VPC no es transitivo. C falla porque private services access solo conecta una VPC. D solo añade una subred sin enlace con la red aislada.",
+      "explicacion": "La base vive en otro proyecto, en una red aislada y sin IP pública. A usa un endpoint de Private Service Connect en tu red, un conector que da salida a Cloud Run y los conectores de lenguaje, que admiten ese tipo de IP. Hoy Google recomienda Direct VPC egress en vez del conector, que igual funciona.",
+      "descartes": {
+        "B": "El peering entre redes no es transitivo, así que la red de Cloud Run no alcanza una base que está detrás de otra red unida por peering.",
+        "C": "El acceso privado a servicios solo conecta una red virtual, la tuya. La base está en otra red aislada de otro proyecto, así que no la alcanza.",
+        "D": "Solo añade una subred para el conector, pero esa subred no tiene enlace con la red aislada donde vive la base, así que el tráfico no llega."
+      },
       "referencias": [
         "c04-sql-psc",
         "c04-sql-psc-vs-psa"
@@ -88,7 +103,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Las credenciales no deben vivir en texto plano en un disco. D usa Secret Manager, el servicio hecho para guardar contraseñas y claves, y da a la cuenta de servicio el rol Secret Accessor para leerlas sin guardar nada en el disco. A y B descargan una llave de cuenta de servicio, que es un riesgo nuevo, y añaden KMS sin necesidad. C impersona una cuenta y usa Cloud SQL Proxy, que sirve para Cloud SQL y no guarda ninguna credencial.",
+      "explicacion": "Las credenciales no deben vivir en texto plano en un disco. D usa Secret Manager, el servicio hecho para guardar contraseñas y claves, y da a la cuenta de servicio el rol Secret Accessor para leerlas sin guardar nada en el disco.",
+      "descartes": {
+        "A": "Descarga una llave de cuenta de servicio, un secreto nuevo que proteger, y añade KMS sin necesidad, porque Secret Manager guarda las credenciales directamente.",
+        "B": "Descarga una llave de cuenta de servicio, un riesgo nuevo, y la usa para obtener otra clave que descifra las credenciales. Son pasos extra que Secret Manager evita.",
+        "C": "Cloud SQL Proxy sirve para conectarse a Cloud SQL, no a MySQL en Compute Engine, y no guarda ni protege las credenciales que están en texto plano en el disco."
+      },
       "referencias": [
         "c04-secret-safe",
         "c04-secret-access"

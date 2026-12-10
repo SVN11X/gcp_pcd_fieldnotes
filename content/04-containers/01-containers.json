@@ -22,7 +22,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Cada paso de Cloud Build ejecuta un contenedor llamado builder. Si falta una herramienta, creas una imagen de [[custom cloud builder]] que la incluya y la referencias en tu paso. A descarga binarios en cada corrida, lento e inseguro. C ensucia el repositorio con binarios compilados. D pide esperar un cambio del producto.",
+      "explicacion": "Cada paso de Cloud Build ejecuta un contenedor llamado builder. Si falta una herramienta, creas una imagen de [[custom cloud builder]] que la incluya y la referencias en tu paso, así queda versionada y reutilizable.",
+      "descartes": {
+        "A": "Descargar el binario de internet en cada corrida alarga la compilación y depende de una fuente externa sin control, lo que además es inseguro.",
+        "C": "Guardar el binario compilado en el repositorio lo ensucia con archivos pesados y difíciles de versionar, cuando una imagen de builder lo resuelve limpio.",
+        "D": "Esperar a que Google añada la herramienta depende de un cambio del producto que no controlas, y la compilación queda bloqueada mientras tanto."
+      },
       "referencias": [
         "c01-custom-builder"
       ],
@@ -40,7 +45,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Activar el escaneo automático de [[vulnerabilidades]] en el registro revisa cada imagen subida sin cambiar los flujos de desarrollo. Hoy se usa Artifact Registry con Artifact Analysis en lugar de Container Registry, pero entre estas opciones A es la respuesta gestionada. B analiza código fuente y no el sistema operativo de la imagen. C limita imágenes base sin escanear. D solo lee registros.",
+      "explicacion": "Activar el escaneo automático de [[vulnerabilidades]] en el registro revisa cada imagen subida sin cambiar los flujos de desarrollo. Hoy se usa Artifact Registry con Artifact Analysis en lugar de Container Registry, pero entre estas opciones A es la respuesta gestionada.",
+      "descartes": {
+        "B": "Analiza el código fuente, no el sistema operativo de la imagen donde viven las vulnerabilidades, y exige mantener una función propia.",
+        "C": "Prohibir imágenes base sin soporte comercial frena a los equipos, justo lo que se pidió evitar, y no escanea nada de lo que sí se use.",
+        "D": "Revisar a mano la salida de Cloud Build con Monitoring no es un servicio gestionado de escaneo y no detecta paquetes vulnerables de la imagen."
+      },
       "referencias": [
         "c01-vuln-scanning"
       ],
@@ -58,7 +68,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Para frenar automáticamente imágenes vulnerables en CI/CD necesitas tres piezas: habilitar la [[API de escaneo]], consultar los hallazgos por programa para firmar una atestación solo si está limpia y exigir esa firma en Binary Authorization. A y B escanean la aplicación web en ejecución, no la imagen. C depende de revisión manual en consola.",
+      "explicacion": "Para frenar automáticamente imágenes vulnerables en CI/CD necesitas tres piezas: habilitar la [[API de escaneo]], consultar los hallazgos por programa para firmar una atestación solo si la imagen está limpia, y exigir esa firma con Binary Authorization antes de desplegar.",
+      "descartes": {
+        "A": "Web Security Scanner recorre la aplicación web ya desplegada en busca de fallos. No analiza la imagen del contenedor, así que no detecta sus vulnerabilidades antes de desplegar.",
+        "B": "También usa Web Security Scanner, que prueba la aplicación en ejecución y no la imagen. Además, revisar los resultados a mano en la consola rompe el flujo automático de CI/CD.",
+        "C": "Escanea la imagen correcta, pero revisar los hallazgos a mano en la consola no escala en CI/CD. La atestación debe firmarse por programa según el resultado del escaneo."
+      },
       "referencias": [
         "c01-binary-auth"
       ],
@@ -76,7 +91,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "[[Jib]] empaqueta código Java directamente en una imagen de contenedor sin escribir Dockerfile ni instalar Docker, la sube a Artifact Registry y queda lista para GKE. A intenta convertir la máquina virtual entera con Migrate for Anthos. B y C copian la máquina virtual sin modernizarla de origen.",
+      "explicacion": "[[Jib]] empaqueta código Java directamente en una imagen de contenedor sin escribir Dockerfile ni instalar Docker, la sube a Artifact Registry y queda lista para GKE. Así modernizas la aplicación desde su código fuente, sin copiar la máquina virtual.",
+      "descartes": {
+        "A": "Migrate for Anthos convierte la máquina virtual entera en contenedor, en vez de modernizar el código de origen, que es lo que pide el enunciado.",
+        "B": "Exportar el disco e importarlo como imagen de Compute Engine es un lift-and-shift: copia la máquina virtual sin convertir nada a contenedor.",
+        "C": "Migrate for Compute Engine copia la máquina virtual tal cual, y convertirla luego con Cloud Build agrega pasos sin modernizar desde el código."
+      },
       "referencias": [
         "c01-jib-java"
       ],
@@ -94,7 +114,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La práctica recomendada une [[Container Analysis]] con Artifact Registry: al subir cada imagen nueva, el escaneo automático detecta vulnerabilidades del sistema operativo antes de desplegar. A y D llaman manualmente a escaneos o APIs sin automatizarlo en el registro. C ignora fallas medias o altas que también importan.",
+      "explicacion": "La práctica recomendada une [[Container Analysis]] con Artifact Registry: al subir cada imagen nueva, el escaneo automático detecta vulnerabilidades del sistema operativo antes de desplegar, sin que nadie tenga que lanzarlo.",
+      "descartes": {
+        "A": "Llamar al escaneo con la CLI en cada imagen nueva no es automático: depende de que alguien lo ejecute antes de cada despliegue.",
+        "C": "Revisar solo las fallas críticas ignora las medias y altas, y el enunciado pide alertas de cualquier falla conocida del sistema.",
+        "D": "Invocar la API REST del escaneo también es manual y no aprovecha el escaneo automático que ofrece el registro al subir imágenes."
+      },
       "referencias": [
         "c01-vuln-scanning"
       ],
@@ -113,7 +138,12 @@
         "C",
         "D"
       ],
-      "explicacion": "Sin Dockerfile, Google Cloud Buildpacks convierte el código en imagen de dos formas directas: usando la CLI [[pack build]] (C) con el builder oficial o desplegando desde código con [[gcloud run deploy --source]] (D), que construye y sube la imagen a Artifact Registry. A sube código fuente en lugar de imagen. B no indica Buildpacks. E es una bandera inválida.",
+      "explicacion": "Sin Dockerfile, Google Cloud Buildpacks convierte el código en imagen de dos formas directas: usando la CLI [[pack build]] (C) con el builder oficial o desplegando desde código con [[gcloud run deploy --source]] (D), que construye y sube la imagen a Artifact Registry.",
+      "descartes": {
+        "A": "Subir el código fuente a Artifact Registry no sirve: el registro guarda imágenes, no código, y nadie construye la imagen.",
+        "B": "Un trabajo de Cloud Build puede subir una imagen, pero no indica Buildpacks ni evita el Dockerfile por sí mismo, así que no cumple.",
+        "E": "Esa bandera solo elige la plataforma donde se despliega, no construye la imagen sin Dockerfile ni la sube al registro central."
+      },
       "referencias": [
         "c01-buildpacks-what",
         "c01-lab-buildpacks"
@@ -132,7 +162,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "[[Minikube]] crea un clúster ligero local y [[Skaffold]] detecta cambios para reconstruir y desplegar automáticamente. A no emula un clúster. B aprovisiona máquinas remotas. D sirve para compilar imágenes sin Docker daemon, no para iteración local en clúster.",
+      "explicacion": "[[Minikube]] crea un clúster ligero local y [[Skaffold]] detecta cambios para reconstruir y desplegar automáticamente, así que la prueba local imita el despliegue de producción con pocos recursos.",
+      "descartes": {
+        "A": "Docker Compose y dockerd levantan contenedores sueltos, no emulan un clúster de GKE y no redespliegan solos al cambiar el código.",
+        "B": "Terraform y kubeadm arman infraestructura de clúster completa, demasiado pesada para una laptop con pocos recursos y sin prueba automática de cambios.",
+        "D": "kaniko y Tekton compilan imágenes y ejecutan pipelines, no permiten probar cambios locales con un despliegue que imite producción."
+      },
       "referencias": [
         "c01-skaffold-minikube"
       ],
@@ -150,7 +185,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Habilitar [[Container Scanning API]] en Artifact Registry activa el análisis automático cada vez que Cloud Build sube una imagen, sin obligar a otros equipos a cambiar sus pasos ni usar herramientas externas. A solo verifica firmas de confianza, no escanea paquetes. B y D envían imágenes fuera de Google Cloud.",
+      "explicacion": "Habilitar [[Container Scanning API]] en Artifact Registry activa el análisis automático cada vez que Cloud Build sube una imagen, sin obligar a otros equipos a cambiar sus pasos ni usar herramientas externas.",
+      "descartes": {
+        "A": "Binary Authorization solo verifica atestaciones de confianza antes de desplegar, no escanea los paquetes de la imagen, así que no detecta vulnerabilidades.",
+        "B": "Enviar las imágenes a Docker Hub las saca de Google Cloud, y los resultados no quedan disponibles para el pipeline interno.",
+        "D": "Aqua Security es una herramienta externa que cambia el proceso de otros equipos, justo lo que se pide minimizar."
+      },
       "referencias": [
         "c01-vuln-scanning"
       ],
@@ -168,7 +208,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Artifact Analysis mantiene actualizado el escaneo continuo solo si la imagen se descarga dentro de una ventana de [[30 días]]. Pasado ese plazo, los metadatos quedan obsoletos hasta que vuelves a hacer pull o push de la imagen en Artifact Registry (C). A solo recibe alertas nuevas. B inventa buckets propios. D revisa trazas de latencia.",
+      "explicacion": "Artifact Analysis mantiene actualizado el escaneo continuo solo si la imagen se descarga dentro de una ventana de [[30 días]]. Pasado ese plazo, los metadatos quedan obsoletos hasta que vuelves a hacer pull o push de la imagen en Artifact Registry (C).",
+      "descartes": {
+        "A": "Un tema de Pub/Sub entrega avisos nuevos, no recupera los metadatos de imágenes escaneadas hace más de 30 días.",
+        "B": "Los metadatos no viven en buckets propios de Cloud Storage que el usuario pueda revisar para recuperarlos.",
+        "D": "Cloud Trace mide la latencia de las peticiones, no guarda los hallazgos de vulnerabilidades de las imágenes."
+      },
       "referencias": [
         "c01-vuln-30days"
       ],
@@ -206,7 +251,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El diseño [[multi-stage]] con imagen final Distroless elimina compiladores y gestores de paquetes, [[USER nonroot]] evita privilegios de administrador y copiar el código después de instalar dependencias aprovecha la caché de Docker. B invalida la caché en cada cambio y mantiene capas pesadas. C deja superficie de ataque innecesaria. D recompila dependencias en cada edición.",
+      "explicacion": "El diseño [[multi-stage]] con imagen final Distroless elimina compiladores y gestores de paquetes, [[USER nonroot]] evita privilegios de administrador y copiar el código después de instalar dependencias aprovecha la caché de Docker.",
+      "descartes": {
+        "B": "Copiar el código al inicio invalida la caché en cada cambio, y quitar paquetes dentro de la misma imagen no reduce las capas ya creadas.",
+        "C": "Mantener la imagen completa deja compiladores y herramientas de más, y desactivar sudo no evita correr el proceso como root.",
+        "D": "Instalar dependencias después de copiar todo obliga a reinstalarlas con cada cambio de código, lo contrario de acelerar los builds."
+      },
       "referencias": [
         "c01-multistage-layers",
         "c01-cache-order"

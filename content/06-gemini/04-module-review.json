@@ -234,7 +234,12 @@
         {"letra": "D", "texto": "Enable Grounding with Google Search to read private Cloud Storage videos."}
       ],
       "respuesta": ["A"],
-      "explicacion": "Cada requisito encaja con A: SDK Java oficial con vertexAI(true), ADC y cuenta de servicio con menor privilegio (aiplatform.user más storage.objectViewer), URI gs:// para videos y Structured Outputs para JSON estricto. B expone llaves y carga videos en disco. C viola menor privilegio y lenguaje. D no lee buckets privados.",
+      "explicacion": "Cada requisito encaja: SDK Java oficial con vertexAI(true), ADC con cuenta de servicio de menor privilegio (aiplatform.user más storage.objectViewer), URI gs:// para los videos y Structured Outputs para JSON estricto (A).",
+      "descartes": {
+        "B": "Una llave de Express Mode guardada en Git queda expuesta, descargar los videos a /tmp gasta disco y pedir JSON en texto libre no garantiza el esquema.",
+        "C": "roles/owner viola el menor privilegio, y la biblioteca vertexai.generative_models está deprecada y es de Python, no del servicio Java que pide el enunciado.",
+        "D": "Google Search Grounding consulta la web pública. No puede leer videos de un bucket privado de Cloud Storage ni extrae el resumen que se necesita."
+      },
       "referencias": ["c04-menteclara-e2e", "c02-all-sdk-languages", "c03-structured-outputs"],
       "notas": "ESCENARIO: pregunta integradora de los capítulos 1, 2 y 3.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
@@ -252,7 +257,12 @@
         {"letra": "D", "texto": "Increase temperature to 0.95 to shorten output tokens."}
       ],
       "respuesta": ["A"],
-      "explicacion": "El escenario tiene un documento enorme estático repetido cientos de veces por hora y pide bajar costo y latencia rápido. A acierta usando Context Caching explícito. B es costoso e innecesario cuando el formato ya funciona y el documento cambia trimestralmente. C busca en la web pública. D solo agrega aleatoriedad.",
+      "explicacion": "El manual de 500 mil tokens es el mismo cientos de veces por hora y cambia solo cada trimestre. Un Context Cache explícito con cached_content en cada consulta reduce costo y latencia rápido, sin cambiar el formato que ya funciona (A).",
+      "descartes": {
+        "B": "Ajustar el modelo cada hora es costoso y lento. El formato ya sale bien con una instrucción corta y el manual cambia solo cada trimestre.",
+        "C": "Google Search Grounding busca en la web pública. La consulta debe basarse estrictamente en el manual interno, no en fuentes de internet.",
+        "D": "Subir la temperatura a 0.95 añade aleatoriedad y no acorta las salidas ni los tokens de entrada, que son los que se repiten y cuestan."
+      },
       "referencias": ["c04-decision-tree-gemini", "c03-when-to-use-matrix", "c03-context-caching"],
       "notas": "ESCENARIO: prueba la distinción entre Context Caching, Model Tuning y Grounding del árbol de decisión.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
@@ -270,7 +280,12 @@
         {"letra": "D", "texto": "Change the Dockerfile base image to gcr.io."}
       ],
       "respuesta": ["A"],
-      "explicacion": "El error 429 indica cuota excedida y el corte a los 5 minutos coincide con el timeout predeterminado de 300 segundos de Cloud Run. A resuelve ambos puntos con backoff exponencial (o capacidad reservada) y mayor --timeout en Cloud Run. B, C y D empeoran observabilidad, disponibilidad o rompen el servicio.",
+      "explicacion": "El error 429 indica cuota excedida, y el corte a los 5 minutos coincide con el timeout predeterminado de 300 segundos de Cloud Run. Backoff exponencial (o capacidad reservada) atiende el 429 y subir --timeout atiende el corte (A).",
+      "descartes": {
+        "B": "Desactivar Cloud Logging quita visibilidad para diagnosticar y una llave de AI Studio fija no resuelve la cuota ni el timeout de Cloud Run.",
+        "C": "Bajar max_output_tokens a 50 trunca las respuestas sin arreglar la cuota, y enlazar Streamlit a 127.0.0.1 impide que Cloud Run llegue al contenedor.",
+        "D": "Cambiar la imagen base a gcr.io usa un registro legado y no cambia la cuota de Gemini ni el tiempo máximo de la solicitud."
+      },
       "referencias": ["c03-quotas-costs-429", "c03-bughunt-multimodal-429", "c03-cloudrun-security"],
       "notas": "ESCENARIO: combina límites de Gemini API con configuración real de Cloud Run.",
       "evidencia": "https://docs.cloud.google.com/run/docs/configuring/request-timeout"
@@ -288,7 +303,12 @@
         {"letra": "D", "texto": "Use Gemini Cloud Assist as the production runtime for employee traffic."}
       ],
       "respuesta": ["A"],
-      "explicacion": "El escenario reúne los cuatro pilares empresariales de Gemini Enterprise Agent Platform: OAuth para acceso delegado, Agent Identity para identidad criptográfica propia, Agent Gateway para inspección central de tráfico y Agent Registry como catálogo gobernado sobre Agent Runtime. Las demás opciones violan menor privilegio o confunden herramientas.",
+      "explicacion": "Los cuatro pilares: OAuth para acceso delegado, Agent Identity para una identidad criptográfica propia por agente, Agent Gateway para inspeccionar el tráfico y Agent Registry como catálogo gobernado, sobre Agent Runtime (A).",
+      "descartes": {
+        "B": "Compartir una credencial personal entre todos los agentes con llaves de Express Mode rompe la identidad propia por agente y la autorización delegada de cada empleado.",
+        "C": "Máquinas de Compute Engine con roles/owner violan el menor privilegio, y sin registro no hay un catálogo descubrible de agentes aprobados.",
+        "D": "Gemini Cloud Assist es un asistente de la consola, no un entorno de ejecución para el tráfico de empleados ni ofrece identidad o pasarela de agentes."
+      },
       "referencias": ["c01-agent-anatomy-govern", "c01-governance-pillars", "c04-menteclara-e2e"],
       "notas": "ESCENARIO: cierra el módulo uniendo el nivel de agentes empresariales con gobernanza real.",
       "evidencia": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale"

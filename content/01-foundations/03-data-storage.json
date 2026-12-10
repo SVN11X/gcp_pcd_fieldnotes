@@ -321,17 +321,19 @@
           "titular": "Bloqueas una retención con [[Bucket Lock]]. ¿Qué pasa si intentas acortar el plazo?",
           "opciones": [
             {
-              "texto": "Se reduce el plazo con permiso de administrador"
+              "texto": "Se reduce el plazo con permiso de administrador",
+              "motivo": "Ni un administrador puede acortarlo."
             },
             {
-              "texto": "Se acorta solo para los objetos nuevos del bucket"
+              "texto": "Se acorta solo para los objetos nuevos del bucket",
+              "motivo": "Tampoco se acorta para objetos nuevos."
             },
             {
               "texto": "El sistema lo rechaza, el bloqueo es irreversible",
               "correcta": true
             }
           ],
-          "explicacion": "Bucket Lock cierra la política de retención de forma permanente. Puedes combinarlo con ciclo de vida para bajar costos, pero nunca reducir el plazo.",
+          "explicacion": "El bloqueo es permanente: nadie puede acortar el plazo.",
           "notas": "ESCENARIO: Pide la respuesta antes de hacer clic. Es como una caja fuerte con temporizador que nadie puede abrir antes de tiempo. Primer clic marca la respuesta, segundo clic muestra la explicación. DICCIONARIO: Bucket Lock bloquea de forma irreversible una política de retención del bucket, aunque sí permite mover objetos a clases frías con reglas de ciclo de vida. Docs: https://cloud.google.com/storage/docs/bucket-lock"
         },
         {
@@ -546,13 +548,15 @@
               "correcta": true
             },
             {
-              "texto": "En un arreglo dentro del mismo documento"
+              "texto": "En un arreglo dentro del mismo documento",
+              "motivo": "Un arreglo choca con el límite de 1 MB del documento."
             },
             {
-              "texto": "En una colección dentro de otra colección"
+              "texto": "En una colección dentro de otra colección",
+              "motivo": "Firestore no anida colecciones directamente."
             }
           ],
-          "explicacion": "Cada documento de Firestore tiene un límite cercano a 1 MB y no admite colecciones anidadas directo. Usar una subcolección escala sin tope.",
+          "explicacion": "Una subcolección guarda miles de comentarios sin tocar el límite del documento.",
           "notas": "ESCENARIO: Da diez segundos antes de mostrar la respuesta. Recuerda la regla del archivador: siempre alterna colección, documento y subcolección. Primer clic marca la opción correcta, segundo clic muestra el motivo. DICCIONARIO: Los comentarios, mensajes de chat o publicaciones de usuarios van en subcolecciones para evitar el límite cercano a 1 MB por documento. Docs: https://cloud.google.com/firestore/docs/data-model"
         },
         {
@@ -819,17 +823,19 @@
           "titular": "Tu app usa [[MySQL]] y tu equipo no quiere operar servidores. ¿Qué eliges?",
           "opciones": [
             {
-              "texto": "Instalar MySQL a mano en una máquina virtual"
+              "texto": "Instalar MySQL a mano en una máquina virtual",
+              "motivo": "Así tendrías que operar la máquina virtual."
             },
             {
               "texto": "Cloud SQL para MySQL gestionado por Google",
               "correcta": true
             },
             {
-              "texto": "Reescribir todo el esquema para Cloud Bigtable"
+              "texto": "Reescribir todo el esquema para Cloud Bigtable",
+              "motivo": "Bigtable no es MySQL, obliga a rediseñar todo."
             }
           ],
-          "explicacion": "Cloud SQL ejecuta MySQL con respaldos y parches gestionados, sin cambiar tus consultas SQL ni operar máquinas virtuales.",
+          "explicacion": "Cloud SQL ejecuta MySQL gestionado, sin cambiar tus consultas.",
           "notas": "ESCENARIO: Pregunta antes del clic. Si ya tienes un motor relacional compatible y poca gente para operarlo, buscas el servicio administrado que respeta tu código. Primer clic marca la respuesta, segundo explica. DICCIONARIO: Cloud SQL gestiona MySQL, PostgreSQL y SQL Server con copias de seguridad y alta disponibilidad configurables. Docs: https://cloud.google.com/sql/docs/introduction"
         },
         {
@@ -1111,17 +1117,19 @@
           "titular": "Usas un [[UUID]] versión 1 creciente como llave en [[Spanner]]. ¿Qué ocurre?",
           "opciones": [
             {
-              "texto": "Reparte las inserciones por todo el clúster"
+              "texto": "Reparte las inserciones por todo el clúster",
+              "motivo": "Una llave creciente concentra las inserciones."
             },
             {
-              "texto": "Convierte la tabla en solo lectura al instante"
+              "texto": "Convierte la tabla en solo lectura al instante",
+              "motivo": "Frena la escritura, no bloquea la tabla."
             },
             {
               "texto": "Satura el último nodo y frena la escritura",
               "correcta": true
             }
           ],
-          "explicacion": "Las llaves crecientes mandan todas las inserciones al último fragmento. Usa UUID versión 4 aleatorio o un prefijo hash para escalar.",
+          "explicacion": "Todas las inserciones van al último fragmento. Usa un UUID versión 4.",
           "notas": "ESCENARIO: Recuerda la regla de repartir cartas en una mesa. Si todas llegan al mismo jugador, los demás esperan sin trabajar. Primer clic marca la respuesta, segundo muestra la explicación. DICCIONARIO: UUID versión 1 incluye marca de tiempo creciente y crea puntos calientes en Spanner. Usa UUID versión 4 aleatorio. Docs: https://cloud.google.com/spanner/docs/schema-design"
         },
         {
@@ -1420,13 +1428,15 @@
               "correcta": true
             },
             {
-              "texto": "El libro sigue ahí guardado en Cloud Shell"
+              "texto": "El libro sigue ahí guardado en Cloud Shell",
+              "motivo": "Nada lo guarda: el diccionario vive en memoria."
             },
             {
-              "texto": "El libro pasa solo a un bucket temporal"
+              "texto": "El libro pasa solo a un bucket temporal",
+              "motivo": "Nada traslada los datos a un bucket."
             }
           ],
-          "explicacion": "La primera versión usa un diccionario de Python en memoria. Al detener gunicorn se borra todo y por eso conectas Firestore.",
+          "explicacion": "La primera versión guarda los libros en memoria. Al reiniciar se borran.",
           "notas": "ESCENARIO: Pide al grupo que responda antes del clic. Esta pregunta prepara el cambio hacia Firestore en la tarea siguiente. Primer clic marca la respuesta, segundo clic muestra la explicación. DICCIONARIO: En la tarea 1 de Bookshelf los libros viven en memoria RAM del proceso gunicorn y se pierden al reiniciar. En la tarea 2 se migran a Firestore en modo Native. Docs: https://cloud.google.com/firestore/docs/create-database-server-client-library"
         },
         {
@@ -1557,7 +1567,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cloud Storage tiene un espacio de nombres plano, así que las carpetas son solo prefijos. Para que exista una carpeta vacía subes un objeto de cero bytes cuyo nombre termina en barra. Sin la barra final sería un archivo normal. Borrar el objeto después elimina la carpeta simulada. Los permisos de escritura o un tipo de contenido especial no convierten un objeto en carpeta.",
+      "explicacion": "Cloud Storage tiene un espacio de nombres plano, así que las carpetas son solo prefijos. Para que exista una carpeta vacía subes un objeto de cero bytes cuyo nombre termina en barra. Sin la barra final sería un archivo normal.",
+      "descartes": {
+        "B": "Crear el objeto y borrarlo enseguida elimina la carpeta simulada. Sin ningún objeto con ese prefijo, la subcarpeta vacía deja de existir.",
+        "C": "Un permiso de escritura en un objeto de cero bytes no lo convierte en carpeta. Sin la barra final en el nombre sigue siendo un archivo vacío.",
+        "D": "Cambiar el tipo de contenido no crea carpetas. Lo que marca una carpeta simulada es la barra final en el nombre del objeto, no ese valor de metadatos."
+      },
       "referencias": [
         "c03-gcs-buckets-objects"
       ],
@@ -1576,7 +1591,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Las imágenes de hasta 20 MB son objetos, y Cloud Storage es el almacén más barato para ellos. Una regla de ciclo de vida con la acción Delete y la condición de 10 días de edad las elimina sola. Spanner, Firestore y Bigtable cuestan mucho más por byte y no están pensados para archivos, aunque tengan políticas de expiración propias.",
+      "explicacion": "Las imágenes de hasta 20 MB son objetos, y Cloud Storage es el almacén más barato para ellos. Una regla de ciclo de vida con la acción Delete y la condición de 10 días de edad las elimina sola.",
+      "descartes": {
+        "B": "Spanner cuesta mucho más por byte y no está pensado para guardar archivos. Aunque tiene política de borrado de filas, no cumple el objetivo de minimizar costo.",
+        "C": "Firestore es una base de documentos más cara que Cloud Storage para imágenes. Además exige desplegar un servicio programado para borrar, con más operación.",
+        "D": "Bigtable cuesta mucho más por byte y no está pensado para archivos. Su política de recolección de basura borra celdas, pero no minimiza el costo."
+      },
       "referencias": [
         "c03-gcs-lifecycle"
       ],
@@ -1595,7 +1615,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El requisito es borrar de inmediato y en el menor tiempo, algo que una regla de ciclo de vida no garantiza porque se evalúa en diferido. Un paso final del trabajo que elimina los objetos de forma masiva y en paralelo cumple la norma. Quitar el bucket desde la consola es manual y lento. La pregunta es ambigua frente a gcloud storage rm, que también es válida.",
+      "explicacion": "El requisito es borrar de inmediato y en el menor tiempo, algo que una regla de ciclo de vida no garantiza porque se evalúa en diferido. Un paso final del trabajo que elimina los objetos de forma masiva y en paralelo cumple la norma.",
+      "descartes": {
+        "B": "Una regla de ciclo de vida se evalúa en diferido y no borra al instante. No cumple el requisito de eliminar los datos justo al terminar el trabajo.",
+        "C": "Quitar el bucket desde la consola es un paso manual y lento con millones de archivos. No es automático ni garantiza borrar los datos cuando termina el trabajo.",
+        "D": "Borra lo mismo, pero es un comando aparte que alguien debe lanzar al terminar. Un paso final dentro del propio trabajo borra apenas termina, sin depender de una persona."
+      },
       "referencias": [
         "c03-gcs-lifecycle"
       ],
@@ -1615,7 +1640,12 @@
         "A",
         "D"
       ],
-      "explicacion": "La retención de 7 años en el bucket impide borrar los objetos antes del plazo, lo que cumple la norma. Una regla de ciclo de vida que pasa los objetos de Standard a Archive tras 3 años recorta el costo de lo que casi no se lee. El versionado no impide borrados definitivos, las condiciones de IAM no retienen datos y una función con Scheduler es más cara.",
+      "explicacion": "La retención de 7 años en el bucket impide borrar los objetos antes del plazo, lo que cumple la norma. Una regla de ciclo de vida que pasa los objetos de Standard a Archive tras 3 años recorta el costo de lo que casi no se lee.",
+      "descartes": {
+        "B": "Las condiciones de IAM controlan quién accede y cuándo, pero no retienen los datos. Un administrador podría borrar los objetos antes de los 7 años.",
+        "C": "El versionado conserva versiones anteriores, pero no impide un borrado definitivo de la versión. No garantiza que los objetos existan durante 7 años.",
+        "E": "Funcionaría, pero suma una función, un programador y un segundo bucket que mantener. Una regla de ciclo de vida hace lo mismo sin código ni operación."
+      },
       "referencias": [
         "c03-gcs-retention",
         "c03-gcs-lifecycle"
@@ -1636,7 +1666,12 @@
         "A",
         "D"
       ],
-      "explicacion": "Bucket Lock bloquea una política de retención y garantiza 7 años sin borrado. Una regla de ciclo de vida que pasa a Coldline los objetos de más de 14 días baja el costo, porque el auditor lee una vez al año. Un trabajo programado propio añade operación innecesaria, un token de acceso firmado no controla costos y Nearline sería más caro que Coldline.",
+      "explicacion": "Bucket Lock bloquea una política de retención y garantiza 7 años sin borrado. Una regla de ciclo de vida que pasa a Coldline los objetos de más de 14 días baja el costo, porque el auditor solo lee una vez al año.",
+      "descartes": {
+        "B": "Un trabajo programado propio logra lo mismo, pero añade código y operación que una regla de ciclo de vida evita, contra el objetivo de minimizar costos.",
+        "C": "Un token web firmado controla el acceso de los usuarios, no los costos ni la retención. No cumple ninguno de los dos requisitos del escenario.",
+        "E": "Funcionaría, pero Nearline cuesta más por almacenar que Coldline. Con una lectura al año, Coldline es más barato y cumple el requisito de minimizar costos."
+      },
       "referencias": [
         "c03-gcs-retention",
         "c03-gcs-lifecycle"
@@ -1656,7 +1691,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "App Engine limita el tamaño de cada solicitud, por lo que un archivo de 500 MB no cabe en una API alojada allí. Una URL firmada permite que el cliente suba directo a Cloud Storage sin pasar por la instancia. Subir por transferencia de archivos o por un panel web no es un mecanismo de App Engine, y un formulario multipart sigue pasando por la misma solicitud limitada.",
+      "explicacion": "App Engine limita el tamaño de cada solicitud, por lo que un archivo de 500 MB no cabe en una API alojada allí. Con una URL firmada el cliente sube directo a Cloud Storage sin pasar por la instancia.",
+      "descartes": {
+        "A": "App Engine no ofrece subidas por transferencia de archivos, y eso no quitaría el límite de tamaño de cada solicitud.",
+        "B": "CPanel es un panel de alojamiento web ajeno a App Engine. No quita el límite de tamaño de las solicitudes.",
+        "D": "Un formulario multipart sigue enviando el archivo completo dentro de una sola solicitud a la aplicación, así que el límite de tamaño de App Engine se mantiene."
+      },
       "referencias": [
         "c03-gcs-signed-urls"
       ],
@@ -1674,7 +1714,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Con URL firmadas la aplicación solo autoriza y el cliente envía la imagen directo a Cloud Storage, sin servidores que operar. Guardar archivos en la base de datos penaliza rendimiento y costo. Un servidor web con almacén propio añade administración. Un bucket por usuario con credenciales de cuenta de servicio en el cliente es inseguro y pesado de gestionar.",
+      "explicacion": "Con URL firmadas la aplicación solo autoriza y el cliente envía la imagen directo a Cloud Storage, sin servidores que operar. Así se minimiza la operación de infraestructura para archivos de hasta 1 GB.",
+      "descartes": {
+        "A": "Guardar imágenes de hasta 1 GB en la base de datos penaliza el rendimiento y el costo. Además la aplicación debe recibir cada archivo, con más infraestructura que operar.",
+        "C": "Funcionaría, pero exige montar y administrar un servidor web y un almacén de archivos. Es más infraestructura por operar, contra el objetivo del escenario.",
+        "D": "Crear un bucket y una cuenta de servicio por usuario es pesado de gestionar. Entregar credenciales de cuenta de servicio al cliente es inseguro."
+      },
       "referencias": [
         "c03-gcs-signed-urls"
       ],
@@ -1693,7 +1738,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La práctica recomendada es una URL firmada de Cloud Storage con la expiración deseada. Da acceso al objeto concreto y solo durante el plazo, sin hacerlo público. Un correo con adjunto no controla el tiempo. Un bucket temporal con permisos es pesado de crear y borrar. Cookies con vencimiento no autorizan por sí solas a Cloud Storage.",
+      "explicacion": "La práctica recomendada es una URL firmada de Cloud Storage con la expiración deseada. Da acceso al objeto concreto y solo durante el plazo, sin hacerlo público. Así el acceso termina solo, sin que nadie tenga que quitar permisos después.",
+      "descartes": {
+        "A": "Un adjunto de correo se entrega una vez y no controla por cuánto tiempo se puede acceder al archivo. El cliente lo conserva para siempre.",
+        "C": "Funcionaría, pero obliga a crear y borrar un bucket temporal, dar permisos y copiar el archivo. Es mucho más trabajo que una URL firmada con expiración.",
+        "D": "Una cookie con vencimiento no autoriza por sí sola la descarga desde Cloud Storage. Habría que copiar el archivo y servirlo con lógica propia."
+      },
       "referencias": [
         "c03-gcs-signed-urls"
       ],
@@ -1711,7 +1761,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Los usuarios no tienen cuenta Google, así que los roles IAM no encajan. La aplicación autentica con su lógica y entrega una URL firmada con permiso de lectura. Dar el rol de lector a allUsers expone todo el bucket. Cloud Armor filtra tráfico por IP, no autoriza objetos concretos, y las IP de usuarios cambian.",
+      "explicacion": "Los usuarios no tienen cuenta Google, así que los roles IAM no encajan. La aplicación autentica con su propia lógica y entrega una URL firmada con permiso de lectura, que da acceso temporal a objetos privados.",
+      "descartes": {
+        "A": "Cloud Armor filtra tráfico por IP y no autoriza objetos concretos. Además las IP de los usuarios anónimos cambian, así que la tabla sería poco fiable.",
+        "B": "Dar el rol de lector a allUsers abre todo el bucket al público. Cualquiera con el nombre de un archivo podría leerlo sin pasar por la lógica de la aplicación.",
+        "C": "Identity-Aware Proxy autentica con cuentas de Google, y estos usuarios no tienen. Tampoco usa la lógica de la aplicación para decidir qué archivos ve cada uno."
+      },
       "referencias": [
         "c03-gcs-signed-urls"
       ],
@@ -1729,7 +1784,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Una URL firmada por documento caduca sola tras el plazo configurable y sirve a personas externas sin cuenta. Los permisos de lista de control de acceso o los roles IAM para todos los usuarios autenticados son persistentes y habría que revocarlos a mano. Los documentos de política firmados sirven para formularios de subida, no para compartir lecturas con vencimiento.",
+      "explicacion": "Una URL firmada por documento caduca sola tras el plazo configurable y sirve a personas externas sin cuenta de la organización. Así el acceso se revoca solo, sin tener que quitar permisos a mano.",
+      "descartes": {
+        "A": "Los documentos de política firmados sirven para formularios de subida de archivos. No dan un enlace de lectura que caduque para compartir documentos con otras personas.",
+        "B": "Los permisos de lista de control de acceso en el bucket son persistentes. Habría que revocarlos a mano al vencer el plazo, y no caducan solos.",
+        "D": "Dar el rol de lector a todos los usuarios autenticados es un permiso fijo y muy amplio. No caduca y expone todos los documentos del bucket."
+      },
       "referencias": [
         "c03-gcs-signed-urls"
       ],
@@ -1747,7 +1807,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Una URL firmada con expiración de 24 horas autoriza el método elegido, incluidas lecturas, escrituras y borrados, sobre cada archivo concreto, y funciona sin cuenta Google. Suplantar la cuenta de servicio exige identidad Google. Entregar la llave de una cuenta de servicio es un grave riesgo. Los roles con condición IAM requieren que los usuarios tengan cuenta Google.",
+      "explicacion": "Una URL firmada con expiración de 24 horas autoriza el método elegido, incluidas lecturas, escrituras y borrados, sobre cada archivo concreto, y funciona sin cuenta Google. Cumple el acceso limitado a 24 horas.",
+      "descartes": {
+        "B": "Suplantar la cuenta de servicio exige una identidad Google, y no todos los usuarios la tienen. Rotar la llave cada 24 horas tampoco limita el acceso por archivo.",
+        "C": "Entregar la llave de una cuenta de servicio a los usuarios es un riesgo grave de seguridad. Esa cuenta daría acceso a todos los archivos, no solo a los suyos.",
+        "D": "Asignar un rol con condición de IAM exige que cada usuario tenga cuenta Google, y el escenario dice que no todos la tienen."
+      },
       "referencias": [
         "c03-gcs-signed-urls"
       ],
@@ -1766,7 +1831,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Una URL firmada para cada archivo expira a las 2 horas y no abre el bucket al público. Poner allUsers en el bucket o en cada objeto expone datos hasta que alguien los borre. Crear un bucket por usuario con un rol condicional es costoso, lento y complejo de operar, y exige cuenta Google al cliente del chat.",
+      "explicacion": "Una URL firmada para cada archivo expira a las 2 horas y no abre el bucket al público. Es la forma segura recomendada de dar acceso temporal al enlace de la transcripción.",
+      "descartes": {
+        "A": "Poner cada archivo como legible por allUsers lo hace público hasta que alguien lo borre. Es inseguro y el acceso no termina solo a las 2 horas.",
+        "B": "Poner allUsers en el bucket expone todas las transcripciones a cualquiera hasta que se borren. Es lo contrario de priorizar la seguridad.",
+        "C": "Funcionaría, pero crear un bucket por usuario con rol condicional es costoso y complejo de operar. Además exige que el cliente del chat tenga cuenta Google."
+      },
       "referencias": [
         "c03-gcs-signed-urls"
       ],
@@ -1785,7 +1855,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Un bucket inactivo necesita tiempo para escalar su capacidad. Pasar de cero a 2000 escrituras y 7500 lecturas por segundo en 30 segundos provoca 429 y 5xx. La solución es limitar la tasa de carga y subirla gradualmente. Usar muchos buckets, cambiar a la API XML o devolver los códigos a los clientes no arregla la causa.",
+      "explicacion": "Un bucket inactivo necesita tiempo para escalar su capacidad. Pasar de cero a 2000 escrituras y 7500 lecturas por segundo en 30 segundos provoca errores 429 y 5xx. La solución es limitar la tasa de carga y subirla poco a poco.",
+      "descartes": {
+        "A": "Repartir las subidas entre muchos buckets no ataca la causa, el salto brusco de tráfico sobre un bucket inactivo. Cada bucket nuevo también empieza sin escalar.",
+        "B": "La API XML y la JSON usan el mismo servicio de almacenamiento. Cambiar de una a otra no cambia la capacidad del bucket ni evita los errores por el aumento brusco.",
+        "C": "Pasar los códigos de respuesta a los clientes solo informa de los fallos. No reduce los errores 429 ni 5xx, que seguirían apareciendo en la carga."
+      },
       "referencias": [
         "c03-gcs-rate"
       ],
@@ -1804,7 +1879,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Un sitio de páginas, estilos y scripts estáticos se sirve directamente desde Cloud Storage, sin servidores ni ejecución propia. App Engine, una VM con Apache o un clúster de contenedores agregan configuración y operación innecesarias para contenido que nunca cambia por solicitud.",
+      "explicacion": "Un sitio de páginas, estilos y scripts estáticos se sirve directamente desde Cloud Storage, sin servidores ni ejecución propia. Es la opción con menos pasos para publicarlo en internet, porque basta subir los archivos y no hay nada más que configurar.",
+      "descartes": {
+        "B": "Funcionaría, pero exige configurar un entorno de App Engine para servir contenido que nunca cambia por solicitud. Son más pasos de los necesarios.",
+        "C": "Funcionaría, pero exige crear una máquina virtual, instalar y configurar Apache y mantener ese servidor. Son muchos más pasos para un sitio estático.",
+        "D": "Funcionaría, pero obliga a empaquetar la aplicación en un contenedor, desplegarla en un clúster y asignar una IP externa. Es lo contrario de pocos pasos."
+      },
       "referencias": [
         "c03-gcs-static"
       ],
@@ -1822,7 +1902,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Cloud Storage guarda grandes volúmenes de imágenes al menor costo y Cloud CDN las pone en cachés cercanas al usuario, bajando la latencia. App Engine o Compute Engine con disco añaden procesamiento costoso. Transfer Appliance sirve para migrar datos físicamente y no para servirlos.",
+      "explicacion": "Cloud Storage guarda grandes volúmenes de imágenes al menor costo y Cloud CDN las pone en cachés cercanas al usuario, bajando la latencia. La combinación cumple los dos objetivos: menor costo y menor latencia.",
+      "descartes": {
+        "A": "App Engine con Cloud Storage guarda barato, pero cada imagen se sirve desde la aplicación, sin cachés cercanas. No mejora la latencia como lo hace un CDN.",
+        "B": "Persistent Disk es almacenamiento en bloque de una máquina virtual y cuesta más por byte. Servir imágenes desde Compute Engine tampoco acerca el contenido al usuario.",
+        "C": "Transfer Appliance sirve para migrar datos físicamente y no para servirlos. Filestore es un sistema de archivos compartido más costoso, que no reduce la latencia."
+      },
       "referencias": [
         "c03-gcs-static"
       ],
@@ -1841,7 +1926,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Un bucket multirregional Standard guarda el contenido con alta disponibilidad geográfica, y un balanceador con Cloud CDN lo sirve con poca latencia, sin administrar VMs. Un bucket regional reduce resiliencia y alcance. Los grupos de instancias, gestionados o no, exigen replicar archivos y operar las máquinas.",
+      "explicacion": "Un bucket multirregional Standard guarda el contenido con alta disponibilidad geográfica, y un balanceador con Cloud CDN lo sirve con poca latencia, sin administrar VMs. Cumple poca administración, baja latencia y alta confiabilidad.",
+      "descartes": {
+        "A": "Replicar archivos entre VMs de un grupo gestionado obliga a operar las máquinas y sincronizar el contenido. Es más administración que un bucket.",
+        "B": "Un grupo no gestionado exige crear y mantener a mano las máquinas y replicar los archivos en cada una. Es la opción con más administración.",
+        "C": "Un bucket regional guarda el contenido en una sola región, con menos resiliencia y alcance que uno multirregional, contra maximizar la confiabilidad global."
+      },
       "referencias": [
         "c03-gcs-static",
         "c03-gcs-locations"
@@ -1860,7 +1950,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Con llaves suministradas por el cliente, cada lectura debe incluir la llave en base64 y también su huella SHA-256 en base64. Si falta la huella, Cloud Storage responde con un error 4xx. Enviar la llave sola no basta, y enviar solo la huella tampoco. Usar el mismo algoritmo que el cliente indicó es correcto y no causa el error.",
+      "explicacion": "Con llaves suministradas por el cliente, cada lectura debe incluir la llave en base64 y también su huella SHA-256 en base64. Si falta la huella, Cloud Storage responde con un error 4xx, que es una posible causa del fallo.",
+      "descartes": {
+        "A": "Enviar solo la llave en base64 no basta, porque Cloud Storage exige también la huella. Esto sería otra forma de omitir la huella, la causa del error 4xx.",
+        "C": "Indicar el mismo algoritmo que el cliente especificó es lo correcto y no causa el error. Un error 4xx vendría de un dato faltante o incorrecto.",
+        "D": "Enviar solo la huella, sin la llave, tampoco basta. La lectura exige ambos datos, así que esta opción también falla, pero la causa buscada es la ausencia de la huella."
+      },
       "referencias": [
         "c03-gcs-encryption"
       ],
@@ -1879,7 +1974,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Un disco persistente adjuntado en modo de solo lectura a varias VMs ofrece acceso como sistema de archivos con muy baja latencia y un solo costo de almacenamiento. Montar un bucket como disco tiene más latencia. Copiar datos al disco de arranque o crear un disco por instancia desde una instantánea duplica costo y retrasa el arranque.",
+      "explicacion": "Se pide compartir un conjunto de datos de solo lectura entre todas las instancias, con arranque rápido, acceso por sistema de archivos con muy baja latencia y el menor costo. Un disco persistente adjunto en solo lectura a varias VMs lo cumple con un solo costo de almacenamiento.",
+      "descartes": {
+        "A": "Funcionaría, pero montar un bucket como sistema de archivos tiene más latencia que un disco, y se pide muy baja latencia.",
+        "B": "Copiar los datos al disco de arranque con un script retrasa el inicio de cada instancia y duplica el almacenamiento en cada una, contra arranque rápido y bajo costo.",
+        "D": "Crear un disco por instancia desde una instantánea duplica el costo de almacenamiento y exige preparar cada disco, lo que retrasa el arranque de cada máquina."
+      },
       "referencias": [
         "c03-decision-other"
       ],
@@ -1898,7 +1998,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Dataproc ejecuta Hadoop con los trabajos existentes casi intactos. Mover los datos a Cloud Storage separa almacenamiento de procesamiento y evita pagar discos permanentes del sistema de archivos de Hadoop, y el conector de Cloud Storage permite leerlos. BigQuery obligaría a reescribir los trabajos. Migrar a VMs con discos más lentos mantiene la carga de operación.",
+      "explicacion": "Se pide bajar el costo de almacenar datos de Hadoop y cambiar poco los trabajos. La opción D usa Dataproc, que ejecuta Hadoop con los trabajos casi intactos, y mueve los datos a Cloud Storage, más barato que los discos del sistema de archivos de Hadoop, con el conector para leerlos.",
+      "descartes": {
+        "A": "BigQuery obliga a cambiar los trabajos para que lean desde BigQuery, justo el cambio grande que el escenario quiere evitar en los trabajos y la arquitectura.",
+        "B": "Migrar todo el entorno a máquinas virtuales con discos más lentos mantiene la operación del clúster Hadoop y sus discos. Cambia poco, pero no reduce la carga de mantenimiento.",
+        "C": "Usa Dataproc, pero deja los datos en discos más grandes del sistema de archivos de Hadoop. El almacenamiento sigue atado al clúster, con su costo y mantenimiento."
+      },
       "referencias": [
         "c03-decision-other"
       ],
@@ -1916,7 +2021,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El estado de usuario varía según la antigüedad y el esquema en MySQL se vuelve difícil de evolucionar. Firestore, antes Cloud Datastore, es NoSQL de documentos sin esquema rígido y sin administración. Cloud SQL y Spanner mantienen esquemas relacionales fijos, y Cloud Storage guarda archivos, no registros consultables.",
+      "explicacion": "El estado de usuario varía según la antigüedad y el esquema en MySQL se vuelve difícil de evolucionar. Firestore, antes Cloud Datastore, es NoSQL de documentos sin esquema rígido y sin administración, ideal para datos muy específicos de cada usuario.",
+      "descartes": {
+        "A": "Cloud SQL sigue siendo relacional con un esquema fijo, el mismo problema que ya sufre MySQL al cambiar el esquema para distintos usuarios.",
+        "B": "Cloud Storage guarda archivos como objetos, no registros que se puedan consultar por campos. No sirve para guardar el estado de cada usuario.",
+        "C": "Spanner es una base relacional con esquema fijo. Mantiene la dificultad de evolucionar el esquema y es mucho más de lo que este estado de usuario necesita."
+      },
       "referencias": [
         "c03-firestore-modes"
       ],
@@ -1935,7 +2045,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El historial exige lectura inmediata, orden por varios campos y registros de formato distinto. Firestore en modo Native almacena documentos flexibles, tiene consultas con índices y consistencia fuerte. Cloud Storage no ordena por campos y Cloud SQL impone un esquema fijo. El modo Datastore también ofrece consultas fuertes, así que la diferencia es sutil y la fuente marca Native.",
+      "explicacion": "El historial exige leer la compra apenas se guarda, ordenar por varios campos y guardar registros de formato distinto. Firestore en modo Native guarda documentos flexibles, consulta con índices por varios campos y es fuertemente consistente, así que cumple las tres condiciones.",
+      "descartes": {
+        "B": "Cloud Storage guarda objetos y una lectura trae uno por nombre. No ordena ni consulta por campos, así que no permite ordenar las compras por varios campos.",
+        "C": "Cloud SQL impone un esquema fijo con las mismas columnas en cada fila, y el escenario pide guardar al mismo tiempo registros con formatos distintos.",
+        "D": "La consulta global viene del Datastore antiguo, que era eventualmente consistente y podía no ver una compra recién guardada. Hoy ambos modos son consistentes, y el examen espera el modo Native."
+      },
       "referencias": [
         "c03-firestore-modes"
       ],
@@ -1954,7 +2069,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Una subcolección bajo el documento del artículo guarda cualquier número de comentarios, cada uno como documento. Un arreglo dentro del artículo topa con el límite de 1 MB por documento. Guardar claves en un arreglo del artículo o del perfil de usuario sigue limitando el crecimiento y añade lecturas extra.",
+      "explicacion": "Una subcolección bajo el documento del artículo guarda cualquier número de comentarios, cada uno como documento. Así crece sin tope ni cambiar el artículo, y se consulta cada comentario por separado.",
+      "descartes": {
+        "B": "Un arreglo dentro del artículo topa con el límite de 1 MB por documento. Con un número desconocido de comentarios, el documento acabaría por no admitir más.",
+        "C": "Guardar claves en un arreglo del artículo sigue limitando el crecimiento por el tamaño del documento y obliga a leer cada comentario aparte, con lecturas extra.",
+        "D": "Guardar las claves en el perfil del usuario no relaciona los comentarios con el artículo. Mostrar los de un artículo exigiría buscar en los perfiles de todos."
+      },
       "referencias": [
         "c03-firestore-model"
       ],
@@ -1973,7 +2093,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Firestore alterna colección, documento y subcolección. Cada sala es un documento de la colección rooms y contiene una subcolección de mensajes, un documento por mensaje. Una colección dentro de otra colección no existe y un listado de mensajes dentro del documento de la sala superaría el límite de tamaño. Separar mensajes con listas de referencias complica las consultas.",
+      "explicacion": "Firestore alterna colección, documento y subcolección. Cada sala es un documento de la colección de salas y contiene una subcolección de mensajes con un documento por mensaje. Así el historial crece sin límite y se lee por sala.",
+      "descartes": {
+        "A": "Un listado de mensajes dentro del documento de la sala superaría el límite de tamaño de un documento, que es de 1 MB, al crecer el historial.",
+        "B": "Firestore no permite una colección dentro de otra colección. Entre ambas debe haber un documento, así que esta estructura no se puede crear.",
+        "D": "Separar los mensajes en otra colección con una lista de referencias complica las consultas. Funciona, pero pierde la estructura natural de sala con su subcolección."
+      },
       "referencias": [
         "c03-firestore-model"
       ],
@@ -1991,7 +2116,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Perfiles en una colección raíz y las publicaciones de cada usuario en una subcolección de su documento escalan sin tope y permiten consultar por usuario. Guardarlas como lista anidada en el perfil choca con el límite de 1 MB. Dos raíces separadas pierden la jerarquía natural, y una subcolección de perfil dentro de publicaciones invierte la relación.",
+      "explicacion": "Los perfiles van en una colección raíz y las publicaciones de cada usuario en una subcolección de su documento. Así crecen sin tope y se consultan por usuario sin cargar el perfil con datos de más.",
+      "descartes": {
+        "A": "Funcionaría, pero dos colecciones raíz separadas pierden la jerarquía natural entre usuario y publicaciones. Habría que guardar y consultar manualmente quién escribió cada una.",
+        "C": "Guardar las publicaciones como lista anidada en el perfil choca con el límite de 1 MB por documento. Un usuario con muchas publicaciones llenaría el perfil.",
+        "D": "Invierte la relación al poner el perfil como subcolección de las publicaciones. Un usuario es único y las publicaciones dependen de él, no al revés."
+      },
       "referencias": [
         "c03-firestore-model"
       ],
@@ -2009,7 +2139,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Devolver todos los productos agota la memoria y multiplica las lecturas. Paginar con cursores trae pocos documentos por solicitud y la siguiente página parte donde terminó la anterior. Los desplazamientos numéricos siguen leyendo y cobrando lo saltado, solo un límite no avanza de página y subir la memoria de Cloud Run trata el síntoma.",
+      "explicacion": "Devolver todos los productos agota la memoria y multiplica las lecturas. Paginar con cursores trae pocos documentos por solicitud y la siguiente página parte donde terminó la anterior, así que se leen menos entidades y Cloud Run no se queda sin memoria.",
+      "descartes": {
+        "A": "Los desplazamientos numéricos siguen leyendo y cobrando los documentos que se saltan. Cada página lee más entidades de las necesarias, y las lecturas no bajan.",
+        "B": "Un límite acota cada respuesta, pero no permite avanzar a la página siguiente. El usuario no podría recorrer todos los productos como pide la interfaz.",
+        "C": "Subir la memoria de Cloud Run trata el síntoma y no reduce las lecturas de entidades. Se seguirían leyendo todos los productos en cada solicitud."
+      },
       "referencias": [
         "c03-firestore-cursors"
       ],
@@ -2027,7 +2162,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Los cursores con límite paginan la lista: cada solicitud trae solo una página y la siguiente continúa desde el último documento. Los desplazamientos numéricos cobran las lecturas de los documentos saltados. Un índice personalizado no reduce lo que se lee y aumentar la memoria de Cloud Run solo pospone el fallo.",
+      "explicacion": "Los cursores con límite paginan la lista: cada solicitud trae solo una página y la siguiente continúa desde el último documento. Así se hacen menos consultas y Cloud Run deja de agotar su memoria.",
+      "descartes": {
+        "B": "Un índice personalizado acelera ciertas consultas, pero no reduce cuántos productos se leen. Cada solicitud seguiría trayendo toda la lista y agotando la memoria.",
+        "C": "Los desplazamientos numéricos cobran las lecturas de los documentos saltados. Cada página lee más de lo necesario, así que las consultas no disminuyen.",
+        "D": "Aumentar la memoria de Cloud Run solo pospone el fallo. No disminuye el número de consultas, que es lo que el escenario también pide reducir."
+      },
       "referencias": [
         "c03-firestore-cursors"
       ],
@@ -2045,7 +2185,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Sumar a un saldo leyendo y escribiendo por separado genera una condición de carrera: dos abonos simultáneos pueden pisarse. Envolver la lectura y la escritura en una transacción hace la operación atómica y reintenta si hay conflicto. Una consulta de ancestro no evita la carrera y devolver o no la entidad es irrelevante.",
+      "explicacion": "El código lee el saldo y lo escribe por separado, así que dos abonos al mismo tiempo pueden pisarse. La opción B envuelve la lectura y la escritura en una transacción, que hace la operación atómica y reintenta si hay conflicto.",
+      "descartes": {
+        "A": "Una consulta con ancestro solo cambia cómo se obtiene la entidad. Sigue habiendo una lectura y una escritura separadas, y la carrera entre abonos persiste.",
+        "C": "Datastore ya ofrece transacciones, así que no hace falta otra base. El problema es que el código no las usa al leer y escribir.",
+        "D": "No devolver la entidad no cambia cómo se actualiza el saldo. La carrera está en leer y escribir sin transacción."
+      },
       "referencias": [
         "c03-firestore-realtime"
       ],
@@ -2064,7 +2209,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Firestore cubre todos los requisitos: resiliencia zonal, baja latencia, transacciones ACID, datos semiestructurados y bibliotecas cliente que funcionan sin conexión y toleran particiones de red. Bigtable no ofrece transacciones multifila ni modo sin conexión. Cloud SQL y BigQuery se usan por servidor y no sincronizan en el dispositivo.",
+      "explicacion": "Firestore cubre todos los requisitos: resiliencia zonal, baja latencia, transacciones ACID, datos semiestructurados y bibliotecas cliente que funcionan sin conexión y toleran particiones de red. Por eso es la base para una app móvil.",
+      "descartes": {
+        "B": "Bigtable no ofrece transacciones multifila y no tiene un modo sin conexión en sus bibliotecas cliente, dos requisitos del escenario.",
+        "C": "Cloud SQL se consulta desde el servidor y su biblioteca no guarda datos en el dispositivo. No cubre el modo sin conexión que pide el escenario.",
+        "D": "BigQuery sirve para análisis, no para baja latencia, y se usa por servidor. Su API REST no sincroniza datos en el dispositivo ni funciona sin conexión."
+      },
       "referencias": [
         "c03-firestore-realtime"
       ],
@@ -2083,7 +2233,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Firestore tiene persistencia sin conexión que guarda una copia local y oyentes que notifican cambios en tiempo real, con mínima operación. Cloud SQL exigiría código propio de sincronización. Bigtable no tiene bibliotecas móviles ni tiempo real. SQLite con un trabajo programado hacia Cloud Storage no ofrece actualizaciones inmediatas ni resuelve conflictos.",
+      "explicacion": "Firestore tiene persistencia sin conexión que guarda una copia local y oyentes que notifican cambios en tiempo real, con mínima operación. Cubre sincronizar entre dispositivos, acceso sin conexión y actualizaciones al instante.",
+      "descartes": {
+        "A": "Cloud SQL exigiría escribir código propio para sincronizar los datos con cada dispositivo y mantener la instancia. No ofrece acceso sin conexión ni actualizaciones en tiempo real.",
+        "B": "Bigtable no tiene bibliotecas móviles ni actualizaciones en tiempo real para dispositivos. Su flujo de cambios sirve en el servidor y exige diseñar el esquema para evitar puntos calientes.",
+        "D": "SQLite en cada dispositivo con un trabajo programado hacia Cloud Storage no da actualizaciones inmediatas ni resuelve los conflictos entre dispositivos, y exige operar la sincronización."
+      },
       "referencias": [
         "c03-firestore-realtime"
       ],
@@ -2102,7 +2257,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Un documento de Firestore con el ID de usuario como clave da acceso consistente desde móvil y escritorio, sin importar el dispositivo o la IP. La IP cambia, así que no sirve como clave en Redis. Usar la contraseña cifrada como llave primaria es inseguro. Una cookie vive en un solo navegador y no sincroniza.",
+      "explicacion": "Un documento de Firestore con el ID de usuario como clave da acceso consistente desde móvil y escritorio, sin importar el dispositivo o la IP. El carrito sigue al usuario en cualquier cliente.",
+      "descartes": {
+        "A": "La IP cambia entre dispositivos y redes, así que no sirve como clave. El mismo usuario tendría carritos distintos en el móvil y en el escritorio.",
+        "C": "Usar la contraseña cifrada como llave primaria es inseguro, porque expone un dato secreto en la tabla. Un identificador de usuario cumple el mismo papel.",
+        "D": "Una cookie vive en un solo navegador y no sincroniza entre dispositivos. El carrito del móvil no aparecería en el escritorio, contra el requisito de carrito global."
+      },
       "referencias": [
         "c03-firestore-realtime",
         "c03-memorystore"
@@ -2121,7 +2281,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La clave debe empezar con un valor de alta cardinalidad como la cuenta y luego la marca de tiempo. Así las escrituras se reparten entre nodos y se leen rangos por cuenta. Una marca de tiempo al inicio concentra todo en un nodo. La cuenta sola obligaría a una única fila por cuenta y no guardaría cada evento.",
+      "explicacion": "La clave debe empezar con un valor de alta cardinalidad, como la cuenta, y luego la marca de tiempo. Así las escrituras se reparten entre nodos y se leen rangos de eventos por cuenta.",
+      "descartes": {
+        "A": "Con solo la cuenta como clave, cada cuenta tendría una única fila y no se guardaría cada evento. Se pierde el historial que la tabla original conserva.",
+        "C": "Una marca de tiempo al inicio de la clave concentra todas las escrituras recientes en un mismo nodo, y se forma un punto caliente que frena el rendimiento.",
+        "D": "Solo la marca de tiempo como clave concentra las escrituras en un nodo y repite claves entre cuentas. No permite leer los eventos de una cuenta."
+      },
       "referencias": [
         "c03-bigtable-rowkey"
       ],
@@ -2140,7 +2305,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Un app profile con enrutamiento multicluster envía las solicitudes a otro clúster si uno falla, sin lógica manual de conmutación. Memcached añade una caché que no sustituye a la replicación. Subir el grupo de conexiones no da disponibilidad. Dataflow con Beam transmite cambios, pero no enruta clientes.",
+      "explicacion": "Un app profile con enrutamiento multicluster envía las solicitudes a otro clúster si uno falla, sin lógica manual de conmutación. Así la conexión es más eficiente y de alta disponibilidad con un cambio de configuración.",
+      "descartes": {
+        "A": "Memcached añade una caché de lecturas, pero no replica los datos ni envía las solicitudes a otro clúster. Si el clúster cae, el fallo persiste.",
+        "B": "Subir el tamaño del grupo de conexiones permite más conexiones al mismo clúster, pero no da disponibilidad. Si ese clúster falla, el cliente sigue sin respuesta.",
+        "C": "Dataflow con Beam transmite cambios de datos hacia otro destino, pero no decide a qué clúster se conecta el cliente ni conmuta cuando uno falla."
+      },
       "referencias": [
         "c03-bigtable-profiles"
       ],
@@ -2159,7 +2329,13 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cloud SQL es MySQL administrado con respaldos y planificación de capacidad gestionados, y el equipo solo hace tareas pequeñas. MySQL del Marketplace obliga a operar las VMs. Bigtable, Spanner y Firestore exigen rediseñar el esquema y los datos, y no son MySQL.",
+      "explicacion": "Cloud SQL es MySQL administrado con respaldos y planificación de capacidad gestionados, y el equipo solo hace tareas pequeñas. Se importa el esquema tal cual, sin rediseñar nada, y la base soporta muchas lecturas y escrituras sin que el equipo la gestione por completo.",
+      "descartes": {
+        "B": "MySQL del Marketplace corre en máquinas virtuales que el equipo debe operar, con sus respaldos y su capacidad. Es más administración de la que el equipo puede asumir.",
+        "C": "Bigtable no es MySQL ni relacional. Exige rediseñar el esquema y los datos, lo que no encaja con un equipo sin tiempo para grandes cambios.",
+        "D": "Funcionaría, pero Spanner exige adaptar el esquema y es más de lo que esta aplicación MySQL necesita. Es un cambio mayor que el equipo no puede asumir.",
+        "E": "Firestore es una base de documentos y no una base MySQL. Habría que rediseñar los datos y la aplicación, algo que el equipo no tiene tiempo de hacer."
+      },
       "referencias": [
         "c03-cloudsql-intro"
       ],
@@ -2177,7 +2353,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Con IP privada en la instancia de Cloud SQL, las VMs se comunican por la red VPC interna, sin IP públicas ni listas blancas. Los proyectos no se incluyen en listas de acceso y Cloud SQL no tiene un rol para instancias externas. Una conexión privada entre proyectos complica sin necesidad. El Auth Proxy sería otra vía válida, pero no aparece como opción.",
+      "explicacion": "Con IP privada en la instancia de Cloud SQL, las VMs se comunican por la red VPC interna, sin IP públicas ni listas blancas. Cumple no tener que autorizar las IP de las máquinas.",
+      "descartes": {
+        "B": "Los proyectos no se incluyen en listas de acceso de Cloud SQL, así que no existe una lista blanca de proyectos que sirva para dar acceso a las VMs.",
+        "C": "Cloud SQL no tiene un rol que permita el acceso desde instancias externas. Los roles controlan permisos de IAM, no la ruta de red hacia la base.",
+        "D": "Funcionaría, pero montar una red privada virtual entre dos proyectos complica la red sin necesidad. Con IP privada las VMs ya llegan a la instancia por la red interna."
+      },
       "referencias": [
         "c03-cloudsql-connect"
       ],
@@ -2195,7 +2376,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El Cloud SQL Auth Proxy instalado en tu equipo cifra con TLS y autentica con credenciales IAM, así que la prueba local usa la instancia real con seguridad. Una base local no prueba la integración. Un HAProxy en Compute Engine añade infraestructura. Conectar por IP privada y cifrar columnas a mano no da autenticación IAM.",
+      "explicacion": "El Cloud SQL Auth Proxy instalado en tu equipo cifra con TLS y autentica con credenciales IAM, así que la prueba local usa la instancia real con seguridad. La aplicación se conecta a localhost y el proxy hace el resto.",
+      "descartes": {
+        "A": "Una base PostgreSQL local no prueba contra la instancia real de Cloud SQL ni usa la autenticación IAM. Es otra base, con otros datos y otra configuración.",
+        "C": "Funcionaría, pero añade una máquina virtual con HAProxy y otro proxy que mantener. Es más infraestructura que instalar el Auth Proxy en tu propio equipo.",
+        "D": "Conectar por IP privada desde un equipo local no es posible sin una red privada. Cifrar columnas a mano no da autenticación IAM ni cifra todo el tráfico."
+      },
       "referencias": [
         "c03-cloudsql-connect"
       ],
@@ -2214,7 +2400,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El conector de Cloud SQL para Python usa el Auth Proxy por dentro, cifra y renueva certificados de corta duración, y requiere el permiso cloudsql.instances.connect en la cuenta de servicio. Cloud Composer no es un cliente de base de datos. La Cloud SQL API administra instancias, no ejecuta consultas. El emulador de Cloud Shell no es para producción.",
+      "explicacion": "El conector de Cloud SQL para Python usa el Auth Proxy por dentro, cifra y renueva certificados de corta duración, y requiere el permiso cloudsql.instances.connect en la cuenta de servicio. Es seguro y de poco esfuerzo.",
+      "descartes": {
+        "A": "Cloud Composer es un orquestador de flujos de trabajo y no un cliente de base de datos. No gestiona la conexión de una API de Python a Cloud SQL.",
+        "B": "La Cloud SQL API administra instancias, como crearlas o configurarlas, pero no ejecuta consultas. Tampoco da una conexión cifrada para leer y escribir datos desde una aplicación.",
+        "D": "El emulador desde Cloud Shell sirve para pruebas manuales y no para una API en producción. Además da el permiso al usuario y no a la cuenta de servicio."
+      },
       "referencias": [
         "c03-cloudsql-connect"
       ],
@@ -2233,7 +2424,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "La conexión integrada necesita la Cloud SQL Admin API habilitada tanto en el proyecto del servicio como en el de la instancia. El rol Cloud SQL Client ya incluye el permiso de conexión. No hay una cuota de Auth Proxy que pedir y mover la instancia contradice la práctica recomendada de mantener proyectos separados.",
+      "explicacion": "La conexión integrada necesita la Cloud SQL Admin API habilitada tanto en el proyecto del servicio como en el de la instancia. Con eso, el rol Cloud SQL Client que ya tiene la cuenta de servicio permite conectar entre proyectos.",
+      "descartes": {
+        "A": "El rol Cloud SQL Client ya incluye el permiso de conexión, así que agregarlo otra vez no cambia nada. El fallo viene de la API sin habilitar.",
+        "B": "No hay una cuota de Cloud SQL Auth Proxy que solicitar. La conexión falla por una configuración faltante y no por un límite de uso.",
+        "D": "Funcionaría, pero mover la instancia contradice la práctica recomendada de mantener los proyectos separados y es mucho trabajo para algo que se arregla con un ajuste."
+      },
       "referencias": [
         "c03-cloudsql-connect"
       ],
@@ -2251,7 +2447,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Una instancia con IP privada vive en su propia VPC, así que desde otra red solo se llega si hay una ruta. VPC Network Peering conecta ambas redes. Ejecutar el proxy en segundo plano o agregar una opción de IP privada no crea la ruta. El rol IAM no explicaría que la IP pública sí funcione.",
+      "explicacion": "Una instancia con IP privada vive en su propia VPC, así que desde otra red solo se llega si hay una ruta. VPC Network Peering conecta ambas redes y el proxy puede alcanzar la IP privada.",
+      "descartes": {
+        "A": "Ejecutar el proxy en segundo plano cambia cómo corre el proceso, no la red. No crea ninguna ruta hacia la IP privada de la instancia.",
+        "B": "La opción --private-ip solo indica qué IP usar. Si no hay una ruta entre las redes, el proxy sigue sin poder llegar a la IP privada.",
+        "D": "Los permisos IAM no explican el fallo, porque con la IP pública ya conectas bien. Lo que falta es la ruta de red hacia la IP privada."
+      },
       "referencias": [
         "c03-cloudsql-connect"
       ],
@@ -2269,7 +2470,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El límite de 100 conexiones por instancia aplica a la conexión integrada de Cloud Run con Cloud SQL. Ejecutar el Auth Proxy como sidecar abre las conexiones por otra vía y evita ese tope. La cuota de la Admin API, la bandera max_connections y la edición Enterprise Plus no cambian ese límite de la conexión integrada.",
+      "explicacion": "El límite de 100 conexiones por instancia aplica solo a la conexión integrada de Cloud Run con Cloud SQL, según la documentación de Cloud SQL, y no al Auth Proxy. Ejecutar el Auth Proxy como sidecar abre las conexiones por otra vía y evita ese tope.",
+      "descartes": {
+        "A": "La cuota de consultas por minuto de la Admin API no cambia el límite de 100 conexiones de la conexión integrada. Son dos límites distintos.",
+        "B": "La bandera max_connections limita las conexiones de la base de datos, pero no cambia el límite de 100 por instancia de Cloud Run de la conexión integrada.",
+        "C": "La documentación de cuotas de Cloud SQL no indica un límite mayor de conexiones de Cloud Run con Enterprise Plus. Ese cambio de edición no quita el tope."
+      },
       "referencias": [
         "c03-cloudsql-connect"
       ],
@@ -2288,7 +2494,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Un dataset de BigQuery alimentado por Datastream replica casi en tiempo real las tablas de Cloud SQL, así que las consultas pesadas no tocan la base transaccional. Exportar a CSV cada hora no es actual. Bigtable con doble escritura complica la aplicación. Un clon cada 15 minutos es costoso y siempre desactualizado.",
+      "explicacion": "Un dataset de BigQuery alimentado por Datastream replica casi en tiempo real las tablas de Cloud SQL, así que las consultas pesadas del equipo de datos no tocan la base transaccional y los datos siguen actualizados.",
+      "descartes": {
+        "A": "Exportar a CSV cada hora deja los datos desactualizados hasta una hora, y cada exportación vuelve a leer la base de la tienda. No cumple con datos al día.",
+        "B": "Bigtable con doble escritura obliga a cambiar la aplicación para escribir en dos bases a la vez. Es más complejo y un fallo en una puede dejarlas distintas.",
+        "D": "Un clon cada 15 minutos queda desactualizado hasta ese lapso y cuesta más que replicar. Cada clon nuevo también lee la base de producción."
+      },
       "referencias": [
         "c03-cloudsql-ha",
         "c03-bigquery-intro"
@@ -2308,7 +2519,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El AlloyDB Auth Proxy cifra la conexión y la autentica con IAM sin unir proyectos ni redes, con el puerto 5433 permitido en el firewall. Una VPC compartida no basta para llegar al servicio y complica la operación. Una llave JSON de cuenta de servicio es riesgosa y mover la base al mismo proyecto elimina el aislamiento.",
+      "explicacion": "El AlloyDB Auth Proxy cifra la conexión y la autentica con IAM sin unir proyectos ni redes, con el puerto 5433 permitido en el firewall. Así se mantienen los proyectos aislados con pocas operaciones.",
+      "descartes": {
+        "A": "Una VPC compartida junta los dos proyectos en una red común, lo que va contra mantenerlos aislados y añade administración de red que el escenario pide evitar.",
+        "C": "Una llave JSON de cuenta de servicio es una credencial de larga vida que puede filtrarse. Esa llave tampoco resuelve cómo llegar a la instancia por la red.",
+        "D": "Mover la base de datos al mismo proyecto y red de la aplicación elimina el aislamiento entre proyectos que el escenario exige mantener."
+      },
       "referencias": [
         "c03-alloydb",
         "c03-cloudsql-connect"
@@ -2328,7 +2544,13 @@
         "A",
         "C"
       ],
-      "explicacion": "El 99.999 % de Spanner solo se logra con una configuración multirregión, y la que abarca América, Europa y Asia acerca las réplicas a usuarios de todo el mundo. La respuesta de la fuente añade un clúster de al menos 3 nodos. nam3 cubre solo Norteamérica, varias instancias separadas no replican solas y Dataflow no es replicación.",
+      "explicacion": "El 99.999 % de Spanner solo se logra con una configuración multirregión, y nam-asia-eur1 acerca las réplicas a usuarios de América, Europa y Asia. El examen completa la respuesta con al menos 3 nodos, más capacidad que el mínimo para una app global.",
+      "descartes": {
+        "B": "La configuración nam3 cubre solo Norteamérica. Los usuarios de otras regiones leerían desde lejos, así que no minimiza la latencia de lectura global.",
+        "D": "Un solo nodo es la capacidad mínima y concentra todas las lecturas del mundo en ella. El examen espera al menos 3 nodos para una app global en producción.",
+        "E": "Varias instancias separadas no se replican entre sí por sí solas, así que habría datos distintos en cada región. Una instancia multirregión replica los datos sola.",
+        "F": "Dataflow mueve datos entre bases, pero no es una réplica en tiempo real. Añade un flujo propio que operar, en vez de usar la replicación nativa de Spanner."
+      },
       "referencias": [
         "c03-spanner-intro"
       ],
@@ -2347,7 +2569,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Para crecer por el mundo con SQL transaccional, Spanner escala de forma horizontal y mantiene la consistencia, algo que Cloud SQL no resuelve. Con TransactionId y CustomerId como llave primaria, un UUID aleatorio reparte las escrituras, mientras un número incremental crearía un punto caliente.",
+      "explicacion": "Para crecer por el mundo con SQL transaccional, Spanner escala de forma horizontal y mantiene la consistencia, algo que Cloud SQL no resuelve. Con ambas columnas como llave primaria, un UUID aleatorio reparte las escrituras.",
+      "descartes": {
+        "A": "Cloud SQL no escala de forma horizontal a escala global, y un número incremental como TransactionId concentra las escrituras al final del rango de llaves.",
+        "B": "El UUID evita el punto caliente, pero Cloud SQL no escala de forma horizontal a una operación mundial como pide el escenario.",
+        "D": "Spanner sí escala, pero un número incremental en la llave concentra todas las inserciones en el último rango, y un solo servidor soporta la carga."
+      },
       "referencias": [
         "c03-spanner-keys",
         "c03-spanner-intro"
@@ -2366,7 +2593,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Spanner reparte la tabla por rangos de llave primaria. Los UUID versión 1 crecen con el tiempo, así que todas las inserciones llegan al último rango y un solo servidor soporta la carga. Los tipos numéricos de 64 bits, el texto para decimales o el operador de búsqueda elegido no impiden repartir la escritura.",
+      "explicacion": "Spanner reparte la tabla por rangos de llave primaria. Los UUID versión 1 crecen con el tiempo, así que todas las inserciones llegan al último rango y un solo servidor soporta la carga, lo que impide escalar de forma lineal.",
+      "descartes": {
+        "A": "Usar números de 64 bits para valores de 32 bits desperdicia espacio, pero no concentra las escrituras en un rango de llaves ni frena el escalado.",
+        "B": "Guardar valores de precisión arbitraria como texto es poco eficiente, pero no concentra las escrituras en un rango de llaves, que es lo que impide escalar.",
+        "D": "Cambiar el operador de comparación de texto en las consultas con parámetros cambia cómo se ejecuta una consulta, pero no la distribución de escrituras entre servidores."
+      },
       "referencias": [
         "c03-spanner-keys"
       ],
@@ -2385,7 +2617,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Una tabla Phones intercalada en Customers normaliza la relación de uno a muchos y guarda cada teléfono junto a su cliente. Permite un índice secundario sobre el número, algo imposible sobre una columna de tipo arreglo. Una tabla separada sin intercalar funciona peor y un arreglo sin índice no es buscable.",
+      "explicacion": "Una tabla Phones intercalada en Customers normaliza la relación de uno a muchos y guarda cada teléfono junto a su cliente. Permite un índice secundario sobre el número, algo imposible sobre una columna de tipo arreglo.",
+      "descartes": {
+        "A": "Un arreglo en la tabla guarda los teléfonos, pero sin índice no se puede buscar un cliente por número. Habría que recorrer toda la tabla.",
+        "B": "Funcionaría, pero una tabla Phones separada y sin intercalar guarda los teléfonos lejos de su cliente. Las lecturas combinadas rinden peor que con intercalado.",
+        "C": "Spanner no permite crear un índice secundario sobre una columna de tipo arreglo, así que no habría forma de buscar clientes por teléfono."
+      },
       "referencias": [
         "c03-spanner-interleave"
       ],
@@ -2403,7 +2640,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Las lecturas obsoletas leen en un instante ligeramente pasado y evitan coordinarse, así bajan la latencia. Las lecturas únicas son más baratas que una transacción. Una transacción de solo lectura y las lecturas fuertes priorizan consistencia. Una lectura obsoleta dentro de una transacción de lectura y escritura no existe.",
+      "explicacion": "La aplicación prioriza la latencia sobre la consistencia. Las lecturas obsoletas leen en un instante ligeramente pasado y evitan coordinarse, así bajan la latencia. Hacerlas con métodos de lectura única es más barato que abrir una transacción.",
+      "descartes": {
+        "A": "Una transacción de solo lectura ofrece una vista consistente y coordina la lectura, así que prioriza consistencia sobre latencia, al revés de lo que la aplicación necesita.",
+        "C": "Una lectura fuerte devuelve siempre el dato más reciente y debe coordinarse con las réplicas. Prioriza consistencia, y la aplicación es más sensible a la latencia.",
+        "D": "Una lectura obsoleta dentro de una transacción de lectura y escritura no existe. Las transacciones de lectura y escritura usan lecturas fuertes y bloqueos."
+      },
       "referencias": [
         "c03-spanner-reads"
       ],
@@ -2422,7 +2664,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Cloud Monitoring informa del uso de procesamiento y permite bajar las unidades por pasos pequeños hasta el mínimo seguro. Cloud Logging, Cloud Trace o Snapshot Debugger muestran errores, latencia de solicitudes o fallos de código, pero no indican si la capacidad sobra.",
+      "explicacion": "Para bajar el costo sin perder confiabilidad hay que saber cuánta capacidad se usa. Cloud Monitoring informa de la utilización de CPU y permite bajar las unidades de procesamiento por pasos pequeños hasta el mínimo seguro.",
+      "descartes": {
+        "A": "Cloud Logging muestra errores registrados, pero no indica cuánta capacidad sobra. Un error aparece cuando ya faltó capacidad, así que no sirve para encontrar el mínimo.",
+        "B": "Cloud Trace mide la latencia de solicitudes, pero no cuánta capacidad de procesamiento usa Spanner. Las solicitudes por segundo no dicen si la CPU sobra.",
+        "D": "Snapshot Debugger sirve para inspeccionar errores del código de la aplicación. No mide el uso de capacidad de Spanner, que es lo que hay que ajustar."
+      },
       "referencias": [
         "c03-spanner-reads"
       ],
@@ -2440,7 +2687,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Spanner da datos siempre actualizados con consistencia fuerte, y su política TTL elimina filas viejas de forma automática según una columna de fecha. Data Catalog solo cataloga metadatos y no borra filas. Bigtable usa políticas de recolección de basura, no TTL, y no es relacional ni transaccional.",
+      "explicacion": "Spanner da datos siempre actualizados con consistencia fuerte, y su política TTL elimina filas viejas de forma automática según una columna de fecha. Es la combinación más eficiente para los dos requisitos.",
+      "descartes": {
+        "A": "Data Catalog solo cataloga metadatos para descubrir datos y no borra filas. Spanner sirve, pero la eliminación automática requiere una política de TTL.",
+        "C": "Bigtable usa políticas de recolección de basura para borrar, no una política de TTL como la nombra la opción. No es relacional ni transaccional como Spanner.",
+        "D": "Borraría los datos viejos, pero con replicación Bigtable es eventualmente consistente por defecto. Spanner garantiza leer siempre el dato más reciente, como pide el escenario."
+      },
       "referencias": [
         "c03-spanner-reads"
       ],
@@ -2459,7 +2711,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El operador union combina los resultados de dos consultas con las mismas columnas y elimina duplicados. Union all los conserva y join une columnas relacionadas, no apila filas. Las sentencias with anidadas organizan consultas, no unen tablas. En BigQuery se escribe union distinct.",
+      "explicacion": "Hay que apilar las filas de dos tablas con las mismas columnas y quitar duplicados. El operador union combina los resultados de dos consultas con las mismas columnas y elimina duplicados. En BigQuery se escribe union distinct.",
+      "descartes": {
+        "A": "Join une columnas de tablas relacionadas por una clave, no apila filas. El resultado tendría columnas extra y no la tabla combinada con duplicados quitados.",
+        "B": "Las sentencias with anidadas organizan consultas en pasos y no unen tablas por sí mismas. Tampoco eliminan duplicados.",
+        "D": "Union all apila las filas de ambas tablas, pero conserva las duplicadas. El escenario pide quitar los duplicados del resultado combinado."
+      },
       "referencias": [
         "c03-bigquery-intro"
       ],
@@ -2479,7 +2736,12 @@
         "B",
         "E"
       ],
-      "explicacion": "Un dataset de BigQuery creado en una región de Europa guarda solo los datos de usuarios europeos en una única región. Las sentencias DML eliminan o actualizan filas de cada persona a su solicitud. Cloud Storage o consultas federadas no cambian dónde viven los datos, y reprocesar 2 PB con Dataflow es lento y costoso.",
+      "explicacion": "Hay dos requisitos, borrar los datos de un usuario a su solicitud y mantener los datos europeos en una sola región. Un dataset de BigQuery en una región de Europa guarda solo esos datos y las sentencias DML actualizan o eliminan las filas de cada persona.",
+      "descartes": {
+        "A": "Las consultas federadas leen datos de Cloud Storage desde BigQuery, pero no cambian dónde viven los datos ni permiten borrar filas de un usuario concreto.",
+        "C": "Un bucket de Cloud Storage en Europa guarda archivos, pero los 2 PB están en BigQuery. No ubica los datos de usuarios europeos ni borra filas por solicitud.",
+        "D": "Volver a cargar 2 PB con Dataflow filtrando registros es lento y costoso, y no cubre el borrado de datos de un usuario a su solicitud."
+      },
       "referencias": [
         "c03-bigquery-intro"
       ],
@@ -2497,7 +2759,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El código envía una solicitud por fila con inserciones en streaming, lo que añade latencia de red a cada una. Agrupar varias filas en cada solicitud reduce los viajes. Los hilos en paralelo y escribir cada fila en un objeto de Cloud Storage añaden complejidad o costo sin resolver el exceso de solicitudes.",
+      "explicacion": "El código envía una solicitud por fila con inserciones en streaming, lo que añade latencia de red a cada una. Agrupar varias filas en cada solicitud reduce los viajes y hace las inserciones eficientes.",
+      "descartes": {
+        "B": "Los hilos en paralelo siguen enviando una solicitud por fila. Añaden complejidad al código, pero cada fila sigue pagando su propio viaje de red.",
+        "C": "Escribir cada fila en un objeto de Cloud Storage y luego cargarla añade pasos y muchos objetos pequeños, con más costo y trabajo que agrupar filas en una solicitud.",
+        "D": "Escribir cada fila como objeto en paralelo sigue creando muchos objetos pequeños y una carga posterior. Añade complejidad sin resolver el exceso de solicitudes."
+      },
       "referencias": [
         "c03-bigquery-jobs"
       ],
@@ -2516,7 +2783,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Los trabajos por lotes de BigQuery tienen baja prioridad, esperan capacidad libre y no desplazan a los interactivos. Cuestan lo mismo y no requieren cambios. Crear un proyecto aparte, otorgar un rol de usuario de trabajos o coordinar horarios a mano aumenta el esfuerzo de administración.",
+      "explicacion": "Los trabajos por lotes de BigQuery tienen baja prioridad, esperan capacidad libre y no desplazan a los interactivos. Como el usuario no tiene prisa, ejecutarlos por lotes cuesta lo mismo y no requiere cambios.",
+      "descartes": {
+        "B": "Funcionaría, pero crear y administrar un proyecto aparte para este usuario suma esfuerzo de administración que se quiere minimizar, sin necesidad.",
+        "C": "Dar el rol de usuario de trabajos solo le permite ejecutar consultas en el proyecto. No cambia la prioridad de sus trabajos, así que seguirían compitiendo con los importantes.",
+        "D": "Coordinar horarios a mano exige vigilar cuándo corren las cargas importantes y depende de personas. Es esfuerzo constante, y el modo por lotes lo evita."
+      },
       "referencias": [
         "c03-bigquery-jobs"
       ],
@@ -2535,7 +2807,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "BigQuery está pensado para consultas analíticas complejas con muchos usuarios en paralelo, y el streaming deja el dato disponible de inmediato. Datastore no es analítico. Cloud SQL en un solo clúster regional escala peor para analítica concurrente. Guardar un archivo por envío en Cloud Storage no permite consultar fácilmente.",
+      "explicacion": "Los datos llegan planos con números y texto, y deben quedar disponibles de inmediato para analítica compleja con muchos usuarios en paralelo. BigQuery está pensado para eso y el streaming deja el dato listo al momento.",
+      "descartes": {
+        "A": "Datastore es una base de documentos para aplicaciones y no para analítica compleja. No admite muchas consultas analíticas en paralelo como BigQuery.",
+        "C": "Cloud SQL en un solo clúster regional escala peor para analítica con muchos usuarios en paralelo. Es una base transaccional, no un almacén analítico.",
+        "D": "Un archivo por envío en Cloud Storage no se puede consultar fácilmente y no queda listo para analítica compleja de inmediato. Habría que cargarlos antes."
+      },
       "referencias": [
         "c03-bigquery-jobs"
       ],
@@ -2554,7 +2831,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El flujo de tipo committed de la Storage Write API ofrece entrega exacta una vez mediante desplazamientos de flujo, sin infraestructura adicional. El flujo por defecto garantiza al menos una vez, así que puede duplicar. Kafka con UUID o Pub/Sub con funciones para deduplicar añaden operación innecesaria.",
+      "explicacion": "Se quiere evitar duplicados con el método operativo más simple. El flujo de tipo committed de la Storage Write API ofrece entrega exacta una vez mediante desplazamientos de flujo, sin infraestructura adicional.",
+      "descartes": {
+        "A": "El flujo de tipo por defecto garantiza entrega al menos una vez, así que un reintento puede escribir el mismo dato dos veces y duplicarlo en BigQuery.",
+        "C": "Funcionaría, pero obliga a montar y operar un clúster de Kafka y a manejar identificadores únicos. Es mucha operación, contra el método más simple.",
+        "D": "Funcionaría, pero añade un tema de Pub/Sub y funciones que eliminan duplicados. Son más piezas que operar, y el flujo committed ya evita los duplicados."
+      },
       "referencias": [
         "c03-bigquery-jobs"
       ],
@@ -2572,7 +2854,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Las sesiones de 30 minutos son temporales y piden baja latencia, justo lo que ofrece Memorystore con Redis o Memcached. El carrito debe sobrevivir al cierre de sesión, y Firestore lo persiste sin administrar servidores. Pub/Sub no almacena estado, un archivo por sesión en Cloud Storage es torpe y MySQL en VMs exige operación.",
+      "explicacion": "Las sesiones de 30 minutos son temporales y piden baja latencia, justo lo que ofrece Memorystore con Redis o Memcached. El carrito debe sobrevivir al cierre de sesión, y Firestore lo persiste sin administrar servidores.",
+      "descartes": {
+        "A": "Pub/Sub entrega mensajes y no almacena estado de sesión para leerlo luego. No sirve como lugar donde guardar la información de sesión del usuario.",
+        "B": "Un archivo por sesión en Cloud Storage es torpe para datos que cambian seguido y se leen con baja latencia. No es la práctica recomendada para sesiones.",
+        "C": "Una base MySQL en varias máquinas virtuales exige operar y mantener esas máquinas, y mezcla sesiones temporales con carritos persistentes en un solo sistema."
+      },
       "referencias": [
         "c03-memorystore"
       ],
@@ -2591,7 +2878,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Una caché Memorystore para Redis con los datos más consultados responde en milisegundos y alivia a la base interna, que sirve solo los fallos de caché. Guardar todo en Redis arriesga datos y costo. BigQuery tiene latencia alta por consulta. Bigtable con una cola Pub/Sub añade complejidad y espera.",
+      "explicacion": "Una caché Memorystore para Redis con los datos más consultados responde en milisegundos y alivia a la base interna, que sirve solo los fallos de caché. Así se devuelve el dato lo más rápido posible y escala bien.",
+      "descartes": {
+        "A": "BigQuery tiene latencia alta por consulta y está pensado para analítica, no para responder a cada solicitud de un usuario en tiempo real.",
+        "B": "Guardar todos los datos en Redis arriesga la pérdida de datos y sube mucho el costo, porque la memoria es cara. Solo conviene cachear lo más consultado.",
+        "C": "Bigtable con una cola de Pub/Sub añade complejidad y espera. Hacer pasar cada solicitud por una cola retrasa la respuesta, contra devolver los datos lo más rápido posible."
+      },
       "referencias": [
         "c03-memorystore"
       ],
@@ -2610,7 +2902,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Configurar Memorystore con réplicas de lectura en el nivel Standard da conmutación automática si cae el nodo principal y reparte la gran cantidad de lecturas del tablero. Actualizar a la última versión, Private Service Access o Serverless VPC Access mejoran red o parches, pero no dan disponibilidad.",
+      "explicacion": "El tablero recibe mucho tráfico de lectura y debe ser altamente disponible. Configurar Memorystore con réplicas de lectura en el nivel Standard da conmutación automática si cae el nodo principal y reparte la gran cantidad de lecturas.",
+      "descartes": {
+        "A": "Actualizar a la última versión corrige fallos y añade funciones, pero no agrega réplicas ni conmutación. Si el nodo cae, el servicio se interrumpe igual.",
+        "C": "Private Service Access mejora cómo se conecta la red privada, pero no agrega réplicas ni conmutación. No aporta alta disponibilidad al servicio.",
+        "D": "Serverless VPC Access permite que servicios sin servidor lleguen a la red privada y evita recibir tráfico por internet, pero no da alta disponibilidad."
+      },
       "referencias": [
         "c03-memorystore"
       ],
@@ -2629,7 +2926,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Una tabla de posiciones con muchos jugadores pide lecturas y escrituras de latencia mínima, y Redis en Memorystore lo logra con estructuras en memoria. Optimizar consultas o actualizar PostgreSQL da mejoras pequeñas. Migrar a AlloyDB acelera, pero sigue siendo una base en disco.",
+      "explicacion": "Una tabla de posiciones con muchos jugadores pide lecturas y escrituras de latencia mínima. Redis en Memorystore lo logra con estructuras en memoria, y es la mejora de rendimiento más grande posible.",
+      "descartes": {
+        "B": "Optimizar consultas da mejoras pequeñas y sigue cargando a la base relacional en disco. No alcanza la velocidad de memoria que pide una tabla de posiciones muy concurrida.",
+        "C": "AlloyDB acelera respecto a Cloud SQL, pero sigue siendo una base en disco con consultas. Migrar es mucho trabajo y no iguala la latencia de una base en memoria.",
+        "D": "Actualizar la versión de PostgreSQL da mejoras pequeñas y no cambia que el cálculo de posiciones se hace en una base en disco con la misma carga."
+      },
       "referencias": [
         "c03-memorystore"
       ],
@@ -2648,7 +2950,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El modo sin conexión en el dispositivo apunta a Firestore, que sirve tanto para tablas de posiciones como para perfiles, chats y noticias, con escala automática y poca administración. La analítica de clics para BI va a BigQuery. Memorystore no tiene caché en el dispositivo, y Spanner o Cloud SQL son más pesados y caros.",
+      "explicacion": "Se necesita almacenamiento fácil, barato, escalable y con caché sin conexión en el dispositivo. Firestore sirve para tablas de posiciones, perfiles, chats y noticias, con escala automática y poca administración. La analítica de clics para BI va a BigQuery.",
+      "descartes": {
+        "A": "Memorystore no tiene caché en el dispositivo del jugador, así que la tabla de posiciones no funcionaría sin conexión. Además suma un servicio más para operar.",
+        "B": "Memorystore no ofrece caché en el dispositivo, Spanner es más pesado y caro para perfiles y chats, y Bigtable no es lo ideal para analítica de BI.",
+        "C": "Cloud SQL es más pesado de operar que Firestore para perfiles, chats y noticias, y no ofrece caché sin conexión en el dispositivo como pide el escenario."
+      },
       "referencias": [
         "c03-decision-structured",
         "c03-firestore-realtime"

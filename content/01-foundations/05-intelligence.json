@@ -328,17 +328,19 @@
           "titular": "Si recibes [[audios]] de soporte y quieres saber su tono, ¿qué combinas?",
           "opciones": [
             {
-              "texto": "Video Intelligence para detectar escenas y Translation API"
+              "texto": "Video Intelligence para detectar escenas y Translation API",
+              "motivo": "Video Intelligence analiza video, Translation solo traduce."
             },
             {
-              "texto": "Entrenar un modelo propio en TensorFlow desde cero"
+              "texto": "Entrenar un modelo propio en TensorFlow desde cero",
+              "motivo": "Entrenar un modelo propio es innecesario."
             },
             {
               "texto": "Speech-to-Text para transcribir y Natural Language para sentimiento",
               "correcta": true
             }
           ],
-          "explicacion": "Primero Speech-to-Text convierte la voz en texto y luego Natural Language evalúa si el sentimiento es positivo o negativo.",
+          "explicacion": "Speech-to-Text pasa la voz a texto y Natural Language mide el sentimiento.",
           "notas": "ESCENARIO: pide al grupo predecir antes de hacer clic. El primer clic marca en verde la combinación correcta y atenúa las otras dos. El segundo clic muestra Por qué. Analogía: primero escribes lo que oyes y luego lees la emoción del texto. DICCIONARIO: Speech-to-Text transcribe audio en 110 idiomas y variantes, y luego Natural Language analiza el sentimiento del texto resultante. Documentación: https://cloud.google.com/natural-language/docs"
         },
         {
@@ -543,17 +545,19 @@
           "titular": "¿Por qué elegir [[Eventarc]] y [[Workflows]] si el flujo sumará pasos luego?",
           "opciones": [
             {
-              "texto": "Cada función escucha directo el bucket sin coordinación central"
+              "texto": "Cada función escucha directo el bucket sin coordinación central",
+              "motivo": "Sin coordinación, cada paso toca funciones."
             },
             {
               "texto": "Agregar marca de agua o compresión solo cambia el archivo de pasos",
               "correcta": true
             },
             {
-              "texto": "Montas un servidor fijo en Compute Engine para evitar eventos"
+              "texto": "Montas un servidor fijo en Compute Engine para evitar eventos",
+              "motivo": "Un servidor fijo suma operación."
             }
           ],
-          "explicacion": "Workflows centraliza el orden, los reintentos y los errores, así que sumar una etapa nueva no obliga a reescribir las funciones existentes.",
+          "explicacion": "Workflows centraliza orden y errores, sin reescribir funciones.",
           "notas": "ESCENARIO: refuerza la regla de examen antes del repaso de ML. Deja 10 segundos para elegir en voz alta, luego clic 1 para marcar la correcta y clic 2 para mostrar Por qué. Analogía: cambiar una partitura es más rápido que avisar uno a uno a cada músico. DICCIONARIO: Eventarc conecta eventos de Cloud Storage con Workflows sin administrar servidores, y Workflows orquesta los pasos declarativamente. Documentación: https://cloud.google.com/workflows/docs/overview"
         },
         {
@@ -802,13 +806,15 @@
               "correcta": true
             },
             {
-              "texto": "Subir el límite de tokens de salida sin cambiar el contexto"
+              "texto": "Subir el límite de tokens de salida sin cambiar el contexto",
+              "motivo": "Más tokens alargan la respuesta, no la anclan."
             },
             {
-              "texto": "Pedirle en el prompt que nunca invente sin darle fuentes"
+              "texto": "Pedirle en el prompt que nunca invente sin darle fuentes",
+              "motivo": "Sin fuentes, sigue inventando."
             }
           ],
-          "explicacion": "Grounding conecta el modelo con fuentes verificadas o documentos propios para reducir alucinaciones y entregar citas comprobables.",
+          "explicacion": "Grounding ancla el modelo en fuentes verificadas con citas.",
           "notas": "ESCENARIO: pregunta rápida antes de entrar en Vertex AI. Pide que recuerden la analogía del examen a libro abierto. Clic 1 marca la correcta y clic 2 muestra Por qué. DICCIONARIO: las alucinaciones ocurren cuando el modelo llena vacíos con texto verosímil pero falso. Grounding en Vertex AI ancla la salida a tus datos o Google Search, aunque ninguna técnica elimina el riesgo al 100 por ciento. Documentación: https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/overview"
         },
         {
@@ -1048,10 +1054,12 @@
           "titular": "Antes de desplegar [[Bookshelf]], ¿dónde guardas el archivo secreto de cliente [[OAuth]]?",
           "opciones": [
             {
-              "texto": "Repositorio Git, leído por Flask al iniciar"
+              "texto": "Repositorio Git, leído por Flask al iniciar",
+              "motivo": "En Git, cualquiera con acceso al repositorio lo lee."
             },
             {
-              "texto": "Variable pública del navegador en la web"
+              "texto": "Variable pública del navegador en la web",
+              "motivo": "Una variable pública del navegador lo deja visible."
             },
             {
               "texto": "Secret Manager, leído en ejecución por nombre",
@@ -1181,7 +1189,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El escenario pide detectar imágenes inapropiadas al subirlas, simplificar la orquestación, poca operación y poder sumar pasos como marca de agua. La opción D lo logra: Eventarc dispara un workflow que ordena las funciones y llama a Vision API, y agregar un paso es editar el workflow. A depende de un servidor propio. B y C añaden servicios y conexiones por administrar, como Cloud Run o GKE.",
+      "explicacion": "El escenario pide detectar y etiquetar imágenes al subirlas, con poca operación y pasos que se puedan sumar o quitar después. La opción D lo logra: Eventarc dispara un workflow que ordena las funciones y llama a Vision API, y agregar un paso es editar el workflow.",
+      "descartes": {
+        "A": "Depende de un servidor propio que debes mantener y escalar, y cada paso nuevo se programa dentro de ese código, lo contrario de poca operación y orquestación sencilla.",
+        "B": "Funcionaría, pero suma una función y varios servicios Cloud Run sin un orden central. Hay más piezas que operar y agregar o quitar pasos obliga a tocar el código.",
+        "C": "Funcionaría, pero exige Pub/Sub, una función y microservicios en un clúster propio. Es una infraestructura que operar, justo lo contrario de minimizar la operación y de ordenar los pasos."
+      },
       "referencias": [
         "c05-event-driven-vision",
         "c05-vision-features"
@@ -1221,7 +1234,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El escenario pide moderar fotos inapropiadas sin datos etiquetados ni entrenamiento propio. La opción B cumple con Vision API y SafeSearch, una API preentrenada que devuelve probabilidades de contenido adulto o violento lista para usar. A exige reunir ejemplos y entrenar con AutoML. C analiza texto, no imágenes ni metadatos binarios. D requiere desarrollar y operar modelos en PyTorch.",
+      "explicacion": "El escenario pide moderar fotos explícitas o violentas sin datos etiquetados ni entrenamiento propio y con poco desarrollo. La opción B lo cumple: Vision API con SafeSearch es una API ya entrenada que devuelve la probabilidad de contenido adulto o violento, lista para usar.",
+      "descartes": {
+        "A": "Funcionaría, pero AutoML pide reunir y etiquetar imágenes y entrenar un modelo, justo lo que el escenario dice que no hay ni se quiere hacer.",
+        "C": "Natural Language analiza texto, no imágenes. Aplicar sentimiento a los metadatos de un archivo no detecta contenido explícito ni violento dentro de la foto.",
+        "D": "Funcionaría, pero obliga a desarrollar, entrenar y operar una red propia en nodos de un clúster, lo contrario de evitar un modelo propio y ahorrar tiempo."
+      },
       "referencias": [
         "c05-vision-features",
         "c05-train-vs-api"
@@ -1261,7 +1279,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "El escenario recibe archivos de audio y pide tanto transcribirlos como medir el sentimiento sin entrenar modelos. La opción C acierta: Speech-to-Text convierte la voz en texto y Natural Language analiza el sentimiento del texto generado. A usa Video Intelligence para audio puro y Translation no mide emociones. B genera voz desde texto y entrena un modelo innecesario. D aplica herramientas de imagen y documentos.",
+      "explicacion": "Las grabaciones llegan como audio y el escenario pide transcribirlas y medir si el cliente se muestra positivo o negativo, sin entrenar modelos. La opción C encadena dos APIs ya entrenadas: Speech-to-Text pasa la voz a texto y Natural Language mide el sentimiento de ese texto.",
+      "descartes": {
+        "A": "Video Intelligence analiza video, no audio de llamadas, y Translation solo traduce idiomas. Ninguna de las dos mide si una opinión es positiva o negativa.",
+        "B": "Text-to-Speech hace lo contrario: convierte texto en voz. Además AutoML exige entrenar un modelo propio, que el escenario pide evitar.",
+        "D": "Vision API y Document AI trabajan con imágenes y documentos. Una grabación de voz no tiene texto impreso que leer, así que no obtienen ninguna transcripción."
+      },
       "referencias": [
         "c05-speech-text-video",
         "c05-ml-apis-table"
@@ -1301,7 +1324,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Se requiere disparo automático al subir archivos, orden explícito de pasos, poca operación y facilidad para crecer. La opción A lo resuelve sin servidores propios: Eventarc captura el evento del bucket y lanza Workflows para coordinar llamadas a Vision API y Firestore. B usa sondeo en una máquina que debes mantener. C acopla servicios entre sí. D añade operación de clúster y procesa por lotes en vez de responder al instante.",
+      "explicacion": "Cada foto nueva debe disparar pasos en orden, con poca operación y espacio para sumar etapas después. La opción A lo resuelve sin servidores propios: Eventarc captura el evento del bucket y Workflows ordena las llamadas a Vision API y Firestore, y agregar un paso es editar el flujo.",
+      "descartes": {
+        "B": "Funcionaría, pero exige mantener una máquina virtual que consulta el bucket cada minuto. Hay más operación y la respuesta no es inmediata, contra el requisito de poco mantenimiento.",
+        "C": "Funcionaría, pero cada servicio llama al siguiente sin un orden central. Añadir un paso como redimensionar obliga a cambiar el código de los servicios vecinos, sin orquestación clara.",
+        "D": "Funcionaría, pero suma un clúster y un orquestador propio por operar, y revisar todo el bucket cada cierto tiempo no reacciona a cada subida, contra poco mantenimiento."
+      },
       "referencias": [
         "c05-event-driven-vision",
         "c05-eventarc-workflows"
@@ -1341,7 +1369,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El problema descrito es una alucinación: el modelo inventa reglas con seguridad porque no consulta fuentes verificadas. La opción D aplica grounding en Vertex AI para anclar la respuesta en los documentos de la empresa y devolver citas comprobables. A solo permite respuestas más largas sin verificar datos. B traduce texto y no responde preguntas. C desactiva protecciones de contenido sin aportar contexto real.",
+      "explicacion": "El modelo inventa políticas con seguridad porque no consulta fuentes verificadas, y se quiere anclarlo a los documentos de la empresa con citas. La opción D aplica grounding en Vertex AI, que conecta la respuesta con tus documentos y devuelve citas comprobables.",
+      "descartes": {
+        "A": "Subir el límite de tokens solo permite respuestas más largas. El modelo sigue sin consultar los manuales, así que puede inventar más texto en vez de citar fuentes reales.",
+        "B": "Cloud Translation traduce texto entre idiomas y no responde preguntas sobre políticas. Cambiar a esa API quita el asistente en vez de anclarlo a documentos verificados.",
+        "C": "Los filtros de seguridad bloquean contenido dañino y no aportan conocimiento. Desactivarlos quita protecciones sin dar al modelo acceso al manual ni citas de apoyo."
+      },
       "referencias": [
         "c05-grounding-responsible",
         "c05-gemini-vertex"
@@ -1381,7 +1414,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "En Google Cloud la biblioteca google-genai usa Vertex AI cuando defines GOOGLE_GENAI_USE_VERTEXAI=True y se autentica con Application Default Credentials de la cuenta de servicio de Cloud Run. La opción B aplica mínimo privilegio con el rol roles/aiplatform.user sin guardar llaves. A expone una clave fija y permisos excesivos. C empaqueta una llave JSON prohibida en la imagen. D da un rol amplio e inseguro.",
+      "explicacion": "La seguridad prohíbe guardar llaves en variables o código, así que la app debe usar la identidad de su servicio. La opción B hace que google-genai llame a Vertex AI con Application Default Credentials de la cuenta de servicio de Cloud Run y solo el rol roles/aiplatform.user, sin llaves.",
+      "descartes": {
+        "A": "Incrusta una llave fija en el código, que la seguridad prohíbe, y además da el rol Owner, un permiso enorme frente al mínimo que la llamada necesita.",
+        "C": "Mete un archivo de llave JSON dentro de la imagen del contenedor, justo lo que la política prohíbe. Quien obtenga la imagen obtiene la credencial.",
+        "D": "Abrir el endpoint al público sin autenticación y llamar con el rol Editor amplio rompe el mínimo privilegio. Cualquiera podría usar el servicio y los permisos sobran."
+      },
       "referencias": [
         "c05-gemini-call",
         "c05-app-calls-api"

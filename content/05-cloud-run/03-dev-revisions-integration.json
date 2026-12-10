@@ -22,7 +22,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Desactivar la entrega inmediata de tráfico al desplegar (equivalente a --no-traffic) permite asignar primero un porcentaje pequeño a la nueva [[revisión]], verificar errores e ir subiendo el tráfico nativamente en Cloud Run (C). A y B agregan balanceadores o lógica innecesaria en código. D envía todo el tráfico de golpe y solo reacciona tras fallar.",
+      "explicacion": "El equipo de operaciones exige despliegues graduales con el menor esfuerzo. Desmarcar «Serve this revision immediately» (equivale a --no-traffic) crea la [[revisión]] sin tráfico, y Cloud Run permite subirle el porcentaje poco a poco según los errores que veas (C).",
+      "descartes": {
+        "A": "Funcionaría, pero obliga a montar y operar un balanceador de carga para alternar revisiones, esfuerzo extra cuando Cloud Run ya reparte el tráfico por porcentajes.",
+        "B": "Funcionaría, pero obliga a escribir y mantener lógica en el código para repartir usuarios, esfuerzo extra que Cloud Run evita con porcentajes de tráfico sin tocar el código.",
+        "D": "Envía todo el tráfico a la revisión nueva de golpe y solo reacciona después de fallar. No es gradual, porque todos los usuarios ven el error antes del retroceso."
+      },
       "referencias": [
         "c03-traffic-split",
         "c03-predict-no-traffic"
@@ -43,7 +48,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Actualizar el servicio existente creando una revisión sin tráfico asignado (--no-traffic) y luego [[dividir el tráfico]] al 10 % mantiene intacta la URL del servicio y evita romper clientes durante el despliegue (C). A y D reemplazan el servicio por otro distinto o crean balanceadores extra. B empieza mandando todo el tráfico a la revisión nueva antes de dividir.",
+      "explicacion": "Se pide probar con el 10 % de los clientes con el menor esfuerzo. Actualizar el servicio crea una revisión nueva, y desplegarla sin tráfico (--no-traffic) para luego [[dividir el tráfico]] mantiene la URL y no afecta a los clientes durante el despliegue (C).",
+      "descartes": {
+        "A": "Reemplazar el servicio crea uno distinto en lugar de una revisión nueva. Se pierde la URL actual y se rompe la compatibilidad con los clientes que ya la usan.",
+        "B": "Sin indicar que no reciba tráfico, la revisión nueva recibe el 100 % de inmediato. Los clientes ven el cambio antes de dividir al 10 %.",
+        "D": "Reemplaza el servicio y suma un balanceador de carga para dividir el tráfico, algo que Cloud Run hace por sí solo. Es más esfuerzo del que pide el enunciado."
+      },
       "referencias": [
         "c03-traffic-split",
         "c03-bug-deploy-immediate"
@@ -64,7 +74,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Levantar localmente los [[emuladores]] de Pub/Sub y Cloud Run permite desplegar la app en tu equipo, subir el nivel de log a debug o info e inyectar mensajes simulados en el tema A sin contaminar ni alterar producción (A). B y D envían datos falsos al tema real de producción. C mezcla producción con un emulador local.",
+      "explicacion": "Para hallar la causa sin tocar producción conviene reproducir el flujo en local. Los [[emuladores]] de Pub/Sub y Cloud Run permiten desplegar la app en tu equipo, subir el nivel de log e inyectar mensajes simulados en el tema A sin alterar producción (A).",
+      "descartes": {
+        "B": "Escribe mensajes falsos en el tema A real de producción. Los datos de prueba se mezclan con los reales y pueden afectar a los clientes y al tema B.",
+        "C": "Apunta la aplicación de producción a temas locales, así que deja de procesar los mensajes reales y mezcla producción con un emulador. No aísla la prueba.",
+        "D": "Como con la CLI, escribe mensajes simulados en el tema A de producción, ahora desde la consola. Contamina datos reales y puede disparar efectos en el tema B."
+      },
       "referencias": [
         "c03-local-testing",
         "c03-pubsub-emulator"
@@ -85,7 +100,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "El [[emulador de Pub/Sub]] corre en local sin costo de red ni cargos en la nube y entrega resultados repetibles en pruebas unitarias automatizadas (D). A pierde la fidelidad real del comportamiento de Pub/Sub. B y C crean recursos reales en Google Cloud por cada persona que prueba, subiendo costos y latencia.",
+      "explicacion": "Las pruebas unitarias deben ser baratas y repetibles. El [[emulador de Pub/Sub]] corre en local sin costo de red ni cargos en la nube y permite comprobar el orden con resultados repetibles en pruebas automatizadas (D).",
+      "descartes": {
+        "A": "Un framework de simulación imita a Pub/Sub, pero no ejecuta su comportamiento real. No puedes confirmar el orden de entrega verdadero, así que pierdes fiabilidad.",
+        "B": "Crear un tema y una suscripción por persona usa recursos reales en Google Cloud para cada tester, sumando costo y latencia a pruebas que deben ser baratas.",
+        "C": "Filtrar la suscripción por tester sigue usando recursos reales en la nube, con costo y latencia. El filtro no vuelve las pruebas locales ni repetibles."
+      },
       "referencias": [
         "c03-pubsub-emulator"
       ],
@@ -105,7 +125,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Desplegar el [[emulador de Pub/Sub]] en local y publicar un conjunto estándar y controlado de mensajes de prueba evita exponer datos reales de tarjetas y hace las pruebas repetibles (D). A usa datos aleatorios difíciles de validar. B y C copian mensajes reales de producción con datos sensibles.",
+      "explicacion": "Hay que probar la integración sin exponer datos de tarjetas. Desplegar el [[emulador de Pub/Sub]] en local y publicar un conjunto estándar y controlado de mensajes de prueba evita datos reales y hace las pruebas repetibles (D).",
+      "descartes": {
+        "A": "Genera contenido aleatorio, difícil de validar porque no sabes qué resultado esperar. Evita datos reales, pero las pruebas no son repetibles ni comparables.",
+        "B": "Recoge mensajes reales de producción, que incluyen datos de tarjetas, y los reenvía. Copia información sensible fuera de producción y ni siquiera usa el emulador.",
+        "C": "Usa el emulador, pero lo alimenta con mensajes reales de producción que contienen datos de tarjetas. Copia información sensible fuera de producción."
+      },
       "referencias": [
         "c03-pubsub-emulator"
       ],
@@ -125,7 +150,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Tras instalar e iniciar el emulador con gcloud, exportar la variable de entorno [[PUBSUB_EMULATOR_HOST]] hace que las bibliotecas cliente de Pub/Sub redirijan sus llamadas al emulador local automáticamente (B). A y D llaman a la API real en la nube. C usa una propiedad de configuración inexistente.",
+      "explicacion": "Para probar cada build rápido y sin llamar a la nube, se instala el emulador con gcloud y se exporta [[PUBSUB_EMULATOR_HOST]]. Las bibliotecas cliente de Pub/Sub redirigen entonces sus llamadas al emulador local automáticamente (B).",
+      "descartes": {
+        "A": "Habilitar la API y llamar a pubsub.googleapis.com usa el servicio real en la nube, con costo y latencia. No es una prueba local rápida.",
+        "C": "Usa una propiedad de configuración de gcloud inexistente y un endpoint inventado. El emulador se activa con la variable PUBSUB_EMULATOR_HOST, no cambiando el endpoint en gcloud.",
+        "D": "Cloud Code y habilitar Pub/Sub contra un proyecto llaman a pubsub.googleapis.com, el servicio real. No se prueba contra un emulador local ni de forma rápida."
+      },
       "referencias": [
         "c03-pubsub-emulator"
       ],
@@ -145,7 +175,13 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Un solo tema combinado con una sola suscripción [[Pull]] compartida permite que todas las instancias del servicio de auditoría compitan y se repartan los mensajes sin procesarlos dos veces (A). B crea una suscripción por consumidor, duplicando cada mensaje a todas las máquinas. C usa Push con balanceador cuando Pull reparte mejor la carga entre instancias.",
+      "explicacion": "Muchas instancias de auditoría deben repartirse un gran volumen de mensajes sin duplicarlos. Un solo tema con una sola suscripción [[Pull]] compartida hace que compitan por los mensajes y cada uno se procese una vez, escalando con la carga (A).",
+      "descartes": {
+        "B": "Una suscripción por instancia entrega una copia de cada mensaje a todas las máquinas, así que cada evento se procesa varias veces.",
+        "C": "Funcionaría, pero Push apunta a un balanceador, y Pull reparte mejor la carga porque cada instancia pide lo que puede procesar.",
+        "D": "Un tema por emisor con una suscripción para un solo auditor ata cada auditor a un emisor y no reparte la carga entre instancias.",
+        "E": "Un tema por emisor con Push hacia un único auditor concentra todo en ese destino. No reparte la carga ni escala con el volumen."
+      },
       "referencias": [
         "c03-pubsub-push-vs-pull"
       ],
@@ -165,7 +201,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Usar un suscriptor Pub/Sub en modo [[Pull]] permite al consumidor pedir mensajes a su propio ritmo, exactamente uno a la vez, apoyado en un almacén de datos para asegurar la secuencia (C). A y B saturan el backend en picos al no tener cola buffer. D usa modo Push, que empuja tráfico a la fuerza y puede desbordar un consumidor de un solo hilo.",
+      "explicacion": "El backend procesa una solicitud a la vez, el volumen es variable y las órdenes deben respetar su secuencia. Un suscriptor en modo [[Pull]] pide un mensaje a su ritmo y un almacén de datos asegura el orden (C).",
+      "descartes": {
+        "A": "WebSockets mantienen una conexión directa con el backend, sin cola intermedia. En picos se satura el backend, que procesa una solicitud a la vez, y no garantiza la secuencia.",
+        "B": "Las solicitudes llegan directo al backend sin cola intermedia. En picos saturan al backend, que procesa una a la vez, y no ordenan las actualizaciones.",
+        "D": "En modo Push, Pub/Sub empuja los mensajes al ritmo que llegan y puede desbordar al backend de una solicitud a la vez. Pull deja que el consumidor controle el ritmo."
+      },
       "referencias": [
         "c03-pubsub-push-vs-pull"
       ],
@@ -185,7 +226,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Una suscripción [[Pull]] con ordenamiento habilitado y el símbolo bursátil como [[ordering key]] asegura que todas las actualizaciones de una misma acción lleguen en el orden exacto de publicación sin pisar precios nuevos con viejos (C). B y D desactivan el ordenamiento. A usa entrega exactamente una vez en Push, que no resuelve orden y añade latencia.",
+      "explicacion": "El servicio necesita siempre el último precio de cada acción, así que las actualizaciones de un mismo símbolo deben llegar en orden. Una suscripción [[Pull]] con ordenamiento y el símbolo como [[ordering key]] evita pisar un precio nuevo con uno viejo (C).",
+      "descartes": {
+        "A": "Push con entrega exactamente una vez evita duplicados, pero no ordena los mensajes y suma latencia. Un precio viejo podría sobrescribir uno nuevo.",
+        "B": "Sin ordenamiento, los mensajes de un mismo símbolo pueden llegar desordenados, y un precio viejo puede pisar al más reciente en la base en memoria.",
+        "D": "Push sin ordenamiento ni exactly-once entrega los mensajes sin orden garantizado. Un precio antiguo podría llegar después de uno nuevo y quedar guardado como el actual."
+      },
       "referencias": [
         "c03-pubsub-ordering-eod"
       ],
@@ -205,7 +251,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Para máximo rendimiento con [[alto volumen]], una suscripción Pull sin ordering ni exactly-once delivery evita las sobrecargas de latencia y serialización por clave (D), mientras la base puede validar frescura con la marca de tiempo. A activa exactly-once innecesariamente. B y C usan Push, con menor control de flujo ante picos altos.",
+      "explicacion": "El volumen es alto y la base puede juzgar la frescura con la marca de tiempo del mensaje. Una suscripción Pull sin ordenamiento ni exactly-once evita sobrecargas de latencia y serialización por clave y da el mayor rendimiento ([[alto volumen]], D).",
+      "descartes": {
+        "A": "Pull con exactly-once activa una garantía que aquí no hace falta y añade latencia que frena un flujo de alto volumen. La marca de tiempo ya resuelve la frescura.",
+        "B": "Push da menos control del flujo ante picos altos, porque empuja mensajes sin que el consumidor regule el ritmo. Pull gestiona mejor un gran volumen de mensajes.",
+        "C": "Push con exactly-once suma dos problemas: menos control del flujo ante picos y la latencia extra de una garantía innecesaria cuando la marca de tiempo ya basta."
+      },
       "referencias": [
         "c03-pubsub-ordering-eod"
       ],

@@ -40,8 +40,8 @@
           "consigna": "Predice cuál servicio protege al proveedor.",
           "opciones": [
             {"texto": "Cloud Tasks con una cola limitada", "correcta": true},
-            {"texto": "Cloud Scheduler cada segundo"},
-            {"texto": "Eventarc con un filtro por tipo"}
+            {"texto": "Cloud Scheduler cada segundo", "motivo": "Scheduler dispara por horario, no limita el ritmo."},
+            {"texto": "Eventarc con un filtro por tipo", "motivo": "Eventarc solo enruta, no limita el ritmo."}
           ],
           "explicacion": "Cloud Tasks guarda cada SMS en una cola y los entrega al ritmo que fijas, por ejemplo 5 por segundo, con reintentos.",
           "notas": "ESCENARIO: es la puerta de un restaurante con mesas limitadas. Muchos clientes llegan juntos y el anfitrión los deja pasar de a pocos. Primero los alumnos eligen en voz alta. Clic 1: marca la respuesta. Clic 2: explica por qué Scheduler y Eventarc no controlan el ritmo. DICCIONARIO: en Cloud Tasks el emisor decide el destino y el ritmo. Se configuran el máximo de despachos por segundo y el máximo de tareas concurrentes de la cola, además de los reintentos. Cloud Scheduler solo dispara por horario y Eventarc solo enruta eventos. Documentación: https://cloud.google.com/tasks/docs/configuring-queues"
@@ -201,8 +201,8 @@
           "consigna": "Predice antes del clic.",
           "opciones": [
             {"texto": "Pub/Sub con una suscripción por receptor", "correcta": true},
-            {"texto": "Cloud Tasks hacia cada receptor"},
-            {"texto": "Cloud Scheduler hacia cada receptor"}
+            {"texto": "Cloud Tasks hacia cada receptor", "motivo": "Cada tarea lleva su destino, el emisor lo conoce."},
+            {"texto": "Cloud Scheduler hacia cada receptor", "motivo": "Scheduler dispara por horario hacia un destino fijo."}
           ],
           "explicacion": "Con Pub/Sub el emisor publica en un tema y cada receptor se suscribe. Tasks exige que el emisor conozca cada destino.",
           "notas": "ESCENARIO: es un tablón de anuncios del barrio. Quien publica pega el aviso y no sabe quién lo leerá. Los alumnos responden primero. Clic 1: marca la opción correcta. Clic 2: explica por qué las otras dos obligan al emisor a nombrar destinos. DICCIONARIO: en Cloud Tasks cada tarea lleva su URL de destino, el emisor decide a quién va. En Pub/Sub un tema puede tener muchas suscripciones y cada una recibe su copia. Un receptor nuevo se añade sin tocar al emisor. Documentación: https://cloud.google.com/pubsub/docs/overview"
@@ -249,8 +249,8 @@
           "consigna": "Predice antes del clic.",
           "opciones": [
             {"texto": "Workflows con un paso por API", "correcta": true},
-            {"texto": "Cloud Composer con un DAG"},
-            {"texto": "Cloud Scheduler con tres jobs"}
+            {"texto": "Cloud Composer con un DAG", "motivo": "Composer es más pesado, hecho para pipelines de datos."},
+            {"texto": "Cloud Scheduler con tres jobs", "motivo": "Scheduler no encadena pasos ni guarda estado."}
           ],
           "explicacion": "Workflows encadena llamadas HTTP, guarda el estado y registra cada ejecución. Composer es más pesado y Scheduler no encadena pasos.",
           "notas": "ESCENARIO: es una receta con tres pasos y un cuaderno donde anotas qué pasó en cada intento. Los alumnos eligen y luego aparece la respuesta. Clic 1: Workflows es la correcta. Clic 2: explica por qué Composer y Scheduler no encajan. DICCIONARIO: Workflows guarda el estado, registra cada ejecución en Cloud Logging y maneja reintentos y errores con try y retry. Composer corre Apache Airflow para pipelines de datos y tarda más en arrancar cada tarea. Scheduler solo dispara un destino por horario. Documentación: https://cloud.google.com/workflows/docs/overview"
@@ -276,7 +276,12 @@
       "numero": 279,
       "titular": "¿Cómo comunicas los servicios sin perder pedidos?",
       "respuesta": ["D"],
-      "explicacion": "La pregunta pide respuesta rápida al pedido, comunicación asíncrona y ningún pedido perdido. La opción D pone [[Pub/Sub]] entre los servicios y Firestore para los datos: el servicio de pedidos responde enseguida y los mensajes esperan a que cumplimiento y notificación los consuman. La A llama a los servicios por balanceadores, es síncrona y pierde pedidos si uno cae. La B y la C usan Cloud Storage o Firestore como punto de espera, así que los servicios deben consultarlo y nadie los avisa.",
+      "explicacion": "La pregunta pide respuesta rápida al pedido, comunicación asíncrona y ningún pedido perdido. La opción D pone [[Pub/Sub]] entre los servicios y Firestore para los datos: el servicio de pedidos responde enseguida y los mensajes esperan a que cumplimiento y notificación los consuman.",
+      "descartes": {
+        "A": "Cada Pod llama directo al siguiente, así que la comunicación es síncrona y el pedido espera toda la cadena. Si un servicio cae, el pedido en curso se pierde.",
+        "B": "Un bucket de Cloud Storage guarda el pedido, pero no avisa al servicio siguiente. Cumplimiento y notificación tendrían que revisarlo una y otra vez para ver si llegó algo.",
+        "C": "Firestore guarda el pedido como dato, pero no entrega mensajes a otro servicio. Cumplimiento y notificación tendrían que consultarlo sin parar para enterarse de un pedido nuevo."
+      },
       "referencias": ["c03-pubsub-decouple", "c02-async-resilience"],
       "notas": "ESCENARIO: es el panel de tickets de una cocina. El ticket espera colgado hasta que alguien lo atiende. Pide que identifiquen primero las tres exigencias: rápido, asíncrono y sin pérdidas. Luego descarta las llamadas directas y los almacenes sin aviso. DICCIONARIO: Pub/Sub guarda el mensaje hasta que el suscriptor lo confirma. Documentación: https://cloud.google.com/pubsub/docs/overview"
     }

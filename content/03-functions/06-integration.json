@@ -37,7 +37,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Eventarc entrega cada evento al menos una vez, así que un duplicado es normal. Una función [[idempotente]] revisa si ya procesó el evento antes de escribir y da el mismo resultado aunque llegue dos veces. A no evita entregas repetidas y además pierde reintentos útiles. C limita la escala sin evitar duplicados. D agrega trabajo y costo.",
+      "explicacion": "Eventarc entrega cada evento al menos una vez, así que un duplicado es normal. Una función [[idempotente]] revisa si ya procesó el evento antes de escribir y da el mismo resultado aunque llegue dos veces. B lo logra con poco esfuerzo operativo.",
+      "descartes": {
+        "A": "Desactivar los reintentos no evita las entregas repetidas, porque el evento puede llegar más de una vez, y además pierde reintentos útiles ante fallos temporales.",
+        "C": "Limitar a una instancia ejecuta los eventos de uno en uno, pero no impide que el mismo evento llegue dos veces, así que los registros duplicados seguirían.",
+        "D": "Reemplazar el disparador por una función HTTP que lista el bucket cada minuto agrega trabajo y costo, y no evita duplicados si lista un archivo dos veces."
+      },
       "referencias": [
         "c05-idempotent-elevator",
         "c05-predict-twice"
@@ -75,7 +80,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "La documentación marca [[Direct VPC egress]] como la forma recomendada: la función sale por una subred de tu VPC sin un conector. A también funciona, pero el conector suma mantenimiento y costo con menos rendimiento. C expone la base y D sirve para salir a internet, no para llegar a una IP privada.",
+      "explicacion": "La documentación marca [[Direct VPC egress]] como la forma recomendada: la función sale por una subred de tu VPC sin un conector. B es la opción con menos mantenimiento y costo, que es lo que pide el enunciado.",
+      "descartes": {
+        "A": "Funciona, pero el conector suma mantenimiento y costo con menos rendimiento. El enunciado pide la opción recomendada con el menor mantenimiento y costo.",
+        "C": "Dar IP pública a la base expone una instancia que debía ser privada y abre un hueco de seguridad. No es la opción recomendada por Google.",
+        "D": "Cloud NAT sirve para salir a internet, no para llegar a una dirección IP privada dentro de la red, así que la función no alcanzaría la instancia."
+      },
       "referencias": [
         "c02-two-ways",
         "c02-direct-flow"
@@ -113,7 +123,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Para llamar a una función privada hoy se usa [[Cloud Run Invoker]], dado solo a esa cuenta y sobre esa función. B la vuelve pública. C usa el rol de la primera generación, que ya no sirve para las funciones actuales, y además sobre todo el proyecto. D da muchos más permisos de los necesarios.",
+      "explicacion": "Para llamar a una función privada hoy se usa [[Cloud Run Invoker]], dado solo a esa cuenta y sobre esa función. Así solo ese servicio puede llamarla, con el mínimo permiso. A es la única que lo hace.",
+      "descartes": {
+        "B": "Dar a allUsers el rol de invocador vuelve pública la función, y una cabecera secreta en el código no es el control de acceso que pide el mínimo privilegio.",
+        "C": "Usa el rol de la primera generación, que ya no sirve para las funciones actuales, y además lo da sobre todo el proyecto, un alcance mucho más amplio.",
+        "D": "Editor da muchos más permisos de los necesarios sobre todo el proyecto. La cuenta solo necesita invocar esta función, así que rompe el mínimo privilegio."
+      },
       "referencias": [
         "c03-invoker-by-gen",
         "c03-matrix-access"

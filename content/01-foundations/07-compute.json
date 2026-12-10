@@ -333,17 +333,19 @@
           "consigna": "Responde en voz alta antes del clic.",
           "opciones": [
             {
-              "texto": "Dentro del disco base de la imagen dorada"
+              "texto": "Dentro del disco base de la imagen dorada",
+              "motivo": "Ataría la imagen a un solo entorno."
             },
             {
               "texto": "En los metadatos de cada instancia o proyecto",
               "correcta": true
             },
             {
-              "texto": "En el nombre de la plantilla de instancia"
+              "texto": "En el nombre de la plantilla de instancia",
+              "motivo": "Un nombre no guarda configuración."
             }
           ],
-          "explicacion": "Los metadatos separan la configuración del disco. Así la misma imagen arranca en cada entorno al consultar el servidor de metadatos.",
+          "explicacion": "Los metadatos separan la configuración del disco, y la misma imagen sirve en cada entorno.",
           "notas": "ESCENARIO: Da diez segundos antes de revelar. Recuerda la analogía del uniforme igual para todos con una etiqueta distinta según el área. Clic 1 marca la opción correcta y clic 2 explica por qué no se hornea la conexión en la imagen. DICCIONARIO: Las plantillas y los metadatos permiten reutilizar la misma imagen dorada entre desarrollo, pruebas y producción sin reconstruir discos. Docs: https://cloud.google.com/compute/docs/metadata/overview"
         },
         {
@@ -565,17 +567,19 @@
           "consigna": "Responde en voz alta antes del clic.",
           "opciones": [
             {
-              "texto": "Las reglas del firewall y las rutas de la red"
+              "texto": "Las reglas del firewall y las rutas de la red",
+              "motivo": "Sin arranque completo no hay red."
             },
             {
-              "texto": "El reinicio inmediato para borrar los registros"
+              "texto": "El reinicio inmediato para borrar los registros",
+              "motivo": "Reiniciar borra pistas del problema."
             },
             {
               "texto": "La salida del puerto serie y el disco de arranque",
               "correcta": true
             }
           ],
-          "explicacion": "Sin arranque completo la red no existe y el firewall no explica el fallo. El puerto serie muestra si el disco está lleno o dañado.",
+          "explicacion": "El puerto serie muestra si el disco está lleno o dañado.",
           "notas": "ESCENARIO: Pide elegir antes del clic. Muchos culpan al firewall apenas falla SSH, pero si la máquina no terminó de encender, la red todavía no existe. Clic 1 marca la respuesta y clic 2 resume el orden de diagnóstico. DICCIONARIO: En Compute Engine, el puerto serie es una vía fuera de banda para leer errores del núcleo y detectar disco lleno o sistema de archivos dañado. Docs: https://cloud.google.com/compute/docs/troubleshooting/vm-startup"
         },
         {
@@ -793,13 +797,15 @@
               "correcta": true
             },
             {
-              "texto": "GKE Standard, porque crea los nodos a tu medida"
+              "texto": "GKE Standard, porque crea los nodos a tu medida",
+              "motivo": "En Standard tú administras los nodos."
             },
             {
-              "texto": "Compute Engine, para mantener el sistema a mano"
+              "texto": "Compute Engine, para mantener el sistema a mano",
+              "motivo": "Compute Engine te deja administrar cada VM."
             }
           ],
-          "explicacion": "En GKE Autopilot Google aprovisiona, escala y refuerza los nodos por ti. Standard te deja el control manual y Compute Engine gestiona VMs completas.",
+          "explicacion": "En Autopilot Google aprovisiona, escala y refuerza los nodos por ti.",
           "notas": "ESCENARIO: Pide recordar la tabla del principio del capítulo antes de ver la comparativa siguiente. En Standard eres dueño de los node pools y su seguridad, en Autopilot entregas esa operación a Google. Clic 1 marca la opción y clic 2 da el paso hacia la lámina de comparación. DICCIONARIO: Autopilot gestiona plano de control, nodos y seguridad por defecto, Standard da control total sobre los node pools. Docs: https://cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode"
         },
         {
@@ -1028,17 +1034,19 @@
           "consigna": "Responde en voz alta antes del clic.",
           "opciones": [
             {
-              "texto": "GKE Standard, con nodos prendidos todo el día"
+              "texto": "GKE Standard, con nodos prendidos todo el día",
+              "motivo": "Los nodos encendidos cobran sin tráfico."
             },
             {
               "texto": "Cloud Run, porque escala a cero y cobra por uso",
               "correcta": true
             },
             {
-              "texto": "Compute Engine, con una VM fija para los picos"
+              "texto": "Compute Engine, con una VM fija para los picos",
+              "motivo": "Una VM fija cobra aunque esté ociosa."
             }
           ],
-          "explicacion": "Cloud Run baja a cero instancias cuando nadie llama y responde en milisegundos ante picos. Las VMs y nodos fijos cobran aunque estén ociosos.",
+          "explicacion": "Cloud Run baja a cero instancias cuando nadie llama y responde ante picos.",
           "notas": "ESCENARIO: Conecta con la analogía del taxi que aparece solo al pedirlo frente a pagar un auto estacionado todo el día. Clic 1 marca Cloud Run y clic 2 refuerza la regla de tráfico irregular con pago por uso. DICCIONARIO: Cloud Run factura por uso en bloques de 100 milisegundos cuando procesa solicitudes y escala a cero sin tráfico, evitando sobredimensionar capacidad. Docs: https://cloud.google.com/run/docs/about-concurrency"
         },
         {
@@ -1247,7 +1255,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Cada MIG tiene su propia plantilla, así que los valores únicos van en los metadatos de esa plantilla. La imagen se queda idéntica y la configuración llega al crear cada VM, con una función propia de Compute Engine. Un script de inicio también funciona, pero mezcla configuración con código. Un disco persistente ata los valores a un disco concreto y Cloud Bigtable no es una función incluida de Compute Engine.",
+      "explicacion": "Cada MIG tiene su propia plantilla, así que los valores únicos van en los metadatos de esa plantilla. La imagen se queda idéntica y la configuración llega al crear cada VM, con una función propia de Compute Engine.",
+      "descartes": {
+        "A": "Un disco persistente ata los valores a un disco concreto, y cada despliegue usaría la misma imagen con el mismo disco, sin valores distintos por MIG.",
+        "B": "Cloud Bigtable es una base de datos aparte, no una función incluida de Compute Engine, y el enunciado pide usar funciones propias de Compute Engine.",
+        "C": "Funcionaría, pero un script de inicio mezcla la configuración con código, mientras que los metadatos de la plantilla son la función pensada para valores por despliegue."
+      },
       "referencias": [
         "c07-golden-image-template",
         "c07-metadata-scripts"
@@ -1266,7 +1279,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Un metadato a nivel de proyecto llamado environment aplica a todas las VMs de ese proyecto de una sola vez, y la herramienta de despliegue lo consulta. Es el camino con menos pasos. Configurar un metadato en cada instancia al lanzarla repite el trabajo. Un script que deduce el entorno por el nombre del proyecto es frágil, y una herramienta de despliegue en cada proyecto añade infraestructura sin necesidad.",
+      "explicacion": "Un metadato a nivel de proyecto llamado environment aplica a todas las VMs de ese proyecto de una sola vez, y la herramienta de despliegue lo consulta. Es el camino con menos pasos.",
+      "descartes": {
+        "A": "Un script que deduce el entorno por el nombre del proyecto es frágil, porque depende de una convención de nombres y añade pasos de configuración.",
+        "C": "Desplegar una herramienta en una instancia de cada proyecto añade infraestructura y pasos innecesarios, cuando bastaba un metadato por proyecto.",
+        "D": "Un metadato configurado en cada instancia al lanzarla repite el trabajo en cada VM, en vez de definirlo una sola vez para el proyecto."
+      },
       "referencias": [
         "c07-metadata-scripts"
       ],
@@ -1284,7 +1302,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La imagen dorada debe servir para todos los entornos, así que la cadena de conexión va en un metadato de la instancia y la aplicación la pide al servidor de metadatos en tiempo de ejecución. Incrustarla obliga a crear una imagen por entorno. Las etiquetas no sirven como configuración. Un metadato no se convierte en variable de entorno por sí solo, por eso C falla.",
+      "explicacion": "La imagen dorada debe servir para todos los entornos, así que la cadena de conexión va en un metadato de la instancia y la aplicación la pide al servidor de metadatos en tiempo de ejecución.",
+      "descartes": {
+        "A": "Incrustar la cadena de conexión obliga a crear una imagen distinta por entorno, y se pierde la idea de una sola imagen dorada.",
+        "B": "Las etiquetas sirven para organizar y filtrar recursos, no como configuración, y construir la cadena de conexión desde ellas obliga a consultar la API.",
+        "C": "Un metadato no se convierte en variable de entorno por sí solo, así que la aplicación no encontraría el valor DATABASE donde lo busca."
+      },
       "referencias": [
         "c07-golden-image-template",
         "c07-metadata-scripts"
@@ -1303,7 +1326,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "El metadato de instancia entrega a cada VM nueva los datos del endpoint al arrancar, sin tocar el código y sin reiniciar nada. Las etiquetas sirven para organizar recursos, facturar y filtrar, no para configuración en tiempo de ejecución. Una variable de entorno no existe de forma automática en una VM recién creada. Un nombre y un puerto fijos obligan a reemplazar el servicio y rompen la separación entre versiones.",
+      "explicacion": "El metadato de instancia entrega a cada VM nueva los datos del endpoint al arrancar, sin tocar el código y sin reiniciar nada, así que cada VM encuentra la versión del servicio que le corresponde.",
+      "descartes": {
+        "B": "Las etiquetas sirven para organizar recursos, facturar y filtrar, no para entregar configuración en tiempo de ejecución a cada VM.",
+        "C": "Una variable de entorno no existe de forma automática en una VM recién creada, así que habría que prepararla aparte en cada instancia.",
+        "D": "Un nombre y un puerto fijos obligan a reemplazar el servicio en ese endpoint y rompen la separación entre versiones del servicio."
+      },
       "referencias": [
         "c07-metadata-scripts"
       ],
@@ -1321,7 +1349,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "En Linux, el script de apagado debe avisar al proceso con una señal del sistema, por ejemplo SIGTERM, para que cierre la conexión a la base de datos con orden. Una VM preemptible, hoy Spot, solo cuenta con unos 30 segundos. Avisar a usuarios conectados no aplica a un servicio sin sesiones. Un archivo leído cada cinco minutos o un mensaje por Pub/Sub llegan demasiado tarde.",
+      "explicacion": "En Linux, el script de apagado debe avisar al proceso con una señal del sistema, por ejemplo SIGTERM, para que cierre la conexión a la base de datos con orden. Una VM preemptible, hoy Spot, solo dispone de unos 30 segundos.",
+      "descartes": {
+        "B": "Avisar por mensaje a los usuarios conectados no sirve en un servicio que recibe mensajes de Pub/Sub, porque no hay personas con sesión abierta.",
+        "C": "Un archivo leído cada cinco minutos llega demasiado tarde, porque la VM se apaga en unos 30 segundos y no alcanza a cerrar con orden.",
+        "D": "Publicar un mensaje en Pub/Sub llega demasiado tarde y depende de que la aplicación lo lea a tiempo, antes de que la VM se apague."
+      },
       "referencias": [
         "c07-spot-vms",
         "c07-metadata-scripts"
@@ -1341,7 +1374,12 @@
         "B",
         "D"
       ],
-      "explicacion": "La latencia sube porque el grupo escala tarde. Bajar el objetivo de CPU hace que empiece a sumar VMs antes de saturarse, y acortar el período cool-down reduce la espera para reaccionar. Subir el objetivo retrasa aún más el escalado. Una etiqueta AUTOSCALE en la plantilla no existe como función y quitar el chequeo de salud elimina la autorreparación sin acelerar nada.",
+      "explicacion": "La latencia sube porque el grupo escala tarde. Bajar el objetivo de CPU hace que empiece a sumar VMs antes de saturarse, y acortar el período cool-down reduce la espera para reaccionar.",
+      "descartes": {
+        "A": "Una etiqueta AUTOSCALE en la plantilla no existe como función de Compute Engine, así que no cambia el comportamiento del autoescalador.",
+        "C": "Subir el objetivo de CPU retrasa aún más el escalado, porque el grupo espera a estar más saturado antes de sumar VMs.",
+        "E": "Quitar el chequeo de salud elimina la autorreparación de las VMs y no acelera la creación de instancias nuevas."
+      },
       "referencias": [
         "c07-autoscaler-tuning",
         "c07-mig-autoscaling"
@@ -1360,7 +1398,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Si el número de instancias no debe crecer, maxSurge vale 0. Para avanzar, el actualizador debe quitar una VM y crear su reemplazo, por eso maxUnavailable vale 1, y solo continúa cuando la nueva está sana. La opción con maxSurge 1 crea una VM adicional y rompe el requisito de costo. maxHealthy y maxUnhealthy no son parámetros de actualización de un MIG.",
+      "explicacion": "Si el número de instancias no debe crecer, maxSurge vale 0. Para avanzar, el actualizador debe quitar una VM y crear su reemplazo, por eso maxUnavailable vale 1, y solo continúa cuando la nueva está sana.",
+      "descartes": {
+        "A": "Con maxSurge en 1 se crea una VM adicional durante la actualización, así que el número de instancias crece y sube el costo.",
+        "C": "maxHealthy y maxUnhealthy no son parámetros de actualización de un grupo de instancias administrado, así que esta acción no existe.",
+        "D": "maxHealthy y maxUnhealthy no son parámetros de actualización de un grupo de instancias administrado, así que esta acción tampoco existe."
+      },
       "referencias": [
         "c07-rolling-updates"
       ],
@@ -1378,7 +1421,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Con cientos de VMs, el límite de velocidad es cuántas VMs nuevas se crean a la vez. Subir maxSurge al 100 % crea el lote completo antes de retirar las viejas, así que la capacidad nunca baja y la corrección llega rápido. Maximum Unavailable al 100 % retiraría todo y afectaría el servicio. El modo oportunista no actualiza de inmediato. La espera mínima ya vale 0 por defecto y no acelera.",
+      "explicacion": "Con cientos de VMs, el límite de velocidad es cuántas VMs nuevas se crean a la vez. Subir maxSurge al 100 % crea el lote completo antes de retirar las viejas, así la capacidad nunca baja.",
+      "descartes": {
+        "B": "El modo oportunista no actualiza de inmediato, solo reemplaza VMs cuando el grupo las recrea por otras razones, y la corrección debe llegar ya.",
+        "C": "Con Maximum Unavailable en 100 % se retiraría todo el grupo a la vez, y eso sí afectaría el servicio.",
+        "D": "La espera mínima ya vale 0 segundos por defecto, así que ponerla en 0 no cambia nada."
+      },
       "referencias": [
         "c07-rolling-updates"
       ],
@@ -1397,7 +1445,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "La fuente más precisa y actual sobre diferencias de rendimiento, costo y límites de los discos persistentes es la documentación oficial. Un foro puede estar desactualizado. Gemini Cloud Assist es un apoyo, pero la documentación es la referencia oficial. El Cloud Architecture Center muestra arquitecturas completas, no la comparación puntual de un tipo de disco.",
+      "explicacion": "La fuente más precisa y actual sobre diferencias de rendimiento, costo y límites de los discos persistentes es la documentación oficial de Google Cloud, y se consulta de inmediato sin esperar a nadie.",
+      "descartes": {
+        "A": "Gemini Cloud Assist es un apoyo útil, pero la documentación oficial sigue siendo la referencia precisa y verificable sobre los tipos de disco.",
+        "B": "Un foro como Reddit o Stack Overflow puede estar desactualizado o equivocado, y no es una fuente oficial sobre discos persistentes.",
+        "D": "El Cloud Architecture Center muestra arquitecturas completas de referencia, no la comparación puntual entre discos SSD y estándar que se necesita."
+      },
       "referencias": [
         "c07-persistent-disks"
       ],
@@ -1414,7 +1467,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Habilita y revisa la salida del puerto serie para ver mensajes del núcleo y del arranque sin necesitar la red. Reiniciar destruye contexto de diagnóstico y puede no resolver nada. Borrar la VM y crear otra, o tomar un snapshot para conectarlo a otra máquina, son medidas invasivas que se dejan para cuando el diagnóstico inicial no basta.",
+      "explicacion": "Habilita y revisa la salida del puerto serie para ver mensajes del núcleo y del arranque sin necesitar la red. Es la primera medida de diagnóstico, porque no altera la máquina.",
+      "descartes": {
+        "A": "Reiniciar la máquina destruye el contexto de diagnóstico y puede no resolver nada, porque no se sabe qué causó el fallo.",
+        "C": "Borrar la VM y crear otra es una medida invasiva que se reserva para cuando el diagnóstico inicial no basta, y se pierde el estado.",
+        "D": "Tomar un snapshot del disco y conectarlo a otra máquina es una medida invasiva que se deja para cuando el diagnóstico inicial no basta."
+      },
       "referencias": [
         "c07-serial-console"
       ],
@@ -1432,7 +1490,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Para una imagen que no inicia, lee los mensajes del sistema por el puerto serie y confirma en Cloud Logging que se capturan. Es directo y no destructivo. Reconstruir la rama no revela la causa. Exportar el disco y montarlo localmente es lento y complejo. Construir con Packer en tu proyecto personal repite el problema sin darte los registros de arranque.",
+      "explicacion": "Para una imagen que no inicia, lee los mensajes del sistema por el puerto serie y confirma en Cloud Logging que se capturan. Es una vía directa y no destructiva para ver por qué falla el arranque.",
+      "descartes": {
+        "A": "Reconstruir la imagen desde una rama nueva no revela la causa del fallo de arranque, solo repite el proceso con el mismo problema.",
+        "B": "Exportar el disco y montarlo localmente es lento y complejo, cuando el puerto serie ya muestra el arranque sin tocar la máquina.",
+        "C": "Construir la imagen con Packer en tu proyecto personal repite el problema sin darte los registros de arranque de la imagen original."
+      },
       "referencias": [
         "c07-serial-console"
       ],
@@ -1449,7 +1512,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Un typo en un archivo de bajo nivel impide llegar al nivel normal de ejecución, así que la red ni siquiera existe. SSH y scp fallan por eso. La consola serie es una vía fuera de banda que sigue disponible, permite iniciar sesión y editar el archivo. Escritorio remoto no aplica a una VM Linux sin entorno gráfico y tampoco funciona sin arranque completo.",
+      "explicacion": "Un typo en un archivo de bajo nivel impide llegar al nivel normal de ejecución, así que la red ni siquiera existe. La consola serie es una vía fuera de banda que sigue disponible, permite iniciar sesión y editar el archivo.",
+      "descartes": {
+        "A": "scp necesita que la máquina arranque con red y SSH, y el error impide llegar a ese nivel de ejecución.",
+        "B": "SSH falla porque la VM no llega al nivel normal de ejecución, así que el servicio de SSH ni siquiera está disponible.",
+        "D": "El escritorio remoto no sirve en una VM Linux sin entorno gráfico, y tampoco funciona si el arranque no termina."
+      },
       "referencias": [
         "c07-serial-console",
         "c07-boot-failures"
@@ -1468,7 +1536,12 @@
         "A",
         "D"
       ],
-      "explicacion": "Si la VM no inicia, mira primero el disco de arranque. Un sistema de archivos dañado o un disco totalmente lleno impiden que el sistema operativo termine de arrancar. Las reglas de firewall, las rutas y el tráfico descartado afectan la conectividad una vez iniciada la VM, no su arranque. Entrar con otro usuario SSH tampoco ayuda porque no hay sistema al que entrar.",
+      "explicacion": "Si la VM no inicia, mira primero el disco de arranque. Un sistema de archivos dañado o un disco totalmente lleno impiden que el sistema operativo termine de arrancar, y eso explica que la máquina no llegue a iniciar.",
+      "descartes": {
+        "B": "Entrar con otro usuario SSH no ayuda, porque si la VM no inicia no hay sistema operativo al que entrar con ningún usuario.",
+        "C": "Las reglas de firewall y las rutas afectan la conectividad una vez iniciada la VM, no su arranque, así que no explican que no inicie.",
+        "E": "El tráfico de red descartado afecta la conectividad de una VM que ya inició, no impide que el sistema operativo termine de arrancar."
+      },
       "referencias": [
         "c07-boot-failures"
       ],
@@ -1486,7 +1559,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Dentro de la misma VPC, el DNS interno de Compute Engine resuelve el nombre de la VM a su IP interna con el formato NOMBRE.ZONA.c.PROYECTO.internal. No hace falta IP externa ni balanceador. Las opciones con IP externa y balanceador HTTP(S) exponen el servicio fuera de la red y añaden costo. Un nombre arbitrario con versión de API no existe en el DNS interno.",
+      "explicacion": "Dentro de la misma VPC, el DNS interno de Compute Engine resuelve el nombre de la VM a su IP interna con el formato NOMBRE.ZONA.c.PROYECTO.internal. No hace falta IP externa ni balanceador.",
+      "descartes": {
+        "A": "Una IP externa con balanceador HTTP(S) expone el servicio fuera de la red y añade costo, y los clientes internos no necesitan esa exposición.",
+        "B": "Una IP externa con balanceador y registro A en Cloud DNS expone el servicio fuera de la red y añade costo y pasos innecesarios.",
+        "D": "Un nombre arbitrario con versión de API no existe en el DNS interno, que solo resuelve nombres de instancia con el formato indicado."
+      },
       "referencias": [
         "c07-internal-dns-pga"
       ],
@@ -1503,7 +1581,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Private Google Access permite que una VM sin IP externa llegue a las APIs de Google, como Cloud Storage, por la red interna de Google. Carrier Peering, VPC Network Peering y Shared VPC conectan redes entre sí o con proveedores, pero no habilitan por sí solos el acceso a APIs de Google desde VMs privadas.",
+      "explicacion": "Private Google Access permite que una VM sin IP externa llegue a las APIs de Google, como Cloud Storage, por la red interna de Google, sin necesitar una dirección pública.",
+      "descartes": {
+        "A": "Carrier Peering conecta tu red con Google a través de un proveedor de servicios, y no da acceso a las APIs de Google a una VM sin IP pública.",
+        "B": "VPC Network Peering conecta dos redes de VPC entre sí, pero no habilita por sí solo que una VM privada llegue a las APIs de Google.",
+        "C": "Shared VPC comparte una red entre proyectos, pero no habilita por sí sola que una VM sin IP pública llegue a las APIs de Google."
+      },
       "referencias": [
         "c07-internal-dns-pga"
       ],
@@ -1519,7 +1602,12 @@
       "respuesta": [
         "C"
       ],
-      "explicacion": "Los chequeos de salud del balanceador HTTP(S) salen de los rangos 130.211.0.0/22 y 35.191.0.0/16 y entran a tus VMs. Se necesita una regla de firewall de entrada que permita TCP desde esos orígenes. Una regla de salida no cubre conexiones entrantes. Agregar una etiqueta o una IP externa por sí solo no crea ninguna regla de acceso.",
+      "explicacion": "Los chequeos de salud del balanceador HTTP(S) salen de los rangos 130.211.0.0/22 y 35.191.0.0/16 y entran a tus VMs. Se necesita una regla de firewall de entrada que permita TCP desde esos orígenes.",
+      "descartes": {
+        "A": "Agregar una IP externa no crea ninguna regla de acceso, y los chequeos de salud siguen bloqueados por el firewall.",
+        "B": "Agregar una etiqueta http-server por sí sola no crea ninguna regla de acceso, así que los chequeos de salud siguen bloqueados.",
+        "D": "Es una regla de salida, y los chequeos de salud son conexiones entrantes hacia la VM, así que una regla de salida no las permite."
+      },
       "referencias": [
         "c07-lb-health-check-firewall",
         "c07-https-lb-architecture"
@@ -1537,7 +1625,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Los interesados externos deben ver el panel por un canal cifrado y sin iniciar sesión. Un balanceador HTTP(S) con un certificado administrado por Google cifra el tráfico sin pedir credenciales. Identity-Aware Proxy exige autenticación, lo contrario de lo pedido. Una IP pública con la llave de la cuenta de servicio no es una forma de cifrado válida, y exportar informes a un bucket público pierde el tiempo real.",
+      "explicacion": "Los interesados externos deben ver el panel por un canal cifrado y sin iniciar sesión. Un balanceador HTTP(S) con un certificado administrado por Google cifra el tráfico sin pedir credenciales.",
+      "descartes": {
+        "A": "Una IP pública con la llave de la cuenta de servicio no es una forma válida de cifrar el tráfico, porque esa llave no sirve como certificado.",
+        "B": "Exportar informes cada hora a un bucket público pierde el tiempo real, que es una característica de los reportes del panel.",
+        "C": "Identity-Aware Proxy exige autenticar a los usuarios, lo contrario de lo pedido, porque los interesados externos deben entrar sin iniciar sesión."
+      },
       "referencias": [
         "c07-https-lb-architecture"
       ],
@@ -1555,7 +1648,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Con backends en una sola región y red Premium Tier, un balanceador de aplicaciones externo ofrece una IP global y recibe las peticiones en el borde de Google más cercano al dispositivo, lo que reduce el tiempo al primer byte en una API REST. El balanceador de red de paso trabaja en capa 4. La resolución con DNS añade latencia inicial y no aprovecha esa entrada por el borde.",
+      "explicacion": "Con backends en una sola región y red Premium Tier, un balanceador de aplicaciones externo ofrece una IP global y recibe las peticiones en el borde de Google más cercano al dispositivo, lo que reduce el tiempo al primer byte en una API REST.",
+      "descartes": {
+        "A": "La resolución con DNS ponderado añade latencia inicial y no aprovecha la entrada por el borde de Google, que reduce el tiempo al primer byte.",
+        "B": "La resolución con DNS por turnos añade latencia inicial y no aprovecha la entrada por el borde de Google, que reduce el tiempo al primer byte.",
+        "C": "El balanceador de red de paso trabaja en capa 4 y no termina la conexión en el borde, así que no reduce el tiempo al primer byte."
+      },
       "referencias": [
         "c07-https-lb-architecture",
         "c07-mig-autoscaling"
@@ -1573,7 +1671,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Los nodos de GKE son VMs de Compute Engine, por eso los límites de procesadores provienen de la cuota regional de Compute Engine. Cuando falla la creación por procesadores insuficientes, se solicita más cuota de Compute Engine en la consola. No existe una cuota de GKE para eso y abrir un caso de soporte no es necesario. Rediseñar servicios para usar menos núcleos no resuelve la causa.",
+      "explicacion": "Los nodos de GKE son VMs de Compute Engine, por eso los límites de procesadores provienen de la cuota regional de Compute Engine. Cuando falla la creación por procesadores insuficientes, se solicita más cuota de Compute Engine en la consola.",
+      "descartes": {
+        "A": "No existe una cuota de GKE para los procesadores de los nodos, porque ese límite pertenece a Compute Engine.",
+        "C": "Abrir un caso de soporte para una cuota de GKE no es necesario, porque ese límite no existe y la cuota se pide en la consola.",
+        "D": "Rediseñar servicios para usar menos núcleos no resuelve la causa del error, que es una cuota de Compute Engine insuficiente."
+      },
       "referencias": [
         "c07-gke-regional-quota",
         "c07-gke-basics"
@@ -1592,7 +1695,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Un clúster regional reparte el plano de control y los nodos en varias zonas de la región, así una zona caída no deja sin API al clúster. Uno zonal tiene el plano de control en una sola zona y es un punto único de falla. Multi-zone no es un tipo de clúster para la API, y GKE on-premises no ayuda a una falla de zona de Google Cloud.",
+      "explicacion": "Un clúster regional reparte el plano de control y los nodos en varias zonas de la región, así una zona caída no deja sin API al clúster y los usuarios sufren la menor interrupción posible.",
+      "descartes": {
+        "A": "Un clúster zonal tiene el plano de control en una sola zona, un punto único de falla que deja sin API al clúster si esa zona cae.",
+        "C": "Un clúster multizona reparte nodos, pero su plano de control sigue en una sola zona, así que una zona caída puede dejarlo sin API.",
+        "D": "GKE on-premises corre en tu centro de datos y no ayuda frente a una falla de zona de Google Cloud, que es el escenario descrito."
+      },
       "referencias": [
         "c07-gke-regional-quota"
       ],
@@ -1610,7 +1718,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cloud Run ajusta las instancias a la demanda, escala a cero cuando no hay tráfico y absorbe picos, así que no hay sobredimensionamiento. Un MIG o un clúster de GKE mantienen un mínimo de VMs o nodos encendidos y cobran por capacidad. Un grupo no administrado ni siquiera escala solo. Para un backend de juego con uso irregular, el pago por uso es lo que más reduce el costo.",
+      "explicacion": "Cloud Run ajusta las instancias a la demanda, escala a cero cuando no hay tráfico y absorbe picos, así que no hay sobredimensionamiento. Para un backend de juego con uso irregular, el pago por uso es lo que más reduce el costo.",
+      "descartes": {
+        "B": "Un grupo de instancias administrado mantiene un mínimo de VMs encendidas y cobra por capacidad, así que sobredimensiona con tráfico irregular.",
+        "C": "Un grupo de instancias no administrado no escala solo, así que no maneja los picos de tráfico ni evita el sobredimensionamiento.",
+        "D": "Un clúster de GKE con autoescalado mantiene un mínimo de nodos encendidos y cobra por capacidad, así que sobredimensiona con tráfico irregular."
+      },
       "referencias": [
         "c07-cloud-run-scaling",
         "c07-decision-table"
@@ -1629,7 +1742,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cloud Run está construido sobre Knative y es un servicio totalmente administrado, así que un contenedor de Knative pasa sin cambiar su estrategia de despliegue. Compute Engine y GKE exigen administrar VMs o clústeres. App Engine flexible usa otro modelo de despliegue y no es compatible con Knative.",
+      "explicacion": "Cloud Run está construido sobre Knative y es un servicio totalmente administrado, así que un contenedor de Knative pasa sin cambiar su estrategia de despliegue y sin que tengas que operar servidores.",
+      "descartes": {
+        "B": "Compute Engine exige administrar las VMs, así que no es un servicio totalmente administrado ni conserva el modelo de despliegue de Knative.",
+        "C": "Google Kubernetes Engine exige administrar un clúster, así que no es totalmente administrado y la estrategia de despliegue cambiaría.",
+        "D": "App Engine flexible usa otro modelo de despliegue y no es compatible con Knative, así que la estrategia de despliegue cambiaría."
+      },
       "referencias": [
         "c07-cloud-run-scaling",
         "c07-cloud-run-types"
@@ -1648,7 +1766,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Cloud Run admite conexiones persistentes, tiempos de espera largos, hasta 60 minutos en servicios, y escala con los picos de pago de nómina sin operar servidores. Las llamadas duran hasta 30 minutos, algo que no cabe en las funciones de tiempo limitado como la antigua Cloud Functions. Compute Engine y GKE Standard exigen más operación y mantienen capacidad ociosa.",
+      "explicacion": "Cloud Run admite conexiones persistentes y tiempos de espera largos, hasta 60 minutos en servicios, y escala con los picos de pago de nómina sin operar servidores. Las llamadas duran hasta 30 minutos.",
+      "descartes": {
+        "A": "Compute Engine exige operar y mantener las VMs, y mantiene capacidad ociosa fuera de los picos, lo contrario de minimizar costo y operación.",
+        "B": "GKE Standard exige operar el clúster y sus nodos, y mantiene capacidad ociosa fuera de los picos, lo contrario de minimizar costo y operación.",
+        "C": "Las funciones tienen un tiempo limitado por solicitud, y no cabe una llamada de hasta 30 minutos con conexión persistente."
+      },
       "referencias": [
         "c07-cloud-run-scaling",
         "c07-cloud-run-types"
@@ -1667,7 +1790,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Ya existe una imagen en Artifact Registry y se pide minimizar infraestructura y operación. Cloud Run despliega la imagen sin administrar nodos ni objetos de Kubernetes. GKE Autopilot simplifica el clúster, pero aún exige manifiestos y conceptos de Kubernetes. GKE Standard y Compute Engine suman todavía más operación.",
+      "explicacion": "Ya existe una imagen en Artifact Registry y se pide minimizar infraestructura y operación. Cloud Run despliega la imagen sin administrar nodos ni objetos de Kubernetes, y es la opción más simple.",
+      "descartes": {
+        "B": "GKE Autopilot simplifica el clúster, pero aún exige manifiestos y conceptos de Kubernetes, así que no minimiza la complejidad como Cloud Run.",
+        "C": "GKE Standard obliga a administrar nodos y objetos de Kubernetes, así que suma más operación que Cloud Run.",
+        "D": "Una instancia de Compute Engine obliga a administrar la máquina virtual y el sistema operativo, así que suma más operación que Cloud Run."
+      },
       "referencias": [
         "c07-decision-tree",
         "c07-cloud-run-deploy"
@@ -1685,7 +1813,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Para un dominio propio en App Engine primero se verifica la propiedad del dominio, antes con Webmaster Central y hoy con Search Console, y luego se crea un registro CNAME hacia ghs.googlehosted.com. App Engine no ofrece una sola IP global fija, así que los registros A no encajan. dispatch.yaml enruta entre varios servicios y no hace falta para un único sitio.",
+      "explicacion": "Para un dominio propio en App Engine primero se verifica la propiedad del dominio, antes con Webmaster Central y hoy con Search Console, y luego se crea un registro CNAME hacia ghs.googlehosted.com.",
+      "descartes": {
+        "B": "App Engine no ofrece una sola IP global fija, así que un registro A que apunte a ella no encaja con este servicio.",
+        "C": "dispatch.yaml enruta entre varios servicios y no hace falta para un único sitio, así que añade un paso que el enunciado no necesita.",
+        "D": "Combina dos errores, un dispatch.yaml innecesario para un único sitio y un registro A hacia una IP global que App Engine no ofrece."
+      },
       "referencias": [
         "c07-app-engine"
       ],
@@ -1703,7 +1836,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Con clase B1, el escalado admitido es básico o manual. El escalado básico acepta max_instances para limitar el número y el parámetro idle_timeout para apagar instancias ociosas. El escalado manual solo usa instances con un valor fijo y no admite max_instances. min_pending_latency pertenece al escalado automático y no se combina con basic_scaling.",
+      "explicacion": "Con clase B1, el escalado admitido es básico o manual. El escalado básico acepta max_instances para limitar el número de instancias a 5 y el parámetro idle_timeout para apagar instancias ociosas.",
+      "descartes": {
+        "A": "El escalado manual solo usa instances con un valor fijo, y min_pending_latency pertenece al escalado automático, así que no se combina con él.",
+        "B": "El escalado manual no admite max_instances, porque solo usa un número fijo de instancias, y por eso este fragmento no es válido.",
+        "C": "min_pending_latency pertenece al escalado automático y no se combina con basic_scaling, así que este fragmento no es válido."
+      },
       "referencias": [
         "c07-app-engine"
       ],
@@ -1721,7 +1859,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "El entorno standard de App Engine admite Python 3, escala automáticamente en los picos de fin de mes, permite desplegar versiones nuevas con rapidez y puede bajar a cero instancias. El entorno flexible corre sobre VMs y siempre mantiene al menos una instancia, así que cuesta más. Una VM única exige gestionar el escalado y reescribir como contenedor para GKE añade esfuerzo innecesario.",
+      "explicacion": "El entorno standard de App Engine admite Python 3, escala automáticamente en los picos de fin de mes, permite desplegar versiones nuevas con rapidez y puede bajar a cero instancias, así que minimiza costo y esfuerzo.",
+      "descartes": {
+        "A": "El entorno flexible corre sobre VMs y siempre mantiene al menos una instancia, así que cuesta más que el entorno standard.",
+        "C": "Una VM única obliga a gestionar el escalado a mano, y no autoescala en los picos de fin de mes como pide el enunciado.",
+        "D": "Reescribir como contenedor para GKE añade esfuerzo y operación innecesarios, cuando el código en Python 3 ya corre en App Engine standard."
+      },
       "referencias": [
         "c07-app-engine"
       ],

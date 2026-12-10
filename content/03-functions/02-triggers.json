@@ -20,7 +20,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "Un conector de acceso es regional y debe estar en la misma región que el servicio sin servidor que lo usa. B describe justo ese fallo. A no explica el error, porque el conector usa direcciones IP privadas y no una pública. C supone un cambio que el enunciado no menciona. D habla de zonas, pero un conector se elige por región y no por zona.",
+      "explicacion": "Un conector de acceso es regional y debe estar en la misma región que el servicio sin servidor que lo usa. B describe justo ese fallo: si las regiones difieren, la aplicación no llega a Memorystore y aparece el 502.",
+      "descartes": {
+        "A": "El conector usa direcciones IP privadas para llegar a Memorystore, que no necesita IP pública. Que no tenga una no explica que la aplicación no se conecte.",
+        "C": "Supone un cambio de red que el enunciado no menciona. Nada indica que alguien quitara una regla, así que no es una causa que se pueda deducir.",
+        "D": "Un conector se elige por región y no por zona de disponibilidad. Una zona distinta no es el motivo del fallo que describe el enunciado."
+      },
       "referencias": [
         "c02-connector-rules",
         "c02-connector-region"
@@ -40,7 +45,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "La cabecera Access-Control-Allow-Origin nombra el origen de quien llama, aquí la página en www.example.com. D hace eso. A, con asterisco, deja entrar a cualquier sitio. B usa un comodín de subdominio, que no es un valor válido. C nombra el dominio de la propia función y no el de quien envía.",
+      "explicacion": "La cabecera Access-Control-Allow-Origin nombra el origen de quien llama, aquí la página en www.example.com. D pone justo ese origen, así solo las sesiones de esa página pueden enviar métricas a la función.",
+      "descartes": {
+        "A": "El asterisco deja entrar a cualquier sitio. El enunciado pide que solo los navegadores y móviles de www.example.com puedan enviar métricas.",
+        "B": "El comodín de subdominio dentro del valor no es válido en esta cabecera, que acepta un origen exacto, así que el navegador no lo aceptaría.",
+        "C": "Nombra fn.example.com, el dominio de la propia función, y no el de quien envía. Las páginas de www.example.com quedarían bloqueadas."
+      },
       "referencias": [
         "c02-cors-preflight",
         "c02-cors-bug"
@@ -59,7 +69,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Cada ruta necesita su propia función bajo un solo dominio. D pone tres funciones como tres backends detrás de un balanceador HTTPS, que reparte por ruta con un mapa de URL. A usa una sola función para las tres rutas. B expone tres funciones directo, con tres direcciones distintas y no tres rutas de un dominio. C repite el problema de A.",
+      "explicacion": "Cada ruta necesita su propia función bajo un solo dominio. D pone tres funciones como tres backends detrás de un balanceador HTTPS, que reparte por ruta con un mapa de URL.",
+      "descartes": {
+        "A": "Una sola función como backend recibe las tres rutas juntas. El enunciado pide que cada ruta invoque una función distinta del código.",
+        "B": "Expone cada función con su propia dirección, así que no hay tres rutas bajo yourcompany.com. Sin balanceador no existe un dominio común que reparta por ruta.",
+        "C": "Repite el problema de A: una única función expuesta directo no separa students, teachers y classes en funciones distintas ni en un dominio común."
+      },
       "referencias": [
         "c02-load-balancer"
       ],
@@ -78,7 +93,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Una función con un disparador de Pub/Sub despierta con cada mensaje, no necesita un servidor propio y no cobra cuando no llegan mensajes. D lo cumple. A y C usan una VM o un clúster que corren siempre. B añade una suscripción de tipo pull que el disparador ya hace innecesaria y suma trabajo.",
+      "explicacion": "Una función con un disparador de Pub/Sub despierta con cada mensaje, no necesita un servidor propio y no cobra cuando no llegan mensajes. D lo cumple, procesa en tiempo real y no deja infraestructura que mantener.",
+      "descartes": {
+        "A": "Compute Engine es una máquina virtual que corre y cobra aunque no lleguen mensajes, y tú debes operarla. Rompe la condición de pagar solo cuando llegan mensajes.",
+        "B": "Añade una suscripción pull creada a mano aunque el disparador ya entrega cada mensaje a la función. Suma trabajo y una lectura duplicada sin ganar nada.",
+        "C": "Un clúster corre siempre y hay que operarlo, así que se paga aunque no lleguen mensajes. Tampoco es independiente de otra infraestructura."
+      },
       "referencias": [
         "c02-pubsub-bus",
         "c01-scale-to-zero"
@@ -97,7 +117,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cada pedido nuevo es un documento nuevo en Firestore. Un disparador de tipo created despierta la función una vez por pedido y ella envía el correo. A cumple con poco esfuerzo. B obliga a mantener una VM. C es una alerta para operadores y no escribe correos al cliente. D no existe, Pub/Sub no envía correos.",
+      "explicacion": "Cada pedido nuevo es un documento nuevo en Firestore. Un disparador de tipo created despierta la función una vez por pedido y ella envía el correo. A cumple con poco esfuerzo de despliegue.",
+      "descartes": {
+        "B": "Obliga a crear y mantener una máquina virtual propia para enviar correos. Es mucho más trabajo que una función, y el enunciado pide minimizar el esfuerzo.",
+        "C": "Un canal de notificación con política de alertas avisa a operadores por métricas de registros. No redacta ni envía un correo personalizado al cliente.",
+        "D": "Pub/Sub transporta mensajes entre servicios y no envía correos por sí mismo, ni se activa solo con una respuesta 200 OK. Esa opción no existe como tal."
+      },
       "referencias": [
         "c02-firestore-events"
       ],

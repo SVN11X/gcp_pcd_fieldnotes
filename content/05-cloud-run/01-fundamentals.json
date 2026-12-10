@@ -22,7 +22,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Cloud Run y Cloud Storage son recursos regionales: desplegar un servicio de Cloud Run y un bucket en cada [[región]] requerida mantiene los datos dentro del país exigido y evita tarifas de salida entre regiones (A). B deja Cloud Run en Singapur, sacando datos del país y pagando transferencia entre regiones. C y D usan buckets multirregión, que no garantizan residencia en un único país.",
+      "explicacion": "Cada país exige que sus datos queden dentro de sus fronteras, y Cloud Run y Cloud Storage son recursos regionales. Un bucket y un servicio de Cloud Run en cada [[región]] mantienen los datos en el país y evitan tarifas de salida entre regiones (A).",
+      "descartes": {
+        "B": "Los buckets quedan en cada país, pero los tres servicios corren en Singapur. Procesar datos locales desde Singapur los saca del país y cobra transferencia entre regiones.",
+        "C": "Un bucket multirregión de Asia reparte los datos entre varias ubicaciones y no los fija en un solo país, así que no cumple la residencia por país.",
+        "D": "Usa buckets multirregión, que no garantizan un solo país, y además las revisiones son versiones del servicio de Singapur, no despliegues en otra región."
+      },
       "referencias": [
         "c01-region-residency",
         "c01-regions-zones"
@@ -43,7 +48,12 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "Cuando el servicio alcanza el límite configurado en [[max-instances]], Cloud Run deja de crear más contenedores y las nuevas solicitudes hacen cola o fallan (D). A sugiere traffic splitting hacia una revisión vieja, lo que no agrega capacidad. B sube min-instances, que solo reduce arranques en frío iniciales pero no aumenta el techo máximo. C desactiva políticas de seguridad sin causa.",
+      "explicacion": "Con poca carga todo va bien y con carga alta falla: señal de que el servicio llegó al tope de [[max-instances]]. Cloud Run deja de crear contenedores y las solicitudes nuevas hacen cola o fallan. Subir ese valor resuelve el cuello de botella (D).",
+      "descartes": {
+        "A": "Dividir el tráfico hacia una revisión anterior reparte las solicitudes, pero no añade capacidad. El tope de instancias sigue igual y la lentitud con errores continúa.",
+        "B": "min-instances mantiene instancias calientes y evita arranques en frío, pero no sube el techo máximo. Con carga alta el límite que importa sigue siendo max-instances.",
+        "C": "Desactivar políticas de seguridad quita protección sin que nada indique un ataque. El síntoma es lentitud y errores solo con mucho volumen, propio de un tope de escala."
+      },
       "referencias": [
         "c01-scaling-knobs",
         "c01-predict-max-instances"
@@ -83,7 +93,12 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Con facturación por solicitud, tras 100 ms sin peticiones activas el contenedor pasa a inactivo y su [[CPU]] se limita casi a cero, congelando hilos en segundo plano. Pasar a [[instance-based]] o mover el trabajo a Cloud Tasks resuelve el bloqueo (A). B es falso porque la salida a internet funciona por defecto. C es falso porque Cloud Run copia la imagen internamente. D confunde startup probes con SIGTERM.",
+      "explicacion": "Con facturación por solicitud, tras 100 ms sin peticiones activas el contenedor pasa a inactivo y su [[CPU]] baja casi a cero, congelando el hilo que sube telemetría. Pasar a [[instance-based]] o mover el trabajo a Cloud Tasks lo resuelve (A).",
+      "descartes": {
+        "B": "La salida a internet funciona por defecto. Direct VPC egress sirve para llegar a redes privadas y no es requisito para que salga tráfico, así que no explica el bloqueo.",
+        "C": "Cloud Run copia la imagen internamente y no toca la de Artifact Registry al responder 200. Tampoco explicaría que los envíos fallen solo con poco tráfico.",
+        "D": "Los startup probes solo comprueban que el contenedor arranque y no matan contenedores por estar inactivos. En reposo lo que ocurre es la limitación de CPU, no una terminación."
+      },
       "referencias": [
         "c01-lifecycle-states",
         "c01-billing-models"
@@ -123,7 +138,12 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "[[Direct VPC egress]] envía el tráfico saliente directo a tu red privada sin crear ni pagar máquinas virtuales intermedias y es la recomendación vigente de Google Cloud (B). A describe Serverless VPC Access, opción heredada que cobra VMs conectoras en reposo. C confunde ingreso hacia Cloud Run con salida hacia la VPC. D expone un recurso privado a internet.",
+      "explicacion": "[[Direct VPC egress]] envía el tráfico saliente directo a tu red privada, sin máquinas virtuales intermedias ni cargos en reposo, y es la opción que Google Cloud recomienda hoy (B). Cumple los tres requisitos: baja latencia, cero cargo por conectores y recomendación vigente.",
+      "descartes": {
+        "A": "Serverless VPC Access funciona, pero usa máquinas conectoras que se cobran en reposo y añaden un salto. Incumple el cero cargo por conectores y no es la opción recomendada.",
+        "C": "El ingreso Internal limita quién puede llamar a Cloud Run y no controla la salida, así que el servicio seguiría sin alcanzar la IP privada de la VPC.",
+        "D": "Dar IP pública al servicio interno y abrirlo a allUsers lo expone a internet. Rompe la seguridad y no conecta Cloud Run con la red privada."
+      },
       "referencias": [
         "c01-direct-vpc",
         "c01-vpc-duel"
