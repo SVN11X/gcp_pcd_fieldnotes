@@ -14,10 +14,6 @@
       "definicion": "Tipo de Service que abre un puerto fijo en la IP de cada nodo."
     },
     {
-      "termino": "sonda / sondas",
-      "definicion": "Chequeo periódico que Kubernetes hace a un contenedor para saber si está vivo o listo."
-    },
-    {
       "termino": "kube-dns",
       "definicion": "Servidor DNS del clúster que usan por defecto los clústeres Standard."
     },
@@ -48,14 +44,14 @@
         {
           "etiqueta": "Interno",
           "titulo": "ClusterIP",
-          "detalle": "Solo se alcanza dentro del clúster. Es el tipo por defecto.",
+          "detalle": "Solo dentro del clúster. Es el tipo por defecto.",
           "icono": "lan",
           "color": "blue"
         },
         {
           "etiqueta": "Por nodo",
           "titulo": "NodePort",
-          "detalle": "Un puerto fijo, de 30000 a 32767, en la IP de cada nodo.",
+          "detalle": "Un puerto fijo, de 30000 a 32767, en cada nodo.",
           "icono": "cell_tower",
           "color": "green"
         },
@@ -69,14 +65,14 @@
         {
           "etiqueta": "Aparte",
           "titulo": "Ingress",
-          "detalle": "Rutas HTTP de fuera hacia Services. Va en el capítulo 5.",
+          "detalle": "Rutas HTTP desde fuera. Va en el capítulo 5.",
           "icono": "alt_route",
           "color": "red"
         }
       ],
       "idea_clave": {
         "etiqueta": "Concepto clave",
-        "texto": "ExternalName apunta a otro nombre y el Service headless no usa IP de clúster."
+        "texto": "ExternalName apunta a otro nombre y headless no usa IP."
       },
       "notas": "ESCENARIO: el Service es el número de teléfono fijo del club. ClusterIP es una extensión interna, solo se marca desde dentro. NodePort es esa extensión marcada desde la oficina de cada cancha, o sea cada nodo. LoadBalancer es la línea pública con una recepcionista. Clic en cada tarjeta. Los tres se apilan: un NodePort crea también una IP interna y un LoadBalancer abre un NodePort. Ingress no es un tipo de Service: es otra pieza para HTTP. DICCIONARIO: ClusterIP expone el Service en una IP interna y es el valor por defecto. NodePort expone el Service en un puerto estático de la IP de cada nodo y también crea una IP de clúster. El rango por defecto es 30000 a 32767. LoadBalancer expone el Service con un balanceador externo y, en GKE, los Services externos usan balanceadores de red de paso regionales. ExternalName mapea el Service al contenido del campo externalName y no hace ningún proxy. Un Service headless se crea con clusterIP None. La página de GKE cuenta cinco tipos al incluir headless, y el laboratorio dice tres, pero Kubernetes tiene cuatro valores de type. Ingress expone rutas HTTP y HTTPS de fuera hacia Services y el proyecto recomienda Gateway, que se ve en el capítulo 5. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/, https://docs.cloud.google.com/kubernetes-engine/docs/how-to/exposing-apps y https://kubernetes.io/docs/concepts/services-networking/ingress/"
     },
@@ -374,7 +370,7 @@
       "subtema": "El camino de una petición",
       "mas_alla": true,
       "pasada": 2,
-      "titular": "Una petición pasa por el balanceador, un nodo y un Pod, y [[Dataplane V2]] reparte",
+      "titular": "Una petición cruza balanceador, nodo y Pod, y [[Dataplane V2]] reparte",
       "visual": {
         "flujo": {
           "ejemplo": "Es el balanceador de red de paso del laboratorio anterior",
