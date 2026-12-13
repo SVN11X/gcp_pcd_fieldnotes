@@ -32,6 +32,10 @@
     {
       "termino": "Dataplane V2",
       "definicion": "Capa de red de GKE que reparte el tráfico de los Services entre los Pods."
+    },
+    {
+      "termino": "Ingress",
+      "definicion": "Objeto que publica un Service hacia fuera del clúster con un balanceador de carga."
     }
   ],
   "laminas": [
@@ -129,7 +133,7 @@
         }
       },
       "hallazgo": "un Pod que deja de estar listo sale de la lista y deja de recibir tráfico.",
-      "notas": "ESCENARIO: es la lista de la centralita con quién contesta hoy. Cuando un jugador sale del campo, su nombre sale de la lista, y cuando entra uno nuevo se añade. Clic en cada paso. Kubernetes crea y actualiza la lista solo, para cada Service con selector. La palabra endpoint aparece también en el plano de control, pero son cosas sin relación: aquí es la dirección de un Pod detrás de un Service. DICCIONARIO: EndpointSlices siguen las IP de los destinos de un Service. El plano de control los crea para cada Service con selector, con referencias a los Pods que coinciden, y mantiene hasta 100 endpoints por EndpointSlice. Llevan la etiqueta kubernetes.io/service-name para encontrarlos. El controlador actualiza la lista de continuo. La API Endpoints está obsoleta desde Kubernetes 1.33 y reemplazada por EndpointSlice. Si una sonda de preparación falla, el controlador quita la IP del Pod de las listas de los Services que lo incluyen. Sin selector no se crean automáticamente. Si la columna ENDPOINTS de kubectl get endpointslices queda sin direcciones, revisa que el selector coincida con las etiquetas de los Pods. Documentación: https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/ y https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/"
+      "notas": "ESCENARIO: es la lista de la centralita con quién contesta hoy. Cuando un jugador sale del campo, su nombre sale de la lista, y cuando entra uno nuevo se añade. Clic en cada paso. Kubernetes crea y actualiza la lista solo, para cada Service con selector. La palabra endpoint aparece también en el plano de control, pero son cosas sin relación: aquí es la dirección de un Pod detrás de un Service. DICCIONARIO: EndpointSlices siguen las IP de los destinos de un Service. El plano de control los crea para cada Service con selector, con referencias a los Pods que coinciden, y mantiene hasta 100 endpoints por EndpointSlice. Llevan la etiqueta kubernetes.io/service-name para encontrarlos. El controlador actualiza la lista de continuo. La API Endpoints está obsoleta desde Kubernetes 1.33 y reemplazada por EndpointSlice. Si una sonda de listo falla, el controlador quita la IP del Pod de las listas de los Services que lo incluyen. Sin selector no se crean automáticamente. Si la columna ENDPOINTS de kubectl get endpointslices queda sin direcciones, revisa que el selector coincida con las etiquetas de los Pods. Documentación: https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/ y https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/"
     },
     {
       "tipo": "tarjetas",
@@ -161,9 +165,9 @@
       ],
       "idea_clave": {
         "etiqueta": "Concepto clave",
-        "texto": "Una sonda de preparación que falla quita al Pod de la lista, no lo apaga."
+        "texto": "Una sonda de listo que falla quita al Pod de la lista, no lo apaga."
       },
-      "notas": "ESCENARIO: un suplente espera en la banda hasta que el árbitro revisa su equipo: es la sonda de preparación, y mientras no pase, no recibe pases. El médico comprueba que el jugador esté consciente y, si no, lo cambia: es la sonda de vida. Clic en cada tarjeta. En el laboratorio de hoy los manifiestos no traen sondas, así que esto es solo un primer vistazo. En Cloud Run viste sondas parecidas en {lamina:05-cloud-run:c01-startup-probes}. DICCIONARIO: una sonda es un diagnóstico periódico sobre un contenedor. Las de vida determinan cuándo reiniciar el contenedor. Las de preparación determinan cuándo está listo para recibir tráfico. Si la de preparación falla, el controlador de EndpointSlice quita la IP del Pod de las listas de todos los Services que lo incluyen. La versión actual del laboratorio no trae sondas en ningún manifiesto, aunque su texto aún habla de ellas. Los campos y tiempos se ven en el capítulo 5. Documentación: https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
+      "notas": "ESCENARIO: un suplente espera en la banda hasta que el árbitro revisa su equipo: es la sonda de listo, y mientras no pase, no recibe pases. El médico comprueba que el jugador esté consciente y, si no, lo cambia: es la sonda de vida. Clic en cada tarjeta. En el laboratorio de hoy los manifiestos no traen sondas, así que esto es solo un primer vistazo. En Cloud Run viste sondas parecidas en {lamina:05-cloud-run:c01-startup-probes}. DICCIONARIO: una sonda es un diagnóstico periódico sobre un contenedor. Las de vida determinan cuándo reiniciar el contenedor. Las de preparación determinan cuándo está listo para recibir tráfico. Si la de preparación falla, el controlador de EndpointSlice quita la IP del Pod de las listas de todos los Services que lo incluyen. La versión actual del laboratorio no trae sondas en ningún manifiesto, aunque su texto aún habla de ellas. Los campos y tiempos se ven en el capítulo 5. Documentación: https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
     },
     {
       "tipo": "codigo_paso",

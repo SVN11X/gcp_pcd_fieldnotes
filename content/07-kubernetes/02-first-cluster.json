@@ -97,7 +97,7 @@
       "respuesta": [
         "D"
       ],
-      "explicacion": "En Autopilot declaras lo que el Pod necesita y GKE crea los nodos. Pedir en el manifiesto la compute class Scale-Out con la arquitectura arm64 hace que Autopilot cree nodos Arm sin que operes nada (D).",
+      "explicacion": "En Autopilot declaras lo que el Pod necesita y GKE crea los nodos. Pedir en el archivo YAML la compute class Scale-Out con la arquitectura arm64 hace que Autopilot cree nodos Arm sin que operes nada (D).",
       "descartes": {
         "A": "Una toleration solo permite que el Pod se ubique en un nodo con una taint. No lo atrae hacia nodos Arm ni hace que GKE los cree.",
         "B": "En Autopilot no administras grupos de nodos, así que no puedes ponerles taints. Además, una taint aleja a los Pods, no los atrae.",
@@ -113,7 +113,7 @@
       "numero": 376,
       "pasada": 2,
       "titular": "¿Cómo bajas el costo de Autopilot sin pedir recursos?",
-      "resumen": "Tu app es sin estado y tolerante a fallos, los manifiestos no piden recursos y quieres reducir el gasto lo antes posible.",
+      "resumen": "Tu app es sin estado y tolerante a fallos, los archivos YAML no piden recursos y quieres reducir el gasto lo antes posible.",
       "claves": [
         "resource requests are currently not specified",
         "stateless and fault-tolerant",
@@ -122,11 +122,11 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Una app sin estado y tolerante a fallos soporta que GKE desaloje un Pod, así que puede usar Spot Pods, que cuestan menos. Se piden con la etiqueta cloud.google.com/gke-spot en el nodeSelector del manifiesto (A).",
+      "explicacion": "Una app sin estado y tolerante a fallos soporta que GKE desaloje un Pod, así que puede usar Spot Pods, que cuestan menos. Se piden con la etiqueta cloud.google.com/gke-spot en el nodeSelector del archivo YAML (A).",
       "descartes": {
         "B": "Balanced da más CPU y memoria máximas que la clase por defecto, y por eso cuesta más. No baja la factura.",
         "C": "Autopilot cobra lo que el Pod pide. Pedir 5 vCPU hace que pagues 5 vCPU por Pod, así que el costo sube.",
-        "D": "Juntar 30 días de datos no es rápido, y Cloud Trace mide la latencia de las peticiones, no la memoria."
+        "D": "Juntar 30 días de datos no es rápido. Cloud Monitoring muestra métricas y Cloud Trace mide la latencia de las peticiones. Ninguno baja el costo."
       },
       "referencias": [
         "c02-cost-myths",

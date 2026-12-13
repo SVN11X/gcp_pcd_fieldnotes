@@ -82,16 +82,16 @@
         },
         {
           "letra": "B",
-          "texto": "Run the container again and publish the port with -p 8080:8080.",
+          "texto": "Run the container again and publish the port with -p 8080:8080 this time.",
           "correcta": true
         },
         {
           "letra": "C",
-          "texto": "Open a VPC firewall rule that allows ingress traffic on port 8080."
+          "texto": "Run docker pull my-api:1.0 again so the port opens on the local machine."
         },
         {
           "letra": "D",
-          "texto": "Rebuild the image with the --platform flag for the local machine."
+          "texto": "Rebuild the image with the --platform flag set for the local machine."
         }
       ],
       "respuesta": [
@@ -100,7 +100,7 @@
       "explicacion": "EXPOSE solo documenta el puerto y el daemon bloquea los puertos no publicados. Para llegar al contenedor desde tu máquina hay que publicarlo al correrlo con -p 8080:8080 (B), que une el puerto de afuera con el de adentro.",
       "descartes": {
         "A": "Repetir EXPOSE sigue siendo solo documentación. Ninguna cantidad de líneas EXPOSE abre el puerto en el daemon.",
-        "C": "El contenedor corre en tu máquina y no en una VM con red de VPC. El bloqueo lo hace el daemon, no un firewall.",
+        "C": "docker pull solo baja la imagen otra vez. No cambia cómo se publica el puerto al correr el contenedor.",
         "D": "La plataforma decide si el programa arranca, no si el puerto es alcanzable. El contenedor ya está Up."
       },
       "referencias": [
@@ -123,11 +123,11 @@
       "alternativas": [
         {
           "letra": "A",
-          "texto": "The pipeline must run docker login against Docker Hub before pushing the image."
+          "texto": "The pipeline must run docker pull for the image before it pushes it now."
         },
         {
           "letra": "B",
-          "texto": "The Container Registry service must be enabled again for the project first."
+          "texto": "The image needs a second docker tag called latest before the push works."
         },
         {
           "letra": "C",
@@ -135,7 +135,7 @@
         },
         {
           "letra": "D",
-          "texto": "The image path lacks the repository, so it must be .../my-project/web-repo/web:v1.",
+          "texto": "The path lacks the repository, so it must be .../my-project/web-repo/web:v1.",
           "correcta": true
         }
       ],
@@ -144,8 +144,8 @@
       ],
       "explicacion": "La ruta de una imagen en Artifact Registry tiene cuatro partes: región, proyecto, repositorio e imagen con tag. A la ruta le falta web-repo, así que el push no sabe en qué repositorio guardar. Con .../my-project/web-repo/web:v1 funciona (D).",
       "descartes": {
-        "A": "Docker Hub es otro registro. La ruta ya apunta a pkg.dev, así que iniciar sesión en Docker Hub no cambia nada.",
-        "B": "Container Registry ya se apagó y no se reactiva. El destino correcto hoy es Artifact Registry, que ya se usa aquí.",
+        "A": "docker pull baja imágenes de un registro. No agrega la parte que falta en la ruta, que es el repositorio.",
+        "B": "Otro tag cambia el nombre de la versión, pero no agrega el repositorio que falta en la ruta de la imagen.",
         "C": "Reader solo sirve para bajar imágenes. La cuenta ya puede subir con Writer, así que otro rol no corrige la ruta."
       },
       "referencias": [
@@ -158,17 +158,17 @@
     {
       "id": "m07-c1-q3",
       "titular": "¿Qué rol das para solo subir imágenes?",
-      "resumen": "Una cuenta de servicio de Cloud Build debe subir imágenes a un solo repositorio de Artifact Registry con el mínimo privilegio.",
+      "resumen": "La cuenta de servicio de un pipeline de CI debe subir imágenes a un solo repositorio de Artifact Registry con el mínimo privilegio.",
       "claves": [
         "only push container images",
         "single Artifact Registry repository",
         "least privilege"
       ],
-      "pregunta": "A Cloud Build service account must only push container images to a single Artifact Registry repository. Which grant follows the principle of least privilege?",
+      "pregunta": "A CI pipeline service account must only push container images to a single Artifact Registry repository. Which grant follows the principle of least privilege?",
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Artifact Registry Writer, granted on that repository.",
+          "texto": "Artifact Registry Writer, granted on that single repository.",
           "correcta": true
         },
         {
@@ -177,11 +177,11 @@
         },
         {
           "letra": "C",
-          "texto": "Artifact Registry Reader, granted on that repository."
+          "texto": "Artifact Registry Reader, granted on that single repository."
         },
         {
           "letra": "D",
-          "texto": "Create-on-push Writer, granted on the whole project."
+          "texto": "Artifact Registry Writer, granted on the whole Cloud project."
         }
       ],
       "respuesta": [
@@ -191,7 +191,7 @@
       "descartes": {
         "B": "Administrator crea y administra repositorios y artefactos, y en todo el proyecto es mucho más de lo que el trabajo necesita.",
         "C": "Reader solo ve y baja artefactos. Con ese rol el push sería rechazado, así que no cumple la tarea.",
-        "D": "Create-on-push Writer solo sirve para repositorios gcr.io. No aplica a un repositorio normal de Artifact Registry."
+        "D": "Writer en todo el proyecto deja subir a todos los repositorios. Es más alcance del que pide el trabajo."
       },
       "referencias": [
         "c01-ar-roles",
@@ -213,20 +213,20 @@
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Add a toleration to the Pods so they can be scheduled on those nodes."
+          "texto": "Run docker pull on the Arm nodes so they download the image once more."
         },
         {
           "letra": "B",
-          "texto": "Set imagePullPolicy to Always so the nodes download the image again."
+          "texto": "Push the same image again with docker push so the registry refreshes it."
         },
         {
           "letra": "C",
-          "texto": "Build a multi-architecture image with docker buildx and push it.",
+          "texto": "Build a multi-architecture image with docker buildx and push it again.",
           "correcta": true
         },
         {
           "letra": "D",
-          "texto": "Increase the memory limit of the containers in the Pod specification."
+          "texto": "Publish another port with docker run -p so the program can start up."
         }
       ],
       "respuesta": [
@@ -234,9 +234,9 @@
       ],
       "explicacion": "El error aparece cuando la imagen no se construyó para la arquitectura del nodo. Una imagen multiarquitectura, hecha con docker buildx y --platform para amd64 y arm64, deja que GKE use la que corresponde (C).",
       "descartes": {
-        "A": "Una toleration es una regla de programación. Los Pods ya se programan en el nodo, el fallo es del binario.",
-        "B": "Always vuelve a bajar la misma imagen, que sigue siendo para otra arquitectura. El error no cambia.",
-        "D": "La memoria no causa un fallo de formato de ejecutable. El programa ni siquiera llega a arrancar."
+        "A": "docker pull baja otra vez la misma imagen, que sigue siendo para otra arquitectura. El error no cambia.",
+        "B": "Subir la misma imagen otra vez deja el mismo binario. El registro no cambia su arquitectura.",
+        "D": "Publicar otro puerto no cambia el binario. El programa ni siquiera llega a arrancar."
       },
       "referencias": [
         "c01-multiarch-boots",
@@ -258,20 +258,20 @@
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Use a multi-stage build so the final image is smaller."
+          "texto": "Run docker rmi on the old image before every new docker build."
         },
         {
           "letra": "B",
-          "texto": "Add a .dockerignore file at the root of the build context.",
+          "texto": "Add a .dockerignore file at the root of the whole build context.",
           "correcta": true
         },
         {
           "letra": "C",
-          "texto": "Run the build on a larger Cloud Build machine type."
+          "texto": "Run docker stop on the container before every new docker build."
         },
         {
           "letra": "D",
-          "texto": "Add the --no-cache flag to every docker build command."
+          "texto": "Run docker push after every build so the registry cleans the files."
         }
       ],
       "respuesta": [
@@ -279,9 +279,9 @@
       ],
       "explicacion": "El contexto de construcción es todo lo que el builder recibe. Un archivo .dockerignore en su raíz excluye .git, node_modules y .env antes de enviarlo, y así se arreglan la subida lenta y el archivo dentro de la imagen (B).",
       "descartes": {
-        "A": "Una construcción en varias etapas reduce la imagen final, pero el contexto completo se sigue enviando al builder.",
-        "C": "Una máquina más grande hace la subida menos lenta, pero .env sigue entrando en la imagen con COPY.",
-        "D": "--no-cache rehace todas las capas y tarda más. No quita ningún archivo del contexto."
+        "A": "Borrar la imagen vieja no cambia lo que el contexto envía. .git y node_modules se siguen subiendo.",
+        "C": "Detener el contenedor no cambia lo que el build recibe. .env sigue entrando en la imagen con COPY.",
+        "D": "Un push solo sube la imagen terminada. El contexto ya se envió y .env ya está dentro."
       },
       "referencias": [
         "c01-dockerignore",
