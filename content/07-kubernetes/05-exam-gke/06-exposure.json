@@ -47,7 +47,7 @@
     },
     {
       "termino": "TLS",
-      "definicion": "Cifrado de la conexión, el candado de HTTPS."
+      "definicion": "Cifrado de la conexión, el candado de HTTPS. SSL es su nombre antiguo."
     },
     {
       "termino": "peso / weight",
@@ -64,6 +64,14 @@
     {
       "termino": "balanceo nativo de contenedores",
       "definicion": "Balanceo que entrega el tráfico directo a las IP de los Pods mediante NEG."
+    },
+    {
+      "termino": "REST",
+      "definicion": "Estilo de API que usa HTTP y rutas, como /v1/marcador."
+    },
+    {
+      "termino": "POST",
+      "definicion": "Petición HTTP que envía datos al servidor, como un resultado nuevo."
     }
   ],
   "laminas": [
@@ -293,7 +301,7 @@
         {
           "etiqueta": "Destino",
           "titulo": "NEG",
-          "detalle": "Las IP de los Pods de cada zona.",
+          "detalle": "Los Pods de destino. Se explica luego.",
           "icono": "hub",
           "color": "red"
         }
@@ -375,7 +383,7 @@
                 },
                 {
                   "icono": "api",
-                  "texto": "Quien llama no cambia de dirección"
+                  "texto": "Una API REST y sus POST no cambian"
                 }
               ],
               "ejemplo": "Una línea del sobre por área"
@@ -384,7 +392,7 @@
         }
       },
       "hallazgo": "una IP y un balanceador reparten a muchos Services.",
-      "notas": "ESCENARIO: la sala de correo lee dos cosas del sobre. Por dominio: el sobre dirigido a liga va al casillero del frontend y el dirigido a copa al de la copa, con la misma dirección postal. Por ruta: la línea v1 y la línea v2 de la API van a Services distintos. Así quien llama no cambia de dirección cuando sale una versión nueva. Un clic por panel. DICCIONARIO: el alojamiento por nombre enruta a varios hosts en la misma IP y el abanico (fanout) enruta una IP a varios Services según el URI (https://kubernetes.io/docs/concepts/services-networking/ingress/). GKE: puedes enrutar por nombre de host, por ruta o por ambos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security). Examen: la API REST pone la versión mayor en la primera parte de la ruta, regla AIP-185 de Google (https://google.aip.dev/185). Por eso /v1 y /v2 pueden llegar a Services distintos. Descartes: un sistema de descubrimiento solo registra servicios (https://docs.cloud.google.com/service-directory/docs/overview) y los resolvers DNS pueden no respetar el TTL ni la caché. Hoy lo mismo se logra con un Gateway y una HTTPRoute."
+      "notas": "ESCENARIO: la sala de correo lee dos cosas del sobre. Por dominio: el sobre dirigido a liga va al casillero del frontend y el dirigido a copa al de la copa, con la misma dirección postal. Por ruta: la línea v1 y la línea v2 de la API van a Services distintos. Así quien llama no cambia de dirección cuando sale una versión nueva. REST es el estilo de API por rutas HTTP y POST es la petición que envía datos. Un clic por panel. DICCIONARIO: el alojamiento por nombre enruta a varios hosts en la misma IP y el abanico (fanout) enruta una IP a varios Services según el URI (https://kubernetes.io/docs/concepts/services-networking/ingress/). GKE: puedes enrutar por nombre de host, por ruta o por ambos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security). Examen: la API REST pone la versión mayor en la primera parte de la ruta, regla AIP-185 de Google (https://google.aip.dev/185). Por eso /v1 y /v2 pueden llegar a Services distintos. Descartes: un sistema de descubrimiento solo registra servicios (https://docs.cloud.google.com/service-directory/docs/overview) y los resolvers DNS pueden no respetar el TTL ni la caché. Hoy lo mismo se logra con un Gateway y una HTTPRoute."
     },
     {
       "tipo": "terminal_paso",
@@ -412,7 +420,7 @@
         {
           "comando": "gcloud compute addresses create liga-ip --region us-central1",
           "titulo": "Para un LoadBalancer",
-          "detalle": "Un Service pide una dirección regional."
+          "detalle": "El Service usa loadBalancerIP."
         }
       ],
       "notas": "ESCENARIO: la dirección postal registrada de la liga. Si borras y recreas el Ingress, la IP cambia. Si la reservas antes, la dirección sigue siendo tuya aunque se reconstruya la sala de correo. Un clic por comando. La anotación lleva el nombre de la dirección, no la IP. DICCIONARIO: comandos de https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/configuring-domain-name-static-ip con el nombre liga-ip. Para tener una IP permanente hay que reservar una IP externa estática global antes de crear el Ingress (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/load-balance-ingress). Si recreas el Ingress sin reserva no se garantiza la misma IP. La anotación kubernetes.io/ingress.global-static-ip-name usa el nombre del recurso, y las IP globales solo sirven con Ingress. Un Service LoadBalancer necesita una dirección regional, creada con --region. Curso: los laboratorios dejan que GKE asigne la IP."
@@ -784,7 +792,7 @@
         {
           "etiqueta": "Destino",
           "titulo": "NEG obligatorio",
-          "detalle": "Solo usa balanceo nativo de contenedores.",
+          "detalle": "Ya visto: solo balanceo nativo.",
           "icono": "hub",
           "color": "blue"
         },
@@ -880,7 +888,7 @@
       "explicacion": "Un Ingress es un solo balanceador con una sola IP. Agregar una regla de host para el dominio nuevo al Ingress que ya existe reparte por nombre sin crear otro balanceador (B). Un Ingress nuevo, un Service LoadBalancer o la anotación de IP estática no comparten ese balanceador.",
       "descartes": {
         "A": "Un Ingress nuevo crea su propio balanceador y su propia IP. GKE no combina varios Ingress en un mismo balanceador.",
-        "C": "Un Service LoadBalancer es de capa 4 y no lee nombres de dominio. Además crea otro balanceador distinto del HTTP(S).",
+        "C": "Un Service LoadBalancer con el campo loadBalancerIP es de capa 4 y no lee nombres de dominio. Además crea otro balanceador distinto del HTTP(S).",
         "D": "La anotación pide el nombre de una IP global reservada. Un Ingress nuevo seguiría creando otro balanceador, no comparte el existente."
       },
       "referencias": [
