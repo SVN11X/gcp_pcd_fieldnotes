@@ -1,5 +1,5 @@
 {
-  "titulo": "Docker por dentro",
+  "titulo": "El motor",
   "icono": "engineering",
   "pasada": 1,
   "meta": "entender quién hace el trabajo en Docker y cómo vive un contenedor",
@@ -98,7 +98,7 @@
         {
           "id": "cli",
           "titulo": "Cliente docker",
-          "detalle": "Tú en la banca",
+          "detalle": "En la banca",
           "icono": "terminal"
         },
         {
@@ -110,7 +110,7 @@
         {
           "id": "hub",
           "titulo": "Docker Hub",
-          "detalle": "El registro por defecto",
+          "detalle": "Registro",
           "icono": "cloud"
         }
       ],
@@ -119,25 +119,25 @@
           "desde": "cli",
           "hasta": "dem",
           "evento": "Pide hello-world",
-          "detalle": "Envía el pedido por la API."
+          "detalle": "Por la API."
         },
         {
           "desde": "dem",
           "hasta": "hub",
           "evento": "Busca la imagen",
-          "detalle": "Solo si no la tienes aquí."
+          "detalle": "Si no la tienes."
         },
         {
           "desde": "hub",
           "hasta": "dem",
           "evento": "Entrega la imagen",
-          "detalle": "Queda guardada en tu máquina."
+          "detalle": "Queda guardada."
         },
         {
           "desde": "dem",
           "hasta": "cli",
           "evento": "Corre y responde",
-          "detalle": "Tú ves el resultado."
+          "detalle": "Ves el resultado."
         }
       ],
       "notas": "ESCENARIO: sigue el pedido de punta a punta. Clic 1: el cliente le pide hello-world al daemon. Clic 2: si la imagen no está en tu máquina, el daemon la busca en el registro. Clic 3: el registro la entrega y queda guardada. Clic 4: el daemon crea el contenedor, lo corre y tú ves el resultado en tu pantalla. Un registro es una bodega de imágenes, y Docker Hub es la que Docker usa si no le dices otra. DICCIONARIO: Docker Hub es el registro público de Docker y el predeterminado. Un registro es un servicio que guarda imágenes para que cualquiera con acceso las descargue. docker pull descarga una imagen sin correrla y docker run descarga la que necesita si aún no está en tu máquina. No hay una página oficial con el año de lanzamiento de Docker Hub, por eso no lleva fecha. Documentación: https://docs.docker.com/get-started/docker-overview/"
@@ -313,6 +313,30 @@
         "texto": "Fija siempre un tag y escribe el servidor cuando no sea Docker Hub."
       },
       "notas": "ESCENARIO: el nombre de una imagen es como el número de camiseta con la temporada: marcador:2026-1 dice qué jugador y de cuándo. Si no escribes tag, Docker usa latest, el titular de hoy, y mañana puede ser otro jugador. Si no escribes servidor, Docker va a Docker Hub, y por eso un push al registro de Google necesita el nombre completo. Un tag de Docker es un tag, nunca una etiqueta: la etiqueta es otra cosa de Kubernetes que ves en el capítulo 3. DICCIONARIO: el formato es [HOST[:PORT]/]NAMESPACE/REPOSITORY[:TAG]. Si no se da tag, Docker usa latest, y si se omite el servidor usa Docker Hub (docker.io). Para un registro privado debes incluir el nombre del servidor y el puerto si hace falta. El nombre del repositorio solo admite minúsculas según la especificación de distribución de OCI, y un tag tiene como máximo 128 caracteres. Documentación: https://docs.docker.com/reference/cli/docker/image/tag/ y https://github.com/opencontainers/distribution-spec/blob/main/spec.md"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-no-server",
+      "subtema": "Sin servidor",
+      "pasada": 1,
+      "titular": "Antes del clic: [[docker push]] node-app:0.2, ¿a qué registro va?",
+      "consigna": "Mira si el nombre trae un servidor",
+      "opciones": [
+        {
+          "texto": "A Docker Hub, el registro por defecto",
+          "correcta": true
+        },
+        {
+          "texto": "A Artifact Registry de tu proyecto",
+          "motivo": "Nada en el nombre apunta a pkg.dev."
+        },
+        {
+          "texto": "A ninguno, el comando da error de sintaxis",
+          "motivo": "Es un nombre válido que usa el servidor por defecto."
+        }
+      ],
+      "explicacion": "Sin servidor en el nombre, Docker usa Docker Hub.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es mandar el acta a la sede principal porque no escribiste otra dirección. DICCIONARIO: si se omite el servidor, Docker usa Docker Hub (docker.io). Documentación: https://docs.docker.com/reference/cli/docker/image/tag/"
     }
   ],
   "quiz": []

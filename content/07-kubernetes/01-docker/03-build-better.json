@@ -20,6 +20,14 @@
     {
       "termino": ".dockerignore",
       "definicion": "Archivo con la lista de lo que nunca debe entrar al contexto de construcción."
+    },
+    {
+      "termino": "COPY",
+      "definicion": "Instrucción del Dockerfile que copia tus archivos dentro de la imagen."
+    },
+    {
+      "termino": "FROM",
+      "definicion": "Primera instrucción del Dockerfile: indica la imagen base de la que partes."
     }
   ],
   "laminas": [
@@ -42,25 +50,25 @@
           "desde": 1,
           "hasta": 2,
           "titulo": "Base y carpeta",
-          "detalle": "Parte de Node y trabaja en /app. WORKDIR la crea si no existe."
+          "detalle": "Parte de Node y trabaja en /app."
         },
         {
           "desde": 3,
           "hasta": 3,
           "titulo": "Copia tu código",
-          "detalle": "COPY trae tus archivos a la imagen. El curso usa ADD."
+          "detalle": "COPY trae tus archivos. El curso usa ADD."
         },
         {
           "desde": 4,
           "hasta": 4,
           "titulo": "Anota el puerto",
-          "detalle": "EXPOSE avisa que la app escucha en el 80. No abre nada."
+          "detalle": "EXPOSE avisa del 80 y no abre nada."
         },
         {
           "desde": 5,
           "hasta": 5,
           "titulo": "Una sola CMD",
-          "detalle": "Si hay varias, solo cuenta la última. Va como lista."
+          "detalle": "Si hay varias, cuenta la última."
         }
       ],
       "notas": "ESCENARIO: es la hoja de alineación de la app del laboratorio. Clic 1: de qué parte y dónde trabaja. Clic 2: trae tu código. Clic 3: anota el puerto. Clic 4: el comando de arranque. No expliques FROM ni CMD otra vez: están en las láminas {lamina:04-containers:c01-dockerfile-reference} y {lamina:04-containers:c01-predict-entrypoint-cmd} del módulo 04. DICCIONARIO: versión del curso en una línea: el laboratorio usa ADD . /app, y hoy la guía de buenas prácticas recomienda COPY. El curso también usa node:lts, una etiqueta móvil que cambia con el tiempo, así que en producción conviene fijar una versión o un digest. Un Dockerfile debe empezar con FROM. Si WORKDIR no existe, se crea aunque ninguna instrucción posterior lo use. Solo puede haber una instrucción CMD y, si hay varias, solo la última tiene efecto. CMD casi siempre debe ir en la forma de lista. Documentación: https://docs.docker.com/reference/dockerfile/ y https://docs.docker.com/build/building/best-practices/"
@@ -109,7 +117,7 @@
       "titular": "[[EXPOSE]] solo anota un puerto y la bandera -p lo abre de verdad",
       "visual": {
         "comparador": {
-          "conector": "no es lo mismo que",
+          "conector": "vs.",
           "paneles": [
             {
               "etiqueta": "EXPOSE 80",
@@ -121,15 +129,11 @@
                   "texto": "Se escribe en el Dockerfile"
                 },
                 {
-                  "icono": "info",
-                  "texto": "Informa a quien lo corre"
-                },
-                {
                   "icono": "lock",
                   "texto": "No abre ningún puerto"
                 }
               ],
-              "ejemplo": "El número de puerta impreso en el programa del partido"
+              "ejemplo": "El número de puerta impreso en el programa"
             },
             {
               "etiqueta": "-p 4000:80",
@@ -143,10 +147,6 @@
                 {
                   "icono": "link",
                   "texto": "Une tu puerto con el del contenedor"
-                },
-                {
-                  "icono": "check_circle",
-                  "texto": "Sin él, el daemon bloquea el acceso"
                 }
               ],
               "ejemplo": "La puerta que de verdad se abre en el estadio"
@@ -196,7 +196,7 @@
         {
           "titulo": "Adentro: 80",
           "detalle": "Es donde escucha la app.",
-          "icono": "meeting_room"
+          "icono": "home"
         }
       ],
       "hallazgo": "-p afuera:adentro une la puerta del estadio con la del vestuario.",
@@ -266,19 +266,19 @@
       "id": "c01-pred-cache",
       "subtema": "La caché al reconstruir",
       "pasada": 1,
-      "titular": "Antes del clic: editas app.js y construyes 0.2, ¿qué capas salen de la [[caché]]?",
+      "titular": "Antes del clic: editas app.js y construyes 0.2, ¿qué capas salen de [[caché]]?",
       "consigna": "Recuerda la lámina del orden de la caché",
       "opciones": [
         {
-          "texto": "FROM y WORKDIR salen de la caché, COPY en adelante se rehace",
+          "texto": "FROM y WORKDIR salen de caché, COPY en adelante se rehace",
           "correcta": true
         },
         {
-          "texto": "Todas salen de la caché porque el Dockerfile no cambió",
+          "texto": "Todas salen de caché porque el Dockerfile no cambió",
           "motivo": "Cambió el contenido que copia COPY."
         },
         {
-          "texto": "Ninguna sale de la caché, cualquier cambio rehace todo",
+          "texto": "Ninguna, cualquier cambio rehace todo",
           "motivo": "Las capas anteriores al cambio se reutilizan."
         }
       ],
