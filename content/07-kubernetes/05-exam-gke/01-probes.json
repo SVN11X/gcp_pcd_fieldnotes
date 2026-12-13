@@ -26,16 +26,8 @@
       "definicion": "Sonda de listo. Si falla, el Pod sigue vivo pero deja de recibir tráfico."
     },
     {
-      "termino": "Ingress",
-      "definicion": "Objeto que publica un Service hacia fuera del clúster con un balanceador de carga."
-    },
-    {
       "termino": "hook / hooks",
       "definicion": "Orden que Kubernetes ejecuta cuando el contenedor arranca o justo antes de apagarlo."
-    },
-    {
-      "termino": "SIGTERM",
-      "definicion": "Señal que pide al proceso que termine con calma. Es el primer aviso de apagado."
     },
     {
       "termino": "plazo de gracia",
@@ -52,10 +44,6 @@
     {
       "termino": "TCP",
       "definicion": "Protocolo de red que abre una conexión confiable entre dos programas."
-    },
-    {
-      "termino": "HTTP",
-      "definicion": "Protocolo de la web. Responde con un código de tres cifras, como 200."
     }
   ],
   "laminas": [
@@ -64,7 +52,7 @@
       "id": "c05-map",
       "subtema": "Qué pide el examen",
       "mas_alla": true,
-      "titular": "El examen de GKE pregunta cinco cosas que el [[curso]] casi no toca",
+      "titular": "El [[curso]] casi no toca cinco temas de GKE en siete bloques",
       "fases": [
         {
           "fase": "Sondas y apagado",
@@ -624,8 +612,8 @@
       "subtema": "Reinicios y espera",
       "mas_alla": true,
       "pasada": 2,
-      "titular": "Cuando un contenedor cae, [[restartPolicy]] decide si vuelve y la espera crece",
-      "pregunta": "¿Cuántas veces vuelve a intentarlo Kubernetes?",
+      "titular": "Cuando un contenedor cae, [[restartPolicy]] decide si vuelve",
+      "pregunta": "¿Qué más pregunta el examen sobre los reinicios?",
       "kpis": [
         {
           "valor": "Always",
@@ -636,8 +624,8 @@
         },
         {
           "valor": "300 s",
-          "etiqueta": "Espera máxima entre reintentos",
-          "evidencia": "10 s, 20 s, 40 s y así",
+          "etiqueta": "Tope de espera, ya vista",
+          "evidencia": "Lámina {lamina:c03-backoff}",
           "color": "rojo",
           "icono": "timer"
         },
@@ -649,7 +637,7 @@
           "icono": "replay"
         }
       ],
-      "notas": "ESCENARIO: es el jugador que se lesiona cada vez que vuelve, y el árbitro que espera más cada vez: lo viste en {lamina:c03-backoff}. Aquí van los números que el examen quiere. En un Deployment la política es Always y no hay otra. La espera crece 10 s, 20 s, 40 s y se frena en 300 s. Si el contenedor aguanta 10 minutos sano, el kubelet reinicia el contador. DICCIONARIO: restartPolicy admite Always, OnFailure y Never y por defecto es Always. Los Deployments solo permiten Always. Los Jobs usan OnFailure o Never. La espera es exponencial y tiene tope de 300 s. Tras 10 minutos sin problemas el kubelet reinicia el temporizador (https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Si la sonda de vida falla, el reinicio sigue esta política."
+      "notas": "ESCENARIO: es el jugador que se lesiona cada vez que vuelve, y el árbitro que espera más cada vez: lo viste en {lamina:c03-backoff}. Aquí van los datos que el examen quiere. En un Deployment la política es Always y no hay otra. La espera creciente ya la viste y el tope es 300 s. Si el contenedor aguanta 10 minutos sano, el kubelet reinicia el contador. DICCIONARIO: restartPolicy admite Always, OnFailure y Never y por defecto es Always. Los Deployments solo permiten Always. Los Jobs usan OnFailure o Never. La espera tiene tope de 300 s. Tras 10 minutos sin problemas el kubelet reinicia el temporizador (https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Si la sonda de vida falla, el reinicio sigue esta política."
     },
     {
       "tipo": "codigo_paso",
@@ -711,7 +699,7 @@
           "motivo": "El plazo de gracia siempre tiene un tope."
         },
         {
-          "texto": "Kubernetes lo mata con SIGKILL a los 30 s",
+          "texto": "SIGKILL lo corta a los 30 s",
           "correcta": true
         }
       ],

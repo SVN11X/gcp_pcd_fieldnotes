@@ -58,10 +58,6 @@
       "definicion": "Que repetirlo no cambia el resultado, como publicar la misma tabla dos veces."
     },
     {
-      "termino": "cron",
-      "definicion": "Formato de cinco campos para escribir un horario que se repite."
-    },
-    {
       "termino": "concurrencyPolicy",
       "definicion": "Campo del CronJob que decide qué hacer si la tarea anterior sigue corriendo."
     },
@@ -80,10 +76,6 @@
     {
       "termino": "allowVolumeExpansion",
       "definicion": "Campo de la StorageClass que permite agrandar los volúmenes."
-    },
-    {
-      "termino": "kubelet",
-      "definicion": "Agente de cada nodo que ejecuta los Pods y amplía el sistema de archivos."
     },
     {
       "termino": "sistema de archivos",
@@ -116,14 +108,6 @@
     {
       "termino": "POSIX",
       "definicion": "Estándar de sistemas de archivos con bloqueos, permisos y enlaces."
-    },
-    {
-      "termino": "ENTRYPOINT",
-      "definicion": "Instrucción del Dockerfile que fija el programa con que arranca el contenedor."
-    },
-    {
-      "termino": "COPY",
-      "definicion": "Instrucción del Dockerfile que mete archivos dentro de la imagen al construirla."
     },
     {
       "termino": "gsutil",
@@ -254,7 +238,7 @@
               "texto": "Pod",
               "icono": "deployed_code",
               "color": "blue",
-              "nota": "Muestra su ticket."
+              "nota": "Muestra su ticket en volumeMounts."
             },
             {
               "texto": "PVC",
@@ -894,7 +878,7 @@
       "descartes": {
         "A": "Un Deployment comparte el mismo PVC entre sus réplicas y sus Pods son intercambiables, sin nombre fijo ni disco propio.",
         "C": "Un ReplicaSet solo mantiene un número de copias iguales y no da identidad de red estable ni un disco a cada Pod.",
-        "D": "El ReplicationController es una API antigua, reemplazada por Deployment y ReplicaSet, y no da identidad estable a cada Pod."
+        "D": "La opción D, ReplicaController, alude al ReplicationController, el objeto antiguo que ReplicaSet reemplazó. No da identidad estable a cada Pod."
       },
       "referencias": [
         "c05-statefulset-yaml",
@@ -944,7 +928,7 @@
       "descartes": {
         "A": "Cloud Storage FUSE no es POSIX ni admite bloqueo de archivos, y varios montajes sobre un mismo objeto terminan en errores de archivo desactualizado.",
         "B": "Un disco persistente no se conecta en modo escritura a varios nodos a la vez, así que no sirve como volumen compartido.",
-        "D": "Un ConfigMap se monta siempre en solo lectura y las instancias necesitan escribir el archivo."
+        "D": "Un ConfigMap se monta con volumeMount, el campo del Pod que monta un volumen, siempre en solo lectura. Las instancias necesitan escribir el archivo."
       },
       "referencias": [
         "c05-filestore",
@@ -993,7 +977,7 @@
       "explicacion": "El tamaño se pide en el PVC con spec.resources.requests.storage, y el kubelet amplía el sistema de archivos del Pod en uso sin reiniciarlo (C). Editar el PV puede impedir el ajuste automático, recrear los Pods no cambia el PVC y fdisk no es el camino en Kubernetes.",
       "descartes": {
         "A": "Editar el tamaño del PV directamente puede impedir el redimensionamiento automático, y GKE pide no tocar la capacidad del PV.",
-        "B": "Recrear los Pods no cambia el tamaño pedido en el PVC, y el comando del enunciado ni siquiera lleva la opción de archivo.",
+        "B": "Recrear los Pods no cambia el tamaño pedido en el PVC, y el comando real necesita la opción -f: kubectl apply -f deployment.yaml.",
         "D": "Es el kubelet quien amplía el sistema de archivos solo, no hace falta fdisk ni parted dentro del Pod."
       },
       "referencias": [
