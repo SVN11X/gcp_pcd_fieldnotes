@@ -1,0 +1,62 @@
+{
+  "titulo": "Tarea 3: publicar la imagen",
+  "icono": "cloud_upload",
+  "pasada": 1,
+  "meta": "crear el repositorio y subir la imagen a Artifact Registry",
+  "notas": "BLOQUE 4: tercera jugada. Creas el repositorio, das la llave a Docker, nombras la imagen con sus cuatro partes y la subes. Todo lo viste en el capítulo 1.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-host",
+      "subtema": "El servidor de la ruta",
+      "pasada": 1,
+      "titular": "Antes del clic: tu repositorio está en us-east1, ¿qué servidor va en la ruta?",
+      "consigna": "Recuerda las cuatro partes de la ruta",
+      "opciones": [
+        {
+          "texto": "us-east1-docker.pkg.dev",
+          "correcta": true
+        },
+        {
+          "texto": "gcr.io",
+          "motivo": "Es legado: Container Registry cerró en 2025."
+        },
+        {
+          "texto": "docker.io",
+          "motivo": "Ese es Docker Hub, no tu repositorio."
+        }
+      ],
+      "explicacion": "La región va delante de docker.pkg.dev en cada ruta.",
+      "notas": "ESCENARIO: es la dirección del archivo de la liga: sin la ciudad, la carta no llega. Haz que respondan en voz alta. DICCIONARIO: la ruta de una imagen en Artifact Registry es LOCATION-docker.pkg.dev/PROJECT-ID/REPOSITORY/IMAGE, como en la lámina {lamina:c01-ar-path}. En el laboratorio la región es la REGION que te da el panel, y us-east1 es solo un ejemplo. Container Registry se cerró el 18 de marzo de 2025. Sin un nombre de servidor, Docker asume Docker Hub, como en la lámina {lamina:c01-names-defaults}. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling y https://docs.cloud.google.com/artifact-registry/docs/docker/troubleshoot"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c04-reto-3",
+      "subtema": "Tarea 3",
+      "pasada": 1,
+      "titular": "Reto 3: crea el repositorio y sube tu imagen a Artifact Registry",
+      "tarea": "Crea el repositorio Docker en la región del laboratorio. Luego nombra y sube la imagen.",
+      "criterio": "Control de 25 puntos: Push the Docker image in the Google Container Repository.",
+      "pistas": [
+        "Un push no crea el repositorio, como en la lámina {lamina:c01-pred-repo}.",
+        "Docker necesita la llave de esa región, como en la lámina {lamina:c01-lab-create-repo}.",
+        "Nombra con las cuatro partes de la lámina {lamina:c01-ar-path} y sube."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud artifacts repositories create REPOSITORY \\",
+          "    --repository-format=docker \\",
+          "    --location=REGION",
+          "gcloud auth configure-docker REGION-docker.pkg.dev",
+          "docker tag IMAGE:TAG \\",
+          "    REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE:TAG",
+          "docker push REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE:TAG"
+        ],
+        "explicacion": "El repositorio existe primero, la llave abre el servidor de la región y el tag da la ruta completa."
+      },
+      "concepto_clave": "Crea, da la llave, nombra con cuatro partes y sube.",
+      "notas": "ESCENARIO: tercera jugada, entregar el acta en el archivo de la liga. Clic 1: pista general, el archivo debe existir. Clic 2: pista concreta, la llave. Clic 3: casi la jugada exacta. La lámina siguiente trae los siete renglones. Se parece a la lámina {lamina:c01-lab-tag-push}, que ya practicaste. DICCIONARIO: el nombre del control es Push the Docker image in the Google Container Repository, pero ningún producto se llama así: Container Registry se cerró el 18 de marzo de 2025, y la tarea sube la imagen a Artifact Registry. REPOSITORY, REGION e IMAGE:TAG son los valores del laboratorio, y PROJECT_ID es el ID de tu proyecto. Errores comunes: un repositorio con otro nombre, otro formato o otra región que los del laboratorio, hacer configure-docker de otra región, una ruta sin la parte del repositorio, subir el nombre corto, que va a Docker Hub, y crear el repositorio dos veces. Versión del curso: el laboratorio da los mismos pasos, y su enlace de re-tag ahora redirige a docs.cloud.google.com. El repositorio también admite --description, que es opcional. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling y https://docs.cloud.google.com/artifact-registry/docs/docker/troubleshoot"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "titulo": "Tarea 2: probar el contenedor",
+  "icono": "play_circle",
+  "pasada": 1,
+  "meta": "correr la imagen y abrir su página con Web Preview",
+  "notas": "BLOQUE 3: segunda jugada, sin control. Corres tu imagen publicando el puerto y la abres en el navegador. Es la pista de los puertos del capítulo 1 puesta en práctica.",
+  "terminos": [
+    {
+      "termino": "Web Preview",
+      "definicion": "Botón de Cloud Shell que abre en tu navegador una app que corre en uno de sus puertos."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-port",
+      "subtema": "El puerto correcto",
+      "pasada": 1,
+      "titular": "Antes del clic: el laboratorio pide el 8080 con el 8080, ¿qué -p escribes?",
+      "consigna": "El primer número es tu máquina",
+      "opciones": [
+        {
+          "texto": "-p 8080:80",
+          "motivo": "El 80 de adentro no tiene ninguna app."
+        },
+        {
+          "texto": "-p 80:8080",
+          "motivo": "El primero es tu máquina y sería el 80."
+        },
+        {
+          "texto": "-p 8080:8080",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El primer número es tu máquina y el segundo el contenedor.",
+      "notas": "ESCENARIO: es la puerta del estadio contra la puerta del vestuario del capítulo 1. Haz que respondan en voz alta antes del clic. DICCIONARIO: la app de valkyrie escucha en el 8080, porque el ENTRYPOINT de la imagen trae -port=8080 y el programa usa 8080 por defecto. En -p, el primer número es el puerto de tu máquina y el segundo el del contenedor, como en la lámina {lamina:c01-port-doors} y la lámina {lamina:c01-pred-port-order}. Documentación: https://docs.docker.com/engine/network/port-publishing/"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c04-reto-2",
+      "subtema": "Tarea 2",
+      "pasada": 1,
+      "titular": "Reto 2: corre tu imagen en el puerto 8080 y ábrela con Web Preview",
+      "tarea": "Lanza tu imagen, une el 8080 de tu máquina con el 8080 del contenedor y deja libre la terminal.",
+      "criterio": "Sin control: la página aparece en Web Preview.",
+      "pistas": [
+        "La app escucha en el 8080, el puerto de su ENTRYPOINT.",
+        "-p une puertos y -d libera la terminal, como en la lámina {lamina:c01-foreground-detached}.",
+        "Escribe docker run con -d y -p 8080:8080, y abre Web Preview."
+      ],
+      "solucion": {
+        "lineas": [
+          "docker run -d -p 8080:8080 IMAGE:TAG",
+          "curl http://localhost:8080"
+        ],
+        "explicacion": "-d deja la terminal libre y -p abre el 8080. Web Preview muestra ese puerto en tu navegador."
+      },
+      "concepto_clave": "Con -d la terminal queda libre y con -p el puerto queda abierto.",
+      "notas": "ESCENARIO: segunda jugada, sin marcador oficial. Es poner a rodar el balón y mirar desde la tribuna. Clic 1: pista general sobre el puerto. Clic 2: pista concreta sobre las dos banderas. Clic 3: casi la jugada exacta. En la lámina siguiente ves el comando y compruebas con curl desde la terminal. DICCIONARIO: Web Preview abre en el navegador una app de Cloud Shell, en un puerto del rango permitido de 2000 a 65000, y el 8080 está dentro. Versión del curso: el laboratorio dice que añadas & al final del comando para que corra en segundo plano, es decir docker run -p 8080:8080 IMAGE:TAG &. El & hace que el cliente docker sea un trabajo del shell, y -d es la forma de Docker: arranca el contenedor como un proceso de fondo que no ocupa tu terminal, como en la lámina {lamina:c01-foreground-detached}. Errores comunes: publicar -p 8080:80, olvidar -p, correrlo dos veces y chocar con el puerto ocupado de la lámina {lamina:c01-det-port-taken}. Documentación: https://docs.docker.com/reference/cli/docker/container/run/ , https://www.gnu.org/software/bash/manual/html_node/Lists.html y https://docs.cloud.google.com/shell/docs/using-web-preview"
+    }
+  ]
+}
