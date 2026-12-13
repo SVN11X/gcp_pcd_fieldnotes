@@ -1,0 +1,101 @@
+{
+  "titulo": "Tarea 1: la imagen",
+  "icono": "deployed_code",
+  "pasada": 1,
+  "meta": "construir la imagen con el Dockerfile del laboratorio",
+  "notas": "BLOQUE 2: primera jugada del reto. Armas el Dockerfile de valkyrie-app y construyes la imagen, con las pistas del capítulo 1 si te trabas. Después ves por qué el laboratorio usa una versión de Go tan vieja.",
+  "terminos": [
+    {
+      "termino": "ENTRYPOINT",
+      "definicion": "Línea del Dockerfile que fija el programa con el que arranca el contenedor."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "reto_pistas",
+      "id": "c04-reto-1",
+      "subtema": "Tarea 1",
+      "pasada": 1,
+      "titular": "Reto 1: escribe el Dockerfile de valkyrie-app y construye tu imagen",
+      "tarea": "Crea el Dockerfile junto a source y construye la imagen con el nombre y tag del laboratorio.",
+      "criterio": "Control de 25 puntos: Create a Docker image and store the Dockerfile.",
+      "pistas": [
+        "El Dockerfile va junto a source, como en la lámina {lamina:c01-lab-dockerfile}.",
+        "Copia las cinco líneas que da el texto del laboratorio.",
+        "Desde valkyrie-app, usa docker build -t con la imagen y su tag."
+      ],
+      "solucion": {
+        "lineas": [
+          "# Dockerfile, junto a la carpeta source",
+          "FROM golang:1.10",
+          "WORKDIR /go/src/app",
+          "COPY source .",
+          "RUN go install -v",
+          "ENTRYPOINT [\"app\",\"-single=true\",\"-port=8080\"]",
+          "# En la carpeta valkyrie-app",
+          "docker build -t IMAGE:TAG ."
+        ],
+        "explicacion": "COPY source . encuentra la carpeta porque construyes desde valkyrie-app, que es el contexto."
+      },
+      "concepto_clave": "Construye desde la carpeta que contiene el Dockerfile y source.",
+      "notas": "ESCENARIO: primera jugada de la final. Pide que lean la tarea y que intenten el Dockerfile de memoria antes de abrir pistas. Clic 1: pista general, que ubica el archivo. Clic 2: pista concreta, que dice de dónde sale el texto. Clic 3: casi la jugada exacta. La lámina siguiente trae la solución. Es como armar la hoja de alineación con la tinta del árbitro: cinco renglones fijos y nada más. DICCIONARIO: IMAGE y TAG son los valores en blanco del laboratorio, como en la lámina {lamina:c04-placeholders}. Antes de este reto se carga el script y se baja la app, como en la lámina {lamina:c04-script}. El código de la app está en valkyrie-app/source: main.go, html.go, main_test.go, Gopkg.toml, Gopkg.lock y la carpeta vendor, y no trae go.mod. Si construyes desde source, COPY source . no encuentra la carpeta, igual que el error de contexto del capítulo 1. Un docker build sin el punto final falla, porque el punto es el contexto. ENTRYPOINT fija el programa app con -single=true y -port=8080: el Deployment de la tarea 4 lo reemplazará con command, como en la lámina {lamina:c04-manifest-tour}. Versión del curso: el laboratorio da estas mismas cinco líneas, con FROM golang:1.10, ver lámina {lamina:c04-golang-old}. El texto no dice qué revisa el control, por eso copia el archivo tal cual. Documentación: https://docs.docker.com/reference/dockerfile/ y https://docs.docker.com/reference/cli/docker/buildx/build/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-golang-old",
+      "subtema": "Una versión de 2018",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "El laboratorio fija [[golang:1.10]], una versión de 2018 que hoy no usarías",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "En el laboratorio",
+              "color": "yellow",
+              "icono": "history",
+              "nodos": [
+                {
+                  "icono": "calendar_month",
+                  "texto": "Go 1.10, de 2018"
+                },
+                {
+                  "icono": "description",
+                  "texto": "Sin go.mod"
+                },
+                {
+                  "icono": "stacks",
+                  "texto": "Código en vendor"
+                }
+              ],
+              "ejemplo": "FROM golang:1.10"
+            },
+            {
+              "etiqueta": "En tu proyecto",
+              "color": "green",
+              "icono": "verified",
+              "nodos": [
+                {
+                  "icono": "update",
+                  "texto": "Go con soporte"
+                },
+                {
+                  "icono": "description",
+                  "texto": "go.mod propio"
+                },
+                {
+                  "icono": "layers",
+                  "texto": "Imagen multi-stage"
+                }
+              ],
+              "ejemplo": "FROM golang con una versión vigente"
+            }
+          ]
+        }
+      },
+      "hallazgo": "en tu proyecto usa Go con soporte y compilación por etapas, como en la lámina {lamina:04-containers:c01-multistage-layers}.",
+      "notas": "ESCENARIO: es un uniforme de hace años que el club conserva para la final porque así lo pide el reglamento del reto. Sirve ese día, pero en tu propio equipo juegas con ropa actual. Clic en cada panel. DICCIONARIO: Go 1.10 salió el 16 de febrero de 2018. Cada versión mayor de Go tiene soporte hasta que salen dos versiones mayores nuevas, y la última lista es Go 1.27.0, del 19 de agosto de 2026. El proyecto del laboratorio no tiene go.mod y trae sus dependencias en la carpeta vendor con el antiguo gestor dep. Desde Go 1.16 el modo por módulos es el predeterminado, y en modo GOPATH el comando go busca en vendor y en GOPATH. Es una inferencia razonable que por eso el laboratorio no sube de versión, y el control puede depender de ese archivo: no lo sabemos. La etiqueta golang:1.10 todavía existe en Docker Hub. Versión del curso: el laboratorio usa FROM golang:1.10, y aquí se explica que es solo para este reto. Documentación: https://go.dev/doc/devel/release y https://go.dev/ref/mod"
+    }
+  ]
+}
