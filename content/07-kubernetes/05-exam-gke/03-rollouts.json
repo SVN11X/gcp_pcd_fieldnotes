@@ -88,7 +88,7 @@
       "id": "c05-pred-rollout",
       "subtema": "Cuántos Pods a la vez",
       "mas_alla": true,
-      "titular": "Antes del clic: 3 réplicas pasan de v1 a v2, ¿cuántos Pods habrá como máximo?",
+      "titular": "Antes del clic: 3 réplicas pasan de v1 a v2, ¿cuántos Pods como máximo?",
       "consigna": "Los valores por defecto permiten un 25 % extra",
       "opciones": [
         {
@@ -295,7 +295,7 @@
       "id": "c05-rollout-fail",
       "subtema": "Un rollout que falla",
       "mas_alla": true,
-      "titular": "Si el Pod nuevo no queda listo, el rollout se detiene y los viejos siguen",
+      "titular": "Si el Pod nuevo falla, el rollout se detiene y los viejos siguen",
       "version_actual": "v1",
       "version_nueva": "v2",
       "replicas": 3,
@@ -329,7 +329,7 @@
       "id": "c05-rollout-yaml",
       "subtema": "La estrategia en YAML",
       "mas_alla": true,
-      "titular": "Dos números en [[strategy]] mantienen a los Pods viejos hasta que el nuevo esté listo",
+      "titular": "Dos números en [[strategy]] mantienen los Pods viejos hasta que el nuevo esté listo",
       "archivo": "marcador-deployment.yaml",
       "lineas": [
         "spec:",
@@ -540,7 +540,7 @@
       "subtema": "Actualizar un nodo",
       "mas_alla": true,
       "pasada": 2,
-      "titular": "Un [[surge upgrade]] crea un nodo nuevo antes de drenar el viejo con el PDB",
+      "titular": "Un [[surge upgrade]] crea un nodo nuevo antes de drenar el viejo",
       "nodos": [
         {
           "id": "gke",
@@ -572,25 +572,25 @@
           "desde": "gke",
           "hasta": "nu",
           "evento": "Crea el nodo nuevo",
-          "detalle": "Espera a que esté listo."
+          "detalle": "Espera que esté listo."
         },
         {
           "desde": "gke",
           "hasta": "vi",
           "evento": "Lo acordona",
-          "detalle": "Ya no recibe Pods nuevos."
+          "detalle": "Sin Pods nuevos."
         },
         {
           "desde": "vi",
           "hasta": "pb",
           "evento": "Pide sacar un Pod",
-          "detalle": "Consulta cuántos puede perder."
+          "detalle": "Consulta el mínimo."
         },
         {
           "desde": "pb",
           "hasta": "vi",
           "evento": "Permite o espera",
-          "detalle": "Hasta una hora como máximo."
+          "detalle": "Hasta una hora."
         }
       ],
       "notas": "ESCENARIO: es abrir otra cancha, mover el partido y recién entonces cerrar la vieja. GKE crea un nodo nuevo y espera que esté listo. Luego acordona el viejo, que es marcarlo para que no reciba Pods nuevos, y lo drena respetando el PDB. Un clic por paso. Las actualizaciones llegan por canal, como viste en {lamina:c02-release-channels}. DICCIONARIO: en Standard, los nodos se actualizan en una ventana rodante: crear un nodo nuevo, esperar que esté listo, cordon y drain respetando el PDB y el plazo de gracia hasta una hora, tras la cual se desalojan los Pods (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies). El perfil Balanced por defecto usa maxSurge 1 y maxUnavailable 0, pero para nodos y no para Pods. En Autopilot actualiza hasta 20 nodos de un grupo a la vez y limita el plazo de gracia a 10 minutos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot)."
