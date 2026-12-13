@@ -540,8 +540,7 @@
         {
           "id": "pod",
           "titulo": "Pod marcador",
-          "icono": "deployed_code",
-          "detalle": "Sin esto usa la cuenta de servicio del nodo"
+          "icono": "deployed_code"
         },
         {
           "id": "meta",
@@ -585,7 +584,44 @@
           "detalle": "Con el token."
         }
       ],
-      "notas": "ESCENARIO: es el marcador que, con su gafete de programa, pide en la mesa de la liga un vale de compra de una hora para el proveedor, en vez de llevar una fotocopia de la tarjeta de crédito de la liga, que sería una llave. El gafete es el KSA. Clic 1: el código pide credenciales como siempre. Clic 2: el servidor de metadatos de GKE, que vive en cada nodo, manda el token del KSA al servicio de tokens. Clic 3: vuelve un token federado de corta vida. Clic 4: el Pod llama a la API. En Autopilot está siempre activo. Sin Workload Identity Federation for GKE, los Pods usan la cuenta de servicio del nodo, que tiene permisos más amplios. DICCIONARIO: Workload Identity Federation for GKE es la forma recomendada en casi todos los casos para que las cargas llamen a Google Cloud, sin llaves de cuenta de servicio. GKE crea el pool PROJECT_ID.svc.id.goog. El servidor de metadatos de GKE intercepta las peticiones de credenciales en cada nodo. El token del KSA es un JWT firmado por el servidor de API y el Security Token Service lo cambia por un token de acceso federado de corta vida. El código con las bibliotecas cliente funciona sin modificaciones. Habilitarlo no concede permisos adicionales de IAM. Las imágenes se descargan con la cuenta del grupo de nodos. Una llave de servicio solo vence cada 10 años salvo que la rotes: {lamina:01-foundations:c04-sa-key-risks}. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+      "notas": "ESCENARIO: es el marcador que, con su gafete de programa, pide en la mesa de la liga un vale de compra de una hora para el proveedor, en vez de llevar una fotocopia de la tarjeta de crédito de la liga, que sería una llave. El gafete es el KSA. Clic 1: el código pide credenciales como siempre. Clic 2: el servidor de metadatos de GKE, que vive en cada nodo, manda el token del KSA al servicio de tokens. Clic 3: vuelve un token federado de corta vida. Clic 4: el Pod llama a la API. En Autopilot está siempre activo. DICCIONARIO: Workload Identity Federation for GKE es la forma recomendada en casi todos los casos para que las cargas llamen a Google Cloud, sin llaves de cuenta de servicio. GKE crea el pool PROJECT_ID.svc.id.goog. El servidor de metadatos de GKE intercepta las peticiones de credenciales en cada nodo. El token del KSA es un JWT firmado por el servidor de API y el Security Token Service lo cambia por un token de acceso federado de corta vida. El código con las bibliotecas cliente funciona sin modificaciones. Habilitarlo no concede permisos adicionales de IAM. Las imágenes se descargan con la cuenta del grupo de nodos. Una llave de servicio solo vence cada 10 años salvo que la rotes: {lamina:01-foundations:c04-sa-key-risks}. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-wif-node-account",
+      "subtema": "La cuenta del nodo",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Sin Workload Identity, los Pods usan la cuenta de servicio del nodo",
+      "etiqueta_actual": "Sin la federación",
+      "etiqueta_propuesta": "Con la federación",
+      "criterios": [
+        {
+          "criterio": "La identidad",
+          "actual": "La del nodo, igual para todos los Pods",
+          "propuesta": "La del KSA de cada app",
+          "delta": "Más precisa",
+          "delta_color": "verde",
+          "icono": "badge"
+        },
+        {
+          "criterio": "Los permisos",
+          "actual": "Más amplios de lo que hace falta",
+          "propuesta": "Solo los que le concedes",
+          "delta": "Menos riesgo",
+          "delta_color": "azul",
+          "icono": "lock"
+        },
+        {
+          "criterio": "Las llaves",
+          "actual": "Tentación de guardar una llave",
+          "propuesta": "Ninguna llave en el Pod",
+          "delta": "Más segura",
+          "delta_color": "amarillo",
+          "icono": "vpn_key"
+        }
+      ],
+      "notas": "ESCENARIO: sin la federación es como si todos los jugadores entraran con el carnet del autobús que los trajo: el carnet del nodo abre lo mismo para cualquiera. Con la federación cada app lleva su propio gafete y solo abre lo que la liga le dio. Un clic por criterio. DICCIONARIO: sin Workload Identity Federation for GKE, los Pods usan la cuenta de servicio del nodo, la cuenta de servicio de las VM del grupo de nodos, que suele tener permisos más amplios. Con ella, cada KSA obtiene tokens de corta vida y los permisos se dan por cargas de trabajo. Las imágenes se siguen descargando con la cuenta del grupo de nodos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
     },
     {
       "tipo": "terminal_paso",
