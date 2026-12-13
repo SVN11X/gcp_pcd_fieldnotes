@@ -1,0 +1,409 @@
+{
+  "titulo": "Services y el camino del tráfico",
+  "icono": "lan",
+  "pasada": 1,
+  "meta": "elegir un tipo de Service y seguir el camino de una petición hasta un Pod",
+  "notas": "BLOQUE 5: los Pods cambian de IP, el Service no. Aquí ves los tipos de Service, la lista de Pods que tiene detrás, cómo se llama a un Service por su nombre y qué hace falta para que un NodePort funcione desde fuera. Es la mitad de la tarea 7 del laboratorio.",
+  "terminos": [
+    {
+      "termino": "ClusterIP",
+      "definicion": "Tipo de Service con una IP interna, que solo se alcanza desde dentro del clúster."
+    },
+    {
+      "termino": "NodePort",
+      "definicion": "Tipo de Service que abre un puerto fijo en la IP de cada nodo."
+    },
+    {
+      "termino": "kube-dns",
+      "definicion": "Servidor DNS del clúster que usan por defecto los clústeres Standard."
+    },
+    {
+      "termino": "Cloud DNS",
+      "definicion": "Servicio de Google Cloud que administra nombres y registros DNS."
+    },
+    {
+      "termino": "registro A",
+      "definicion": "Registro DNS que enlaza un nombre con una dirección IP."
+    },
+    {
+      "termino": "variable de entorno / variables de entorno",
+      "definicion": "Valor con nombre que un programa lee al arrancar."
+    },
+    {
+      "termino": "Dataplane V2",
+      "definicion": "Capa de red de GKE que reparte el tráfico de los Services entre los Pods."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c03-service-types",
+      "subtema": "Tipos de Service",
+      "titular": "Un [[Service]] se expone como ClusterIP, NodePort o LoadBalancer",
+      "tarjetas": [
+        {
+          "etiqueta": "Interno",
+          "titulo": "ClusterIP",
+          "detalle": "Solo dentro del clúster. Es el tipo por defecto.",
+          "icono": "lan",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Por nodo",
+          "titulo": "NodePort",
+          "detalle": "Un puerto fijo, de 30000 a 32767, en cada nodo.",
+          "icono": "cell_tower",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Público",
+          "titulo": "LoadBalancer",
+          "detalle": "Un balanceador externo con IP pública.",
+          "icono": "public",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Aparte",
+          "titulo": "Ingress",
+          "detalle": "Rutas HTTP desde fuera. Va en el capítulo 5.",
+          "icono": "alt_route",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "ExternalName apunta a otro nombre y headless no usa IP."
+      },
+      "notas": "ESCENARIO: el Service es el número de teléfono fijo del club. ClusterIP es una extensión interna, solo se marca desde dentro. NodePort es esa extensión marcada desde la oficina de cada cancha, o sea cada nodo. LoadBalancer es la línea pública con una recepcionista. Clic en cada tarjeta. Los tres se apilan: un NodePort crea también una IP interna y un LoadBalancer abre un NodePort. Ingress no es un tipo de Service: es otra pieza para HTTP. DICCIONARIO: ClusterIP expone el Service en una IP interna y es el valor por defecto. NodePort expone el Service en un puerto estático de la IP de cada nodo y también crea una IP de clúster. El rango por defecto es 30000 a 32767. LoadBalancer expone el Service con un balanceador externo y, en GKE, los Services externos usan balanceadores de red de paso regionales. ExternalName mapea el Service al contenido del campo externalName y no hace ningún proxy. Un Service headless se crea con clusterIP None. La página de GKE cuenta cinco tipos al incluir headless, y el laboratorio dice tres, pero Kubernetes tiene cuatro valores de type. Ingress expone rutas HTTP y HTTPS de fuera hacia Services y el proyecto recomienda Gateway, que se ve en el capítulo 5. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/, https://docs.cloud.google.com/kubernetes-engine/docs/how-to/exposing-apps y https://kubernetes.io/docs/concepts/services-networking/ingress/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-service-type",
+      "titular": "Antes del clic: un Service ClusterIP, ¿desde dónde lo alcanzas?",
+      "consigna": "Piensa en una extensión interna",
+      "opciones": [
+        {
+          "texto": "Solo desde dentro del clúster",
+          "correcta": true
+        },
+        {
+          "texto": "Desde cualquier lugar de internet",
+          "motivo": "Ese acceso necesita LoadBalancer, no ClusterIP."
+        },
+        {
+          "texto": "Desde la IP de cada nodo",
+          "motivo": "Eso lo da NodePort con su puerto fijo."
+        }
+      ],
+      "explicacion": "ClusterIP expone el Service solo en una IP interna del clúster.",
+      "notas": "ESCENARIO: responde en voz alta. La extensión interna del club solo suena desde dentro. DICCIONARIO: ClusterIP hace que el Service solo se alcance desde dentro del clúster y es el tipo por defecto si no pones type. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-endpointslices",
+      "subtema": "La lista de quién atiende",
+      "titular": "Un [[EndpointSlice]] es la lista de Pods que atienden detrás de un Service",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Cada EndpointSlice guarda hasta 100 direcciones. No son los endpoints del plano de control.",
+          "nodos": [
+            {
+              "texto": "Service",
+              "icono": "lan",
+              "color": "blue",
+              "nota": "Tiene un selector de etiquetas."
+            },
+            {
+              "texto": "EndpointSlice",
+              "icono": "list_alt",
+              "color": "green",
+              "nota": "La lista de IP que atienden hoy."
+            },
+            {
+              "texto": "Pods listos",
+              "icono": "deployed_code",
+              "color": "yellow",
+              "nota": "Cumplen el selector y están listos."
+            }
+          ]
+        }
+      },
+      "hallazgo": "un Pod que deja de estar listo sale de la lista y deja de recibir tráfico.",
+      "notas": "ESCENARIO: es la lista de la centralita con quién contesta hoy. Cuando un jugador sale del campo, su nombre sale de la lista, y cuando entra uno nuevo se añade. Clic en cada paso. Kubernetes crea y actualiza la lista solo, para cada Service con selector. La palabra endpoint aparece también en el plano de control, pero son cosas sin relación: aquí es la dirección de un Pod detrás de un Service. DICCIONARIO: EndpointSlices siguen las IP de los destinos de un Service. El plano de control los crea para cada Service con selector, con referencias a los Pods que coinciden, y mantiene hasta 100 endpoints por EndpointSlice. Llevan la etiqueta kubernetes.io/service-name para encontrarlos. El controlador actualiza la lista de continuo. La API Endpoints está obsoleta desde Kubernetes 1.33 y reemplazada por EndpointSlice. Si una sonda de preparación falla, el controlador quita la IP del Pod de las listas de los Services que lo incluyen. Sin selector no se crean automáticamente. Si la columna ENDPOINTS de kubectl get endpointslices queda sin direcciones, revisa que el selector coincida con las etiquetas de los Pods. Documentación: https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/ y https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-probes-firstlook",
+      "subtema": "Un primer vistazo a las sondas",
+      "titular": "Dos [[sondas]] vigilan al Pod: una decide el tráfico y otra el reinicio",
+      "tarjetas": [
+        {
+          "etiqueta": "Listo",
+          "titulo": "Preparación",
+          "detalle": "Decide si el Pod entra en la lista del Service.",
+          "icono": "task_alt",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Vivo",
+          "titulo": "Vida",
+          "detalle": "Decide cuándo se reinicia el contenedor.",
+          "icono": "monitor_heart",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Después",
+          "titulo": "Capítulo 5",
+          "detalle": "Ahí verás cómo se configuran.",
+          "icono": "school",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Una sonda de preparación que falla quita al Pod de la lista, no lo apaga."
+      },
+      "notas": "ESCENARIO: un suplente espera en la banda hasta que el árbitro revisa su equipo: es la sonda de preparación, y mientras no pase, no recibe pases. El médico comprueba que el jugador esté consciente y, si no, lo cambia: es la sonda de vida. Clic en cada tarjeta. En el laboratorio de hoy los manifiestos no traen sondas, así que esto es solo un primer vistazo. En Cloud Run viste sondas parecidas en {lamina:05-cloud-run:c01-startup-probes}. DICCIONARIO: una sonda es un diagnóstico periódico sobre un contenedor. Las de vida determinan cuándo reiniciar el contenedor. Las de preparación determinan cuándo está listo para recibir tráfico. Si la de preparación falla, el controlador de EndpointSlice quita la IP del Pod de las listas de todos los Services que lo incluyen. La versión actual del laboratorio no trae sondas en ningún manifiesto, aunque su texto aún habla de ellas. Los campos y tiempos se ven en el capítulo 5. Documentación: https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-service-dns",
+      "subtema": "Llamar por nombre",
+      "titular": "El frontend llama a otros Services por su nombre [[DNS]] del clúster",
+      "archivo": "nginx/frontend.conf",
+      "lineas": [
+        "upstream fortune {",
+        "    server fortune.default.svc.cluster.local;",
+        "}",
+        "upstream auth {",
+        "    server auth.default.svc.cluster.local;",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "Nombre del Service",
+          "detalle": "fortune, el espacio de nombres default y el dominio del clúster."
+        },
+        {
+          "desde": 5,
+          "hasta": 5,
+          "titulo": "Otro Service",
+          "detalle": "auth se escribe igual: nombre, default y dominio."
+        },
+        {
+          "desde": 1,
+          "hasta": 6,
+          "titulo": "Sin ninguna IP",
+          "detalle": "El DNS la traduce a la IP del Service."
+        }
+      ],
+      "notas": "ESCENARIO: es la agenda del club: no marcas el número de la persona, marcas su nombre. Aquí nginx, el frontend, llama a fortune y a auth por nombre. Clic 1: el nombre completo, que va de menor a mayor: Service, espacio de nombres default y svc.cluster.local. Clic 2: el otro Service. Clic 3: no hay IP en el archivo, y no importa cuántas réplicas haya ni qué IP tengan. Dentro del mismo espacio de nombres basta el nombre corto. DICCIONARIO: cuando creas un Service, Kubernetes crea un nombre DNS que los clientes internos usan para llamarlo, con la forma servicio.espacio.svc.cluster.local. Los Pods del mismo espacio encuentran el Service con solo su nombre. Los de otros espacios deben escribir servicio.espacio. Los nombres se resuelven a la IP de clúster del Service. Archivo del laboratorio GSP021, con las dos líneas de upstream que usa el frontend. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-dns",
+      "titular": "Antes del clic: ¿cómo llama el frontend al Service [[auth]] del mismo espacio?",
+      "consigna": "Piensa en qué cambia y qué no",
+      "opciones": [
+        {
+          "texto": "Con la IP de uno de sus Pods",
+          "motivo": "Las IP de los Pods cambian con cada reemplazo."
+        },
+        {
+          "texto": "Con la IP de un nodo y un NodePort",
+          "motivo": "Para llamadas internas el nombre basta."
+        },
+        {
+          "texto": "Con el nombre del Service, auth",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El DNS del clúster traduce el nombre del Service a su IP.",
+      "notas": "ESCENARIO: responde en voz alta. Es el corazón de la pregunta del banco sobre cómo un cliente obtiene la IP de un Service. DICCIONARIO: los Pods del mismo espacio de nombres encuentran el Service con una búsqueda por su nombre, y el nombre se resuelve a la IP de clúster del Service. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-dns-provider",
+      "subtema": "Quién responde al DNS",
+      "titular": "El DNS del clúster lo da [[kube-dns]] en Standard y [[Cloud DNS]] en Autopilot",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Standard",
+              "color": "blue",
+              "icono": "tune",
+              "nodos": [
+                {
+                  "icono": "dns",
+                  "texto": "kube-dns es el proveedor por defecto"
+                },
+                {
+                  "icono": "autorenew",
+                  "texto": "Crea los nombres de los Services"
+                }
+              ],
+              "ejemplo": "No escribes ningún registro"
+            },
+            {
+              "etiqueta": "Autopilot",
+              "color": "green",
+              "icono": "auto_awesome",
+              "nodos": [
+                {
+                  "icono": "cloud",
+                  "texto": "Cloud DNS con ámbito de clúster"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Los registros solo se ven dentro del clúster"
+                }
+              ],
+              "ejemplo": "Cloud DNS gestiona los registros"
+            }
+          ]
+        }
+      },
+      "hallazgo": "en los dos modos usas el nombre del Service y nadie crea registros a mano.",
+      "notas": "ESCENARIO: es la misma agenda de contactos con dos secretarias distintas. En Standard la lleva kube-dns, en Autopilot la lleva Cloud DNS. Tú marcas igual: el nombre del Service. Clic en cada panel. Una trampa del examen: pensar que hay que crear un registro A en Cloud DNS. No hace falta, los registros los administra el sistema. DICCIONARIO: kube-dns es el proveedor de DNS por defecto en los clústeres Standard. Los clústeres Autopilot nuevos, en las versiones 1.25.9-gke.400, 1.26.4-gke.500 o posteriores, usan por defecto Cloud DNS con ámbito de clúster. Cloud DNS administra automáticamente los registros de los Services y por defecto solo son accesibles dentro del clúster. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-discovery y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cloud-dns"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c03-dns-myths",
+      "subtema": "Ideas sobre llamar a un Service",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres ideas sobre cómo un cliente encuentra un Service",
+      "frases": [
+        {
+          "frase": "Creas a mano un registro A en Cloud DNS.",
+          "veredicto": "mito",
+          "motivo": "Cloud DNS administra los registros solo.",
+          "icono": "edit_note"
+        },
+        {
+          "frase": "El cliente usa el nombre del Service.",
+          "veredicto": "realidad",
+          "motivo": "El DNS lo traduce a la IP.",
+          "icono": "link"
+        },
+        {
+          "frase": "Las variables de entorno sirven con un Service posterior.",
+          "veredicto": "mito",
+          "motivo": "El Service debe existir antes del Pod.",
+          "icono": "data_object"
+        }
+      ],
+      "notas": "ESCENARIO: antes de cada clic, pide mito o realidad. Son las opciones de una pregunta clásica del examen: el cliente solo necesita el nombre del Service. Las variables de entorno existen, pero solo para los Pods que nacen después del Service, así que no son la forma uniforme de llamar. Y la lista de Pods, el EndpointSlice, no es un nombre que se resuelva: el DNS resuelve el Service. DICCIONARIO: el kubelet añade variables de entorno {SVCNAME}_SERVICE_HOST y {SVCNAME}_SERVICE_PORT por cada Service activo, pero debes crear el Service antes de que existan los Pods cliente. Kubernetes recomienda casi siempre configurar un servicio DNS mediante un complemento. Cloud DNS administra los registros de los Services. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/ y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cloud-dns"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-nodeport-firewall",
+      "subtema": "NodePort desde fuera",
+      "titular": "Un NodePort necesita su propia regla de [[firewall]] para entrar desde internet",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud compute firewall-rules create allow-fortune-nodeport \\",
+            "    --allow tcp:31000"
+          ],
+          "titulo": "Abrir el puerto",
+          "detalle": "Sin más datos, queda abierto a todo internet y a toda la red default."
+        },
+        {
+          "comando": "kubectl get nodes --output wide",
+          "titulo": "Buscar la IP",
+          "detalle": "Copia la IP externa de un nodo."
+        },
+        {
+          "comando": "curl -k https://EXTERNAL_IP:31000",
+          "titulo": "Probar",
+          "detalle": "Responde si hay Pods detrás del Service."
+        },
+        {
+          "comando": "gcloud compute firewall-rules delete allow-fortune-nodeport",
+          "titulo": "Cerrar",
+          "detalle": "Borra la regla al terminar."
+        }
+      ],
+      "notas": "ESCENARIO: es abrir un hueco numerado en el alambrado de cada cancha para el puerto 31000: pasa cualquiera salvo que limites quién. Clic 1: la regla. Clic 2: la IP de un nodo. Clic 3: la prueba. Clic 4: tapar el hueco, que el laboratorio nunca cierra. Si los nodos son privados, no tienen IP externa y esta prueba no sirve desde internet. Los Autopilot son públicos por defecto. DICCIONARIO: GKE crea reglas solas para el clúster, los Services LoadBalancer y el Ingress, pero la página no lista ninguna para un NodePort, así que la regla hace falta. Con gcloud compute firewall-rules create y solo --allow, la regla usa la red default, el origen 0.0.0.0/0 y todas las instancias de la red. La documentación actual busca la IP con kubectl get nodes --output wide. Versión del curso: gcloud compute instances list. El curl con -k acepta el certificado de prueba. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/exposing-apps, https://docs.cloud.google.com/kubernetes-engine/docs/concepts/firewall-rules y https://docs.cloud.google.com/sdk/gcloud/reference/compute/firewall-rules/create"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-nodeport-causes",
+      "subtema": "Cuando el NodePort no responde",
+      "titular": "Si el [[NodePort]] no responde, revisa el firewall y las etiquetas",
+      "arbol": {
+        "pregunta": "¿Existe una regla de firewall para el puerto 31000?",
+        "etiqueta_si": "Sí",
+        "etiqueta_no": "No",
+        "no": {
+          "respuesta": "Crea la regla",
+          "detalle": "gcloud compute firewall-rules create.",
+          "icono": "shield"
+        },
+        "si": {
+          "pregunta": "¿El EndpointSlice del Service lista algún Pod?",
+          "etiqueta_si": "Sí",
+          "etiqueta_no": "No",
+          "no": {
+            "respuesta": "Etiqueta los Pods",
+            "detalle": "Que cumplan todo el selector.",
+            "icono": "label"
+          },
+          "si": {
+            "respuesta": "Revisa el nodo",
+            "detalle": "Debe tener IP externa.",
+            "icono": "router"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es el curl que se queda esperando en el laboratorio, con dos causas posibles y las dos se arreglan. Clic 1: sin regla de firewall, el puerto nunca abre desde fuera. Clic 2: con regla pero sin Pods en la lista, el Service no tiene a quién enviar, y se arregla etiquetando como en {lamina:c03-selector-after}. Clic 3: con las dos cosas bien, mira si el nodo tiene IP externa. DICCIONARIO: el laboratorio obliga a ver esos dos fallos en orden: primero crea la regla del puerto 31000 y luego etiqueta el Pod secure-fortune. La lista del Service se comprueba con kubectl get endpointslices, no con la API Endpoints obsoleta. Los nodos privados no tienen IP externa. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/exposing-apps y https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-traffic-path",
+      "subtema": "El camino de una petición",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Una petición cruza balanceador, nodo y Pod, y [[Dataplane V2]] reparte",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Es el balanceador de red de paso del laboratorio anterior",
+          "nodos": [
+            {
+              "texto": "Cliente",
+              "icono": "person",
+              "color": "blue",
+              "nota": "Llama a la IP pública."
+            },
+            {
+              "texto": "Balanceador",
+              "icono": "public",
+              "color": "green",
+              "nota": "De red, regional y de paso."
+            },
+            {
+              "texto": "Nodo",
+              "icono": "memory",
+              "color": "yellow",
+              "nota": "Recibe el tráfico del balanceador."
+            },
+            {
+              "texto": "Pod",
+              "icono": "deployed_code",
+              "color": "red",
+              "nota": "Dataplane V2 implementa el Service."
+            }
+          ]
+        }
+      },
+      "hallazgo": "en Autopilot, Dataplane V2 viene activado y es quien implementa los Services.",
+      "notas": "ESCENARIO: es el camino del hincha: llama a la línea pública, la recepcionista lo pasa a una cancha y ahí lo lleva a un jugador. Clic en cada paso. El balanceador es el de la lámina {lamina:c02-lab-expose}. No necesitas saberlo para el laboratorio, pero ayuda a entender por qué el Service reparte entre Pods aunque los Pods cambien. DICCIONARIO: los Services LoadBalancer externos de GKE se implementan con balanceadores de red de paso regionales. GKE Dataplane V2 está activado por defecto en los clústeres Autopilot nuevos, usa Cilium en lugar de kube-proxy para implementar los Services de Kubernetes y se basa en eBPF. En la documentación genérica de GKE, parte de la abstracción se implementa en reglas iptables de los nodos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2"
+    }
+  ]
+}

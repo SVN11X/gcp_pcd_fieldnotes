@@ -1,0 +1,268 @@
+{
+  "titulo": "Etiquetas y selectores",
+  "icono": "label",
+  "pasada": 1,
+  "meta": "entender cómo Kubernetes elige Pods sin conocer sus nombres",
+  "notas": "BLOQUE 4: los Pods nacen y mueren con nombres que cambian, así que nadie puede llamarlos por nombre. Kubernetes los encuentra por etiquetas. Aquí ves cómo se escriben, cómo un selector las usa, qué trampas tiene y haces la tarea de etiquetas del laboratorio.",
+  "terminos": [
+    {
+      "termino": "etiqueta / etiquetas",
+      "definicion": "Par clave y valor, como app: auth, que pones a un objeto para agruparlo."
+    },
+    {
+      "termino": "selector / selectores",
+      "definicion": "Regla que elige los objetos cuyas etiquetas cumplen todos sus requisitos."
+    },
+    {
+      "termino": "anotación / anotaciones",
+      "definicion": "Dato libre de un objeto que no sirve para elegirlo ni agruparlo."
+    },
+    {
+      "termino": "EndpointSlice",
+      "definicion": "Lista de las IP de los Pods que hay detrás de un Service. No tiene relación con los endpoints del plano de control."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c03-labels-rules",
+      "subtema": "Cómo se escribe una etiqueta",
+      "titular": "Una [[etiqueta]] es un par clave y valor, como un peto con texto",
+      "tarjetas": [
+        {
+          "etiqueta": "Formato",
+          "titulo": "clave: valor",
+          "detalle": "Por ejemplo club: halcones.",
+          "icono": "label",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Varias",
+          "titulo": "Un objeto, muchas",
+          "detalle": "Cada clave aparece una vez por objeto.",
+          "icono": "layers",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Compartida",
+          "titulo": "No son únicas",
+          "detalle": "Muchos Pods pueden llevar la misma.",
+          "icono": "groups",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Límite",
+          "titulo": "Hasta 63 caracteres",
+          "detalle": "Vale para el nombre de la clave y para el valor.",
+          "icono": "rule",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Lo que no identifica va en una anotación, no en una etiqueta."
+      },
+      "notas": "ESCENARIO: son los petos de entrenamiento con un texto escrito: un jugador puede llevar varios petos y muchos jugadores comparten el mismo. Clic en cada tarjeta. Las etiquetas se pueden agregar al crear el objeto o después. Lo que no sirve para agrupar, como el teléfono del delegado, va en una anotación. DICCIONARIO: las etiquetas son pares clave y valor adjuntos a objetos como los Pods. Se pueden añadir al crear y modificar en cualquier momento. Cada clave debe ser única por objeto y las etiquetas no dan unicidad. El nombre de la clave tiene hasta 63 caracteres, empieza y termina con alfanumérico y admite guiones, guiones bajos y puntos. La clave puede llevar un prefijo DNS separado por una barra, de hasta 253 caracteres, y los prefijos kubernetes.io y k8s.io están reservados. El valor tiene hasta 63 caracteres y puede estar vacío. La información que no identifica se anota con annotations. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/"
+    },
+    {
+      "tipo": "selector_etiquetas",
+      "id": "c03-selector-lab",
+      "subtema": "Un selector sin Pods",
+      "titular": "Un Service busca Pods por [[etiquetas]] y no por nombre",
+      "pods": [
+        {
+          "nombre": "fortune-app",
+          "etiquetas": {
+            "app": "fortune-app"
+          }
+        },
+        {
+          "nombre": "secure-fortune",
+          "etiquetas": {
+            "app": "fortune-app"
+          }
+        },
+        {
+          "nombre": "auth",
+          "etiquetas": {
+            "app": "auth"
+          }
+        }
+      ],
+      "selectores": [
+        {
+          "servicio": "fortune-app",
+          "selector": {
+            "app": "fortune-app",
+            "secure": "enabled"
+          },
+          "explicacion": "Ningún Pod trae secure: enabled, así que no hay a quién enviar.",
+          "sin_coincidencias": true
+        }
+      ],
+      "concepto_clave": "Un Pod debe tener todas las etiquetas del selector para ser miembro.",
+      "notas": "ESCENARIO: es el entrenador que grita: peto amarillo Y sub 17 al centro. Si nadie lleva los dos petos, nadie sale. Pasa en el laboratorio: creas el Service con dos requisitos y ningún Pod los cumple, así que la prueba con curl se queda esperando. Haz clic: el selector no enciende ningún Pod. Lo arreglas en la lámina {lamina:c03-selector-after}. DICCIONARIO: GKE dice que un Service identifica a sus Pods con un selector y que, para ser miembro, el Pod debe tener todas las etiquetas del selector. En el laboratorio, el Service fortune-app usa app fortune-app y secure enabled, y el Pod secure-fortune todavía no tiene la segunda. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service y https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/"
+    },
+    {
+      "tipo": "selector_etiquetas",
+      "id": "c03-selector-after",
+      "subtema": "Etiquetar y volver a elegir",
+      "titular": "Con la etiqueta [[secure]] el Service enciende solo al Pod seguro",
+      "pods": [
+        {
+          "nombre": "fortune-app",
+          "etiquetas": {
+            "app": "fortune-app"
+          }
+        },
+        {
+          "nombre": "secure-fortune",
+          "etiquetas": {
+            "app": "fortune-app",
+            "secure": "enabled"
+          }
+        },
+        {
+          "nombre": "auth",
+          "etiquetas": {
+            "app": "auth"
+          }
+        }
+      ],
+      "selectores": [
+        {
+          "servicio": "fortune-app",
+          "selector": {
+            "app": "fortune-app",
+            "secure": "enabled"
+          },
+          "explicacion": "Solo secure-fortune trae las dos etiquetas."
+        },
+        {
+          "servicio": "solo-app",
+          "selector": {
+            "app": "fortune-app"
+          },
+          "explicacion": "Con una sola etiqueta entran los dos Pods, uno no escucha el 443."
+        }
+      ],
+      "concepto_clave": "Un Service no mira quién creó el Pod, solo sus etiquetas.",
+      "notas": "ESCENARIO: ahora el jugador secure-fortune se pone el segundo peto con kubectl label. Clic 1: el selector del laboratorio enciende un solo Pod y el curl responde. Clic 2: la trampa. Si el selector fuera solo app fortune-app, entrarían dos Pods, y el que no tiene nginx no escucha en el 443, así que algunas peticiones fallarían. El Service solo mira etiquetas, no quién creó el Pod. DICCIONARIO: los dos Pods del laboratorio, fortune-app y secure-fortune, llevan app fortune-app, así que el selector de una sola etiqueta elige ambos. El nombre solo-app del segundo Service es un ejemplo de este curso, no del laboratorio. Los Pods de un Deployment y un Pod suelto con las mismas etiquetas caen bajo el mismo Service. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-selector-kinds",
+      "subtema": "Tipos de selector",
+      "titular": "Un selector compara por [[igualdad]] o por conjuntos, siempre unido con Y",
+      "tarjetas": [
+        {
+          "etiqueta": "Igualdad",
+          "titulo": "= == !=",
+          "detalle": "club=halcones o club!=halcones. Los Services solo usan esta forma.",
+          "icono": "compare_arrows",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Conjunto",
+          "titulo": "in notin exists",
+          "detalle": "club in (halcones, leones). Los Deployments también la admiten.",
+          "icono": "call_split",
+          "color": "green"
+        },
+        {
+          "etiqueta": "En el manifiesto",
+          "titulo": "matchLabels",
+          "detalle": "matchLabels son pares clave y valor. matchExpressions usa In, NotIn, Exists.",
+          "icono": "description",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Todos los requisitos se unen con Y. No existe el operador O."
+      },
+      "notas": "ESCENARIO: el entrenador puede decir sub 17 y amarillo, o decir quiero a los sub 15 o sub 17. Esa segunda forma es por conjuntos. Clic en cada tarjeta. Los Services solo entienden la primera. El nodeSelector que viste en {lamina:c02-arm-spot} es la misma idea de igualdad, aplicada a las etiquetas de los nodos. DICCIONARIO: operadores por igualdad: =, == y !=. Operadores por conjuntos: in, notin y exists. La coma entre requisitos actúa como un Y lógico y no hay operador O. Para Services y ReplicationControllers solo se admiten selectores por igualdad. Job, Deployment, ReplicaSet y DaemonSet admiten además conjuntos. En el manifiesto, matchLabels es un mapa de pares clave y valor y equivale a un elemento de matchExpressions con operador In. Los operadores válidos son In, NotIn, Exists y DoesNotExist, y todos los requisitos se combinan con Y. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-or",
+      "titular": "Antes del clic: ¿puede un selector pedir [[club=halcones]] o [[categoria=sub17]]?",
+      "consigna": "Dos claves distintas en un mismo selector",
+      "opciones": [
+        {
+          "texto": "Sí, con el operador ||",
+          "motivo": "Los selectores no tienen un operador O."
+        },
+        {
+          "texto": "Sí, separando con una coma",
+          "motivo": "La coma funciona como Y, no como O."
+        },
+        {
+          "texto": "No, solo existe Y entre requisitos",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Los requisitos de un selector se unen siempre con Y.",
+      "notas": "ESCENARIO: responde en voz alta. Para sacar a los jugadores de dos clubes, pide los de uno y luego los del otro con dos consultas. Una sola consulta no mezcla claves con O. DICCIONARIO: la documentación advierte que ni en las condiciones por igualdad ni en las de conjuntos hay un operador O lógico. Con una sola clave, in sí cubre varios valores. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c03-selector-traps",
+      "subtema": "Trampas de los selectores",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres afirmaciones sobre selectores en LigaBarrio, ¿cuáles se sostienen?",
+      "frases": [
+        {
+          "frase": "club!=halcones trae solo Pods de otros clubes.",
+          "veredicto": "mito",
+          "motivo": "Trae también los Pods sin la clave club.",
+          "icono": "filter_alt"
+        },
+        {
+          "frase": "La coma entre dos requisitos significa Y.",
+          "veredicto": "realidad",
+          "motivo": "El Pod debe cumplir los dos.",
+          "icono": "rule"
+        },
+        {
+          "frase": "Un Service puede usar club in (halcones, leones).",
+          "veredicto": "mito",
+          "motivo": "Un Service solo admite igualdad.",
+          "icono": "call_split"
+        }
+      ],
+      "notas": "ESCENARIO: antes del clic de cada frase, pide que digan mito o realidad. La primera es la trampa clásica: el Pod sin etiqueta también cumple con distinto de. Úsala si alguna vez un selector trae más Pods de los que esperabas. DICCIONARIO: kubectl get con la bandera -l acepta =, ==, !=, in y notin. La documentación dice que tier != frontend selecciona los recursos con la clave tier y valor distinto de frontend y también los recursos sin la clave tier. Para Services solo valen los selectores por igualdad. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab-labels",
+      "subtema": "Etiquetar con kubectl",
+      "titular": "Cuatro comandos consultan, cambian y comprueban las [[etiquetas]]",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "kubectl get pods -l \"app=fortune-app\"",
+          "titulo": "Filtrar por una",
+          "detalle": "Trae los dos Pods con app fortune-app."
+        },
+        {
+          "comando": "kubectl get pods -l \"app=fortune-app,secure=enabled\"",
+          "titulo": "Filtrar por dos",
+          "detalle": "No trae ninguno hasta etiquetar."
+        },
+        {
+          "comando": "kubectl label pods secure-fortune secure=enabled",
+          "titulo": "Poner la etiqueta",
+          "detalle": "Añade secure: enabled al Pod."
+        },
+        {
+          "comando": "kubectl get endpointslices -l kubernetes.io/service-name=fortune-app",
+          "titulo": "Revisar el Service",
+          "detalle": "El Pod ya figura en su lista."
+        }
+      ],
+      "notas": "ESCENARIO: es probar el peto antes de gritar la orden. Clic 1 y 2: el laboratorio filtra con la bandera -l, que usa el mismo selector que un Service. Clic 3: kubectl label pone la etiqueta. Clic 4: el EndpointSlice del Service, la lista de quién atiende, ya muestra al Pod. Con --show-labels ves todas las etiquetas de un Pod, y con --overwrite cambias una que ya existe. La lista se explica en la lámina {lamina:c03-endpointslices}. DICCIONARIO: en kubectl get, -l o --selector admite =, ==, !=, in y notin, y los objetos deben cumplir todas las restricciones. --show-labels muestra las etiquetas como última columna. kubectl label con --overwrite cambia una etiqueta existente, y sin él falla. Para quitar una se escribe kubectl label pods foo bar-. Versión del curso: el laboratorio comprueba con kubectl describe services fortune-app y busca Endpoints, pero la API Endpoints está obsoleta desde Kubernetes 1.33 y hoy se revisa con EndpointSlice. Documentación: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/, https://kubernetes.io/docs/reference/kubectl/generated/kubectl_label/ y https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/"
+    }
+  ]
+}
