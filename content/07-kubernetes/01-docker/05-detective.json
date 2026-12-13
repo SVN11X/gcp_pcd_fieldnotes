@@ -1,0 +1,270 @@
+{
+  "titulo": "Detective",
+  "icono": "troubleshoot",
+  "pasada": 1,
+  "meta": "ir de un síntoma a su causa con un comando por pista",
+  "notas": "BLOQUE 5: cinco jugadas dudosas revisadas como en el VAR. Cada síntoma tiene pistas, un veredicto y una decisión. Las salidas siguen el formato de la documentación con los nombres del laboratorio.",
+  "terminos": [
+    {
+      "termino": "VAR",
+      "definicion": "Video Assistant Referee, el árbitro que revisa jugadas dudosas en video."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-detective-intro",
+      "subtema": "El método del VAR",
+      "pasada": 1,
+      "titular": "Un síntoma se resuelve en [[cuatro pasos]] como una revisión del VAR",
+      "visual": {
+        "icono": "troubleshoot",
+        "color": "azul"
+      },
+      "pasos": [
+        {
+          "titulo": "Jugada dudosa",
+          "detalle": "El síntoma: algo no funciona.",
+          "icono": "help"
+        },
+        {
+          "titulo": "Ángulos de cámara",
+          "detalle": "Las pistas: un comando cada una.",
+          "icono": "search"
+        },
+        {
+          "titulo": "Veredicto",
+          "detalle": "La causa real del problema.",
+          "icono": "gavel"
+        },
+        {
+          "titulo": "Decisión",
+          "detalle": "El arreglo que se aplica.",
+          "icono": "check_circle"
+        }
+      ],
+      "hallazgo": "no adivines: lee las pistas antes de decidir.",
+      "notas": "ESCENARIO: cuando el árbitro duda de una jugada, mira varios ángulos antes de decidir. Haz lo mismo con Docker: un síntoma, pistas con un comando cada una, el veredicto y la decisión. En cada lámina siguiente intenta decir la causa antes de ver el veredicto. DICCIONARIO: estas láminas usan comandos y mensajes de la documentación oficial de Docker, con los nombres del laboratorio. Documentación: https://docs.docker.com/reference/cli/docker/container/ls/"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c01-det-port",
+      "subtema": "Síntoma 1",
+      "pasada": 1,
+      "titular": "El contenedor está Up, pero [[curl]] no recibe respuesta",
+      "sintoma": {
+        "titulo": "curl http://localhost:4000 falla y docker ps dice Up.",
+        "evidencia": "curl no conecta al puerto 4000"
+      },
+      "pistas": [
+        {
+          "comando": "docker ps",
+          "salida": [
+            "Up 4 seconds 80/tcp my-app"
+          ],
+          "lectura": "Está Up, pero sin flecha en el puerto: nada publicado."
+        },
+        {
+          "comando": "grep EXPOSE Dockerfile",
+          "salida": [
+            "EXPOSE 80"
+          ],
+          "lectura": "EXPOSE solo anota el puerto 80."
+        }
+      ],
+      "causa": "Corriste sin -p. EXPOSE no abre nada y el daemon bloquea lo no publicado.",
+      "solucion": "docker rm -f my-app && docker run -d -p 4000:80 --name my-app node-app:0.1",
+      "notas": "ESCENARIO: pide que digan la causa antes de las pistas. Clic 1: docker ps muestra 80/tcp sin flecha, o sea sin puerto publicado. Clic 2: el Dockerfile solo tiene EXPOSE. Clic 3: el veredicto y la decisión. DICCIONARIO: la salida de docker ps sigue el formato de la documentación, donde un puerto publicado se ve como 0.0.0.0:32768->80/tcp y uno solo expuesto como 8080/tcp. Con los nombres del laboratorio, no es una captura real. El código de salida de curl para fallo de conexión es 7. Documentación: https://docs.docker.com/reference/cli/docker/container/ls/ y https://docs.docker.com/engine/network/port-publishing/ y https://curl.se/docs/manpage.html"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-exit-codes",
+      "subtema": "Códigos de salida",
+      "pasada": 1,
+      "titular": "[[docker run]] usa cuatro grupos de códigos de salida",
+      "tarjetas": [
+        {
+          "etiqueta": "125",
+          "titulo": "Falla el daemon",
+          "detalle": "El error es de Docker, no de tu programa.",
+          "icono": "engineering",
+          "color": "red"
+        },
+        {
+          "etiqueta": "126",
+          "titulo": "No se puede invocar",
+          "detalle": "El comando existe pero no arranca.",
+          "icono": "error",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "127",
+          "titulo": "No se encuentra",
+          "detalle": "El comando del contenedor no existe.",
+          "icono": "search",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Otro",
+          "titulo": "Es de tu programa",
+          "detalle": "Cualquier otro número es el de la app.",
+          "icono": "deployed_code",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un código de salida distinto de 0 dice qué falló, no solo que falló."
+      },
+      "notas": "ESCENARIO: el código de salida es el resultado del partido que el proceso entrega al terminar. 0 significa que terminó sin errores, como viste en la lámina {lamina:05-cloud-run:c01-level0-exit-zero}. Lo demás avisa un problema. Para verlo usa docker ps -a, que muestra Exited y el número. DICCIONARIO: 125 indica que el error es del daemon de Docker. 126 que el comando contenido no se puede invocar. 127 que no se encuentra. Cualquier otro código es el del comando del contenedor. El mensaje de ejemplo de la documentación es docker: Error response from daemon: Container command foo not found or does not exist, en un formato más antiguo que el actual: enseña el código, no el texto exacto. Documentación: https://docs.docker.com/engine/containers/run/"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c01-det-exit",
+      "subtema": "Síntoma 2",
+      "pasada": 1,
+      "titular": "Con [[-d]] sale un ID, pero docker ps no muestra nada",
+      "sintoma": {
+        "titulo": "docker run -d imprime un ID y docker ps sale vacío.",
+        "evidencia": "El contenedor no sigue corriendo"
+      },
+      "pistas": [
+        {
+          "comando": "docker ps -a",
+          "salida": [
+            "Exited (1) 3 seconds ago my-app"
+          ],
+          "lectura": "Existe, pero terminó con código 1, un error."
+        },
+        {
+          "comando": "docker logs my-app",
+          "salida": [
+            "Error: la app se detuvo al arrancar"
+          ],
+          "lectura": "La bitácora dice qué falló. Aquí es un texto de ejemplo."
+        }
+      ],
+      "causa": "El proceso principal terminó y un contenedor desacoplado sale con él.",
+      "solucion": "Lee la bitácora, corrige la app o el CMD, construye con un tag nuevo y corre otra vez.",
+      "notas": "ESCENARIO: pide la causa antes del veredicto. Clic 1: docker ps -a muestra el contenedor terminado con su código. Clic 2: la bitácora cuenta por qué. Clic 3: veredicto. El proceso principal es lo único que mantiene vivo un contenedor, tema de la lámina {lamina:04-containers:c01-predict-container-stop}. DICCIONARIO: por diseño, los contenedores iniciados con -d salen cuando sale su proceso raíz. Exited es un contenedor que ya no corre. Las dos salidas siguen el formato de la documentación y la segunda es un texto de ejemplo, porque el error real depende de tu app. Con 127 el comando no se encontró. Documentación: https://docs.docker.com/reference/cli/docker/container/run/ y https://docs.docker.com/reference/cli/docker/container/ls/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-exit-127",
+      "subtema": "Un código concreto",
+      "pasada": 1,
+      "titular": "Antes del clic: el comando del contenedor no existe, ¿qué código sale?",
+      "consigna": "Recuerda las cuatro tarjetas",
+      "opciones": [
+        {
+          "texto": "125, falla del daemon",
+          "motivo": "Ese código es un error del daemon, no del comando."
+        },
+        {
+          "texto": "126, no se puede invocar",
+          "motivo": "Ese aparece cuando el comando existe pero no arranca."
+        },
+        {
+          "texto": "127, no se encuentra",
+          "correcta": true
+        }
+      ],
+      "explicacion": "127 indica que el comando del contenedor no se encuentra.",
+      "notas": "ESCENARIO: haz que respondan en voz alta antes del clic. DICCIONARIO: 127 indica que el comando contenido no se puede encontrar. Documentación: https://docs.docker.com/engine/containers/run/"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c01-det-port-taken",
+      "subtema": "Síntoma 3",
+      "pasada": 1,
+      "titular": "El segundo contenedor no arranca porque el [[puerto]] está ocupado",
+      "sintoma": {
+        "titulo": "El segundo docker run termina con un error.",
+        "evidencia": "El contenedor nuevo no queda corriendo"
+      },
+      "pistas": [
+        {
+          "comando": "docker run -d -p 4000:80 node-app:0.2",
+          "salida": [
+            "Bind for 0.0.0.0:4000 failed:",
+            "port is already allocated"
+          ],
+          "lectura": "El puerto 4000 de tu máquina ya está asignado."
+        },
+        {
+          "comando": "docker ps",
+          "salida": [
+            "0.0.0.0:4000->80/tcp my-app"
+          ],
+          "lectura": "my-app ya tiene el 4000."
+        }
+      ],
+      "causa": "Un contenedor en marcha ya tiene el puerto 4000 de tu máquina.",
+      "solucion": "docker run -d -p 8080:80 --name my-app-2 node-app:0.2",
+      "notas": "ESCENARIO: dos hinchas quieren la misma puerta de afuera del estadio y solo cabe uno. Clic 1: el mensaje de error. Clic 2: docker ps muestra quién tiene el 4000. Clic 3: usa otra puerta de afuera, como hace el laboratorio. DICCIONARIO: el mensaje de la documentación es Bind for 0.0.0.0:8080 failed: port is already allocated, aquí con el 4000. Las causas son otra aplicación usando el puerto o un contenedor anterior que no se detuvo bien. La solución es cerrar el otro proceso o usar otro puerto. La fila de docker ps sigue el formato de la documentación. Documentación: https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/topics/ y https://docs.docker.com/reference/cli/docker/container/ls/"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c01-det-push",
+      "subtema": "Síntoma 4",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Un [[docker push]] termina con denied aunque configure-docker ya corrió",
+      "sintoma": {
+        "titulo": "docker push al registro de Google termina con denied.",
+        "evidencia": "configure-docker ya se ejecutó"
+      },
+      "pistas": [
+        {
+          "comando": "gcloud artifacts repositories list",
+          "salida": [
+            "Listed 0 items."
+          ],
+          "lectura": "No existe ningún repositorio: un push no lo crea."
+        },
+        {
+          "comando": "docker images --format \"{{.Repository}}:{{.Tag}}\"",
+          "salida": [
+            "us-central1-docker.pkg.dev/PROJECT_ID/marcador:1.0"
+          ],
+          "lectura": "La ruta no tiene la parte del repositorio."
+        }
+      ],
+      "causa": "Falta el repositorio, la ruta no lo incluye o tu cuenta no tiene el rol Writer.",
+      "solucion": "Crea el repositorio liga, nombra la imagen con las cuatro partes y da el rol Writer.",
+      "notas": "ESCENARIO: es como entregar un acta en el archivo de la liga sin decir en qué carpeta va. El empleado no la acepta. Clic 1: no hay carpeta. Clic 2: la ruta no nombra ninguna. Clic 3: el veredicto reúne las tres causas posibles. La lámina {lamina:04-containers:c01-predict-pkg-dev} del módulo 04 cubre el caso de configure-docker olvidado. DICCIONARIO: un push no crea el repositorio, la creación es una operación aparte. Una ruta como us-west1-docker.pkg.dev/my-project/my-image:v1 es inválida porque falta el repositorio. El texto exacto del mensaje denied solo aparece en foros, por eso no se muestra: di que el push termina con denied. La salida Listed 0 items. es el aviso de gcloud con una lista vacía. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/troubleshoot y https://docs.cloud.google.com/artifact-registry/docs/repositories/create-repos"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c01-det-arch",
+      "subtema": "Síntoma 5",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Un Pod en nodos Arm falla con [[exec format error]]",
+      "sintoma": {
+        "titulo": "Los Pods de LigaBarrio fallan en nodos Arm al arrancar.",
+        "evidencia": "Imagen hecha en una máquina x86"
+      },
+      "pistas": [
+        {
+          "comando": "kubectl logs POD_NAME",
+          "salida": [
+            "exec ./hello-app: exec format error"
+          ],
+          "lectura": "El programa no es para la arquitectura del nodo."
+        },
+        {
+          "comando": "docker buildx imagetools inspect IMAGE",
+          "salida": [
+            "Platform: linux/amd64"
+          ],
+          "lectura": "La imagen trae una sola plataforma."
+        }
+      ],
+      "causa": "La imagen se construyó para otra arquitectura que la del nodo.",
+      "solucion": "Publica una imagen multiarquitectura con docker buildx y --platform.",
+      "notas": "ESCENARIO: son botas de talla juvenil en un jugador adulto: no entran. El nodo Arm es el jugador, la imagen solo amd64 son las botas. Esto ocurre cuando pides nodos Arm, como en {lamina:c02-arm-spot}. DICCIONARIO: el caso documentado es un Pod en un nodo Arm con una imagen no construida para Arm, y el registro muestra exec ./hello-app: exec format error. La solución oficial es usar una imagen compatible con Arm. La segunda salida sigue el formato de la documentación de imagetools. La dirección contraria, imagen Arm en nodos x86, usa el mismo mecanismo, pero ninguna página muestra ese mensaje. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/arm-workloads y https://docs.docker.com/reference/cli/docker/buildx/imagetools/inspect/"
+    }
+  ],
+  "quiz": []
+}
