@@ -1518,7 +1518,15 @@ def check_bank_usage(all_index: list[dict[str, Any]], bank: dict[int, dict[str, 
     return errors
 
 
+def safe_console() -> None:
+    """Escape characters the console code page lacks (cp1252 on Windows has no arrow), so printing a problem never stops the build."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+
+
 def main() -> int:
+    safe_console()
     parser = argparse.ArgumentParser(description="Genera los mazos .pptx de estudio desde content/.")
     parser.add_argument("--deck", help="Carpeta de content/ a generar, por ejemplo 01-foundations. Por defecto todas.")
     parser.add_argument("--chapter", type=int, help="Genera solo este capítulo (para revisar un capítulo rápido).")
