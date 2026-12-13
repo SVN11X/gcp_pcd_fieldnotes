@@ -143,13 +143,13 @@
           "color": "yellow"
         },
         {
-          "pregunta": "¿Qué pasa si falla una sonda de preparación?",
+          "pregunta": "¿Qué pasa si falla una sonda de listo?",
           "respuesta": "El Pod sale de la lista del Service.",
           "icono": "task_alt",
           "color": "red"
         }
       ],
-      "notas": "ESCENARIO: pide que respondan en voz alta antes de cada clic. Son las cuatro ideas que unen los capítulos 1 a 3 en el reto: el script de la lámina {lamina:c04-script}, el command de la lámina {lamina:c04-manifest-tour}, el localhost de la lámina {lamina:c04-pod-two-containers} y la sonda de la lámina {lamina:c04-pred-readiness}. DICCIONARIO: source ejecuta el archivo en el shell actual. command corresponde al ENTRYPOINT y args a CMD. Los contenedores de un Pod comparten IP y puertos. Una sonda de preparación que falla saca al Pod de los EndpointSlices de los Services. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/"
+      "notas": "ESCENARIO: pide que respondan en voz alta antes de cada clic. Son las cuatro ideas que unen los capítulos 1 a 3 en el reto: el script de la lámina {lamina:c04-script}, el command de la lámina {lamina:c04-manifest-tour}, el localhost de la lámina {lamina:c04-pod-two-containers} y la sonda de la lámina {lamina:c04-pred-readiness}. DICCIONARIO: source ejecuta el archivo en el shell actual. command corresponde al ENTRYPOINT y args a CMD. Los contenedores de un Pod comparten IP y puertos. Una sonda de listo que falla saca al Pod de los EndpointSlices de los Services. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/"
     }
   ],
   "quiz": [
@@ -209,20 +209,20 @@
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Only the command from the Deployment, which replaces the ENTRYPOINT of the image.",
+          "texto": "Only the command from the Deployment, which replaces the image ENTRYPOINT.",
           "correcta": true
         },
         {
           "letra": "B",
-          "texto": "Only the ENTRYPOINT, because the image always has priority over the manifest."
+          "texto": "Only the ENTRYPOINT, because the image always has priority over the file."
         },
         {
           "letra": "C",
-          "texto": "Both commands, one after the other, inside the same container."
+          "texto": "Both commands, one after the other, inside the same running container."
         },
         {
           "letra": "D",
-          "texto": "The ENTRYPOINT, with the manifest command added to it as arguments."
+          "texto": "The ENTRYPOINT, with the manifest command added to it as its arguments."
         }
       ],
       "respuesta": [
@@ -317,7 +317,7 @@
       "respuesta": [
         "B"
       ],
-      "explicacion": "1/2 READY significa que un contenedor del Pod no está listo. Si su sonda de preparación falla, el Pod sale de la lista del Service y no recibe tráfico, aunque la IP externa exista (B). Se investiga con kubectl describe pod y kubectl logs con la bandera -c.",
+      "explicacion": "1/2 READY significa que un contenedor del Pod no está listo. Si su sonda de listo falla, el Pod sale de la lista del Service y no recibe tráfico, aunque la IP externa exista (B). Se investiga con kubectl describe pod y kubectl logs con la bandera -c.",
       "descartes": {
         "A": "Las redes autorizadas protegen el acceso al plano de control con kubectl, no el tráfico de un Service hacia los Pods ni la página pública.",
         "C": "El Service ya muestra una IP externa. Pending solo aparece mientras el balanceador se crea, antes de que haya una dirección.",
@@ -327,7 +327,7 @@
         "c04-pred-readiness",
         "c04-no-traffic"
       ],
-      "notas": "ESCENARIO: el suplente está en la banda esperando que el árbitro revise su equipo: está en el club y la tribuna tiene una puerta, pero nadie le pasa el balón. Pide que lean la columna READY antes de leer las opciones. DICCIONARIO: la documentación dice que las sondas de preparación determinan cuándo un contenedor puede recibir tráfico y que, si fallan, el controlador de EndpointSlice quita la IP del Pod de las listas de los Services. El diagnóstico usa kubectl describe pod y kubectl logs POD -c CONTENEDOR. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/ y https://kubernetes.io/docs/reference/kubectl/quick-reference/",
+      "notas": "ESCENARIO: el suplente está en la banda esperando que el árbitro revise su equipo: está en el club y la tribuna tiene una puerta, pero nadie le pasa el balón. Pide que lean la columna READY antes de leer las opciones. DICCIONARIO: la documentación dice que las sondas de listo determinan cuándo un contenedor puede recibir tráfico y que, si fallan, el controlador de EndpointSlice quita la IP del Pod de las listas de los Services. El diagnóstico usa kubectl describe pod y kubectl logs POD -c CONTENEDOR. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/ y https://kubernetes.io/docs/reference/kubectl/quick-reference/",
       "evidencia": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
     }
   ]
