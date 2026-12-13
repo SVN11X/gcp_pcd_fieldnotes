@@ -1,0 +1,91 @@
+{
+  "notas_portadilla": "PORTADILLA: Pods, Services y Deployments. ESCENARIO: en este capítulo dejas de dar órdenes sueltas y escribes manifiestos. Verás cómo es un Pod por dentro, cómo se le habla sin exponerlo, cómo las etiquetas y los selectores unen un Service con sus Pods, qué tipos de Service existen y cómo un Deployment mantiene las réplicas. Haces el laboratorio Orchestrating the Cloud with Kubernetes con los comandos de hoy. El hilo del capítulo sigue siendo LigaBarrio, con el marcador, el login y el frontend. DICCIONARIO: el laboratorio es GSP021 en Google Skills. Documentación: https://kubernetes.io/docs/concepts/workloads/",
+  "terminos": [],
+  "bloques": [
+    "03-pods-services/01-manifests.json",
+    "03-pods-services/02-pods-inside.json",
+    "03-pods-services/03-talk-to-a-pod.json",
+    "03-pods-services/04-labels-selectors.json",
+    "03-pods-services/05-services-traffic.json",
+    "03-pods-services/06-deployments-replicasets.json",
+    "03-pods-services/07-review.json"
+  ],
+  "quiz": [
+    {
+      "numero": 291,
+      "pasada": 2,
+      "titular": "¿Cómo investigas un Pod en CrashLoopBackOff?",
+      "resumen": "Tras desplegar una app de microservicios en GKE, los servicios no se comportan como se espera y un Pod muestra CrashLoopBackOff.",
+      "claves": [
+        "a state of CrashLoopBackOff",
+        "troubleshoot the Pod"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "CrashLoopBackOff indica que el contenedor arranca y se cae una y otra vez, así que la imagen ya bajó. El registro que explica la caída es el de la ejecución anterior: kubectl logs POD_NAME --previous (C). Sin esa bandera, el contenedor actual puede ser tan nuevo que aún no tenga logs.",
+      "descartes": {
+        "A": "kubectl exec no basta cuando el contenedor se cayó o su imagen no trae herramientas de depuración. Los logs de la app se leen con kubectl logs, no entrando a buscar archivos.",
+        "B": "Un rol faltante en el registro provoca ImagePullBackOff, porque la imagen ni se descarga. Aquí la imagen ya bajó y el contenedor arrancó, así que revisar ese rol no explica la caída.",
+        "D": "Sin salida a Google, los nodos sin IP externa no pueden bajar la imagen, y eso da ImagePullBackOff. No explica un contenedor que arranca y se cae una y otra vez."
+      },
+      "referencias": [
+        "c03-backoff",
+        "c03-crash-commands"
+      ],
+      "notas": "ESCENARIO: es el jugador que entra, se cae y vuelve a entrar. Pide que digan primero si la imagen bajó o no. Si el estado es CrashLoopBackOff, ya bajó. DICCIONARIO: la opción C del enunciado no escribe la bandera, pero habla de los logs de ejecuciones previas, que se leen con --previous o -p. Sin la bandera, kubectl logs muestra el contenedor actual. La documentación de GKE recomienda kubectl logs POD_NAME --previous. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/crashloopbackoff-events",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/crashloopbackoff-events"
+    },
+    {
+      "numero": 14,
+      "pasada": 1,
+      "titular": "¿Cómo obtienen los clientes la IP de un servicio en GKE?",
+      "resumen": "Una API de redimensionar imágenes corre en GKE, sus clientes están en el mismo clúster y deben obtener la IP del servicio.",
+      "claves": [
+        "within the same GKE cluster",
+        "get the IP address of the service"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un Service recibe una IP de clúster y un nombre DNS que Kubernetes crea solo. Los clientes del mismo clúster ponen el nombre del Service en la URL y el DNS lo traduce a la IP (B). Nadie crea registros A a mano, porque el DNS del clúster los administra.",
+      "descartes": {
+        "A": "Los registros de un Service los crea y administra el DNS del clúster, con kube-dns en Standard y Cloud DNS en Autopilot. El cliente usa el nombre del Service, no el de un registro A.",
+        "C": "Endpoints es la lista de Pods, hoy reemplazada por EndpointSlice, no un nombre que usen los clientes. Las variables de entorno solo existen si el Service ya estaba creado antes del Pod.",
+        "D": "Un Endpoint solo lista las IP de los Pods detrás de un Service. Cloud DNS resuelve el nombre del Service, no el de su lista de Pods."
+      },
+      "referencias": [
+        "c03-service-dns",
+        "c03-dns-myths"
+      ],
+      "notas": "ESCENARIO: es la agenda del club. Los clientes marcan el nombre del Service y el DNS los conecta. Pide que descarten primero las dos opciones con Endpoint. DICCIONARIO: GKE dice que al crear un Service, Kubernetes crea un nombre DNS que los clientes internos usan. Los nombres se resuelven a la IP de clúster. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service"
+    },
+    {
+      "numero": 194,
+      "pasada": 1,
+      "titular": "¿Qué objetos usas para microservicios internos con réplicas?",
+      "resumen": "Varios microservicios en GKE deben seguir internos al clúster, con un número de réplicas por microservicio y una forma uniforme de llamar a cada uno.",
+      "claves": [
+        "must remain internal to the cluster",
+        "specific number of replicas",
+        "in a uniform way"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Cada microservicio es un Deployment, que fija su número de réplicas. Un Service le da una IP estable y un nombre DNS iguales para todos, sin importar cuántas réplicas haya (A). Como el Service es interno por defecto, el tráfico no sale del clúster.",
+      "descartes": {
+        "B": "Ingress expone rutas HTTP desde fuera del clúster hacia los Services, pero el enunciado pide que todo siga interno. Tampoco da un nombre DNS uniforme por microservicio.",
+        "C": "Un Pod suelto no mantiene un número de réplicas: si cae, nadie lo repone. Para eso se usa un Deployment con su ReplicaSet.",
+        "D": "Suma los dos errores: un Pod suelto no mantiene réplicas y el Ingress sirve para tráfico HTTP que llega de fuera del clúster."
+      },
+      "referencias": [
+        "c03-replicaset-hash",
+        "c03-service-dns"
+      ],
+      "notas": "ESCENARIO: es la lámina {lamina:c03-anatomy-internal} en versión examen. Cada microservicio tiene su orden de ventanillas, el Deployment, y su teléfono fijo, el Service. DICCIONARIO: un Deployment declara el estado deseado y spec.replicas el número de Pods. Un Service da una IP estable durante su vida y un nombre DNS. Ingress expone rutas HTTP desde fuera. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service"
+    }
+  ]
+}

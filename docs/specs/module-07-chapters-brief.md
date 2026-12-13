@@ -69,7 +69,7 @@ Three writers share chapter 5. Each owns its block files and puts its terms and 
 | B | workloads and storage, teams and security | `05-exam-gke/04-workloads-storage.json`, `05-teams-security.json` | ch5b | 40, 116, 166, 175, 280, 97, 113, 207, 240 |
 | C | exposure, service mesh | `05-exam-gke/06-exposure.json`, `07-service-mesh.json` | ch5c | 70, 143, 180, 131, 177, 178, 192, 328, then 239 and 171 at the end of the mesh block |
 
-- Q239 (part A facts) and Q171 (part B facts) need the mesh taught first, so part C asks them. Q111 waits for the owner (obsolete today): nobody places it. Q246 and Q277 are the same question: chapter 6 uses only Q277, with the answer the part C facts verify.
+- Q239 (part A facts) and Q171 (part B facts) need the mesh taught first, so part C asks them. Q111 is retired (owner decision of 2026-12-13): nobody places it. Q246 and Q277 are the same question: chapter 6 uses only Q277, with answer A and E as the part C facts verify (owner decision of 2026-12-13).
 - Letters: no run of 3 across the whole chapter. Part B ends with Q97 (B), so part C does not open with B. The coordinator reorders inside a block at join time when a run crosses parts.
 - Terms: a term goes in the `terminos` of the first block that uses it. Part B recalls the Workload Identity and Secret terms part C needs, never the other way.
 
