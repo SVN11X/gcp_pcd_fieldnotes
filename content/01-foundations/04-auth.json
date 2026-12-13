@@ -11,7 +11,7 @@
     },
     {
       "termino": "Workload Identity",
-      "definicion": "Función de GKE que permite a una aplicación actuar como una cuenta de servicio de Google."
+      "definicion": "Función de GKE, hoy Workload Identity Federation for GKE, que deja a una aplicación actuar como una cuenta de servicio de Google."
     },
     {
       "termino": "ADC",
@@ -192,7 +192,7 @@
             {
               "etiqueta": "Evitar",
               "titulo": "Básico",
-              "detalle": "Lo mantiene Google. Viewer, Editor y Owner casi nunca sirven en producción.",
+              "detalle": "Lo mantiene Google. Admin, Writer, Reader y heredados Owner, Editor, Viewer. Amplios.",
               "icono": "vpn_key",
               "color_hex": "#EA4335"
             },
@@ -215,7 +215,7 @@
             "etiqueta": "Concepto clave",
             "texto": "Empieza por el rol predefinido y crea uno personalizado solo si da de más."
           },
-          "notas": "ESCENARIO: un permiso es una acción suelta, como leer una suscripción. No se asigna directo a nadie: se agrupa en un rol. Un rol básico es una llave maestra, demasiado amplia. Un rol predefinido es una llave hecha por Google para un servicio. Un rol personalizado es una llave que cortas tú. Cada tarjeta aparece con un clic. DICCIONARIO: los permisos tienen la forma servicio.recurso.verbo, por ejemplo pubsub.subscriptions.consume. Un usuario puede tener varios roles. Crea roles personalizados solo cuando el predefinido concede más de lo necesario. Documentación: https://cloud.google.com/iam/docs/roles-overview"
+          "notas": "ESCENARIO: un permiso es una acción suelta, como leer una suscripción. No se asigna directo a nadie: se agrupa en un rol. Un rol básico es una llave maestra, demasiado amplia. Un rol predefinido es una llave hecha por Google para un servicio. Un rol personalizado es una llave que cortas tú. Cada tarjeta aparece con un clic. DICCIONARIO: los permisos tienen la forma servicio.recurso.verbo, por ejemplo pubsub.subscriptions.consume. Un usuario puede tener varios roles. Crea roles personalizados solo cuando el predefinido concede más de lo necesario. Los roles básicos actuales son Admin (roles/admin), Writer (roles/writer) y Reader (roles/reader). Owner, Editor y Viewer siguen existiendo como roles básicos heredados y son los nombres que usa el examen. Si de verdad necesitas un rol básico, Google recomienda los actuales. Documentación: https://docs.cloud.google.com/iam/docs/roles-overview#basic-roles"
         },
         {
           "tipo": "concepto_visual",
@@ -683,8 +683,9 @@
           "visual": {
             "titulo": "Cloud Shell",
             "terminal": [
-              "# 1. Activa Workload Identity en el clúster",
-              "gcloud container clusters update mi-cluster --workload-pool=mi-proyecto.svc.id.goog",
+              "# 1. Activa la función en el clúster",
+              "gcloud container clusters update mi-cluster \\",
+              "    --location=us-central1 --workload-pool=mi-proyecto.svc.id.goog",
               "# 2. Permite que la cuenta de Kubernetes actúe como la de Google",
               "gcloud iam service-accounts add-iam-policy-binding app-gsa@mi-proyecto.iam.gserviceaccount.com --role=roles/iam.workloadIdentityUser --member=\"serviceAccount:mi-proyecto.svc.id.goog[default/app-ksa]\"",
               "# 3. Anota la cuenta de Kubernetes",
@@ -694,7 +695,7 @@
           "pasos": [
             {
               "titulo": "Activa en el clúster",
-              "detalle": "Crea el grupo de identidades del proyecto.",
+              "detalle": "Crea el grupo de identidades y prepara los nodos.",
               "icono": "tune"
             },
             {
@@ -709,7 +710,7 @@
             }
           ],
           "hallazgo": "una identidad por aplicación y cero llaves en el clúster.",
-          "notas": "ESCENARIO: dentro del clúster viven muchas aplicaciones y cada una necesita su propio pase. Workload Identity conecta la cuenta de servicio de Kubernetes con una cuenta de servicio de Google, y el sistema cambia solo los tokens. Primer clic: activas la función en el clúster. Segundo: autorizas la unión. Tercero: anotas la cuenta de Kubernetes. DICCIONARIO: el rol de la unión es roles/iam.workloadIdentityUser. Evita usar la cuenta de los nodos, porque todas las aplicaciones comparten sus permisos. Para el examen, memoriza el orden: activar, unir y anotar. Documentación: https://cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+          "notas": "ESCENARIO: dentro del clúster viven muchas aplicaciones y cada una necesita su propio pase. Workload Identity conecta la cuenta de servicio de Kubernetes con una cuenta de servicio de Google, y el sistema cambia solo los tokens. Primer clic: activas la función en el clúster. Segundo: autorizas la unión. Tercero: anotas la cuenta de Kubernetes. DICCIONARIO: el rol de la unión es roles/iam.workloadIdentityUser. Evita usar la cuenta de los nodos, porque todas las aplicaciones comparten sus permisos. Para el examen, memoriza el orden: activar, unir y anotar. Hoy la función se llama Workload Identity Federation for GKE. En Autopilot siempre está activa. En Standard cada grupo de nodos necesita además el servidor de metadatos de GKE: gcloud container node-pools update default-pool --cluster=mi-cluster --location=us-central1 --workload-metadata=GKE_METADATA. La documentación actual llama alternativa a este método de unir y anotar, y prefiere dar el rol directo a la cuenta de Kubernetes con un identificador principal://. El examen todavía pregunta por unir y anotar. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
         },
         {
           "tipo": "antes_despues",

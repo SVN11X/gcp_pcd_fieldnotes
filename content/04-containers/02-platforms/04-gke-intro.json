@@ -140,14 +140,19 @@
       "titular": "Un [[Deployment]] declara en [[YAML]] cuántos Pods de FotoLab deben existir siempre",
       "archivo": "deployment.yaml",
       "lineas": [
+        "apiVersion: apps/v1",
         "kind: Deployment",
         "metadata:",
         "  name: fotolab-web",
         "spec:",
         "  replicas: 4",
         "  selector:",
-        "    role: web",
+        "    matchLabels:",
+        "      role: web",
         "  template:",
+        "    metadata:",
+        "      labels:",
+        "        role: web",
         "    spec:",
         "      containers:",
         "      - name: fotolab",
@@ -156,19 +161,25 @@
       "focos": [
         {
           "desde": 1,
-          "hasta": 3,
+          "hasta": 4,
           "titulo": "Recurso Deployment",
           "detalle": "Declara el estado deseado sin dar órdenes manuales."
         },
         {
-          "desde": 5,
-          "hasta": 7,
+          "desde": 6,
+          "hasta": 9,
           "titulo": "ReplicaSet y selector",
           "detalle": "Mantiene siempre 4 Pods que coincidan con role: web."
         },
         {
           "desde": 10,
-          "hasta": 12,
+          "hasta": 13,
+          "titulo": "Etiqueta de cada Pod",
+          "detalle": "Cada Pod nuevo nace con role: web, así el selector lo encuentra."
+        },
+        {
+          "desde": 14,
+          "hasta": 17,
           "titulo": "Plantilla del contenedor",
           "detalle": "Indica qué imagen corre dentro de cada Pod creado."
         }
@@ -193,7 +204,7 @@
         },
         {
           "titulo": "Volume efímero",
-          "detalle": "ConfigMaps y Secrets viven mientras el Pod existe.",
+          "detalle": "Se borra con el Pod. Para archivos temporales.",
           "icono": "folder"
         },
         {
