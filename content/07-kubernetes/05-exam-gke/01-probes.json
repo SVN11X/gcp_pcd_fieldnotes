@@ -56,10 +56,6 @@
     {
       "termino": "HTTP",
       "definicion": "Protocolo de la web. Responde con un código de tres cifras, como 200."
-    },
-    {
-      "termino": "YAML",
-      "definicion": "Formato de texto con sangrías en el que se escriben los manifiestos de Kubernetes."
     }
   ],
   "laminas": [
@@ -152,7 +148,7 @@
         ]
       },
       "hallazgo": "una sonda solo pregunta y la decisión la toma Kubernetes.",
-      "notas": "ESCENARIO: imagina al árbitro de cada cancha. Cada pocos segundos le hace una pregunta a cada jugador: ¿estás bien? Si responde, sigue. Si no, el árbitro toma una decisión. En el clúster el árbitro es el kubelet, el agente que vive en cada nodo. Haz clic para ver las tres piezas. La sonda no arregla nada por sí sola, solo alimenta la decisión de Kubernetes. En el capítulo 3 ya viste una primera mirada, aquí se enseña a fondo. DICCIONARIO: una sonda es un diagnóstico periódico del kubelet sobre un contenedor. Kubernetes puede reiniciar contenedores con fallas o dejar de enviarles tráfico. Cloud Run también tiene sondas de arranque y de vida: {lamina:05-cloud-run:c01-startup-probes}. GKE suma la de listo. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+      "notas": "ESCENARIO: imagina al árbitro de cada cancha. Cada pocos segundos le hace una pregunta a cada jugador: ¿estás bien? Si responde, sigue. Si no, el árbitro toma una decisión. En el clúster el árbitro es el kubelet, el agente que vive en cada nodo. Haz clic para ver las tres piezas. La sonda no arregla nada por sí sola, solo alimenta la decisión de Kubernetes. Ya viste una primera mirada en la lámina {lamina:c03-probes-firstlook}, aquí se enseña a fondo. DICCIONARIO: una sonda es un diagnóstico periódico del kubelet sobre un contenedor. Kubernetes puede reiniciar contenedores con fallas o dejar de enviarles tráfico. Cloud Run también tiene sondas de arranque y de vida: {lamina:05-cloud-run:c01-startup-probes}. GKE suma la de listo. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
     },
     {
       "tipo": "tarjetas",
@@ -211,7 +207,7 @@
         }
       ],
       "explicacion": "Fallan tres sondas en 30 s y el contenedor se reinicia.",
-      "notas": "ESCENARIO: haz que respondan en voz alta. Dato: la sonda de vida pregunta cada 10 s y tolera 3 fallos seguidos, los valores por defecto. Con 60 s de carga, a los 30 s la sonda ya falló tres veces. Es el jugador que el médico declara caído mientras todavía calienta. Recuerda al jugador que cae y al árbitro que espera más cada vez del capítulo 3: aquí la causa es una sonda mal puesta. DICCIONARIO: defaults de una sonda: periodSeconds 10, timeoutSeconds 1, failureThreshold 3 (https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/). Un contenedor que se reinicia sin parar termina en CrashLoopBackOff. Una sonda de vida mal puesta es una de las causas que lista la documentación de Kubernetes."
+      "notas": "ESCENARIO: haz que respondan en voz alta. Dato: la sonda de vida pregunta cada 10 s y tolera 3 fallos seguidos, los valores por defecto. Con 60 s de carga, a los 30 s la sonda ya falló tres veces. Es el jugador que el médico declara caído mientras todavía calienta. Recuerda al jugador que cae y al árbitro que espera más cada vez, lámina {lamina:c03-backoff}: aquí la causa es una sonda mal puesta. DICCIONARIO: defaults de una sonda: periodSeconds 10, timeoutSeconds 1, failureThreshold 3 (https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/). Un contenedor que se reinicia sin parar termina en CrashLoopBackOff. Una sonda de vida mal puesta es una de las causas que lista la documentación de Kubernetes."
     },
     {
       "tipo": "kpi_heroe",
@@ -255,39 +251,33 @@
       "lineas": [
         "# Fragmento de containers del marcador",
         "    startupProbe:",
-        "      httpGet:",
-        "        path: /healthz",
-        "        port: 8080",
+        "      httpGet: {path: /healthz, port: 8080}",
         "      failureThreshold: 30",
         "      periodSeconds: 10",
         "    livenessProbe:",
-        "      httpGet:",
-        "        path: /healthz",
-        "        port: 8080",
+        "      httpGet: {path: /healthz, port: 8080}",
         "      periodSeconds: 5",
         "      failureThreshold: 3",
         "    readinessProbe:",
-        "      httpGet:",
-        "        path: /readyz",
-        "        port: 8080",
+        "      httpGet: {path: /readyz, port: 8080}",
         "      periodSeconds: 5"
       ],
       "focos": [
         {
           "desde": 2,
-          "hasta": 7,
+          "hasta": 5,
           "titulo": "Arranque: hasta 300 s",
           "detalle": "30 intentos cada 10 s. Mientras no acierte, no corren las otras dos."
         },
         {
-          "desde": 8,
-          "hasta": 13,
+          "desde": 6,
+          "hasta": 9,
           "titulo": "Vida: reinicia si falla",
           "detalle": "Pregunta a /healthz cada 5 s. Con 3 fallos seguidos, reinicia."
         },
         {
-          "desde": 14,
-          "hasta": 18,
+          "desde": 10,
+          "hasta": 12,
           "titulo": "Listo: abre o cierra el tráfico",
           "detalle": "Pregunta a /readyz cada 5 s. Si falla, el Pod sigue pero sin tráfico."
         }
@@ -384,7 +374,7 @@
         ]
       },
       "hallazgo": "listo no reinicia nada, solo cierra la puerta al tráfico.",
-      "notas": "ESCENARIO: es la banca de LigaBarrio. El suplente espera al borde de la cancha y solo entra cuando el árbitro lo autoriza. Si el Pod falla su sonda de listo, Kubernetes lo saca de la lista de Pods que atiende el Service y el balanceador deja de enviarle usuarios. El Pod sigue vivo, recuperándose. Cuando vuelve a acertar, regresa a la lista. DICCIONARIO: la documentación dice que el controlador de EndpointSlice quita la IP del Pod de los EndpointSlices de todos los Services que lo eligen (EndpointSlice se define en el capítulo 3). El kubelet sigue corriendo el contenedor y sigue haciendo la sonda. Un Pod nuevo empieza sin tráfico hasta que su sonda acierta. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+      "notas": "ESCENARIO: es la banca de LigaBarrio. El suplente espera al borde de la cancha y solo entra cuando el árbitro lo autoriza. Si el Pod falla su sonda de listo, Kubernetes lo saca de la lista de Pods que atiende el Service y el balanceador deja de enviarle usuarios. El Pod sigue vivo, recuperándose. Cuando vuelve a acertar, regresa a la lista. DICCIONARIO: la documentación dice que el controlador de EndpointSlice quita la IP del Pod de los EndpointSlices de todos los Services que lo eligen (EndpointSlice se define en la lámina {lamina:c03-endpointslices}). El kubelet sigue corriendo el contenedor y sigue haciendo la sonda. Un Pod nuevo empieza sin tráfico hasta que su sonda acierta. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
     },
     {
       "tipo": "concepto_visual",
@@ -503,30 +493,24 @@
       "id": "c05-probe-myths",
       "subtema": "Ideas sobre sondas",
       "mas_alla": true,
-      "titular": "Cuatro ideas sobre sondas, solo una se [[sostiene]]",
+      "titular": "Tres ideas sobre sondas, solo una se [[sostiene]]",
       "frases": [
         {
-          "frase": "La sonda de vida debe comprobar la base de datos.",
+          "frase": "La sonda de vida revisa la base de datos.",
           "veredicto": "mito",
-          "motivo": "Un fallo de la base no se arregla reiniciando.",
+          "motivo": "Reiniciar no arregla la base.",
           "icono": "storage"
         },
         {
-          "frase": "Una sonda de listo fallida reinicia el contenedor.",
-          "veredicto": "mito",
-          "motivo": "Solo la de vida reinicia. La de listo corta tráfico.",
-          "icono": "restart_alt"
-        },
-        {
-          "frase": "Con sonda de arranque, las otras dos esperan.",
+          "frase": "Con sonda de arranque, las otras esperan.",
           "veredicto": "realidad",
-          "motivo": "No corren hasta que la de arranque acierta.",
+          "motivo": "Corren cuando acierta.",
           "icono": "hourglass_empty"
         },
         {
-          "frase": "Dar tiempo solo se logra con initialDelaySeconds.",
+          "frase": "Dar tiempo exige initialDelaySeconds.",
           "veredicto": "mito",
-          "motivo": "La sonda de arranque se diseñó para eso.",
+          "motivo": "Para eso existe la de arranque.",
           "icono": "timer"
         }
       ],
@@ -649,7 +633,7 @@
           "icono": "replay"
         }
       ],
-      "notas": "ESCENARIO: es el jugador que se lesiona cada vez que vuelve, y el árbitro que espera más cada vez: lo viste en el capítulo 3. Aquí van los números que el examen quiere. En un Deployment la política es Always y no hay otra. La espera crece 10 s, 20 s, 40 s y se frena en 300 s. Si el contenedor aguanta 10 minutos sano, el kubelet reinicia el contador. DICCIONARIO: restartPolicy admite Always, OnFailure y Never y por defecto es Always. Los Deployments solo permiten Always. Los Jobs usan OnFailure o Never. La espera es exponencial y tiene tope de 300 s. Tras 10 minutos sin problemas el kubelet reinicia el temporizador (https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Si la sonda de vida falla, el reinicio sigue esta política."
+      "notas": "ESCENARIO: es el jugador que se lesiona cada vez que vuelve, y el árbitro que espera más cada vez: lo viste en {lamina:c03-backoff}. Aquí van los números que el examen quiere. En un Deployment la política es Always y no hay otra. La espera crece 10 s, 20 s, 40 s y se frena en 300 s. Si el contenedor aguanta 10 minutos sano, el kubelet reinicia el contador. DICCIONARIO: restartPolicy admite Always, OnFailure y Never y por defecto es Always. Los Deployments solo permiten Always. Los Jobs usan OnFailure o Never. La espera es exponencial y tiene tope de 300 s. Tras 10 minutos sin problemas el kubelet reinicia el temporizador (https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Si la sonda de vida falla, el reinicio sigue esta política."
     },
     {
       "tipo": "codigo_paso",

@@ -120,7 +120,7 @@
       "max_unavailable": 0,
       "pasos": [
         {
-          "texto": "Crea un Pod v2 extra. Hay 4, el tope.",
+          "texto": "Crea un v2 extra.",
           "pods": [
             "actual",
             "actual",
@@ -129,7 +129,7 @@
           ]
         },
         {
-          "texto": "El v2 queda listo y un v1 se apaga.",
+          "texto": "Listo el v2, sale un v1.",
           "pods": [
             "actual",
             "actual",
@@ -138,16 +138,7 @@
           ]
         },
         {
-          "texto": "Se crea otro Pod v2.",
-          "pods": [
-            "actual",
-            "actual",
-            "nueva",
-            "creando"
-          ]
-        },
-        {
-          "texto": "El segundo v2 queda listo y otro v1 se apaga.",
+          "texto": "Otro v2 listo, sale otro v1.",
           "pods": [
             "actual",
             "terminando",
@@ -156,7 +147,7 @@
           ]
         },
         {
-          "texto": "Se crea el tercer Pod v2.",
+          "texto": "Crea el tercer v2.",
           "pods": [
             "actual",
             "nueva",
@@ -165,7 +156,7 @@
           ]
         },
         {
-          "texto": "El último v1 se apaga.",
+          "texto": "Último v2 listo, sale el v1.",
           "pods": [
             "terminando",
             "nueva",
@@ -256,7 +247,7 @@
       "max_unavailable": 1,
       "pasos": [
         {
-          "texto": "Un Pod v1 se apaga primero.",
+          "texto": "Sale primero un v1.",
           "pods": [
             "terminando",
             "actual",
@@ -264,7 +255,7 @@
           ]
         },
         {
-          "texto": "Se crea el primer Pod v2.",
+          "texto": "Crea el primer v2.",
           "pods": [
             "creando",
             "actual",
@@ -272,7 +263,7 @@
           ]
         },
         {
-          "texto": "Queda listo y sale otro v1.",
+          "texto": "Listo el v2, sale otro v1.",
           "pods": [
             "nueva",
             "terminando",
@@ -280,7 +271,7 @@
           ]
         },
         {
-          "texto": "Se crea el segundo Pod v2.",
+          "texto": "Crea el segundo v2.",
           "pods": [
             "nueva",
             "creando",
@@ -288,19 +279,11 @@
           ]
         },
         {
-          "texto": "Queda listo y sale el último v1.",
+          "texto": "Listo el v2, sale el último.",
           "pods": [
             "nueva",
             "nueva",
             "terminando"
-          ]
-        },
-        {
-          "texto": "Se crea el tercer Pod v2.",
-          "pods": [
-            "nueva",
-            "nueva",
-            "creando"
           ]
         }
       ],
@@ -528,31 +511,25 @@
       "subtema": "Ideas sobre el PDB",
       "mas_alla": true,
       "pasada": 2,
-      "titular": "Cuatro ideas sobre el [[PDB]] y los rollouts, solo una se sostiene",
+      "titular": "Tres ideas sobre el [[PDB]] y los rollouts, solo una se sostiene",
       "frases": [
         {
           "frase": "El PDB marca el ritmo de un rollout.",
           "veredicto": "mito",
-          "motivo": "El ritmo lo marcan maxSurge, maxUnavailable y las sondas.",
+          "motivo": "Lo marcan maxSurge y maxUnavailable.",
           "icono": "speed"
         },
         {
-          "frase": "Un drain de nodo respeta el PDB hasta una hora.",
+          "frase": "Un drain respeta el PDB hasta una hora.",
           "veredicto": "realidad",
-          "motivo": "Pasada una hora, GKE desaloja los Pods que quedan.",
+          "motivo": "Luego GKE desaloja el resto.",
           "icono": "schedule"
         },
         {
           "frase": "Borrar un Deployment respeta el PDB.",
           "veredicto": "mito",
-          "motivo": "Borrar Pods o Deployments se salta el presupuesto.",
+          "motivo": "Borrar se salta el presupuesto.",
           "icono": "delete"
-        },
-        {
-          "frase": "Una falla de hardware no cuenta para el PDB.",
-          "veredicto": "mito",
-          "motivo": "Las caídas involuntarias sí gastan el presupuesto.",
-          "icono": "warning"
         }
       ],
       "notas": "ESCENARIO: antes del clic de cada frase, pide que digan mito o realidad. La primera es la más común: el ritmo de un rollout lo marcan maxSurge, maxUnavailable y las sondas, y el PDB cuida los desalojos. La segunda es la que sí vale: un drain espera al PDB hasta una hora. DICCIONARIO: kubernetes.io dice que los Deployments no están limitados por un PDB en las actualizaciones, y Google dice que el presupuesto se respeta en rollouts, actualizaciones de nodos y autoscaling (https://kubernetes.io/docs/concepts/workloads/pods/disruptions/ y https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke). La forma segura: maxSurge y maxUnavailable marcan el rollout y el PDB protege los desalojos. Borrar Pods o Deployments se salta el PDB. Las caídas involuntarias cuentan contra el presupuesto. En el drenaje de nodos, tras una hora se desalojan los Pods que queden (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)."
@@ -703,19 +680,19 @@
         "pregunta": "¿Cambias a todos a la vez y quieres volver rápido?",
         "si": {
           "respuesta": "Blue-green",
-          "detalle": "Dos entornos completos y el tráfico pasa de golpe.",
+          "detalle": "Todo el tráfico, de golpe.",
           "icono": "swap_horiz"
         },
         "no": {
           "pregunta": "¿Necesitas un porcentaje exacto de tráfico?",
           "si": {
             "respuesta": "Malla de servicios",
-            "detalle": "Reparte el tráfico por peso exacto.",
+            "detalle": "Reparte por peso exacto.",
             "icono": "hub"
           },
           "no": {
             "respuesta": "Canary con etiquetas",
-            "detalle": "Dos Deployments detrás de un Service.",
+            "detalle": "Dos Deployments y un Service.",
             "icono": "science"
           }
         }
@@ -725,10 +702,9 @@
   ],
   "quiz": [
     {
-      "numero": 20,
       "pasada": 2,
       "titular": "¿Cómo mantienes los Pods viejos hasta que el nuevo esté sano?",
-      "resumen": "Al lanzar una versión, la CI/CD cambia la imagen del Deployment. Debe haber al menos 1 réplica nueva y mantenerse las anteriores hasta que la nueva esté sana.",
+      "resumen": "Al desplegar, 1 réplica nueva como mínimo y las anteriores hasta que sea sana.",
       "claves": [
         "at least 1 replica of the new version",
         "maintain the previous replicas until the new replica is healthy"
@@ -746,14 +722,34 @@
         "c05-rollout-surge",
         "c05-rollout-yaml"
       ],
-      "notas": "ESCENARIO: la imagen del enunciado muestra un Deployment de 3 réplicas sin estrategia. Con 3 réplicas los valores por defecto ya dan 1 y 0, pero explicitarlos mantiene la garantía con cualquier número de réplicas. DICCIONARIO: maxSurge 1 y maxUnavailable 0 (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Recreate: todos los Pods existentes se matan antes de crear los nuevos.",
-      "evidencia": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+      "notas": "ESCENARIO: es la pregunta 20 del banco, reescrita como pregunta propia porque su imagen no cabe en la lámina del quiz. El YAML original es un Deployment ecommerce-frontend-deployment con 3 réplicas, sin estrategia. Con 3 réplicas los valores por defecto ya dan 1 y 0, pero explicitarlos mantiene la garantía con cualquier número de réplicas. DICCIONARIO: maxSurge 1 y maxUnavailable 0 (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Recreate: todos los Pods existentes se matan antes de crear los nuevos.",
+      "evidencia": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "id": "m07-c5-q20",
+      "pregunta": "Your application is deployed in a Google Kubernetes Engine (GKE) cluster. When a new version is released, your CI/CD tool updates spec.template.spec.containers[0].image of the Deployment. The Deployment ecommerce-frontend-deployment has replicas: 3 and no strategy defined. When the Deployment applies the change, you want to deploy at least 1 replica of the new version and maintain the previous replicas until the new replica is healthy. Which change should you make to the GKE Deployment object?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Set the Deployment strategy to RollingUpdate with maxSurge set to 0, maxUnavailable set to 1."
+        },
+        {
+          "letra": "B",
+          "texto": "Set the Deployment strategy to RollingUpdate with maxSurge set to 1, maxUnavailable set to 0."
+        },
+        {
+          "letra": "C",
+          "texto": "Set the Deployment strategy to Recreate with maxSurge set to 0, maxUnavailable set to 1."
+        },
+        {
+          "letra": "D",
+          "texto": "Set the Deployment strategy to Recreate with maxSurge set to 1, maxUnavailable set to 0."
+        }
+      ]
     },
     {
       "numero": 224,
       "pasada": 2,
       "titular": "¿Cómo minimizas el riesgo al desplegar una revisión en producción?",
-      "resumen": "Vas a desplegar una revisión nueva con un Deployment en producción. El contenedor podría fallar y quieres minimizar el riesgo con buenas prácticas de Google.",
+      "resumen": "Despliegas una revisión nueva en producción y el contenedor podría fallar. Minimiza el riesgo con buenas prácticas de Google.",
       "claves": [
         "minimize risk",
         "Google-recommended best practices"
@@ -778,7 +774,7 @@
       "numero": 324,
       "pasada": 2,
       "titular": "¿Cómo aseguras capacidad del frontend antes de drenar nodos?",
-      "resumen": "Un frontend sin estado con alta disponibilidad vive en un clúster con actualización automática. Hay que drenar nodos y debe haber capacidad del 10 % de los Pods.",
+      "resumen": "Un frontend sin estado, en un clúster con actualización automática, necesita capacidad del 10 % de los Pods antes de drenar nodos.",
       "claves": [
         "automatically upgrade",
         "serving capacity of 10% of the Pods"

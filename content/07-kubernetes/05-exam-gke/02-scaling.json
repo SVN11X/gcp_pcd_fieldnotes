@@ -182,8 +182,7 @@
       "lineas": [
         "apiVersion: autoscaling/v2",
         "kind: HorizontalPodAutoscaler",
-        "metadata:",
-        "  name: marcador",
+        "metadata: {name: marcador}",
         "spec:",
         "  scaleTargetRef:",
         "    apiVersion: apps/v1",
@@ -195,26 +194,24 @@
         "  - type: Resource",
         "    resource:",
         "      name: cpu",
-        "      target:",
-        "        type: Utilization",
-        "        averageUtilization: 50"
+        "      target: {type: Utilization, averageUtilization: 50}"
       ],
       "focos": [
         {
-          "desde": 6,
-          "hasta": 9,
+          "desde": 5,
+          "hasta": 8,
           "titulo": "Qué escala",
           "detalle": "Apunta al Deployment marcador."
         },
         {
-          "desde": 10,
-          "hasta": 11,
+          "desde": 9,
+          "hasta": 10,
           "titulo": "Cuántos Pods",
           "detalle": "Siempre entre 1 y 10 réplicas."
         },
         {
-          "desde": 12,
-          "hasta": 18,
+          "desde": 11,
+          "hasta": 15,
           "titulo": "Qué métrica mira",
           "detalle": "La CPU promedio de los Pods, con meta de 50 %."
         }
@@ -523,31 +520,25 @@
       "subtema": "Ideas sobre VPA y HPA",
       "mas_alla": true,
       "pasada": 2,
-      "titular": "Cuatro ideas sobre la [[VPA]] y la HPA, solo una se sostiene",
+      "titular": "Tres ideas sobre la [[VPA]] y la HPA, solo una se sostiene",
       "frases": [
         {
-          "frase": "La VPA absorbe un pico repentino de tráfico.",
+          "frase": "La VPA absorbe picos de tráfico.",
           "veredicto": "mito",
-          "motivo": "Está hecha para ajustes estables, no para picos.",
+          "motivo": "Sirve para ajustes estables.",
           "icono": "bolt"
         },
         {
           "frase": "En Autopilot la VPA viene activada.",
           "veredicto": "realidad",
-          "motivo": "Autopilot la trae activada por defecto.",
+          "motivo": "Viene activa por defecto.",
           "icono": "auto_awesome"
         },
         {
-          "frase": "La HPA también agrega nodos al clúster.",
+          "frase": "La HPA también agrega nodos.",
           "veredicto": "mito",
-          "motivo": "Solo cambia Pods. Los nodos son de otro escalador.",
+          "motivo": "Solo cambia el número de Pods.",
           "icono": "dns"
-        },
-        {
-          "frase": "HPA y VPA pueden vigilar la misma CPU.",
-          "veredicto": "mito",
-          "motivo": "No las mezcles sobre la misma CPU o memoria.",
-          "icono": "warning"
         }
       ],
       "notas": "ESCENARIO: antes del clic de cada frase, pide que digan mito o realidad. La más repetida en el examen es la primera: la VPA no absorbe picos. La tercera confunde Pods con nodos, y la cuarta es la regla de no mezclar las dos sobre la misma CPU. DICCIONARIO: la VPA es para ajustes estables y no para picos cortos. En Autopilot está activada por defecto (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler). La HPA no cambia nodos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler). No uses la HPA con la VPA estándar sobre CPU o memoria."
@@ -731,7 +722,7 @@
         "c05-hpa-vs-vpa",
         "c05-hpa-loop"
       ],
-      "notas": "ESCENARIO: dos decisiones en una: HPA contra VPA y ClusterIP contra NodePort. Pide que resuelvan cada una por separado. ClusterIP lo viste en el capítulo 3. DICCIONARIO: VPA: para cargas con picos repentinos, escala réplicas con la HPA (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler). ClusterIP: solo alcanzable dentro del clúster, es el valor por defecto. NodePort expone el Service en el puerto de cada nodo (https://kubernetes.io/docs/concepts/services-networking/service/).",
+      "notas": "ESCENARIO: dos decisiones en una: HPA contra VPA y ClusterIP contra NodePort. Pide que resuelvan cada una por separado. ClusterIP lo viste en {lamina:c03-service-types}. DICCIONARIO: VPA: para cargas con picos repentinos, escala réplicas con la HPA (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler). ClusterIP: solo alcanzable dentro del clúster, es el valor por defecto. NodePort expone el Service en el puerto de cada nodo (https://kubernetes.io/docs/concepts/services-networking/service/).",
       "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler"
     },
     {
@@ -789,7 +780,7 @@
       "numero": 198,
       "pasada": 2,
       "titular": "¿Qué escala un consumidor de Pub/Sub con ráfagas?",
-      "resumen": "Una app en GKE procesa mensajes de Pub/Sub con ráfagas de lotes. Cada Pod atiende un número fijo por minuto y hay que procesar a tiempo.",
+      "resumen": "Una app en GKE procesa mensajes de Pub/Sub con ráfagas de lotes. Cada Pod atiende un número fijo por minuto.",
       "claves": [
         "Pub/Sub messages",
         "occasional large batches of messages"
