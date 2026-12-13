@@ -6,8 +6,8 @@
   "notas": "BLOQUE 1: el curso casi no enseña sondas y el examen las pregunta con frecuencia. Verás las tres sondas con analogías de fútbol, cómo se escriben en YAML, qué pasa con el tráfico, el ciclo de vida del Pod y el apagado. Todo es más allá del curso, con las páginas oficiales en cada lámina.",
   "terminos": [
     {
-      "termino": "sonda / sondas",
-      "definicion": "Pregunta que el kubelet repite a un contenedor. Su resultado decide si se reinicia o si recibe tráfico."
+      "termino": "PHP",
+      "definicion": "Lenguaje para programar páginas web del lado del servidor."
     },
     {
       "termino": "kubelet",
@@ -70,14 +70,14 @@
           "fase": "Sondas y apagado",
           "horizonte": "Bloque 1",
           "color_hex": "#4285F4",
-          "entregable": "Cuándo reiniciar y cuándo dar tráfico.",
+          "entregable": "Cuándo reiniciar y dar tráfico.",
           "icono": "monitor_heart"
         },
         {
           "fase": "Escalado",
           "horizonte": "Bloque 2",
           "color_hex": "#34A853",
-          "entregable": "Más Pods y más nodos según la demanda.",
+          "entregable": "Más Pods y nodos según la demanda.",
           "icono": "trending_up"
         },
         {
@@ -98,7 +98,7 @@
           "fase": "Tráfico y malla",
           "horizonte": "Bloques 6 y 7",
           "color_hex": "#4285F4",
-          "entregable": "Entradas al clúster y malla de servicios.",
+          "entregable": "Entradas y malla de servicios.",
           "icono": "hub"
         }
       ],
@@ -114,13 +114,13 @@
       "nombre": "Janet Kuo",
       "rol": "Autora del anuncio de los Deployments",
       "organizacion": "Google",
-      "problema": "Cambiar de versión a mano era lento y arriesgado. Kubernetes sumó escalado en 2015 y Deployments en 2016.",
+      "problema": "Cambiar de versión a mano era lento y arriesgado.",
       "casos": [
         "Noviembre de 2015: la versión 1.1 estrena el escalado por uso de CPU.",
-        "Julio de 2016: la versión 1.3 suma el escalado de nodos, corrido en GKE.",
-        "Pokémon GO llegó a 50 veces el tráfico previsto en GKE, según Google."
+        "Julio de 2016: la versión 1.3 suma el escalado de nodos.",
+        "Un juego móvil llegó a 50 veces el tráfico previsto en GKE."
       ],
-      "notas": "ESCENARIO: antes de ver las piezas, mira cuándo nacieron. Las apps necesitaban crecer con la demanda y cambiar de versión sin apagar el servicio. Muestra el retrato y el problema, y cada clic abre un caso. El tercero es una cifra de Google sobre Pokémon GO, no una medición independiente. LigaBarrio tiene el mismo problema cada domingo. DICCIONARIO: escalado horizontal por CPU llegó como beta en Kubernetes 1.1 el 9 de noviembre de 2015 (https://kubernetes.io/blog/2015/11/kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/). Los Deployments llegaron en 1.2, anuncio de Janet Kuo de Google del 1 de abril de 2016 (https://kubernetes.io/blog/2016/04/using-deployment-objects-with/). El escalado de nodos llegó en 1.3 el 12 de julio de 2016 y corría en GKE (https://kubernetes.io/blog/2016/07/autoscaling-in-kubernetes/). Pokémon GO llegó a 50 veces el tráfico previsto (https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)."
+      "notas": "ESCENARIO: antes de ver las piezas, mira cuándo nacieron. Las apps necesitaban crecer con la demanda y cambiar de versión sin apagar el servicio. Muestra el retrato y el problema, y cada clic abre un caso. El tercero es una cifra de Google sobre el juego Pokémon GO, no una medición independiente. LigaBarrio tiene el mismo problema cada domingo. DICCIONARIO: escalado horizontal por CPU llegó como beta en Kubernetes 1.1 el 9 de noviembre de 2015 (https://kubernetes.io/blog/2015/11/kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/). Los Deployments llegaron en 1.2, anuncio de Janet Kuo de Google del 1 de abril de 2016 (https://kubernetes.io/blog/2016/04/using-deployment-objects-with/). El escalado de nodos llegó en 1.3 el 12 de julio de 2016 y corría en GKE (https://kubernetes.io/blog/2016/07/autoscaling-in-kubernetes/). Pokémon GO llegó a 50 veces el tráfico previsto (https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)."
     },
     {
       "tipo": "concepto_visual",
@@ -133,21 +133,21 @@
           {
             "texto": "El kubelet pregunta",
             "icono": "help",
-            "nota": "Cada pocos segundos, a cada contenedor."
+            "nota": "Cada pocos segundos."
           },
           {
             "texto": "Tu app responde",
             "icono": "http",
-            "nota": "Con un código o una salida."
+            "nota": "Con un código."
           },
           {
             "texto": "Kubernetes decide",
             "icono": "rule",
-            "nota": "Reiniciar o cortar el tráfico."
+            "nota": "Reiniciar o cortar tráfico."
           }
         ]
       },
-      "hallazgo": "una sonda solo pregunta y la decisión la toma Kubernetes.",
+      "hallazgo": "la sonda pregunta y Kubernetes decide.",
       "notas": "ESCENARIO: imagina al árbitro de cada cancha. Cada pocos segundos le hace una pregunta a cada jugador: ¿estás bien? Si responde, sigue. Si no, el árbitro toma una decisión. En el clúster el árbitro es el kubelet, el agente que vive en cada nodo. Haz clic para ver las tres piezas. La sonda no arregla nada por sí sola, solo alimenta la decisión de Kubernetes. Ya viste una primera mirada en la lámina {lamina:c03-probes-firstlook}, aquí se enseña a fondo. DICCIONARIO: una sonda es un diagnóstico periódico del kubelet sobre un contenedor. Kubernetes puede reiniciar contenedores con fallas o dejar de enviarles tráfico. Cloud Run también tiene sondas de arranque y de vida: {lamina:05-cloud-run:c01-startup-probes}. GKE suma la de listo. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
     },
     {
@@ -191,19 +191,19 @@
       "subtema": "Arranque lento",
       "mas_alla": true,
       "titular": "Antes del clic: ¿qué pasa si el marcador tarda 60 s en arrancar?",
-      "consigna": "La sonda de vida pregunta cada 10 s y tolera 3 fallos seguidos",
+      "consigna": "La sonda de vida pregunta cada 10 s y tolera 3 fallos",
       "opciones": [
         {
-          "texto": "Se reinicia a los 30 s, una y otra vez",
+          "texto": "Se reinicia a los 30 s, sin fin",
           "correcta": true
         },
         {
           "texto": "Espera los 60 s y queda listo",
-          "motivo": "La sonda de vida no espera un arranque lento."
+          "motivo": "La sonda de vida no espera arranques."
         },
         {
-          "texto": "Kubernetes lo borra y crea un Pod nuevo",
-          "motivo": "Se reinicia el contenedor, el Pod no se borra."
+          "texto": "Se borra y nace un Pod nuevo",
+          "motivo": "Reinicia el contenedor, no borra el Pod."
         }
       ],
       "explicacion": "Fallan tres sondas en 30 s y el contenedor se reinicia.",
@@ -221,7 +221,7 @@
           "valor": "30 s",
           "etiqueta": "Sonda de vida por defecto",
           "evidencia": "3 fallos por 10 s",
-          "color": "amarillo",
+          "color": "rojo",
           "icono": "timer"
         },
         {
@@ -290,7 +290,7 @@
       "subtema": "Cómo pregunta una sonda",
       "mas_alla": true,
       "pasada": 2,
-      "titular": "Cada sonda pregunta de [[una de cuatro formas]], nunca de dos a la vez",
+      "titular": "Una sonda pregunta con [[httpGet]] a una ruta o con [[exec]] a un comando",
       "visual": {
         "estructuras": {
           "columnas": [
@@ -317,7 +317,23 @@
               ],
               "nota": "En GKE 1.35 o más vence a 1 s.",
               "icono": "terminal"
-            },
+            }
+          ]
+        }
+      },
+      "hallazgo": "una sonda define solo una de las cuatro formas.",
+      "notas": "ESCENARIO: las cuatro formas son cuatro maneras de tocar la puerta, y una sonda define solo una. Esta lámina muestra dos. httpGet pide una ruta web y acierta con un código de 200 a 399. exec corre un comando dentro del contenedor y acierta si termina sin errores, lo que en sistemas operativos se llama salir en 0. Un clic por columna. DICCIONARIO: cada sonda define exactamente uno de los cuatro mecanismos. httpGet acierta con un código mayor o igual a 200 y menor que 400, exec con salida 0. Desde GKE 1.35 Kubernetes aplica un tiempo máximo a los comandos exec de las sondas y, si no lo pones, es de 1 segundo (https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/exec-probe-timeouts). Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-probe-mechanisms-2",
+      "subtema": "Otras dos formas",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Las otras dos formas son [[tcpSocket]] a un puerto y [[grpc]] a un servicio",
+      "visual": {
+        "estructuras": {
+          "columnas": [
             {
               "titulo": "tcpSocket",
               "complejidad": "Puerto",
@@ -345,8 +361,8 @@
           ]
         }
       },
-      "hallazgo": "cada sonda usa solo una forma de preguntar.",
-      "notas": "ESCENARIO: las cuatro formas son cuatro maneras de tocar la puerta. httpGet pide una ruta web. exec corre un comando dentro del contenedor, y acierta si termina sin errores, lo que en sistemas operativos se llama salir en 0. tcpSocket solo comprueba que el puerto esté abierto. grpc pregunta con el protocolo gRPC. Un clic por columna. DICCIONARIO: cada sonda define exactamente uno de los cuatro mecanismos. httpGet acierta con un código mayor o igual a 200 y menor que 400, exec con salida 0. Desde GKE 1.35 Kubernetes aplica un tiempo máximo a los comandos exec de las sondas y, si no lo pones, es de 1 segundo (https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/exec-probe-timeouts). Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+      "hallazgo": "elige la forma según cómo habla tu app.",
+      "notas": "ESCENARIO: las dos formas que faltan. tcpSocket solo comprueba que el puerto esté abierto, sin leer rutas. grpc pregunta con el protocolo gRPC y sirve para apps que ya hablan gRPC. Un clic por columna. DICCIONARIO: mecanismos tcpSocket y grpc de https://kubernetes.io/docs/concepts/workloads/pods/probes/. tcpSocket acierta si el puerto está abierto. grpc llama a un chequeo gRPC que la app debe implementar y acierta con estado SERVING. Cada sonda define exactamente uno de los cuatro mecanismos."
     },
     {
       "tipo": "concepto_visual",
@@ -622,7 +638,7 @@
           "valor": "300 s",
           "etiqueta": "Espera máxima entre reintentos",
           "evidencia": "10 s, 20 s, 40 s y así",
-          "color": "amarillo",
+          "color": "rojo",
           "icono": "timer"
         },
         {
@@ -661,19 +677,19 @@
           "desde": 6,
           "hasta": 8,
           "titulo": "postStart: junto al arranque",
-          "detalle": "Corre a la vez que el proceso principal y no lo espera."
+          "detalle": "Corre junto al proceso principal."
         },
         {
           "desde": 9,
           "hasta": 11,
           "titulo": "preStop: antes de apagar",
-          "detalle": "Debe terminar antes de enviar SIGTERM. También corre si una sonda falla."
+          "detalle": "Termina antes de SIGTERM. También corre si una sonda falla."
         },
         {
           "desde": 2,
           "hasta": 2,
           "titulo": "Plazo de gracia: 30 s",
-          "detalle": "Cubre preStop y el apagado juntos. Si se pasa, llega SIGKILL."
+          "detalle": "Cubre preStop y apagado. Si se pasa, llega SIGKILL."
         }
       ],
       "notas": "ESCENARIO: un hook es una orden que el equipo médico ejecuta en dos momentos. postStart corre junto al arranque y no espera al proceso principal. preStop corre antes de apagar, y debe terminar antes de que llegue SIGTERM, la orden de apagado. Un clic por bloque. El plazo de gracia, 30 s por defecto, es el tiempo total que tiene un jugador sustituido para dejar el campo, y cubre el preStop y el apagado juntos. DICCIONARIO: hooks: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/. postStart corre en paralelo con el ENTRYPOINT. preStop corre antes de TERM, también cuando falla una sonda de vida o de arranque. Si un hook falla, mata el contenedor. El plazo terminationGracePeriodSeconds cubre preStop y apagado. Google recomienda un sleep corto en preStop para retrasar SIGTERM (https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke) y un plazo menor de 10 minutos."
@@ -768,13 +784,13 @@
         {
           "id": "kl",
           "titulo": "kubelet",
-          "detalle": "Cuida el nodo",
+          "detalle": "Agente",
           "icono": "dns"
         },
         {
           "id": "ct",
           "titulo": "Contenedor",
-          "detalle": "Tu app",
+          "detalle": "App",
           "icono": "deployed_code"
         }
       ],
@@ -783,25 +799,25 @@
           "desde": "yo",
           "hasta": "cp",
           "evento": "Borra el Pod",
-          "detalle": "Empieza el plazo de 30 s."
+          "detalle": "Plazo de 30 s."
         },
         {
           "desde": "cp",
           "hasta": "kl",
           "evento": "Avisa al nodo",
-          "detalle": "El Pod deja de recibir tráfico."
+          "detalle": "Sale del tráfico."
         },
         {
           "desde": "kl",
           "hasta": "ct",
           "evento": "preStop y SIGTERM",
-          "detalle": "Primero el hook, luego la orden de apagado."
+          "detalle": "Primero el hook."
         },
         {
           "desde": "ct",
           "hasta": "kl",
           "evento": "Termina a tiempo",
-          "detalle": "Si no, llega SIGKILL a los 30 s."
+          "detalle": "Si no, SIGKILL a los 30 s."
         }
       ],
       "notas": "ESCENARIO: es el cambio de un jugador. El entrenador pide la sustitución, el jugador sigue en el campo mientras termina su jugada y, si se pasa del tiempo, el árbitro lo saca. Un clic por paso. Mientras tanto, el Pod ya no es listo, así que el balanceador no le envía tráfico nuevo. Recuerda SIGTERM y el PID 1: {lamina:04-containers:c01-pid1-signals}. En Cloud Run el plazo es de 10 s, aquí es de 30 s por defecto. DICCIONARIO: secuencia oficial de https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/. Se marca Terminating con el plazo por defecto de 30 s, corre preStop, el kubelet envía TERM al proceso 1 de cada contenedor, los endpoints en terminación quedan como no listos y al vencer el plazo llega SIGKILL. Google aconseja no dejar de aceptar peticiones justo tras SIGTERM y un plazo menor de 10 minutos porque el autoscaler de nodos lo respeta solo ese tiempo."

@@ -73,7 +73,7 @@
           "valor": "Antes",
           "etiqueta": "Servicios críticos precalentados",
           "evidencia": "El escalado solo no alcanza",
-          "color": "amarillo",
+          "color": "rojo",
           "icono": "alarm"
         }
       ],
@@ -309,7 +309,7 @@
       "subtema": "Escalar por una cola",
       "mas_alla": true,
       "pasada": 2,
-      "titular": "Con una cola en [[Pub/Sub]], la HPA escala por mensajes sin leer y no por CPU",
+      "titular": "Con una cola en [[Pub/Sub]], la HPA escala por mensajes, no por CPU",
       "visual": {
         "flujo": [
           {
@@ -420,7 +420,7 @@
       "id": "c05-hpa-vs-vpa",
       "subtema": "HPA contra VPA",
       "mas_alla": true,
-      "titular": "La [[HPA]] suma Pods y la [[VPA]] cambia el tamaño de los que ya existen",
+      "titular": "La [[HPA]] suma Pods y la [[VPA]] agranda los que ya existen",
       "visual": {
         "comparador": {
           "conector": "vs.",
@@ -726,31 +726,6 @@
       "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler"
     },
     {
-      "numero": 146,
-      "pasada": 2,
-      "titular": "¿Cómo autoescalar con los menores cambios posibles?",
-      "resumen": "Hay que autoescalar un servicio sin estado y distribuido en GKE con los menores cambios posibles, porque sale en dos semanas.",
-      "claves": [
-        "autoscale your stateless and distributed service",
-        "minimizes changes"
-      ],
-      "respuesta": [
-        "C"
-      ],
-      "explicacion": "Escalar la cantidad de Pods es trabajo de la HPA, y la CPU es una métrica que ya viene de serie. No exige exportar nada ni cambiar la app. Es el camino con menos cambios (C), siempre que los Pods declaren requests de CPU.",
-      "descartes": {
-        "A": "La VPA cambia el tamaño de cada Pod, no cuántos Pods hay. No sirve para autoescalar un servicio distribuido ante más usuarios.",
-        "B": "Suma dos cambios: la VPA, que no suma Pods, y una métrica propia que hay que exportar primero. Es lo contrario de mínimos cambios.",
-        "D": "La HPA es correcta, pero una métrica personalizada exige que la app la reporte, por ejemplo con Managed Service for Prometheus. La CPU ya existe."
-      },
-      "referencias": [
-        "c05-hpa-yaml",
-        "c05-metric-types"
-      ],
-      "notas": "ESCENARIO: la frase que decide es mínimos cambios. Pide que ordenen las opciones por trabajo. En el enunciado original, CPU load y cluster aparecen con errores de lectura de imagen, ya corregidos. DICCIONARIO: la HPA escala con métricas integradas de CPU y memoria (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler). Las métricas personalizadas piden exportarlas y se recomienda Managed Service for Prometheus (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/custom-and-external-metrics).",
-      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
-    },
-    {
       "numero": 203,
       "pasada": 2,
       "titular": "¿Cómo configuras un despliegue de livestreams que escale y resista?",
@@ -775,31 +750,6 @@
       ],
       "notas": "ESCENARIO: es una pregunta de elegir dos. La respuesta supone Standard: en Autopilot ambas cosas son automáticas. Primero deja que digan el requisito de cada letra. DICCIONARIO: los clústeres regionales son multizonales por defecto y los node pools se replican a las zonas (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters). Autoscaler más HPA es el par de 2016. No actives el autoscaling de Compute Engine en los MIG de los nodos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler).",
       "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
-    },
-    {
-      "numero": 198,
-      "pasada": 2,
-      "titular": "¿Qué escala un consumidor de Pub/Sub con ráfagas?",
-      "resumen": "Una app en GKE procesa mensajes de Pub/Sub con ráfagas de lotes. Cada Pod atiende un número fijo por minuto.",
-      "claves": [
-        "Pub/Sub messages",
-        "occasional large batches of messages"
-      ],
-      "respuesta": [
-        "C"
-      ],
-      "explicacion": "La cola vive fuera del clúster, así que la señal correcta es una métrica externa, como los mensajes sin confirmar. La HPA suma Pods cuando la cola crece, antes de que suba la CPU, y procesa las ráfagas a tiempo (C).",
-      "descartes": {
-        "A": "La VPA en modo Auto cambia el tamaño de los Pods y no suma Pods. No absorbe ráfagas de mensajes que llegan de golpe.",
-        "B": "El modo Recommendation no existe en la VPA. Off solo muestra recomendaciones y tampoco suma Pods para procesar la ráfaga.",
-        "D": "La CPU sube tarde, cuando la cola ya creció. Escalar por uso de recursos reacciona después de la ráfaga, no antes."
-      },
-      "referencias": [
-        "c05-hpa-pubsub",
-        "c05-metric-types"
-      ],
-      "notas": "ESCENARIO: la clave es que Pub/Sub no es parte del clúster. Pide que ubiquen dónde vive cada señal. Después, la VPA: ningún modo suma Pods. DICCIONARIO: una métrica externa viene de un servicio fuera del clúster (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/custom-and-external-metrics). Ejemplo con la cola de Pub/Sub: https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/autoscaling-metrics. Modos de la VPA: Auto, Initial, InPlaceOrRecreate y Off.",
-      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/autoscaling-metrics"
     }
   ]
 }
