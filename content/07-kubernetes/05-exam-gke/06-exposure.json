@@ -42,6 +42,10 @@
       "definicion": "Lista de IP y puertos que el balanceador usa como destinos, aquí las IP de los Pods."
     },
     {
+      "termino": "HTTPS",
+      "definicion": "HTTP con TLS, la conexión con candado."
+    },
+    {
       "termino": "TLS",
       "definicion": "Cifrado de la conexión, el candado de HTTPS."
     },
@@ -194,10 +198,10 @@
       "nombre": "Mark Church",
       "rol": "Coautor del anuncio de Gateway API",
       "organizacion": "Google",
-      "problema": "Cinco años después de Ingress, cada controlador usaba anotaciones propias. Gateway API busca un estándar común.",
+      "problema": "Cinco años después de Ingress, cada controlador usaba anotaciones propias.",
       "casos": [
         "Noviembre de 2015: Kubernetes 1.1 estrena Ingress en beta.",
-        "Septiembre de 2019: el balanceo directo a Pods llega a disponibilidad general en GKE.",
+        "Septiembre de 2019: GKE lanza el balanceo directo a Pods.",
         "Octubre de 2023: Gateway API v1.0 gradúa Gateway y HTTPRoute."
       ],
       "notas": "ESCENARIO: antes de ver el código, mira de dónde viene. Con Kubernetes ya había Services, pero faltaba una forma estándar de decir que el dominio liga va a un Service y la ruta marcador a otro. Muestra el retrato y el problema, y cada clic abre una fecha. Hoy el Ingress no desaparece, pero está congelado: Google recomienda Gateway API. DICCIONARIO: Ingress llegó como beta en Kubernetes 1.1 el 9 de noviembre de 2015 (https://kubernetes.io/blog/2015/11/kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/) y hoy es estable desde la 1.19 (https://kubernetes.io/docs/concepts/services-networking/ingress/). El balanceo nativo de contenedores salió a disponibilidad general el 20 de septiembre de 2019 (https://cloud.google.com/blog/products/containers-kubernetes/container-native-load-balancing-on-gke-now-generally-available). Gateway API nació en KubeCon 2019 y su anuncio es del 22 de abril de 2021 con Mark Church de Google entre sus autores (https://kubernetes.io/blog/2021/04/22/evolving-kubernetes-networking-with-the-gateway-api/). La versión 1.0 llegó el 31 de octubre de 2023 (https://kubernetes.io/blog/2023/10/31/gateway-api-ga/). GKE: Ingress está en modo de mantenimiento, sin funciones nuevas, y se recomienda Gateway API (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress). Kubernetes: la API de Ingress está congelada, pero no hay planes de quitarla."
@@ -745,6 +749,31 @@
       "notas": "ESCENARIO: es la línea telefónica con un número interno que solo marcan las oficinas de la liga. Sirve para auth, que las herramientas de la liga usan desde dentro. Un clic por bloque. Es capa 4, así que no lee dominios ni rutas. DICCIONARIO: manifiesto de https://docs.cloud.google.com/kubernetes-engine/docs/how-to/internal-load-balancing con los nombres de LigaBarrio, sin trafficDistribution, que pide GKE 1.35 o más. loadBalancerClass networking.gke.io/l4-regional-internal es el campo recomendado desde GKE 1.33.1-gke.1779000 con subsetting: siempre crea un balanceador de red de paso interno y no se puede cambiar. Curso y exámenes: la forma antigua es la anotación networking.gke.io/load-balancer-type con el valor Internal, que funciona en todas las versiones (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer-parameters). Lo alcanzan clientes de la misma red VPC o de redes conectadas. Sin subsetting, un balanceador interno reparte solo a 250 nodos o menos, y el subsetting se activa solo desde GKE 1.36. Con networking.gke.io/internal-load-balancer-allow-global-access el acceso global se abre a toda región (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer). port 80 llega a targetPort 8080, como en {lamina:c02-pred-port}."
     },
     {
+      "tipo": "prediccion",
+      "id": "c05-pred-internal",
+      "subtema": "Quién llama a auth-ilb",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Antes del clic: ¿quién puede llamar al LoadBalancer interno de auth?",
+      "consigna": "Es un balanceador interno",
+      "opciones": [
+        {
+          "texto": "Clientes de la misma red VPC",
+          "correcta": true
+        },
+        {
+          "texto": "Cualquier cliente de internet",
+          "motivo": "Es interno, sin IP pública."
+        },
+        {
+          "texto": "Solo Pods del mismo nodo",
+          "motivo": "Su IP interna sirve a toda la VPC."
+        }
+      ],
+      "explicacion": "Un balanceador interno atiende a clientes de la red VPC.",
+      "notas": "ESCENARIO: es la línea con número interno. Pide que respondan en voz alta. Solo marcan las oficinas de la liga, o sea los clientes de la misma red VPC o de una red conectada. DICCIONARIO: los clientes de la misma red VPC o de una red conectada a la del clúster alcanzan un Service LoadBalancer interno (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer). Con el acceso global se alcanza desde cualquier región de la VPC."
+    },
+    {
       "tipo": "tarjetas",
       "id": "c05-internal-l7",
       "subtema": "Ingress interno",
@@ -823,11 +852,11 @@
       "respuesta": [
         "A"
       ],
-      "explicacion": "Un Ingress de GKE configura por ti un balanceador HTTP(S) de capa 7, y eso pide el enunciado (A). Hoy Google recomienda Gateway API y el Ingress está en mantenimiento, pero de estas cuatro opciones solo el Ingress cumple. Un Service sin tipo es interno, un Ingress no tiene campo type y LoadBalancer crea capa 4.",
+      "explicacion": "Un Ingress de GKE configura por ti un balanceador HTTP(S) de capa 7 (A). Hoy Google recomienda Gateway API y el Ingress está en mantenimiento, pero de estas opciones solo el Ingress cumple. Las otras crean algo interno, un campo inexistente o capa 4.",
       "descartes": {
-        "B": "Un Service sin tipo es un ClusterIP, que solo se alcanza dentro del clúster. No crea ningún balanceador público ni de capa 7.",
-        "C": "Un Ingress no tiene un campo type. Su clase se elige con la anotación kubernetes.io/ingress.class, y LoadBalancer es un tipo de Service.",
-        "D": "Un Service de tipo LoadBalancer crea un balanceador de capa 4 que solo pasa la llamada. No es el balanceador HTTP(S) de capa 7."
+        "B": "Un Service sin tipo es un ClusterIP, que solo se alcanza dentro del clúster. No crea ningún balanceador.",
+        "C": "Un Ingress no tiene campo type. Su clase se elige con una anotación, y LoadBalancer es un tipo de Service.",
+        "D": "Un Service LoadBalancer crea un balanceador de capa 4 que solo pasa la llamada, no uno HTTP(S) de capa 7."
       },
       "referencias": [
         "c05-l4-l7",
@@ -876,8 +905,8 @@
       "explicacion": "Un Ingress enruta por la ruta de la URL, así que /v1 y /v2 llegan a Services distintos detrás de una sola dirección (A). Los clientes no cambian de dirección y las versiones viejas siguen vivas. Hoy se logra igual con un Gateway y rutas HTTPRoute que miran la ruta.",
       "descartes": {
         "B": "Un sistema de descubrimiento de servicios solo registra y publica servicios. No enruta por la versión de la API para proteger a terceros.",
-        "C": "Varios clústeres con DNS suman complejidad, y los resolvers pueden no respetar el TTL ni la caché, así que el cambio no es limpio.",
-        "D": "Mezclar versiones en un Service rompe la separación y poner la versión en el POST excluye los otros métodos. No es una práctica recomendada."
+        "C": "Varios clústeres con DNS suman complejidad, y los resolvers pueden no respetar la caché, así que el cambio no es limpio.",
+        "D": "Mezclar versiones en un Service rompe la separación, y poner la versión en el cuerpo no sirve para todos los métodos."
       },
       "referencias": [
         "c05-host-path",
