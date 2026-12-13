@@ -14,7 +14,7 @@ Chapter 2 is written, reviewed twice by the owner and merged. This brief adds ch
 | 1 Docker por dentro | `content/07-kubernetes/01-docker.json` | `content/07-kubernetes/01-docker/` | `c01-...` | `docs/specs/module-07-ch1-ch4-facts.md` |
 | 3 Pods, Services y Deployments | `content/07-kubernetes/03-pods-services.json` | `content/07-kubernetes/03-pods-services/` | `c03-...` | `docs/specs/module-07-ch3-facts.md` |
 | 4 Reto del laboratorio | `content/07-kubernetes/04-challenge.json` | `content/07-kubernetes/04-challenge/` | `c04-...` | `docs/specs/module-07-ch1-ch4-facts.md` |
-| 5 GKE para el examen | `content/07-kubernetes/05-exam-gke.json` | `content/07-kubernetes/05-exam-gke/` | `c05-...` | `docs/specs/module-07-ch5a-facts.md`, `docs/specs/module-07-ch5b-facts.md` |
+| 5 GKE para el examen | `content/07-kubernetes/05-exam-gke.json` | `content/07-kubernetes/05-exam-gke/` | `c05-...` | `docs/specs/module-07-ch5a-facts.md`, `docs/specs/module-07-ch5b-facts.md`, `docs/specs/module-07-ch5c-facts.md` |
 | 6 Repaso integrador LigaBarrio | `content/07-kubernetes/06-module-review.json` | none | `c06-...` | all of the above |
 
 Copy the shape of `content/07-kubernetes/02-first-cluster.json` and its block files: `notas_portadilla`, `terminos`, `bloques` as paths to one JSON file per block, and `quiz`. In `deck.json`, delete only the `"pendiente": true` line of your own chapter. Edit nothing else outside your chapter file and block folder, except the question bank fix your task names.
