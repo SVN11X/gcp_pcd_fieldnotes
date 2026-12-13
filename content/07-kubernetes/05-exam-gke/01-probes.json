@@ -114,7 +114,7 @@
       "nombre": "Janet Kuo",
       "rol": "Autora del anuncio de los Deployments",
       "organizacion": "Google",
-      "problema": "Cambiar de versión a mano era lento y arriesgado. Kubernetes lo automatizó.",
+      "problema": "Cambiar de versión a mano era lento y arriesgado.",
       "casos": [
         "Noviembre de 2015: la versión 1.1 estrena el escalado por uso de CPU.",
         "Julio de 2016: la versión 1.3 suma el escalado de nodos.",
@@ -191,19 +191,19 @@
       "subtema": "Arranque lento",
       "mas_alla": true,
       "titular": "Antes del clic: ¿qué pasa si el marcador tarda 60 s en arrancar?",
-      "consigna": "La sonda de vida pregunta cada 10 s y tolera 3 fallos seguidos",
+      "consigna": "La sonda de vida pregunta cada 10 s y tolera 3 fallos",
       "opciones": [
         {
-          "texto": "Se reinicia a los 30 s, una y otra vez",
+          "texto": "Se reinicia a los 30 s, sin fin",
           "correcta": true
         },
         {
           "texto": "Espera los 60 s y queda listo",
-          "motivo": "La sonda de vida no espera un arranque lento."
+          "motivo": "La sonda de vida no espera arranques."
         },
         {
-          "texto": "Kubernetes lo borra y crea un Pod nuevo",
-          "motivo": "Se reinicia el contenedor, el Pod no se borra."
+          "texto": "Se borra y nace un Pod nuevo",
+          "motivo": "Reinicia el contenedor, no borra el Pod."
         }
       ],
       "explicacion": "Fallan tres sondas en 30 s y el contenedor se reinicia.",
@@ -784,13 +784,13 @@
         {
           "id": "kl",
           "titulo": "kubelet",
-          "detalle": "Cuida el nodo",
+          "detalle": "Agente",
           "icono": "dns"
         },
         {
           "id": "ct",
           "titulo": "Contenedor",
-          "detalle": "Tu app",
+          "detalle": "App",
           "icono": "deployed_code"
         }
       ],
@@ -799,25 +799,25 @@
           "desde": "yo",
           "hasta": "cp",
           "evento": "Borra el Pod",
-          "detalle": "Empieza el plazo de 30 s."
+          "detalle": "Plazo de 30 s."
         },
         {
           "desde": "cp",
           "hasta": "kl",
           "evento": "Avisa al nodo",
-          "detalle": "El Pod deja de recibir tráfico."
+          "detalle": "Sale del tráfico."
         },
         {
           "desde": "kl",
           "hasta": "ct",
           "evento": "preStop y SIGTERM",
-          "detalle": "Primero el hook, luego la orden de apagado."
+          "detalle": "Primero el hook."
         },
         {
           "desde": "ct",
           "hasta": "kl",
           "evento": "Termina a tiempo",
-          "detalle": "Si no, llega SIGKILL a los 30 s."
+          "detalle": "Si no, SIGKILL a los 30 s."
         }
       ],
       "notas": "ESCENARIO: es el cambio de un jugador. El entrenador pide la sustitución, el jugador sigue en el campo mientras termina su jugada y, si se pasa del tiempo, el árbitro lo saca. Un clic por paso. Mientras tanto, el Pod ya no es listo, así que el balanceador no le envía tráfico nuevo. Recuerda SIGTERM y el PID 1: {lamina:04-containers:c01-pid1-signals}. En Cloud Run el plazo es de 10 s, aquí es de 30 s por defecto. DICCIONARIO: secuencia oficial de https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/. Se marca Terminating con el plazo por defecto de 30 s, corre preStop, el kubelet envía TERM al proceso 1 de cada contenedor, los endpoints en terminación quedan como no listos y al vencer el plazo llega SIGKILL. Google aconseja no dejar de aceptar peticiones justo tras SIGTERM y un plazo menor de 10 minutos porque el autoscaler de nodos lo respeta solo ese tiempo."
