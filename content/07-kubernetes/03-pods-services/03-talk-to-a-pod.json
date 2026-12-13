@@ -1,0 +1,310 @@
+{
+  "titulo": "Hablar con un Pod",
+  "icono": "forum",
+  "pasada": 1,
+  "meta": "llegar a un Pod sin exponerlo y leer por qué falla",
+  "notas": "BLOQUE 3: ya tienes un Pod corriendo y ahora quieres hablarle sin abrirlo al mundo. Aprendes port-forward para llegar a él, logs para leer lo que escribe, exec para entrar y describe para ver su historia. Cierras con el estado CrashLoopBackOff, que el examen pregunta. Es la tarea 5 del laboratorio.",
+  "terminos": [
+    {
+      "termino": "JWT",
+      "definicion": "JSON Web Token: texto firmado que prueba quién eres ante una API."
+    },
+    {
+      "termino": "CrashLoopBackOff",
+      "definicion": "Estado de un Pod cuyo contenedor arranca y termina una y otra vez, con esperas cada vez más largas."
+    },
+    {
+      "termino": "ImagePullBackOff",
+      "definicion": "Estado de un Pod cuya imagen no se pudo descargar, con reintentos cada vez más espaciados."
+    },
+    {
+      "termino": "OOMKilled",
+      "definicion": "Cierre de un contenedor porque se quedó sin memoria."
+    },
+    {
+      "termino": "Private Google Access",
+      "definicion": "Opción de red que deja a máquinas sin IP externa llegar a los servicios de Google."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab-portforward",
+      "subtema": "Una puerta temporal",
+      "titular": "[[port-forward]] abre una puerta temporal de tu terminal a un Pod",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "kubectl port-forward pod/fortune-app 10080:8080",
+          "titulo": "Abrir la puerta",
+          "detalle": "Deja esta terminal abierta. Usa otra para el resto."
+        },
+        {
+          "comando": "curl http://127.0.0.1:10080",
+          "titulo": "Pedir la portada",
+          "detalle": "El puerto local 10080 llega al 8080 del Pod."
+        },
+        {
+          "comando": "TOKEN=$(curl -u user http://127.0.0.1:10080/login | jq -r .token)",
+          "titulo": "Iniciar sesión",
+          "detalle": "La app devuelve un JWT, un pase firmado."
+        },
+        {
+          "comando": "curl -H \"Authorization: Bearer $TOKEN\" http://127.0.0.1:10080/secure",
+          "titulo": "Entrar a lo protegido",
+          "detalle": "Envías el pase con la petición."
+        }
+      ],
+      "notas": "ESCENARIO: port-forward es un walkie-talkie directo a un jugador: funciona mientras tengas el botón apretado, o sea la terminal abierta. No crea ninguna IP pública ni toca el Service. Clic 1: abres la puerta, con puerto local primero y puerto del Pod después. Clic 2: pides la portada. Clic 3: inicias sesión con el usuario del laboratorio y guardas el pase en TOKEN. Clic 4: lo usas. DICCIONARIO: kubectl port-forward reenvía uno o más puertos locales a un Pod, y el tipo de recurso es pod si lo omites. La sesión termina cuando el Pod termina y hay que repetir el comando. Por defecto escucha en localhost. También funciona con deployment/NAME y service/NAME. Versión del curso: kubectl port-forward fortune-app 10080:8080, que es igual de válido, y jq -r con la expresión entre comillas simples, que es equivalente. El token es un JWT, definido en el RFC 7519 como una forma compacta de representar claims. Documentación: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/ y https://datatracker.ietf.org/doc/html/rfc7519"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-forward",
+      "titular": "Antes del clic: con 10080:8080, ¿qué dirección abre la app?",
+      "consigna": "El puerto local va primero y el del Pod después",
+      "opciones": [
+        {
+          "texto": "http://127.0.0.1:8080",
+          "motivo": "El 8080 es el puerto del Pod, no el local."
+        },
+        {
+          "texto": "http://127.0.0.1:10080",
+          "correcta": true
+        },
+        {
+          "texto": "http://EXTERNAL_IP:10080",
+          "motivo": "port-forward no crea ninguna IP externa."
+        }
+      ],
+      "explicacion": "Abres el puerto local 10080 y kubectl lo lleva al 8080 del Pod.",
+      "notas": "ESCENARIO: es la misma pareja de puertas de la lámina {lamina:c02-pred-port}, pero ahora la puerta de afuera está en tu computador. Haz que respondan antes del clic. DICCIONARIO: la sintaxis es LOCAL:REMOTO, como en kubectl port-forward pod/mypod 8888:5000. La dirección de escucha por defecto es localhost. Documentación: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab-logs-exec",
+      "subtema": "Leer y entrar",
+      "titular": "[[logs]] lee el acta del Pod y [[exec]] te deja entrar a hablar",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "kubectl logs fortune-app",
+          "titulo": "Leer el acta",
+          "detalle": "Imprime lo que el contenedor escribió."
+        },
+        {
+          "comando": "kubectl logs -f fortune-app",
+          "titulo": "Seguir en vivo",
+          "detalle": "La bandera -f transmite lo nuevo."
+        },
+        {
+          "comando": "kubectl exec fortune-app --stdin --tty -c fortune-app -- /bin/sh",
+          "titulo": "Entrar",
+          "detalle": "Abre una shell dentro del contenedor."
+        },
+        {
+          "comando": "kubectl logs secure-fortune -c nginx",
+          "titulo": "Elegir contenedor",
+          "detalle": "Con varios contenedores, -c elige uno."
+        }
+      ],
+      "notas": "ESCENARIO: logs es el acta que el árbitro escribe del partido: lo que el contenedor imprimió. Con -f es la transmisión en vivo. exec es bajar a la banca a preguntar en persona. Clic 1 y 2: leer y seguir. Clic 3: entrar al contenedor, y en el laboratorio sales con exit. Clic 4: en el Pod secure-fortune hay dos contenedores y -c elige cuál leer. Ojo: en Autopilot el comando ping puede fallar dentro del contenedor. DICCIONARIO: kubectl logs imprime los logs de un contenedor de un Pod y el nombre del contenedor es opcional si el Pod tiene uno solo. La bandera -f los transmite en vivo. kubectl exec ejecuta un comando en un contenedor. Si omites -c, elige el primer contenedor. Autopilot quita la capacidad CAP_NET_RAW de todos los contenedores, así que ping puede fallar, y exec sigue funcionando. Kubectl logs lee un solo Pod, mientras que Cloud Logging consulta todos, como viste en el módulo 01. Documentación: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/, https://kubernetes.io/docs/reference/kubectl/generated/kubectl_exec/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-security"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-describe-events",
+      "subtema": "La ficha del Pod",
+      "titular": "[[describe]] muestra la ficha completa del Pod con sus eventos",
+      "tarjetas": [
+        {
+          "etiqueta": "Lista",
+          "titulo": "kubectl get",
+          "detalle": "Una línea corta por objeto.",
+          "icono": "list_alt",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Detalle",
+          "titulo": "kubectl describe",
+          "detalle": "La descripción completa de un objeto.",
+          "icono": "description",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Historia",
+          "titulo": "Eventos",
+          "detalle": "Lo que le fue pasando al Pod.",
+          "icono": "history",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Relación",
+          "titulo": "Controladores",
+          "detalle": "Quién gestiona ese objeto.",
+          "icono": "account_tree",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "get te dice qué hay y describe te cuenta qué le pasó. Úsalo primero si algo falla."
+      },
+      "notas": "ESCENARIO: describe es la ficha del jugador con su historial de tarjetas y cambios. get es la lista del partido, con una línea por jugador. Clic en cada tarjeta. Cuando un Pod no arranca, los eventos suelen decir por qué: es el primer lugar donde mirar. DICCIONARIO: kubectl describe imprime una descripción detallada de los recursos elegidos, incluidos recursos relacionados como eventos o controladores. Ejemplos: kubectl describe pods/nginx o kubectl describe pods -l name=myLabel. En el laboratorio lo usas como kubectl describe pods fortune-app. Documentación: https://kubernetes.io/docs/reference/kubectl/generated/kubectl_describe/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-backoff",
+      "subtema": "El ciclo que se repite",
+      "pasada": 2,
+      "titular": "En [[CrashLoopBackOff]] el contenedor cae y la espera crece hasta cinco minutos",
+      "visual": {
+        "flujo": {
+          "ejemplo": "La espera sube 10 s, 20 s, 40 s y se detiene en un tope de 5 minutos",
+          "nodos": [
+            {
+              "texto": "Arranca",
+              "icono": "play_circle",
+              "color": "green",
+              "nota": "La imagen ya se descargó."
+            },
+            {
+              "texto": "Termina",
+              "icono": "error",
+              "color": "red",
+              "nota": "El contenedor sale otra vez."
+            },
+            {
+              "texto": "Espera más",
+              "icono": "hourglass_empty",
+              "color": "yellow",
+              "nota": "10 s, 20 s, 40 s y así."
+            },
+            {
+              "texto": "Tope de 5 min",
+              "icono": "timer",
+              "color": "blue",
+              "nota": "La espera no pasa de ahí."
+            }
+          ]
+        }
+      },
+      "hallazgo": "CrashLoopBackOff significa que el contenedor sí arrancó y luego se cae.",
+      "notas": "ESCENARIO: es el jugador que entra, se cae, sale, y el árbitro espera cada vez más antes de dejarlo entrar de nuevo. Clic en cada paso. Lo importante para el examen: si ves este estado, la imagen ya se descargó y el contenedor corrió. El problema está dentro, en la app o su configuración, no en los permisos del registro. DICCIONARIO: la documentación de GKE dice que el estado indica que uno o más contenedores arrancan y salen repetidamente, y que la espera aumenta de forma exponencial, por ejemplo 10 s, 20 s, 40 s, hasta un máximo de cinco minutos. Los grupos de causas son agotamiento de recursos, o sea OOMKilled, falla de una sonda de vida y una aplicación mal configurada. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/crashloopbackoff-events"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-crash-or-pull",
+      "subtema": "Dos estados que se parecen",
+      "pasada": 2,
+      "titular": "[[ImagePullBackOff]] falla antes de arrancar y CrashLoopBackOff después",
+      "arbol": {
+        "pregunta": "¿El estado es ImagePullBackOff?",
+        "etiqueta_si": "Sí",
+        "etiqueta_no": "No",
+        "si": {
+          "respuesta": "No bajó la imagen",
+          "detalle": "Falta un permiso o Private Google Access.",
+          "icono": "cloud_download"
+        },
+        "no": {
+          "pregunta": "¿El estado es CrashLoopBackOff?",
+          "etiqueta_si": "Sí",
+          "etiqueta_no": "No",
+          "si": {
+            "respuesta": "Cae al arrancar",
+            "detalle": "Lee logs con --previous.",
+            "icono": "restart_alt"
+          },
+          "no": {
+            "respuesta": "Mira los eventos",
+            "detalle": "kubectl describe pod.",
+            "icono": "history"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es la diferencia entre no llegar al estadio y llegar, jugar un minuto y caerse. Clic 1: si el estado dice ImagePullBackOff, la imagen no bajó y el contenedor ni empezó. Clic 2: si dice CrashLoopBackOff, la imagen bajó y el contenedor cae. Clic 3: con cualquier otro estado, empieza por los eventos de describe. DICCIONARIO: ImagePullBackOff significa que el kubelet no pudo descargar la imagen y reintenta con una espera creciente, de hasta cinco minutos. Para permisos, la cuenta de servicio del grupo de nodos necesita el rol Artifact Registry Reader, roles/artifactregistry.reader. Los nodos sin IP externa necesitan Private Google Access para llegar a las IP externas. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/image-pulls"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-pull-causes",
+      "subtema": "Cuando la imagen no baja",
+      "pasada": 2,
+      "titular": "Una imagen que no baja falla por [[permiso]] o por red, antes de arrancar",
+      "tarjetas": [
+        {
+          "etiqueta": "Permiso",
+          "titulo": "Artifact Registry Reader",
+          "detalle": "La cuenta de servicio del grupo de nodos necesita este rol.",
+          "icono": "key",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Red",
+          "titulo": "Private Google Access",
+          "detalle": "Los nodos sin IP externa lo necesitan para llegar a Google.",
+          "icono": "vpn_lock",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Reintentos",
+          "titulo": "Hasta 5 minutos",
+          "detalle": "Kubernetes reintenta con una espera cada vez mayor.",
+          "icono": "replay",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "En ImagePullBackOff el contenedor nunca llegó a correr: revisa permisos y red."
+      },
+      "notas": "ESCENARIO: es el jugador que ni llega al estadio: o no tiene la acreditación, que es el permiso, o la calle está cortada, que es la red. Clic en cada tarjeta. Por eso en este estado no sirve leer logs: no hay contenedor que haya escrito nada. DICCIONARIO: para ImagePullBackOff, la documentación de GKE dice que la cuenta de servicio del grupo de nodos necesita permiso, con el rol Artifact Registry Reader, roles/artifactregistry.reader. Los nodos sin direcciones IP externas necesitan Private Google Access para llegar a las IP externas. El kubelet reintenta con una espera creciente de hasta cinco minutos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/image-pulls"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-crash-commands",
+      "subtema": "Investigar la caída",
+      "pasada": 2,
+      "titular": "Con un Pod que cae, lee primero los eventos y después los logs [[--previous]]",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "kubectl describe pod POD_NAME -n NAMESPACE_NAME",
+          "titulo": "Ver los eventos",
+          "detalle": "Busca OOMKilled o una sonda que falla."
+        },
+        {
+          "comando": "kubectl logs POD_NAME",
+          "titulo": "Logs del actual",
+          "detalle": "Puede estar vacío: el contenedor es muy nuevo."
+        },
+        {
+          "comando": "kubectl logs POD_NAME --previous",
+          "titulo": "Logs del anterior",
+          "detalle": "Trae lo que escribió el contenedor ya caído."
+        }
+      ],
+      "notas": "ESCENARIO: el contenedor actual acaba de renacer y casi no tiene historia. El acta importante es la del jugador que se cayó: el contenedor anterior. Por eso --previous. Clic 1: eventos. Clic 2: el acta actual, que puede salir vacía. Clic 3: el acta del anterior. Entrar con exec suele fallar aquí porque el contenedor está caído. DICCIONARIO: la documentación de GKE recomienda kubectl logs POD_NAME --previous para ver por qué falló el Pod. La bandera recupera los logs del contenedor previo ya terminado, porque el actual puede ser tan nuevo que no haya registrado nada. También sugiere kubectl describe pod POD_NAME -n NAMESPACE_NAME. La bandera corta es -p. Kubernetes avisa que exec no basta cuando un contenedor se cayó o su imagen no trae herramientas de depuración. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/crashloopbackoff-events y https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-crash",
+      "titular": "Antes del clic: un Pod reinicia sin parar, ¿qué lees primero?",
+      "consigna": "Piensa en el contenedor que ya cayó",
+      "opciones": [
+        {
+          "texto": "Los logs con --previous",
+          "correcta": true
+        },
+        {
+          "texto": "El rol Artifact Registry Reader",
+          "motivo": "Ese rol arregla descargas de imagen, no caídas."
+        },
+        {
+          "texto": "Una shell con kubectl exec",
+          "motivo": "Un contenedor caído no siempre deja entrar."
+        }
+      ],
+      "explicacion": "El contenedor ya arrancó y cayó, así que sus logs anteriores lo explican.",
+      "notas": "ESCENARIO: responde en voz alta. Es la pregunta del examen Q291 en pequeño: si hay reinicios, la imagen ya bajó. Lee el acta del contenedor anterior. DICCIONARIO: ver la lámina {lamina:c03-crash-commands}. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/crashloopbackoff-events"
+    }
+  ]
+}
