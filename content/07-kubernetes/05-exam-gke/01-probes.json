@@ -1,0 +1,927 @@
+{
+  "titulo": "Sondas y ciclo de vida",
+  "icono": "monitor_heart",
+  "pasada": 1,
+  "meta": "decidir cuándo se reinicia un contenedor, cuándo recibe tráfico y cómo se apaga",
+  "notas": "BLOQUE 1: el curso casi no enseña sondas y el examen las pregunta con frecuencia. Verás las tres sondas con analogías de fútbol, cómo se escriben en YAML, qué pasa con el tráfico, el ciclo de vida del Pod y el apagado. Todo es más allá del curso, con las páginas oficiales en cada lámina.",
+  "terminos": [
+    {
+      "termino": "sonda / sondas",
+      "definicion": "Pregunta que el kubelet repite a un contenedor. Su resultado decide si se reinicia o si recibe tráfico."
+    },
+    {
+      "termino": "kubelet",
+      "definicion": "Agente de cada nodo que arranca los contenedores y les hace las sondas."
+    },
+    {
+      "termino": "startup probe",
+      "definicion": "Sonda de arranque. Da tiempo al contenedor y frena a las otras dos hasta que acierta."
+    },
+    {
+      "termino": "liveness probe",
+      "definicion": "Sonda de vida. Si falla, el kubelet reinicia el contenedor."
+    },
+    {
+      "termino": "readiness probe",
+      "definicion": "Sonda de listo. Si falla, el Pod sigue vivo pero deja de recibir tráfico."
+    },
+    {
+      "termino": "Ingress",
+      "definicion": "Objeto que publica un Service hacia fuera del clúster con un balanceador de carga."
+    },
+    {
+      "termino": "hook / hooks",
+      "definicion": "Orden que Kubernetes ejecuta cuando el contenedor arranca o justo antes de apagarlo."
+    },
+    {
+      "termino": "SIGTERM",
+      "definicion": "Señal que pide al proceso que termine con calma. Es el primer aviso de apagado."
+    },
+    {
+      "termino": "plazo de gracia",
+      "definicion": "Tiempo que tiene un contenedor para apagarse, 30 s por defecto, antes de que lo corten."
+    },
+    {
+      "termino": "SIGKILL",
+      "definicion": "Señal que corta el proceso de golpe, sin dejarlo despedirse."
+    },
+    {
+      "termino": "gRPC",
+      "definicion": "Protocolo para que un programa llame a otro por red, con mensajes compactos."
+    },
+    {
+      "termino": "TCP",
+      "definicion": "Protocolo de red que abre una conexión confiable entre dos programas."
+    },
+    {
+      "termino": "HTTP",
+      "definicion": "Protocolo de la web. Responde con un código de tres cifras, como 200."
+    },
+    {
+      "termino": "YAML",
+      "definicion": "Formato de texto con sangrías en el que se escriben los manifiestos de Kubernetes."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c05-map",
+      "subtema": "Qué pide el examen",
+      "mas_alla": true,
+      "titular": "El examen de GKE pregunta cinco cosas que el [[curso]] casi no toca",
+      "fases": [
+        {
+          "fase": "Sondas y apagado",
+          "horizonte": "Bloque 1",
+          "color_hex": "#4285F4",
+          "entregable": "Cuándo reiniciar y cuándo dar tráfico.",
+          "icono": "monitor_heart"
+        },
+        {
+          "fase": "Escalado",
+          "horizonte": "Bloque 2",
+          "color_hex": "#34A853",
+          "entregable": "Más Pods y más nodos según la demanda.",
+          "icono": "trending_up"
+        },
+        {
+          "fase": "Rollouts y paradas",
+          "horizonte": "Bloque 3",
+          "color_hex": "#FBBC04",
+          "entregable": "Actualizar sin cortar el servicio.",
+          "icono": "deployed_code_update"
+        },
+        {
+          "fase": "Datos y equipos",
+          "horizonte": "Bloques 4 y 5",
+          "color_hex": "#EA4335",
+          "entregable": "Almacenamiento, permisos y seguridad.",
+          "icono": "storage"
+        },
+        {
+          "fase": "Tráfico y malla",
+          "horizonte": "Bloques 6 y 7",
+          "color_hex": "#4285F4",
+          "entregable": "Entradas al clúster y malla de servicios.",
+          "icono": "hub"
+        }
+      ],
+      "notas": "ESCENARIO: este capítulo abre lo que el curso solo menciona de pasada y el examen sí pregunta. Muestra el mapa de izquierda a derecha, un clic por parada. Hoy recorremos las tres primeras: sondas y apagado, escalado, y rollouts con paradas. Después llegan datos y equipos, y por último tráfico y malla. El hilo es LigaBarrio, que juega los domingos de 16:00 a 20:00 y necesita que la app se cuide sola. DICCIONARIO: el curso GSP100 menciona de pasada sondas de vida, escalado automático y actualizaciones graduales, y el laboratorio GSP021 deja la salud para después. Ningún laboratorio las configura. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview"
+    },
+    {
+      "tipo": "origen",
+      "id": "c05-origin",
+      "subtema": "De dónde viene",
+      "mas_alla": true,
+      "titular": "Entre 2015 y 2016 Kubernetes aprendió a [[escalar]] y a [[actualizar]] sin cortar",
+      "año": 2016,
+      "nombre": "Janet Kuo",
+      "rol": "Autora del anuncio de los Deployments",
+      "organizacion": "Google",
+      "problema": "Cambiar de versión a mano era lento y arriesgado. Kubernetes sumó escalado en 2015 y Deployments en 2016.",
+      "casos": [
+        "Noviembre de 2015: la versión 1.1 estrena el escalado por uso de CPU.",
+        "Julio de 2016: la versión 1.3 suma el escalado de nodos, corrido en GKE.",
+        "Pokémon GO llegó a 50 veces el tráfico previsto en GKE, según Google."
+      ],
+      "notas": "ESCENARIO: antes de ver las piezas, mira cuándo nacieron. Las apps necesitaban crecer con la demanda y cambiar de versión sin apagar el servicio. Muestra el retrato y el problema, y cada clic abre un caso. El tercero es una cifra de Google sobre Pokémon GO, no una medición independiente. LigaBarrio tiene el mismo problema cada domingo. DICCIONARIO: escalado horizontal por CPU llegó como beta en Kubernetes 1.1 el 9 de noviembre de 2015 (https://kubernetes.io/blog/2015/11/kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/). Los Deployments llegaron en 1.2, anuncio de Janet Kuo de Google del 1 de abril de 2016 (https://kubernetes.io/blog/2016/04/using-deployment-objects-with/). El escalado de nodos llegó en 1.3 el 12 de julio de 2016 y corría en GKE (https://kubernetes.io/blog/2016/07/autoscaling-in-kubernetes/). Pokémon GO llegó a 50 veces el tráfico previsto (https://cloud.google.com/blog/products/containers-kubernetes/bringing-pokemon-go-to-life-on-google-cloud)."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-probe-what",
+      "subtema": "Qué es una sonda",
+      "mas_alla": true,
+      "titular": "Una [[sonda]] es una pregunta que el [[kubelet]] repite a tu contenedor",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "El kubelet pregunta",
+            "icono": "help",
+            "nota": "Cada pocos segundos, a cada contenedor."
+          },
+          {
+            "texto": "Tu app responde",
+            "icono": "http",
+            "nota": "Con un código o una salida."
+          },
+          {
+            "texto": "Kubernetes decide",
+            "icono": "rule",
+            "nota": "Reiniciar o cortar el tráfico."
+          }
+        ]
+      },
+      "hallazgo": "una sonda solo pregunta y la decisión la toma Kubernetes.",
+      "notas": "ESCENARIO: imagina al árbitro de cada cancha. Cada pocos segundos le hace una pregunta a cada jugador: ¿estás bien? Si responde, sigue. Si no, el árbitro toma una decisión. En el clúster el árbitro es el kubelet, el agente que vive en cada nodo. Haz clic para ver las tres piezas. La sonda no arregla nada por sí sola, solo alimenta la decisión de Kubernetes. En el capítulo 3 ya viste una primera mirada, aquí se enseña a fondo. DICCIONARIO: una sonda es un diagnóstico periódico del kubelet sobre un contenedor. Kubernetes puede reiniciar contenedores con fallas o dejar de enviarles tráfico. Cloud Run también tiene sondas de arranque y de vida: {lamina:05-cloud-run:c01-startup-probes}. GKE suma la de listo. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-three-probes",
+      "subtema": "Las tres sondas",
+      "mas_alla": true,
+      "titular": "[[Tres sondas]] responden tres preguntas: arrancó, vive y puede recibir tráfico",
+      "tarjetas": [
+        {
+          "etiqueta": "Arranque",
+          "titulo": "Startup probe",
+          "detalle": "El calentamiento. Las otras sondas esperan a que acierte.",
+          "icono": "hourglass_empty",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Vida",
+          "titulo": "Liveness probe",
+          "detalle": "El médico. Si falla, reinicia el contenedor.",
+          "icono": "health_and_safety",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Listo",
+          "titulo": "Readiness probe",
+          "detalle": "El suplente. Si falla, el Pod no recibe tráfico.",
+          "icono": "lan",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Vida reinicia, listo corta el tráfico y arranque da tiempo a las dos."
+      },
+      "notas": "ESCENARIO: una analogía de fútbol para cada una. La de arranque es el calentamiento: el árbitro no juzga a nadie que sigue calentando. La de vida es el médico: si el jugador no se levanta, lo reemplazan. La de listo es el suplente en la banda: entra al campo solo cuando el árbitro le da la señal. Un clic por tarjeta. Si falla la de vida el contenedor se reinicia, si falla la de listo el Pod sigue vivo pero sin tráfico. DICCIONARIO: la sonda de arranque, si está configurada, frena a las otras dos hasta que acierta (https://kubernetes.io/docs/concepts/workloads/pods/probes/). Si falla, el kubelet mata el contenedor y aplica su política de reinicio. La de vida decide cuándo reiniciar y no espera a la de listo. La de listo corre durante toda la vida del contenedor y, al fallar, retira la IP del Pod de los Services que lo eligen."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-slow-start",
+      "subtema": "Arranque lento",
+      "mas_alla": true,
+      "titular": "Antes del clic: ¿qué pasa si el marcador tarda 60 s en arrancar?",
+      "consigna": "La sonda de vida pregunta cada 10 s y tolera 3 fallos seguidos",
+      "opciones": [
+        {
+          "texto": "Se reinicia a los 30 s, una y otra vez",
+          "correcta": true
+        },
+        {
+          "texto": "Espera los 60 s y queda listo",
+          "motivo": "La sonda de vida no espera un arranque lento."
+        },
+        {
+          "texto": "Kubernetes lo borra y crea un Pod nuevo",
+          "motivo": "Se reinicia el contenedor, el Pod no se borra."
+        }
+      ],
+      "explicacion": "Fallan tres sondas en 30 s y el contenedor se reinicia.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Dato: la sonda de vida pregunta cada 10 s y tolera 3 fallos seguidos, los valores por defecto. Con 60 s de carga, a los 30 s la sonda ya falló tres veces. Es el jugador que el médico declara caído mientras todavía calienta. Recuerda al jugador que cae y al árbitro que espera más cada vez del capítulo 3: aquí la causa es una sonda mal puesta. DICCIONARIO: defaults de una sonda: periodSeconds 10, timeoutSeconds 1, failureThreshold 3 (https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/). Un contenedor que se reinicia sin parar termina en CrashLoopBackOff. Una sonda de vida mal puesta es una de las causas que lista la documentación de Kubernetes."
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c05-probe-math",
+      "subtema": "El plazo de una sonda",
+      "mas_alla": true,
+      "titular": "Una sonda aguanta tantos segundos como [[periodSeconds]] por [[failureThreshold]]",
+      "pregunta": "¿Cuánto tarda en rendirse una sonda?",
+      "kpis": [
+        {
+          "valor": "30 s",
+          "etiqueta": "Sonda de vida por defecto",
+          "evidencia": "3 fallos por 10 s",
+          "color": "amarillo",
+          "icono": "timer"
+        },
+        {
+          "valor": "300 s",
+          "etiqueta": "Sonda de arranque del ejemplo",
+          "evidencia": "30 fallos por 10 s",
+          "color": "verde",
+          "icono": "hourglass_empty"
+        },
+        {
+          "valor": "1 s",
+          "etiqueta": "Tiempo máximo de respuesta",
+          "evidencia": "Valor por defecto",
+          "color": "azul",
+          "icono": "timer_off"
+        }
+      ],
+      "notas": "ESCENARIO: tres números cuentan cuánto espera Kubernetes antes de rendirse. El primero es el plazo por defecto de la sonda de vida: 3 fallos cada 10 s dan 30 s. El segundo es el presupuesto de arranque del ejemplo: 30 intentos cada 10 s dan 300 s. El tercero es el tiempo máximo de cada respuesta, 1 s si no lo cambias. Pide que calculen antes del clic. DICCIONARIO: regla de la documentación: si el contenedor suele tardar más de initialDelaySeconds + failureThreshold por periodSeconds, usa una sonda de arranque. Ejemplo oficial: failureThreshold 30 por periodSeconds 10 son 5 minutos (https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/). Defaults: initialDelaySeconds 0, periodSeconds 10, timeoutSeconds 1, successThreshold 1, failureThreshold 3."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-probe-yaml",
+      "subtema": "Las sondas en YAML",
+      "mas_alla": true,
+      "titular": "El contenedor del marcador lleva tres sondas, cada una con su ruta y su plazo",
+      "archivo": "marcador.yaml",
+      "lineas": [
+        "# Fragmento de containers del marcador",
+        "    startupProbe:",
+        "      httpGet:",
+        "        path: /healthz",
+        "        port: 8080",
+        "      failureThreshold: 30",
+        "      periodSeconds: 10",
+        "    livenessProbe:",
+        "      httpGet:",
+        "        path: /healthz",
+        "        port: 8080",
+        "      periodSeconds: 5",
+        "      failureThreshold: 3",
+        "    readinessProbe:",
+        "      httpGet:",
+        "        path: /readyz",
+        "        port: 8080",
+        "      periodSeconds: 5"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 7,
+          "titulo": "Arranque: hasta 300 s",
+          "detalle": "30 intentos cada 10 s. Mientras no acierte, no corren las otras dos."
+        },
+        {
+          "desde": 8,
+          "hasta": 13,
+          "titulo": "Vida: reinicia si falla",
+          "detalle": "Pregunta a /healthz cada 5 s. Con 3 fallos seguidos, reinicia."
+        },
+        {
+          "desde": 14,
+          "hasta": 18,
+          "titulo": "Listo: abre o cierra el tráfico",
+          "detalle": "Pregunta a /readyz cada 5 s. Si falla, el Pod sigue pero sin tráfico."
+        }
+      ],
+      "notas": "ESCENARIO: el mismo marcador de LigaBarrio, ahora con las tres sondas. Un clic resalta cada bloque. Primero la de arranque, que le da hasta 300 s. Después la de vida, que reinicia. Al final la de listo, que abre o cierra el tráfico. Las rutas /healthz y /readyz son una convención de la documentación, no un nombre obligatorio. La app debe responder en ellas. DICCIONARIO: ejemplo resumido de https://kubernetes.io/docs/concepts/workloads/pods/probes/ con la imagen cambiada por la del marcador. Se omitieron initialDelaySeconds y timeoutSeconds de la sonda de vida. Patrón común de Kubernetes: usar el mismo endpoint barato de la sonda de listo con un failureThreshold mayor para el arranque."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-probe-mechanisms",
+      "subtema": "Cómo pregunta una sonda",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Cada sonda pregunta de [[una de cuatro formas]], nunca de dos a la vez",
+      "visual": {
+        "estructuras": {
+          "columnas": [
+            {
+              "titulo": "httpGet",
+              "complejidad": "200 a 399",
+              "color": "green",
+              "celdas": [
+                "Pide una ruta HTTP",
+                "Acierta con 200 a 399",
+                "Ejemplo: /healthz"
+              ],
+              "nota": "Falla con 400 o más.",
+              "icono": "http"
+            },
+            {
+              "titulo": "exec",
+              "complejidad": "Sale en 0",
+              "color": "blue",
+              "celdas": [
+                "Corre un comando",
+                "Acierta si termina sin errores",
+                "Es el exit code 0"
+              ],
+              "nota": "En GKE 1.35 o más vence a 1 s.",
+              "icono": "terminal"
+            },
+            {
+              "titulo": "tcpSocket",
+              "complejidad": "Puerto",
+              "color": "yellow",
+              "celdas": [
+                "Abre una conexión TCP",
+                "Acierta si el puerto responde",
+                "No lee rutas"
+              ],
+              "nota": "Solo mira el puerto.",
+              "icono": "lan"
+            },
+            {
+              "titulo": "grpc",
+              "complejidad": "gRPC",
+              "color": "red",
+              "celdas": [
+                "Usa el protocolo gRPC",
+                "La app expone un chequeo",
+                "Acierta si responde bien"
+              ],
+              "nota": "Para apps que hablan gRPC.",
+              "icono": "api"
+            }
+          ]
+        }
+      },
+      "hallazgo": "cada sonda usa solo una forma de preguntar.",
+      "notas": "ESCENARIO: las cuatro formas son cuatro maneras de tocar la puerta. httpGet pide una ruta web. exec corre un comando dentro del contenedor, y acierta si termina sin errores, lo que en sistemas operativos se llama salir en 0. tcpSocket solo comprueba que el puerto esté abierto. grpc pregunta con el protocolo gRPC. Un clic por columna. DICCIONARIO: cada sonda define exactamente uno de los cuatro mecanismos. httpGet acierta con un código mayor o igual a 200 y menor que 400, exec con salida 0. Desde GKE 1.35 Kubernetes aplica un tiempo máximo a los comandos exec de las sondas y, si no lo pones, es de 1 segundo (https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/exec-probe-timeouts). Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-readiness-lb",
+      "subtema": "Listo y tráfico",
+      "mas_alla": true,
+      "titular": "Cuando la sonda de [[listo]] falla, el Pod sale de la lista del Service",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "El Pod falla la sonda",
+            "icono": "error",
+            "nota": "Su readinessProbe no acierta."
+          },
+          {
+            "texto": "Sale de la lista",
+            "icono": "lan",
+            "nota": "Ya no atiende el Service."
+          },
+          {
+            "texto": "El balanceador lo omite",
+            "icono": "route",
+            "nota": "Y el Pod sigue corriendo."
+          }
+        ]
+      },
+      "hallazgo": "listo no reinicia nada, solo cierra la puerta al tráfico.",
+      "notas": "ESCENARIO: es la banca de LigaBarrio. El suplente espera al borde de la cancha y solo entra cuando el árbitro lo autoriza. Si el Pod falla su sonda de listo, Kubernetes lo saca de la lista de Pods que atiende el Service y el balanceador deja de enviarle usuarios. El Pod sigue vivo, recuperándose. Cuando vuelve a acertar, regresa a la lista. DICCIONARIO: la documentación dice que el controlador de EndpointSlice quita la IP del Pod de los EndpointSlices de todos los Services que lo eligen (EndpointSlice se define en el capítulo 3). El kubelet sigue corriendo el contenedor y sigue haciendo la sonda. Un Pod nuevo empieza sin tráfico hasta que su sonda acierta. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-lb-health",
+      "subtema": "Dentro y fuera del clúster",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "La sonda vive [[dentro]] del clúster y el chequeo del balanceador vive [[fuera]]",
+      "visual": {
+        "comparador": {
+          "conector": "no es",
+          "paneles": [
+            {
+              "etiqueta": "Sonda de Kubernetes",
+              "color": "blue",
+              "icono": "monitor_heart",
+              "nodos": [
+                {
+                  "icono": "hub",
+                  "texto": "La corre el kubelet"
+                },
+                {
+                  "icono": "deployed_code",
+                  "texto": "Mira un contenedor"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "Decide la lista de Pods"
+                }
+              ],
+              "ejemplo": "readinessProbe en el Pod"
+            },
+            {
+              "etiqueta": "Chequeo del balanceador",
+              "color": "green",
+              "icono": "cloud",
+              "nodos": [
+                {
+                  "icono": "cloud",
+                  "texto": "Corre fuera del clúster"
+                },
+                {
+                  "icono": "fact_check",
+                  "texto": "GKE Ingress lo crea desde tu sonda de listo"
+                },
+                {
+                  "icono": "tune",
+                  "texto": "Se afina con BackendConfig"
+                }
+              ],
+              "ejemplo": "Es otra pieza, con otro dueño"
+            }
+          ]
+        }
+      },
+      "hallazgo": "la sonda de listo de tus Pods también guía el chequeo del balanceador.",
+      "notas": "ESCENARIO: dos vigilantes distintos con nombres parecidos. La sonda de Kubernetes la corre el kubelet dentro del nodo. El chequeo de salud del balanceador de Google lo corre el propio balanceador, fuera del clúster. Cuando publicas la app con Ingress, GKE construye ese segundo chequeo a partir de tu sonda de listo. Así que escribir bien la sonda de listo arregla también el balanceador. Un clic por panel. DICCIONARIO: GKE Ingress crea el chequeo de salud del backend del Service a partir de la sonda de listo de los Pods que lo atienden. Para más control se usa un BackendConfig. Los Pods deben existir al crear el Ingress y cambiar la sonda después no afecta al Ingress ya creado. Fuente: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/ingress-health-checks y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress. La exposición completa se enseña en el bloque de Ingress."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-ready",
+      "subtema": "Falla de listo",
+      "mas_alla": true,
+      "titular": "Antes del clic: un Pod falla su sonda de listo. ¿Qué pasa?",
+      "consigna": "Recuerda al suplente de la banda",
+      "opciones": [
+        {
+          "texto": "Kubernetes reinicia el contenedor",
+          "motivo": "Reiniciar es trabajo de la sonda de vida."
+        },
+        {
+          "texto": "Deja de recibir tráfico y sigue corriendo",
+          "correcta": true
+        },
+        {
+          "texto": "Kubernetes borra el Pod y crea otro",
+          "motivo": "Un Pod no listo sigue vivo en su nodo."
+        }
+      ],
+      "explicacion": "El Pod sale de la lista del Service y sigue corriendo.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es la prueba de si distinguieron vida de listo. El suplente no se lesionó: solo no está autorizado a entrar todavía. Pregunta quién decide reiniciar y quién decide dar tráfico antes de revelar. DICCIONARIO: la sonda de listo no reinicia nada: el kubelet sigue corriendo el contenedor y sigue haciendo la sonda (https://kubernetes.io/docs/concepts/workloads/pods/probes/). Reiniciar es de la sonda de vida."
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c05-probe-bug",
+      "subtema": "Una vida mal puesta",
+      "mas_alla": true,
+      "titular": "Una sonda de [[vida]] que mira la base de datos reinicia Pods sanos",
+      "archivo": "marcador.yaml",
+      "pista": "Mira de qué depende la sonda que decide reiniciar.",
+      "lineas": [
+        "# Contenedor marcador de LigaBarrio",
+        "    livenessProbe:",
+        "      httpGet:",
+        "        path: /db-check",
+        "        port: 8080",
+        "      periodSeconds: 5"
+      ],
+      "error": {
+        "desde": 4,
+        "hasta": 4,
+        "titulo": "La vida depende de la base",
+        "detalle": "Si la base se atrasa, Kubernetes reinicia Pods que están sanos."
+      },
+      "arreglo": {
+        "lineas": [
+          "        path: /healthz"
+        ],
+        "titulo": "Vida mira solo la app",
+        "detalle": "Un fallo de la base no se arregla reiniciando el contenedor."
+      },
+      "notas": "ESCENARIO: busca el error antes del clic. La pista dice que mires de qué depende la sonda que reinicia. Es el médico que declara caído a un jugador sano porque el vestuario tiene el agua cortada. Si la base de datos se atrasa, Kubernetes reinicia todos los Pods del marcador a la vez y la falla crece en cascada. Primer clic: la línea en rojo. Segundo clic: la corrección. DICCIONARIO: la guía de Google para GKE dice nunca hacer que la lógica de una sonda acceda a otros servicios, porque puede comprometer el ciclo de vida del Pod (https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke). La documentación de Kubernetes avisa que una sonda de vida mal implementada causa fallas en cascada. Nota: kubernetes.io admite que la de listo revise servicios requeridos, Google es más estricto. Para el examen, la de vida revisa solo la app."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-probe-myths",
+      "subtema": "Ideas sobre sondas",
+      "mas_alla": true,
+      "titular": "Cuatro ideas sobre sondas, solo una se [[sostiene]]",
+      "frases": [
+        {
+          "frase": "La sonda de vida debe comprobar la base de datos.",
+          "veredicto": "mito",
+          "motivo": "Un fallo de la base no se arregla reiniciando.",
+          "icono": "storage"
+        },
+        {
+          "frase": "Una sonda de listo fallida reinicia el contenedor.",
+          "veredicto": "mito",
+          "motivo": "Solo la de vida reinicia. La de listo corta tráfico.",
+          "icono": "restart_alt"
+        },
+        {
+          "frase": "Con sonda de arranque, las otras dos esperan.",
+          "veredicto": "realidad",
+          "motivo": "No corren hasta que la de arranque acierta.",
+          "icono": "hourglass_empty"
+        },
+        {
+          "frase": "Dar tiempo solo se logra con initialDelaySeconds.",
+          "veredicto": "mito",
+          "motivo": "La sonda de arranque se diseñó para eso.",
+          "icono": "timer"
+        }
+      ],
+      "notas": "ESCENARIO: antes del clic de cada frase, pide que digan mito o realidad. Si dudan, vuelve a las tres tarjetas del médico, el suplente y el calentamiento. La cuarta frase es la más engañosa: dar tiempo con una espera fija parece razonable, pero falla cuando el arranque cambia de un día a otro. DICCIONARIO: la sonda de arranque se usa en lugar de poner un intervalo largo de vida (https://kubernetes.io/docs/concepts/workloads/pods/probes/). Hasta que la de arranque acierta no se ejecutan la de vida ni la de listo. Antes de que existiera, en 2018, Google recomendaba usar el p99 del arranque como initialDelaySeconds (https://cloud.google.com/blog/products/containers-kubernetes/kubernetes-best-practices-setting-up-health-checks-with-readiness-and-liveness-probes). Hoy la forma pensada es la sonda de arranque."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-one-app",
+      "subtema": "Un proceso por contenedor",
+      "mas_alla": true,
+      "titular": "Un contenedor, un proceso: así las [[sondas]] saben de quién hablan",
+      "etiqueta_actual": "Todo en un contenedor",
+      "etiqueta_propuesta": "Un contenedor por pieza",
+      "criterios": [
+        {
+          "criterio": "Cómo se empaqueta",
+          "actual": "La web y MySQL juntas",
+          "propuesta": "Un contenedor para cada una",
+          "delta": "Un proceso",
+          "delta_color": "verde",
+          "icono": "inventory_2"
+        },
+        {
+          "criterio": "Qué vigila una sonda",
+          "actual": "Una sonda para dos programas",
+          "propuesta": "Una sonda para cada programa",
+          "delta": "Cada pieza vigilada",
+          "delta_color": "azul",
+          "icono": "monitor_heart"
+        },
+        {
+          "criterio": "Al apagar",
+          "actual": "Las señales llegan mal",
+          "propuesta": "Cada proceso recibe la suya",
+          "delta": "Apagado limpio",
+          "delta_color": "amarillo",
+          "icono": "restart_alt"
+        }
+      ],
+      "notas": "ESCENARIO: en un equipo cada jugador tiene su camiseta y su médico. Si metes a dos jugadores en una sola camiseta, el médico no sabe a cuál revisar. Con una web y una base MySQL pasa lo mismo. Si van juntas, una sonda no puede vigilar a las dos y las señales de apagado no llegan bien. Separadas, cada pieza tiene su sonda y su ciclo de vida. Recuerda la lámina de PID 1 del módulo 04: {lamina:04-containers:c01-pid1-signals}. DICCIONARIO: Google recomienda un solo proceso por contenedor: no ejecutes PHP y MySQL en el mismo contenedor, es más difícil depurar y las señales de Linux no se manejan bien (https://cloud.google.com/blog/products/containers-kubernetes/7-best-practices-for-building-containers). Docker dice lo mismo: cada contenedor debe tener una sola preocupación (https://docs.docker.com/build/building/best-practices/). En GKE, una base MySQL en contenedor es una carga con estado, que se estudia más adelante."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-phases",
+      "subtema": "Fases del Pod",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un Pod pasa por [[cinco fases]], y CrashLoopBackOff no es una de ellas",
+      "tarjetas": [
+        {
+          "etiqueta": "Espera",
+          "titulo": "Pending",
+          "detalle": "Espera nodo o baja la imagen.",
+          "icono": "schedule",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Corre",
+          "titulo": "Running",
+          "detalle": "Ya tiene nodo y contenedores.",
+          "icono": "play_circle",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Éxito",
+          "titulo": "Succeeded",
+          "detalle": "Todo terminó bien.",
+          "icono": "task_alt",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Fallo",
+          "titulo": "Failed",
+          "detalle": "Un contenedor terminó mal.",
+          "icono": "error",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Duda",
+          "titulo": "Unknown",
+          "detalle": "El nodo no responde.",
+          "icono": "help",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "CrashLoopBackOff es un Status que muestra kubectl, no una fase."
+      },
+      "notas": "ESCENARIO: una fase es el resumen del estado del Pod, como el marcador del partido. Un clic por fase. Pending espera un nodo o baja la imagen. Running ya tiene nodo y sus contenedores creados. Succeeded termina bien y no se reinicia, típico de tareas. Failed tiene al menos un contenedor terminado mal. Unknown pasa cuando el nodo no responde. Lo que muestra kubectl en la columna STATUS, como CrashLoopBackOff, es otra cosa. DICCIONARIO: fases oficiales: Pending, Running, Succeeded, Failed y Unknown (https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). La documentación avisa de no confundir Status, un campo de kubectl, con la fase. Los contenedores tienen otros tres estados: Waiting, Running y Terminated."
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c05-restart-policy",
+      "subtema": "Reinicios y espera",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Cuando un contenedor cae, [[restartPolicy]] decide si vuelve y la espera crece",
+      "pregunta": "¿Cuántas veces vuelve a intentarlo Kubernetes?",
+      "kpis": [
+        {
+          "valor": "Always",
+          "etiqueta": "Política por defecto",
+          "evidencia": "La única en un Deployment",
+          "color": "verde",
+          "icono": "restart_alt"
+        },
+        {
+          "valor": "300 s",
+          "etiqueta": "Espera máxima entre reintentos",
+          "evidencia": "10 s, 20 s, 40 s y así",
+          "color": "amarillo",
+          "icono": "timer"
+        },
+        {
+          "valor": "10 min",
+          "etiqueta": "Sin fallar y se reinicia el contador",
+          "evidencia": "El kubelet lo hace solo",
+          "color": "azul",
+          "icono": "replay"
+        }
+      ],
+      "notas": "ESCENARIO: es el jugador que se lesiona cada vez que vuelve, y el árbitro que espera más cada vez: lo viste en el capítulo 3. Aquí van los números que el examen quiere. En un Deployment la política es Always y no hay otra. La espera crece 10 s, 20 s, 40 s y se frena en 300 s. Si el contenedor aguanta 10 minutos sano, el kubelet reinicia el contador. DICCIONARIO: restartPolicy admite Always, OnFailure y Never y por defecto es Always. Los Deployments solo permiten Always. Los Jobs usan OnFailure o Never. La espera es exponencial y tiene tope de 300 s. Tras 10 minutos sin problemas el kubelet reinicia el temporizador (https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Si la sonda de vida falla, el reinicio sigue esta política."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-hooks",
+      "subtema": "Hooks de ciclo de vida",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Dos [[hooks]] corren código al arrancar y justo antes de apagar el contenedor",
+      "archivo": "marcador.yaml",
+      "lineas": [
+        "spec:",
+        "  terminationGracePeriodSeconds: 30",
+        "  containers:",
+        "  - name: marcador",
+        "    lifecycle:",
+        "      postStart:",
+        "        exec:",
+        "          command: [\"/bin/sh\", \"-c\", \"echo listo > /tmp/estado\"]",
+        "      preStop:",
+        "        exec:",
+        "          command: [\"/bin/sh\", \"-c\", \"sleep 5\"]"
+      ],
+      "focos": [
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "postStart: junto al arranque",
+          "detalle": "Corre a la vez que el proceso principal y no lo espera."
+        },
+        {
+          "desde": 9,
+          "hasta": 11,
+          "titulo": "preStop: antes de apagar",
+          "detalle": "Debe terminar antes de enviar SIGTERM. También corre si una sonda falla."
+        },
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "Plazo de gracia: 30 s",
+          "detalle": "Cubre preStop y el apagado juntos. Si se pasa, llega SIGKILL."
+        }
+      ],
+      "notas": "ESCENARIO: un hook es una orden que el equipo médico ejecuta en dos momentos. postStart corre junto al arranque y no espera al proceso principal. preStop corre antes de apagar, y debe terminar antes de que llegue SIGTERM, la orden de apagado. Un clic por bloque. El plazo de gracia, 30 s por defecto, es el tiempo total que tiene un jugador sustituido para dejar el campo, y cubre el preStop y el apagado juntos. DICCIONARIO: hooks: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/. postStart corre en paralelo con el ENTRYPOINT. preStop corre antes de TERM, también cuando falla una sonda de vida o de arranque. Si un hook falla, mata el contenedor. El plazo terminationGracePeriodSeconds cubre preStop y apagado. Google recomienda un sleep corto en preStop para retrasar SIGTERM (https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke) y un plazo menor de 10 minutos."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-grace",
+      "subtema": "Plazo de gracia",
+      "mas_alla": true,
+      "titular": "Antes del clic: preStop dura 25 s y apagar la app toma 10 s",
+      "consigna": "El plazo de gracia es el valor por defecto, 30 s",
+      "opciones": [
+        {
+          "texto": "Se apaga limpio a los 35 s",
+          "motivo": "El plazo termina a los 30 s."
+        },
+        {
+          "texto": "Kubernetes espera sin límite",
+          "motivo": "El plazo de gracia siempre tiene un tope."
+        },
+        {
+          "texto": "Kubernetes lo mata con SIGKILL a los 30 s",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Los 30 s cubren preStop y apagado: 35 s no caben.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. El plazo es el mismo de la lámina anterior, 30 s. Suma los tiempos: 25 s de preStop y luego 10 s de apagado dan 35 s. Es el jugador sustituido que no alcanza a salir en el tiempo y el árbitro lo saca. Hazles dibujar la línea de tiempo en el aire. DICCIONARIO: ejemplo de la documentación: con un plazo de 60 s, un hook de 55 s y 10 s de apagado, el contenedor es matado (https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/). Al terminar el plazo el runtime envía SIGKILL a lo que siga corriendo (https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-lifecycle-moments",
+      "subtema": "Cuatro momentos",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Cuatro momentos de un contenedor y la pieza que actúa en cada uno",
+      "tarjetas": [
+        {
+          "etiqueta": "Antes",
+          "titulo": "initContainer",
+          "detalle": "Corre una vez y debe terminar.",
+          "icono": "rocket_launch",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Al arrancar",
+          "titulo": "postStart",
+          "detalle": "Corre una vez, junto al arranque.",
+          "icono": "play_circle",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Mientras vive",
+          "titulo": "Sonda de vida",
+          "detalle": "Repite la pregunta y reinicia si falla.",
+          "icono": "monitor_heart",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Al apagar",
+          "titulo": "preStop",
+          "detalle": "Corre antes de apagar el contenedor.",
+          "icono": "restart_alt",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Solo la sonda de vida vigila mientras corre, y preStop actúa al apagar."
+      },
+      "notas": "ESCENARIO: una línea de tiempo corta con piezas que se confunden. Antes de todo corre el initContainer, una vez, y debe terminar. Al arrancar corre postStart, una vez. Mientras vive, la sonda de vida repite su pregunta y reinicia si falla. Al apagar corre preStop. Pide que ubiquen cada pieza antes de cada clic. Es lo que necesitas para la pregunta del examen que mezcla todas. DICCIONARIO: el initContainer corre hasta terminar antes de que arranquen los contenedores de la app. Los Jobs son otro objeto: corren tareas y no vigilan un contenedor, se estudian en el bloque de cargas de trabajo. Fuentes: https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ y la tarea de hooks: https://kubernetes.io/docs/tasks/configure-pod-container/attach-handler-lifecycle-event/ (preStop es útil cuando el contenedor se termina por una falla)."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-termination-flow",
+      "subtema": "Apagado paso a paso",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Al borrar un Pod corren preStop y SIGTERM antes de que llegue SIGKILL",
+      "nodos": [
+        {
+          "id": "yo",
+          "titulo": "Tú",
+          "detalle": "kubectl delete pod",
+          "icono": "terminal"
+        },
+        {
+          "id": "cp",
+          "titulo": "Plano de control",
+          "detalle": "Marca Terminating",
+          "icono": "hub"
+        },
+        {
+          "id": "kl",
+          "titulo": "kubelet",
+          "detalle": "Cuida el nodo",
+          "icono": "dns"
+        },
+        {
+          "id": "ct",
+          "titulo": "Contenedor",
+          "detalle": "Tu app",
+          "icono": "deployed_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "yo",
+          "hasta": "cp",
+          "evento": "Borra el Pod",
+          "detalle": "Empieza el plazo de 30 s."
+        },
+        {
+          "desde": "cp",
+          "hasta": "kl",
+          "evento": "Avisa al nodo",
+          "detalle": "El Pod deja de recibir tráfico."
+        },
+        {
+          "desde": "kl",
+          "hasta": "ct",
+          "evento": "preStop y SIGTERM",
+          "detalle": "Primero el hook, luego la orden de apagado."
+        },
+        {
+          "desde": "ct",
+          "hasta": "kl",
+          "evento": "Termina a tiempo",
+          "detalle": "Si no, llega SIGKILL a los 30 s."
+        }
+      ],
+      "notas": "ESCENARIO: es el cambio de un jugador. El entrenador pide la sustitución, el jugador sigue en el campo mientras termina su jugada y, si se pasa del tiempo, el árbitro lo saca. Un clic por paso. Mientras tanto, el Pod ya no es listo, así que el balanceador no le envía tráfico nuevo. Recuerda SIGTERM y el PID 1: {lamina:04-containers:c01-pid1-signals}. En Cloud Run el plazo es de 10 s, aquí es de 30 s por defecto. DICCIONARIO: secuencia oficial de https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/. Se marca Terminating con el plazo por defecto de 30 s, corre preStop, el kubelet envía TERM al proceso 1 de cada contenedor, los endpoints en terminación quedan como no listos y al vencer el plazo llega SIGKILL. Google aconseja no dejar de aceptar peticiones justo tras SIGTERM y un plazo menor de 10 minutos porque el autoscaler de nodos lo respeta solo ese tiempo."
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 12,
+      "pasada": 2,
+      "titular": "¿Qué sonda decide si el balanceador envía tráfico al Pod?",
+      "resumen": "El health check HTTP en /healthz decide si el balanceador enruta tráfico al Pod. Elige el fragmento de configuración del Pod correcto.",
+      "claves": [
+        "determine whether traffic should be routed to the pod",
+        "load balancer"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Para decidir si el balanceador manda tráfico, GKE usa la sonda de listo (readinessProbe) del Pod. La de vida solo reinicia. Los campos loadbalancerHealthCheck y healthCheck no existen en la especificación del contenedor, así que la opción es B, con httpGet en /healthz.",
+      "descartes": {
+        "A": "livenessProbe reinicia el contenedor cuando falla. No decide qué Pods entran en la lista del Service ni qué tráfico recibe el Pod.",
+        "C": "loadbalancerHealthCheck no es un campo de la especificación del contenedor. Kubernetes lo rechaza porque solo existen las sondas startup, liveness y readiness.",
+        "D": "healthCheck tampoco existe como campo del Pod. El chequeo del balanceador lo crea GKE a partir de la readinessProbe, no se escribe a mano aquí."
+      },
+      "referencias": [
+        "c05-readiness-lb",
+        "c05-lb-health"
+      ],
+      "notas": "ESCENARIO: las cuatro opciones son imágenes con el mismo httpGet en /healthz y puerto 80. Solo cambia el nombre del campo. Pide que lean el nombre antes de revelar. DICCIONARIO: GKE Ingress crea el chequeo del balanceador desde la sonda de listo de los Pods del Service (https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/ingress-health-checks). Las imágenes del banco llevan una marca de agua ajena: no se reutilizan.",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/ingress-health-checks"
+    },
+    {
+      "numero": 222,
+      "pasada": 2,
+      "titular": "¿Cómo evitas que la sonda de vida falle en un arranque lento?",
+      "resumen": "Un contenedor a veces tarda en arrancar y ya tiene una sonda de vida que a veces falla al iniciar. Decide qué agregar.",
+      "claves": [
+        "slow to launch",
+        "liveness probe occasionally fails on launch"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Una sonda de arranque frena la de vida y la de listo hasta que acierta. Le das hasta failureThreshold por periodSeconds de margen y, al terminar, la de vida vigila normal. Subir el retraso inicial sirve solo si el arranque dura siempre lo mismo (A).",
+      "descartes": {
+        "B": "Un retraso inicial fijo falla cuando el arranque varía: si tarda más, la sonda reinicia el contenedor, y si tarda menos, esperas de más. El arranque lento y variable pide una sonda de arranque.",
+        "C": "Más CPU puede acelerar un poco el arranque, pero no cambia cuándo empieza a preguntar la sonda de vida. La falla seguiría ocurriendo en el arranque.",
+        "D": "La sonda de listo solo controla el tráfico. La de vida no espera a la de listo, así que sigue reiniciando el contenedor en el arranque."
+      },
+      "referencias": [
+        "c05-three-probes",
+        "c05-probe-yaml"
+      ],
+      "notas": "ESCENARIO: pide que cuenten 30 por 10 s antes de revelar. La palabra que decide es arranque variable. La respuesta B parece válida porque initialDelaySeconds sigue existiendo en la documentación. DICCIONARIO: la sonda de arranque se usa cuando el contenedor tarda en estar en servicio, en lugar de un intervalo de vida largo (https://kubernetes.io/docs/concepts/workloads/pods/probes/). Origen de la opción B: el consejo de 2018 de usar el p99 del arranque como retraso inicial.",
+      "evidencia": "https://kubernetes.io/docs/concepts/workloads/pods/probes/"
+    },
+    {
+      "numero": 85,
+      "pasada": 2,
+      "titular": "¿Cómo empaquetas un stack Apache, MySQL y PHP en GKE?",
+      "resumen": "Llevas un stack Apache, MySQL y PHP de una sola máquina a GKE y debes seguir las buenas prácticas de disponibilidad de Google.",
+      "claves": [
+        "Google-recommended best practices for availability"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Cada componente va en su propio contenedor, porque un contenedor funciona mejor con una sola aplicación. Así cada pieza tiene su sonda de listo y de vida, y Kubernetes sabe cuándo reiniciar y a quién enviar tráfico. Las opciones con un solo contenedor mezclan procesos y señales (A).",
+      "descartes": {
+        "B": "Un gestor de procesos dentro de un solo contenedor oculta a Kubernetes qué pieza falla. Las sondas miran un solo proceso y las señales se manejan mal.",
+        "C": "Contenedores separados son correctos, pero un script que lanza los componentes hace el trabajo del orquestador. Kubernetes ya reinicia y vigila cada contenedor.",
+        "D": "Procesos en segundo plano dentro de un contenedor dejan al PID 1 sin recibir bien las señales y sin una sonda por pieza. Es lo contrario de la práctica recomendada."
+      },
+      "referencias": [
+        "c05-one-app",
+        "c05-three-probes"
+      ],
+      "notas": "ESCENARIO: ojo con C: separar componentes es correcto, pero lanzarlos con un script es lo que sobra. Lo que Google recomienda es separar y dejar que Kubernetes, con las sondas, controle disponibilidad. Recuerda PID 1 en el módulo 04. DICCIONARIO: Google recomienda una sola aplicación por contenedor y dar a Kubernetes las sondas para vigilar (https://cloud.google.com/blog/products/containers-kubernetes/7-best-practices-for-building-containers). En GKE MySQL como contenedor es una carga con estado, tema de otro bloque. Cloud SQL no es opción en esta pregunta.",
+      "evidencia": "https://cloud.google.com/blog/products/containers-kubernetes/7-best-practices-for-building-containers"
+    },
+    {
+      "numero": 211,
+      "pasada": 2,
+      "titular": "¿Cómo reinicias y apagas con calma si no conecta a la base?",
+      "resumen": "Un Deployment debe comprobar que el contenedor conecta con la base de datos y, si falla, ejecutar un script de apagado ordenado.",
+      "claves": [
+        "verifies that the containers can connect to the database",
+        "graceful shutdown"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Una sonda de vida que falla si no conecta es lo único que provoca el reinicio, y el hook preStop corre antes de terminar el contenedor, también cuando lo termina una sonda. Así corre el script de apagado (B). En la práctica, conviene que la sonda de vida revise solo la app y la dependencia vaya en la de listo.",
+      "descartes": {
+        "A": "Los Jobs corren tareas aparte. No vigilan un contenedor ni lo detienen, así que no conectan la falla con el script de apagado.",
+        "C": "postStart corre una sola vez al iniciar el contenedor. No repite la comprobación ni se ejecuta cuando el contenedor falla más tarde.",
+        "D": "Un initContainer corre antes de arrancar, una sola vez, y no vigila el Pod después. No dispara el apagado cuando la conexión falla más adelante."
+      },
+      "referencias": [
+        "c05-lifecycle-moments",
+        "c05-hooks"
+      ],
+      "notas": "ESCENARIO: señal de alerta: Google dice nunca hacer que una sonda acceda a otros servicios. La respuesta B del examen sigue siendo la única que hace lo que el enunciado pide: una sonda de vida que reinicia y un preStop que apaga. Explícalo como respuesta de examen frente a práctica real. DICCIONARIO: preStop se llama justo antes de terminar el contenedor, incluso por falla de una sonda de vida o arranque (https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ y https://kubernetes.io/docs/tasks/configure-pod-container/attach-handler-lifecycle-event/). La guía de Google (https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke) desaconseja que las sondas consulten otros servicios. Los campos reales son postStart y preStop.",
+      "evidencia": "https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/"
+    }
+  ]
+}
