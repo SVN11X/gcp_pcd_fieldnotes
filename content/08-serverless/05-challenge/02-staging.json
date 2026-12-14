@@ -1,0 +1,170 @@
+{
+  "titulo": "Staging: público y luego privado",
+  "icono": "science",
+  "pasada": 1,
+  "meta": "desplegar el staging público y cerrar la facturación con un token de ID",
+  "notas": "BLOQUE 2: los primeros cuatro retos. Construyes y despliegas la facturación y su frontend abiertos, después cierras la facturación y la llamas con tu token. Cada pista te lleva a la lámina donde ya lo aprendiste.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "reto_pistas",
+      "id": "c05-hint-public-billing",
+      "subtema": "Facturación pública",
+      "pasada": 1,
+      "titular": "Reto 1: despliega billing-staging-api:0.1 como servicio público",
+      "tarea": "Construye la imagen billing-staging-api:0.1 con el código de la carpeta unit-api-billing. Despliégala sin pedir autenticación.",
+      "criterio": "Control de 5 puntos: Deploy a Public Billing Service.",
+      "pistas": [
+        "Cloud Build arma la imagen: lámina {lamina:c01-lab-build}.",
+        "Artifact Registry la guarda: lámina {lamina:05-cloud-run:c03-artifact-registry}.",
+        "La bandera que deja entrar a cualquiera: lámina {lamina:c03-public-by-mistake}."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud builds submit unit-api-billing \\",
+          "  --tag us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/billing-staging-api:0.1",
+          "gcloud run deploy STAGING_BILLING \\",
+          "  --image us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/billing-staging-api:0.1 \\",
+          "  --allow-unauthenticated"
+        ],
+        "explicacion": "El primer comando construye y guarda la imagen. El segundo crea el servicio, y la bandera lo deja abierto. Escribe el nombre que muestra el laboratorio."
+      },
+      "concepto_clave": "Construir y desplegar son dos comandos distintos.",
+      "notas": "ESCENARIO: abres el mostrador de ensayo para que cualquiera lo pruebe. Clic 1: cómo se arma la caja de la imagen. Clic 2: dónde se guarda. Clic 3: cómo se deja la puerta abierta. DICCIONARIO: la tarea 1 pide la imagen billing-staging-api:0.1, el código pet-theory/lab07/unit-api-billing y autenticación unauthenticated. Si no tienes repositorio, créalo como en la lámina {lamina:c01-lab-build}. Versión del curso: la bandera --allow-unauthenticated es la que usa el laboratorio y sigue funcionando. La forma recomendada hoy para abrir un servicio es --no-invoker-iam-check. La referencia de gcloud run deploy describe ambas. Documentación: https://docs.cloud.google.com/run/docs/authenticating/public y https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c05-hint-public-frontend",
+      "subtema": "Frontend de ensayo",
+      "pasada": 1,
+      "titular": "Reto 2: despliega frontend-staging:0.1 también público",
+      "tarea": "Construye la imagen frontend-staging:0.1 con el código de la carpeta staging-frontend-billing. Despliégala sin pedir autenticación.",
+      "criterio": "Control de 5 puntos: Deploy the Frontend Service.",
+      "pistas": [
+        "Es la misma receta del reto anterior: lámina {lamina:c05-hint-public-billing}.",
+        "Cambian solo la carpeta de código y el nombre de la imagen.",
+        "La pantalla debe verla cualquier persona: lámina {lamina:c03-public-by-mistake}."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud builds submit staging-frontend-billing \\",
+          "  --tag us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/frontend-staging:0.1",
+          "gcloud run deploy STAGING_FRONTEND \\",
+          "  --image us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/frontend-staging:0.1 \\",
+          "  --allow-unauthenticated"
+        ],
+        "explicacion": "Es la misma receta con otra carpeta y otra imagen. El servicio responde a cualquiera que abra su dirección."
+      },
+      "concepto_clave": "Una receta que ya conoces se repite con otros nombres.",
+      "notas": "ESCENARIO: el mostrador de ensayo ahora tiene su pantalla de atención, y también está abierta al público. Clic 1: es la misma receta. Clic 2: qué cambia. Clic 3: por qué sigue abierta. DICCIONARIO: la tarea 2 pide la imagen frontend-staging:0.1, el código pet-theory/lab07/staging-frontend-billing y autenticación unauthenticated. El control espera que el servicio responda cuando se abre su dirección. Documentación: https://docs.cloud.google.com/run/docs/authenticating/public"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-no-token",
+      "subtema": "Sin token",
+      "pasada": 1,
+      "titular": "Antes del clic: cierras la facturación y llamas sin token, ¿qué responde?",
+      "consigna": "Piensa en quién es el que llama",
+      "opciones": [
+        {
+          "texto": "403, el servicio rechaza a un anónimo",
+          "correcta": true
+        },
+        {
+          "texto": "200, devuelve los datos igual",
+          "motivo": "Sin acceso público el servicio exige un token de ID."
+        },
+        {
+          "texto": "404, el servicio ya no existe",
+          "motivo": "El servicio sigue, solo cambió quién puede llamarlo."
+        }
+      ],
+      "explicacion": "Un servicio privado rechaza con 403 a quien no muestra un token de ID válido.",
+      "notas": "ESCENARIO: es la puerta de la caja con llave. Quien llega sin credencial se queda afuera, pero la caja sigue ahí. Haz que respondan en voz alta. DICCIONARIO: sin la bandera de acceso público, cada petición debe llevar un token de ID o de acceso que identifique a quien llama. La lámina {lamina:c01-lock-service} lo muestra y la lámina {lamina:05-cloud-run:c02-lab1-lock-service} recuerda el 403. Documentación: https://docs.cloud.google.com/run/docs/authenticating/overview"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c05-hint-private",
+      "subtema": "Facturación privada",
+      "pasada": 1,
+      "titular": "Reto 3: cierra la facturación con la versión 0.2",
+      "tarea": "Borra la facturación pública. Construye billing-staging-api:0.2 con el código staging-api-billing y despliégala pidiendo autenticación.",
+      "criterio": "Control de 10 puntos: Deploy a Private Billing Service.",
+      "pistas": [
+        "Cerrar el servicio con llave: lámina {lamina:c01-lock-service}.",
+        "La bandera que exige autenticación: lámina {lamina:c01-lab-deploy}.",
+        "Una versión nueva es otro tag de imagen: lámina {lamina:c01-lab-build}."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud run services delete STAGING_BILLING",
+          "gcloud builds submit staging-api-billing \\",
+          "  --tag us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/billing-staging-api:0.2",
+          "gcloud run deploy PRIVATE_BILLING \\",
+          "  --image us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/billing-staging-api:0.2 \\",
+          "  --no-allow-unauthenticated"
+        ],
+        "explicacion": "Primero borras el servicio público. Luego construyes la versión 0.2 y la despliegas cerrada. Usa los nombres que muestra el laboratorio."
+      },
+      "concepto_clave": "Cerrar un servicio es desplegarlo otra vez sin acceso público.",
+      "notas": "ESCENARIO: el equipo mejora la caja y la guarda con llave en la oficina de atrás. Clic 1: cerrar con llave. Clic 2: la bandera. Clic 3: la versión nueva. DICCIONARIO: la tarea 3 pide borrar el servicio de facturación existente, construir billing-staging-api:0.2 con el código pet-theory/lab07/staging-api-billing, desplegarla con autenticación y guardar la dirección en una variable de entorno. Los dos nombres de servicio salen de la pantalla del laboratorio. Versión del curso: la columna Repository dice gcr.io. Documentación: https://docs.cloud.google.com/run/docs/authenticating/public"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c05-hint-call",
+      "subtema": "Llamar con token",
+      "pasada": 1,
+      "titular": "Reto 4: llama a la facturación privada con tu token de ID",
+      "tarea": "Guarda la dirección del servicio en BILLING_URL. Llámala con un token de ID usando el método GET.",
+      "criterio": "Parte del control de 10 puntos: el servicio responde cuando se abre su dirección.",
+      "pistas": [
+        "Cómo guardar la dirección: lámina {lamina:c01-lab-deploy}.",
+        "Cómo mandar el token: lámina {lamina:c01-lock-service}.",
+        "El token de ID prueba quién llama: lámina {lamina:05-cloud-run:c02-oauth-vs-oidc}."
+      ],
+      "solucion": {
+        "lineas": [
+          "BILLING_URL=$(gcloud run services describe PRIVATE_BILLING \\",
+          "  --format \"value(status.url)\")",
+          "curl -X GET \\",
+          "  -H \"Authorization: Bearer $(gcloud auth print-identity-token)\" \\",
+          "  $BILLING_URL"
+        ],
+        "explicacion": "El primer comando guarda la dirección. El segundo la llama con tu token en la cabecera Authorization."
+      },
+      "concepto_clave": "El token va en la cabecera Authorization: Bearer.",
+      "notas": "ESCENARIO: entras a la oficina de atrás con tu insignia firmada. Clic 1: de dónde sale la dirección. Clic 2: dónde va la insignia. Clic 3: por qué la insignia basta. DICCIONARIO: el texto del laboratorio pide guardar la URL en BILLING_URL con gcloud run services describe y probarla con curl y gcloud auth print-identity-token. Su comando usa -X get en minúsculas, y la siguiente lámina explica por qué conviene GET. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/auth/print-identity-token y https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c05-bug-method",
+      "subtema": "El método en minúsculas",
+      "pasada": 1,
+      "titular": "Este comando copia un error del texto del laboratorio",
+      "archivo": "probar-facturacion.sh",
+      "pista": "Mira cómo se escribe el método HTTP.",
+      "lineas": [
+        "TOKEN=$(gcloud auth print-identity-token)",
+        "curl -X get \\",
+        "  -H \"Authorization: Bearer $TOKEN\" \\",
+        "  $BILLING_URL"
+      ],
+      "error": {
+        "desde": 2,
+        "hasta": 2,
+        "titulo": "Un método llamado get",
+        "detalle": "Los métodos HTTP estándar van en mayúsculas, y -X get manda un método llamado get."
+      },
+      "arreglo": {
+        "lineas": [
+          "curl -X GET \\",
+          "  -H \"Authorization: Bearer $TOKEN\" \\",
+          "  $BILLING_URL"
+        ],
+        "titulo": "Escribe GET",
+        "detalle": "Con GET en mayúsculas el método es el estándar. También puedes quitar -X."
+      },
+      "notas": "ESCENARIO: es llenar un formulario con el tipo de trámite en un renglón que solo reconoce las mayúsculas. Pide que busquen el error antes del clic. Clic 1: marca la línea del fallo. Clic 2: muestra el arreglo. DICCIONARIO: el laboratorio escribe curl -X get en las tareas 3 y 5. El estándar HTTP dice que el token del método distingue mayúsculas de minúsculas y que los métodos estándar van en mayúsculas, así que -X get envía un método llamado get. Versión del curso: -X get. Documentación: https://www.rfc-editor.org/rfc/rfc9110.html"
+    }
+  ]
+}
