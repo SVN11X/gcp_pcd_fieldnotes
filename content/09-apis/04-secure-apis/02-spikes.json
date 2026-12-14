@@ -1,0 +1,144 @@
+{
+  "titulo": "Picos frente a cuotas",
+  "icono": "speed",
+  "pasada": 1,
+  "meta": "elegir entre cuidar el contrato y cuidar el pico de llamadas",
+  "notas": "BLOQUE 2: el capítulo 3 puso una cuota por app. Pero una cuota no sirve cuando medio mercado llama en el mismo segundo. Aquí ves la diferencia entre Quota y SpikeArrest, cómo se escribe SpikeArrest y qué hacer cuando un 429 llega antes de lo esperado.",
+  "terminos": [
+    {
+      "termino": "SA",
+      "definicion": "Prefijo del nombre de una política SpikeArrest en el laboratorio."
+    },
+    {
+      "termino": "XML",
+      "definicion": "Formato de texto con etiquetas en que se escriben las políticas."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-spike",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "A las 7 am llegan 50 pedidos en un segundo, ¿qué política los frena?",
+      "opciones": [
+        {
+          "texto": "SpikeArrest con una tasa",
+          "correcta": true
+        },
+        {
+          "texto": "Quota con 500 al día",
+          "motivo": "Cuenta por periodos largos y no suaviza una ráfaga."
+        },
+        {
+          "texto": "VerifyJWTAccessToken",
+          "motivo": "Revisa quién llama, no cuántos llegan juntos."
+        }
+      ],
+      "explicacion": "SpikeArrest suaviza ráfagas. Quota cuenta contratos.",
+      "notas": "ESCENARIO: son las siete de la mañana y todos los repartidores llegan a la vez. El dispensador de turnos deja pasar a uno cada pocos segundos para que la recepción no se inunte. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, use SpikeArrest to protect against sudden spikes in API traffic y use Quota to enforce business contracts or SLAs with developers and partners. La unidad de tiempo de Quota es minute, hour, day, week o month. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c04-spike-vs-quota",
+      "subtema": "Quota o SpikeArrest",
+      "pasada": 1,
+      "titular": "[[Quota]] cuida el contrato del día y [[SpikeArrest]] cuida el pico",
+      "etiqueta_actual": "Quota",
+      "etiqueta_propuesta": "SpikeArrest",
+      "criterios": [
+        {
+          "criterio": "Qué cuida",
+          "actual": "El contrato con cada socio",
+          "propuesta": "El backend ante un pico",
+          "delta": "Dos metas",
+          "delta_color": "azul",
+          "icono": "flag"
+        },
+        {
+          "criterio": "Cómo cuenta",
+          "actual": "Llamadas por minuto, hora o día",
+          "propuesta": "Una tasa, como 5 por minuto",
+          "delta": "Dos medidas",
+          "delta_color": "amarillo",
+          "icono": "tune"
+        },
+        {
+          "criterio": "Qué responde",
+          "actual": "429 al pasar el tope",
+          "propuesta": "429 al llegar muy rápido",
+          "delta": "Mismo código",
+          "delta_color": "verde",
+          "icono": "speed"
+        }
+      ],
+      "notas": "ESCENARIO: ya viste esta idea en el esquema de la lámina {lamina:c03-quota-or-spike}, ahora la ves completa. La tarjeta del plan cuenta cuántos pedidos hizo cada repartidor en el día, y eso es Quota. El dispensador de turnos de las siete de la mañana solo evita que entren todos de golpe, y eso es SpikeArrest. Clic 1: qué cuida cada una, el contrato o el backend. Clic 2: cómo cuenta, un periodo largo contra una tasa. Clic 3: las dos responden 429, pero por motivos distintos. Un socio puede cumplir su plan del día y aun así lanzar una avalancha de golpe. DICCIONARIO: Apigee dice use Quota to enforce business contracts or SLAs with developers and partners y use SpikeArrest to protect against sudden spikes in API traffic. SpikeArrest tiene su propio elemento Rate. La cuota del producto la lee la política Quota con UseQuotaConfigInAPIProduct, no SpikeArrest. Versión del curso: la tarea 6 dice que SpikeArrest usa la configuración de cuota del producto, pero no es así. Ejemplo real: Traveloka da a cada socio su propio tope, por ejemplo 100 llamadas por segundo al socio A y 500 al socio B. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-spike-xml",
+      "subtema": "SpikeArrest en XML",
+      "pasada": 2,
+      "titular": "SpikeArrest lleva una cuenta separada por app con [[Identifier]]",
+      "archivo": "SA-LimitRateByApp.xml",
+      "lineas": [
+        "<SpikeArrest name=\"SA-LimitRateByApp\">",
+        "  <Rate>5pm</Rate>",
+        "  <Identifier ref=\"client_id\" />",
+        "  <UseEffectiveCount>true</UseEffectiveCount>",
+        "</SpikeArrest>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "La tasa",
+          "detalle": "5pm son 5 por minuto, no las 5 de la tarde."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Por app",
+          "detalle": "client_id lo llena OA-VerifyToken."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "La cuenta",
+          "detalle": "true cuenta en toda la región."
+        }
+      ],
+      "notas": "ESCENARIO: el dispensador de turnos de la recepción, uno por cada app. Clic 1: Rate dice cuántas llamadas deja pasar, 5pm es cinco por minuto. El laboratorio usa un número tan bajo para poder probarlo, en la vida real es mucho más alto. Clic 2: Identifier hace que cada app tenga su propio dispensador. Usa client_id, que llena OA-VerifyToken, por eso SpikeArrest va después de verificar el token. Clic 3: UseEffectiveCount en true cuenta las llamadas en toda la región, con una ventana deslizante. DICCIONARIO: el XML es el de la política SA-LimitRateByApp del laboratorio. Cita oficial, Apigee organizations should set this element to true. El laboratorio también crea SA-LimitTokenRate para el endpoint token con UseEffectiveCount en false, que es un token bucket. Hoy ese valor no es compatible en las organizaciones de Apigee, así que usa true. Con ps el ritmo es por segundo y con pm por minuto. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c04-det-429",
+      "subtema": "Síntoma 2",
+      "pasada": 1,
+      "titular": "Tras varias llamadas rápidas a /token llega un [[429]]",
+      "sintoma": {
+        "titulo": "La app recibe 429 aunque su cuota del día está casi vacía.",
+        "evidencia": "El 429 llega en pocos segundos"
+      },
+      "pistas": [
+        {
+          "comando": "curl -i -k -u \"$KEY:$SECRET\" -X POST $URL/token",
+          "salida": [
+            "HTTP/2 429"
+          ],
+          "lectura": "Demasiadas peticiones al token en poco tiempo."
+        },
+        {
+          "comando": "grep Rate SA-LimitTokenRate.xml",
+          "salida": [
+            "<Rate>5pm</Rate>"
+          ],
+          "lectura": "El endpoint token deja pasar 5 por minuto."
+        }
+      ],
+      "causa": "SpikeArrest corta las ráfagas aunque la cuota del día esté libre.",
+      "solucion": "Espera un poco entre llamadas y reintenta con una espera cada vez mayor.",
+      "notas": "ESCENARIO: la app llamó muchas veces seguidas y el dispensador de turnos la frenó, aunque su tarjeta de plan está casi vacía. Pide que digan la causa antes de las pistas. Clic 1: el síntoma. Clic 2: el comando de la prueba del laboratorio y su 429. Clic 3: el tope de la política del endpoint token. Clic 4: la causa, es un pico y no un contrato. Clic 5: la solución, esperar y reintentar con espera creciente, como en el retroceso exponencial (lámina {lamina:01-foundations:c03-gcs-rate}). DICCIONARIO: el comando usa URL, KEY y SECRET como atajos para que quepa en la terminal. en el laboratorio, repetir la llamada a /token devuelve rápido un 429 Too Many Requests. La política SA-LimitTokenRate lleva Rate 5pm. El comando grep es solo una forma de mostrar el valor de Rate, en Apigee lo lees en el editor del proxy. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy"
+    }
+  ]
+}
