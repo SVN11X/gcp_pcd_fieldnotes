@@ -1,0 +1,185 @@
+{
+  "titulo": "Verificar la clave en el proxy",
+  "icono": "verified_user",
+  "pasada": 1,
+  "meta": "saber qué política revisa la clave y qué error da cada fallo",
+  "notas": "BLOQUE 2: ya hay planes, developers, apps y claves, pero nada las revisa todavía. Aquí pones el primer sello en el PreFlow del proxy: VerifyAPIKey. Verás dónde lee la clave, qué errores devuelve y por qué un límite escrito en el producto no basta por sí solo.",
+  "terminos": [
+    {
+      "termino": "VerifyAPIKey",
+      "definicion": "Política que revisa que la clave sea válida, no esté revocada y alcance el recurso."
+    },
+    {
+      "termino": "Quota",
+      "definicion": "Política que cuenta las llamadas de cada app en un periodo y devuelve 429 al pasar el tope."
+    },
+    {
+      "termino": "VAK",
+      "definicion": "Prefijo del nombre de la política VerifyAPIKey en el laboratorio."
+    },
+    {
+      "termino": "POST",
+      "definicion": "Método HTTP que envía datos nuevos a la API."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-key-vs-gcp",
+      "subtema": "Dos claves",
+      "pasada": 1,
+      "titular": "La consumer key de Apigee y una API key de Google Cloud son distintas",
+      "visual": {
+        "comparador": {
+          "conector": "no es",
+          "paneles": [
+            {
+              "etiqueta": "Consumer key",
+              "icono": "key",
+              "color": "blue",
+              "ejemplo": "La revisa el proxy",
+              "nodos": [
+                {
+                  "icono": "smartphone",
+                  "texto": "Identifica a una app"
+                },
+                {
+                  "icono": "inventory_2",
+                  "texto": "Abre los productos que eligió"
+                },
+                {
+                  "icono": "rule",
+                  "texto": "La revisa VerifyAPIKey"
+                }
+              ]
+            },
+            {
+              "etiqueta": "API key de Google Cloud",
+              "icono": "cloud",
+              "color": "green",
+              "ejemplo": "La revisa Google Cloud",
+              "nodos": [
+                {
+                  "icono": "folder",
+                  "texto": "Asocia la petición a un proyecto"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "No autentica a nadie"
+                },
+                {
+                  "icono": "tune",
+                  "texto": "Pide una restricción de API"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "se llaman igual, pero viven en sistemas distintos.",
+      "notas": "ESCENARIO: es el número de socio del mercado frente al carné de una biblioteca de la ciudad. Los dos son números, pero cada uno lo revisa otra oficina. Clic 1: la consumer key la entrega Apigee al registrar una app y la revisa el proxy con VerifyAPIKey. Clic 2: la API key de Google Cloud la crea el proyecto y la revisa Google Cloud. Este es el único lugar del módulo donde se aclara. Recuerda que una clave identifica a la app, no a la persona (lámina {lamina:01-foundations:c04-api-keys}) y repasa la comparación del capítulo 1 (lámina {lamina:c01-keys-vs-oauth}). DICCIONARIO: Apigee, an API key (known in Apigee as a consumer key), y las claves sirven mejor como identificador de app que como token de seguridad: https://docs.cloud.google.com/apigee/docs/api-platform/security/api-keys. Google Cloud: Both keys let you associate a request with a project for billing and quota purposes, A standard API key doesn't authenticate a principal y hay que añadir al menos una restricción de API para crear una clave: https://docs.cloud.google.com/docs/authentication/api-keys"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-verify-key",
+      "subtema": "VerifyAPIKey",
+      "pasada": 1,
+      "titular": "VerifyAPIKey lee la clave del encabezado [[apikey]] y rechaza el resto",
+      "archivo": "VAK-VerifyKey.xml",
+      "lineas": [
+        "<VerifyAPIKey continueOnError=\"false\" enabled=\"true\"",
+        "    name=\"VAK-VerifyKey\">",
+        "  <DisplayName>VAK-VerifyKey</DisplayName>",
+        "  <APIKey ref=\"request.header.apikey\"/>",
+        "</VerifyAPIKey>"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "La política",
+          "detalle": "VAK-VerifyKey es su nombre en el laboratorio."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Dónde viene la clave",
+          "detalle": "De un encabezado. Así no queda en la URL."
+        },
+        {
+          "desde": 1,
+          "hasta": 5,
+          "titulo": "Qué comprueba",
+          "detalle": "Clave válida, no revocada y con acceso al recurso."
+        }
+      ],
+      "notas": "ESCENARIO: es el primer sello de la recepción. El mensajero enseña su número de socio y el sello comprueba tres cosas antes de dejarlo pasar. Clic 1: el nombre de la política, que ya usarás en la cuota. Clic 2: la clave llega en el encabezado apikey. Una clave en un encabezado se guarda menos en registros y en el historial del navegador que una clave en la URL. Clic 3: la política comprueba que la clave sea válida, que no esté revocada y que su producto incluya el recurso. Va en el PreFlow de la solicitud del ProxyEndpoint, lo primero que corre (lámina {lamina:c02-flows-order}). DICCIONARIO: cita oficial, VerifyAPIKey ensures that API keys are valid, have not been revoked, and are approved to consume the specific resources associated with your API products. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy. Versión del curso en una línea: la política nace leyendo request.queryparam.apikey y el laboratorio la cambia a request.header.apikey. El XML es la forma mínima, el editor de Apigee añade más elementos."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-key-errors",
+      "subtema": "Tres 401",
+      "pasada": 1,
+      "titular": "Sin clave, con clave falsa o con el plan equivocado, el proxy responde [[401]]",
+      "titulo": "Terminal del test VM",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": [
+            "curl -i -k -X GET \\",
+            "  \"https://eval.example.com/feria/v1/pedidos\""
+          ],
+          "salida": [
+            "HTTP/2 401",
+            "Failed to resolve API Key variable request.header.apikey",
+            "steps.oauth.v2.FailedToResolveAPIKey"
+          ],
+          "titulo": "Sin clave",
+          "detalle": "El proxy no encuentra el encabezado."
+        },
+        {
+          "comando": [
+            "curl -i -k -X GET \\",
+            "  -H \"apikey: ABC123\" \\",
+            "  \"https://eval.example.com/feria/v1/pedidos\""
+          ],
+          "titulo": "Clave falsa",
+          "detalle": "La clave no existe: otro 401."
+        },
+        {
+          "comando": [
+            "curl -i -k -X POST \\",
+            "  -H \"apikey: ${API_KEY}\" \\",
+            "  \"https://eval.example.com/feria/v1/pedidos\""
+          ],
+          "titulo": "Plan equivocado",
+          "detalle": "La app de solo lectura no incluye POST."
+        }
+      ],
+      "notas": "ESCENARIO: tres mensajeros llegan a la recepción. El primero no trae número de socio, el segundo trae uno inventado y el tercero trae uno bueno de un plan que no permite crear pedidos. Los tres reciben el mismo rechazo. Clic 1: sin clave, la salida es la del laboratorio. Clic 2: con la clave ABC123. Clic 3: con la clave de readonly-app y el método POST. En los tres casos el proxy corta la llamada y el backend de Cloud Run ni se entera. Un 401 significa que no te identificaste bien (recuerda la lámina {lamina:c01-http-codes-api}). DICCIONARIO: el laboratorio usa -k porque el runtime de la evaluación tiene un certificado autofirmado y la llamada sale de una VM de pruebas dentro de la red, no de Cloud Shell. No uses -k en producción. El 401 por clave inválida sale de errores como oauth.v2.InvalidApiKey. En el laboratorio la ruta es bank/v1/customers. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-no-quota",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "Plan de 5 por minuto sin [[Quota]]: ¿qué pasa en la llamada 6?",
+      "opciones": [
+        {
+          "texto": "Recibe un 429",
+          "motivo": "Sin la política, nadie cuenta las llamadas."
+        },
+        {
+          "texto": "Pasa igual que las demás",
+          "correcta": true
+        },
+        {
+          "texto": "Recibe un 401",
+          "motivo": "La clave es válida, así que VerifyAPIKey la acepta."
+        }
+      ],
+      "explicacion": "Escribir la cuota en el producto no basta. Falta la política Quota.",
+      "notas": "ESCENARIO: es un cartel de cinco pedidos por minuto pegado en la pared sin nadie que cuente. Los repartidores pasan todos. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. La política Quota se ve en el bloque siguiente. DICCIONARIO: cita oficial, entering a quota value does not automatically enforce restrictions, y también, you must also add the Quota policy. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/create-api-products"
+    }
+  ]
+}
