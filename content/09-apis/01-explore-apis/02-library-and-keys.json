@@ -1,0 +1,157 @@
+{
+  "titulo": "La API Library y las claves",
+  "icono": "key",
+  "pasada": 1,
+  "meta": "activar una API de Google y saber qué prueba una clave",
+  "notas": "BLOQUE 2: antes de llamar una API de Google, hay que activarla en tu proyecto. Ves la API Library, qué dice una clave de API y qué no, y cómo crear una clave restringida con gcloud. Es la tarea de explorar APIs del laboratorio Explore APIs in Google Cloud, con los nombres de hoy.",
+  "terminos": [
+    {
+      "termino": "API Library",
+      "definicion": "Catálogo de la consola donde buscas y activas APIs de Google Cloud."
+    },
+    {
+      "termino": "OAuth",
+      "definicion": "Estándar para dar a una app acceso limitado sin compartir tu contraseña."
+    },
+    {
+      "termino": "token",
+      "definicion": "Texto temporal que prueba quién llama y qué puede hacer."
+    },
+    {
+      "termino": "gcloud",
+      "definicion": "Herramienta de línea de comandos de Google Cloud."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "maqueta",
+      "id": "c01-api-library",
+      "subtema": "Activar una API",
+      "titular": "Activas una API de Google desde la [[API Library]] o con gcloud",
+      "ventana": "Google Cloud console, API Library",
+      "menu": [
+        "Project list",
+        "API Library"
+      ],
+      "paneles": [
+        {
+          "titulo": "Elige el proyecto",
+          "icono": "folder",
+          "detalle": "La API se activa en ese proyecto."
+        },
+        {
+          "titulo": "Busca la API",
+          "icono": "search",
+          "detalle": "Usa la búsqueda y los filtros."
+        },
+        {
+          "titulo": "Pulsa Enable",
+          "icono": "play_circle",
+          "detalle": "gcloud services enable pubsub.googleapis.com"
+        },
+        {
+          "titulo": "Google Fit se retira",
+          "icono": "warning",
+          "detalle": "Sin altas desde 2024. Aquí usas Cloud Storage."
+        }
+      ],
+      "notas": "ESCENARIO: la API Library es el catálogo de la ventanilla del banco: ves qué servicios hay y activas los que necesitas. Panel 1: elige el proyecto, porque la API se enciende ahí. Panel 2: busca con el campo de búsqueda y los filtros. Panel 3: en la página de la API pulsas el botón Enable, o usas la terminal con gcloud services enable. Panel 4: el laboratorio activa la Google Fitness API como ejemplo, pero Google la retira, así que aquí usarás la API JSON de Cloud Storage. DICCIONARIO: la guía oficial dice que algunas APIs ya vienen activas y que activar una API exige el permiso serviceusage.services.enable en el proyecto. El mismo comando existe con disable. Google dice que los Google Fit APIs, incluida su API REST, se retiran en 2026 y que desde el 1 de mayo de 2024 no se aceptan altas nuevas. Documentación: https://docs.cloud.google.com/apis/docs/getting-started y https://developers.google.com/fit"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-key-power",
+      "titular": "Antes del clic: ¿qué prueba una clave de API estándar?",
+      "consigna": "Piensa en un número de socio",
+      "opciones": [
+        {
+          "texto": "Qué proyecto hace la llamada",
+          "correcta": true
+        },
+        {
+          "texto": "Quién es la persona que llama",
+          "motivo": "Una clave estándar no autentica a ninguna persona."
+        },
+        {
+          "texto": "Que quien llama es administrador",
+          "motivo": "La clave no trae roles ni permisos de nadie."
+        }
+      ],
+      "explicacion": "Asocia la petición con un proyecto, para cuota y cobro.",
+      "notas": "ESCENARIO: la clave es el número de socio de la app. Dice a qué socio cobrarle y de quién es la cuota, pero no dice qué persona escribió la hoja de pedido. Pide que respondan antes del clic. DICCIONARIO: la guía de claves de API de Google Cloud dice que ambos tipos de clave asocian una petición con un proyecto para facturación y cuota, y que una clave estándar no autentica a un principal. Recuerda la lámina {lamina:01-foundations:c04-api-keys}. Documentación: https://docs.cloud.google.com/docs/authentication/api-keys"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-keys-vs-oauth",
+      "subtema": "Cuatro formas de identificarse",
+      "titular": "La clave identifica a la app, el [[token]] y la cuenta a quien llama",
+      "tarjetas": [
+        {
+          "etiqueta": "Estándar",
+          "titulo": "Clave de API",
+          "detalle": "El número de socio: dice qué proyecto llama.",
+          "icono": "key",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Clave de autorización",
+          "detalle": "Va ligada a una cuenta de servicio. No la uses en producción.",
+          "icono": "warning",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Temporal",
+          "titulo": "Token de OAuth",
+          "detalle": "La pulsera que se entrega tras identificarte.",
+          "icono": "badge",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Propia",
+          "titulo": "Cuenta de servicio",
+          "detalle": "El carné del personal de la cooperativa.",
+          "icono": "manage_accounts",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "La clave dice qué app llama, no qué persona."
+      },
+      "notas": "ESCENARIO: son cuatro formas de mostrar quién eres en la ventanilla. La clave estándar es el número de socio: dice qué app es, nada más. La clave de autorización está atada a una cuenta de servicio y Google avisa que no se use en producción. El token de OAuth es una pulsera temporal que te dan después de identificarte. La cuenta de servicio es el carné del personal de la cooperativa. Recuerda las láminas {lamina:01-foundations:c04-oauth-flow} y {lamina:05-cloud-run:c02-service-account-badge}. DICCIONARIO: Google dice que una clave estándar no autentica a un principal y que la clave de autorización se asocia con una cuenta de servicio, con la advertencia de no usarla en producción. El curso dice que las claves son tokens secretos que dan acceso a todo, hoy no es así: son identificadores de app y conviene restringirlas. Documentación: https://docs.cloud.google.com/docs/authentication/api-keys"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c01-restrict-keys",
+      "subtema": "Una clave con restricción",
+      "titular": "Una clave sin restricción de API es insegura y hoy gcloud exige una",
+      "titulo": "Cloud Shell",
+      "lineas": [
+        "gcloud services api-keys create \\",
+        "    ____=service=storage.googleapis.com"
+      ],
+      "pista": "Elige la bandera que limita las APIs que la clave puede llamar",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "--allowed-ips"
+        },
+        {
+          "letra": "B",
+          "texto": "--api-target"
+        },
+        {
+          "letra": "C",
+          "texto": "--service-account"
+        },
+        {
+          "letra": "D",
+          "texto": "--display-name"
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "--api-target limita la clave a las APIs que listes. Hoy es obligatorio al menos una.",
+      "notas": "ESCENARIO: la clave es el número de socio y la restricción de API es la lista de ventanillas donde ese número sirve. Sin lista, el número abre todas. Lee el comando y pide que adivinen la bandera. Clic: se escribe --api-target. Las otras banderas existen, pero hacen otra cosa: --allowed-ips limita desde qué direcciones se llama, --service-account liga la clave a una cuenta de servicio y --display-name solo le pone nombre. DICCIONARIO: la guía oficial dice que las claves sin restricciones son inseguras y que, en la consola y en gcloud, hay que añadir al menos una restricción de API para crear una clave. El comando de hoy es gcloud services api-keys create con --api-target=service=SERVICIO, sin alpha. Versión del curso: gcloud alpha services api-keys create con un servicio del laboratorio. Documentación: https://docs.cloud.google.com/docs/authentication/api-keys y https://docs.cloud.google.com/sdk/gcloud/reference/services/api-keys/create"
+    }
+  ]
+}
