@@ -1,0 +1,190 @@
+{
+  "titulo": "Un proxy sin backend",
+  "icono": "cloud",
+  "pasada": 1,
+  "meta": "dejar que el proxy llame a una API de Google y responda solo",
+  "notas": "BLOQUE 1: hasta ahora el proxy de FeriaVecinal pasaba cada pedido a un backend. Aquí no hay backend. El proxy recibe una reseña de entrega, llama a la API Natural Language de Google para medir su sentimiento y responde él mismo. Verás qué token usa el proxy, cómo se escribe la llamada y qué significa el número que devuelve Google.",
+  "terminos": [
+    {
+      "termino": "GoogleAccessToken",
+      "definicion": "Elemento que hace que Apigee mande un access token de Google en la llamada."
+    },
+    {
+      "termino": "ruta nula",
+      "definicion": "RouteRule sin TargetEndpoint: el proxy no llama a ningún backend."
+    },
+    {
+      "termino": "Natural Language",
+      "definicion": "API de Google Cloud que analiza texto, por ejemplo su sentimiento."
+    },
+    {
+      "termino": "score",
+      "definicion": "Número de la API Natural Language: de -1,0 negativo a 1,0 positivo."
+    },
+    {
+      "termino": "magnitude",
+      "definicion": "Número de la API Natural Language: fuerza de la emoción, de 0,0 a +inf."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c05-token-recall",
+      "subtema": "Dos tokens",
+      "pasada": 1,
+      "titular": "Cloud Run pide un ID token y las APIs de Google un [[access token]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Cloud Run",
+          "titulo": "ID token",
+          "detalle": "GoogleIDToken lleva la audiencia del servicio.",
+          "icono": "badge",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "API de Google",
+          "titulo": "Access token",
+          "detalle": "GoogleAccessToken lleva los permisos (scopes) de la API.",
+          "icono": "key",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El destino decide el tipo de token y la cuenta del proxy es la misma."
+      },
+      "notas": "ESCENARIO: ya conoces el gafete del personal, la cuenta de servicio del proxy. Con ese gafete el proxy abre dos puertas distintas. La trastienda de la cooperativa, un servicio de Cloud Run, pide un ID token, como viste en la lámina {lamina:c02-auth-element}. Un servicio de la ciudad, una API de Google, pide un access token, que lleva scopes. Es la misma regla del módulo de Cloud Run (lámina {lamina:05-cloud-run:c02-oauth-vs-oidc}), ahora escrita dentro de Apigee. Los scopes ya los viste en la lámina {lamina:01-foundations:c04-oauth-flow}. Clic 1: el ID token para Cloud Run. Clic 2: el access token para una API de Google. DICCIONARIO: cita oficial, Apigee supports using Google OAuth tokens or OpenID Connect tokens to authenticate with Google services. El elemento Authentication va en AssignMessage, ServiceCallout, ExternalCallout y TargetEndpoint. GoogleAccessToken usa Scopes y GoogleIDToken usa Audience. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-no-target",
+      "subtema": "Sin backend",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Una [[ruta nula]] deja al proxy trabajar sin backend propio",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Reseña",
+            "icono": "chat",
+            "nota": "Llega al proxy"
+          },
+          {
+            "texto": "Proxy",
+            "icono": "hub",
+            "nota": "Sin backend"
+          },
+          {
+            "texto": "Natural Language",
+            "icono": "psychology",
+            "nota": "Mide el tono"
+          },
+          {
+            "texto": "Respuesta",
+            "icono": "check_circle",
+            "nota": "La arma el proxy"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Sin destino",
+          "detalle": "La RouteRule no trae TargetEndpoint.",
+          "icono": "cloud_off"
+        },
+        {
+          "titulo": "Políticas al mando",
+          "detalle": "ServiceCallout llama a Google y AssignMessage responde.",
+          "icono": "policy"
+        },
+        {
+          "titulo": "Caso FeriaVecinal",
+          "detalle": "Cada reseña de entrega recibe su sentimiento.",
+          "icono": "storefront"
+        }
+      ],
+      "hallazgo": "una ruta nula deja que el proxy responda sin backend propio.",
+      "notas": "ESCENARIO: la recepción de la cooperativa normalmente pasa la hoja de pedido por la puerta de atrás a un puesto. Esta vez no hay puesto. La recepción mira la reseña de un repartidor, llama por teléfono a la oficina de lenguaje de la ciudad y escribe ella misma la respuesta. Clic 1: la reseña llega al proxy. Clic 2: el proxy no tiene backend. Clic 3: llama a Natural Language. Clic 4: devuelve la respuesta que armó. Ya viste las RouteRule en la lámina {lamina:c02-route-rules} y ServiceCallout con ExtractVariables en la lámina {lamina:c02-callout-extract}. DICCIONARIO: cita oficial, the RouteRule determines the target of the API proxy. Una RouteRule sin TargetEndpoint es una ruta nula, la que usa el laboratorio en su proxy de servicios. El laboratorio cuenta la historia con SimpleBank y Cymbal Shops, aquí se usa FeriaVecinal. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-sentiment-callout",
+      "subtema": "La llamada a Google",
+      "caso": true,
+      "pasada": 1,
+      "titular": "ServiceCallout llama a [[Natural Language]] con el access token del proxy",
+      "archivo": "AnalyzeSentiment.xml",
+      "nota": "URL: https://language.googleapis.com/v1/documents:analyzeSentiment",
+      "lineas": [
+        "<ServiceCallout name=\"AnalyzeSentiment\">",
+        " <Request variable=\"sentimentRequest\"/>",
+        " <Response>sentimentResponse</Response>",
+        " <HTTPTargetConnection>",
+        "  <Authentication>",
+        "   <GoogleAccessToken>",
+        "    <Scopes>",
+        "     <Scope>https://www.googleapis.com/auth/cloud-language</Scope>",
+        "    </Scopes>",
+        "   </GoogleAccessToken>",
+        "  </Authentication>",
+        "  <!-- Aquí va el elemento URL, mira la nota -->",
+        " </HTTPTargetConnection>",
+        "</ServiceCallout>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "Ida y vuelta",
+          "detalle": "Envía sentimentRequest y guarda la respuesta aparte."
+        },
+        {
+          "desde": 5,
+          "hasta": 11,
+          "titulo": "El token",
+          "detalle": "GoogleAccessToken pide el scope cloud-language."
+        },
+        {
+          "desde": 12,
+          "hasta": 12,
+          "titulo": "El destino",
+          "detalle": "La nota trae la URL de analyzeSentiment en v1."
+        }
+      ],
+      "notas": "ESCENARIO: es la llamada telefónica de la recepción. Clic 1: la recepción entrega el mensaje armado antes con AssignMessage y anota la respuesta en la variable sentimentResponse. Clic 2: el gafete de la cuenta del proxy se convierte en un access token con el scope de lenguaje, y el proxy no guarda ninguna clave. Clic 3: la dirección es el método analyzeSentiment, que se llama con POST. Los nombres de las variables son de FeriaVecinal. Antes se arma sentimentRequest con la reseña, y después ExtractVariables toma el número de la respuesta. DICCIONARIO: la forma del Authentication con GoogleAccessToken y Scopes es la de la página de configuración de proxies, que usa Secret Manager como ejemplo. El laboratorio usa Natural Language v1 con el scope cloud-language. La API tiene recursos v1, v1beta2 y v2. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference y https://docs.cloud.google.com/natural-language/docs/reference/rest/v1/documents/analyzeSentiment"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c05-sentiment-score",
+      "subtema": "El número",
+      "caso": true,
+      "pasada": 1,
+      "titular": "El [[score]] va de -1,0 a 1,0 y la [[magnitude]] mide la emoción",
+      "pregunta": "¿Qué número mira FeriaVecinal para decidir si avisa?",
+      "kpis": [
+        {
+          "valor": "-1,0",
+          "etiqueta": "Score negativo",
+          "evidencia": "Extremo más enojado",
+          "color": "rojo",
+          "icono": "report"
+        },
+        {
+          "valor": "1,0",
+          "etiqueta": "Score positivo",
+          "evidencia": "Extremo más contento",
+          "color": "verde",
+          "icono": "check_circle"
+        },
+        {
+          "valor": "0 a +inf",
+          "etiqueta": "Magnitude",
+          "evidencia": "Fuerza de la emoción",
+          "color": "azul",
+          "icono": "bolt"
+        }
+      ],
+      "notas": "ESCENARIO: una reseña de entrega dice que los tomates llegaron aplastados. Natural Language devuelve un score cerca de -1,0, que es negativo, y una magnitude que dice cuánta emoción hay en el texto. FeriaVecinal mira el score. Clic 1: el extremo negativo. Clic 2: el extremo positivo. Clic 3: la magnitude, que no está limitada a 1 y crece con textos más largos. DICCIONARIO: citas oficiales, score of the sentiment ranges between -1.0 (negative) and 1.0 (positive), y magnitude indicates the overall strength of emotion, between 0.0 and +inf. En la respuesta, ambos campos están dentro de documentSentiment. Documentación: https://docs.cloud.google.com/natural-language/docs/basics"
+    }
+  ]
+}

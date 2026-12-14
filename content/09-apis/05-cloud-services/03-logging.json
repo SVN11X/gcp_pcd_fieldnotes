@@ -1,0 +1,182 @@
+{
+  "titulo": "Registrar en Cloud Logging",
+  "icono": "history",
+  "pasada": 1,
+  "meta": "anotar cada reseña en Cloud Logging cuando el repartidor ya recibió su respuesta",
+  "notas": "BLOQUE 3: la cooperativa quiere un libro de registro con cada reseña. La política MessageLogging escribe en Cloud Logging y se pone en el PostClientFlow, para que nadie espere la pluma. Verás cuándo corre, cómo se escribe, dónde se conecta y qué permiso necesita la cuenta del proxy.",
+  "terminos": [
+    {
+      "termino": "MessageLogging",
+      "definicion": "Política que escribe un mensaje en Cloud Logging o en syslog."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-log-order",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "Pones MessageLogging en el PostClientFlow: ¿cuándo corre?",
+      "opciones": [
+        {
+          "texto": "Antes de enviar la respuesta",
+          "motivo": "Eso es el PostFlow, este viene después."
+        },
+        {
+          "texto": "Después de enviar la respuesta",
+          "correcta": true
+        },
+        {
+          "texto": "Solo si no hubo errores",
+          "motivo": "Corre también tras un error."
+        }
+      ],
+      "explicacion": "Corre tras enviar la respuesta, así que el cliente no espera el registro.",
+      "notas": "ESCENARIO: la recepción entrega primero el recibo al repartidor y luego anota en el libro. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, un PostClientFlow executes after the response is sent to the requesting client, y solo acepta FlowCallout, MessageLogging y ServiceCallout. Con un PostClientFlow tras un flujo de error, el registro corre también. Lo viste en la lámina {lamina:c02-route-postclient}. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/message-logging-policy"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-logbook",
+      "subtema": "El libro de registro",
+      "caso": true,
+      "pasada": 1,
+      "titular": "El [[PostClientFlow]] anota en Cloud Logging cuando el repartidor ya se fue",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Respuesta",
+            "icono": "send",
+            "nota": "Sale primero"
+          },
+          {
+            "texto": "Repartidor",
+            "icono": "check_circle",
+            "nota": "Ya la recibió"
+          },
+          {
+            "texto": "PostClientFlow",
+            "icono": "edit_note",
+            "nota": "Corre después"
+          },
+          {
+            "texto": "Cloud Logging",
+            "icono": "history",
+            "nota": "Guarda la entrada"
+          }
+        ]
+      },
+      "hallazgo": "el registro final va en el PostClientFlow, así nadie espera por él.",
+      "notas": "ESCENARIO: el libro de registro de la cooperativa se llena cuando el repartidor ya salió por la puerta. Clic 1: la respuesta sale. Clic 2: el repartidor ya la tiene. Clic 3: corre el PostClientFlow. Clic 4: la entrada queda en Cloud Logging, el servicio de registros que viste en la lámina {lamina:01-foundations:c08-log-sources}. DICCIONARIO: cita oficial, a PostClientFlow is good for final logging. Apigee tampoco recomienda la política JavaScript para registrar, es mejor MessageLogging en el PostClientFlow. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/javascript-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-message-logging",
+      "subtema": "La política",
+      "caso": true,
+      "pasada": 1,
+      "titular": "MessageLogging escribe en [[Cloud Logging]] con un nombre de registro y un mensaje",
+      "archivo": "LogReview.xml",
+      "lineas": [
+        "<MessageLogging name=\"LogReview\">",
+        "  <CloudLogging>",
+        "    <LogName>projects/{organization.name}/logs/{log.id}</LogName>",
+        "    <Message contentType=\"application/json\">",
+        "      {\"score\": \"{sentiment.score}\"}",
+        "    </Message>",
+        "  </CloudLogging>",
+        "</MessageLogging>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "El destino",
+          "detalle": "CloudLogging escribe en Cloud Logging."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "El registro",
+          "detalle": "El nombre lleva la organización y un id de registro."
+        },
+        {
+          "desde": 4,
+          "hasta": 6,
+          "titulo": "El mensaje",
+          "detalle": "Una plantilla JSON con el score de la reseña."
+        }
+      ],
+      "notas": "ESCENARIO: es la línea que la recepción escribe en el libro. Clic 1: CloudLogging dice que la entrada va a Cloud Logging. Clic 2: LogName es el nombre del libro, con la organización y un id. Clic 3: Message es lo que se anota, una plantilla con variables, aquí el score de la reseña. DICCIONARIO: el LogName y la forma del Message son los de la página oficial de la política. Message acepta plantillas de mensaje. MessageLogging es una política Extensible y también puede escribir en syslog. El id de registro es una variable que pones tú, y sentiment.score es de FeriaVecinal. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/message-logging-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-attach-postclient",
+      "subtema": "Dónde se conecta",
+      "caso": true,
+      "pasada": 1,
+      "titular": "La política va dentro del [[PostClientFlow]] del ProxyEndpoint",
+      "archivo": "ProxyEndpoint default.xml",
+      "lineas": [
+        "<ProxyEndpoint name=\"default\">",
+        "  <PostClientFlow>",
+        "    <Response>",
+        "      <Step>",
+        "        <Name>LogReview</Name>",
+        "      </Step>",
+        "    </Response>",
+        "  </PostClientFlow>",
+        "</ProxyEndpoint>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "El flujo final",
+          "detalle": "Corre después de enviar la respuesta."
+        },
+        {
+          "desde": 4,
+          "hasta": 6,
+          "titulo": "El paso",
+          "detalle": "Step llama a la política por su nombre."
+        }
+      ],
+      "notas": "ESCENARIO: ahora pones el sello del libro al final del recorrido de la hoja. Clic 1: el PostClientFlow es el último tramo, después de que la respuesta salió. Clic 2: el Step usa el nombre de la política, LogReview. DICCIONARIO: el PostClientFlow acepta FlowCallout, MessageLogging y ServiceCallout. La estructura Response del PostClientFlow es la de los flujos de Apigee. Ya viste cómo se conecta un paso en la lámina {lamina:c02-flow-xml}. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-deploy-sa",
+      "subtema": "Permisos",
+      "pasada": 1,
+      "titular": "La cuenta del proxy necesita un permiso para cada servicio que llama",
+      "tarjetas": [
+        {
+          "etiqueta": "Pub/Sub",
+          "titulo": "pubsub.topics.publish",
+          "detalle": "Permite publicar en el tema.",
+          "icono": "notifications",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Cloud Logging",
+          "titulo": "logging.logWriter",
+          "detalle": "Rol sugerido: incluye logging.logEntries.create.",
+          "icono": "history",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Los dos",
+          "titulo": "Cuenta al desplegar",
+          "detalle": "Eliges la cuenta de servicio al desplegar el proxy.",
+          "icono": "rocket_launch",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Sin el permiso del servicio, la política falla aunque la política esté bien escrita."
+      },
+      "notas": "ESCENARIO: el gafete del proxy abre solo las puertas para las que tiene permiso. Para tocar la campana necesita un rol con el permiso de publicar. Para escribir en el libro, uno con el permiso de crear entradas de registro. Los dos se dan a la cuenta de servicio con la que despliegas, como en la lámina {lamina:c02-proxy-sa}. Clic 1: Pub/Sub. Clic 2: Cloud Logging. Clic 3: la cuenta se elige al desplegar. DICCIONARIO: citas oficiales, you must deploy your API proxy with a service account that has a role with the pubsub.topics.publish permission, y the service account that you attach to your API proxy at deployment time must have a role with the logging.logEntries.create permission. Salvo que necesites más control, Google recomienda el rol roles/logging.logWriter. El laboratorio ya trae la cuenta apigee-gc-service-access creada, solo compruebas sus roles. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/publish-message-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/message-logging-policy"
+    }
+  ]
+}
