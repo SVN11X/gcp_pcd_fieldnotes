@@ -34,5 +34,5 @@ TODO(owner): How you will know it works, for example the exam result or a target
 ## Constraints
 
 - Slides follow gcp-pptx-template (https://github.com/SVN11X/gcp-pptx-template) and its learning mode.
-- The repository is public. The exam date is not set yet.
+- The repository is public. The study plan has no exam date, by the owner's choice (2026-12-14): stages close when their quiz goes well.
 - TODO(owner): Hours per week available for study.
