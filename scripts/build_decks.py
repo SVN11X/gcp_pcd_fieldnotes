@@ -536,7 +536,7 @@ def assemble(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str, 
             if t["termino"] not in terms and mentions(t["termino"], taught):
                 terms[t["termino"]] = t
     origin.update(archivo=f"{deck_dir.name}/deck.json", bloque="", capitulo="")
-    last = only_chapter if split else selected[-1] if pending else len(selected)
+    last = only_chapter if split else (selected[-1] if selected else len(chapters)) if pending else len(selected)
     for lam in chapter_closing(deck_dir.name, meta, only_chapter) if split else meta.get("final", []):
         slide = {**lam, "capitulo": last} if "capitulo" in lam else dict(lam)
         push(badges(slide, caso, f"{deck_dir.name}/deck.json", errors))
