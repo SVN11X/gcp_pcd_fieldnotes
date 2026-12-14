@@ -1,0 +1,116 @@
+{
+  "titulo": "Tareas 4 y 5: registro y error",
+  "icono": "history",
+  "pasada": 2,
+  "meta": "anotar cada traducción y reescribir el error 400 de Google",
+  "notas": "BLOQUE 5: las dos últimas tareas. Anotas cada traducción en Cloud Logging y cambias el mensaje de error del backend con una FaultRule.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c06-pred-log-where",
+      "subtema": "Dónde va el registro",
+      "pasada": 2,
+      "titular": "Antes del clic: solo quieres anotar las traducciones, ¿dónde pones MessageLogging?",
+      "consigna": "Recuerda cuándo corre el PostClientFlow",
+      "opciones": [
+        {
+          "texto": "En el PostClientFlow",
+          "motivo": "Allí corre en todas las llamadas, no solo en traducir."
+        },
+        {
+          "texto": "En el PreFlow del ProxyEndpoint",
+          "motivo": "Allí aún no existe el texto traducido."
+        },
+        {
+          "texto": "En el flujo translate, tras la respuesta",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El registro necesita translated y solo debe correr al traducir.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es anotar en el libro solo las traducciones y no cada visita. DICCIONARIO: el texto del laboratorio pide poner ML-LogTranslation en el flujo translate, después de AM-BuildTranslateResponse, y no en el PostClientFlow porque los registros son solo de la traducción. El PostClientFlow corre después de enviar la respuesta, como en la lámina {lamina:c05-logbook}. Laboratorio: https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-logging",
+      "subtema": "Tarea 4",
+      "pasada": 2,
+      "titular": "Reto 12: ML-LogTranslation anota idioma, texto y traducción en Cloud Logging",
+      "tarea": "Crea ML-LogTranslation para Cloud Logging. Anota idioma, texto y traducción en una línea. Ponla en el flujo translate después de AM-BuildTranslateResponse.",
+      "criterio": "Control de 20 puntos: Add message logging.",
+      "pistas": [
+        "MessageLogging sigue la lámina {lamina:c05-message-logging}.",
+        "El nombre del registro termina en logs/translate.",
+        "Las tres variables salen de las dos políticas anteriores."
+      ],
+      "solucion": {
+        "lineas": [
+          "<MessageLogging name=\"ML-LogTranslation\">",
+          "  <CloudLogging>",
+          "    <LogName>projects/{organization.name}/logs/translate</LogName>",
+          "    <Message contentType=\"text/plain\">{language}|{text}|{translated}</Message>",
+          "  </CloudLogging>",
+          "</MessageLogging>"
+        ],
+        "explicacion": "El mensaje junta las tres variables con barras. Una llamada con lang=de y Hello world! deja de|Hello world!|Hallo Welt!."
+      },
+      "concepto_clave": "Anota en el flujo translate y no en el PostClientFlow.",
+      "notas": "ESCENARIO: es una línea en el libro de la recepción con el idioma, lo que pidió el cliente y lo que se le entregó. Clic 1: el modelo. Clic 2: el nombre del registro. Clic 3: de dónde salen los datos. DICCIONARIO: el texto pide LogName projects/{organization.name}/logs/translate y un mensaje text/plain con {language}|{text}|{translated}. Se valida en Logging con la consulta logName : \"translate\", y hay un pequeño retraso antes de que aparezca. La cuenta apigee-proxy ya tiene el rol de escritor de registros de la lámina {lamina:c05-deploy-sa}. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/message-logging-policy y https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-fault",
+      "subtema": "Tarea 5, la regla",
+      "pasada": 2,
+      "titular": "Reto 13: añade una FaultRule al TargetEndpoint default para el error del backend",
+      "tarea": "En default.xml añade FaultRules con una FaultRule. Su condición es que fault.name valga ErrorResponseCode y su paso corre AM-BuildErrorResponse.",
+      "criterio": "Control de 20 puntos: Rewrite a backend error message.",
+      "pistas": [
+        "Una FaultRule responde cuando falla el backend, como en la lámina {lamina:c04-faultrule-xml}.",
+        "Un error saca la llamada del flujo normal, como en la lámina {lamina:c04-fault-rules}.",
+        "Esta vez la condición mira fault.name."
+      ],
+      "solucion": {
+        "lineas": [
+          "<FaultRules>",
+          "  <FaultRule name=\"InvalidTarget\">",
+          "    <Step><Name>AM-BuildErrorResponse</Name></Step>",
+          "    <Condition>fault.name = \"ErrorResponseCode\"</Condition>",
+          "  </FaultRule>",
+          "</FaultRules>"
+        ],
+        "explicacion": "Cuando el backend responde un 400, Apigee evalúa las reglas del TargetEndpoint. La condición acepta el error y corre la política."
+      },
+      "concepto_clave": "FaultRules va directo en el XML del TargetEndpoint.",
+      "notas": "ESCENARIO: es la regla que dice cuándo sacar la hoja amable en vez del papel confuso de Google. Clic 1: el modelo. Clic 2: por qué se corta el flujo. Clic 3: la condición. DICCIONARIO: el texto pide FaultRules en default.xml bajo Target endpoints, y la condición fault.name con valor ErrorResponseCode. El nombre InvalidTarget es nuestro, el laboratorio no da uno. Solo se ejecuta una FaultRule cuando hay un error. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling y https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-errormsg",
+      "subtema": "Tarea 5, el mensaje",
+      "pasada": 2,
+      "titular": "Reto 14: AM-BuildErrorResponse escribe un error claro en JSON",
+      "tarea": "Crea AM-BuildErrorResponse con un cuerpo JSON que diga que la petición no es válida y pida revisar el parámetro lang.",
+      "criterio": "Control de 20 puntos: Rewrite a backend error message.",
+      "pistas": [
+        "Es un AssignMessage como los de la tarea 2.",
+        "Set escribe el cuerpo, igual que en la lámina {lamina:c04-raisefault-xml}.",
+        "El texto del error es el que da el laboratorio."
+      ],
+      "solucion": {
+        "lineas": [
+          "<AssignMessage name=\"AM-BuildErrorResponse\">",
+          "  <Set>",
+          "    <Payload contentType=\"application/json\">",
+          "      { \"error\": \"Invalid request. Verify the lang query parameter.\" }",
+          "    </Payload>",
+          "  </Set>",
+          "</AssignMessage>"
+        ],
+        "explicacion": "El cuerpo reemplaza el 400 confuso de Google por un texto que dice qué revisar."
+      },
+      "concepto_clave": "Un buen error dice qué corregir.",
+      "notas": "ESCENARIO: la hoja amable que la recepción entrega en vez del papel técnico. Clic 1: el tipo de política. Clic 2: dónde va el cuerpo. Clic 3: el texto. DICCIONARIO: el texto del laboratorio da esta política, con Set y Payload application/json y el mensaje Invalid request. Verify the lang query parameter. Antes, un target inválido hacía que Google respondiera 400 con el mensaje Invalid Value. Para probar, usa un lang inventado. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy y https://partner.skills.google/course_templates/714/labs/613039"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "titulo": "Tarea 3: clave y cuota",
+  "icono": "key",
+  "pasada": 1,
+  "meta": "publicar el proxy con un producto, una app, una clave y un tope por minuto",
+  "notas": "BLOQUE 4: tercera tarea. Publicas el proxy como producto, registras una app y proteges el PreFlow con VerifyAPIKey y Quota, igual que en el capítulo 3.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-product",
+      "subtema": "Producto, developer y app",
+      "pasada": 1,
+      "titular": "Reto 9: crea translate-product, el developer joe@example.com y translate-app",
+      "tarea": "Crea un producto público, de aprobación automática, en eval. Dale una operación con tope. Registra al developer y a la app.",
+      "criterio": "Control de 20 puntos: Add API key verification and quota enforcement.",
+      "pistas": [
+        "El producto empaqueta operaciones, como en la lámina {lamina:c03-api-product}.",
+        "La ruta / cubre todo el proxy, como en la lámina {lamina:c03-resource-paths}.",
+        "El developer y la app dan la clave, como en la lámina {lamina:c03-dev-app-key}."
+      ],
+      "solucion": {
+        "lineas": [
+          "Producto: translate-product, acceso público, aprobación automática, entorno eval",
+          "Operación: proxy translate-v1, ruta /, métodos GET y POST",
+          "Cuota de la operación: 10 solicitudes por 1 minuto",
+          "Developer: joe@example.com (nombre y usuario a tu gusto)",
+          "App: translate-app, con translate-product activado"
+        ],
+        "explicacion": "La operación con la ruta / deja pasar toda petición del proxy. La cuota del producto es el tope de cada app, pero no corre sin la política Quota."
+      },
+      "concepto_clave": "Sin la política Quota, el tope del producto no se aplica.",
+      "notas": "ESCENARIO: es el plan de membresía de la cooperativa: se crea el plan, se anota a un socio y se le entrega su número. Clic 1: el plan. Clic 2: la ruta. Clic 3: el socio y su app. DICCIONARIO: el texto pide ir a Distribution, API Products, Developers y Apps en la consola. La ruta / permite el acceso a cualquier petición, incluida la propia /, según la documentación de productos. La clave de la app aparece al crearla y la usas luego en la prueba. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/create-api-products y https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c06-pred-order",
+      "subtema": "El orden de las políticas",
+      "pasada": 1,
+      "titular": "Antes del clic: pones Q-EnforceQuota antes de VA-VerifyKey, ¿qué app cuenta la cuota?",
+      "consigna": "Recuerda quién llena client_id",
+      "opciones": [
+        {
+          "texto": "La de la clave, porque la cuota la lee sola",
+          "motivo": "La clave aún no se verificó y no hay app."
+        },
+        {
+          "texto": "Todas juntas en un solo contador",
+          "motivo": "Quota cuenta por el Identifier, no en bloque."
+        },
+        {
+          "texto": "Ninguna, aún no se sabe qué app llama",
+          "correcta": true
+        }
+      ],
+      "explicacion": "VerifyAPIKey llena client_id y Quota lo lee, así que va después.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es poner el contador de visitas antes de pedir la tarjeta: no sabes a quién contar. DICCIONARIO: Quota usa client_id como Identifier y VerifyAPIKey lo llena, como en la lámina {lamina:c03-preflow-order}. Laboratorio: https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-verify",
+      "subtema": "Exigir la clave",
+      "pasada": 1,
+      "titular": "Reto 10: pon VA-VerifyKey en el PreFlow y lee la clave del encabezado Key",
+      "tarea": "Crea la política VA-VerifyKey y ponla en el PreFlow del ProxyEndpoint. La clave es obligatoria y llega en un encabezado llamado Key.",
+      "criterio": "Control de 20 puntos: Add API key verification and quota enforcement.",
+      "pistas": [
+        "VerifyAPIKey sigue el modelo de la lámina {lamina:c03-verify-key}.",
+        "Esta vez el encabezado se llama Key, no apikey.",
+        "Va en el PreFlow del ProxyEndpoint, antes de la cuota."
+      ],
+      "solucion": {
+        "lineas": [
+          "<VerifyAPIKey continueOnError=\"false\" enabled=\"true\" name=\"VA-VerifyKey\">",
+          "  <DisplayName>VA-VerifyKey</DisplayName>",
+          "  <APIKey ref=\"request.header.Key\"/>",
+          "</VerifyAPIKey>"
+        ],
+        "explicacion": "La política lee la clave de request.header.Key. Con continueOnError en false, una clave mala corta la llamada."
+      },
+      "concepto_clave": "El nombre del encabezado va en la referencia de APIKey.",
+      "notas": "ESCENARIO: es el primer sello de la recepción, pero hoy el socio muestra su número en una tarjeta llamada Key. Clic 1: el modelo. Clic 2: el encabezado nuevo. Clic 3: el tramo. DICCIONARIO: el texto pide VerifyAPIKey llamada VA-VerifyKey en el PreFlow del ProxyEndpoint, con la clave obligatoria en el encabezado Key. Una clave mala o ausente da un error y no llega al backend. Versión del curso: el capítulo 3 llamó a la política VAK-VerifyKey y al encabezado apikey. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy y https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-quota",
+      "subtema": "Limitar las llamadas",
+      "pasada": 1,
+      "titular": "Reto 11: Q-EnforceQuota lee el tope del producto y respalda con 5 por hora",
+      "tarea": "Crea Q-EnforceQuota de tipo calendar. Usa la cuota del producto, con 5 por hora si el producto no la trae, y haz el conteo distribuido y síncrono.",
+      "criterio": "Control de 20 puntos: Add API key verification and quota enforcement.",
+      "pistas": [
+        "La política Quota sigue la lámina {lamina:c03-quota-xml}.",
+        "El tipo calendar pide un StartTime.",
+        "Distributed y Synchronous en true, y quita AsynchronousConfiguration."
+      ],
+      "solucion": {
+        "lineas": [
+          "<Quota continueOnError=\"false\" enabled=\"true\" name=\"Q-EnforceQuota\" type=\"calendar\">",
+          "  <Identifier ref=\"client_id\"/>",
+          "  <UseQuotaConfigInAPIProduct stepName=\"VA-VerifyKey\">",
+          "    <DefaultConfig><Allow>5</Allow><Interval>1</Interval><TimeUnit>hour</TimeUnit></DefaultConfig>",
+          "  </UseQuotaConfigInAPIProduct>",
+          "  <Distributed>true</Distributed><Synchronous>true</Synchronous>",
+          "  <StartTime>2021-01-01 00:00:00</StartTime>",
+          "</Quota>"
+        ],
+        "explicacion": "stepName apunta a VA-VerifyKey, que llena el tope del producto. El respaldo de 5 por hora solo vale si el producto no define cuota."
+      },
+      "concepto_clave": "VerifyAPIKey primero y Quota después, los dos en el PreFlow.",
+      "notas": "ESCENARIO: es el contador de visitas de cada socio. El tope sale de su plan y, si el plan no dice nada, la recepción usa uno de reserva. Clic 1: el modelo. Clic 2: la hora de inicio. Clic 3: el modo exacto. DICCIONARIO: el texto pide Q-EnforceQuota en el PreFlow del ProxyEndpoint, de tipo calendar, con UseQuotaConfigInAPIProduct, un valor por defecto de 5 solicitudes por hora, Distributed y Synchronous en true y sin el elemento AsynchronousConfiguration. Una cuota exacta cuesta rendimiento, como en la lámina {lamina:c03-quota-counters}. El orden de las dos políticas es el de la lámina {lamina:c03-preflow-order}. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy y https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c06-test-key",
+      "subtema": "Probar la clave",
+      "pasada": 1,
+      "titular": "Pruebas tres llamadas: sin clave, con clave falsa y con la clave de translate-app",
+      "titulo": "Máquina de prueba",
+      "pasos": [
+        {
+          "comando": [
+            "curl -i -k -X POST \\",
+            "  \"https://eval.example.com/translate/v1?lang=de\" \\",
+            "  -H \"Content-Type:application/json\" \\",
+            "  -d '{ \"text\": \"Hello world!\" }'"
+          ],
+          "titulo": "Sin clave",
+          "detalle": "Debe fallar."
+        },
+        {
+          "comando": [
+            "curl -i -k -X POST \\",
+            "  \"https://eval.example.com/translate/v1?lang=de\" \\",
+            "  -H \"Content-Type:application/json\" -H \"Key: ABC123\" \\",
+            "  -d '{ \"text\": \"Hello world!\" }'"
+          ],
+          "titulo": "Clave falsa",
+          "detalle": "Debe fallar también."
+        },
+        {
+          "comando": [
+            "curl -i -k -X POST \\",
+            "  \"https://eval.example.com/translate/v1?lang=de\" \\",
+            "  -H \"Content-Type:application/json\" -H \"Key: $KEY\" \\",
+            "  -d '{ \"text\": \"Hello world!\" }'"
+          ],
+          "titulo": "Clave de la app",
+          "detalle": "Pasa con la clave de translate-app en KEY."
+        }
+      ],
+      "notas": "ESCENARIO: tres visitantes llegan a la recepción: uno sin tarjeta, uno con una tarjeta inventada y uno con la tarjeta de su plan. Solo el tercero pasa. Clic 1: sin clave. Clic 2: con ABC123. Clic 3: con la clave real. DICCIONARIO: KEY es una variable que guardas con la clave de la app del developer, y el texto del laboratorio pide probar las tres llamadas desde apigeex-test-vm. Los códigos de error de cada caso están en la lámina {lamina:c03-key-errors}. Laboratorio: https://partner.skills.google/course_templates/714/labs/613039"
+    }
+  ]
+}
