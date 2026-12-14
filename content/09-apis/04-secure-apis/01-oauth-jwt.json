@@ -1,0 +1,420 @@
+{
+  "titulo": "Tokens OAuth con JWT",
+  "icono": "lock",
+  "pasada": 1,
+  "meta": "dejar pasar solo a las apps que muestran un token válido",
+  "notas": "BLOQUE 1: la clave del capítulo 3 dice qué app llama, pero no es un token de seguridad. Aquí FeriaVecinal pide un paso más: la app muestra su clave y su secreto una vez, recibe una pulsera de 30 minutos y la recepción revisa el sello de la pulsera en cada pedido. Verás el recorrido, las dos políticas de OAuthV2 y los errores 401 que da cuando falta el token.",
+  "terminos": [
+    {
+      "termino": "OAuthV2",
+      "definicion": "Política de Apigee que crea y verifica tokens OAuth."
+    },
+    {
+      "termino": "client credentials",
+      "definicion": "Forma de pedir un token en que la app muestra su clave y su secreto."
+    },
+    {
+      "termino": "JWT",
+      "definicion": "Token en formato JSON firmado con un secreto, que el proxy puede verificar."
+    },
+    {
+      "termino": "HS256",
+      "definicion": "Algoritmo de firma que usa un solo secreto compartido."
+    },
+    {
+      "termino": "RS256",
+      "definicion": "Algoritmo de firma que usa un par de claves."
+    },
+    {
+      "termino": "OA",
+      "definicion": "Prefijo del nombre de una política OAuthV2 en el laboratorio."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c04-recall",
+      "subtema": "Lo que ya viste",
+      "pasada": 1,
+      "titular": "Repaso rápido: [[lo que ya sabes]] antes de proteger la API",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué dice una consumer key?",
+          "respuesta": "Qué app llama, no quién es la persona. Lámina {lamina:c03-key-vs-gcp}.",
+          "icono": "key",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Dónde van los sellos de seguridad?",
+          "respuesta": "Al principio del PreFlow. Lámina {lamina:c02-flows-order}.",
+          "icono": "rule",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Qué es un 429?",
+          "respuesta": "Demasiadas peticiones. Lámina {lamina:c03-quota}.",
+          "icono": "speed",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Dónde vive un secreto?",
+          "respuesta": "Aviso abierto o cajón cerrado. Lámina {lamina:c02-notice-vs-drawer}.",
+          "icono": "lock",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: el capítulo 3 dejó la API de FeriaVecinal abierta a socios con un número de socio por app, una cuota y un portal. Este capítulo la protege mejor, así que recuerdas cuatro ideas: la clave dice qué app llama, los sellos de seguridad van primero, el 429 avisa de demasiadas peticiones y un secreto vive en un lugar cerrado. DICCIONARIO: la recomendación de la documentación es poner las políticas de seguridad y de cuota en el PreFlow. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-key-vs-token",
+      "subtema": "Clave y pulsera",
+      "pasada": 1,
+      "titular": "La clave dice qué app llama y la [[pulsera]] OAuth deja entrar un rato",
+      "visual": {
+        "comparador": {
+          "conector": "y",
+          "paneles": [
+            {
+              "etiqueta": "Consumer key",
+              "icono": "key",
+              "color": "blue",
+              "ejemplo": "El número de socio",
+              "nodos": [
+                {
+                  "icono": "smartphone",
+                  "texto": "Dice qué app llama"
+                },
+                {
+                  "icono": "badge",
+                  "texto": "No dice quién es la persona"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Token OAuth",
+              "icono": "verified_user",
+              "color": "green",
+              "ejemplo": "La pulsera de 30 minutos",
+              "nodos": [
+                {
+                  "icono": "lock",
+                  "texto": "Se pide con clave y secreto"
+                },
+                {
+                  "icono": "timer",
+                  "texto": "Vence a los 30 minutos"
+                },
+                {
+                  "icono": "rule",
+                  "texto": "El proxy lo revisa en cada pedido"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "la clave identifica a la app y el token le da una entrada que vence.",
+      "notas": "ESCENARIO: en el mercado, el número de socio dice a qué empresa de reparto pertenece el mensajero. Para entrar a la bodega le piden además una pulsera que solo se entrega en la ventanilla de pulseras y que vence a la media hora. Clic 1: la consumer key del capítulo 3 identifica a la app. Clic 2: el token OAuth se pide mostrando la clave y el secreto, y vence. Así una pulsera perdida deja de servir pronto. DICCIONARIO: Apigee explica que las claves funcionan mejor como identificador único de app que como token de seguridad. En el laboratorio el JWT vence a los 1800000 milisegundos, que son 30 minutos. Repasa la comparación de claves del capítulo 1 (lámina {lamina:c01-keys-vs-oauth}). Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/api-keys"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c04-client-credentials",
+      "subtema": "Client credentials",
+      "pasada": 1,
+      "titular": "Con [[client credentials]], la app cambia clave y secreto por un [[JWT]]",
+      "nodos": [
+        {
+          "id": "ap",
+          "titulo": "App",
+          "icono": "smartphone"
+        },
+        {
+          "id": "tk",
+          "titulo": "Token",
+          "icono": "key"
+        },
+        {
+          "id": "df",
+          "titulo": "Default",
+          "icono": "verified_user"
+        },
+        {
+          "id": "bk",
+          "titulo": "Cloud Run",
+          "icono": "cloud"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "ap",
+          "hasta": "tk",
+          "evento": "POST /token",
+          "detalle": "clave y secreto"
+        },
+        {
+          "desde": "tk",
+          "hasta": "ap",
+          "evento": "JWT",
+          "detalle": "vence en 30 min"
+        },
+        {
+          "desde": "ap",
+          "hasta": "df",
+          "evento": "GET con Bearer",
+          "detalle": "lleva el JWT"
+        },
+        {
+          "desde": "df",
+          "hasta": "bk",
+          "evento": "Firma válida",
+          "detalle": "la llamada sigue"
+        },
+        {
+          "desde": "bk",
+          "hasta": "ap",
+          "evento": "Pedidos",
+          "detalle": "respuesta"
+        }
+      ],
+      "notas": "ESCENARIO: es la ventanilla de pulseras. La app muestra su número de socio y su secreto una sola vez, recibe una pulsera sellada y la enseña en cada pedido. Clic 1: la app pide un token al endpoint token con POST. Clic 2: recibe un JWT que vence en 30 minutos. Clic 3: llama a la API con el JWT en el encabezado Authorization. Clic 4: la política OAuthV2 revisa el sello y deja pasar la llamada. Clic 5: llega la respuesta de Cloud Run. Un endpoint es cada puerta del proxy, ya viste ProxyEndpoint y TargetEndpoint (lámina {lamina:c02-endpoints}). DICCIONARIO: OAuthV2 es una política Extensible con operaciones GenerateJWTAccessToken, VerifyJWTAccessToken y RefreshJWTAccessToken. El tipo de concesión client_credentials envía la clave y el secreto de la app en la cabecera Authorization. En el laboratorio, el proxy bank-v1 tiene un ProxyEndpoint token con base path /token. La documentación explica que OAuthV2 puede crear tokens opacos o JWT. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-no-token",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "Antes del clic: la app llama a /pedidos sin token, ¿qué responde el proxy?",
+      "opciones": [
+        {
+          "texto": "200 con los pedidos",
+          "motivo": "La política corta la llamada antes del backend."
+        },
+        {
+          "texto": "401 con token no válido",
+          "correcta": true
+        },
+        {
+          "texto": "403 sin permiso",
+          "motivo": "Falta identidad, y eso es un 401."
+        }
+      ],
+      "explicacion": "Sin token, VerifyJWTAccessToken responde 401.",
+      "notas": "ESCENARIO: el mensajero llega sin pulsera. La recepción no sabe quién es, así que no lo deja pasar. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Un 401 significa que no te identificaste bien y un 403 que te conoce pero no tienes permiso (lámina {lamina:c01-http-codes-api}). DICCIONARIO: en el laboratorio, la llamada sin token devuelve HTTP 401 con el error oauth.v2.InvalidAccessToken y el mensaje Invalid access token. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-generate-xml",
+      "subtema": "OA-GenerateToken",
+      "pasada": 1,
+      "titular": "[[OA-GenerateToken]] firma un JWT que vence a los 30 minutos",
+      "archivo": "OA-GenerateToken.xml",
+      "lineas": [
+        "<OAuthV2 name=\"OA-GenerateToken\">",
+        "  <Operation>GenerateJWTAccessToken</Operation>",
+        "  <Algorithm>HS256</Algorithm>",
+        "  <SecretKey>",
+        "    <Value ref=\"private.secretkey\"/>",
+        "  </SecretKey>",
+        "  <SupportedGrantTypes>",
+        "    <GrantType>client_credentials</GrantType>",
+        "  </SupportedGrantTypes>",
+        "  <ExpiresIn>1800000</ExpiresIn>",
+        "  <GenerateResponse enabled=\"true\"/>",
+        "  <RFCCompliantRequestResponse>true</RFCCompliantRequestResponse>",
+        "</OAuthV2>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "Qué hace",
+          "detalle": "Crea un JWT firmado con HS256."
+        },
+        {
+          "desde": 4,
+          "hasta": 6,
+          "titulo": "El secreto",
+          "detalle": "Sale de private.secretkey, lámina {lamina:c04-private-prefix}."
+        },
+        {
+          "desde": 7,
+          "hasta": 9,
+          "titulo": "Quién lo pide",
+          "detalle": "Solo client_credentials."
+        },
+        {
+          "desde": 10,
+          "hasta": 10,
+          "titulo": "Cuánto dura",
+          "detalle": "1800000 ms son 30 minutos."
+        }
+      ],
+      "notas": "ESCENARIO: es la máquina que sella las pulseras. Clic 1: la operación GenerateJWTAccessToken crea un token JWT y HS256 es la forma de firmarlo. Clic 2: la firma necesita un secreto. Viene de una variable que empieza con private, y la lámina {lamina:c04-private-prefix} explica por qué. Clic 3: la política solo acepta el tipo de concesión client_credentials. Clic 4: ExpiresIn va en milisegundos, así que 1800000 son 1800 segundos, es decir, 30 minutos. DICCIONARIO: el XML es el del laboratorio, que además trae dos comentarios, uno sobre enviar client_id y client_secret en la cabecera básica y otro con la cuenta 1800000 ms. La política es Extensible. Valores válidos de Algorithm: HS256, HS384, HS512, RS256, RS384 y RS512. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-token-endpoint",
+      "subtema": "El endpoint token",
+      "pasada": 1,
+      "titular": "Un [[ProxyEndpoint]] aparte crea el token y no llama al backend",
+      "archivo": "token.xml",
+      "lineas": [
+        "<ProxyEndpoint name=\"token\">",
+        "  <HTTPProxyConnection>",
+        "    <BasePath>/token</BasePath>",
+        "  </HTTPProxyConnection>",
+        "  <RouteRule name=\"noTarget\"/>",
+        "  <Flows>",
+        "    <Flow name=\"generateToken\">",
+        "      <Condition>(proxy.pathsuffix MatchesPath \"/\") and",
+        "        (request.verb = \"POST\") and",
+        "        (request.formparam.grant_type =",
+        "          \"client_credentials\")</Condition>",
+        "    </Flow>",
+        "  </Flows>",
+        "</ProxyEndpoint>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 4,
+          "titulo": "La ruta",
+          "detalle": "La app llama a /token."
+        },
+        {
+          "desde": 5,
+          "hasta": 5,
+          "titulo": "Sin backend",
+          "detalle": "noTarget: el proxy responde solo."
+        },
+        {
+          "desde": 8,
+          "hasta": 11,
+          "titulo": "La condición",
+          "detalle": "Solo POST con client_credentials."
+        }
+      ],
+      "notas": "ESCENARIO: es una segunda ventanilla del mismo mercado, solo para pulseras. No pasa nada por la bodega, así que no necesita puerta trasera. Clic 1: el base path /token es la dirección de esa ventanilla. Clic 2: la RouteRule noTarget dice que no hay TargetEndpoint, el proxy crea el token sin llamar al backend. El capítulo 5 usa esta idea en un proxy completo. Clic 3: el flujo condicional generateToken solo se activa con una petición POST a la raíz con grant_type client_credentials. DICCIONARIO: la condición del laboratorio va en una sola línea, aquí se parte en tres por espacio. El flujo lleva dentro el paso con la política OA-GenerateToken. El laboratorio agrega otro flujo, invalidRequest, sin condición, con RF-InvalidTokenRequest, una política RaiseFault que devuelve 400 Bad Request y el mensaje Bad request: use POST /token. En producción se suele crear un proxy aparte para los tokens, el laboratorio usa otro endpoint dentro del mismo proxy. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-verify-xml",
+      "subtema": "OA-VerifyToken",
+      "pasada": 1,
+      "titular": "[[OA-VerifyToken]] revisa el JWT en cada llamada y llena el client_id",
+      "archivo": "OA-VerifyToken.xml",
+      "lineas": [
+        "<OAuthV2 name=\"OA-VerifyToken\">",
+        "  <Operation>VerifyJWTAccessToken</Operation>",
+        "  <Algorithm>HS256</Algorithm>",
+        "  <SecretKey>",
+        "    <Value ref=\"private.secretkey\"/>",
+        "  </SecretKey>",
+        "</OAuthV2>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "Qué hace",
+          "detalle": "Verifica el JWT. Si falla, 401."
+        },
+        {
+          "desde": 3,
+          "hasta": 6,
+          "titulo": "La misma firma",
+          "detalle": "Mismo algoritmo y mismo secreto que al crearlo."
+        },
+        {
+          "desde": 1,
+          "hasta": 7,
+          "titulo": "Qué deja",
+          "detalle": "Llena client_id, la app que llama."
+        }
+      ],
+      "notas": "ESCENARIO: es el sello de la recepción que mira la pulsera. Si la firma no coincide con la que puso la máquina, el mensajero no pasa. Clic 1: la operación VerifyJWTAccessToken exige un JWT válido. Clic 2: el algoritmo y el secreto son los mismos que usó OA-GenerateToken, si no coinciden la firma no sirve. Clic 3: al verificar, la política llena la variable client_id con la app que llama, y la usarás en el bloque siguiente para contar por app. Va en el PreFlow del ProxyEndpoint default, antes del resto. DICCIONARIO: el XML es el del laboratorio. En el laboratorio, la política de verificación corre después de AM-GetSecret. Para tokens de identidades de Google, la página de la política apunta a la política VerifyIAM. Los tokens OAuth se guardan en caché tres minutos. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c04-det-401",
+      "subtema": "Síntoma 1",
+      "pasada": 1,
+      "titular": "La app llama con éxito al token, pero la API responde [[401]]",
+      "sintoma": {
+        "titulo": "La llamada a /pedidos responde 401 aunque la app existe.",
+        "evidencia": "El proxy dice Invalid access token"
+      },
+      "pistas": [
+        {
+          "comando": "curl -i -k $URL/pedidos",
+          "salida": [
+            "HTTP/2 401",
+            "error=\"invalid_token\"",
+            "InvalidAccessToken"
+          ],
+          "lectura": "El proxy no recibió un token válido."
+        },
+        {
+          "comando": "curl -i -k -H \"Authorization: Bearer $JWT\" $URL/pedidos",
+          "salida": [
+            "La API devuelve la lista de pedidos"
+          ],
+          "lectura": "Con el JWT en Authorization, la llamada pasa."
+        }
+      ],
+      "causa": "La llamada no trae el JWT en el encabezado Authorization con la palabra Bearer.",
+      "solucion": "curl -k -u \"$KEY:$SECRET\" -d \"grant_type=client_credentials\" $URL/token",
+      "notas": "ESCENARIO: pide que digan la causa antes de las pistas. Clic 1: el síntoma, un 401 aunque la app está registrada. Clic 2: la primera llamada sin Authorization da el 401 con el error InvalidAccessToken. Clic 3: con Bearer y el JWT la llamada pasa. Clic 4: la causa. Clic 5: la solución es pedir un token al endpoint token con client credentials y enviarlo. Si el token venció a los 30 minutos, hay que pedir otro. DICCIONARIO: los comandos usan URL, JWT, KEY y SECRET como atajos de las variables y la dirección eval.example.com/feria/v1 del laboratorio, para que quepan en la terminal. la salida del primer comando es la del laboratorio, recortada. El laboratorio usa -k porque el runtime de evaluación tiene un certificado autofirmado, no lo uses en producción. Si aparece un 403 con Your client does not have permission to the requested URL, el laboratorio manda revisar que la audience del GoogleIDToken esté bien puesta (lámina {lamina:c02-auth-element}). Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-hs-vs-rs",
+      "subtema": "Firmar el JWT",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "[[HS256]] firma con un secreto compartido y [[RS256]] con un par de claves",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "HS256",
+              "icono": "key",
+              "color": "blue",
+              "ejemplo": "Un secreto para los dos lados",
+              "nodos": [
+                {
+                  "icono": "lock",
+                  "texto": "Un solo secreto compartido"
+                },
+                {
+                  "icono": "science",
+                  "texto": "Es el que usa el laboratorio"
+                }
+              ]
+            },
+            {
+              "etiqueta": "RS256",
+              "icono": "security",
+              "color": "green",
+              "ejemplo": "Un par de claves",
+              "nodos": [
+                {
+                  "icono": "vpn_key",
+                  "texto": "Dos claves distintas"
+                },
+                {
+                  "icono": "verified_user",
+                  "texto": "Hay RS256, RS384 y RS512"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "con HS256 firman y verifican con el mismo secreto, con RS256 usan un par.",
+      "notas": "ESCENARIO: es el sello de la recepción. Con HS256, quien sella la pulsera y quien la revisa comparten la misma matriz secreta. Con RS256 hay dos piezas distintas, una pareja de llaves. Clic 1: HS usa un secreto compartido, el del laboratorio. Clic 2: RS usa un par de claves. Ambos vienen en tres tamaños. DICCIONARIO: los valores válidos de Algorithm son HS256, HS384, HS512, RS256, RS384 y RS512. HS usa un secreto compartido y RS un par de claves. El laboratorio usa HS256 con el secreto guardado en un property set. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy"
+    }
+  ]
+}
