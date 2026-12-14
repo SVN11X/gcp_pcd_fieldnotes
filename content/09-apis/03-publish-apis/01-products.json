@@ -1,0 +1,272 @@
+{
+  "titulo": "Productos, developers y apps",
+  "icono": "storefront",
+  "pasada": 1,
+  "meta": "entender cómo FeriaVecinal da a cada socio un plan y una clave",
+  "notas": "BLOQUE 1: FeriaVecinal ya tiene su proxy feria-v1, la recepción de la API. Ahora quiere abrirla a las empresas de reparto con reglas distintas para cada una. Aquí ves el plan que se ofrece (el API product), quién lo pide (el developer), qué usa (la app) y la clave que recibe. Todo con la analogía de un plan de socios con número de socio.",
+  "terminos": [
+    {
+      "termino": "API product",
+      "definicion": "Plan que reúne operaciones y se entrega a las apps. Controla quién entra a qué."
+    },
+    {
+      "termino": "operation",
+      "definicion": "Un proxy, una ruta y los métodos HTTP que un API product permite."
+    },
+    {
+      "termino": "resource path",
+      "definicion": "Texto que dice qué rutas cubre una operation: /, /* o /**."
+    },
+    {
+      "termino": "developer",
+      "definicion": "Persona o empresa registrada que crea apps para usar tus APIs."
+    },
+    {
+      "termino": "app",
+      "definicion": "Aplicación registrada de un developer. Recibe su propia clave."
+    },
+    {
+      "termino": "consumer key",
+      "definicion": "Nombre de la API key de una app en Apigee. Dice qué app llama."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c03-recall",
+      "subtema": "Lo que ya viste",
+      "pasada": 1,
+      "titular": "Repaso rápido: [[lo que ya sabes]] antes de abrir la API a socios",
+      "preguntas": [
+        {
+          "pregunta": "¿Dónde corren las políticas?",
+          "respuesta": "En los flujos del proxy, un sello tras otro. Lámina {lamina:c02-flows-order}.",
+          "icono": "rule",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Qué dice una API key?",
+          "respuesta": "Qué app llama, no qué persona. Lámina {lamina:01-foundations:c04-api-keys}.",
+          "icono": "key",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Qué es un 429?",
+          "respuesta": "Demasiadas peticiones. Lámina {lamina:06-gemini:c03-quotas-costs-429}.",
+          "icono": "speed",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué es una revisión?",
+          "respuesta": "Una edición nueva del proxy. Lámina {lamina:c02-facade}.",
+          "icono": "history",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: el capítulo 2 dejó el proxy de FeriaVecinal como la recepción de la API, con sellos que se aplican en un orden fijo. Este capítulo la abre a los socios, así que recuerdas cuatro ideas: los flujos donde van los sellos, la clave como número de socio, el 429 de demasiadas peticiones y la revisión como edición impresa del procedimiento. DICCIONARIO: el 429 se vio con la API de Gemini en el módulo 06. La revisión no es la versión: la versión (v1) es el contrato que ven los socios. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-apis-and-api-proxies"
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-product-origin",
+      "subtema": "De dónde viene",
+      "pasada": 1,
+      "titular": "Las empresas abren sus APIs con un portal y [[planes]] claros",
+      "año": 2017,
+      "nombre": "Chris Patti",
+      "rol": "Director de tecnología",
+      "organizacion": "AccuWeather",
+      "problema": "AccuWeather construyó un portal de developers sobre Apigee para que otros usaran sus datos del tiempo.",
+      "casos": [
+        "Desde mayo de 2017, los developers registrados pasaron de 60.000.",
+        "Orange España: unos 50 socios usan unas 100 APIs por su portal."
+      ],
+      "notas": "ESCENARIO: antes de ver cómo funciona, mira por qué existe. Imagina un mercado que quiere que muchas empresas de reparto pidan por su ventanilla sin atender a cada una a mano. Primero abre un portal donde se registran, y después da planes distintos según lo que necesita cada una. Clic 1: AccuWeather y sus más de 60.000 developers registrados. Clic 2: Orange España con unos 50 socios y unas 100 APIs. Las cifras las cuentan las propias empresas. DICCIONARIO: AccuWeather, blog de Google Cloud del 21 de marzo de 2019, de su director de tecnología Chris Patti: construyeron el AccuWeather API Developer Portal sobre Apigee y el análisis les ayudó a dar forma a sus API products. Orange España, página de clientes de Google Cloud: Currently 50 different partners consume about 100 APIs through the developer portal. Fuentes: https://cloud.google.com/blog/topics/customers/its-raining-apis-how-accuweather-shares-data-with-developers-using-apigee y https://cloud.google.com/customers/orange-espana"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-api-product",
+      "subtema": "El plan",
+      "pasada": 1,
+      "titular": "Un [[API product]] es el plan de FeriaVecinal para sus socios",
+      "tarjetas": [
+        {
+          "etiqueta": "Plan",
+          "titulo": "API product",
+          "detalle": "Reúne operations y manda en el acceso a la API.",
+          "icono": "inventory_2",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Ventana",
+          "titulo": "Operation",
+          "detalle": "Un proxy, una ruta, sus métodos y, si quieres, una cuota.",
+          "icono": "web",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Llave",
+          "titulo": "Clave por producto",
+          "detalle": "La clave se da para el producto, no para la API suelta.",
+          "icono": "key",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El API product decide qué ventanas abre la clave de cada app."
+      },
+      "notas": "ESCENARIO: es un plan de socios del mercado. El plan básico deja ver el stock y el plan completo también permite crear pedidos. Clic 1: el API product es el plan. Clic 2: cada operation es una ventana permitida, por ejemplo feria-v1 con el método GET. Clic 3: la clave no abre la API entera, abre el producto que la app eligió. El laboratorio crea dos productos, uno de acceso completo y otro de solo lectura. DICCIONARIO: cita oficial, an API product bundles together one or more operations. Y también, API products are the central mechanism for access control to your APIs. Las claves se dan para productos: API keys are provisioned, not for APIs themselves, but for API products. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/what-api-product. Versión del curso en una línea: el laboratorio usa la API SimpleBank (bank-v1) con los productos bank-fullaccess y bank-readonly, y su texto la llama una API de tienda, que es un error del curso."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-resource-paths",
+      "subtema": "Rutas",
+      "pasada": 1,
+      "titular": "La ruta de una operation decide [[cuánto]] de la API cubre",
+      "tarjetas": [
+        {
+          "etiqueta": "/",
+          "titulo": "Base y todo debajo",
+          "detalle": "Cubre /feria/v1 y cada subruta.",
+          "icono": "account_tree",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "/*",
+          "titulo": "Un nivel",
+          "detalle": "Cubre solo un nivel debajo de la ruta base.",
+          "icono": "arrow_forward",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "/**",
+          "titulo": "Todos los niveles",
+          "detalle": "Cubre las subrutas, pero no la ruta base.",
+          "icono": "layers",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Para cubrir también la ruta base, usa el resource path simple."
+      },
+      "notas": "ESCENARIO: la ruta base de FeriaVecinal es /feria/v1. Piensa en un edificio: una ruta puede abrir solo el vestíbulo y todo lo de abajo, un solo piso o todos los pisos sin el vestíbulo. Clic 1: con / entra la ruta base y todo lo que cuelga de ella. Clic 2: con /* entra solo un nivel. Clic 3: con /** entran todas las subrutas, pero no la ruta base. DICCIONARIO: la documentación dice que / covers the base path and all subpaths of the base path y que /** cubre all subpaths of the base path pero no la ruta base. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/create-api-products. Versión del curso en una línea: el laboratorio dice que /** deja pasar cualquier petición que coincida con la ruta base y usa /** en sus dos productos, pero la documentación actual dice lo contrario."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-dev-app-key",
+      "subtema": "Developer, app y clave",
+      "pasada": 1,
+      "titular": "Un [[developer]] registra una app y recibe una consumer key",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Developer",
+            "icono": "person",
+            "nota": "Empresa de reparto"
+          },
+          {
+            "texto": "App",
+            "icono": "smartphone",
+            "nota": "Una por aplicación"
+          },
+          {
+            "texto": "API product",
+            "icono": "inventory_2",
+            "nota": "El plan elegido"
+          },
+          {
+            "texto": "Consumer key",
+            "icono": "key",
+            "nota": "Una por app"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Se registra",
+          "detalle": "En el portal o en la consola.",
+          "icono": "badge"
+        },
+        {
+          "titulo": "Elige",
+          "detalle": "Escoge API products al crear la app.",
+          "icono": "checklist"
+        },
+        {
+          "titulo": "Recibe",
+          "detalle": "Apigee le da una clave revocable.",
+          "icono": "key"
+        }
+      ],
+      "hallazgo": "cada app tiene su clave y tú puedes revocarla.",
+      "notas": "ESCENARIO: la empresa de reparto se apunta al mercado, registra cada una de sus apps y recibe un número de socio por app. Clic 1: el developer, que es quien se registra. Clic 2: elige el plan al crear la app. Clic 3: Apigee entrega la clave, llamada consumer key, y FeriaVecinal puede revocarla en cualquier momento. En el laboratorio, Joe Developer crea readonly-app con el producto de solo lectura y fullaccess-app con el de acceso completo. DICCIONARIO: cita oficial, when registering an app, the app developer selects which API products to use and Apigee provides a single API key. Y también, an API key (known in Apigee as a consumer key). Se puede revocar la clave de una app en cualquier momento. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/creating-apps-surface-your-api y https://docs.cloud.google.com/apigee/docs/api-platform/security/api-keys"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-key-count",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "Joe registra dos [[apps]], una con cada plan. ¿Cuántas claves recibe?",
+      "opciones": [
+        {
+          "texto": "Una, compartida por sus dos apps",
+          "motivo": "Cada app se registra y recibe su propia clave."
+        },
+        {
+          "texto": "Una por cada producto del catálogo",
+          "motivo": "La clave llega al registrar la app, no por producto."
+        },
+        {
+          "texto": "Dos, una por cada app",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Apigee entrega una clave al registrar cada app.",
+      "notas": "ESCENARIO: recuerda el número de socio. Si la empresa registra dos apps, cada una tiene el suyo. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que al registrar una app Apigee provee una sola API key. El laboratorio lo muestra con readonly-app y fullaccess-app, cada una con su clave en Distribution, Apps. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/creating-apps-surface-your-api"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c03-order-steps",
+      "subtema": "Ordena",
+      "pasada": 1,
+      "titular": "Ordena los cinco pasos para que un socio llame con su clave",
+      "consigna": "Ponles el orden correcto antes del clic.",
+      "pasos": [
+        {
+          "titulo": "Crear el producto",
+          "detalle": "Operations y cuota.",
+          "icono": "inventory_2"
+        },
+        {
+          "titulo": "Registrar al developer",
+          "detalle": "La empresa de reparto.",
+          "icono": "badge"
+        },
+        {
+          "titulo": "Crear la app",
+          "detalle": "Con su producto.",
+          "icono": "smartphone"
+        },
+        {
+          "titulo": "Recibir la consumer key",
+          "detalle": "La entrega Apigee.",
+          "icono": "key"
+        },
+        {
+          "titulo": "Llamar con la clave",
+          "detalle": "En el encabezado apikey.",
+          "icono": "send"
+        }
+      ],
+      "desorden": [
+        3,
+        5,
+        1,
+        4,
+        2
+      ],
+      "notas": "ESCENARIO: es la ruta de un socio nuevo. Primero existe el plan, luego se apunta la empresa, después registra su app y elige el plan, recibe su número de socio y por fin pide. Antes del clic, que lo ordenen en voz alta. Cada clic pone un número. DICCIONARIO: el orden sigue el laboratorio, primero los productos bank-fullaccess y bank-readonly, después el developer Joe, luego las apps y su clave, y al final las llamadas con el encabezado apikey. Una app solo puede elegir productos que ya existen. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/creating-apps-surface-your-api"
+    }
+  ]
+}

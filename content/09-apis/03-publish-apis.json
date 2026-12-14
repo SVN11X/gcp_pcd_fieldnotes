@@ -1,0 +1,162 @@
+{
+  "notas_portadilla": "PORTADILLA: Publicar APIs. ESCENARIO: el proxy de FeriaVecinal ya existe. En este capítulo lo abres a los socios con reglas claras. Verás los API products como planes, los developers y las apps con su clave, la política VerifyAPIKey, las cuotas con Quota y ResetQuota, CORS para las tiendas web y el portal. Haces el laboratorio Publishing APIs with Apigee X, que usa la API SimpleBank como historia oficial. DICCIONARIO: el laboratorio es GSP843 en Google Skills. Curso: https://partner.skills.google/course_templates/714/labs/613036. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/what-api-product",
+  "terminos": [
+    {
+      "termino": "GKE",
+      "definicion": "Servicio de Google Cloud que corre contenedores en clústeres de Kubernetes."
+    }
+  ],
+  "bloques": [
+    "03-publish-apis/01-products.json",
+    "03-publish-apis/02-verify-key.json",
+    "03-publish-apis/03-quota.json",
+    "03-publish-apis/04-cors-portal.json",
+    "03-publish-apis/05-lab.json"
+  ],
+  "quiz": [
+    {
+      "numero": 307,
+      "pasada": 1,
+      "titular": "¿Cómo ofreces dos planes con límite diario por app?",
+      "resumen": "Una API de streaming en GKE ofrece dos planes, basic y premium, según las peticiones diarias que puede hacer cada app cliente.",
+      "claves": [
+        "number of API requests",
+        "each client application",
+        "each day"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El plan se mide por app y por día, y eso es una cuota contractual. Un proxy de Apigee delante de GKE identifica a cada app con su API key, y una política Quota aplica el tope de cada plan (A). El producto de cada plan lleva su límite.",
+      "descartes": {
+        "B": "SpikeArrest frena picos repentinos con una tasa. No cuenta las peticiones de cada app a lo largo de un día, que es lo que pide cada plan.",
+        "C": "La cuota de consultas por segundo de un balanceador es por proyecto y región. No distingue a cada app cliente ni cuenta por día.",
+        "D": "Dos clústeres duplican el costo y la operación sin necesidad. Apigee ya separa los planes con productos y cuotas sobre un solo backend."
+      },
+      "referencias": [
+        "c03-api-product",
+        "c03-quota-or-spike"
+      ],
+      "notas": "ESCENARIO: es un mercado con dos planes de socio, uno básico y otro completo. Lo que cambia es cuántos pedidos al día puede hacer cada app, no el edificio. Pide que digan antes qué política cuenta contratos. DICCIONARIO: la opción A coincide con la guía oficial, use Quota to enforce business contracts or SLAs with developers and partners. Las API keys identifican a la app y los productos llevan la cuota de cada plan. Se corrigieron las comillas del enunciado de la fuente. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy"
+    },
+    {
+      "id": "m09-c3-q1",
+      "pasada": 1,
+      "titular": "¿Por qué el límite del producto no frena a los socios?",
+      "resumen": "Un producto de API fija 1000 peticiones al día y el proxy usa VerifyAPIKey, pero los socios nunca reciben rechazos.",
+      "claves": [
+        "1000 requests per day",
+        "already uses VerifyAPIKey",
+        "never rejected"
+      ],
+      "pregunta": "A company publishes a partner API through an Apigee proxy. The Gold API product sets a quota of 1000 requests per day, and the proxy already uses VerifyAPIKey. Partners with Gold keys make far more than 1000 calls per day and are never rejected. What should the developer do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Set a larger quota in the API product, since Apigee checks it only when the key is created."
+        },
+        {
+          "letra": "B",
+          "texto": "Add a Quota policy after VerifyAPIKey that reads its limit from the API product.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Replace the consumer keys with Google Cloud API keys that carry the daily limit."
+        },
+        {
+          "letra": "D",
+          "texto": "Add a ResetQuota policy before VerifyAPIKey so the product counts every call."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Escribir la cuota en el producto no la hace cumplir. Hace falta una política Quota en el PreFlow, después de VerifyAPIKey, con UseQuotaConfigInAPIProduct para leer el tope del producto (B). Sin ella, nadie cuenta las llamadas.",
+      "descartes": {
+        "A": "Subir el número no cambia nada, porque el producto no cuenta llamadas por sí solo. Apigee no revisa la cuota al crear la clave sino con una política.",
+        "C": "Una API key de Google Cloud pertenece a otro sistema y no lleva límites por plan. La consumer key ya identifica a la app, falta la política que cuenta.",
+        "D": "ResetQuota solo cambia lo que le queda a una Quota que ya existe. No cuenta llamadas, y antes de VerifyAPIKey no sabría de qué app son."
+      },
+      "referencias": [
+        "c03-pred-no-quota",
+        "c03-quota-xml"
+      ],
+      "notas": "ESCENARIO: es el cartel de mil pedidos al día pegado en la pared, sin nadie que cuente. La clave abre la puerta, pero el que cuenta es el sello Quota. DICCIONARIO: cita oficial, entering a quota value does not automatically enforce restrictions y you must also add the Quota policy. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/create-api-products",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/publish/create-api-products"
+    },
+    {
+      "numero": 375,
+      "pasada": 2,
+      "titular": "¿Cómo limitas búsquedas priorizando la velocidad?",
+      "resumen": "Un API de reservas de hotel permite 1000 búsquedas por cliente y reserva, con reinicio cada 24 horas y prioridad a la velocidad.",
+      "claves": [
+        "no more than 1000 API search requests",
+        "reset every 24 hours",
+        "prioritize the speed of the API"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Una política Quota con Synchronous en false deja pasar algunas llamadas sobre el tope, pero evita el costo de rendimiento de contar de forma exacta. Eso prioriza la velocidad, como pide el enunciado. La cuota se repone cada reserva o a las 24 horas (A).",
+      "descartes": {
+        "B": "Escribir en Firestore cada búsqueda añade una escritura a cada llamada. Eso resta velocidad, que es lo que el enunciado quiere proteger.",
+        "C": "Un contador en memoria no se comparte entre instancias del servicio. Cada una contaría por su lado y el límite por cliente no se cumpliría.",
+        "D": "BigQuery sirve para analizar datos, no para decidir en cada petición. Consultar la tabla en cada búsqueda sería lento y caro."
+      },
+      "referencias": [
+        "c03-quota-counters",
+        "c03-reset-quota"
+      ],
+      "notas": "ESCENARIO: dos formas de contar tarjetas, la exacta con cola y la rápida que puede pasarse un poco. El enunciado elige la rápida. DICCIONARIO: con Synchronous en false, some API calls exceeding the quota will go through, but you will not face the potential performance impacts. La cuota se repone con ResetQuota al confirmar la reserva. Se corrigió el apóstrofo de la opción B de la fuente. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "id": "m09-c3-q2",
+      "pasada": 1,
+      "titular": "¿Cómo arreglas el preflight que recibe un 401?",
+      "resumen": "Una app de navegador recibe 401 en el OPTIONS porque VerifyAPIKey va antes que CORS en el PreFlow del ProxyEndpoint.",
+      "claves": [
+        "VerifyAPIKey, then CORS",
+        "401 to the OPTIONS call",
+        "request PreFlow"
+      ],
+      "pregunta": "A browser app calls a proxy that uses VerifyAPIKey and the CORS policy. Both sit in the request PreFlow of the ProxyEndpoint, in this order: VerifyAPIKey, then CORS. The browser shows a CORS error, and the proxy returned 401 to the OPTIONS call. What should the developer change?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Add the API key value to AllowOrigins so the browser sends it in the preflight."
+        },
+        {
+          "letra": "B",
+          "texto": "Set MaxAge to -1 so the browser stops sending preflight requests altogether."
+        },
+        {
+          "letra": "C",
+          "texto": "Move the CORS policy to the TargetEndpoint PreFlow, after VerifyAPIKey has run."
+        },
+        {
+          "letra": "D",
+          "texto": "Move the CORS policy before VerifyAPIKey in the ProxyEndpoint request PreFlow.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El preflight OPTIONS no lleva la clave, así que VerifyAPIKey lo rechaza con 401 si corre primero. CORS debe ir antes, en el PreFlow de la solicitud del ProxyEndpoint, para responder el preflight sin pedir clave (D).",
+      "descartes": {
+        "A": "AllowOrigins lista los sitios que pueden llamar, no lleva claves. Y el navegador no envía la clave en el preflight.",
+        "B": "MaxAge en -1 apaga la caché del preflight, así que el navegador lo envía más veces. No quita el preflight ni arregla el orden.",
+        "C": "Una llamada preflight no llegaría al TargetEndpoint, porque VerifyAPIKey ya la cortó en el ProxyEndpoint. CORS debe ir antes, no después."
+      },
+      "referencias": [
+        "c03-cors-policy",
+        "c03-preflow-order"
+      ],
+      "notas": "ESCENARIO: el guardia llama por teléfono sin número de socio. Si el primer sello exige el número, corta la llamada. Pide que digan qué sello debe ir primero. DICCIONARIO: el laboratorio mueve CORS antes de VAK-VerifyKey porque para los preflight no debe exigirse clave. MaxAge en -1 desactiva la caché de preflight. La guía de CORS tiene una incoherencia sobre el PreFlow del TargetEndpoint. Se usa el ProxyEndpoint, como la página de la política. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/cors-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/cors-policy"
+    }
+  ]
+}

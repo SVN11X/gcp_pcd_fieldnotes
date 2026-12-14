@@ -1,0 +1,288 @@
+{
+  "titulo": "Cuotas: cuántas llamadas por app",
+  "icono": "speed",
+  "pasada": 1,
+  "meta": "poner un tope de llamadas por app y saber cómo se cuenta",
+  "notas": "BLOQUE 3: el producto lleva el número, la política Quota lo hace cumplir. Verás cómo se cuenta por app, qué escribe el XML, un error típico de unidad de tiempo, la diferencia con SpikeArrest, cómo elegir entre exactitud y velocidad y cómo devolver el cupo con ResetQuota. Cierra con dos preguntas del examen.",
+  "terminos": [
+    {
+      "termino": "SpikeArrest",
+      "definicion": "Política que suaviza picos de tráfico con una tasa. No cuenta contratos."
+    },
+    {
+      "termino": "ResetQuota",
+      "definicion": "Política que cambia cuántas llamadas le quedan a una Quota."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-quota",
+      "subtema": "La cuota",
+      "pasada": 1,
+      "titular": "La cuota cuenta las llamadas de cada app y responde [[429]] al pasarse",
+      "visual": {
+        "barras_tiempo": {
+          "titulo": "Una app con un tope de 5 llamadas por minuto",
+          "escala": [
+            "0 s",
+            "15 s",
+            "30 s",
+            "45 s",
+            "60 s"
+          ],
+          "clientes": [
+            {
+              "nombre": "Dentro del tope",
+              "color": "green",
+              "barras": [
+                {
+                  "inicio": 0.02,
+                  "ancho": 0.6,
+                  "texto": "Llamadas 1 a 5: 200"
+                }
+              ]
+            },
+            {
+              "nombre": "Sobre el tope",
+              "color": "red",
+              "barras": [
+                {
+                  "inicio": 0.64,
+                  "ancho": 0.3,
+                  "texto": "Llamada 6: 429"
+                }
+              ]
+            },
+            {
+              "nombre": "Minuto nuevo",
+              "color": "blue",
+              "barras": [
+                {
+                  "inicio": 0.76,
+                  "ancho": 0.22,
+                  "texto": "Cuenta a cero"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "cada app tiene su cuenta, y al pasar el tope el proxy responde 429 hasta que se repone.",
+      "notas": "ESCENARIO: es la tarjeta de cinco pedidos por minuto del plan de la app. Cada repartidor tiene su propia tarjeta. Clic 1: las llamadas 1 a 5 pasan con 200. Clic 2: la llamada 6 recibe 429, demasiadas peticiones, como viste con Gemini (lámina {lamina:06-gemini:c03-quotas-costs-429}). Clic 3: al empezar el minuto siguiente la cuenta vuelve a cero. DICCIONARIO: cita oficial, a quota is an allotment of requests that an API proxy will accept over a time period, y pasado el límite Apigee returns an HTTP status code 429 Too Many Requests. Se repone al terminar el intervalo o con ResetQuota. Los tipos son calendar, rollingwindow y flexi. En el laboratorio la cuota del producto de acceso completo es de 5 por minuto y el texto dice que se repone cuando los segundos llegan a cero, es decir, por minuto de reloj. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-quota-xml",
+      "subtema": "La política Quota",
+      "pasada": 1,
+      "titular": "La política Quota lee el tope del producto de cada [[app]]",
+      "archivo": "Q-EnforceQuota.xml",
+      "lineas": [
+        "<Quota continueOnError=\"false\" enabled=\"true\"",
+        "    name=\"Q-EnforceQuota\" type=\"calendar\">",
+        "  <Identifier ref=\"client_id\"/>",
+        "  <UseQuotaConfigInAPIProduct stepName=\"VAK-VerifyKey\">",
+        "    <DefaultConfig>",
+        "      <Allow>2</Allow>",
+        "      <Interval>1</Interval>",
+        "      <TimeUnit>hour</TimeUnit>",
+        "    </DefaultConfig>",
+        "  </UseQuotaConfigInAPIProduct>",
+        "  <Distributed>true</Distributed>",
+        "  <Synchronous>true</Synchronous>",
+        "  <StartTime>2021-01-01 00:00:00</StartTime>",
+        "</Quota>"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Quién cuenta",
+          "detalle": "client_id: lo llena VerifyAPIKey, una cuenta por app."
+        },
+        {
+          "desde": 4,
+          "hasta": 10,
+          "titulo": "El tope del producto",
+          "detalle": "Lee la cuota del producto que VAK-VerifyKey identificó."
+        },
+        {
+          "desde": 5,
+          "hasta": 9,
+          "titulo": "El respaldo",
+          "detalle": "Solo vale si el producto no trae cuota."
+        },
+        {
+          "desde": 11,
+          "hasta": 12,
+          "titulo": "Los contadores",
+          "detalle": "Los dos en true: el conteo más exacto."
+        }
+      ],
+      "notas": "ESCENARIO: es el sello que cuenta. Mira la tarjeta del repartidor, lee su plan y marca una llamada más. Para saber de quién es la tarjeta necesita que VerifyAPIKey haya corrido antes, por eso Quota va después en el PreFlow. Clic 1: Identifier usa client_id, la variable que llena VerifyAPIKey. Clic 2: UseQuotaConfigInAPIProduct toma el tope del producto, y stepName dice qué paso de VerifyAPIKey lo identificó. Clic 3: DefaultConfig es el respaldo, aquí 2 llamadas por 1 hora, y solo se usa si el producto no trae cuota. Clic 4: Distributed y Synchronous en true. DICCIONARIO: el XML es el del laboratorio y de la página oficial de la política. TimeUnit acepta minute, hour, day, week o month. La cuota del producto se edita dentro de la operation, el laboratorio pone 5 cada 1 minuto. Con Distributed en false puedes pasarte de la cuota, la cita es you might exceed your quota. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c03-quota-bug",
+      "subtema": "Caza el error",
+      "pasada": 1,
+      "titular": "El comentario dice [[mes]], pero la cuota se repone cada hora",
+      "archivo": "Q-EnforceQuota.xml",
+      "pista": "Compara el comentario con la unidad de tiempo.",
+      "lineas": [
+        "<DefaultConfig>",
+        "  <!-- Respaldo: 2 llamadas al mes -->",
+        "  <Allow>2</Allow>",
+        "  <Interval>1</Interval>",
+        "  <TimeUnit>hour</TimeUnit>",
+        "</DefaultConfig>"
+      ],
+      "error": {
+        "desde": 5,
+        "hasta": 5,
+        "titulo": "La unidad es hour",
+        "detalle": "El tope vuelve cada hora, no cada mes."
+      },
+      "arreglo": {
+        "lineas": [
+          "  <TimeUnit>month</TimeUnit>"
+        ],
+        "titulo": "Cambia la unidad",
+        "detalle": "TimeUnit acepta minute, hour, day, week y month."
+      },
+      "notas": "ESCENARIO: el cartel de la pared dice dos pedidos al mes, pero el sello cuenta por hora. Primero deja que busquen el error con la pista. Clic 1: se marca TimeUnit con hour, mientras el comentario promete un mes. Clic 2: la corrección usa month. Cuando el texto y el código no coinciden, manda el código. DICCIONARIO: el laboratorio escribe que el respaldo es a maximum of 2 requests per 1 month, pero su XML dice hour, así que en realidad son 2 llamadas por hora. La página oficial lista TimeUnit con minute, hour, day, week y month. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-quota-or-spike",
+      "subtema": "Quota o SpikeArrest",
+      "pasada": 1,
+      "titular": "[[Quota]] cuida el contrato y SpikeArrest cuida el pico",
+      "tarjetas": [
+        {
+          "etiqueta": "Contrato",
+          "titulo": "Quota",
+          "detalle": "Cuenta las llamadas de cada socio según su plan.",
+          "icono": "handshake",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Pico",
+          "titulo": "SpikeArrest",
+          "detalle": "Frena una avalancha repentina de llamadas.",
+          "icono": "bolt",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Para un límite por plan y por app, usa Quota."
+      },
+      "notas": "ESCENARIO: la tarjeta del plan cuenta cuántos pedidos hizo cada repartidor en el día. El dispensador de turnos de las siete de la mañana solo evita que entren todos de golpe. Son dos controles distintos. Clic 1: Quota es el contrato con cada socio. Clic 2: SpikeArrest protege contra picos y lo verás a fondo en el capítulo 4 (lámina {lamina:c04-spike-vs-quota}). DICCIONARIO: cita oficial, use Quota to enforce business contracts or SLAs with developers and partners y use SpikeArrest to protect against sudden spikes in API traffic. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-quota-counters",
+      "subtema": "Exacta o rápida",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Una cuota [[exacta]] cuesta rendimiento y una cuota rápida deja pasar algo",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "Synchronous true",
+              "icono": "verified",
+              "color": "blue",
+              "ejemplo": "Importa cada llamada",
+              "nodos": [
+                {
+                  "icono": "shield",
+                  "texto": "Ninguna llamada pasa del tope"
+                },
+                {
+                  "icono": "hourglass_empty",
+                  "texto": "Puede restar rendimiento"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Synchronous false",
+              "icono": "bolt",
+              "color": "green",
+              "ejemplo": "Importa la velocidad",
+              "nodos": [
+                {
+                  "icono": "speed",
+                  "texto": "Sin el costo de rendimiento"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "Algunas llamadas pasan del tope"
+                },
+                {
+                  "icono": "update",
+                  "texto": "Se actualiza cada 10 s por defecto"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "si lo urgente es la velocidad, Synchronous en false deja pasar algunas llamadas de más.",
+      "notas": "ESCENARIO: dos formas de contar las tarjetas. En la primera, el empleado confirma el número exacto cada vez, así nadie se pasa pero hay cola. En la segunda, cada empleado anota por su lado y compara cada diez segundos, es rápido pero alguien puede pasarse un poco. Clic 1: con Synchronous en true no pasa ninguna llamada sobre el tope. Clic 2: con false algunas llamadas sobre la cuota pasan, pero no sufres el impacto de rendimiento. Elige según lo que importe más. DICCIONARIO: citas oficiales, set to true if it is essential that you not allow any API calls over the quota. Con false, some API calls exceeding the quota will go through, but you will not face the potential performance impacts. El intervalo de actualización asíncrona es de 10 segundos por defecto. Con Distributed en false, you might exceed your quota. El laboratorio usa true en los dos. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-reset-quota",
+      "subtema": "ResetQuota",
+      "pasada": 1,
+      "titular": "[[ResetQuota]] le devuelve el cupo a la app cuando ocurre algo bueno",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Búsqueda",
+            "icono": "search",
+            "nota": "Resta del cupo"
+          },
+          {
+            "texto": "Búsqueda",
+            "icono": "search",
+            "nota": "Resta del cupo"
+          },
+          {
+            "texto": "Pedido confirmado",
+            "icono": "check_circle",
+            "nota": "Evento bueno"
+          },
+          {
+            "texto": "ResetQuota",
+            "icono": "restart_alt",
+            "nota": "Cupo repuesto"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Quota cuenta",
+          "detalle": "Cada búsqueda resta un cupo a esa app.",
+          "icono": "speed"
+        },
+        {
+          "titulo": "ResetQuota ajusta",
+          "detalle": "Cambia cuántas llamadas le quedan a la Quota.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Tú eliges cuándo",
+          "detalle": "Por ejemplo, tras un pedido confirmado.",
+          "icono": "event_available"
+        }
+      ],
+      "hallazgo": "una cuota no tiene por qué esperar al fin del periodo: ResetQuota puede reponerla antes.",
+      "notas": "ESCENARIO: la recepción da cada día cierto cupo de búsquedas de stock a cada app. Si la app confirma un pedido, la recepción le devuelve el cupo de búsquedas. Clic 1: Quota cuenta las búsquedas. Clic 2: ResetQuota cambia lo que le queda a esa cuota. Clic 3: tú decides cuándo, por ejemplo tras un pedido confirmado. Esta idea sale en una pregunta de examen. DICCIONARIO: cita oficial, use the ResetQuota policy to dynamically modify the remaining number of requests allowed by the target Quota policy. Una Quota se repone también al terminar su intervalo. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/reset-quota-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    }
+  ]
+}
