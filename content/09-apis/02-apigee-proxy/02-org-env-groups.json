@@ -1,0 +1,234 @@
+{
+  "titulo": "Dónde vive tu API",
+  "icono": "domain",
+  "pasada": 1,
+  "meta": "ubicar tu API dentro de Apigee y saber de quién es la dirección",
+  "notas": "BLOQUE 2: antes de crear un proxy necesitas saber dónde vive. Verás la organización, los entornos, los grupos y los hostnames con la cooperativa de FeriaVecinal, y cierras con una pregunta del examen sobre hostnames.",
+  "terminos": [
+    {
+      "termino": "organización",
+      "definicion": "Contenedor de todo lo de Apigee en un proyecto de Google Cloud. Un proyecto tiene como máximo una."
+    },
+    {
+      "termino": "entorno",
+      "definicion": "Lugar donde se despliega una revisión de un proxy, por ejemplo pruebas o producción."
+    },
+    {
+      "termino": "grupo de entornos",
+      "definicion": "Conjunto de entornos que comparten uno o más hostnames."
+    },
+    {
+      "termino": "hostname",
+      "definicion": "Nombre de dominio con el que un cliente llama a tu API."
+    },
+    {
+      "termino": "instancia",
+      "definicion": "Parte de Apigee que ejecuta tus proxies y atiende el tráfico."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c02-org-env-group",
+      "subtema": "Las tres piezas del orden",
+      "pasada": 1,
+      "titular": "Una [[organización]] guarda entornos y los entornos se reúnen en grupos",
+      "tarjetas": [
+        {
+          "etiqueta": "Una por proyecto",
+          "titulo": "Organización",
+          "detalle": "La cooperativa entera, dentro de un proyecto de Google Cloud.",
+          "icono": "domain",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Dónde corre",
+          "titulo": "Entorno",
+          "detalle": "La sala de ensayo o la sala real. Allí se despliega el proxy.",
+          "icono": "deployed_code",
+          "color": "green"
+        },
+        {
+          "etiqueta": "El cartel",
+          "titulo": "Grupo de entornos",
+          "detalle": "Reúne entornos y cuelga el cartel de la calle.",
+          "icono": "label",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cada entorno debe estar en un grupo para recibir llamadas."
+      },
+      "notas": "ESCENARIO: piensa en la cooperativa de FeriaVecinal. La organización es la cooperativa completa. Dentro tiene salas: una de ensayo para probar y una real con clientes. Cada sala es un entorno. Los carteles de la calle, que dicen por dónde entrar, no cuelgan de las salas sino de la entrada, y esa entrada es el grupo de entornos. Un clic por cada pieza. DICCIONARIO: cada organización de Apigee pertenece a exactamente un proyecto de Google Cloud y un proyecto contiene como máximo una organización. Un entorno debe ser miembro de al menos un grupo de entornos antes de que puedas acceder a los proxies desplegados en él. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/organization-structure y https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/environments-overview"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c02-eval-org",
+      "subtema": "La organización de evaluación",
+      "pasada": 1,
+      "titular": "Los laboratorios usan una organización de [[evaluación]] que dura 60 días",
+      "pregunta": "¿Qué pasa con la organización gratuita de prueba?",
+      "kpis": [
+        {
+          "valor": "60 días",
+          "etiqueta": "Vida de una organización de evaluación",
+          "evidencia": "Después se borra",
+          "color": "azul",
+          "icono": "timer"
+        },
+        {
+          "valor": "No",
+          "etiqueta": "Se convierte en una de pago",
+          "evidencia": "Son dos tipos distintos",
+          "color": "oscuro",
+          "icono": "close"
+        }
+      ],
+      "notas": "ESCENARIO: es la sala de ensayo con fecha de vencimiento. El laboratorio te presta una organización de prueba y no la puedes convertir en la real. Sirve para aprender, no para guardar nada importante. FeriaVecinal haría su organización de pago aparte. DICCIONARIO: la documentación dice: las organizaciones de prueba gratuita (evaluación) tienen una vida limitada a 60 días, después se borra la organización, y las organizaciones de evaluación no se pueden convertir en organizaciones de pago. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/get-started/compare-paid-eval"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-hostname-sign",
+      "subtema": "El cartel de la calle",
+      "pasada": 1,
+      "titular": "Un [[hostname]] se asigna al grupo de entornos y no a un entorno",
+      "visual": {
+        "icono": "language",
+        "color": "azul"
+      },
+      "pasos": [
+        {
+          "titulo": "Es lo que escribe el cliente",
+          "detalle": "Por ejemplo, api.feria.example.com.",
+          "icono": "language"
+        },
+        {
+          "titulo": "Vive en el grupo",
+          "detalle": "Se define en el grupo, no en cada entorno.",
+          "icono": "label"
+        },
+        {
+          "titulo": "No apunta a una sala",
+          "detalle": "Dentro de un grupo, no elige un entorno.",
+          "icono": "call_split"
+        }
+      ],
+      "hallazgo": "el cartel cuelga de la entrada, así que se asigna al grupo.",
+      "notas": "ESCENARIO: el hostname es el cartel sobre la entrada de la calle. Los clientes lo leen y entran. El cartel pertenece a la entrada, o sea al grupo, y no a una sala. Por eso, si dos salas comparten entrada, los dos carteles llevan a las dos salas. Un clic por cada idea. DICCIONARIO: la documentación dice que defines hostnames en los grupos de entornos, no en entornos individuales, que un entorno debe ser miembro de al menos un grupo para acceder a sus proxies, que los hostnames de un grupo deben ser únicos en ese grupo y que los hostnames no enrutan a un entorno específico. Para servir un entorno desde un hostname se crea otro grupo que contenga solo ese entorno. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/environments-overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-hostname",
+      "titular": "Antes del clic: feria-test y feria-prod comparten un grupo con dos hostnames, ¿qué pasa?",
+      "consigna": "Piensa de quién es el cartel",
+      "opciones": [
+        {
+          "texto": "Cada hostname llega solo a su entorno",
+          "motivo": "El hostname es del grupo, no del entorno."
+        },
+        {
+          "texto": "Cualquier hostname puede llegar a los dos entornos",
+          "correcta": true
+        },
+        {
+          "texto": "Apigee rechaza el grupo con dos entornos",
+          "motivo": "Un grupo puede reunir varios entornos y hostnames."
+        }
+      ],
+      "explicacion": "Los hostnames se asignan al grupo y no apuntan a un entorno.",
+      "notas": "ESCENARIO: haz que respondan en voz alta antes del clic. Es el cartel de la entrada común: quien lo lee puede entrar a cualquiera de las dos salas. Después del clic, la lámina siguiente muestra la solución con un grupo por entorno. DICCIONARIO: los hostnames de un grupo no enrutan a un entorno concreto, según la documentación de entornos. Es la idea de la pregunta 281 del banco que verás en el quiz del capítulo. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/environments-overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-hostname-routing",
+      "subtema": "Un grupo por entorno",
+      "pasada": 1,
+      "titular": "Con un grupo por entorno, cada hostname llega a un solo entorno",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Un grupo compartido",
+              "color": "red",
+              "icono": "warning",
+              "nodos": [
+                {
+                  "icono": "label",
+                  "texto": "Un grupo, dos hostnames"
+                },
+                {
+                  "icono": "deployed_code",
+                  "texto": "feria-test y feria-prod dentro"
+                },
+                {
+                  "icono": "call_split",
+                  "texto": "Cada hostname llega a ambos"
+                }
+              ],
+              "ejemplo": "Mezcla pruebas y producción"
+            },
+            {
+              "etiqueta": "Un grupo por entorno",
+              "color": "green",
+              "icono": "check_circle",
+              "nodos": [
+                {
+                  "icono": "label",
+                  "texto": "grupo-test con su hostname"
+                },
+                {
+                  "icono": "label",
+                  "texto": "grupo-prod con su hostname"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "Cada hostname llega a su entorno"
+                }
+              ],
+              "ejemplo": "Un cartel por cada entrada"
+            }
+          ]
+        }
+      },
+      "hallazgo": "para servir un entorno con un hostname, ponlo solo en su grupo.",
+      "notas": "ESCENARIO: a la izquierda, las dos salas comparten entrada y los dos carteles llevan a las dos salas, así que un cliente de pruebas puede terminar en la sala real. A la derecha, cada sala tiene su propia entrada con su cartel. Es la solución que pide la pregunta 281. DICCIONARIO: la documentación indica crear otro grupo de entornos que contenga solo el entorno cuando quieres servirlo desde un hostname. Los nombres feria-test, feria-prod y los dominios de ejemplo son del caso FeriaVecinal. El laboratorio usa el entorno eval y el hostname eval.example.com. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/environments-overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-network-path",
+      "subtema": "Del internet a Apigee",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "El tráfico de internet llega a una [[instancia]] de Apigee por un balanceador",
+      "visual": {
+        "flujo": {
+          "ejemplo": "El laboratorio llama a la instancia directo con curl -k desde una máquina virtual",
+          "nodos": [
+            {
+              "texto": "Cliente en internet",
+              "icono": "public",
+              "color": "blue",
+              "nota": "Llama a api.feria.example.com."
+            },
+            {
+              "texto": "Balanceador externo",
+              "icono": "lan",
+              "color": "green",
+              "nota": "Application Load Balancer que recibe el tráfico."
+            },
+            {
+              "texto": "Instancia de Apigee",
+              "icono": "hub",
+              "color": "yellow",
+              "nota": "Ejecuta tus proxies con un certificado autofirmado."
+            }
+          ]
+        }
+      },
+      "hallazgo": "en producción pasas por el balanceador, el laboratorio salta ese paso.",
+      "notas": "ESCENARIO: es la fila de camino a la recepción. El cliente llega por internet, el balanceador de carga externo lo recibe, y la instancia de Apigee es el mostrador que ejecuta tus proxies. En el laboratorio no hay cliente en internet: llamas a la instancia desde una máquina virtual dentro del proyecto, y por eso usas curl con -k, que salta la verificación del certificado autofirmado. Eso es solo para el laboratorio. DICCIONARIO: Apigee ofrece dos opciones de aprovisionamiento, con y sin peering de VPC. Para llevar tráfico de clientes de internet a Apigee se usa un Application Load Balancer externo. Cada instancia expone un endpoint HTTPS con un certificado autofirmado. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/architecture/overview y https://docs.cloud.google.com/apigee/docs/api-platform/get-started/compare-apigee-products"
+    }
+  ]
+}

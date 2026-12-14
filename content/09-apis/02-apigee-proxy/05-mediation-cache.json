@@ -1,0 +1,652 @@
+{
+  "titulo": "Mediación y caché",
+  "icono": "sync_problem",
+  "pasada": 1,
+  "meta": "reutilizar una rutina, llamar a otro servicio, guardar sus respuestas y separar los datos del código",
+  "notas": "BLOQUE 5: es el corazón del laboratorio. FeriaVecinal quiere agregar la dirección de un punto de retiro a la respuesta de su API. Para eso arma una rutina reutilizable que busca la dirección en una pizarra, llama al mapa solo si falta y guarda el resultado. Cierras con la lista del laboratorio.",
+  "terminos": [
+    {
+      "termino": "flujo compartido",
+      "definicion": "Rutina de políticas sin endpoint que otros proxies reutilizan."
+    },
+    {
+      "termino": "FlowCallout",
+      "definicion": "Política que llama a un flujo compartido desde un proxy."
+    },
+    {
+      "termino": "ServiceCallout",
+      "definicion": "Política que llama a otro servicio desde dentro de un flujo."
+    },
+    {
+      "termino": "ExtractVariables",
+      "definicion": "Política que saca valores de un mensaje y los guarda en variables."
+    },
+    {
+      "termino": "Geocoding API",
+      "definicion": "API de Google que convierte coordenadas en una dirección."
+    },
+    {
+      "termino": "LookupCache",
+      "definicion": "Política que busca un valor en la caché."
+    },
+    {
+      "termino": "PopulateCache",
+      "definicion": "Política que guarda un valor en la caché."
+    },
+    {
+      "termino": "cache hit",
+      "definicion": "Acierto de caché: el valor buscado ya estaba guardado."
+    },
+    {
+      "termino": "property set",
+      "definicion": "Archivo de datos que no vencen y se leen como variables, en texto plano."
+    },
+    {
+      "termino": "KVM",
+      "definicion": "Key value map: colección de pares de clave y valor, siempre cifrados."
+    },
+    {
+      "termino": "AssignMessage",
+      "definicion": "Política que crea o cambia mensajes y variables."
+    },
+    {
+      "termino": "política JavaScript",
+      "definicion": "Política que corre código JavaScript sobre un mensaje o una variable."
+    },
+    {
+      "termino": "ATM",
+      "definicion": "Cajero automático: el recurso que el laboratorio usa en lugar de un punto de retiro."
+    },
+    {
+      "termino": "política Standard / Standard",
+      "definicion": "Tipo de política preferido, con una función fija."
+    },
+    {
+      "termino": "política Extensible / Extensible",
+      "definicion": "Tipo de política con más opciones, como llamar a otros servicios."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-shared-flow-why",
+      "subtema": "Una rutina para varios",
+      "pasada": 1,
+      "titular": "Un [[flujo compartido]] guarda una rutina que varios proxies llaman con [[FlowCallout]]",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Sin flujo compartido",
+              "color": "red",
+              "icono": "content_copy",
+              "nodos": [
+                {
+                  "icono": "hub",
+                  "texto": "Cada proxy copia la rutina"
+                },
+                {
+                  "icono": "edit_note",
+                  "texto": "Un cambio se repite en cada copia"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "Las copias se desordenan"
+                }
+              ],
+              "ejemplo": "Cada recepción con su propia hoja"
+            },
+            {
+              "etiqueta": "Con flujo compartido",
+              "color": "green",
+              "icono": "merge",
+              "nodos": [
+                {
+                  "icono": "account_tree",
+                  "texto": "Una rutina escrita una vez"
+                },
+                {
+                  "icono": "hub",
+                  "texto": "Varios proxies la llaman"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "Un cambio llega a todos"
+                }
+              ],
+              "ejemplo": "La rutina buscar dirección"
+            }
+          ]
+        }
+      },
+      "hallazgo": "un flujo compartido no tiene endpoint: otro proxy lo llama con FlowCallout.",
+      "notas": "ESCENARIO: en FeriaVecinal varias recepciones necesitan buscar la dirección de un punto de retiro. En vez de escribir la rutina en cada una, se escribe una vez como flujo compartido y cada recepción la llama. Si la rutina cambia, cambia para todas. El flujo compartido no atiende clientes, no tiene mostrador ni puerta trasera: solo lo llama otro proxy, con la política FlowCallout. En el laboratorio se llama get-address-for-location. A la izquierda, el desorden. A la derecha, la solución. DICCIONARIO: la documentación dice: aunque se parece a un proxy, un flujo compartido no tiene endpoint. Se llama con una política FlowCallout o se adjunta con un flow hook, desde la misma organización. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/shared-flows y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/flow-callout-policy"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-callout-extract",
+      "subtema": "Llamar y leer",
+      "pasada": 1,
+      "titular": "El proxy llama al mapa con [[ServiceCallout]] y toma la dirección con [[ExtractVariables]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Llama",
+          "titulo": "ServiceCallout",
+          "detalle": "Llama a otro servicio desde dentro del flujo.",
+          "icono": "send",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Lee",
+          "titulo": "ExtractVariables",
+          "detalle": "Saca valores de la respuesta y los guarda en variables.",
+          "icono": "find_in_page",
+          "color": "green"
+        },
+        {
+          "etiqueta": "El mapa",
+          "titulo": "Geocoding API",
+          "detalle": "API de Google que convierte coordenadas en una dirección.",
+          "icono": "map",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "ServiceCallout trae la respuesta y ExtractVariables elige el dato."
+      },
+      "notas": "ESCENARIO: el punto de retiro de FeriaVecinal tiene coordenadas, pero el repartidor necesita una dirección. La recepción llama por teléfono a la oficina del mapa. ServiceCallout hace la llamada y ExtractVariables apunta en la pizarra solo la dirección, que es una parte de la respuesta. Un clic por tarjeta. En el laboratorio la llamada va a la API de Geocoding con la versión 3. Hoy Google recomienda la versión 4, pero el laboratorio sigue con la 3. DICCIONARIO: ServiceCallout usa Request, Response y HTTPTargetConnection, y guarda la respuesta en una variable, en el laboratorio calloutResponse. ExtractVariables saca valores de URIPath, QueryParam, cabeceras o JSONPayload. La versión 4 de la Geocoding API está disponible de forma general y los usuarios de la 3 deberían migrar al método Reverse geocode de la 4. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/service-callout-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/extract-variables-policy y https://developers.google.com/maps/documentation/geocoding/geocoding-v4-migrate"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-cachehit",
+      "titular": "Antes del clic: otro pedido del mismo punto, ¿llama de nuevo al mapa?",
+      "consigna": "La dirección de ese punto ya se guardó en la primera llamada",
+      "opciones": [
+        {
+          "texto": "Sí, llama al mapa cada vez",
+          "motivo": "Con la dirección guardada ya no hace falta."
+        },
+        {
+          "texto": "No, usa la dirección guardada",
+          "correcta": true
+        },
+        {
+          "texto": "No, responde sin dirección",
+          "motivo": "La dirección guardada se agrega a la respuesta."
+        }
+      ],
+      "explicacion": "Si la dirección está guardada, se salta la llamada al mapa.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es la recepción que ya anotó la dirección en la pizarra: la próxima vez que llega el mismo punto, la lee de ahí sin llamar de nuevo. DICCIONARIO: el laboratorio guarda la dirección con la latitud y la longitud como clave y la reutiliza para no llamar de más a la Geocoding API. Fuente: https://partner.skills.google/course_templates/714/labs/613035"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-cache-hit",
+      "subtema": "Primera y segunda vez",
+      "pasada": 1,
+      "titular": "[[LookupCache]] y [[PopulateCache]] hacen que la segunda llamada sea un [[cache hit]]",
+      "visual": {
+        "comparador": {
+          "conector": "y",
+          "paneles": [
+            {
+              "etiqueta": "Primera vez",
+              "color": "red",
+              "icono": "search",
+              "nodos": [
+                {
+                  "icono": "search",
+                  "texto": "LookupCache no la encuentra"
+                },
+                {
+                  "icono": "send",
+                  "texto": "Llama al mapa"
+                },
+                {
+                  "icono": "backup",
+                  "texto": "PopulateCache la guarda"
+                }
+              ],
+              "ejemplo": "No estaba guardada"
+            },
+            {
+              "etiqueta": "Segunda vez",
+              "color": "green",
+              "icono": "cached",
+              "nodos": [
+                {
+                  "icono": "search",
+                  "texto": "LookupCache la encuentra"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "Es un cache hit"
+                },
+                {
+                  "icono": "bolt",
+                  "texto": "No llama al mapa"
+                }
+              ],
+              "ejemplo": "Responde sin esperar al mapa"
+            }
+          ]
+        }
+      },
+      "hallazgo": "la variable cachehit de LookupCache dice si hubo cache hit.",
+      "notas": "ESCENARIO: a la izquierda, la primera vez que llega ese punto: la recepción busca en la pizarra, no está, llama al mapa y apunta la respuesta. A la derecha, la segunda vez: la dirección ya está y no hace falta llamar. Encontrar algo en la pizarra se llama cache hit. LookupCache busca y PopulateCache guarda. El nombre LC-LookupAddress es el de la política del laboratorio. DICCIONARIO: tras un LookupCache, la variable lookupcache.NOMBRE-DE-LA-POLÍTICA.cachehit indica si hubo acierto. La documentación dice que se incluye una caché compartida por defecto y que para usarla se omite el elemento CacheResource. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/populate-cache-policy"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-shared-flow",
+      "subtema": "La rutina completa",
+      "pasada": 1,
+      "titular": "El flujo compartido busca la dirección y llama al mapa solo si falta",
+      "nodos": [
+        {
+          "id": "px",
+          "titulo": "Proxy feria-v1",
+          "icono": "hub"
+        },
+        {
+          "id": "lc",
+          "titulo": "LookupCache",
+          "icono": "search"
+        },
+        {
+          "id": "sc",
+          "titulo": "ServiceCallout",
+          "icono": "send"
+        },
+        {
+          "id": "ev",
+          "titulo": "ExtractVariables",
+          "icono": "find_in_page"
+        },
+        {
+          "id": "pc",
+          "titulo": "PopulateCache",
+          "icono": "backup"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "px",
+          "hasta": "lc",
+          "evento": "FlowCallout",
+          "detalle": "pide la dirección guardada"
+        },
+        {
+          "desde": "lc",
+          "hasta": "sc",
+          "evento": "cachehit false",
+          "detalle": "no estaba, llama al mapa"
+        },
+        {
+          "desde": "sc",
+          "hasta": "ev",
+          "evento": "calloutResponse",
+          "detalle": "llega la respuesta"
+        },
+        {
+          "desde": "ev",
+          "hasta": "pc",
+          "evento": "geocoding.address",
+          "detalle": "la guarda para la próxima"
+        }
+      ],
+      "notas": "ESCENARIO: es la rutina buscar dirección completa. El proxy la llama, LookupCache mira la pizarra y, solo si no está la dirección, siguen las otras tres políticas: llamar al mapa, apuntar la dirección y guardarla para la próxima. En el laboratorio, los pasos 2 a 4 llevan la condición lookupcache.LC-LookupAddress.cachehit == false, y por eso se saltan cuando hay cache hit. Un clic por salto. DICCIONARIO: las cuatro políticas del laboratorio son LC-LookupAddress, SC-GoogleGeocode, EV-ExtractAddress y PC-StoreAddress. El flujo compartido recibe los parámetros geocoding.latitude, geocoding.longitude y geocoding.apikey desde la política FlowCallout y deja la dirección en geocoding.address. Fuente: https://partner.skills.google/course_templates/714/labs/613035"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-cache-xml",
+      "subtema": "La política que guarda",
+      "pasada": 2,
+      "titular": "[[PopulateCache]] guarda la dirección con una clave y un tiempo de vida",
+      "archivo": "PopulateCache.xml",
+      "lineas": [
+        "<PopulateCache name=\"PC-StoreAddress\">",
+        "  <Scope>Exclusive</Scope>",
+        "  <Source>geocoding.address</Source>",
+        "  <CacheKey>",
+        "    <KeyFragment ref=\"geocoding.latitude\"/>",
+        "    <KeyFragment ref=\"geocoding.longitude\"/>",
+        "  </CacheKey>",
+        "  <ExpirySettings>",
+        "    <TimeoutInSeconds>3600</TimeoutInSeconds>",
+        "  </ExpirySettings>",
+        "</PopulateCache>"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Sin CacheResource",
+          "detalle": "Omitirlo usa la caché compartida que Apigee ya trae."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Qué guarda",
+          "detalle": "Source es la variable con la dirección."
+        },
+        {
+          "desde": 4,
+          "hasta": 7,
+          "titulo": "La clave",
+          "detalle": "Latitud y longitud, igual que en LookupCache."
+        },
+        {
+          "desde": 8,
+          "hasta": 10,
+          "titulo": "El tiempo de vida",
+          "detalle": "3600 segundos: una hora."
+        }
+      ],
+      "notas": "ESCENARIO: es la hoja de instrucciones de la pizarra: qué se apunta, con qué etiqueta y por cuánto tiempo. La etiqueta es la latitud y la longitud juntas, y LookupCache usa la misma para buscar. Pasada 2: es detalle de examen. Curso: el laboratorio escribe una CacheResource llamada AddressesCache y el elemento TimeoutInSec. Hoy se omite la CacheResource para usar la caché compartida y el elemento correcto es TimeoutInSeconds. Un clic por pieza. DICCIONARIO: el elemento TimeoutInSeconds reemplaza al TimeoutInSec, ya obsoleto. Una CacheResource con un nombre que no existe falla el despliegue. L1 es una caché en memoria de un segundo y luego las entradas se guardan para todo el entorno, y la API de caché solo permite listar y borrar. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/populate-cache-policy y https://docs.cloud.google.com/apigee/docs/api-platform/cache/cache-internals y https://partner.skills.google/course_templates/714/labs/613035"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-property-set",
+      "subtema": "Datos fuera del código",
+      "pasada": 1,
+      "titular": "Un [[property set]] saca la clave del código y la guarda aparte",
+      "etiqueta_actual": "Clave en el código",
+      "etiqueta_propuesta": "Clave en un property set",
+      "criterios": [
+        {
+          "criterio": "Dónde vive",
+          "actual": "Escrita dentro de la política",
+          "propuesta": "En geocoding.properties",
+          "delta": "Un solo lugar",
+          "delta_color": "verde",
+          "icono": "folder"
+        },
+        {
+          "criterio": "Cómo se lee",
+          "actual": "Copiada en cada proxy",
+          "propuesta": "propertyset.geocoding.apikey",
+          "delta": "Se referencia",
+          "delta_color": "azul",
+          "icono": "link"
+        },
+        {
+          "criterio": "Cuándo cambia",
+          "actual": "Al editar cada copia",
+          "propuesta": "Al editar el archivo",
+          "delta": "Menos errores",
+          "delta_color": "amarillo",
+          "icono": "edit_note"
+        }
+      ],
+      "notas": "ESCENARIO: es el aviso pegado en el mostrador: en lugar de repetir la clave en cada hoja, la escribes una vez en el aviso y todas las hojas lo leen. En el laboratorio, la clave de la API de Geocoding vive en un recurso de tipo Property Set llamado geocoding.properties, con la línea apikey=CLAVE, y el FlowCallout la pasa con {propertyset.geocoding.apikey}. Un clic por criterio. Siguiente lámina: ¿es un buen lugar para un secreto? DICCIONARIO: la documentación dice que los property sets almacenan datos que no vencen y que no deberían estar escritos en la lógica del proxy. Se leen como propertyset.[nombre del property set].[nombre de la propiedad] y su alcance es una revisión de proxy o un entorno. El valor de un property set se guarda como texto plano. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/cache/property-sets y https://partner.skills.google/course_templates/714/labs/613035"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-secret",
+      "titular": "Antes del clic: ¿dónde guardas una contraseña que nadie debe ver?",
+      "consigna": "Piensa en el aviso y en el cajón",
+      "opciones": [
+        {
+          "texto": "En un property set, a la vista",
+          "motivo": "Los valores de un property set van en texto plano."
+        },
+        {
+          "texto": "En el código de la política",
+          "motivo": "Queda escrita dentro del proxy, a la vista."
+        },
+        {
+          "texto": "En un KVM, que siempre va cifrado",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Un KVM guarda pares cifrados y un property set no.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. El aviso del mostrador lo lee cualquiera, y una contraseña no debe estar ahí. El cajón con llave es el KVM. DICCIONARIO: la documentación dice que los KVM siempre están cifrados y que son una colección personalizada de pares clave y valor de texto cifrados. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/cache/key-value-maps"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-notice-vs-drawer",
+      "subtema": "Aviso y cajón",
+      "pasada": 1,
+      "titular": "Un property set es un aviso abierto y un [[KVM]] es un cajón cerrado",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Property set",
+              "color": "yellow",
+              "icono": "sticky_note_2",
+              "nodos": [
+                {
+                  "icono": "visibility",
+                  "texto": "Texto a la vista"
+                },
+                {
+                  "icono": "description",
+                  "texto": "Datos que no vencen"
+                },
+                {
+                  "icono": "check",
+                  "texto": "Para ajustes sin secreto"
+                }
+              ],
+              "ejemplo": "Aviso pegado en el mostrador"
+            },
+            {
+              "etiqueta": "KVM",
+              "color": "green",
+              "icono": "encrypted",
+              "nodos": [
+                {
+                  "icono": "lock",
+                  "texto": "Siempre cifrado"
+                },
+                {
+                  "icono": "key",
+                  "texto": "Pares de clave y valor"
+                },
+                {
+                  "icono": "shield",
+                  "texto": "Para secretos"
+                }
+              ],
+              "ejemplo": "Cajón con llave"
+            }
+          ]
+        }
+      },
+      "hallazgo": "los ajustes sin secreto van a un property set y los secretos a un KVM.",
+      "notas": "ESCENARIO: a la izquierda el aviso del mostrador: sirve para datos que cualquiera puede leer. A la derecha el cajón con llave: para lo que no debe verse. El laboratorio guarda la clave de la API de Geocoding en un property set porque es un ejercicio. En FeriaVecinal, una clave así iría en un KVM. Aun así, un secreto puede verse en una sesión de Debug. El capítulo 4 enseña a ocultarlo. DICCIONARIO: los property sets guardan texto plano y los KVM están cifrados. La documentación llama KVM a una colección personalizada de pares clave y valor de texto cifrados. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/cache/property-sets y https://docs.cloud.google.com/apigee/docs/api-platform/cache/key-value-maps"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-message-tools",
+      "subtema": "Tres herramientas",
+      "pasada": 1,
+      "titular": "Para cambiar un mensaje eliges [[AssignMessage]] o la [[política JavaScript]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Lee",
+          "titulo": "ExtractVariables",
+          "detalle": "Saca datos del mensaje y los guarda en variables.",
+          "icono": "find_in_page",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Arma",
+          "titulo": "AssignMessage",
+          "detalle": "Crea o cambia mensajes y variables, en el orden escrito.",
+          "icono": "edit_note",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Programa",
+          "titulo": "JavaScript",
+          "detalle": "Corre código propio cuando las políticas no alcanzan.",
+          "icono": "code",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "AssignMessage cambia con reglas y JavaScript cambia con código."
+      },
+      "notas": "ESCENARIO: son tres sellos distintos para trabajar con el contenido de un pedido. El primero lee, el segundo arma o cambia, el tercero permite escribir un programa pequeño. El laboratorio usa ExtractVariables para leer y JavaScript para agregar la dirección a la respuesta. AssignMessage no se usa en este laboratorio, pero conviene conocerlo. Un clic por tarjeta. DICCIONARIO: AssignMessage ejecuta sus acciones en el orden en que aparecen. AssignVariable acepta Name, PropertySetRef, Ref, ResourceURL, Template o Value, y AssignTo createNew=\"true\" crea un mensaje nuevo. JavaScript corre en el motor Rhino 1.7.13 y usa context.getVariable y context.setVariable. Apigee no lo recomienda para registrar mensajes: MessageLogging en el PostClientFlow es mejor. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/javascript-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-js-addaddress",
+      "subtema": "Agregar la dirección",
+      "pasada": 2,
+      "titular": "Un script de [[JavaScript]] agrega la dirección a la respuesta del backend",
+      "archivo": "addAddress.js",
+      "lineas": [
+        "var address = context.getVariable(\"geocoding.address\");",
+        "var responsePayload = JSON.parse(",
+        "  context.getVariable(\"response.content\"));",
+        "try {",
+        "  responsePayload.address = address;",
+        "  context.setVariable(\"response.content\",",
+        "    JSON.stringify(responsePayload));",
+        "} catch (e) {",
+        "  print(\"Error occurred when trying to add \" +",
+        "    \"the address to the response.\");",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Lee la dirección",
+          "detalle": "La dejó el flujo compartido en geocoding.address."
+        },
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "Abre la respuesta",
+          "detalle": "Convierte el texto JSON en un objeto."
+        },
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "Agrega y devuelve",
+          "detalle": "Suma el campo address y reescribe la respuesta."
+        },
+        {
+          "desde": 8,
+          "hasta": 11,
+          "titulo": "Cuida los errores",
+          "detalle": "El try y catch evita que un fallo detenga el proxy."
+        }
+      ],
+      "notas": "ESCENARIO: es la última anotación de la recepción: abre el sobre de respuesta, agrega la dirección y lo cierra. El try y catch es una red de seguridad: si algo falla, se avisa y el proxy no se detiene. Es Pasada 2: detalle de código. El script vive en un archivo addAddress.js dentro de los recursos del proxy, y se ejecuta con una política JavaScript solo cuando hay latitud y longitud. Un clic por pieza. DICCIONARIO: el laboratorio explica que sin el try y catch, una excepción levantaría un fallo que haría abortar el proxy. Aquí las líneas largas se parten con una concatenación, el programa hace lo mismo. Apigee ejecuta JavaScript en el motor Rhino 1.7.13. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/javascript-policy y https://partner.skills.google/course_templates/714/labs/613035"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-policy-types",
+      "subtema": "Standard y Extensible",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Cada política es [[Standard]] o [[Extensible]], y se prefiere la Standard",
+      "tarjetas": [
+        {
+          "etiqueta": "Preferida",
+          "titulo": "Standard",
+          "detalle": "SpikeArrest y RaiseFault, entre otras.",
+          "icono": "verified",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Si hace falta",
+          "titulo": "Extensible",
+          "detalle": "ServiceCallout, AssignMessage y JavaScript, entre otras.",
+          "icono": "extension",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Si las dos sirven para tu caso, elige la política Standard."
+      },
+      "notas": "ESCENARIO: son dos tipos de sello. Los Standard vienen listos y se prefieren. Los Extensible permiten más y también cuestan más de mantener. Las políticas de este capítulo, ServiceCallout, AssignMessage, JavaScript, FlowCallout y las de caché, son Extensible. Es contenido más allá del curso. DICCIONARIO: la documentación lista políticas Standard como CORS, PublishMessage, RaiseFault, ReadPropertySet, OASValidation y SpikeArrest, y Extensible como FlowCallout, JavaScript, MessageLogging, ServiceCallout, AssignMessage, ExtractVariables, KeyValueMapOperations, OAuthv2, VerifyAPIKey, GenerateJWT, las de caché, Quota y ResetQuota. Las Extensible solo se usan con los tipos de entorno intermedio y completo. Cuando ambas sirven, usa la política Standard. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/reference-overview-policy"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-lab-checklist",
+      "subtema": "Hazlo tú, parte 1",
+      "pasada": 1,
+      "titular": "Hazlo tú: las tareas 1 y 2 califican cuatro puntos de control",
+      "tarjetas": [
+        {
+          "etiqueta": "Tarea 1",
+          "titulo": "Enables the Cloud Run API and creates the Firestore database",
+          "detalle": "10 puntos.",
+          "icono": "database",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Tarea 1",
+          "titulo": "Deploy the backend service",
+          "detalle": "10 puntos.",
+          "icono": "rocket_launch",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Tarea 2",
+          "titulo": "Create a service account for the Apigee API proxy",
+          "detalle": "10 puntos.",
+          "icono": "badge",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Tarea 2",
+          "titulo": "Create the Apigee proxy",
+          "detalle": "10 puntos.",
+          "icono": "hub",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Pulsa Check my progress en cada punto antes de seguir."
+      },
+      "notas": "ESCENARIO: es tu lista antes de hacer el laboratorio real en Google Skills, parte 1. Entra con una ventana de incógnito y las credenciales del laboratorio. En la tarea 1 despliegas el backend y pruebas que escribe en Firestore. En la tarea 2 creas la cuenta, los permisos y el proxy, y lo despliegas en el entorno eval con la cuenta de servicio apigee-internal-access. El primer control se llama en el resumen del laboratorio Enables the Cloud Run API and creates the App Engine app, pero la tarea crea una base Firestore en modo Native y no una app de App Engine. Hoy un proyecto puede tener varias bases de Firestore. DICCIONARIO: los siete puntos de control, con sus nombres, aparecen en el laboratorio GSP842 y suman 100 puntos. Última prueba del laboratorio: 6 de noviembre de 2026. La tarea 2 menciona que la cuenta de servicio ya viene preparada en el laboratorio. Laboratorio: https://partner.skills.google/course_templates/714/labs/613035 y documentación de Firestore: https://docs.cloud.google.com/firestore/native/docs/manage-databases"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-lab-checklist-2",
+      "subtema": "Hazlo tú, parte 2",
+      "pasada": 1,
+      "titular": "Hazlo tú: las tareas 3 a 5 califican tres puntos de control",
+      "tarjetas": [
+        {
+          "etiqueta": "Tarea 3",
+          "titulo": "Enable use of the Google Cloud Geocoding API",
+          "detalle": "20 puntos.",
+          "icono": "map",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Tarea 4",
+          "titulo": "Create a shared flow to call the Geocoding API",
+          "detalle": "20 puntos.",
+          "icono": "account_tree",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Tarea 5",
+          "titulo": "Add the ATM address when retrieving a single ATM",
+          "detalle": "20 puntos.",
+          "icono": "pin_drop",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Haz las tareas en orden y prueba con curl desde la máquina virtual."
+      },
+      "notas": "ESCENARIO: es la parte 2 de la lista. En la tarea 3 activas la API de Geocoding y creas una clave de API. En la tarea 4 armas el flujo compartido con sus cuatro políticas y las dos condiciones. En la tarea 5 llamas al flujo desde el proxy, agregas el property set y el JavaScript, y pruebas un punto individual. En el laboratorio el punto de retiro es un cajero, ATM, y el nombre del control lleva un apóstrofo que aquí se omite. La ruta es /atms/{name}. En FeriaVecinal sería un punto de retiro. Hoy el comando de la clave es gcloud services api-keys create y no la versión alpha del laboratorio. DICCIONARIO: el comando GA para crear una clave de API restringida es gcloud services api-keys create con la bandera --api-target=service=SERVICIO. El laboratorio usa gcloud alpha services api-keys create con service=geocoding_backend. Laboratorio: https://partner.skills.google/course_templates/714/labs/613035 y comando: https://docs.cloud.google.com/sdk/gcloud/reference/services/api-keys/create"
+    }
+  ]
+}

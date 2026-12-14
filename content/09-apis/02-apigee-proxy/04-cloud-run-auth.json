@@ -1,0 +1,265 @@
+{
+  "titulo": "Llamar a Cloud Run privado",
+  "icono": "lock",
+  "pasada": 1,
+  "meta": "hacer que el proxy llame a un servicio privado con su propia cuenta",
+  "notas": "BLOQUE 4: el backend de FeriaVecinal está en Cloud Run y no acepta a cualquiera. Primero ves el error 403, luego las tres piezas que lo resuelven y cómo se escribe el pedido de credencial en el TargetEndpoint.",
+  "terminos": [
+    {
+      "termino": "ID token",
+      "definicion": "Credencial que prueba quién llama a un servicio de Google. Módulo 05."
+    },
+    {
+      "termino": "agente de servicio de Apigee / agente de servicio",
+      "definicion": "Cuenta que Google crea para que Apigee actúe dentro de tu proyecto."
+    },
+    {
+      "termino": "GoogleIDToken",
+      "definicion": "Elemento del proxy que pide a Apigee un ID token para la llamada al backend."
+    },
+    {
+      "termino": "audiencia / audience",
+      "definicion": "Dirección del servicio para el que vale un ID token."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c02-run-recall",
+      "subtema": "Lo que ya sabes",
+      "pasada": 1,
+      "titular": "Repaso rápido: [[lo que ya sabes]] de servicios privados en Cloud Run",
+      "preguntas": [
+        {
+          "pregunta": "¿Quién puede llamar a un servicio privado?",
+          "respuesta": "Quien tenga el rol Invoker. Módulo 05, lámina {lamina:05-cloud-run:c01-iam-invoker-gate}.",
+          "icono": "lock",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Qué credencial usa un servicio al llamar a otro?",
+          "respuesta": "Un ID token. Módulo 05, lámina {lamina:05-cloud-run:c02-s2s-flow}.",
+          "icono": "key",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Cómo actúa una cuenta en nombre de otra?",
+          "respuesta": "Con impersonación. Módulo 05, lámina {lamina:05-cloud-run:c02-lab1-impersonation}.",
+          "icono": "manage_accounts",
+          "color": "yellow"
+        }
+      ],
+      "notas": "ESCENARIO: aquí no se enseña nada nuevo. En el laboratorio, el backend de FeriaVecinal es un servicio de Cloud Run que exige autenticación, y el proxy es quien lo va a llamar. Recuerda tres ideas del módulo 05 antes de ver cómo se aplican en Apigee. Pide que respondan en voz alta antes de cada clic. DICCIONARIO: el rol Cloud Run Invoker es roles/run.invoker. El módulo 05 explica el ID token, que se usa entre servicios, y el access token, que se usa para APIs de Google. Fuente: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c02-bughunt-403",
+      "subtema": "Caza el error",
+      "pasada": 1,
+      "titular": "Sin un [[ID token]], el servicio privado responde 403 al proxy",
+      "archivo": "TargetEndpoint.xml",
+      "pista": "Mira qué credencial lleva la llamada al backend.",
+      "lineas": [
+        "<TargetEndpoint name=\"default\">",
+        "  <HTTPTargetConnection>",
+        "    <Properties/>",
+        "    <URL>https://feria-rest.a.run.app</URL>",
+        "  </HTTPTargetConnection>",
+        "</TargetEndpoint>"
+      ],
+      "error": {
+        "desde": 2,
+        "hasta": 5,
+        "titulo": "La llamada va sin credencial",
+        "detalle": "El proxy no presenta ningún token y Cloud Run privado responde 403."
+      },
+      "arreglo": {
+        "lineas": [
+          "    <Authentication>",
+          "      <GoogleIDToken>",
+          "        <Audience>SERVICE_URL</Audience>",
+          "      </GoogleIDToken>",
+          "    </Authentication>"
+        ],
+        "titulo": "Agrega Authentication",
+        "detalle": "Con GoogleIDToken, Apigee manda un ID token. SERVICE_URL es la dirección de arriba."
+      },
+      "notas": "ESCENARIO: es el repartidor que llega a la puerta trasera del puesto sin gafete: el puesto está cerrado a quien no se identifica y responde que no. El proxy hace lo mismo con el backend de Cloud Run. Pide primero que busquen qué falta. Clic 1: la llamada va sin credencial. Clic 2: el bloque Authentication agrega el ID token. Ojo: el token solo sirve si la cuenta del proxy también tiene permiso de invocar el servicio, y eso lo ves en las dos láminas siguientes. El laboratorio usa la dirección de simplebank-rest, aquí feria-rest. La dirección es un marcador: la real, del estilo https://feria-rest-PROJECT_NUMBER.us-central1.run.app. DICCIONARIO: el laboratorio ve un 403 Forbidden al llamar al proxy antes de agregar Authentication, porque la solicitud al backend se rechazó al no enviar el token requerido. Cloud Run asigna una URL determinista de la forma https://SERVICE_NAME-PROJECT_NUMBER.REGION.run.app. Fuentes: https://partner.skills.google/course_templates/714/labs/613035 y https://docs.cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference y https://docs.cloud.google.com/run/docs/triggering/https-request"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-proxy-sa",
+      "subtema": "La cuenta del proxy",
+      "pasada": 1,
+      "titular": "Tres piezas dejan al proxy llamar a Cloud Run con su propia cuenta",
+      "tarjetas": [
+        {
+          "etiqueta": "Al desplegar",
+          "titulo": "Cuenta del proxy",
+          "detalle": "Eliges una cuenta de servicio en el despliegue.",
+          "icono": "badge",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "En Cloud Run",
+          "titulo": "Rol Invoker",
+          "detalle": "Esa cuenta recibe roles/run.invoker en el servicio.",
+          "icono": "lock",
+          "color": "green"
+        },
+        {
+          "etiqueta": "En la cuenta",
+          "titulo": "Token Creator",
+          "detalle": "El agente de servicio de Apigee puede crear tokens por ella.",
+          "icono": "key",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Apigee crea el token y Cloud Run reconoce a la cuenta del proxy."
+      },
+      "notas": "ESCENARIO: el proxy trabaja con un gafete propio, su cuenta de servicio. La eliges cuando despliegas la revisión. Con ese gafete, el puesto de Cloud Run lo deja pasar porque le dio el rol de invocador. Pero quien imprime el gafete digital no es el proxy sino el agente de servicio de Apigee, una cuenta que Google crea para Apigee, y por eso necesita permiso para crear tokens en nombre de la cuenta del proxy, que es la impersonación del módulo 05. Un clic por tarjeta. En el laboratorio la cuenta ya viene creada y se llama apigee-internal-access. DICCIONARIO: la documentación indica: crea la cuenta de servicio en el mismo proyecto, da a quien despliega el permiso iam.serviceAccounts.actAs y concede al agente de servicio de Apigee el rol roles/iam.serviceAccountTokenCreator sobre la cuenta del proxy. El agente es service-PROJECT_NUMBER@gcp-sa-apigee.iam.gserviceaccount.com. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview y https://partner.skills.google/course_templates/714/labs/613035"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-token-creator-cmd",
+      "subtema": "Los permisos en gcloud",
+      "pasada": 1,
+      "titular": "Cuatro pasos dan al proxy y al agente de Apigee sus permisos",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "PROJECT_NUMBER=$(gcloud projects describe \\",
+            "  ${GOOGLE_CLOUD_PROJECT} \\",
+            "  --format=\"value(projectNumber)\")"
+          ],
+          "titulo": "Número del proyecto",
+          "detalle": "El agente de Apigee lleva ese número en su correo."
+        },
+        {
+          "comando": [
+            "PROXY_SA=apigee-internal-access@${GOOGLE_CLOUD_PROJECT}",
+            "PROXY_SA=${PROXY_SA}.iam.gserviceaccount.com",
+            "APIGEE_SA=service-${PROJECT_NUMBER}@gcp-sa-apigee",
+            "APIGEE_SA=${APIGEE_SA}.iam.gserviceaccount.com"
+          ],
+          "titulo": "Las dos cuentas",
+          "detalle": "Guarda el correo de la cuenta del proxy y el del agente."
+        },
+        {
+          "comando": [
+            "gcloud run services add-iam-policy-binding feria-rest \\",
+            "  --member=\"serviceAccount:${PROXY_SA}\" \\",
+            "  --role=roles/run.invoker --region=us-central1 \\",
+            "  --project=${GOOGLE_CLOUD_PROJECT}"
+          ],
+          "titulo": "Rol Invoker",
+          "detalle": "La cuenta del proxy puede invocar feria-rest."
+        },
+        {
+          "comando": [
+            "gcloud iam service-accounts add-iam-policy-binding \\",
+            "  ${PROXY_SA} \\",
+            "  --member=\"serviceAccount:${APIGEE_SA}\" \\",
+            "  --role=\"roles/iam.serviceAccountTokenCreator\""
+          ],
+          "titulo": "Token Creator",
+          "detalle": "El agente de Apigee crea tokens por la cuenta del proxy."
+        }
+      ],
+      "notas": "ESCENARIO: son los permisos del laboratorio escritos en cuatro pasos. El primero averigua el número del proyecto. El segundo guarda en variables los correos de la cuenta del proxy y del agente de servicio de Apigee, escritos en dos líneas para que quepan. El tercero da a la cuenta del proxy el rol de invocador sobre el servicio. El cuarto deja que el agente cree tokens por esa cuenta. No hay salidas porque el laboratorio no muestra ninguna. En el laboratorio la cuenta apigee-internal-access ya existe y el servicio se llama simplebank-rest, aquí feria-rest. Las variables PROXY_SA y APIGEE_SA son de esta lámina, el laboratorio escribe los correos completos en cada comando. La región us-central1 es un ejemplo. Un clic por comando. DICCIONARIO: los comandos de invocador y de Token Creator son los del laboratorio GSP842 con el nombre del servicio cambiado, y el de Token Creator coincide con el de la documentación de autenticación de Google en Apigee. Fuentes: https://partner.skills.google/course_templates/714/labs/613035 y https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-token",
+      "titular": "Antes del clic: ¿qué credencial manda el proxy a Cloud Run privado?",
+      "consigna": "Recuerda qué token va entre servicios",
+      "opciones": [
+        {
+          "texto": "Un ID token de la cuenta del proxy",
+          "correcta": true
+        },
+        {
+          "texto": "Una clave de API de la cuenta",
+          "motivo": "Una clave de API no identifica a la cuenta del proxy."
+        },
+        {
+          "texto": "Un access token de la cuenta",
+          "motivo": "Ese token es para APIs de Google, no entre servicios."
+        }
+      ],
+      "explicacion": "Entre servicios va un ID token de la cuenta que llama.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es la regla del módulo 05: el ID token es el gafete entre servicios propios y el access token abre las APIs de Google. El proxy es un servicio que llama a otro servicio. DICCIONARIO: Apigee admite tokens OAuth de Google o tokens OpenID Connect para autenticarse con servicios de Google. GoogleIDToken llama a Cloud Run y GoogleAccessToken con Scopes llama a APIs de Google, el capítulo 5 usa este último. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-auth-element",
+      "subtema": "Así se pide el token",
+      "pasada": 1,
+      "titular": "El elemento [[GoogleIDToken]] hace que Apigee mande un ID token al backend",
+      "archivo": "TargetEndpoint.xml",
+      "lineas": [
+        "<TargetEndpoint name=\"default\">",
+        "  <HTTPTargetConnection>",
+        "    <Properties/>",
+        "    <URL>https://feria-rest.a.run.app</URL>",
+        "    <Authentication>",
+        "      <GoogleIDToken>",
+        "        <Audience>https://feria-rest.a.run.app</Audience>",
+        "      </GoogleIDToken>",
+        "    </Authentication>",
+        "  </HTTPTargetConnection>",
+        "</TargetEndpoint>"
+      ],
+      "focos": [
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "El backend",
+          "detalle": "La dirección del servicio privado de Cloud Run."
+        },
+        {
+          "desde": 5,
+          "hasta": 9,
+          "titulo": "Authentication",
+          "detalle": "Pide a Apigee un token antes de cada llamada."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "La audiencia",
+          "detalle": "Es la dirección del servicio: el token vale solo para él."
+        }
+      ],
+      "notas": "ESCENARIO: es el gafete que la recepción cuelga del repartidor antes de entrar al puesto. El bloque Authentication se agrega dentro de HTTPTargetConnection, debajo de la dirección. La audiencia es el nombre del puesto para el que vale el gafete, y se repite la misma dirección del servicio. Un clic por pieza. En el laboratorio se hace en la consola, en el PreFlow de Target endpoints, default, no en Proxy endpoints. DICCIONARIO: con useTargetUrl=\"true\" en el elemento Audience, si la variable referenciada no resuelve, la audiencia se toma sola de la URL del destino sin parámetros de consulta. El elemento HeaderName puede mandar el token en X-Serverless-Authorization. El elemento Authentication también va en AssignMessage, ServiceCallout y ExternalCallout. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c02-curl-test",
+      "subtema": "Prueba de la llamada",
+      "pasada": 1,
+      "titular": "La misma llamada de prueba falla sin token y pasa con él",
+      "titulo": "Máquina virtual de prueba",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": "curl -i -k \"https://eval.example.com/feria/v1/_status\"",
+          "titulo": "Sin token",
+          "detalle": "El backend rechaza la llamada con 403. El -k solo sirve en el laboratorio."
+        },
+        {
+          "comando": "curl -i -k \"https://eval.example.com/feria/v1/_status\"",
+          "salida": [
+            "HTTP/2 200",
+            "content-type: application/json; charset=utf-8"
+          ],
+          "titulo": "Con token",
+          "detalle": "Tras desplegar la revisión nueva, responde 200."
+        }
+      ],
+      "notas": "ESCENARIO: es la prueba de que el gafete funciona. La primera llamada recibe un 403. Después agregas Authentication, guardas una revisión nueva y la despliegas con la cuenta de servicio del proxy. La misma llamada ahora recibe un 200. La opción -k salta la verificación del certificado porque la instancia del laboratorio usa un certificado autofirmado, y no debes usarla en producción. En el laboratorio la ruta es /bank/v1/_status. DICCIONARIO: el laboratorio dice que se devuelve 403 Forbidden y luego una respuesta 200 con las cabeceras de Express y un cuerpo JSON con el estado de la API. Aquí se recortan las cabeceras. Cada instancia expone un endpoint HTTPS con un certificado autofirmado. Fuentes: https://partner.skills.google/course_templates/714/labs/613035 y https://docs.cloud.google.com/apigee/docs/api-platform/get-started/compare-apigee-products"
+    }
+  ]
+}
