@@ -1,0 +1,738 @@
+{
+  "notas_portadilla": "PORTADILLA: Repaso integrador FeriaVecinal. ESCENARIO: en este capítulo final no aprendes nada nuevo de los laboratorios. Sigues un pedido de punta a punta, eliges el producto de API que encaja, ves cómo versionar sin romper a nadie, cómo aliviar una base de datos y qué nombres cambiaron, y cierras con un simulacro de seis preguntas. Cada lámina apunta a la lámina de los capítulos 1 a 5 que enseñó el tema. DICCIONARIO: el simulacro mezcla preguntas del banco con preguntas propias que unen varios capítulos. Documentación: https://docs.cloud.google.com/apigee/docs",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "flujo_eventos",
+      "id": "c07-request-journey",
+      "subtema": "El viaje de un pedido",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Un pedido cruza [[seis piezas]] de FeriaVecinal",
+      "nodos": [
+        {
+          "id": "app",
+          "titulo": "App",
+          "icono": "smartphone"
+        },
+        {
+          "id": "arm",
+          "titulo": "Cloud Armor",
+          "icono": "shield"
+        },
+        {
+          "id": "apg",
+          "titulo": "Apigee",
+          "icono": "hub"
+        },
+        {
+          "id": "run",
+          "titulo": "Cloud Run",
+          "icono": "cloud"
+        },
+        {
+          "id": "ps",
+          "titulo": "Pub/Sub",
+          "icono": "notifications"
+        },
+        {
+          "id": "log",
+          "titulo": "Cloud Logging",
+          "icono": "history"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "app",
+          "hasta": "arm",
+          "evento": "Pide",
+          "detalle": "Caps. 1 y 4."
+        },
+        {
+          "desde": "arm",
+          "hasta": "apg",
+          "evento": "Pasa",
+          "detalle": "Cap. 4."
+        },
+        {
+          "desde": "apg",
+          "hasta": "run",
+          "evento": "Revisa y pasa",
+          "detalle": "Caps. 2 a 4."
+        },
+        {
+          "desde": "apg",
+          "hasta": "ps",
+          "evento": "Avisa",
+          "detalle": "PublishMessage. Cap. 5."
+        },
+        {
+          "desde": "apg",
+          "hasta": "log",
+          "evento": "Anota",
+          "detalle": "PostClientFlow. Cap. 5."
+        }
+      ],
+      "notas": "ESCENARIO: sigue un solo pedido de un socio de reparto. La app llega a la puerta del edificio, donde el guardia de Cloud Armor frena a los atacantes ({lamina:c04-cloud-armor}). Después la recepción de Apigee, el proxy ({lamina:c02-proxy-facade}), mira la clave o la pulsera ({lamina:c04-key-vs-token}), aplica el plan y la cuota ({lamina:c03-api-product}, {lamina:c03-quota-or-spike}) y usa su pizarra para no repetir llamadas ({lamina:c02-cache-hit}). Por la puerta trasera pasa al servicio de Cloud Run con su propia cuenta ({lamina:c02-auth-element}). Si una reseña llega enojada, toca la campana de Pub/Sub ({lamina:c05-publish-flow}). Al final, cuando el repartidor ya salió, anota en el libro ({lamina:c05-logbook}). Un clic por paso. DICCIONARIO: el orden de las piezas sale de la arquitectura que Google recomienda para proteger APIs con Apigee: si no hay violaciones de reglas de Cloud Armor, el balanceador externo envía la petición a Apigee, y Apigee ejecuta las políticas de seguridad y permite o niega la llamada. Documentación: https://docs.cloud.google.com/architecture/best-practices-securing-applications-and-apis-using-apigee"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c07-pred-429",
+      "subtema": "Quién responde 429",
+      "pasada": 1,
+      "titular": "Antes del clic: pedido 501 de un plan de 500, ¿quién responde 429?",
+      "consigna": "Piensa en quién cuenta el plan de cada app",
+      "opciones": [
+        {
+          "texto": "SpikeArrest",
+          "motivo": "Cuida el pico del segundo, no el plan del día."
+        },
+        {
+          "texto": "Quota",
+          "correcta": true
+        },
+        {
+          "texto": "VerifyAPIKey",
+          "motivo": "La clave es válida y solo dice quién llama."
+        },
+        {
+          "texto": "Cloud Armor",
+          "motivo": "Frena ataques y no cuenta planes."
+        }
+      ],
+      "explicacion": "Quota cuenta las llamadas de cada app y responde 429 al pasar el tope.",
+      "notas": "ESCENARIO: el socio ya gastó las 500 órdenes de su plan básico del día. La clave sigue siendo buena y no hay ataque, solo se acabó el cupo. Quota es la tarjeta del plan: cuenta por app ({lamina:c03-quota}). SpikeArrest es el dispensador de turnos que cuida el pico ({lamina:c04-spike-vs-quota}). VerifyAPIKey solo mira el número de socio ({lamina:c03-verify-key}) y Cloud Armor es el guardia del estacionamiento ({lamina:c04-cloud-armor}). Recuerda que un 429 significa demasiadas peticiones ({lamina:06-gemini:c03-quotas-costs-429}). DICCIONARIO: Apigee dice use Quota to enforce business contracts or SLAs with developers and partners. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c07-product-tree",
+      "subtema": "Qué producto elijo",
+      "pasada": 2,
+      "mas_alla": true,
+      "caso": true,
+      "titular": "Cuatro preguntas llevan de la necesidad al [[producto de API]] que encaja",
+      "arbol": {
+        "pregunta": "¿Necesitas planes, cuotas y portal?",
+        "si": {
+          "pregunta": "¿El tráfico debe pasar por tu clúster?",
+          "si": {
+            "respuesta": "Apigee hybrid",
+            "detalle": "En tu clúster.",
+            "icono": "dns"
+          },
+          "no": {
+            "respuesta": "Apigee",
+            "detalle": "Completa.",
+            "icono": "hub"
+          }
+        },
+        "no": {
+          "pregunta": "¿Solo quieres catalogar APIs?",
+          "si": {
+            "respuesta": "API hub",
+            "detalle": "Solo catálogo.",
+            "icono": "menu_book"
+          },
+          "no": {
+            "pregunta": "¿Es gRPC o red privada?",
+            "si": {
+              "respuesta": "Endpoints",
+              "detalle": "Proxy propio.",
+              "icono": "swap_horiz"
+            },
+            "no": {
+              "respuesta": "API Gateway",
+              "detalle": "API REST simple.",
+              "icono": "functions"
+            }
+          }
+        }
+      },
+      "notas": "ESCENARIO: es el mapa del mercado de la lámina {lamina:c01-apigee-family} convertido en preguntas. Si FeriaVecinal quiere la recepción completa con planes, cuotas y portal, elige Apigee, y si el tráfico debe procesarse dentro de su propio clúster de Kubernetes, elige Apigee hybrid. Si solo quiere un directorio de las ventanillas de todos los mercados, eso es API hub ({lamina:c01-api-hub}). Si necesita un lector sencillo, API Gateway es el lector instalado por el mercado y Cloud Endpoints el lector que instalas en tu quiosco, útil para gRPC o red privada ({lamina:c01-light-gateways}, {lamina:c01-endpoints-espv2}). Nada de esto es la Gateway API de Kubernetes: esa es otra cosa y la viste en {lamina:07-kubernetes:c05-gateway-roles}, con el recordatorio de {lamina:c01-gateway-words}. Un clic por pregunta. DICCIONARIO: la tabla de Google dice que Apigee sirve para gestionar APIs de alto valor y volumen con seguridad empresarial, hybrid para procesar el tráfico en tu propio clúster de Kubernetes, Endpoints para gRPC con puerta local en red privada y API Gateway para pruebas de concepto y casos de entrada. API hub organiza información de las APIs de la empresa. Documentación: https://cloud.google.com/apigee y https://docs.cloud.google.com/apigee/docs/apihub/what-is-api-hub"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c07-breaking-change",
+      "subtema": "Un cambio que rompe",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Un [[cambio incompatible]] no se arregla redesplegando la misma API",
+      "tarjetas": [
+        {
+          "etiqueta": "Rompe",
+          "titulo": "Redesplegar",
+          "detalle": "Los socios de la API original dejan de funcionar.",
+          "icono": "warning",
+          "color": "red"
+        },
+        {
+          "etiqueta": "No versiona",
+          "titulo": "Balanceador",
+          "detalle": "Reparte llamadas y no elige la versión.",
+          "icono": "alt_route",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Sin puerta",
+          "titulo": "Segunda función",
+          "detalle": "Nada enruta solo a la versión correcta.",
+          "icono": "route",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Elegir",
+          "titulo": "Cloud Endpoints",
+          "detalle": "Corre /v1 y /v2 a la vez.",
+          "icono": "call_split",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un cambio incompatible pide una versión nueva junto a la vieja."
+      },
+      "notas": "ESCENARIO: el mercado cambia la tarjeta de pedidos y la nueva ya no se llena como la vieja. Quienes usan la tarjeta original no pueden ser sorprendidos. Clic 1: redesplegar la misma función rompe a los socios actuales. Clic 2: un balanceador reparte llamadas, no sabe qué versión espera cada una ({lamina:07-kubernetes:c05-expose-map} muestra qué hace un balanceador). Clic 3: una segunda función suelta no recibe llamadas por sí sola, falta una puerta que lea la versión. Clic 4: Cloud Endpoints corre más de una versión mayor a la vez ({lamina:c01-endpoints-espv2}). DICCIONARIO: cambio incompatible es un cambio que rompe a quien usa la versión anterior (backward-incompatible). La documentación de Endpoints dice que puede correr más de una versión mayor de una API al mismo tiempo. La función de la pregunta del examen se llamaba Cloud Functions y hoy es Cloud Run functions ({lamina:03-functions:c01-two-types}). Documentación: https://docs.cloud.google.com/endpoints/docs/openapi/versioning-an-api"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c07-versioning",
+      "subtema": "v1 y v2 lado a lado",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Con [[v1 y v2]] lado a lado, ningún socio se rompe",
+      "etiqueta_actual": "Sin versiones",
+      "etiqueta_propuesta": "v1 y v2",
+      "criterios": [
+        {
+          "criterio": "Socios actuales",
+          "actual": "Se rompen al cambiar",
+          "propuesta": "Siguen en /v1",
+          "delta": "Sin averías",
+          "delta_color": "verde",
+          "icono": "handshake"
+        },
+        {
+          "criterio": "Socios nuevos",
+          "actual": "Esperan al redespliegue",
+          "propuesta": "Entran por /v2",
+          "delta": "Más rápido",
+          "delta_color": "amarillo",
+          "icono": "rocket_launch"
+        },
+        {
+          "criterio": "El contrato",
+          "actual": "Uno solo que cambia",
+          "propuesta": "Dos con número",
+          "delta": "Más claro",
+          "delta_color": "azul",
+          "icono": "label"
+        }
+      ],
+      "notas": "ESCENARIO: la cooperativa imprime la tarjeta de pedidos v2 y deja la v1 en el mostrador mientras los socios se mudan. No confundas la versión con la revisión: la revisión es una edición impresa del procedimiento interno y la versión es la tarjeta que los socios usan ({lamina:c02-revision-version}). Clic 1: los socios actuales siguen en /v1. Clic 2: los nuevos entran por /v2. Clic 3: ahora hay dos contratos con número. DICCIONARIO: en Endpoints se copia el archivo OpenAPI, se sube info.version a 2.0 y basePath a /v2, y se despliegan los dos con gcloud endpoints services deploy. La página de ciclo de vida también recomienda implementar todas las versiones mayores en un solo backend. Documentación: https://docs.cloud.google.com/endpoints/docs/openapi/versioning-an-api y https://docs.cloud.google.com/endpoints/docs/openapi/lifecycle-management"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c07-cache-backoff",
+      "subtema": "Cachés y reintentos",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Tres [[cachés]] guardan respuestas, cada una en un sitio distinto",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Memorystore",
+              "color": "blue",
+              "icono": "memory",
+              "nodos": [
+                {
+                  "icono": "memory",
+                  "texto": "Guarda en memoria los datos más leídos"
+                },
+                {
+                  "icono": "speed",
+                  "texto": "Responde en menos de un milisegundo"
+                },
+                {
+                  "icono": "database",
+                  "texto": "La base recibe menos lecturas"
+                }
+              ],
+              "ejemplo": "Una pizarra junto a la base"
+            },
+            {
+              "etiqueta": "Caché de Apigee",
+              "color": "green",
+              "icono": "hub",
+              "nodos": [
+                {
+                  "icono": "cached",
+                  "texto": "Usa LookupCache y PopulateCache"
+                },
+                {
+                  "icono": "hub",
+                  "texto": "Vive dentro del proxy"
+                },
+                {
+                  "icono": "dns",
+                  "texto": "Evita llamar al backend dos veces"
+                }
+              ],
+              "ejemplo": "La pizarra del escritorio"
+            },
+            {
+              "etiqueta": "Cloud CDN",
+              "color": "yellow",
+              "icono": "public",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Guarda respuestas públicas"
+                },
+                {
+                  "icono": "person",
+                  "texto": "No sirve para consultas por usuario"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "Va delante del balanceador"
+                }
+              ],
+              "ejemplo": "Un cartel en la calle"
+            }
+          ]
+        }
+      },
+      "hallazgo": "cada caché guarda en un sitio distinto y ninguna reemplaza al reintento.",
+      "notas": "ESCENARIO: tres pizarras en tres lugares. La de Memorystore está junto a la bodega y anota los datos que más se piden, para no abrir la libreta de la base cada vez ({lamina:01-foundations:c03-memorystore}). La del escritorio es la caché de Apigee que ya usaste con el mapa ({lamina:c02-cache-hit}). El cartel de la calle es Cloud CDN, que sirve lo mismo a todos y no sirve para consultas distintas por usuario. Clic 1: Memorystore. Clic 2: la caché de Apigee. Clic 3: Cloud CDN. DICCIONARIO: Memorystore for Redis crea cachés de aplicación con acceso a datos en menos de un milisegundo y baja la carga de datos muy leídos. Las políticas de caché de Apigee son LookupCache y PopulateCache. Cloud CDN cachea respuestas públicas. Documentación: https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c07-backoff",
+      "subtema": "Reintentar con calma",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "El [[exponential backoff]] reintenta con esperas cada vez más largas",
+      "tarjetas": [
+        {
+          "etiqueta": "Falla",
+          "titulo": "Primer intento",
+          "detalle": "La API responde con un error.",
+          "icono": "warning",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Espera",
+          "titulo": "Pausa creciente",
+          "detalle": "Cada reintento espera más que el anterior.",
+          "icono": "hourglass_empty",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Repite",
+          "titulo": "Misma petición",
+          "detalle": "La app vuelve a enviar lo mismo.",
+          "icono": "sync_problem",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Dónde",
+          "titulo": "En la app",
+          "detalle": "Lo programa quien llama a la API.",
+          "icono": "smartphone",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "La caché evita lecturas repetidas y el backoff ordena los reintentos."
+      },
+      "notas": "ESCENARIO: llamas a la ventanilla y está ocupada. Si insistes cada segundo, la fila no avanza. Vuelves esperando un poco más cada vez. Clic 1: la primera llamada falla. Clic 2: la espera crece. Clic 3: se repite la misma petición. Clic 4: lo programa la app que llama, como ya viste con el almacenamiento ({lamina:01-foundations:c03-gcs-rate}). Un 429 es la señal de demasiadas peticiones ({lamina:c03-quota}). DICCIONARIO: Google define el exponential backoff como una estrategia estándar de manejo de errores en la que el cliente reintenta periódicamente una petición fallida con retrasos crecientes. Documentación: https://docs.cloud.google.com/memorystore/docs/redis/exponential-backoff"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c07-pred-cache",
+      "subtema": "Quién alivia la base",
+      "pasada": 2,
+      "titular": "Antes del clic: la base sufre por las mismas lecturas, ¿qué ayuda primero?",
+      "consigna": "Piensa en dónde esperan los datos más pedidos",
+      "opciones": [
+        {
+          "texto": "Subir la memoria de la base",
+          "motivo": "Cada lectura sigue llegando."
+        },
+        {
+          "texto": "Memorystore para datos muy leídos",
+          "correcta": true
+        },
+        {
+          "texto": "Cloud CDN delante de la API",
+          "motivo": "Cachea lo público, no por usuario."
+        },
+        {
+          "texto": "Una cola de Pub/Sub",
+          "motivo": "Encola, y la lectura espera ya."
+        }
+      ],
+      "explicacion": "Memorystore guarda lo más pedido y la base recibe menos lecturas.",
+      "notas": "ESCENARIO: la libreta de la bodega se desgasta porque todos preguntan lo mismo. La pizarra de Memorystore responde sin abrirla ({lamina:c07-cache-backoff}). Agrandar la libreta no evita las preguntas repetidas. El cartel de la calle de Cloud CDN sirve lo público y no las consultas de cada usuario. La campana de Pub/Sub encola avisos, pero quien lee un pedido espera la respuesta ahora ({lamina:c05-pubsub-recall}). DICCIONARIO: Memorystore for Redis da acceso de baja latencia y alto rendimiento a datos muy consultados. Documentación: https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c07-names-review",
+      "subtema": "Nombres que cambiaron",
+      "pasada": 2,
+      "titular": "Cuatro nombres viejos de Apigee tienen un nombre de hoy",
+      "tarjetas": [
+        {
+          "etiqueta": "Trace",
+          "titulo": "Debug",
+          "detalle": "Debug v1 se apagó el 20 de enero de 2026.",
+          "icono": "bug_report",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Apigee X",
+          "titulo": "Apigee",
+          "detalle": "El curso aún dice Apigee X.",
+          "icono": "label_important",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "API Creator",
+          "titulo": "API Admin",
+          "detalle": "El rol nuevo reemplaza al obsoleto.",
+          "icono": "badge",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "TimeoutInSec",
+          "titulo": "TimeoutInSeconds",
+          "detalle": "El elemento anterior es obsoleto.",
+          "icono": "schedule",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Traduce el nombre viejo antes de buscar en la documentación."
+      },
+      "notas": "ESCENARIO: la lista de calles que cambiaron de nombre, ahora con las que faltaban. Clic 1: Trace es Debug ({lamina:c02-names-translator}). Clic 2: el curso dice Apigee X y hoy se escribe Apigee. Clic 3: el rol API Creator fue reemplazado por API Admin ({lamina:c05-roles-compare}). Clic 4: TimeoutInSec se reemplaza por TimeoutInSeconds ({lamina:c02-cache-xml}). DICCIONARIO: la página de roles dice que API Admin reemplaza al rol obsoleto API Creator. La página de LookupCache dice que TimeoutInSeconds reemplaza al elemento obsoleto TimeoutInSec. Debug v1 se apagó el 20 de enero de 2026. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/system-administration/apigee-roles y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c07-names-review-2",
+      "subtema": "Más nombres que cambiaron",
+      "pasada": 2,
+      "titular": "Cuatro nombres fuera de Apigee también cambiaron",
+      "tarjetas": [
+        {
+          "etiqueta": "Cloud Functions",
+          "titulo": "Cloud Run functions",
+          "detalle": "Es la misma idea con otro nombre.",
+          "icono": "functions",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "ESP",
+          "titulo": "ESPv2",
+          "detalle": "Los usuarios nuevos de Endpoints usan ESPv2.",
+          "icono": "swap_horiz",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Enterprise",
+          "titulo": "Fraud Defense",
+          "detalle": "reCAPTCHA forma parte de Fraud Defense. El examen dice Enterprise.",
+          "icono": "verified_user",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "gcloud alpha",
+          "titulo": "gcloud services",
+          "detalle": "Las claves se crean con gcloud services api-keys.",
+          "icono": "key",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El examen puede usar el nombre viejo y la documentación el nuevo."
+      },
+      "notas": "ESCENARIO: más calles con nombre nuevo. Clic 1: Cloud Functions es hoy Cloud Run functions ({lamina:03-functions:c01-two-types}). Clic 2: Endpoints mantiene ESP para quienes ya lo usan y recomienda ESPv2 a los nuevos ({lamina:c01-endpoints-espv2}). Clic 3: reCAPTCHA Enterprise es hoy parte de Google Cloud Fraud Defense, aunque el examen aún dice reCAPTCHA Enterprise ({lamina:c04-waap-roles}). Clic 4: el comando alpha ya no se usa, es gcloud services api-keys ({lamina:c01-restrict-keys}). DICCIONARIO: la página de reCAPTCHA dice que reCAPTCHA se ha vuelto parte de Google Cloud Fraud Defense. La página de Endpoints dice que ESP se mantiene para usuarios que ya lo tienen y que los nuevos usan ESPv2. Documentación: https://docs.cloud.google.com/recaptcha/docs/overview y https://docs.cloud.google.com/endpoints/docs/openapi/about-cloud-endpoints"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c07-final-recall",
+      "subtema": "Antes del simulacro",
+      "pasada": 1,
+      "titular": "Cuatro preguntas rápidas antes del [[simulacro]] final",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué token abre un Cloud Run privado?",
+          "respuesta": "El ID token, con GoogleIDToken.",
+          "icono": "badge",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Qué pieza cuida el pico del segundo?",
+          "respuesta": "SpikeArrest, no Quota.",
+          "icono": "speed",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Dónde va el registro sin demorar?",
+          "respuesta": "En el PostClientFlow.",
+          "icono": "history",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué cambia una nueva revisión?",
+          "respuesta": "El proxy por dentro, no la versión.",
+          "icono": "edit_note",
+          "color": "red"
+        }
+      ],
+      "notas": "ESCENARIO: pide que respondan en voz alta antes de cada clic. Son cuatro ideas de los capítulos 1 a 5 que el simulacro vuelve a usar: el ID token para Cloud Run ({lamina:c02-auth-element}), SpikeArrest frente a Quota ({lamina:c04-spike-vs-quota}), el libro que se escribe después de que sale el repartidor ({lamina:c05-logbook}) y la revisión frente a la versión ({lamina:c02-revision-version}). Después de las respuestas empieza el quiz. DICCIONARIO: el ID token lleva la audiencia del servicio, SpikeArrest usa una tasa y Quota cuenta por periodo, MessageLogging va en el PostClientFlow y la revisión es una edición del proxy. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "m09-c7-q1",
+      "pasada": 2,
+      "titular": "¿Qué clave pone el socio en el encabezado apikey?",
+      "resumen": "Un socio crea una clave de API en su proyecto de Google Cloud y la envía a un proxy con VerifyAPIKey, que responde 401.",
+      "claves": [
+        "API key in the API Library",
+        "VerifyAPIKey",
+        "returns 401"
+      ],
+      "pregunta": "A delivery partner creates an API key in the API Library of its own Google Cloud project and sends it in the apikey header to a FeriaVecinal proxy that uses VerifyAPIKey. The proxy returns 401. What should the partner send instead?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "The same key, after adding the proxy hostname to its API restrictions."
+        },
+        {
+          "letra": "B",
+          "texto": "The consumer key of an app registered for its developer and linked to a product.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "The access token of the partner service account, sent as the apikey value."
+        },
+        {
+          "letra": "D",
+          "texto": "The OAuth client secret of the partner app, sent as the apikey value."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "VerifyAPIKey revisa la consumer key que Apigee entrega al registrar una app de un developer con un producto. Una clave de API de Google Cloud solo asocia la llamada a un proyecto, así que el proxy la rechaza con 401 (B).",
+      "descartes": {
+        "A": "Las restricciones de API limitan qué APIs de Google puede llamar la clave. No la convierten en una consumer key.",
+        "C": "Un access token lleva permisos para APIs de Google y no es la consumer key que VerifyAPIKey busca.",
+        "D": "El secreto de cliente sirve para pedir un token OAuth. VerifyAPIKey no lo lee como clave."
+      },
+      "referencias": [
+        "c03-key-vs-gcp",
+        "c03-dev-app-key"
+      ],
+      "notas": "ESCENARIO: el socio muestra el carné de una biblioteca de la ciudad en el mostrador de la cooperativa. Pide que digan quién entrega cada número. DICCIONARIO: Apigee llama consumer key a su API key. La clave de Google Cloud asocia la petición a un proyecto y no autentica a nadie. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/api-keys",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/security/api-keys"
+    },
+    {
+      "numero": 107,
+      "pasada": 2,
+      "titular": "¿Cómo atiendes a dos grupos de llamadores tras un cambio incompatible?",
+      "resumen": "Un microservicio en Cloud Functions cambia su API de forma incompatible y debe atender a quienes usan la original y a quienes usan la nueva.",
+      "claves": [
+        "backward-incompatible",
+        "existing callers",
+        "new callers"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Deja la función original y despliega otra con la API nueva. Cloud Endpoints expone una API versionada, con /v1 y /v2 a la vez, y cada grupo de llamadores usa la versión que espera (C).",
+      "descartes": {
+        "A": "Un balanceador reparte llamadas, no elige la versión que cada llamador espera.",
+        "B": "Nada enruta solo a la función correcta: falta una puerta que lea la versión.",
+        "D": "Redesplegar la misma función rompe a quienes usan la API original."
+      },
+      "referencias": [
+        "c07-breaking-change",
+        "c07-versioning"
+      ],
+      "notas": "ESCENARIO: es la tarjeta de pedidos nueva junto a la vieja. Pide que descarten primero lo que reparte sin versionar y lo que rompe a los socios actuales. DICCIONARIO: la página de ciclo de vida de Endpoints prefiere un solo backend con las dos versiones, pero la opción D no tiene puerta ni rutas versionadas, así que es más débil. Cloud Functions hoy es Cloud Run functions. Documentación: https://docs.cloud.google.com/endpoints/docs/openapi/versioning-an-api",
+      "evidencia": "https://docs.cloud.google.com/endpoints/docs/openapi/versioning-an-api"
+    },
+    {
+      "id": "m09-c7-q2",
+      "pasada": 2,
+      "titular": "¿Qué token usa el proxy para cada destino?",
+      "resumen": "Un proxy llama a un servicio privado de Cloud Run y a la API Natural Language con la cuenta de servicio elegida al desplegar.",
+      "claves": [
+        "private Cloud Run service",
+        "Natural Language API",
+        "service account"
+      ],
+      "pregunta": "A FeriaVecinal proxy calls a private Cloud Run service and then the Natural Language API, both with the service account chosen at deployment. Which authentication elements should its policies use?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "GoogleIDToken for Cloud Run and GoogleAccessToken with scopes for Natural Language.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "GoogleAccessToken for Cloud Run and GoogleIDToken with scopes for Natural Language."
+        },
+        {
+          "letra": "C",
+          "texto": "GoogleIDToken for both services, with the proxy hostname as the audience."
+        },
+        {
+          "letra": "D",
+          "texto": "GoogleAccessToken for both services, with the Cloud Run URL as the scope."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El destino decide el tipo de token. Cloud Run pide un ID token con la audiencia del servicio, y una API de Google pide un access token con sus scopes. La cuenta de servicio del proxy es la misma para las dos llamadas (A).",
+      "descartes": {
+        "B": "Están invertidos: el ID token lleva audiencia y el access token lleva scopes.",
+        "C": "Natural Language pide un access token con scopes, no un ID token. Y la audiencia es el servicio llamado.",
+        "D": "Cloud Run pide un ID token. Un scope nombra permisos de una API de Google, no una URL."
+      },
+      "referencias": [
+        "c05-token-recall",
+        "c02-auth-element"
+      ],
+      "notas": "ESCENARIO: el gafete del personal es el mismo y abre dos puertas distintas. La trastienda pide un ID token y la ciudad pide un access token. DICCIONARIO: Apigee dice que GoogleIDToken usa Audience y GoogleAccessToken usa Scopes. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview"
+    },
+    {
+      "id": "m09-c7-q3",
+      "pasada": 2,
+      "titular": "¿Cómo guardas y lees un secreto sin que Debug lo muestre?",
+      "resumen": "Un proxy firma tokens con un secreto que hoy vive en un property set y Debug lo muestra en texto claro.",
+      "claves": [
+        "kept in a property set",
+        "stored encrypted",
+        "hidden in Debug"
+      ],
+      "pregunta": "A proxy signs tokens with a secret kept in a property set, and Debug shows it in clear text. The team needs the value stored encrypted and hidden in Debug sessions. What should it do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Keep the property set and read the value into a variable named private.secretkey."
+        },
+        {
+          "letra": "B",
+          "texto": "Move the value to a KVM and read it into a variable named secretkey."
+        },
+        {
+          "letra": "C",
+          "texto": "Write the value inside the XML of the AssignMessage policy that sets the variable."
+        },
+        {
+          "letra": "D",
+          "texto": "Move the value to a KVM and read it into a variable named private.secretkey.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Un KVM siempre guarda cifrado, y una variable con el prefijo private. no se muestra en Debug. Hacen falta las dos cosas: el lugar cifrado y el prefijo que oculta (D).",
+      "descartes": {
+        "A": "El prefijo oculta la variable en Debug, pero el property set sigue guardando texto plano.",
+        "B": "El KVM cifra el valor guardado, pero sin el prefijo private. Debug muestra la variable.",
+        "C": "Escribirlo en el XML lo deja en texto plano dentro del proxy y sin el prefijo que lo oculta."
+      },
+      "referencias": [
+        "c04-secret-where",
+        "c04-private-prefix"
+      ],
+      "notas": "ESCENARIO: el cajón cerrado guarda el secreto y el difuminado en la grabación de la cámara lo esconde. Hacen falta los dos. DICCIONARIO: Apigee dice que los KVM siempre se cifran y que las variables sin el prefijo private. se muestran en texto claro en las sesiones de Debug. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/data-masking",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/security/data-masking"
+    },
+    {
+      "numero": 305,
+      "pasada": 2,
+      "titular": "¿Cómo alivias a una base de datos saturada por una API?",
+      "resumen": "Una API de comercio electrónico en crecimiento satura la base de datos Cloud SQL con peticiones excesivas, con latencia y tiempos de espera.",
+      "claves": [
+        "Cloud SQL backend",
+        "excessive requests",
+        "optimizes API performance"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Apigee expone la API, Memorystore for Redis guarda en memoria los datos muy leídos y la base recibe menos lecturas. El exponential backoff hace que la app reintente con esperas crecientes (A).",
+      "descartes": {
+        "B": "Pub/Sub encola, pero una lectura interactiva necesita respuesta inmediata.",
+        "C": "Cloud CDN cachea respuestas públicas, no consultas distintas por usuario.",
+        "D": "Más memoria y límites propios no quitan las lecturas repetidas."
+      },
+      "referencias": [
+        "c07-cache-backoff",
+        "c07-backoff"
+      ],
+      "notas": "ESCENARIO: la libreta de la bodega se desgasta porque todos preguntan lo mismo. Pide que elijan la pizarra primero y los reintentos con calma después. DICCIONARIO: Memorystore for Redis crea cachés con acceso en menos de un milisegundo y el exponential backoff reintenta con retrasos crecientes. Documentación: https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview",
+      "evidencia": "https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview"
+    },
+    {
+      "id": "m09-c7-q4",
+      "pasada": 2,
+      "titular": "¿Qué haces cuando un cambio rompe a los socios actuales?",
+      "resumen": "FeriaVecinal debe renombrar un campo de la respuesta de /feria/v1, y el cambio rompe a los socios actuales.",
+      "claves": [
+        "/feria/v1",
+        "breaks current partners",
+        "new revision"
+      ],
+      "pregunta": "Partners call the FeriaVecinal API at /feria/v1. The team must rename a field in the response, and the change breaks current partners. A new revision of the proxy would not solve it. What should the team do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Deploy each change as a new revision and ask every partner to retest."
+        },
+        {
+          "letra": "B",
+          "texto": "Delete the old revision so every partner moves to the new field name."
+        },
+        {
+          "letra": "C",
+          "texto": "Keep /feria/v1 as it is and publish the new format on a path with v2.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Add a second environment group so partners choose the format by hostname."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "La versión es el contrato que los socios usan y va en la ruta. La revisión solo cambia el proxy por dentro. Un formato incompatible se publica como v2 junto a v1, así los socios actuales siguen funcionando (C).",
+      "descartes": {
+        "A": "Una revisión nueva cambia el proxy, no el contrato. Los socios siguen rotos hasta que reprueben.",
+        "B": "Borrar la revisión vieja obliga a todos a mudarse a la vez y rompe a los socios actuales.",
+        "D": "Un grupo de entornos asigna hostnames a entornos. No elige formatos ni versiones de una API."
+      },
+      "referencias": [
+        "c07-versioning",
+        "c02-revision-version"
+      ],
+      "notas": "ESCENARIO: la tarjeta de pedidos v1 se queda en el mostrador y la v2 se imprime aparte. La edición impresa del procedimiento no cambia la tarjeta que usan los socios. DICCIONARIO: la documentación pide no confundir la versión de una API con la revisión de un proxy. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-apis-and-api-proxies",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-apis-and-api-proxies"
+    }
+  ]
+}
