@@ -1,0 +1,193 @@
+{
+  "notas_portadilla": "PORTADILLA: De Word a PDF con eventos. ESCENARIO: abres el módulo con Copistería, una copistería de barrio. Un cliente deja un archivo en una bandeja, suena una campana, un pedido llega a un empleado y un servicio de Cloud Run lo convierte a PDF con LibreOffice y lo deja en otra bandeja. Aprendes cada pieza, cómo se asegura el servicio y dos fallos que el laboratorio no corrige. Haces el laboratorio Build a Serverless App with Cloud Run that Creates PDF Files con los comandos de hoy. DICCIONARIO: el laboratorio es GSP644 en Google Skills y usa el caso Pet Theory. Documentación: https://docs.cloud.google.com/run/docs/tutorials/image-processing",
+  "terminos": [],
+  "bloques": [
+    "01-pdf-events/01-case-origin.json",
+    "01-pdf-events/02-container-copier.json",
+    "01-pdf-events/03-bell-tray.json",
+    "01-pdf-events/04-test-lock.json"
+  ],
+  "quiz": [
+    {
+      "id": "m08-c1-q1",
+      "pasada": 1,
+      "titular": "¿Cómo evitas que un PDF dispare otra conversión?",
+      "resumen": "Cloud Run convierte cada documento subido y guarda el PDF en el mismo bucket, así que cada PDF lanza otra conversión.",
+      "claves": [
+        "saves the PDF in the same bucket",
+        "Each PDF starts a new conversion",
+        "smallest change"
+      ],
+      "pregunta": "A Cloud Run service converts every document uploaded to a Cloud Storage bucket into a PDF and saves the PDF in the same bucket. Each PDF starts a new conversion, and the loop never ends. The team wants the smallest change that stops it. What should they do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Raise the maximum number of instances of the service to 100."
+        },
+        {
+          "letra": "B",
+          "texto": "Raise the acknowledgment deadline of the push subscription to 600 seconds."
+        },
+        {
+          "letra": "C",
+          "texto": "Save each PDF in a second bucket that has no notification configuration.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Delete each uploaded PDF from the bucket after the conversion finishes."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "La campana suena con cada objeto nuevo del bucket, también con el PDF que escribe el servicio. Guardar los PDF en un segundo bucket sin configuración de notificación (C) corta el bucle sin tocar el resto de la cadena. El tutorial oficial usa un bucket aparte justo para eso.",
+      "descartes": {
+        "A": "Más instancias solo atienden más mensajes a la vez. Cada PDF seguiría activando una conversión nueva, así que el bucle crecería más rápido.",
+        "B": "El plazo de confirmación solo cambia cuánto espera Pub/Sub un recibido. No impide que cada PDF nuevo publique su propio mensaje.",
+        "D": "Cuando el servicio borra el PDF, la campana ya sonó al crearlo. El mensaje existe y la conversión extra ocurre igual."
+      },
+      "referencias": [
+        "c01-event-chain",
+        "c01-pred-two-trays"
+      ],
+      "notas": "ESCENARIO: es la bandeja con una sola ranura. Pide que digan primero qué hace sonar la campana. DICCIONARIO: OBJECT_FINALIZE sale con cada objeto nuevo. El tutorial oficial de procesamiento de imágenes con Cloud Run dice que un bucket aparte evita que las imágenes procesadas vuelvan a activar el servicio. Documentación: https://docs.cloud.google.com/run/docs/tutorials/image-processing",
+      "evidencia": "https://docs.cloud.google.com/run/docs/tutorials/image-processing"
+    },
+    {
+      "id": "m08-c1-q2",
+      "pasada": 2,
+      "titular": "¿Qué cambias si Pub/Sub entrega el mensaje otra vez?",
+      "resumen": "Convertir un archivo tarda unos 4 minutos y Pub/Sub entrega el mensaje otra vez, con el timeout por defecto.",
+      "claves": [
+        "takes about 4 minutes",
+        "delivers the same message again",
+        "default"
+      ],
+      "pregunta": "A push subscription delivers Cloud Storage events to a Cloud Run service. Converting one large file takes about 4 minutes, and Pub/Sub delivers the same message again while the first conversion is still running. The service request timeout is the default. What should the team change?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Raise the Cloud Run request timeout of the service to 3600 seconds."
+        },
+        {
+          "letra": "B",
+          "texto": "Raise the acknowledgment deadline of the subscription to 600 seconds.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Lower the maximum number of instances of the service to one only."
+        },
+        {
+          "letra": "D",
+          "texto": "Add a second notification configuration to the upload bucket also."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "El plazo de confirmación por defecto de una suscripción push es de 10 segundos, y la conversión dura 4 minutos. Subirlo a 600 segundos, su máximo (B), deja que el servicio responda antes de que Pub/Sub entregue otra vez. El timeout de petición de Cloud Run, 300 segundos por defecto, ya cubre los 4 minutos.",
+      "descartes": {
+        "A": "El timeout de petición es otro reloj y por defecto dura 300 segundos, más que los 4 minutos. No es lo que dispara la entrega repetida.",
+        "C": "Menos instancias no alarga el plazo de Pub/Sub. El mensaje se entregaría otra vez a los 10 segundos igual, solo que con menos servicios disponibles.",
+        "D": "Una segunda configuración de notificación publicaría más mensajes por cada subida. No cambia cuánto espera Pub/Sub el recibido de cada uno."
+      },
+      "referencias": [
+        "c01-ack-deadline"
+      ],
+      "notas": "ESCENARIO: el empleado espera un recibido de 10 segundos y regresa con el pedido. Pide que identifiquen cuál de los dos relojes se vence primero. DICCIONARIO: el plazo por defecto es de 10 segundos y el máximo de 600. El timeout de petición de Cloud Run es de 300 segundos por defecto. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties y https://docs.cloud.google.com/run/docs/configuring/request-timeout",
+      "evidencia": "https://docs.cloud.google.com/pubsub/docs/subscription-properties"
+    },
+    {
+      "id": "m08-c1-q3",
+      "pasada": 1,
+      "titular": "¿Cómo dejas que solo la suscripción push llame al servicio?",
+      "resumen": "Solo la suscripción push debe llamar al servicio pdf-converter y las peticiones anónimas deben fallar.",
+      "claves": [
+        "Only the push subscription",
+        "Anonymous requests must fail"
+      ],
+      "pregunta": "Only the push subscription of a Cloud Storage workflow may call the Cloud Run service pdf-converter. Anonymous requests must fail. Which setup meets the requirement?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Keep the service public and ask the code to check a secret value in each request."
+        },
+        {
+          "letra": "B",
+          "texto": "Allow every authenticated Google account to invoke the service through its IAM policy."
+        },
+        {
+          "letra": "C",
+          "texto": "Give the upload bucket the invoker role on the service and keep ingress set to all."
+        },
+        {
+          "letra": "D",
+          "texto": "Require authentication, grant the invoker role to a service account and use it in the push subscription.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Un servicio privado exige un token de ID en cada petición. Dar roles/run.invoker a una cuenta de servicio y usarla como cuenta de autenticación de la suscripción push (D) hace que Pub/Sub firme el token y Cloud Run lo valide, sin código extra y sin abrir el servicio a otros.",
+      "descartes": {
+        "A": "Dejar el servicio público permite que cualquiera lo llame y obliga a validar el secreto a mano. Cloud Run ya comprueba el token por ti si el servicio es privado.",
+        "B": "Cualquier cuenta de Google autenticada podría llamar al servicio, no solo la suscripción push. El requisito pide que únicamente ese llamante pase.",
+        "C": "Un bucket no es quien llama: la petición sale de la suscripción push con su cuenta de servicio. Ese rol no abre nada para esa llamada."
+      },
+      "referencias": [
+        "c01-push-auth",
+        "c01-lock-service"
+      ],
+      "notas": "ESCENARIO: la puerta con llave y la insignia sellada. Pide que digan quién llama de verdad y con qué identidad. DICCIONARIO: Cloud Run exige por defecto un token de ID o de acceso en cada petición. La guía de Pub/Sub con Cloud Run despliega con --no-allow-unauthenticated, da roles/run.invoker a una cuenta de servicio y crea la suscripción con --push-auth-service-account. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers",
+      "evidencia": "https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers"
+    },
+    {
+      "id": "m08-c1-q4",
+      "pasada": 1,
+      "titular": "¿Cómo arreglas una caída por falta de memoria en /tmp?",
+      "resumen": "Un servicio convierte archivos en /tmp con la memoria por defecto y los archivos grandes lo tumban por falta de memoria.",
+      "claves": [
+        "downloads each uploaded file to /tmp",
+        "default memory",
+        "simplest fix"
+      ],
+      "pregunta": "A Cloud Run service downloads each uploaded file to /tmp, converts it with LibreOffice and runs with the default memory. Large files make the instance crash with an out-of-memory error. What is the simplest fix?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Raise the memory limit of the service, because /tmp uses the instance memory.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Set a larger size for the /tmp folder in the configuration of the service."
+        },
+        {
+          "letra": "C",
+          "texto": "Lower the Cloud Run request timeout so that large conversions stop sooner."
+        },
+        {
+          "letra": "D",
+          "texto": "Write the files to another folder, because only /tmp is kept in memory."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El sistema de archivos de Cloud Run vive en la memoria de la instancia, así que cada archivo en /tmp gasta memoria. Subir el límite de memoria del servicio (A), como hace el laboratorio con 2Gi, da espacio al archivo y a LibreOffice. No existe un tope de tamaño que puedas fijar a esa carpeta.",
+      "descartes": {
+        "B": "Cloud Run no permite fijar un tamaño al sistema de archivos. Su espacio sale de la memoria, así que solo ampliar la memoria da más sitio.",
+        "C": "Un timeout menor corta la petición antes, pero no baja la memoria que el archivo ocupa mientras se convierte. La caída seguiría.",
+        "D": "Todo el sistema de archivos de la instancia está en memoria, no solo /tmp. Cambiar de carpeta gasta la misma memoria."
+      },
+      "referencias": [
+        "c01-tmp-memory"
+      ],
+      "notas": "ESCENARIO: el escritorio de trabajo es la memoria de la tienda. Pide que digan primero de dónde sale el espacio. DICCIONARIO: Cloud Run dice que su sistema de archivos es en memoria, que escribir en él usa la memoria de la instancia y que no se puede fijar un tope de tamaño. La memoria por defecto es 512 MiB. Documentación: https://docs.cloud.google.com/run/docs/container-contract y https://docs.cloud.google.com/run/docs/configuring/services/memory-limits",
+      "evidencia": "https://docs.cloud.google.com/run/docs/container-contract"
+    }
+  ]
+}
