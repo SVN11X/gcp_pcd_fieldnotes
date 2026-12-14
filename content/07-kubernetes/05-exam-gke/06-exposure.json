@@ -1,0 +1,930 @@
+{
+  "titulo": "Exponer la app",
+  "icono": "public",
+  "pasada": 1,
+  "meta": "elegir cómo sale cada parte de la app: Service, Ingress o Gateway",
+  "notas": "BLOQUE 6: ya sabes que un Service da una dirección fija. Ahora la liga abre sus puertas: ves la diferencia entre capa 4 y capa 7, el Ingress con reglas de dominio y ruta, el balanceo directo a los Pods con NEG, y Gateway API con roles y pesos. Cierra con el balanceo interno. Más allá del curso.",
+  "terminos": [
+    {
+      "termino": "capa 4 / L4",
+      "definicion": "Balanceo que mira solo puerto y protocolo, como TCP o UDP, sin leer el contenido."
+    },
+    {
+      "termino": "capa 7 / L7",
+      "definicion": "Balanceo que lee el contenido HTTP, como el dominio y la ruta."
+    },
+    {
+      "termino": "Application Load Balancer",
+      "definicion": "Balanceador de capa 7 de Google Cloud que enruta HTTP y HTTPS."
+    },
+    {
+      "termino": "Gateway API",
+      "definicion": "Familia de objetos de Kubernetes que reemplaza al Ingress con roles y reglas más ricas."
+    },
+    {
+      "termino": "GatewayClass",
+      "definicion": "Plantilla del tipo de balanceador que GKE ofrece para crear un Gateway."
+    },
+    {
+      "termino": "Gateway",
+      "definicion": "Objeto que abre un balanceador y define dónde escucha."
+    },
+    {
+      "termino": "HTTPRoute",
+      "definicion": "Objeto con las reglas que llevan peticiones HTTP de un Gateway a Services."
+    },
+    {
+      "termino": "URL map",
+      "definicion": "Tabla del balanceador que dice a qué destino va cada dominio y ruta."
+    },
+    {
+      "termino": "NEG / Network Endpoint Group",
+      "definicion": "Lista de IP y puertos que el balanceador usa como destinos, aquí las IP de los Pods."
+    },
+    {
+      "termino": "HTTPS",
+      "definicion": "HTTP con TLS, la conexión con candado."
+    },
+    {
+      "termino": "TLS / SSL",
+      "definicion": "Cifrado de la conexión, el candado de HTTPS. SSL es su nombre antiguo."
+    },
+    {
+      "termino": "peso / weight",
+      "definicion": "Proporción exacta de peticiones que recibe cada destino de una ruta."
+    },
+    {
+      "termino": "readiness gate",
+      "definicion": "Condición extra que un Pod debe cumplir para que el balanceador lo cuente como listo."
+    },
+    {
+      "termino": "proxy-only subnet",
+      "definicion": "Subred de la VPC reservada para los proxies del balanceador interno."
+    },
+    {
+      "termino": "balanceo nativo de contenedores",
+      "definicion": "Balanceo que entrega el tráfico directo a las IP de los Pods mediante NEG."
+    },
+    {
+      "termino": "REST",
+      "definicion": "Estilo de API que usa HTTP y rutas, como /v1/marcador."
+    },
+    {
+      "termino": "POST",
+      "definicion": "Petición HTTP que envía datos al servidor, como un resultado nuevo."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "arbol_decision",
+      "id": "c05-expose-map",
+      "subtema": "Cómo exponer cada parte",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Tres preguntas eligen cómo [[exponer]] cada parte de LigaBarrio",
+      "arbol": {
+        "pregunta": "¿Solo la llaman otros Pods del clúster?",
+        "si": {
+          "respuesta": "ClusterIP",
+          "detalle": "Un Service interno.",
+          "icono": "lan"
+        },
+        "no": {
+          "pregunta": "¿Habla HTTP y lee dominio o ruta?",
+          "si": {
+            "respuesta": "Ingress o Gateway API",
+            "detalle": "Capa 7 hacia internet.",
+            "icono": "alt_route"
+          },
+          "no": {
+            "pregunta": "¿La llama solo tu red VPC?",
+            "si": {
+              "respuesta": "LoadBalancer interno",
+              "detalle": "Capa 4, IP interna.",
+              "icono": "lock"
+            },
+            "no": {
+              "respuesta": "LoadBalancer externo",
+              "detalle": "Capa 4, IP pública.",
+              "icono": "public"
+            }
+          }
+        }
+      },
+      "notas": "ESCENARIO: LigaBarrio tiene tres piezas. El marcador y el frontend salen a internet, y auth solo lo usan las oficinas de la liga. Cada clic abre una pregunta. Si solo la llaman otros Pods basta un ClusterIP. Si habla HTTP y debe leer dominio o ruta, va un Ingress o un Gateway de Kubernetes. Si solo la llama tu red de Google Cloud, un LoadBalancer interno. Si no, un LoadBalancer externo. Recuerda los tipos de Service en {lamina:c03-service-types} y el LoadBalancer del laboratorio en {lamina:c02-lab-expose}. DICCIONARIO: la tabla de GKE separa capa 4 (TCP y UDP: ClusterIP, NodePort y los dos LoadBalancer) de capa 7 (HTTP y HTTPS: Ingress interno y externo y Multi Cluster Ingress). GKE trae un controlador de Ingress y un controlador de Service que despliegan los balanceadores por ti (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-networking). El examen de GKE de la guía nombra Ingress, Gateway y mallas."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-l4-l7",
+      "subtema": "Capa 4 y capa 7",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "[[Capa 4]] pasa la llamada y [[capa 7]] lee la dirección del sobre",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Capa 4: línea pública",
+              "color": "blue",
+              "icono": "cell_tower",
+              "nodos": [
+                {
+                  "icono": "compare_arrows",
+                  "texto": "La llamada pasa sin escucharse"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "Solo ve puerto y protocolo"
+                },
+                {
+                  "icono": "cable",
+                  "texto": "Es el Service LoadBalancer"
+                }
+              ],
+              "ejemplo": "La línea telefónica del club"
+            },
+            {
+              "etiqueta": "Capa 7: sala de correo",
+              "color": "green",
+              "icono": "mail",
+              "nodos": [
+                {
+                  "icono": "domain",
+                  "texto": "Lee el dominio y la ruta"
+                },
+                {
+                  "icono": "http",
+                  "texto": "Habla HTTP y HTTPS"
+                },
+                {
+                  "icono": "alt_route",
+                  "texto": "Es Ingress o Gateway API"
+                }
+              ],
+              "ejemplo": "Un empleado reparte cada sobre"
+            }
+          ]
+        }
+      },
+      "hallazgo": "con un Ingress, GKE configura un Application Load Balancer.",
+      "notas": "ESCENARIO: dos formas de recibir a los visitantes del club. La capa 4 es la línea telefónica pública: la llamada pasa y nadie escucha lo que dicen, solo ve el puerto y el protocolo. La capa 7 es la sala de correo central de la liga: una sola dirección postal, y un empleado que lee el destinatario (dominio) y la línea del departamento (ruta) de cada sobre y lo deja en el casillero correcto, que es un Service. Un clic por panel. Recuerda que un Service de tipo LoadBalancer es la línea pública de {lamina:c03-service-types}. DICCIONARIO: capa 4 enruta por puerto y protocolo, capa 7 conoce la información de la aplicación como las sesiones de cliente (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-networking). Un Service LoadBalancer configura un balanceador de paso (pass-through) de Google Cloud (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer). Un Ingress de GKE configura un balanceador HTTPS de capa 7, el Application Load Balancer (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress). El balanceador HTTPS de módulo 01 está en {lamina:01-foundations:c07-https-lb-architecture}. No confundas el Ingress de Kubernetes con el ajuste ingress de Cloud Run ni con la dirección INGRESS de una regla de firewall."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-layer",
+      "subtema": "Quién lee el dominio",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Antes del clic: ¿qué capa lee el dominio de una petición?",
+      "consigna": "Una es la línea pública y otra la sala de correo",
+      "opciones": [
+        {
+          "texto": "La capa 4, la línea pública",
+          "motivo": "Solo ve puerto y protocolo."
+        },
+        {
+          "texto": "Ninguna, lo lee el Pod",
+          "motivo": "El balanceador decide antes del Pod."
+        },
+        {
+          "texto": "La capa 7, la sala de correo",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Solo la capa 7 lee el dominio y la ruta.",
+      "notas": "ESCENARIO: pide que respondan en voz alta. La línea telefónica no escucha, así que solo la sala de correo, la capa 7, lee el dominio y la ruta del sobre. DICCIONARIO: capa 4 enruta con información de red como puerto y protocolo, capa 7 conoce información de la aplicación (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-networking)."
+    },
+    {
+      "tipo": "origen",
+      "id": "c05-ingress-origin",
+      "subtema": "De dónde viene",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Ingress llegó en 2015 y hoy Google recomienda [[Gateway API]]",
+      "año": 2021,
+      "nombre": "Mark Church",
+      "rol": "Coautor del anuncio",
+      "organizacion": "Google",
+      "problema": "Cinco años después de Ingress, cada controlador usaba anotaciones propias.",
+      "casos": [
+        "Noviembre de 2015: Kubernetes 1.1 estrena Ingress en beta.",
+        "Septiembre de 2019: GKE lanza el balanceo directo a Pods.",
+        "Octubre de 2023: Gateway API v1.0 gradúa Gateway y HTTPRoute."
+      ],
+      "notas": "ESCENARIO: antes de ver el código, mira de dónde viene. Con Kubernetes ya había Services, pero faltaba una forma estándar de decir que el dominio liga va a un Service y la ruta marcador a otro. Muestra el retrato y el problema, y cada clic abre una fecha. Hoy el Ingress no desaparece, pero está congelado: Google recomienda Gateway API. DICCIONARIO: Ingress llegó como beta en Kubernetes 1.1 el 9 de noviembre de 2015 (https://kubernetes.io/blog/2015/11/kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/) y hoy es estable desde la 1.19 (https://kubernetes.io/docs/concepts/services-networking/ingress/). El balanceo nativo de contenedores salió a disponibilidad general el 20 de septiembre de 2019 (https://cloud.google.com/blog/products/containers-kubernetes/container-native-load-balancing-on-gke-now-generally-available). Gateway API nació en KubeCon 2019 y su anuncio es del 22 de abril de 2021 con Mark Church de Google entre sus autores (https://kubernetes.io/blog/2021/04/22/evolving-kubernetes-networking-with-the-gateway-api/). La versión 1.0 llegó el 31 de octubre de 2023 (https://kubernetes.io/blog/2023/10/31/gateway-api-ga/). GKE: Ingress está en modo de mantenimiento, sin funciones nuevas, y se recomienda Gateway API (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress). Kubernetes: la API de Ingress está congelada, pero no hay planes de quitarla."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-ingress-yaml",
+      "subtema": "Un Ingress en YAML",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Un [[Ingress]] elige un Service según la [[ruta]] de la petición",
+      "archivo": "liga-ingress.yaml",
+      "lineas": [
+        "apiVersion: networking.k8s.io/v1",
+        "kind: Ingress",
+        "metadata:",
+        "  name: liga-ingress",
+        "  annotations:",
+        "    kubernetes.io/ingress.class: \"gce\"",
+        "spec:",
+        "  rules:",
+        "  - http:",
+        "      paths:",
+        "      - path: /marcador/*",
+        "        pathType: ImplementationSpecific",
+        "        backend:",
+        "          service:",
+        "            name: marcador",
+        "            port:",
+        "              number: 80"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Un Ingress",
+          "detalle": "Pide un balanceador de capa 7."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "La clase",
+          "detalle": "gce crea uno externo y gce-internal uno interno."
+        },
+        {
+          "desde": 11,
+          "hasta": 12,
+          "titulo": "La ruta",
+          "detalle": "Las peticiones a /marcador/ siguen esta regla."
+        },
+        {
+          "desde": 13,
+          "hasta": 17,
+          "titulo": "El destino",
+          "detalle": "El Service marcador, en su puerto 80."
+        }
+      ],
+      "notas": "ESCENARIO: es la hoja de reparto de la sala de correo. Un clic por bloque. El objeto pide un balanceador, la anotación elige si es externo o interno, la regla mira la ruta y el destino nombra un Service y su puerto. Este Service marcador es el que ya conoces de {lamina:c03-service-types}, y el puerto 80 es su port de {lamina:c02-pred-port}. DICCIONARIO: manifiesto adaptado de https://docs.cloud.google.com/kubernetes-engine/docs/how-to/load-balance-ingress con los nombres de LigaBarrio. En GKE la clase se elige con la anotación kubernetes.io/ingress.class, gce para externo y gce-internal para interno, y no se puede usar spec.ingressClassName. Sin anotación se crea un balanceador externo. El camino /* es un comodín y es el único comodín permitido en path. Para otra ruta se repite el bloque desde - path. Un Ingress solo expone los puertos HTTP 80 y 443 hacia fuera. El Service debe estar en el mismo namespace que el Ingress. Curso: los laboratorios no usan Ingress, solo Services de tipo LoadBalancer. Espera unos cinco minutos a que el balanceador quede listo."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-ingress-builds",
+      "subtema": "Lo que crea un Ingress",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Un Ingress crea [[cuatro piezas]] en Google Cloud y no se editan a mano",
+      "tarjetas": [
+        {
+          "etiqueta": "Entrada",
+          "titulo": "IP y regla de reenvío",
+          "detalle": "Una dirección que recibe el tráfico.",
+          "icono": "pin_drop",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Proxy",
+          "titulo": "Proxy HTTP y HTTPS",
+          "detalle": "Termina el TLS si lo configuras.",
+          "icono": "shield_lock",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Rutas",
+          "titulo": "URL map",
+          "detalle": "La tabla de dominios y rutas.",
+          "icono": "route",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Destino",
+          "titulo": "Destinos",
+          "detalle": "Los Pods de cada zona. Detalle luego.",
+          "icono": "hub",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "un Ingress es un solo balanceador y GKE pisa lo que cambies."
+      },
+      "notas": "ESCENARIO: el Ingress es el formulario y GKE arma la sala de correo entera. Un clic por pieza. La dirección recibe las cartas, el proxy las abre y lee, el mapa de rutas dice a qué casillero va cada una y el NEG es la lista de casilleros. Si editas esas piezas a mano, GKE las pisa. DICCIONARIO: GKE crea una regla de reenvío y una IP, reglas de firewall para chequeos de salud y tráfico, un proxy HTTP y uno HTTPS si configuraste TLS, un URL map y NEGs con las IP de los Pods de cada Service (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress). Las reglas de firewall del Ingress externo se crean solas para los rangos 130.211.0.0/22 y 35.191.0.0/16. Cualquier cambio manual lo sobrescribe GKE. Un Ingress es un solo balanceador: combinar varios Ingress en uno no se admite. GKE crea un servicio de backend por cada combinación de nombre y puerto de Service. Recuerda el chequeo de salud que sale de la sonda de listo en {lamina:c05-readiness-lb}."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-second-domain",
+      "subtema": "Otro dominio, la misma IP",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Antes del clic: otro dominio con la misma IP, ¿qué haces?",
+      "consigna": "Piensa en cuántos balanceadores existen",
+      "opciones": [
+        {
+          "texto": "Crear otro Ingress para el dominio",
+          "motivo": "Crea otro balanceador y otra IP."
+        },
+        {
+          "texto": "Añadir una regla de host al Ingress",
+          "correcta": true
+        },
+        {
+          "texto": "Crear un Service LoadBalancer",
+          "motivo": "Capa 4 no lee dominios."
+        }
+      ],
+      "explicacion": "Un Ingress es un balanceador, y sus reglas de host reparten dominios.",
+      "notas": "ESCENARIO: la copa de LigaBarrio necesita su dominio propio y debe salir por la misma IP del Ingress. Pide que respondan en voz alta. Es agregar un casillero en la misma sala de correo, no abrir una segunda sala, que tendría otra dirección. Cada opción tiene su motivo en la respuesta. DICCIONARIO: kubernetes.io dice que el alojamiento por nombre enruta HTTP a varios nombres de host en la misma dirección IP, y GKE dice que combinar varios recursos Ingress en un balanceador no se admite (https://kubernetes.io/docs/concepts/services-networking/ingress/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security). Un Service LoadBalancer es de capa 4 y no lee dominios."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-host-path",
+      "subtema": "Reglas de host y de ruta",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Un Ingress reparte por [[dominio]] o por [[ruta]] desde una sola IP",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "Regla de host",
+              "color": "blue",
+              "icono": "domain",
+              "nodos": [
+                {
+                  "icono": "domain",
+                  "texto": "liga.example.com a frontend"
+                },
+                {
+                  "icono": "domain",
+                  "texto": "copa.example.com a copa"
+                },
+                {
+                  "icono": "pin_drop",
+                  "texto": "Misma IP para los dos"
+                }
+              ],
+              "ejemplo": "Un casillero por club"
+            },
+            {
+              "etiqueta": "Regla de ruta",
+              "color": "green",
+              "icono": "alt_route",
+              "nodos": [
+                {
+                  "icono": "route",
+                  "texto": "/v1/* a marcador-v1"
+                },
+                {
+                  "icono": "route",
+                  "texto": "/v2/* a marcador-v2"
+                },
+                {
+                  "icono": "api",
+                  "texto": "Una API REST y sus POST no cambian"
+                }
+              ],
+              "ejemplo": "Una línea del sobre por área"
+            }
+          ]
+        }
+      },
+      "hallazgo": "una IP y un balanceador reparten a muchos Services.",
+      "notas": "ESCENARIO: la sala de correo lee dos cosas del sobre. Por dominio: el sobre dirigido a liga va al casillero del frontend y el dirigido a copa al de la copa, con la misma dirección postal. Por ruta: la línea v1 y la línea v2 de la API van a Services distintos. Así quien llama no cambia de dirección cuando sale una versión nueva. REST es el estilo de API por rutas HTTP y POST es la petición que envía datos. Un clic por panel. DICCIONARIO: el alojamiento por nombre enruta a varios hosts en la misma IP y el abanico (fanout) enruta una IP a varios Services según el URI (https://kubernetes.io/docs/concepts/services-networking/ingress/). GKE: puedes enrutar por nombre de host, por ruta o por ambos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security). Examen: la API REST pone la versión mayor en la primera parte de la ruta, regla AIP-185 de Google (https://google.aip.dev/185). Por eso /v1 y /v2 pueden llegar a Services distintos. Descartes: un sistema de descubrimiento solo registra servicios (https://docs.cloud.google.com/service-directory/docs/overview) y los resolvers DNS pueden no respetar el TTL ni la caché. Hoy lo mismo se logra con un Gateway y una HTTPRoute."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c05-static-ip",
+      "subtema": "IP estática global",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Reserva una IP [[global]] y el Ingress la usa por su [[nombre]]",
+      "pasos": [
+        {
+          "comando": "gcloud compute addresses create liga-ip --global",
+          "titulo": "Reservar la dirección",
+          "detalle": "Queda tuya aunque borres el Ingress."
+        },
+        {
+          "comando": "gcloud compute addresses describe liga-ip --global",
+          "titulo": "Ver la dirección",
+          "detalle": "Muestra la IP para tu registro DNS."
+        },
+        {
+          "comando": "kubectl apply -f liga-ingress.yaml",
+          "titulo": "Aplicar el Ingress",
+          "detalle": "Su anotación nombra liga-ip, no la IP."
+        },
+        {
+          "comando": [
+            "gcloud compute addresses create liga-ip \\",
+            "    --region us-central1"
+          ],
+          "titulo": "Para un LoadBalancer",
+          "detalle": "El Service usa loadBalancerIP."
+        }
+      ],
+      "notas": "ESCENARIO: la dirección postal registrada de la liga. Si borras y recreas el Ingress, la IP cambia. Si la reservas antes, la dirección sigue siendo tuya aunque se reconstruya la sala de correo. Un clic por comando. La anotación lleva el nombre de la dirección, no la IP. DICCIONARIO: comandos de https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/configuring-domain-name-static-ip con el nombre liga-ip. Para tener una IP permanente hay que reservar una IP externa estática global antes de crear el Ingress (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/load-balance-ingress). Si recreas el Ingress sin reserva no se garantiza la misma IP. La anotación kubernetes.io/ingress.global-static-ip-name usa el nombre del recurso, y las IP globales solo sirven con Ingress. Un Service LoadBalancer necesita una dirección regional, creada con --region. Curso: los laboratorios dejan que GKE asigne la IP."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-neg",
+      "subtema": "Balanceo directo al Pod",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "El balanceo [[nativo de contenedores]] manda el tráfico directo al Pod",
+      "etiqueta_actual": "Con grupos de instancias",
+      "etiqueta_propuesta": "Con NEG",
+      "criterios": [
+        {
+          "criterio": "El recorrido",
+          "actual": "Entra a un nodo y salta al Pod",
+          "propuesta": "Va directo a la IP del Pod",
+          "delta": "Un salto menos",
+          "delta_color": "verde",
+          "icono": "route"
+        },
+        {
+          "criterio": "La salud",
+          "actual": "El balanceador no ve los Pods",
+          "propuesta": "Las readiness gates miden cada Pod",
+          "delta": "Mejor reparto",
+          "delta_color": "azul",
+          "icono": "monitor_heart"
+        },
+        {
+          "criterio": "El Service detrás",
+          "actual": "Tipo NodePort",
+          "propuesta": "Tipo ClusterIP",
+          "delta": "Más simple",
+          "delta_color": "amarillo",
+          "icono": "lan"
+        }
+      ],
+      "notas": "ESCENARIO: antes, la sala de correo entregaba al club y alguien dentro reenviaba a cada jugador: dos saltos. Con NEG el correo llega al buzón de cada jugador, y la sala mantiene la lista de buzones al día y solo incluye a los jugadores listos para recibir. Un clic por criterio. DICCIONARIO: el balanceo nativo de contenedores usa NEG de tipo GCE_VM_IP_PORT cuyos endpoints son las IP de los Pods. Antes, con grupos de instancias, había dos saltos y el balanceador no veía los Pods. Ahora el tráfico va directo, sin pasar por la IP de la VM ni por kube-proxy, y las readiness gates dan la salud desde el punto de vista del balanceador (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress). Es siempre así en un Ingress interno y opcional en uno externo. Es el valor por defecto en clústeres nativos de VPC con el complemento HttpLoadBalancing. Con NEG el Service va de tipo ClusterIP, con grupos de instancias va de tipo NodePort (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security). No quites ni cambies la anotación cloud.google.com/neg. No mezcles este NEG con el GCE_VM_IP del Service LoadBalancer de {lamina:c03-traffic-path}. Recuerda apagar con calma en {lamina:c05-termination-flow}."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-gateway-roles",
+      "subtema": "Los tres objetos",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "[[Gateway API]] reparte el trabajo entre tres objetos y tres roles",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "GatewayClass",
+            "icono": "category",
+            "nota": "La plantilla que ofrece GKE."
+          },
+          {
+            "texto": "Gateway",
+            "icono": "router",
+            "nota": "El mostrador del operador."
+          },
+          {
+            "texto": "HTTPRoute",
+            "icono": "alt_route",
+            "nota": "Las reglas de cada equipo."
+          }
+        ]
+      },
+      "hallazgo": "Google recomienda Gateway API, mientras Ingress sigue en mantenimiento.",
+      "notas": "ESCENARIO: es el catálogo postal de la liga. La GatewayClass es el tipo de mostrador que ofrece el correo: público para el mundo o interno entre oficinas. El Gateway es el mostrador que la liga abre en su dirección. La HTTPRoute es la tarjeta de clasificación de cada club. Un clic por objeto. Así el operador del clúster y quien desarrolla trabajan con objetos distintos. Ingress sigue funcionando, pero Google recomienda Gateway API. DICCIONARIO: GatewayClass es una plantilla de balanceadores del clúster, Gateway define dónde y cómo escuchan, y HTTPRoute define reglas desde un Gateway a Services. El operador crea el Gateway y quien desarrolla crea la HTTPRoute (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api). El enlace es bidireccional: ambos deben elegirse. Por defecto un Gateway solo acepta rutas de su mismo namespace, y para otro namespace hace falta un ReferenceGrant (https://kubernetes.io/docs/concepts/services-networking/gateway/). Un Ingress equivale a un Gateway más una HTTPRoute. Gateway de Kubernetes no es API Gateway, el producto del módulo 09. Los controladores de Gateway no están en tu plano de control ni procesan tráfico."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-gateway-yaml",
+      "subtema": "Un Gateway en YAML",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Un [[Gateway]] abre el balanceador y escucha en un puerto",
+      "archivo": "liga-externa.yaml",
+      "lineas": [
+        "kind: Gateway",
+        "apiVersion: gateway.networking.k8s.io/v1",
+        "metadata:",
+        "  name: liga-externa",
+        "spec:",
+        "  gatewayClassName: gke-l7-global-external-managed",
+        "  listeners:",
+        "  - name: http",
+        "    protocol: HTTP",
+        "    port: 80"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Un Gateway",
+          "detalle": "Es el mostrador que abre un balanceador."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "La clase",
+          "detalle": "Un balanceador externo global gestionado."
+        },
+        {
+          "desde": 7,
+          "hasta": 10,
+          "titulo": "El oyente",
+          "detalle": "Escucha HTTP en el puerto 80."
+        }
+      ],
+      "notas": "ESCENARIO: la liga abre su mostrador. Un clic por bloque: el objeto, la clase de balanceador y el oyente, que es el puerto donde escucha. Todavía no hay reglas, así que nadie sabe a dónde mandar los sobres. DICCIONARIO: manifiesto adaptado de https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deploying-gateways con nombres de LigaBarrio. gke-l7-global-external-managed es un balanceador de aplicaciones externo global. En clústeres Standard se activa con gcloud container clusters update CLUSTER_NAME --location=CLUSTER_LOCATION --gateway-api=standard, y en Autopilot siempre está activo. Gateway API solo funciona en clústeres nativos de VPC. Las clases regionales piden una subred solo de proxies. Cuando el estado Programmed es True, el Gateway está listo. Curso: los laboratorios no usan Gateway."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-gateway-404",
+      "subtema": "Un Gateway sin rutas",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Antes del clic: un Gateway sin HTTPRoute recibe una petición, ¿qué responde?",
+      "consigna": "El mostrador está abierto, pero sin reglas",
+      "opciones": [
+        {
+          "texto": "Un error 404",
+          "correcta": true
+        },
+        {
+          "texto": "Reenvía todo al primer Service",
+          "motivo": "No sabe a qué Service enviar."
+        },
+        {
+          "texto": "Rechaza la conexión",
+          "motivo": "El balanceador sí acepta la conexión."
+        }
+      ],
+      "explicacion": "Sin rutas, el tráfico llega al destino por defecto: 404.",
+      "notas": "ESCENARIO: el mostrador está abierto pero no tiene tarjetas de clasificación. Pide que respondan en voz alta. El balanceador sí contesta: sin rutas todo va a un destino por defecto que devuelve 404, que significa no encontrado. La HTTPRoute del siguiente paso lo arregla. DICCIONARIO: sin rutas, todo el tráfico va a un backend por defecto que devuelve un HTTP 404, y el estado Programmed en True indica que el Gateway está listo (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deploying-gateways)."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-httproute-yaml",
+      "subtema": "Una HTTPRoute con pesos",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Una [[HTTPRoute]] manda 90 de cada 100 peticiones a v1 y 10 a v2",
+      "archivo": "marcador-route.yaml",
+      "lineas": [
+        "kind: HTTPRoute",
+        "apiVersion: gateway.networking.k8s.io/v1",
+        "metadata:",
+        "  name: marcador",
+        "spec:",
+        "  parentRefs:",
+        "  - kind: Gateway",
+        "    name: liga-externa",
+        "  rules:",
+        "  - backendRefs:",
+        "    - name: marcador-v1",
+        "      port: 8080",
+        "      weight: 90",
+        "    - name: marcador-v2",
+        "      port: 8080",
+        "      weight: 10"
+      ],
+      "focos": [
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "Su Gateway",
+          "detalle": "La ruta nombra a liga-externa."
+        },
+        {
+          "desde": 11,
+          "hasta": 13,
+          "titulo": "La versión estable",
+          "detalle": "marcador-v1 recibe peso 90."
+        },
+        {
+          "desde": 14,
+          "hasta": 16,
+          "titulo": "La versión nueva",
+          "detalle": "marcador-v2 recibe peso 10."
+        }
+      ],
+      "notas": "ESCENARIO: es la tarjeta de clasificación del marcador. Un clic por bloque. La ruta elige su Gateway por nombre y reparte las peticiones entre dos Services por peso. Es el canary de {lamina:c05-canary-labels}, pero con un reparto exacto en vez de cuatro Pods. DICCIONARIO: manifiesto adaptado del ejemplo de la entrada del blog de GKE Gateway GA de 2022, que usaba v1beta1 (https://cloud.google.com/blog/products/containers-kubernetes/google-kubernetes-engine-gateway-controller-is-now-ga) y de https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deploy-gateway-traffic-splitting. Hoy los documentos de GKE usan apiVersion v1. Un peso es una proporción explícita de peticiones HTTP, sirve para despliegues, canaries o emergencias y no cambia según la salud ni el uso (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/traffic-management). Con hostnames, una lista de dominios bajo spec, la ruta atiende solo esos dominios. Todas las HTTPRoute que usan un Gateway se compilan en un solo URL map. Con Cloud Run el reparto es por revisión: {lamina:05-cloud-run:c03-traffic-split}."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-route-matches",
+      "subtema": "Qué puede mirar una ruta",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Una HTTPRoute elige por [[ruta]], por cabecera y por [[peso]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Ruta",
+          "titulo": "Por la ruta",
+          "detalle": "Las peticiones a /marcador van a su Service.",
+          "icono": "alt_route",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Cabecera",
+          "titulo": "Por env: canary",
+          "detalle": "Quien envía esa cabecera va al marcador-v2.",
+          "icono": "fork_right",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Peso",
+          "titulo": "Por 90 y 10",
+          "detalle": "La proporción de peticiones es exacta.",
+          "icono": "call_split",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "el peso es exacto y el canary con etiquetas solo aproxima."
+      },
+      "notas": "ESCENARIO: tres formas de clasificar un sobre. Un clic por tarjeta. Por ruta: la línea del sobre. Por cabecera: un sello especial, por ejemplo quien lo manda con env canary va al marcador nuevo. Por peso: de cada 10 sobres exactamente 1 va al mesón nuevo. Extiende el canary de una banca de cuatro de {lamina:c05-canary-labels}: allí 1 de 4 Pods daba cerca del 25 por ciento, aquí el peso da la proporción exacta. DICCIONARIO: ejemplo oficial con la cabecera env canary hacia store-v2, la ruta /de hacia store-german y el resto a store-v1 (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deploying-gateways). La clase gke-l7-gxlb no admite reparto por peso (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/traffic-management). Header routing y pesos son capacidades que en Ingress solo existen con anotaciones propias (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api). Un Gateway no infiere el chequeo de salud: usa una HealthCheckPolicy, y se configura con Policy, no con BackendConfig."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-weights",
+      "subtema": "Cuántas llegan a v2",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Antes del clic: con pesos 90 y 10, ¿cuántas de 1000 van a v2?",
+      "consigna": "Los pesos suman 100",
+      "opciones": [
+        {
+          "texto": "900 peticiones",
+          "motivo": "Ese número va a la versión estable."
+        },
+        {
+          "texto": "100 peticiones",
+          "correcta": true
+        },
+        {
+          "texto": "250 peticiones",
+          "motivo": "Ese reparto sale de usar cuatro Pods."
+        }
+      ],
+      "explicacion": "El peso 10 de 100 manda un diez por ciento a marcador-v2.",
+      "notas": "ESCENARIO: pide que hagan la cuenta en voz alta. Diez de cada cien es una de cada diez. En mil peticiones son cien. Contrasta con el canary de cuatro Pods: allí una de cuatro era cerca del 25 por ciento, aquí el peso fija la proporción. DICCIONARIO: el peso es una proporción explícita de las peticiones HTTP y no cambia con la salud ni el uso (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/traffic-management)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-gatewayclasses",
+      "subtema": "Las clases de GKE",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Cuatro clases de Gateway eligen qué balanceador abre [[GKE]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Recomendada",
+          "titulo": "global-external-managed",
+          "detalle": "Externa y global, la que Google recomienda.",
+          "icono": "public",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Regional",
+          "titulo": "regional-external-managed",
+          "detalle": "Externa, en una sola región.",
+          "icono": "location_on",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Interna",
+          "titulo": "rilb",
+          "detalle": "Capa 7 interna dentro de tu VPC.",
+          "icono": "lock",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Clásica",
+          "titulo": "gxlb",
+          "detalle": "No reparte por peso.",
+          "icono": "history",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "el sufijo -mc sirve a varios clústeres."
+      },
+      "notas": "ESCENARIO: es el catálogo de mostradores. Un clic por clase. La global gestionada es la que Google recomienda para abrir la liga al mundo. La regional vive en una sola región. La interna, rilb, es para las oficinas dentro de tu red. La clásica no reparte por peso. DICCIONARIO: GatewayClass de un clúster: gke-l7-global-external-managed, gke-l7-regional-external-managed, gke-l7-rilb (balanceador de aplicaciones interno) y gke-l7-gxlb (clásico). Las mismas con sufijo -mc sirven a varios clústeres y suman gke-l7-cross-regional-internal-managed-mc. Las clases gke-td y asm-l7-gxlb son de malla y están en Preview. Google recomienda gke-l7-global-external-managed sobre gke-l7-gxlb, y gxlb no admite reparto por peso. Solo las clases de un clúster se instalan solas (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deploying-gateways). El controlador de Gateway de un clúster no tiene costo adicional en GKE Standard y Autopilot."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-internal-lb",
+      "subtema": "LoadBalancer interno",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un Service [[LoadBalancer]] interno solo se alcanza desde tu red VPC",
+      "archivo": "auth-ilb.yaml",
+      "lineas": [
+        "apiVersion: v1",
+        "kind: Service",
+        "metadata:",
+        "  name: auth-ilb",
+        "spec:",
+        "  type: LoadBalancer",
+        "  loadBalancerClass: networking.gke.io/l4-regional-internal",
+        "  selector:",
+        "    app: auth",
+        "  ports:",
+        "  - name: tcp-port",
+        "    protocol: TCP",
+        "    port: 80",
+        "    targetPort: 8080"
+      ],
+      "focos": [
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "Interno",
+          "detalle": "Pide un balanceador interno de capa 4."
+        },
+        {
+          "desde": 8,
+          "hasta": 9,
+          "titulo": "Sus Pods",
+          "detalle": "Elige los Pods con la etiqueta app: auth."
+        },
+        {
+          "desde": 10,
+          "hasta": 14,
+          "titulo": "Sus puertos",
+          "detalle": "El puerto 80 llega al 8080 del Pod."
+        }
+      ],
+      "notas": "ESCENARIO: es la línea telefónica con un número interno que solo marcan las oficinas de la liga. Sirve para auth, que las herramientas de la liga usan desde dentro. Un clic por bloque. Es capa 4, así que no lee dominios ni rutas. DICCIONARIO: manifiesto de https://docs.cloud.google.com/kubernetes-engine/docs/how-to/internal-load-balancing con los nombres de LigaBarrio, sin trafficDistribution, que pide GKE 1.35 o más. loadBalancerClass networking.gke.io/l4-regional-internal es el campo recomendado desde GKE 1.33.1-gke.1779000 con subsetting: siempre crea un balanceador de red de paso interno y no se puede cambiar. Curso y exámenes: la forma antigua es la anotación networking.gke.io/load-balancer-type con el valor Internal, que funciona en todas las versiones (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer-parameters). Lo alcanzan clientes de la misma red VPC o de redes conectadas. Sin subsetting, un balanceador interno reparte solo a 250 nodos o menos, y el subsetting se activa solo desde GKE 1.36. Con networking.gke.io/internal-load-balancer-allow-global-access el acceso global se abre a toda región (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer). port 80 llega a targetPort 8080, como en {lamina:c02-pred-port}."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-internal",
+      "subtema": "Quién llama a auth-ilb",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Antes del clic: ¿quién puede llamar al LoadBalancer interno de auth?",
+      "consigna": "Es un balanceador interno",
+      "opciones": [
+        {
+          "texto": "Clientes de la misma red VPC",
+          "correcta": true
+        },
+        {
+          "texto": "Cualquier cliente de internet",
+          "motivo": "Es interno, sin IP pública."
+        },
+        {
+          "texto": "Solo Pods del mismo nodo",
+          "motivo": "Su IP interna sirve a toda la VPC."
+        }
+      ],
+      "explicacion": "Un balanceador interno atiende a clientes de la red VPC.",
+      "notas": "ESCENARIO: es la línea con número interno. Pide que respondan en voz alta. Solo marcan las oficinas de la liga, o sea los clientes de la misma red VPC o de una red conectada. DICCIONARIO: los clientes de la misma red VPC o de una red conectada a la del clúster alcanzan un Service LoadBalancer interno (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service-load-balancer). Con el acceso global se alcanza desde cualquier región de la VPC."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-internal-l7",
+      "subtema": "Ingress interno",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un Ingress interno pide [[tres piezas]] más: NEG, subred y firewall",
+      "tarjetas": [
+        {
+          "etiqueta": "Destino",
+          "titulo": "NEG obligatorio",
+          "detalle": "Ya visto: solo balanceo nativo.",
+          "icono": "hub",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Subred",
+          "titulo": "Proxy-only subnet",
+          "detalle": "IP internas para los proxies del balanceador.",
+          "icono": "lan",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Firewall",
+          "titulo": "Regla manual",
+          "detalle": "El controlador no la crea por ti.",
+          "icono": "shield",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "sin la clase gce-internal, un Ingress sale como externo."
+      },
+      "notas": "ESCENARIO: abrir una sala de correo solo para oficinas de la liga necesita tres cosas extra. Un clic por tarjeta. Un buzón por jugador, un área reservada para los empleados del correo y una puerta que debes abrir tú. DICCIONARIO: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/internal-load-balance-ingress. Un Ingress interno usa NEG como destino y requiere un clúster nativo de VPC. La subred solo de proxies asigna las IP internas a los proxies del balanceador de esa región (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress). El controlador de Ingress no crea la regla de firewall que permite las conexiones desde la subred de proxies. Comando: gcloud compute firewall-rules create allow-proxy-connection --allow=TCP:CONTAINER_PORT --source-ranges=10.129.0.0/23 --network=NETWORK_NAME. Subred: gcloud compute networks subnets create proxy-only-subnet --purpose=REGIONAL_MANAGED_PROXY --role=ACTIVE. Peligro: un Ingress sin la anotación kubernetes.io/ingress.class se interpreta como externo. El acceso global no se puede activar en un Ingress interno, usa un Gateway interno."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-expose-myths",
+      "subtema": "Ideas sobre Ingress",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres ideas sobre [[Ingress]], solo una se sostiene",
+      "frases": [
+        {
+          "frase": "Un Ingress abre cualquier puerto TCP.",
+          "veredicto": "mito",
+          "motivo": "Solo expone HTTP y HTTPS.",
+          "icono": "lan"
+        },
+        {
+          "frase": "Un Ingress reparte dominios con una IP.",
+          "veredicto": "realidad",
+          "motivo": "Las reglas de host lo permiten.",
+          "icono": "domain"
+        },
+        {
+          "frase": "Dos Ingress comparten un balanceador.",
+          "veredicto": "mito",
+          "motivo": "GKE no los combina.",
+          "icono": "layers"
+        }
+      ],
+      "notas": "ESCENARIO: antes del clic de cada frase, pide mito o realidad. La primera es la más común: el Ingress habla HTTP y HTTPS, no cualquier puerto, para eso está el LoadBalancer. La segunda es la que vale: las reglas de host reparten dominios en una sola IP. La tercera es el error del examen: dos Ingress no comparten balanceador. DICCIONARIO: kubernetes.io dice que un Ingress no expone puertos ni protocolos arbitrarios (https://kubernetes.io/docs/concepts/services-networking/ingress/). GKE: solo expone los puertos HTTP 80 y 443 de su frente y combinar varios Ingress en un balanceador no se admite (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security)."
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 70,
+      "pasada": 2,
+      "titular": "¿Cómo publicas una app de GKE tras un balanceador HTTP?",
+      "resumen": "Una app de GKE debe quedar abierta al público detrás de un balanceador HTTP(S) de Cloud Load Balancing.",
+      "claves": [
+        "expose this application publicly",
+        "HTTP(S) load balancer"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Un Ingress de GKE configura por ti un balanceador HTTP(S) de capa 7 (A). Hoy Google recomienda Gateway API y el Ingress está en mantenimiento, pero de estas opciones solo el Ingress cumple. Las otras crean algo interno, un campo inexistente o capa 4.",
+      "descartes": {
+        "B": "Un Service sin tipo es un ClusterIP, que solo se alcanza dentro del clúster. No crea ningún balanceador.",
+        "C": "Un Ingress no tiene campo type. Su clase se elige con una anotación, y LoadBalancer es un tipo de Service.",
+        "D": "Un Service LoadBalancer crea un balanceador de capa 4 que solo pasa la llamada, no uno HTTP(S) de capa 7."
+      },
+      "referencias": [
+        "c05-l4-l7",
+        "c05-ingress-yaml"
+      ],
+      "notas": "ESCENARIO: pide que digan primero si piden capa 4 o capa 7, y después la letra. Es la pregunta del mapa de decisión. Conviene decir que hoy Gateway API es la recomendación, pero el examen sigue preguntando por Ingress. DICCIONARIO: GKE crea un balanceador HTTPS cuando creas un Ingress (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress). GKE Ingress está en modo de mantenimiento y se recomienda Gateway API. Los campos del Ingress son defaultBackend, ingressClassName, rules y tls, sin type (https://kubernetes.io/docs/reference/kubernetes-api/networking/ingress-v1/).",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress"
+    },
+    {
+      "numero": 143,
+      "pasada": 2,
+      "titular": "¿Cómo sirves un dominio nuevo con la misma IP del balanceador?",
+      "resumen": "Una versión europea del sitio en GKE usa otro dominio y debe compartir la IP externa del balanceador HTTP(S).",
+      "claves": [
+        "same HTTP(S) load balancer",
+        "different domain names"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un Ingress es un solo balanceador con una sola IP. Agregar una regla de host para el dominio nuevo al Ingress que ya existe reparte por nombre sin crear otro balanceador (B). Un Ingress nuevo, un Service LoadBalancer o la anotación de IP estática no comparten ese balanceador.",
+      "descartes": {
+        "A": "Un Ingress nuevo crea su propio balanceador y su propia IP. GKE no combina varios Ingress en un mismo balanceador.",
+        "C": "Un Service LoadBalancer con el campo loadBalancerIP es de capa 4 y no lee nombres de dominio. Además crea otro balanceador distinto del HTTP(S).",
+        "D": "La anotación pide el nombre de una IP global reservada. Un Ingress nuevo seguiría creando otro balanceador, no comparte el existente."
+      },
+      "referencias": [
+        "c05-host-path",
+        "c05-pred-second-domain"
+      ],
+      "notas": "ESCENARIO: pide que digan cuántos balanceadores hay antes y después de cada opción. La clave es que el balanceador es uno solo y se le agrega un casillero por dominio. DICCIONARIO: el alojamiento por nombre enruta HTTP a varios hosts en la misma dirección IP (https://kubernetes.io/docs/concepts/services-networking/ingress/). Combinar varios Ingress en un balanceador no se admite (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security). La anotación global-static-ip-name lleva el nombre del recurso de IP y las IP globales solo sirven con Ingress (https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/configuring-domain-name-static-ip).",
+      "evidencia": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+    },
+    {
+      "numero": 180,
+      "pasada": 2,
+      "titular": "¿Cómo versionas APIs REST sin romper a sus consumidores?",
+      "resumen": "Varios microservicios con API REST propia en Kubernetes: las versiones nuevas no deben romper a clientes ni a terceros.",
+      "claves": [
+        "RESTful API",
+        "third-party systems"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Un Ingress enruta por la ruta de la URL, así que /v1 y /v2 llegan a Services distintos detrás de una sola dirección (A). Los clientes no cambian de dirección y las versiones viejas siguen vivas. Hoy se logra igual con un Gateway y rutas HTTPRoute que miran la ruta.",
+      "descartes": {
+        "B": "Un sistema de descubrimiento de servicios solo registra y publica servicios. No enruta por la versión de la API para proteger a terceros.",
+        "C": "Varios clústeres con DNS suman complejidad, y los resolvers pueden no respetar la caché, así que el cambio no es limpio.",
+        "D": "Mezclar versiones en un Service rompe la separación, y poner la versión en el cuerpo no sirve para todos los métodos."
+      },
+      "referencias": [
+        "c05-host-path",
+        "c05-ingress-yaml"
+      ],
+      "notas": "ESCENARIO: pide que imaginen una API con /v1 en producción y una /v2 nueva. Con una regla de ruta ambas viven detrás de la misma dirección y nadie cambia nada. DICCIONARIO: un abanico enruta una IP a varios Services según el URI (https://kubernetes.io/docs/concepts/services-networking/ingress/). Las API de Google ponen la versión mayor en la primera parte de la ruta (https://google.aip.dev/185). Service Directory registra servicios (https://docs.cloud.google.com/service-directory/docs/overview). Hoy el mismo resultado se construye con un Gateway y rutas HTTPRoute.",
+      "evidencia": "https://kubernetes.io/docs/concepts/services-networking/ingress/"
+    }
+  ]
+}

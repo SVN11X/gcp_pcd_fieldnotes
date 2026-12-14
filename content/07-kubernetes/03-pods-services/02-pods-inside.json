@@ -1,0 +1,298 @@
+{
+  "titulo": "Pods por dentro",
+  "icono": "deployed_code",
+  "pasada": 1,
+  "meta": "ver un Pod con dos contenedores y su configuración fuera de la imagen",
+  "notas": "BLOQUE 2: un Pod no es solo un contenedor. Aquí ves qué comparten los contenedores de un mismo Pod, cómo se les da configuración sin tocar la imagen y qué cambia Autopilot en tu manifiesto. Corresponde a las tareas del laboratorio que crean los Pods y a la primera mitad de la tarea de Services.",
+  "terminos": [
+    {
+      "termino": "ConfigMap",
+      "definicion": "Objeto que guarda configuración que no es secreta, en pares clave y valor."
+    },
+    {
+      "termino": "Secret",
+      "definicion": "Objeto que guarda un dato sensible, como una contraseña, un token o un certificado."
+    },
+    {
+      "termino": "volumen / volúmenes",
+      "definicion": "Carpeta que un Pod monta dentro de sus contenedores para leer o guardar archivos."
+    },
+    {
+      "termino": "localhost",
+      "definicion": "Dirección 127.0.0.1: llega a la misma máquina, o aquí al mismo Pod."
+    },
+    {
+      "termino": "base64",
+      "definicion": "Forma de escribir datos con letras y números. Se deshace sin clave, así que no protege."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-pod-shapes",
+      "subtema": "Qué es un Pod",
+      "titular": "Un [[Pod]] envuelve uno o varios contenedores y es desechable",
+      "visual": {
+        "estructuras": {
+          "columnas": [
+            {
+              "titulo": "Un contenedor",
+              "complejidad": "Lo común",
+              "color": "blue",
+              "icono": "deployed_code",
+              "celdas": [
+                "Una app por Pod",
+                "Ejemplo: auth",
+                "El caso común"
+              ]
+            },
+            {
+              "titulo": "Varios contenedores",
+              "complejidad": "Unidos",
+              "color": "green",
+              "icono": "workspaces",
+              "celdas": [
+                "Mismo nodo",
+                "Comparten IP y volúmenes",
+                "Ejemplo: secure-fortune"
+              ]
+            },
+            {
+              "titulo": "Desechable",
+              "complejidad": "Efímero",
+              "color": "yellow",
+              "icono": "recycling",
+              "celdas": [
+                "Se borra o se desaloja",
+                "Su IP cambia",
+                "Lo repone un Deployment"
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "un Pod es la unidad mínima de despliegue y no se repara a sí mismo.",
+      "notas": "ESCENARIO: el Pod es un jugador que sale a la cancha, y a veces sale con su ayudante en el mismo turno. Lo normal es un contenedor por Pod. Clic en cada columna. Los contenedores de un mismo Pod siempre van al mismo nodo y comparten recursos. Como los Pods son desechables, no los creas sueltos: lo verás con los Deployments más adelante en {lamina:c03-deployment-yaml}. DICCIONARIO: El modelo un contenedor por Pod es el caso de uso más común. Un Pod puede contener varios contenedores muy acoplados que comparten recursos. Los contenedores quedan en la misma máquina y se programan juntos. Los Pods son entidades efímeras y desechables, y normalmente no se crean directamente. Un Pod permanece en su nodo hasta que termina, se borra su objeto, se desaloja por falta de recursos o falla el nodo. Versión del curso: el laboratorio dice que cada Pod tiene una IP y que no se alcanza desde fuera del clúster. En un clúster nativo de VPC, que es el predeterminado, las IP de los Pods se enrutan dentro de la VPC, pero no desde internet. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/alias-ips"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-pod-network",
+      "subtema": "Una IP por Pod",
+      "disposicion": "fila",
+      "titular": "Dentro de un Pod, [[nginx]] llega a la app por localhost",
+      "nodos": [
+        {
+          "id": "cli",
+          "titulo": "Cliente",
+          "detalle": "Fuera del Pod",
+          "icono": "person"
+        },
+        {
+          "id": "ng",
+          "titulo": "Contenedor nginx",
+          "detalle": "Escucha en el 443",
+          "icono": "dns"
+        },
+        {
+          "id": "app",
+          "titulo": "fortune-app",
+          "detalle": "Escucha en el 8080",
+          "icono": "deployed_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "cli",
+          "hasta": "ng",
+          "evento": "Llama a la IP del Pod",
+          "detalle": "Una sola IP para los dos."
+        },
+        {
+          "desde": "ng",
+          "hasta": "app",
+          "evento": "Pasa a localhost",
+          "detalle": "Va a 127.0.0.1:8080, sin salir del Pod."
+        },
+        {
+          "desde": "app",
+          "hasta": "cli",
+          "evento": "Responde",
+          "detalle": "La respuesta vuelve por nginx."
+        }
+      ],
+      "notas": "ESCENARIO: es la cabina de transmisión de un partido: el narrador y su asistente comparten la misma línea telefónica y se hablan sin salir de la cabina. El asistente nginx revisa las credenciales y pasa las preguntas al narrador, la app fortune-app. Clic 1: el cliente llama a la única IP del Pod. Clic 2: nginx habla con la app por localhost. Clic 3: la respuesta regresa. Esto es lo que hace el laboratorio en el Pod secure-fortune. DICCIONARIO: cada Pod recibe una IP única por familia de direcciones. Todos sus contenedores comparten el espacio de red, con la IP y los puertos. Solo dentro del Pod los contenedores se hablan con localhost. En el archivo del laboratorio, nginx hace proxy a http://127.0.0.1:8080. Versión del curso: el laboratorio dice que hay una IP por Pod, y en doble pila hay una por cada familia de direcciones. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-configmap-secret",
+      "subtema": "Configuración fuera de la imagen",
+      "titular": "[[ConfigMap]] guarda ajustes abiertos y [[Secret]] guarda datos sensibles",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "ConfigMap",
+              "color": "blue",
+              "icono": "description",
+              "nodos": [
+                {
+                  "icono": "sticky_note_2",
+                  "texto": "Ajustes que no son secretos"
+                },
+                {
+                  "icono": "visibility",
+                  "texto": "Se lee sin cifrado"
+                },
+                {
+                  "icono": "data_usage",
+                  "texto": "Datos pequeños"
+                }
+              ],
+              "ejemplo": "La hoja de tácticas en la pared"
+            },
+            {
+              "etiqueta": "Secret",
+              "color": "red",
+              "icono": "lock",
+              "nodos": [
+                {
+                  "icono": "key",
+                  "texto": "Contraseñas, tokens, certificados"
+                },
+                {
+                  "icono": "data_object",
+                  "texto": "Va en base64, que no es candado"
+                },
+                {
+                  "icono": "data_usage",
+                  "texto": "Datos pequeños"
+                }
+              ],
+              "ejemplo": "El sobre sellado de la cabina"
+            }
+          ]
+        }
+      },
+      "hallazgo": "ConfigMap no cifra nada y el base64 de un Secret no protege: lo que cifra es GKE en reposo.",
+      "notas": "ESCENARIO: en la cabina hay una hoja de tácticas pegada en la pared, que cualquiera lee: es el ConfigMap. Y hay un sobre sellado que solo abre la cabina: es el Secret. Pero ojo, base64 es como escribir la clave al revés, no es un candado. Clic en cada panel. Ambos deben existir antes de que el Pod los use y viven en el mismo espacio de nombres del Pod. DICCIONARIO: ConfigMap guarda datos no confidenciales en pares clave y valor y no ofrece secreto ni cifrado. Los datos no pueden pasar de 1 MiB. Un Secret guarda una pequeña cantidad de datos sensibles. Por defecto, Kubernetes los guarda sin cifrar en etcd, y los valores del campo data van en base64, que es una codificación. Su límite también es 1 MiB. GKE cifra en reposo el contenido de los clientes, Secrets incluidos, y con cifrado en la capa de aplicación usas una clave de Cloud KMS. Google recomienda Secret Manager cuando sea posible. Documentación: https://kubernetes.io/docs/concepts/configuration/configmap/, https://kubernetes.io/docs/concepts/configuration/secret/ y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/encrypting-secrets"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-secure-pod",
+      "subtema": "Un Pod con dos contenedores",
+      "titular": "El Pod [[secure-fortune]] monta un Secret y un ConfigMap como volúmenes",
+      "archivo": "pods/secure-fortune.yaml",
+      "lineas": [
+        "spec:",
+        "  containers:",
+        "    - name: fortune-app",
+        "    - name: nginx",
+        "      volumeMounts:",
+        "        - name: \"tls-certs\"",
+        "          mountPath: \"/etc/nginx/certs\"",
+        "        - name: \"nginx-proxy-conf\"",
+        "          mountPath: \"/etc/nginx/conf.d/default.conf\"",
+        "          subPath: \"proxy.conf\"",
+        "  volumes:",
+        "    - name: \"tls-certs\"",
+        "      secret:",
+        "        secretName: \"tls-certs\"",
+        "    - name: \"nginx-proxy-conf\"",
+        "      configMap:",
+        "        name: \"nginx-proxy-conf\""
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Dos contenedores",
+          "detalle": "La app y nginx comparten Pod, IP y volúmenes."
+        },
+        {
+          "desde": 11,
+          "hasta": 14,
+          "titulo": "Volumen de Secret",
+          "detalle": "tls-certs trae los certificados."
+        },
+        {
+          "desde": 15,
+          "hasta": 17,
+          "titulo": "Volumen de ConfigMap",
+          "detalle": "nginx-proxy-conf trae el archivo de proxy."
+        },
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "Dónde se monta",
+          "detalle": "nginx ve los certificados en /etc/nginx/certs."
+        },
+        {
+          "desde": 8,
+          "hasta": 10,
+          "titulo": "Un solo archivo",
+          "detalle": "subPath pone proxy.conf como default.conf."
+        }
+      ],
+      "notas": "ESCENARIO: lees el Pod del laboratorio que tiene dos contenedores y dos volúmenes. Clic 1: la app y nginx en el mismo Pod. Clic 2 y 3: de dónde salen el sobre sellado, o sea el Secret, y la hoja de tácticas, o sea el ConfigMap. Clic 4: la carpeta donde nginx ve los certificados. Clic 5: subPath coloca un solo archivo del ConfigMap en el lugar de default.conf. Se omiten apiVersion, metadata y las imágenes para que quepa. DICCIONARIO: archivo real del laboratorio GSP021, leído del bucket público, sin las líneas de imagen ni de puertos. La imagen de nginx del laboratorio es nginx:1.27.0, una rama de 2024, y hoy conviene una versión estable como la 1.30 según nginx.org. Los comandos del laboratorio son kubectl create secret generic tls-certs --from-file tls/ y kubectl create configmap nginx-proxy-conf --from-file nginx/proxy.conf, que crean un Secret con una clave por archivo y un ConfigMap con la clave proxy.conf. Los Secret y ConfigMap deben existir antes del Pod. Los volúmenes de Secret usan tmpfs, que vive en RAM, y se montan de solo lectura. El laboratorio monta los cuatro archivos, incluida la clave de la CA, un atajo del laboratorio: la documentación pide restringir el acceso a cada contenedor. Documentación: https://kubernetes.io/docs/reference/storage/volume-types/ y https://kubernetes.io/docs/concepts/configuration/secret/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-subpath",
+      "titular": "Antes del clic: editas el [[ConfigMap]] montado con subPath, ¿lo ve nginx?",
+      "consigna": "Piensa en cómo se monta el archivo",
+      "opciones": [
+        {
+          "texto": "Sí, en el mismo instante",
+          "motivo": "Las actualizaciones llegan con retraso, no al instante."
+        },
+        {
+          "texto": "No, un montaje con subPath no se actualiza",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, pero con un pequeño retraso",
+          "motivo": "Eso vale sin subPath, no con él."
+        }
+      ],
+      "explicacion": "Un montaje con subPath no recibe actualizaciones del ConfigMap.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es como fotocopiar una hoja de tácticas y pegarla en otro sitio: si cambian el original, tu copia queda igual. Para ver el cambio hay que reiniciar el Pod. En un montaje de la carpeta completa, el cambio llega solo, con un poco de retraso. DICCIONARIO: un contenedor que usa un ConfigMap como montaje con subPath no recibe sus actualizaciones. Lo mismo vale para un Secret. Un ConfigMap montado como volumen completo se actualiza de forma eventual. Documentación: https://kubernetes.io/docs/concepts/storage/volumes/ y https://kubernetes.io/docs/concepts/configuration/configmap/"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c03-autopilot-adjusts",
+      "subtema": "Autopilot y el laboratorio",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Con solo [[limits]], Autopilot copia el tope y lo sube al mínimo",
+      "archivo": "pods/fortune-app.yaml",
+      "pista": "Mira qué pide el contenedor y qué número queda por debajo del mínimo.",
+      "lineas": [
+        "spec:",
+        "  containers:",
+        "    - name: fortune-app",
+        "      resources:",
+        "        limits:",
+        "          cpu: 0.2",
+        "          memory: \"20Mi\""
+      ],
+      "error": {
+        "desde": 4,
+        "hasta": 7,
+        "titulo": "Solo pone límites",
+        "detalle": "Autopilot copia limits a requests y sube lo que queda bajo el mínimo."
+      },
+      "arreglo": {
+        "lineas": [
+          "      resources:",
+          "        requests:",
+          "          cpu: 250m",
+          "          memory: 512Mi"
+        ],
+        "titulo": "Pide tú los recursos",
+        "detalle": "Pide CPU y memoria sobre el mínimo y pagas eso."
+      },
+      "notas": "ESCENARIO: el laboratorio pone un tope de 0,2 CPU y 20 Mi de memoria. Autopilot no cobra por el tope sino por lo que pides, y como no pediste nada, copia el tope como pedido. Y ese pedido es menor que el mínimo, así que lo sube. Es la entrada con tarjeta mínima del club. Clic 1: el error. Clic 2: pedir tú mismo valores sobre el mínimo. Esto completa la lámina {lamina:c02-default-requests}. DICCIONARIO: si no defines requests pero sí limits, Autopilot pone requests igual a limits. Si tus requests quedan bajo el mínimo, Autopilot los sube. En la clase de uso general los mínimos son 50m de CPU y 52 MiB de memoria con ráfagas, o 250m y 512 MiB sin ráfagas, con una razón CPU y memoria entre 1:1 y 1:6,5. Si la razón queda fuera, sube el recurso menor. Los valores finales exactos para este Pod no están en la documentación, por eso la lámina muestra una solución con valores sobre el mínimo, no el resultado de Autopilot. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests"
+    }
+  ]
+}

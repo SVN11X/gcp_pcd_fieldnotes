@@ -1,0 +1,256 @@
+{
+  "titulo": "Correr y depurar",
+  "icono": "bug_report",
+  "pasada": 1,
+  "meta": "correr dos versiones, leer la bitácora y entrar a un contenedor",
+  "notas": "BLOQUE 4: las tareas 3 y 4 del laboratorio con lo nuevo: contenedores desacoplados, la bitácora, entrar a un contenedor, el inventario y cómo se detiene y se borra.",
+  "terminos": [
+    {
+      "termino": "modo desacoplado",
+      "definicion": "Forma de correr un contenedor en segundo plano con -d, sin ocupar la terminal."
+    },
+    {
+      "termino": "STDOUT y STDERR",
+      "definicion": "Las dos salidas de texto de un programa: la normal y la de errores."
+    },
+    {
+      "termino": "IP",
+      "definicion": "Dirección numérica que identifica a una máquina en una red."
+    },
+    {
+      "termino": "SIGTERM",
+      "definicion": "Señal que pide al proceso que termine con calma. Es el primer aviso de apagado."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-run-two-versions",
+      "subtema": "Tarea 3",
+      "pasada": 1,
+      "titular": "Dos versiones corren a la vez en puertos distintos de tu máquina",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "docker run -d -p 4000:80 --name my-app node-app:0.1",
+          "titulo": "Versión 0.1",
+          "detalle": "-d la deja en segundo plano y --name le da un nombre."
+        },
+        {
+          "comando": [
+            "docker run -d -p 8080:80 \\",
+            "    --name my-app-2 node-app:0.2"
+          ],
+          "titulo": "Versión 0.2",
+          "detalle": "Otro puerto de afuera, porque el 4000 ya está ocupado."
+        },
+        {
+          "comando": "curl http://localhost:4000",
+          "titulo": "Llamar a la 0.1",
+          "detalle": "Responde la primera versión."
+        },
+        {
+          "comando": "curl http://localhost:8080",
+          "titulo": "Llamar a la 0.2",
+          "detalle": "Responde la segunda, en su propio puerto."
+        }
+      ],
+      "notas": "ESCENARIO: es la tarea 3 del laboratorio. Dos jugadores distintos, cada uno con su propia puerta de afuera: el 4000 y el 8080. Los dos usan la 80 de adentro porque son contenedores separados. Clic 1: corres la 0.1. Clic 2: la 0.2 en otro puerto. Clic 3 y 4: llamas a cada una con curl. DICCIONARIO: el laboratorio nombra el primer contenedor my-app. El nombre my-app-2 es mío para el segundo, sirve cualquier nombre libre. La bandera --name permite poner un identificador propio. Si el puerto de afuera ya está usado, Docker falla con port is already allocated, algo que ves en el detective de puertos de este capítulo. Documentación: https://docs.docker.com/reference/cli/docker/container/run/"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-foreground-detached",
+      "subtema": "Primer plano y segundo plano",
+      "pasada": 1,
+      "titular": "Con [[-d]] el contenedor corre en segundo plano y no ocupa tu terminal",
+      "etiqueta_actual": "Sin -d (primer plano)",
+      "etiqueta_propuesta": "Con -d (segundo plano)",
+      "criterios": [
+        {
+          "criterio": "Tu terminal",
+          "actual": "Queda ocupada con la salida",
+          "propuesta": "Queda libre al instante",
+          "delta": "Más cómodo",
+          "delta_color": "verde",
+          "icono": "terminal"
+        },
+        {
+          "criterio": "La salida",
+          "actual": "La ves en vivo",
+          "propuesta": "La lees luego con docker logs",
+          "delta": "Después",
+          "delta_color": "azul",
+          "icono": "article"
+        },
+        {
+          "criterio": "El signo & del shell",
+          "actual": "Lanza docker en un subproceso del shell",
+          "propuesta": "-d se lo pide al daemon",
+          "delta": "No es igual",
+          "delta_color": "amarillo",
+          "icono": "warning"
+        }
+      ],
+      "notas": "ESCENARIO: sin -d es como sentarte a ver todo el partido hasta el final. Con -d es dejar la transmisión de radio encendida mientras haces otras cosas. El signo & del shell se parece pero no es lo mismo: lo pone tu terminal, no Docker. DICCIONARIO: por defecto el contenedor corre en primer plano. La bandera --detach o -d lo inicia como proceso en segundo plano que no ocupa la ventana de la terminal. Por diseño, un contenedor desacoplado sale cuando sale su proceso raíz. Un comando terminado con & se ejecuta de forma asíncrona en un subshell, el shell no espera y el estado devuelto es 0. Eso importa en el reto del capítulo 4, donde el enunciado pide un &. Documentación: https://docs.docker.com/engine/containers/run/ y https://docs.docker.com/reference/cli/docker/container/run/ y https://www.gnu.org/software/bash/manual/html_node/Lists.html"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-logs-report",
+      "subtema": "La bitácora",
+      "pasada": 1,
+      "titular": "[[docker logs]] es el acta del árbitro y -f es la transmisión en vivo",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "docker logs",
+              "icono": "article",
+              "color": "blue",
+              "nodos": [
+                {
+                  "icono": "history",
+                  "texto": "Trae lo que ya se escribió"
+                },
+                {
+                  "icono": "visibility",
+                  "texto": "Lees sin pisar la cancha"
+                }
+              ],
+              "ejemplo": "El acta del partido que lee el árbitro al final"
+            },
+            {
+              "etiqueta": "docker logs -f",
+              "icono": "rss_feed",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "sync",
+                  "texto": "Sigue mostrando lo nuevo"
+                },
+                {
+                  "icono": "terminal",
+                  "texto": "Captura STDOUT y STDERR"
+                }
+              ],
+              "ejemplo": "La transmisión en vivo mientras se juega"
+            }
+          ]
+        }
+      },
+      "hallazgo": "logs lee el acta y logs -f la sigue en vivo.",
+      "notas": "ESCENARIO: el acta del árbitro es lo que pasó, escrito. La puedes leer sin pisar la cancha. Con -f es como escuchar la transmisión: sigues recibiendo lo nuevo hasta que la cortas. En el capítulo 3 vuelve esta misma imagen para los Pods de Kubernetes con kubectl logs. DICCIONARIO: docker logs trae los registros presentes en el momento de ejecutarse. Con --follow sigue transmitiendo la nueva salida del contenedor, STDOUT y STDERR. La bandera --since muestra solo los registros posteriores a una fecha. Que docker logs también funcione en contenedores detenidos es cierto en la práctica, pero la página no lo dice, por eso no se afirma aquí. Documentación: https://docs.docker.com/reference/cli/docker/container/logs/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-exec-bench",
+      "subtema": "Entrar al contenedor",
+      "pasada": 1,
+      "titular": "[[docker exec]] baja a la banca a preguntar en persona",
+      "visual": {
+        "icono": "forum",
+        "color": "azul"
+      },
+      "pasos": [
+        {
+          "titulo": "Baja a la banca",
+          "detalle": "Abre una terminal dentro del contenedor.",
+          "icono": "login"
+        },
+        {
+          "titulo": "Pregunta en persona",
+          "detalle": "Corre comandos como si estuvieras dentro.",
+          "icono": "terminal"
+        },
+        {
+          "titulo": "Solo con partido en marcha",
+          "detalle": "Si el proceso termina, no hay a quién preguntar.",
+          "icono": "timer"
+        }
+      ],
+      "hallazgo": "exec solo funciona mientras el proceso principal sigue corriendo.",
+      "notas": "ESCENARIO: la bitácora te cuenta lo que pasó. Si necesitas ver algo ahora, bajas a la banca y preguntas en persona. docker exec -it my-app bash abre una terminal dentro de my-app. Si el partido terminó, la banca ya está vacía. Esta imagen vuelve en el capítulo 3 con kubectl exec. DICCIONARIO: docker exec ejecuta un comando nuevo en un contenedor en ejecución y solo corre mientras el proceso principal, el PID 1, siga corriendo. El comando corre en el directorio de trabajo por defecto del contenedor y debe ser un ejecutable: un comando encadenado o entre comillas no funciona. El ejemplo de la documentación es docker exec -it mycontainer sh, y el laboratorio usa bash porque la imagen de node lo trae. Documentación: https://docs.docker.com/reference/cli/docker/container/exec/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-debug-terminal",
+      "subtema": "Tarea 4",
+      "pasada": 1,
+      "titular": "Tres comandos leen la bitácora, entran y piden el inventario",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "docker logs -f my-app",
+          "titulo": "La bitácora en vivo",
+          "detalle": "Sigue la salida hasta que cortas con Ctrl+C."
+        },
+        {
+          "comando": "docker exec -it my-app bash",
+          "titulo": "Entrar",
+          "detalle": "Abre una terminal dentro del contenedor."
+        },
+        {
+          "comando": [
+            "docker inspect my-app \\",
+            "    --format \"{{range .NetworkSettings.Networks}}\\",
+            "{{.IPAddress}}{{end}}\""
+          ],
+          "titulo": "El inventario: la IP",
+          "detalle": "inspect da el inventario completo. --format elige un dato."
+        }
+      ],
+      "notas": "ESCENARIO: es la tarea 4. Primero lees el acta en vivo, luego bajas a la banca, y al final pides el inventario del jugador, con todos sus datos. Clic 1: logs -f. Clic 2: exec. Clic 3: inspect con un formato que muestra solo la dirección IP. DICCIONARIO: por defecto docker inspect devuelve un arreglo JSON. Con --format eliges un dato: la IP sale con {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}} y el nombre de la imagen con {{.Config.Image}}. El laboratorio escribe el formato entre comillas simples y una variable $INSTANCE_ID, aquí lleva comillas dobles y el nombre my-app. Documentación: https://docs.docker.com/reference/cli/docker/inspect/ y https://docs.docker.com/reference/cli/docker/container/logs/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-stop-rm-rmi",
+      "subtema": "Parar y borrar",
+      "pasada": 1,
+      "titular": "Tres comandos sustituyen, liberan y dan de baja",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "docker stop my-app",
+          "titulo": "Sustituir",
+          "detalle": "Pide parar con SIGTERM y espera 10 segundos antes de forzar."
+        },
+        {
+          "comando": "docker rm my-app",
+          "titulo": "Liberar",
+          "detalle": "Borra el contenedor y su capa de escritura."
+        },
+        {
+          "comando": "docker rmi node-app:0.1",
+          "titulo": "Dar de baja",
+          "detalle": "Borra la imagen. Falla si un contenedor la usa."
+        }
+      ],
+      "notas": "ESCENARIO: vuelve a la plantilla de un club. Clic 1: el jugador sale al banco, sigue en la plantilla. Clic 2: lo liberas y se va con lo que llevaba. Clic 3: lo das de baja del registro de la liga. Si otro contenedor usa la imagen, no te deja darla de baja. DICCIONARIO: stop manda SIGTERM al proceso principal y, tras un tiempo de gracia, SIGKILL. El tiempo por defecto es de 10 segundos para contenedores Linux. rm elimina contenedores y con --force borra uno en ejecución con SIGKILL. rmi quita la imagen y no puedes quitar la de un contenedor en ejecución sin -f. Si la imagen tiene varios tags, usar el tag solo quita ese tag. Documentación: https://docs.docker.com/reference/cli/docker/container/stop/ y https://docs.docker.com/reference/cli/docker/container/rm/ y https://docs.docker.com/reference/cli/docker/image/rm/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-exec-stopped",
+      "subtema": "Entrar a uno detenido",
+      "pasada": 1,
+      "titular": "Antes del clic: ¿puedes hacer [[docker exec]] en un contenedor Exited?",
+      "consigna": "Piensa en la banca vacía",
+      "opciones": [
+        {
+          "texto": "Sí, entra y revive el proceso principal",
+          "motivo": "Exec no reinicia un contenedor detenido."
+        },
+        {
+          "texto": "No, exec necesita un contenedor en marcha",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, pero solo con permisos de administrador",
+          "motivo": "Ningún permiso lo habilita: está detenido."
+        }
+      ],
+      "explicacion": "exec solo funciona mientras el proceso principal sigue corriendo.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. El partido terminó y la banca quedó vacía, no hay con quién hablar. Para mirar un contenedor detenido, primero lees su bitácora con docker logs. DICCIONARIO: docker exec solo corre mientras el proceso principal, el PID 1, siga corriendo. Documentación: https://docs.docker.com/reference/cli/docker/container/exec/"
+    }
+  ],
+  "quiz": []
+}

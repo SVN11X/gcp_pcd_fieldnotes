@@ -1,0 +1,337 @@
+{
+  "titulo": "Deployments y ReplicaSets",
+  "icono": "layers",
+  "pasada": 1,
+  "meta": "mantener réplicas de cada microservicio y llamarlas por nombre",
+  "notas": "BLOQUE 6: ya sabes que un Pod suelto no se repone. Aquí aprendes el Deployment, que declara cuántas copias quieres, y su ReplicaSet, que las cuenta. Armas con ellos el LigaBarrio del laboratorio, aprendes a escalar y cierras con la limpieza y la lista de controles. Son las tareas 9 y 10 del laboratorio.",
+  "terminos": [
+    {
+      "termino": "réplica / réplicas",
+      "definicion": "Una de las copias idénticas de un Pod que el Deployment mantiene."
+    },
+    {
+      "termino": "matchLabels",
+      "definicion": "Campo del selector que lista pares clave y valor que el Pod debe tener."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-deployment-yaml",
+      "subtema": "Un Deployment en un manifiesto",
+      "titular": "Un Deployment exige que su [[selector]] coincida con las etiquetas de su plantilla",
+      "archivo": "deployments/auth.yaml",
+      "lineas": [
+        "apiVersion: apps/v1",
+        "kind: Deployment",
+        "metadata:",
+        "  name: auth",
+        "spec:",
+        "  replicas: 1",
+        "  selector:",
+        "    matchLabels:",
+        "      app: auth",
+        "  template:",
+        "    metadata:",
+        "      labels:",
+        "        app: auth",
+        "    spec:",
+        "      containers:",
+        "        # un contenedor con la imagen auth-service:1.0.0",
+        "        # y el puerto 8080, como en la lámina del Pod"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Versión y tipo",
+          "detalle": "Un Deployment usa la versión apps/v1."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "Réplicas",
+          "detalle": "Cuántos Pods quieres. Si lo omites, es 1."
+        },
+        {
+          "desde": 7,
+          "hasta": 9,
+          "titulo": "Qué Pods gestiona",
+          "detalle": "El selector elige por la etiqueta app: auth."
+        },
+        {
+          "desde": 10,
+          "hasta": 13,
+          "titulo": "La plantilla",
+          "detalle": "Los Pods nacen con app: auth, igual que el selector."
+        }
+      ],
+      "notas": "ESCENARIO: el Deployment es la orden del club: mantengan tres ventanillas abiertas. Clic 1: es un objeto de la versión apps/v1. Clic 2: cuántas copias. Clic 3: cómo reconoce a sus Pods. Clic 4: con qué etiquetas nacen los Pods nuevos. Los dos deben coincidir, o Kubernetes rechaza el archivo. Si ves el Deployment de FotoLab del módulo 04 en {lamina:04-containers:c02-k8s-deployment}, esta es su forma completa, con matchLabels y las etiquetas de la plantilla. El selector no se puede cambiar después de crear el Deployment. DICCIONARIO: en apps/v1, spec.selector debe coincidir con spec.template.metadata.labels o la API lo rechaza, y esos campos no se copian solos de la plantilla. El selector de un Deployment es inmutable después de la creación. Si no escribes replicas, el valor por defecto es 1. No solapes etiquetas ni selectores con otros controladores. apps/v1 es estable desde Kubernetes 1.9, de diciembre de 2017. Archivo del laboratorio GSP021, resumido: la imagen completa es us-central1-docker.pkg.dev/qwiklabs-resources/spl-lab-apps/auth-service:1.0.0 y el puerto es 8080. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-selector-match",
+      "titular": "Antes del clic: con selector app: auth y plantilla app: web, ¿qué pasa?",
+      "consigna": "Piensa en quién revisa el archivo",
+      "opciones": [
+        {
+          "texto": "La API lo rechaza",
+          "correcta": true
+        },
+        {
+          "texto": "Crea Pods con app: auth",
+          "motivo": "El selector no cambia las etiquetas de la plantilla."
+        },
+        {
+          "texto": "Copia el selector a la plantilla",
+          "motivo": "En apps/v1 esas etiquetas no se copian solas."
+        }
+      ],
+      "explicacion": "El selector debe coincidir con las etiquetas de la plantilla.",
+      "notas": "ESCENARIO: responde en voz alta. Sería una orden para vigilar jugadores de amarillo mientras se inscriben jugadores de azul: nunca se encontrarían. Kubernetes lo evita rechazando el archivo. DICCIONARIO: la documentación dice que .spec.selector debe coincidir con .spec.template.metadata.labels o la API lo rechazará, y que en apps/v1 esos campos no se rellenan por defecto desde la plantilla. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-replicaset-hash",
+      "subtema": "Quién cuenta los Pods",
+      "titular": "El Deployment crea un [[ReplicaSet]] que cuenta los Pods y repone los que faltan",
+      "visual": {
+        "flujo": {
+          "ejemplo": "El ReplicaSet se llama nombre-hash y sus Pods heredan ese nombre",
+          "nodos": [
+            {
+              "texto": "Deployment auth",
+              "icono": "layers",
+              "color": "blue",
+              "nota": "Tú declaras las réplicas."
+            },
+            {
+              "texto": "ReplicaSet auth-hash",
+              "icono": "content_copy",
+              "color": "green",
+              "nota": "Cuenta y repone Pods."
+            },
+            {
+              "texto": "Pods auth",
+              "icono": "deployed_code",
+              "color": "yellow",
+              "nota": "Llevan la etiqueta app: auth."
+            }
+          ]
+        }
+      },
+      "hallazgo": "un Pod suelto no se repone, y los Pods de un Deployment sí.",
+      "notas": "ESCENARIO: el Deployment es el club que ordena tener tres ventanillas abiertas el domingo. El ReplicaSet es el jefe de turno que cuenta cuántas hay abiertas y abre otra si una cierra. Tú casi nunca tocas el ReplicaSet. Clic en cada paso. Es lo que viste en {lamina:c02-reconcile-loop}, ahora con su nombre. El Deployment añade a cada ReplicaSet la etiqueta pod-template-hash, que no debes cambiar. DICCIONARIO: el nombre de un ReplicaSet siempre tiene la forma NOMBRE-DEL-DEPLOYMENT-HASH y es la base del nombre de sus Pods. El controlador del Deployment añade la etiqueta pod-template-hash a cada ReplicaSet que crea o adopta, y no se debe cambiar. Kubernetes recomienda usar Deployments en lugar de ReplicaSet directamente, porque un Deployment es un concepto de más alto nivel que gestiona ReplicaSets y da actualizaciones declarativas. Un ReplicaSet identifica los Pods nuevos que adquiere con su selector. La página de Pods añade que casi nunca se crean Pods directamente. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/ y https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab-microservices",
+      "subtema": "Armar los microservicios",
+      "titular": "Tres Deployments y sus Services arman la app con [[auth]], fortune y frontend",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "kubectl create -f deployments/auth.yaml",
+            "kubectl create -f services/auth.yaml"
+          ],
+          "titulo": "El login",
+          "detalle": "Un Deployment y un Service interno."
+        },
+        {
+          "comando": [
+            "kubectl create -f deployments/fortune-service.yaml",
+            "kubectl create -f services/fortune-service.yaml"
+          ],
+          "titulo": "El servicio fortune",
+          "detalle": "Otro par, también interno."
+        },
+        {
+          "comando": [
+            "kubectl create configmap nginx-frontend-conf \\",
+            "    --from-file=nginx/frontend.conf",
+            "kubectl create -f deployments/frontend.yaml",
+            "kubectl create -f services/frontend.yaml"
+          ],
+          "titulo": "El frontend",
+          "detalle": "Su ConfigMap, su Deployment y su Service."
+        },
+        {
+          "comando": [
+            "kubectl get services frontend",
+            "curl -k https://EXTERNAL_IP"
+          ],
+          "titulo": "Probar",
+          "detalle": "El frontend es el único con IP pública."
+        }
+      ],
+      "notas": "ESCENARIO: es armar el club completo: el login y el servicio de datos solo hablan por dentro, y solo el frontend, la puerta de entrada, tiene teléfono público. Clic 1 y 2: dos Deployments con su Service interno, de tipo ClusterIP por defecto, con puerto 80 hacia el 8080 del contenedor. Clic 3: el ConfigMap con la configuración de nginx y el Deployment y Service del frontend, que es de tipo LoadBalancer. Clic 4: copias la IP externa y pruebas. En producción cambia create -f por apply -f, como en {lamina:c03-create-apply}. DICCIONARIO: https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-scale",
+      "subtema": "Más ventanillas el domingo",
+      "titular": "[[kubectl scale]] cambia las réplicas sin tocar el archivo",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "kubectl get deployments",
+          "titulo": "Ver las réplicas",
+          "detalle": "La columna de listas muestra listas sobre deseadas."
+        },
+        {
+          "comando": "kubectl scale deployment/auth --replicas=3",
+          "titulo": "Subir a tres",
+          "detalle": "Cambia lo que declaras."
+        },
+        {
+          "comando": "kubectl get pods -l app=auth",
+          "titulo": "Contar los Pods",
+          "detalle": "Deben aparecer tres con app auth."
+        }
+      ],
+      "notas": "ESCENARIO: el domingo de 16:00 a 20:00 LigaBarrio necesita más ventanillas. kubectl scale cambia la orden de tres a cinco, y el jefe de turno, el ReplicaSet, abre las que faltan. Clic 1: la columna READY va como listas sobre deseadas. Clic 2: subes a tres. Clic 3: cuentas con el mismo selector por etiquetas. Escalar a mano es lo básico: el capítulo 5 enseña a escalar solo. DICCIONARIO: READY muestra cuántas réplicas están disponibles para tus usuarios con el patrón listas sobre deseadas. UP-TO-DATE muestra las actualizadas al estado deseado. kubectl scale deployment/nginx-deployment --replicas=10 responde deployment.apps/nginx-deployment scaled en la documentación. El escalado automático se ve en el capítulo 5. Si cambias las réplicas a mano pero tu archivo sigue diciendo otro número, el siguiente apply vuelve al número del archivo. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+    },
+    {
+      "tipo": "anatomia_pregunta",
+      "id": "c03-anatomy-internal",
+      "subtema": "Leer el enunciado",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres frases del enunciado deciden qué objetos usar para un microservicio interno",
+      "fuente": "Práctica propia",
+      "enunciado": "LigaBarrio runs its score API as a microservice that must stay internal to the cluster. You need a fixed number of copies and want other services to call it by the same name, whatever the number of copies. What should you do?",
+      "pistas": [
+        {
+          "frase": "stay internal to the cluster",
+          "nota": "Sin acceso desde internet."
+        },
+        {
+          "frase": "fixed number of copies",
+          "nota": "Un Deployment con réplicas."
+        },
+        {
+          "frase": "call it by the same name",
+          "nota": "Un Service y su nombre DNS."
+        }
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Create one Pod and expose it with a LoadBalancer Service."
+        },
+        {
+          "letra": "B",
+          "texto": "Create a Deployment and a ClusterIP Service, and call the Service name."
+        },
+        {
+          "letra": "C",
+          "texto": "Create a Deployment and call the IP address of any of its Pods."
+        },
+        {
+          "letra": "D",
+          "texto": "Create a Deployment and a NodePort Service, and call a node IP."
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "El Deployment fija las copias y el Service ClusterIP da un nombre interno estable. Los demás exponen hacia fuera o usan IP que cambian.",
+      "notas": "ESCENARIO: antes del quiz, practica la técnica de leer el enunciado. Cada clic enciende una frase: interno pide ClusterIP, copias fijas pide Deployment y mismo nombre pide el DNS del Service. Es el patrón de la pregunta 194 del banco, con otra redacción. DICCIONARIO: ClusterIP es el tipo por defecto, solo alcanzable desde dentro. El Deployment declara las réplicas y el Service da una IP estable y un nombre DNS. Las IP de los Pods cambian, y LoadBalancer y NodePort abren acceso hacia fuera. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab-cleanup",
+      "subtema": "Limpiar",
+      "titular": "Al terminar, borra primero los [[Services]] y la regla, y luego el clúster",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "kubectl delete services fortune-app auth \\",
+            "    frontend fortune --ignore-not-found"
+          ],
+          "titulo": "Los Services",
+          "detalle": "El LoadBalancer libera su IP pública."
+        },
+        {
+          "comando": [
+            "kubectl delete deployments auth frontend \\",
+            "    fortune --ignore-not-found",
+            "kubectl delete pods fortune-app \\",
+            "    secure-fortune --ignore-not-found"
+          ],
+          "titulo": "Deployments y Pods",
+          "detalle": "Los objetos que corren la app."
+        },
+        {
+          "comando": [
+            "kubectl delete secret tls-certs \\",
+            "    --ignore-not-found",
+            "kubectl delete configmap nginx-proxy-conf \\",
+            "    nginx-frontend-conf --ignore-not-found",
+            "gcloud compute firewall-rules delete \\",
+            "    allow-fortune-nodeport"
+          ],
+          "titulo": "Secret, ConfigMaps y regla",
+          "detalle": "El laboratorio no borra la regla y sigue abierta."
+        },
+        {
+          "comando": [
+            "gcloud container clusters delete io \\",
+            "    --location=us-central1"
+          ],
+          "titulo": "El clúster",
+          "detalle": "Por último, como en el capítulo 2."
+        }
+      ],
+      "notas": "ESCENARIO: al terminar el partido se recoge la cancha: primero lo que sigue cobrando, o sea el LoadBalancer, luego los demás objetos, luego el hueco en el alambrado, y al final la cancha. Clic en cada paso. Borra los Services antes del clúster. El laboratorio no te pide nada de esto, pero un clúster y una regla olvidados cuestan o dejan un puerto abierto. DICCIONARIO: la lista de objetos sale del archivo cleanup.sh del bucket del laboratorio, que usa --ignore-not-found. La documentación de GKE recomienda borrar los Services antes del clúster. La regla de firewall se borra con gcloud compute firewall-rules delete. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/exposing-apps y https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-lab-checklist",
+      "subtema": "Hazlo tú",
+      "titular": "Hazlo tú: el laboratorio califica cinco puntos de control",
+      "tarjetas": [
+        {
+          "etiqueta": "25 puntos",
+          "titulo": "Clúster y nginx",
+          "detalle": "Create a Kubernetes cluster and launch a Nginx container.",
+          "icono": "hub",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "25 puntos",
+          "titulo": "Pods y Service",
+          "detalle": "Create fortune-app Pods and service.",
+          "icono": "deployed_code",
+          "color": "green"
+        },
+        {
+          "etiqueta": "5 puntos",
+          "titulo": "Puerto abierto",
+          "detalle": "Allow traffic to the fortune-app service on the exposed nodeport.",
+          "icono": "shield",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "20 puntos",
+          "titulo": "Etiquetas",
+          "detalle": "Adding labels to Pods.",
+          "icono": "label",
+          "color": "red"
+        },
+        {
+          "etiqueta": "25 puntos",
+          "titulo": "Deployments",
+          "detalle": "Creating Deployments.",
+          "icono": "layers",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Sigue los comandos del laboratorio allí y vuelve aquí para entender cada paso."
+      },
+      "notas": "ESCENARIO: ahora te toca a ti. Abre el laboratorio Orchestrating the Cloud with Kubernetes, GSP021, en Google Skills. Al final de cada tarea, marca el control. Al terminar, limpia con la lámina {lamina:c03-lab-cleanup}. DICCIONARIO: los cinco controles valen 25, 25, 5, 20 y 25 puntos. En la lista inicial del laboratorio aparecen con el nombre antiguo Create Monolith pods and service, y en el texto de cada tarea con fortune-app, que es el actual. Versión del curso: el laboratorio usa gcloud config set compute/zone y un clúster Standard zonal con clusters create io --zone. Hoy se recomienda create-auto con --location. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster"
+    }
+  ]
+}

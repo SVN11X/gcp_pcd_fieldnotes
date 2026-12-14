@@ -69,21 +69,21 @@ The exported question bank (`content/question-bank/preguntas.json`) contains 0 u
 
 To keep submodule-end testing intact, Module 06 adds 20 original PCD-style questions authored directly inside `content/06-gemini/` (`m06-c1-q1` to `m06-c4-q4`: five in chapter 1, five in chapter 2, six in chapter 3, and four cumulative questions in chapter 4), each verified against live Google Cloud documentation and flagged as original practice questions in `docs/reports/06-gemini-quiz.md`. A conceptual bridge slide (`c01-assist-vs-api-vs-docs`) also teaches the boundary between Gemini Cloud Assist, Gemini API, and official documentation without duplicating `Q379`.
 
-## Module 07, Deploy Kubernetes Applications on Google Cloud (5 bank questions placed, the rest planned)
+## Module 07, Deploy Kubernetes Applications on Google Cloud (39 bank questions and 14 own questions placed)
 
 | Chapter | Bank numbers |
 |---|---|
-| 1. Docker por dentro | own questions, no bank question fits |
-| 2. Tu primer clúster GKE | 209, 372, 265, 362, 376 (placed, answers B, C, A, D, A) |
-| 3. Pods, Services y Deployments | 14, 194, 291 (planned) |
-| 4. Reto del laboratorio | own questions that combine chapters 1 to 3 (planned) |
-| 5. GKE para el examen | probes and lifecycle 12, 85, 211, 222. Scaling 106, 146, 198, 203. Rollouts and disruptions 20, 224, 239, 324. Workloads and storage 40, 116, 166, 175, 280. Teams and security 97, 113, 171, 207, 240. Exposure 70, 143, 180. Service mesh 111, 131, 177, 178, 192, 328 (planned) |
-| 6. Repaso integrador LigaBarrio | 258, 246, 277 (planned, near duplicates of 372 and 328 with their OCR typos fixed, as spaced review) |
+| 1. Docker por dentro | own questions m07-c1-q1 to m07-c1-q5 (B, D, A, C, B), no bank question fits |
+| 2. Tu primer clúster GKE | 209, 372, 265, 362, 376 (answers B, C, A, D, A) |
+| 3. Pods, Services y Deployments | 291, 14, 194 (C, B, A) |
+| 4. Reto del laboratorio | own questions m07-c4-q1 to m07-c4-q4 (C, A, D, B) that combine chapters 1 to 3 |
+| 5. GKE para el examen | probes 12, 222, 85, 211 (B, A, A, B). Scaling 106, 203 (C, A and C). Rollouts m07-c5-q20, 146, 224, 198, 324 (B, C, A, C, C). Workloads and storage 40, 166, 175, 116, 280 (B, A, C, B, C). Teams and security 207, 240, 113, 97 (D, D, B and C, B). Exposure 70, 143, 180 (A, B, A). Service mesh 131, 177, 192, 178, 239, 328, 171 (B, C, D, B, C, A and E, D) |
+| 6. Repaso integrador LigaBarrio | 258, m07-c6-q1 to m07-c6-q4, 277 (C, B, D, A, C, A and E) |
 
-The chapter 2 answers were checked against the live official pages and agree with the bank. 362 is still valid: today the simplest request is `kubernetes.io/arch: arm64` or the `autopilot-arm` compute class, and neither is among the options. 209 shows `--zone` and a stray trailing backslash in its stem image, and today `--location` is preferred. HipLocal questions 43 to 50, 80 to 83, 167 to 169, 186, 187 and 189 go to the cross-module deck. Apigee and API management questions 107, 236, 281, 294, 305, 307, 317, 336, 347 and 375 go to module 09. 153, 155, 157, 225 and 331 stay reserved for module 08.
+Owner decisions of 2026-12-13: 111 is retired, because options A and C now name the same product (Anthos Service Mesh and Traffic Director became Cloud Service Mesh). 246 is skipped as a near duplicate of 277. 277 is placed with answer A and E, not the bank key A and C, because GKE NEG backends are health-checked centrally by Google Cloud and not by the Envoy proxies (`docs/specs/module-07-ch5c-facts.md`, M16). The chapter 2 answers were checked against the live official pages and agree with the bank. 362 is still valid: today the simplest request is `kubernetes.io/arch: arm64` or the `autopilot-arm` compute class, and neither is among the options. 209 shows `--zone` and a stray trailing backslash in its stem image, and today `--location` is preferred. HipLocal questions 43 to 50, 80 to 83, 167 to 169, 186, 187 and 189 go to the cross-module deck. Apigee and API management questions 107, 236, 281, 294, 305, 307, 317, 336, 347 and 375 go to module 09. 153, 155, 157, 225 and 331 stay reserved for module 08. 146 and 198 moved from the scaling quiz to the rollouts quiz to break a run of C answers. 20 stays unplaced: its Deployment YAML is an image too tall for the quiz slide, so the rollouts quiz asks the same scenario as own question m07-c5-q20 (answer B, like the bank). 239 is answered C, not the bank key B: B switches every user at once, which is blue-green and not the subset the stem asks for, and an Ingress cannot point at a Service in another namespace (`docs/specs/module-07-ch5a-facts.md`). Its option still says Anthos Service Mesh, and the explanation gives today's name, Cloud Service Mesh.
 
-## Not placed yet (71 questions)
+## Not placed yet (37 questions)
 
-To be placed when their module is written: GKE objects (module 07, the chapter 3 to 6 questions above), advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicate 261).
+To be placed when their module is written: advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicates 261 and 246, retired 111 and 20, asked as own question m07-c5-q20).
 
-12, 14, 20, 40, 43, 44, 45, 46, 47, 48, 49, 50, 70, 80, 81, 82, 83, 85, 97, 106, 107, 111, 113, 116, 131, 143, 146, 153, 155, 157, 166, 167, 168, 169, 171, 175, 177, 178, 180, 186, 187, 189, 192, 194, 198, 203, 207, 211, 222, 224, 225, 236, 239, 240, 246, 258, 261, 277, 280, 281, 291, 294, 305, 307, 317, 324, 328, 331, 336, 347, 375.
+20, 43, 44, 45, 46, 47, 48, 49, 50, 80, 81, 82, 83, 107, 111, 153, 155, 157, 167, 168, 169, 186, 187, 189, 225, 236, 246, 261, 281, 294, 305, 307, 317, 331, 336, 347, 375.

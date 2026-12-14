@@ -1,0 +1,751 @@
+{
+  "titulo": "Escalar Pods y nodos",
+  "icono": "trending_up",
+  "pasada": 1,
+  "meta": "elegir qué escala, Pods o nodos, y con qué señal",
+  "notas": "BLOQUE 2: la fila del estadio crece cada domingo y la app debe abrir puestos sola. Verás qué reserva y qué limita un contenedor, cómo la HPA suma Pods, la VPA cambia su tamaño, y cómo crecen los nodos. Termina con las preguntas del examen, que mezclan todo esto.",
+  "terminos": [
+    {
+      "termino": "throttling",
+      "definicion": "Frenar la CPU de un contenedor que llegó a su limit."
+    },
+    {
+      "termino": "OOM",
+      "definicion": "Out of memory, memoria agotada: el sistema mata al proceso que se pasa del limit."
+    },
+    {
+      "termino": "HPA",
+      "definicion": "Horizontal Pod Autoscaler: sube o baja el número de Pods según una métrica."
+    },
+    {
+      "termino": "VPA",
+      "definicion": "Vertical Pod Autoscaler: ajusta los requests y limits de los Pods en vez de su número."
+    },
+    {
+      "termino": "Preview (etapa)",
+      "definicion": "Etapa previa: la función existe, pero todavía puede cambiar."
+    },
+    {
+      "termino": "cron",
+      "definicion": "Formato de horario de cinco campos: minuto, hora, día, mes y día de la semana."
+    },
+    {
+      "termino": "cluster autoscaler / autoscaler del clúster",
+      "definicion": "Pieza de GKE Standard que agrega nodos si hay Pods sin lugar y quita los que sobran."
+    },
+    {
+      "termino": "MIG",
+      "definicion": "Grupo de instancias administrado: el grupo de VM que respalda cada node pool."
+    },
+    {
+      "termino": "multizonal",
+      "definicion": "Node pool cuyos nodos se reparten en varias zonas de una región."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "kpi_heroe",
+      "id": "c05-case-zee5",
+      "subtema": "Un caso real",
+      "mas_alla": true,
+      "titular": "Zee5 escaló [[10 veces]] en 14 días y precalentó antes del saque inicial",
+      "pregunta": "¿Basta el escalado automático en un evento en vivo?",
+      "kpis": [
+        {
+          "valor": "10x",
+          "etiqueta": "Backend escalado en GKE Autopilot",
+          "evidencia": "Cifra publicada por Zee5 y Google",
+          "color": "verde",
+          "icono": "trending_up"
+        },
+        {
+          "valor": "14 días",
+          "etiqueta": "Duración del sprint",
+          "evidencia": "Para un torneo de 2026",
+          "color": "azul",
+          "icono": "calendar_month"
+        },
+        {
+          "valor": "Antes",
+          "etiqueta": "Servicios críticos precalentados",
+          "evidencia": "El escalado solo no alcanza",
+          "color": "rojo",
+          "icono": "alarm"
+        }
+      ],
+      "notas": "ESCENARIO: LigaBarrio vive su propio pico cada domingo a las 16:00. Zee5 es una plataforma de video que tuvo el mismo problema en un torneo de fútbol de 2026. Un clic por cifra. Lo importante es la tercera: el escalado automático solo no basta en eventos en vivo, porque el tráfico sube en minutos. Los servicios críticos se calentaron antes del saque. Las cifras son de la propia empresa y de Google, no una medición independiente. DICCIONARIO: caso: https://cloud.google.com/customers/zee5fifa2026 (escaló 10 veces el backend con GKE Autopilot en un sprint de 14 días, con servicios críticos precalentados antes del inicio y reducción posterior según demanda). Guía oficial de eventos pico: debido a la velocidad del tráfico el escalado puede no alcanzar, por eso se precalientan recursos (https://docs.cloud.google.com/support/docs/peak-events/optimize-resources)."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-requests-limits",
+      "subtema": "Requests y limits",
+      "mas_alla": true,
+      "titular": "Un [[request]] reserva y un [[limit]] pone el techo del contenedor",
+      "etiqueta_actual": "Request (reserva)",
+      "etiqueta_propuesta": "Limit (techo)",
+      "criterios": [
+        {
+          "criterio": "Para qué sirve",
+          "actual": "Kubernetes ubica el Pod con este valor",
+          "propuesta": "El kubelet impide pasarse de este valor",
+          "delta": "Piso y techo",
+          "delta_color": "azul",
+          "icono": "tune"
+        },
+        {
+          "criterio": "Si pide más CPU",
+          "actual": "No pasa nada, no frena",
+          "propuesta": "La frenan: se llama throttling",
+          "delta": "CPU se frena",
+          "delta_color": "amarillo",
+          "icono": "speed"
+        },
+        {
+          "criterio": "Si pide más memoria",
+          "actual": "No pasa nada, no mata",
+          "propuesta": "El sistema lo mata: OOM kill",
+          "delta": "Memoria se mata",
+          "delta_color": "rojo",
+          "icono": "memory"
+        }
+      ],
+      "notas": "ESCENARIO: en la parrilla de un puesto de comida, el request es el lugar que reservas y el limit es lo máximo que cabe. Kubernetes usa el request para decidir en qué nodo cabe el Pod. El limit lo hace cumplir el kubelet. Con la CPU se pasa de largo y lo frenan, con la memoria se pasa y lo matan. Recuerda los valores por defecto de Autopilot: {lamina:c02-default-requests}. DICCIONARIO: la CPU se limita con throttling y la memoria con OOM kills del sistema (https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/). Si pones solo limit, Kubernetes lo copia como request. 0.1 CPU equivale a 100m. En Autopilot, con limits y sin requests, los requests toman el valor de los limits (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests). La HPA y el autoscaler de nodos leen requests."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-hpa-loop",
+      "subtema": "El bucle de la HPA",
+      "mas_alla": true,
+      "titular": "La [[HPA]] mide, calcula y cambia el número de réplicas cada 15 s",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Mide la CPU",
+            "icono": "monitor_heart",
+            "nota": "Los 3 Pods van al 100 %."
+          },
+          {
+            "texto": "Compara con la meta",
+            "icono": "rule",
+            "nota": "La meta es 50 %."
+          },
+          {
+            "texto": "Calcula",
+            "icono": "functions",
+            "nota": "3 por 100 entre 50 es 6."
+          },
+          {
+            "texto": "Ajusta el Deployment",
+            "icono": "layers",
+            "nota": "Pasa de 3 a 6 Pods."
+          }
+        ]
+      },
+      "hallazgo": "la HPA cambia el número de Pods, nunca el número de nodos.",
+      "notas": "ESCENARIO: es abrir más puestos de comida cuando la fila del estadio crece, y cerrarlos al terminar el partido. Los tres Pods del marcador van al 100 por ciento de CPU y la meta es el 50 por ciento. La HPA multiplica 3 por 100 entre 50, da 6 y pide seis Pods. Un clic por paso. Importante: solo cambia Pods, nunca nodos. DICCIONARIO: fórmula: desiredReplicas = ceil[currentReplicas por (métrica actual entre métrica deseada)] (https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/). El intervalo por defecto es 15 s. En GKE no actúa si la razón está a menos de 10 por ciento de 1.0. Con varias métricas elige la mayor. La HPA no cambia el número de nodos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler)."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-hpa-no-requests",
+      "subtema": "HPA sin requests",
+      "mas_alla": true,
+      "titular": "Antes del clic: una HPA al 50 % y Pods sin requests ni límites",
+      "consigna": "Clúster Standard, sin valores por defecto",
+      "opciones": [
+        {
+          "texto": "No hace nada con esa métrica",
+          "correcta": true
+        },
+        {
+          "texto": "Usa el 50 % de la CPU del nodo",
+          "motivo": "El porcentaje se mide contra el request del Pod."
+        },
+        {
+          "texto": "Crea Pods hasta llegar al máximo",
+          "motivo": "Sin cálculo posible no hay ninguna acción."
+        }
+      ],
+      "explicacion": "Sin requests la HPA no puede calcular y no actúa.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. El 50 por ciento es un porcentaje, y un porcentaje necesita un total contra el cual medirse. Ese total es el request. Es pedir que midan la fila sin saber cuántos puestos hay. Clúster Standard, sin valores por defecto. DICCIONARIO: la documentación dice que sin requests la HPA no puede hacer los cálculos y no actúa sobre esa métrica (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler). Si el Pod trae solo limits, Kubernetes copia el limit como request. En Autopilot hay valores por defecto."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-hpa-yaml",
+      "subtema": "La HPA en YAML",
+      "mas_alla": true,
+      "titular": "Una HPA solo necesita [[qué escalar]], [[cuántos Pods]] y [[qué métrica]] mirar",
+      "archivo": "marcador-hpa.yaml",
+      "lineas": [
+        "apiVersion: autoscaling/v2",
+        "kind: HorizontalPodAutoscaler",
+        "metadata: {name: marcador}",
+        "spec:",
+        "  scaleTargetRef:",
+        "    apiVersion: apps/v1",
+        "    kind: Deployment",
+        "    name: marcador",
+        "  minReplicas: 1",
+        "  maxReplicas: 10",
+        "  metrics:",
+        "  - type: Resource",
+        "    resource:",
+        "      name: cpu",
+        "      target: {type: Utilization, averageUtilization: 50}"
+      ],
+      "focos": [
+        {
+          "desde": 5,
+          "hasta": 8,
+          "titulo": "Qué escala",
+          "detalle": "Apunta al Deployment marcador."
+        },
+        {
+          "desde": 9,
+          "hasta": 10,
+          "titulo": "Cuántos Pods",
+          "detalle": "Siempre entre 1 y 10 réplicas."
+        },
+        {
+          "desde": 11,
+          "hasta": 15,
+          "titulo": "Qué métrica mira",
+          "detalle": "La CPU promedio de los Pods, con meta de 50 %."
+        }
+      ],
+      "notas": "ESCENARIO: es la receta de los puestos de comida: a qué puesto se refiere, cuántos puestos como mínimo y máximo, y qué fila se mide. Un clic por bloque. Es el manifiesto de la HPA del marcador, con autoscaling/v2. La meta de 50 por ciento es el promedio entre todos los Pods. DICCIONARIO: manifiesto de https://docs.cloud.google.com/kubernetes-engine/docs/how-to/horizontal-pod-autoscaling con el nombre cambiado a marcador y sin comentarios. Se aplica con kubectl apply -f y se ve con kubectl get hpa. Quita spec.replicas del Deployment, porque cada apply lo reinicia (https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-hpa-rules",
+      "subtema": "Reglas de la HPA",
+      "mas_alla": true,
+      "titular": "Cuatro reglas de la [[HPA]] que el examen suele confundir",
+      "tarjetas": [
+        {
+          "etiqueta": "Ritmo",
+          "titulo": "Cada 15 s",
+          "detalle": "Revisa la métrica y recalcula.",
+          "icono": "timer",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Margen",
+          "titulo": "Tolerancia 10 %",
+          "detalle": "Cerca de la meta no actúa.",
+          "icono": "tune",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Bajar",
+          "titulo": "Espera 300 s",
+          "detalle": "Luego quita Pods. selectPolicy: Disabled lo apaga.",
+          "icono": "schedule",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Manifiesto",
+          "titulo": "Sin replicas",
+          "detalle": "Quítalo del Deployment o apply lo reinicia.",
+          "icono": "description",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Sin requests la HPA no calcula, y nunca agrega nodos."
+      },
+      "notas": "ESCENARIO: cuatro datos cortos que el examen mezcla. Un clic por tarjeta. Ritmo: revisa cada 15 s. Tolerancia: si la razón queda a menos de 10 por ciento de la meta, no actúa. Bajar: en GKE espera 300 s antes de quitar Pods, y selectPolicy Disabled apaga la bajada. Manifiesto: quita replicas del Deployment o cada apply lo reinicia. DICCIONARIO: intervalo de 15 s (https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/). En GKE la ventana de bajada es de 300 s y la tolerancia es de 10 por ciento (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler). Para desactivar la bajada: behavior, scaleDown, selectPolicy: Disabled. Se recomienda quitar spec.replicas del manifiesto del Deployment."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-metric-types",
+      "subtema": "Tipos de métrica",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "La [[HPA]] lee cuatro tipos de métrica y solo una vive fuera del clúster",
+      "tarjetas": [
+        {
+          "etiqueta": "De serie",
+          "titulo": "Recursos",
+          "detalle": "CPU y memoria de los Pods.",
+          "icono": "memory",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Tu app",
+          "titulo": "Personalizada",
+          "detalle": "La reporta tu app dentro del clúster.",
+          "icono": "code",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Fuera",
+          "titulo": "Externa",
+          "detalle": "Viene de fuera, como Pub/Sub.",
+          "icono": "cloud",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Preview (etapa)",
+          "titulo": "Cron",
+          "detalle": "Fija réplicas por horario.",
+          "icono": "event_repeat",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Si la señal vive fuera del clúster, usa una métrica externa."
+      },
+      "notas": "ESCENARIO: cuatro formas de medir la fila. Recursos es lo de serie: CPU y memoria. Personalizada la reporta tu propia app dentro del clúster. Externa viene de fuera, como los mensajes sin leer de una cola de Pub/Sub. Cron fija réplicas por horario, y todavía está en Preview. Un clic por tarjeta. DICCIONARIO: tipos en GKE: recursos, personalizadas y externas (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/custom-and-external-metrics). Se recomienda Managed Service for Prometheus para métricas propias. Las métricas cron son Preview y piden GKE 1.37.2-gke.1325000 o más (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autoscale-using-metrics)."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-hpa-pubsub",
+      "subtema": "Escalar por una cola",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Con una cola en [[Pub/Sub]], la HPA escala por mensajes, no por CPU",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Llegan mensajes",
+            "icono": "mail",
+            "nota": "La cola crece en Pub/Sub."
+          },
+          {
+            "texto": "Sube la métrica",
+            "icono": "query_stats",
+            "nota": "Mensajes sin confirmar."
+          },
+          {
+            "texto": "La HPA suma Pods",
+            "icono": "trending_up",
+            "nota": "Antes de que suba la CPU."
+          },
+          {
+            "texto": "Se vacía la cola",
+            "icono": "inbox",
+            "nota": "Cada Pod lee un número fijo."
+          }
+        ]
+      },
+      "hallazgo": "la cola avisa antes que la CPU, y es una métrica externa.",
+      "notas": "ESCENARIO: el pitido llega antes que el cansancio. La cola de mensajes crece de golpe, y la CPU recién sube cuando los Pods ya están saturados. Con una métrica externa la HPA ve la cola y suma Pods antes. La contra es que puede usar más recursos que escalar por CPU. Un clic por paso. DICCIONARIO: métrica de ejemplo: pubsub.googleapis.com|subscription|num_undelivered_messages, el número de mensajes sin confirmar de una suscripción. Esto puede reducir la latencia antes de que sea un problema, pero puede usar más recursos que escalar por CPU (https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/autoscaling-metrics). Se puede escalar con cualquier métrica de Cloud Monitoring."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-cron-prewarm",
+      "subtema": "Precalentar por horario",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Una métrica [[cron]] abre los Pods antes del domingo a las 16:00",
+      "insignias": [
+        {
+          "texto": "Preview (etapa)",
+          "icono": "science",
+          "color": "yellow"
+        }
+      ],
+      "archivo": "domingo-cron.yaml",
+      "lineas": [
+        "apiVersion: autoscaling.gke.io/v1beta1",
+        "kind: AutoscalingMetric",
+        "metadata:",
+        "  name: scheduled-replicas",
+        "  namespace: default",
+        "spec:",
+        "  metrics:",
+        "  - cron:",
+        "      name: weekday-baseline",
+        "      timeZone: \"America/New_York\"",
+        "      outScheduleValue: 1",
+        "      schedules:",
+        "      - start: \"0 16 * * 0\"",
+        "        end: \"0 20 * * 0\"",
+        "        value: 15"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Recurso en Preview (etapa)",
+          "detalle": "Pide GKE 1.37.2-gke.1325000 o más."
+        },
+        {
+          "desde": 10,
+          "hasta": 11,
+          "titulo": "Fuera del horario: 1",
+          "detalle": "Una réplica el resto de la semana."
+        },
+        {
+          "desde": 12,
+          "hasta": 15,
+          "titulo": "Domingo de 16:00 a 20:00",
+          "detalle": "En ese tramo, 15 réplicas."
+        }
+      ],
+      "notas": "ESCENARIO: es abrir los puestos antes del saque de las 16:00 y no cuando la fila ya existe. El horario es un cron: minuto 0, hora 16, domingo. Un clic por bloque. La función está en Preview y la HPA debe usar un objetivo de valor promedio de 1 para que el valor sea el número de réplicas. Zee5 hizo algo parecido de forma manual. DICCIONARIO: ejemplo de https://docs.cloud.google.com/kubernetes-engine/docs/how-to/autoscale-using-metrics con un horario de domingo, de 16:00 a 20:00 (solo cambian los valores del horario). La zona horaria es un nombre IANA, aquí el del ejemplo oficial. La documentación pide el tipo AverageValue con valor 1 y advierte no usar el tipo Value con métricas cron. Requiere GKE 1.37.2-gke.1325000 o más. Combinada con CPU fija un piso de réplicas y deja que la carga suba más."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-hpa-vpa",
+      "subtema": "Picos repentinos",
+      "mas_alla": true,
+      "titular": "Antes del clic: cada domingo el marcador recibe picos de golpe. ¿HPA o VPA?",
+      "consigna": "Piensa en abrir puestos o agrandar la parrilla",
+      "opciones": [
+        {
+          "texto": "Ninguna, el clúster lo resuelve",
+          "motivo": "Sin HPA el número de Pods no cambia solo."
+        },
+        {
+          "texto": "VPA, porque agranda cada Pod",
+          "motivo": "La VPA ajusta despacio, no responde a picos."
+        },
+        {
+          "texto": "HPA, porque suma Pods rápido",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Para picos se suman Pods con la HPA, no se agrandan.",
+      "notas": "ESCENARIO: haz que respondan en voz alta antes de ver la comparación. Un pico es una fila que crece de golpe: la respuesta rápida es abrir más puestos, no agrandar la parrilla de uno solo. Recuerda las analogías de los puestos. DICCIONARIO: la documentación de GKE dice que para cargas con picos repentinos se escale con HPA, y que la VPA está pensada para ajustes estables y no para picos cortos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler)."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-hpa-vs-vpa",
+      "subtema": "HPA contra VPA",
+      "mas_alla": true,
+      "titular": "La [[HPA]] suma Pods y la [[VPA]] agranda los que ya existen",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "HPA: más puestos",
+              "color": "green",
+              "icono": "content_copy",
+              "nodos": [
+                {
+                  "icono": "content_copy",
+                  "texto": "Agrega réplicas"
+                },
+                {
+                  "icono": "bolt",
+                  "texto": "Responde a los picos"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "El Service las reparte"
+                }
+              ],
+              "ejemplo": "Un puesto de comida más"
+            },
+            {
+              "etiqueta": "VPA: parrilla más grande",
+              "color": "blue",
+              "icono": "memory",
+              "nodos": [
+                {
+                  "icono": "tune",
+                  "texto": "Cambia requests y limits"
+                },
+                {
+                  "icono": "restart_alt",
+                  "texto": "Recrea el Pod para aplicar"
+                },
+                {
+                  "icono": "timer",
+                  "texto": "Sirve para ajustes estables"
+                }
+              ],
+              "ejemplo": "El mismo puesto, más grande"
+            }
+          ]
+        }
+      },
+      "hallazgo": "picos repentinos piden HPA y el tamaño correcto y estable pide VPA.",
+      "notas": "ESCENARIO: dos formas de atender una fila larga. La HPA abre otro puesto de comida. La VPA le pone una parrilla más grande al mismo puesto, y para hacerlo recrea el Pod. Un clic por panel. La VPA sirve para ajustar de forma estable lo que pide cada Pod, y la HPA para los picos. DICCIONARIO: HPA agrega réplicas (https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/). La VPA genera recomendaciones o ajusta requests y limits, y está pensada para ajustes estables (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler). No uses la HPA junto con la VPA estándar sobre CPU o memoria. VPA con HPA sobre métricas personalizadas o externas sí se permite."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-vpa-modes",
+      "subtema": "Modos de la VPA",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "La [[VPA]] tiene cuatro modos y ninguno se llama Recommendation",
+      "tarjetas": [
+        {
+          "etiqueta": "Por defecto",
+          "titulo": "Auto",
+          "detalle": "Recrea el Pod para cambiar requests.",
+          "icono": "autorenew",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Al crear",
+          "titulo": "Initial",
+          "detalle": "Fija requests solo al crear el Pod.",
+          "icono": "rocket_launch",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Preview (etapa)",
+          "titulo": "InPlaceOrRecreate",
+          "detalle": "Intenta cambiar sin recrear.",
+          "icono": "sync",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Solo ver",
+          "titulo": "Off",
+          "detalle": "Recomienda y no cambia nada.",
+          "icono": "visibility",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El modo va en el campo updateMode. Solo recomendaciones: Off."
+      },
+      "notas": "ESCENARIO: cuatro formas de tratar al Pod, que se eligen con el campo updateMode de la VPA. Auto es el valor por defecto y recrea el Pod cuando necesita cambiar sus requests. Initial solo fija los requests al crear el Pod. InPlaceOrRecreate, en Preview, intenta cambiar sin recrear. Off no aplica nada y solo recomienda. En Autopilot la VPA viene activada. DICCIONARIO: modos de la VPA en GKE (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler): Auto o Recreate (por defecto, expulsa el Pod si debe cambiar requests), Initial, InPlaceOrRecreate (Preview, GKE 1.34.0-gke.2201000 o más) y Off. Las actualizaciones en Auto suelen ocurrir con Pods de más de 24 horas. En Standard se activa con gcloud container clusters update CLUSTER_NAME --enable-vertical-pod-autoscaling."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-vpa-myths",
+      "subtema": "Ideas sobre VPA y HPA",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres ideas sobre la [[VPA]] y la HPA, solo una se sostiene",
+      "frases": [
+        {
+          "frase": "La VPA absorbe picos de tráfico.",
+          "veredicto": "mito",
+          "motivo": "Sirve para ajustes estables.",
+          "icono": "bolt"
+        },
+        {
+          "frase": "En Autopilot la VPA viene activada.",
+          "veredicto": "realidad",
+          "motivo": "Viene activa por defecto.",
+          "icono": "auto_awesome"
+        },
+        {
+          "frase": "La HPA también agrega nodos.",
+          "veredicto": "mito",
+          "motivo": "Solo cambia el número de Pods.",
+          "icono": "dns"
+        }
+      ],
+      "notas": "ESCENARIO: antes del clic de cada frase, pide que digan mito o realidad. La más repetida en el examen es la primera: la VPA no absorbe picos. La tercera confunde Pods con nodos, y la cuarta es la regla de no mezclar las dos sobre la misma CPU. DICCIONARIO: la VPA es para ajustes estables y no para picos cortos. En Autopilot está activada por defecto (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler). La HPA no cambia nodos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler). No uses la HPA con la VPA estándar sobre CPU o memoria."
+    },
+    {
+      "tipo": "capas",
+      "id": "c05-node-scaling",
+      "subtema": "Tres capas de escalado",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres capas escalan: Pods con la [[HPA]], nodos con el autoscaler y Autopilot ambos",
+      "capas": [
+        {
+          "titulo": "HPA: más Pods",
+          "icono": "layers",
+          "detalle": "Responde a la carga de la app."
+        },
+        {
+          "titulo": "Autoscaler del clúster: más nodos",
+          "icono": "dns",
+          "detalle": "Suma nodos si hay Pods sin lugar. Mira requests."
+        },
+        {
+          "titulo": "Autopilot: nodos automáticos",
+          "icono": "auto_awesome",
+          "detalle": "GKE crea y quita nodos según tus Pods."
+        }
+      ],
+      "notas": "ESCENARIO: es una pila de tres pisos. Arriba la HPA abre más puestos, que son Pods. Si los puestos no caben, el autoscaler del clúster alquila otra cancha, que es un nodo nuevo, y decide mirando los requests, no el uso real. En Autopilot ese piso lo hace GKE por ti. Recuerda los modos: {lamina:c02-modes-compare}. DICCIONARIO: el autoscaler del clúster agrega nodos cuando hay Pods sin capacidad y quita nodos subutilizados, por node pool y con mínimo y máximo, según los requests y no el uso real (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler). En Autopilot, GKE escala los nodos según el número de Pods y recomienda usar la HPA para los Pods (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview). En Standard, la creación automática de node pools extiende al autoscaler."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-node",
+      "subtema": "Pods sin lugar",
+      "mas_alla": true,
+      "titular": "Antes del clic: en Standard, los Pods esperan sin espacio. ¿Qué agrega nodos?",
+      "consigna": "Piensa en alquilar otra cancha",
+      "opciones": [
+        {
+          "texto": "La HPA, porque ve la CPU alta",
+          "motivo": "La HPA agrega Pods, no nodos."
+        },
+        {
+          "texto": "El autoscaler del clúster",
+          "correcta": true
+        },
+        {
+          "texto": "La VPA, porque los Pods esperan",
+          "motivo": "La VPA ajusta requests, no agrega nodos."
+        }
+      ],
+      "explicacion": "Los Pods sin lugar activan al autoscaler, que agrega nodos.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Los Pods en Pending sin lugar son equipos esperando una cancha. Alquilar otra cancha no lo hace la HPA, que solo abre puestos, ni la VPA, que agranda parrillas. DICCIONARIO: el autoscaler del clúster agrega nodos cuando hay Pods que no se pueden programar (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler)."
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c05-cluster-autoscaler",
+      "subtema": "Autoscaler al crear",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Una bandera enciende el autoscaler al crear un clúster [[Standard]]",
+      "lineas": [
+        "gcloud container clusters create my-cluster --enable-____ \\",
+        "    --num-nodes=30 \\",
+        "    --min-nodes=15 --max-nodes=50 \\",
+        "    --location=us-central1"
+      ],
+      "pista": "Mínimo y máximo de nodos se cuentan por zona.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "autorepair"
+        },
+        {
+          "letra": "B",
+          "texto": "autoscaling"
+        },
+        {
+          "letra": "C",
+          "texto": "vertical-pod-autoscaling"
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "La bandera autoscaling enciende el autoscaler. La VPA y la reparación son otras.",
+      "notas": "ESCENARIO: completa el comando antes del clic. Es el alquiler de canchas: tú dices el mínimo y el máximo de nodos. Esos números son por zona. Hay otras banderas con nombre parecido, pero una sola enciende el autoscaler. DICCIONARIO: comando de https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-autoscaler. --min-nodes y --max-nodes son por zona. --total-min-nodes y --total-max-nodes fijan totales y no se mezclan con ellos. autorepair es otra bandera real, de reparación de nodos, y vertical-pod-autoscaling enciende la VPA."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-zones",
+      "subtema": "Nodos en varias zonas",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres reglas para repartir nodos en zonas sin inventar piezas",
+      "tarjetas": [
+        {
+          "etiqueta": "Reparto",
+          "titulo": "Un node pool multizonal",
+          "detalle": "Sus nodos se copian en varias zonas.",
+          "icono": "public",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Equilibrio",
+          "titulo": "El autoscaler reparte",
+          "detalle": "Al subir, mantiene parejas las zonas.",
+          "icono": "compare_arrows",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Evita",
+          "titulo": "Sin autoscaling de MIG",
+          "detalle": "No lo actives en los nodos del clúster.",
+          "icono": "warning",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un node pool multizonal más autoscaler y HPA cubren zonas y picos."
+      },
+      "notas": "ESCENARIO: es repartir a los jugadores en varias canchas por si una se inunda. Un clúster regional crea sus nodos en varias zonas. Un solo node pool multizonal ya se replica en esas zonas, y el autoscaler mantiene parejos los grupos al subir. Lo que no debes hacer es sumar el autoscaling de Compute Engine, porque los node pools ya son grupos MIG y GKE los maneja. Recuerda el MIG del módulo 01: {lamina:01-foundations:c07-mig-autoscaling}. DICCIONARIO: por defecto, los clústeres regionales se crean multizonales (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters). En multizonal, los node pools se replican a esas zonas (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pools). El autoscaler mantiene equilibrados los MIG de un node pool solo al subir. Documentación oficial: no actives el autoscaling de Compute Engine para los MIG de los nodos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler)."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-autopilot-scaling",
+      "subtema": "Cómo escala Autopilot",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Autopilot hace solo lo que en [[Standard]] configuras tú con nodos",
+      "etiqueta_actual": "Standard",
+      "etiqueta_propuesta": "Autopilot",
+      "criterios": [
+        {
+          "criterio": "Los nodos",
+          "actual": "Tú pones mínimo y máximo",
+          "propuesta": "GKE los crea según tus Pods",
+          "delta": "Menos trabajo",
+          "delta_color": "verde",
+          "icono": "dns"
+        },
+        {
+          "criterio": "Pods nuevos",
+          "actual": "La HPA pide y el autoscaler suma nodos",
+          "propuesta": "La HPA pide y GKE suma nodos",
+          "delta": "Mismo patrón",
+          "delta_color": "azul",
+          "icono": "layers"
+        },
+        {
+          "criterio": "Clúster vacío",
+          "actual": "Los nodos mínimos siguen",
+          "propuesta": "Baja a cero tras tres horas",
+          "delta": "Pagas lo usado",
+          "delta_color": "amarillo",
+          "icono": "savings"
+        }
+      ],
+      "notas": "ESCENARIO: en Standard tú pones el mínimo y el máximo de cada node pool. En Autopilot GKE crea y quita nodos según los Pods que existan, así que lo que cuidas son los requests y la HPA. Un clúster vacío baja a cero nodos pasadas tres horas por defecto. DICCIONARIO: en Autopilot GKE aprovisiona nodos nuevos y amplía los existentes según los Pods, y baja el clúster a cero nodos tras tres horas por defecto si queda vacío. Se recomienda la HPA para los Pods (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview). En el curso GSP100 la página de escalado de nodos aplica a Standard."
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 106,
+      "pasada": 2,
+      "titular": "¿HPA o VPA para un servicio interno que escale rápido?",
+      "resumen": "Un servicio sin estado en GKE solo lo usan otros servicios del clúster y debe escalar lo más rápido posible ante cambios de carga.",
+      "claves": [
+        "only be accessed by other services running in the GKE cluster",
+        "scale as quickly as possible"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Para responder rápido a cambios de carga se suman Pods con la HPA, porque la VPA está pensada para ajustes estables y no para picos. Y como solo lo consumen servicios del propio clúster, basta un Service ClusterIP, que solo se alcanza desde dentro (C).",
+      "descartes": {
+        "A": "La VPA cambia el tamaño de los Pods y no responde rápido a picos. La documentación recomienda la HPA cuando la demanda sube de golpe.",
+        "B": "Combina la VPA lenta con NodePort, que abre un puerto en cada nodo. Falla por las dos razones: no escala rápido y expone de más.",
+        "D": "La HPA es correcta, pero NodePort abre un puerto en la IP de cada nodo. Para un uso solo interno basta ClusterIP, el valor por defecto."
+      },
+      "referencias": [
+        "c05-hpa-vs-vpa",
+        "c05-hpa-loop"
+      ],
+      "notas": "ESCENARIO: dos decisiones en una: HPA contra VPA y ClusterIP contra NodePort. Pide que resuelvan cada una por separado. ClusterIP lo viste en {lamina:c03-service-types}. DICCIONARIO: VPA: para cargas con picos repentinos, escala réplicas con la HPA (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler). ClusterIP: solo alcanzable dentro del clúster, es el valor por defecto. NodePort expone el Service en el puerto de cada nodo (https://kubernetes.io/docs/concepts/services-networking/service/).",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler"
+    },
+    {
+      "numero": 203,
+      "pasada": 2,
+      "titular": "¿Cómo configuras un despliegue de livestreams que escale y resista?",
+      "resumen": "Una app de microservicios en GKE transmite en vivo, con tráfico impredecible. Debe escalar sola, mantener alta disponibilidad y resistir fallas de hardware.",
+      "claves": [
+        "Scales automatically during popular events",
+        "resilient in the event of hardware failures"
+      ],
+      "respuesta": [
+        "A",
+        "C"
+      ],
+      "explicacion": "Dos requisitos, dos piezas. Para resistir fallas de hardware, un node pool multizonal reparte los nodos en varias zonas. Para escalar solo, el autoscaler del clúster ajusta los nodos y la HPA ajusta los Pods (A y C).",
+      "descartes": {
+        "B": "Varios node pools zonales son más piezas que gestionar. El reparto parejo viene de un solo node pool multizonal con el autoscaler.",
+        "D": "GKE pide no activar el autoscaling de Compute Engine en los grupos de instancias de los nodos del clúster. El autoscaler del clúster ya hace ese trabajo.",
+        "E": "Un ingeniero que ejecuta un script al ver una alerta es escalado manual. El enunciado pide que escale automáticamente en eventos populares."
+      },
+      "referencias": [
+        "c05-node-scaling",
+        "c05-zones"
+      ],
+      "notas": "ESCENARIO: es una pregunta de elegir dos. La respuesta supone Standard: en Autopilot ambas cosas son automáticas. Primero deja que digan el requisito de cada letra. DICCIONARIO: los clústeres regionales son multizonales por defecto y los node pools se replican a las zonas (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/regional-clusters). Autoscaler más HPA es el par de 2016. No actives el autoscaling de Compute Engine en los MIG de los nodos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler).",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-autoscaler"
+    }
+  ]
+}

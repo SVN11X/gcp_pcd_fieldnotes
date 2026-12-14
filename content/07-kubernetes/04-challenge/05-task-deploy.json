@@ -1,0 +1,398 @@
+{
+  "titulo": "Tarea 4: desplegar y exponer",
+  "icono": "rocket_launch",
+  "pasada": 1,
+  "meta": "cambiar el marcador IMAGE_HERE, aplicar los dos archivos y abrir la app",
+  "notas": "BLOQUE 5: la jugada final y la que más vale. Lees los dos archivos de Kurt, cambias el marcador de posición por tu imagen, aplicas el Deployment y el Service y abres la app. Al final tienes un detective y un árbol para cuando la página no carga.",
+  "terminos": [
+    {
+      "termino": "sed",
+      "definicion": "Comando que busca texto dentro de un archivo y lo reemplaza por otro."
+    },
+    {
+      "termino": "ErrImagePull",
+      "definicion": "Estado de un Pod que falló al bajar su imagen. Si sigue fallando pasa a ImagePullBackOff."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-manifest-tour",
+      "subtema": "El Deployment de Kurt",
+      "pasada": 1,
+      "titular": "El Deployment de Kurt trae dos contenedores y dos veces el marcador [[IMAGE_HERE]]",
+      "archivo": "k8s/deployment.yaml",
+      "lineas": [
+        "containers:",
+        "- name: backend",
+        "  image: IMAGE_HERE",
+        "  command: [\"app\",\"-port=8080\"]",
+        "- name: frontend",
+        "  image: IMAGE_HERE",
+        "  command: [\"app\",\"-frontend=true\",",
+        "    \"-backend-service=http://127.0.0.1:8080\",\"-port=80\"]",
+        "  readinessProbe:",
+        "    httpGet:",
+        "      path: /healthz",
+        "      port: 80"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Imagen del backend",
+          "detalle": "Un marcador: debes cambiarlo."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Su comando",
+          "detalle": "command reemplaza al ENTRYPOINT."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "Imagen del frontend",
+          "detalle": "Otro marcador igual."
+        },
+        {
+          "desde": 7,
+          "hasta": 8,
+          "titulo": "Su comando",
+          "detalle": "Llama al backend por localhost."
+        },
+        {
+          "desde": 9,
+          "hasta": 12,
+          "titulo": "Su sonda",
+          "detalle": "Pregunta /healthz en el 80."
+        }
+      ],
+      "notas": "ESCENARIO: es la hoja de alineación de Kurt con dos renglones que todavía dicen NOMBRE AQUÍ. El árbitro no deja jugar a nadie hasta que los dos tengan un nombre real. Clic 1 y 3: los dos marcadores IMAGE_HERE. Clic 2 y 4: cada contenedor arranca el programa con su propio comando. Clic 5: la sonda de listo del frontend. Se omiten los límites de recursos, el imagePullPolicy y la sonda del backend, que es igual pero con el 8080, para que quepa. DICCIONARIO: archivo real del laboratorio, leído del bucket público gs://spls/gsp318/valkyrie-app.tgz. Es un Deployment apps/v1 llamado valkyrie-dev, con una réplica y las etiquetas app: valkyrie-app, role: frontend-backend y env: dev. Ambos contenedores traen imagePullPolicy: Always y límites de 100m de CPU y 500Mi de memoria, sin requests: Kubernetes copia el límite como request, como en la lámina {lamina:c02-default-requests}. El campo command corresponde al ENTRYPOINT y args corresponde a CMD, y lo que defines en el archivo reemplaza lo que trae la imagen, y no se puede cambiar después de crear el Pod. Aquí el command del backend reemplaza el -single=true del Dockerfile. Los dos contenedores comparten la IP y los puertos del Pod, así que el frontend llega al backend por localhost, como en la lámina {lamina:c03-pod-network}. Una sonda de listo que falla saca al Pod de las listas de EndpointSlice, como en la lámina {lamina:c03-probes-firstlook}. Documentación: https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/ , https://kubernetes.io/docs/concepts/workloads/pods/ y https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-service-tour",
+      "subtema": "El Service de Kurt",
+      "pasada": 1,
+      "titular": "El Service de Kurt abre el puerto 80 y elige Pods con [[tres etiquetas]]",
+      "archivo": "k8s/service.yaml",
+      "lineas": [
+        "kind: Service",
+        "metadata:",
+        "  name: valkyrie-dev",
+        "spec:",
+        "  type: LoadBalancer",
+        "  ports:",
+        "  - name: http",
+        "    port: 80",
+        "    protocol: TCP",
+        "    targetPort: 80",
+        "  selector:",
+        "    app: valkyrie-app",
+        "    role: frontend-backend",
+        "    env: dev"
+      ],
+      "focos": [
+        {
+          "desde": 5,
+          "hasta": 5,
+          "titulo": "Línea pública",
+          "detalle": "LoadBalancer pide una IP externa."
+        },
+        {
+          "desde": 8,
+          "hasta": 10,
+          "titulo": "Puerto 80 al 80",
+          "detalle": "Llega al contenedor frontend, que escucha en el 80."
+        },
+        {
+          "desde": 11,
+          "hasta": 14,
+          "titulo": "Tres etiquetas",
+          "detalle": "Elige Pods que las tengan todas a la vez."
+        }
+      ],
+      "notas": "ESCENARIO: es el número de teléfono fijo del club con recepcionista, el mismo del capítulo 2. Clic 1: la línea es pública. Clic 2: la puerta del estadio y la del vestuario son la misma, la 80. Clic 3: el selector pide los tres petos a la vez, como en la lámina {lamina:c03-selector-kinds}. DICCIONARIO: archivo real del laboratorio. Es un Service v1 llamado valkyrie-dev, tipo LoadBalancer, con un puerto http: port 80 hacia targetPort 80 por TCP, y selector app: valkyrie-app, role: frontend-backend y env: dev. Un selector elige los Pods por etiquetas, y el Pod del Deployment tiene esas tres, como en la lámina {lamina:c04-manifest-tour}. Un Service puede asignar cualquier port de entrada a un targetPort, como en la lámina {lamina:c02-lab-expose}. Si cambias las etiquetas en un solo archivo, el Service no encuentra Pods. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/",
+      "glossary_exclude": [
+        "TCP"
+      ]
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-selector",
+      "subtema": "Las tres etiquetas",
+      "pasada": 1,
+      "titular": "Antes del clic: a un Pod le falta env, ¿lo elige el Service?",
+      "consigna": "Recuerda los petos del capítulo 3",
+      "opciones": [
+        {
+          "texto": "Sí, coinciden dos de tres",
+          "motivo": "El selector exige todas las etiquetas a la vez."
+        },
+        {
+          "texto": "No, le falta una etiqueta",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, si su nombre empieza igual",
+          "motivo": "El Service elige por etiquetas, no por nombre."
+        }
+      ],
+      "explicacion": "El selector pide las tres etiquetas juntas, siempre unidas con Y.",
+      "notas": "ESCENARIO: es el entrenador que grita amarillo, sub 17 y al centro: si el jugador no tiene los tres petos, no pasa. Haz que respondan en voz alta. DICCIONARIO: un Service elige a sus Pods con un selector, y un selector de igualdad con varias etiquetas las exige todas, unidas con Y, como en la lámina {lamina:c03-selector-kinds}. El nombre del Pod no cuenta, como en la lámina {lamina:c03-selector-lab}. Documentación: https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c04-pod-two-containers",
+      "subtema": "Un Pod, dos contenedores",
+      "pasada": 1,
+      "disposicion": "fila",
+      "titular": "El frontend llama al backend por [[localhost]] y el Service abre el 80",
+      "nodos": [
+        {
+          "id": "nav",
+          "titulo": "Navegador",
+          "detalle": "Fuera",
+          "icono": "person"
+        },
+        {
+          "id": "svc",
+          "titulo": "Service",
+          "detalle": "Puerto 80",
+          "icono": "lan"
+        },
+        {
+          "id": "fe",
+          "titulo": "frontend",
+          "detalle": "Pod, puerto 80",
+          "icono": "web"
+        },
+        {
+          "id": "be",
+          "titulo": "backend",
+          "detalle": "Pod, puerto 8080",
+          "icono": "dns"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "nav",
+          "hasta": "svc",
+          "evento": "Abre la IP externa",
+          "detalle": "Entra por el 80."
+        },
+        {
+          "desde": "svc",
+          "hasta": "fe",
+          "evento": "Reenvía al frontend",
+          "detalle": "Va al 80 del Pod."
+        },
+        {
+          "desde": "fe",
+          "hasta": "be",
+          "evento": "Llama a 127.0.0.1:8080",
+          "detalle": "Sin salir del Pod."
+        },
+        {
+          "desde": "be",
+          "hasta": "fe",
+          "evento": "Responde",
+          "detalle": "Vuelve por el frontend."
+        }
+      ],
+      "notas": "ESCENARIO: es la cabina de transmisión del capítulo 3: el narrador y su asistente comparten una línea y se hablan sin salir de la cabina. Los hinchas solo ven el altavoz del estadio, que es el Service, y por él solo llega el frontend. Clic 1: el navegador abre la IP externa. Clic 2: el Service reenvía al frontend. Clic 3: el frontend habla con el backend por localhost. Clic 4: la respuesta vuelve. DICCIONARIO: cada contenedor de un Pod comparte el espacio de red, con la IP y los puertos. Solo dentro de un Pod los contenedores se hablan con localhost. El Service lleva el puerto 80 al contenedor que escucha en el 80, que es el frontend, y el backend solo atiende dentro del Pod. Reutiliza lo del capítulo 3 en la lámina {lamina:c03-pod-network}. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/ y https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c04-reto-4",
+      "subtema": "Tarea 4",
+      "pasada": 1,
+      "titular": "Reto 4: cambia IMAGE_HERE, aplica los dos archivos y abre la app",
+      "tarea": "Conecta kubectl con valkyrie-dev, pon tu imagen en los dos contenedores y aplica los dos archivos.",
+      "criterio": "Control de 50 puntos: Create and expose a deployment in Kubernetes.",
+      "pistas": [
+        "Los nodos bajan la imagen del registro: usa la ruta de la lámina {lamina:c01-ar-path}.",
+        "IMAGE_HERE aparece en dos contenedores y los dos cambian.",
+        "Usa sed con # de separador y aplica los dos archivos."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud container clusters get-credentials valkyrie-dev \\",
+          "    --location=ZONE",
+          "IMG=REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE:TAG",
+          "sed -i \"s#IMAGE_HERE#${IMG}#g\" k8s/deployment.yaml",
+          "kubectl apply -f k8s/deployment.yaml",
+          "kubectl apply -f k8s/service.yaml",
+          "kubectl get service valkyrie-dev"
+        ],
+        "explicacion": "sed pone tu ruta en los dos contenedores y apply crea los dos objetos. Repite el último comando hasta ver la IP."
+      },
+      "concepto_clave": "Cambia el marcador en el archivo antes del apply.",
+      "notas": "ESCENARIO: la jugada final, la que vale 50 puntos. Clic 1: pista general, los nodos solo ven el registro. Clic 2: pista concreta, hay dos marcadores. Clic 3: casi la jugada exacta. En la lámina siguiente están los siete renglones. Cuando salga la IP externa, ábrela en el navegador. Mientras diga pending, repite el comando, como en la lámina {lamina:c02-lab-expose}. DICCIONARIO: ZONE, REGION, REPOSITORY, IMAGE y TAG son los valores del laboratorio, y la zona la guardó el script en $ZONE. Si Cloud Shell se reinició y perdiste $ZONE, gcloud container clusters list te la muestra. El comando se ejecuta desde la carpeta valkyrie-app. IMG sigue el mismo estilo del módulo 04, lámina {lamina:04-containers:c01-lab-docker-publish}. Los nodos descargan desde Artifact Registry con la cuenta de servicio de Compute Engine, que tiene el rol Artifact Registry Reader, como en la lámina {lamina:c03-pull-causes}. Con s#IMAGE_HERE#${IMG}#g, cada IMAGE_HERE de su propia línea cambia, con o sin la g, y la g solo importa si hay varios en una misma línea. Versión del curso: el laboratorio dice que obtengas las credenciales usando la zona, y pide la lista del Service en el menú Gateways, Services and Ingress. Hoy se pasa la zona con --location, que la referencia de gcloud prefiere sobre --zone, y la documentación de GKE llama Services a esa página. El laboratorio dice crear los objetos, y aquí usamos kubectl apply, que detecta si existen, como en la lámina {lamina:c03-create-apply}. kubectl create -f también funciona una sola vez. También sirve kubectl apply -f k8s/ para toda la carpeta. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/container/clusters/get-credentials , https://www.gnu.org/software/sed/manual/sed.html , https://docs.cloud.google.com/artifact-registry/docs/integrate-gke y https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c04-sed-slash",
+      "subtema": "El separador de sed",
+      "pasada": 1,
+      "titular": "Con barras como separador, [[sed]] se rompe porque la ruta también tiene barras",
+      "archivo": "terminal",
+      "pista": "Cuenta las barras de la segunda línea después de que el shell reemplaza la variable.",
+      "lineas": [
+        "IMG=REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE:TAG",
+        "sed -i \"s/IMAGE_HERE/${IMG}/g\" k8s/deployment.yaml",
+        "kubectl apply -f k8s/deployment.yaml"
+      ],
+      "error": {
+        "desde": 2,
+        "hasta": 2,
+        "titulo": "Barras repetidas",
+        "detalle": "La ruta de la variable trae barras y sed las toma como parte de su orden."
+      },
+      "arreglo": {
+        "lineas": [
+          "sed -i \"s#IMAGE_HERE#${IMG}#g\" \\",
+          "    k8s/deployment.yaml"
+        ],
+        "titulo": "Otro separador",
+        "detalle": "Con # la ruta ya no estorba."
+      },
+      "notas": "ESCENARIO: es una línea de la hoja de alineación con la ruta del archivo de la liga, que ya lleva barras. Si usas barras también para separar el cambio, el árbitro no sabe dónde termina cada parte. Primero deja que busquen el error. Clic 1: marca la segunda línea. Clic 2: muestra la corrección. DICCIONARIO: la sintaxis es s/regexp/replacement/flags, y las barras pueden cambiarse por cualquier otro carácter dentro de un mismo comando s. La opción -i edita el archivo en su sitio, y la bandera g aplica el cambio a todas las coincidencias, no solo a la primera. El shell reemplaza ${IMG} antes de que sed lo lea. No mostramos el mensaje de error porque no está en la documentación. El arreglo mantiene el nombre de variable IMG. Documentación: https://www.gnu.org/software/sed/manual/sed.html"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-readiness",
+      "subtema": "La sonda que falla",
+      "pasada": 1,
+      "titular": "Antes del clic: falla la sonda de listo del frontend, ¿qué pasa?",
+      "consigna": "Recuerda el suplente en la banda",
+      "opciones": [
+        {
+          "texto": "Se reinicia el contenedor",
+          "motivo": "Reiniciar es trabajo de la sonda de vida."
+        },
+        {
+          "texto": "Kubernetes borra el Deployment",
+          "motivo": "Solo sale de la lista de Pods del Service."
+        },
+        {
+          "texto": "Deja de recibir tráfico",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El Pod sale de la lista del Service y sigue vivo.",
+      "notas": "ESCENARIO: el suplente espera en la banda hasta que el árbitro revisa su equipo: mientras no pase, no recibe balón, pero tampoco lo expulsan. Haz que respondan en voz alta. DICCIONARIO: la documentación dice que las sondas de listo determinan cuándo un contenedor puede recibir tráfico. Si falla, el controlador de EndpointSlice quita la IP del Pod de las listas de todos los Services que lo seleccionan, como en la lámina {lamina:c03-probes-firstlook}. Reiniciar el contenedor lo decide la sonda de vida. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c04-det-image",
+      "subtema": "Síntoma del reto",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Tras el apply, el Pod de [[valkyrie-dev]] no llega a Running",
+      "sintoma": {
+        "titulo": "El Pod no llega a Running tras el apply.",
+        "evidencia": "kubectl apply terminó sin error"
+      },
+      "pistas": [
+        {
+          "comando": "kubectl describe pod POD_NAME",
+          "salida": [
+            "Warning Failed Error: ErrImagePull",
+            "Warning Failed Error: ImagePullBackOff"
+          ],
+          "lectura": "La imagen no se baja: falla antes de arrancar."
+        },
+        {
+          "comando": "grep image: k8s/deployment.yaml",
+          "salida": [
+            "        image: IMAGE_HERE",
+            "        image: IMAGE_HERE"
+          ],
+          "lectura": "Los dos contenedores siguen con el marcador."
+        }
+      ],
+      "causa": "IMAGE_HERE sigue en los dos contenedores.",
+      "solucion": "Cambia los dos marcadores con sed y aplica de nuevo.",
+      "concepto_clave": "Kubernetes no cambia marcadores: hazlo antes del apply.",
+      "notas": "ESCENARIO: es la revisión del VAR del capítulo 1. Jugada discutida: el Pod no entra a la cancha. Dos ángulos: lo que dice el árbitro y lo que dice la hoja de alineación. Clic 1: describe muestra que la imagen no baja. Clic 2: el archivo todavía dice IMAGE_HERE en dos lugares. Clic 3: veredicto y decisión. DICCIONARIO: GKE registra para los Pods con fallo de imagen los estados ImagePullBackOff, ErrImagePull, ImageInspectError, InvalidImageName, RegistryUnavailable y SignatureValidationFailed. ErrImagePull es un error general al bajar la imagen, y ImagePullBackOff es que el kubelet falló pero sigue reintentando con una espera creciente. InvalidImageName significa que el nombre de la imagen no es válido. No probamos en un clúster cuál de esos estados produce exactamente IMAGE_HERE, y por eso no lo afirmamos. Las dos líneas de eventos son las de la documentación, recortadas. La salida del grep es el contenido real del archivo del laboratorio. Diagnostica con kubectl describe pod POD_NAME, y la documentación pide revisar que el nombre y el tag de la imagen estén bien escritos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/image-pulls y https://kubernetes.io/docs/concepts/containers/images/"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c04-no-traffic",
+      "subtema": "Si la página no carga",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Si la página no carga, revisa IP, imagen y [[sonda]] en ese orden",
+      "arbol": {
+        "pregunta": "¿EXTERNAL-IP dice pending?",
+        "etiqueta_si": "Sí",
+        "etiqueta_no": "No",
+        "si": {
+          "respuesta": "Espera y repite",
+          "detalle": "El balanceador tarda: repite kubectl get service.",
+          "icono": "hourglass_empty"
+        },
+        "no": {
+          "pregunta": "¿El Pod muestra un error de imagen?",
+          "etiqueta_si": "Sí",
+          "etiqueta_no": "No",
+          "si": {
+            "respuesta": "Arregla la imagen",
+            "detalle": "Cambia IMAGE_HERE por tu ruta.",
+            "icono": "error"
+          },
+          "no": {
+            "respuesta": "Mira las sondas",
+            "detalle": "kubectl describe pod y kubectl logs -c.",
+            "icono": "monitor_heart"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es el listado de comprobaciones antes de abrir las puertas del estadio, de afuera hacia adentro. Primero la puerta pública, luego la hoja de alineación, por último el equipo del suplente. Clic en cada pregunta. DICCIONARIO: la columna READY compara los contenedores listos con los del Pod, por ejemplo 1/2 cuando uno de los dos no está listo, y una sonda de listo que falla lo deja fuera de la lista del Service, como en la lámina {lamina:c04-pred-readiness}. Para ver qué sonda falla, kubectl describe pod muestra los eventos y kubectl logs POD_NAME -c CONTENEDOR lee los registros de un contenedor concreto, como en la lámina {lamina:c03-lab-logs-exec}. Un Service LoadBalancer muestra pending hasta que Google Cloud crea el balanceador, como en la lámina {lamina:c02-lab-expose}. Un error de imagen se reconoce como en la lámina {lamina:c04-det-image}. Documentación: https://kubernetes.io/docs/reference/kubectl/quick-reference/ , https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/ y https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/image-pulls"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-lab-checklist",
+      "subtema": "Hazlo tú",
+      "pasada": 1,
+      "titular": "Hazlo tú: el reto tiene [[tres controles]] y una tarea sin control",
+      "tarjetas": [
+        {
+          "etiqueta": "25 puntos",
+          "titulo": "Imagen y Dockerfile",
+          "detalle": "Create a Docker image and store the Dockerfile.",
+          "icono": "deployed_code",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Sin control",
+          "titulo": "Probar la imagen",
+          "detalle": "Tarea 2: Test the created Docker image.",
+          "icono": "play_circle",
+          "color": "green"
+        },
+        {
+          "etiqueta": "25 puntos",
+          "titulo": "Publicar",
+          "detalle": "Push the Docker image in the Google Container Repository.",
+          "icono": "cloud_upload",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "50 puntos",
+          "titulo": "Desplegar y exponer",
+          "detalle": "Create and expose a deployment in Kubernetes.",
+          "icono": "rocket_launch",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Resuelve cada tarea en el laboratorio y vuelve aquí solo a por las pistas."
+      },
+      "notas": "ESCENARIO: ahora te toca a ti, como en la final de copa. Abre el laboratorio GSP318 en Google Skills y resuelve las cuatro tareas sin mirar la solución. Si te atoras, vuelve a la pista de cada reto: lámina {lamina:c04-reto-1}, lámina {lamina:c04-reto-2}, lámina {lamina:c04-reto-3} y la lámina {lamina:c04-reto-4}. DICCIONARIO: los tres controles valen 25, 25 y 50 puntos, que suman 100, y la tarea 2 no tiene control. El nombre del segundo control en la lista del laboratorio es Push the Docker image in the Google Container Repository, aunque el texto de la tarea dice Artifact Registry. Los valores de IMAGE, TAG, REPOSITORY, REGION y ZONE están en tu panel del laboratorio. Laboratorio: https://partner.skills.google/course_templates/663/labs/592459"
+    }
+  ]
+}

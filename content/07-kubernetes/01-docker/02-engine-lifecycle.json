@@ -1,0 +1,347 @@
+{
+  "titulo": "El motor",
+  "icono": "engineering",
+  "pasada": 1,
+  "meta": "entender quién hace el trabajo en Docker y cómo vive un contenedor",
+  "notas": "BLOQUE 2: aquí ves lo nuevo por dentro de Docker. Quién recibe tu orden, de dónde sale una imagen, qué estados tiene un contenedor y cómo se lee el nombre de una imagen.",
+  "terminos": [
+    {
+      "termino": "daemon",
+      "definicion": "Programa que corre en segundo plano, sin pantalla, y hace el trabajo que otros le piden."
+    },
+    {
+      "termino": "registro / registros",
+      "definicion": "Servicio que guarda imágenes para que cualquiera con acceso las descargue."
+    },
+    {
+      "termino": "Docker Hub",
+      "definicion": "El registro público de Docker, el que se usa cuando no indicas otro."
+    },
+    {
+      "termino": "tag",
+      "definicion": "Texto tras los dos puntos de una imagen que marca su versión, como 0.1."
+    },
+    {
+      "termino": "capa de escritura",
+      "definicion": "Capa delgada que Docker agrega a cada contenedor para guardar lo que escribe."
+    },
+    {
+      "termino": "CMD",
+      "definicion": "Instrucción del Dockerfile con el comando que corre al arrancar el contenedor."
+    },
+    {
+      "termino": "Cloud Shell",
+      "definicion": "Terminal dentro del navegador, con gcloud y kubectl listos para usar."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-client-daemon",
+      "subtema": "Cliente y daemon",
+      "pasada": 1,
+      "titular": "El comando docker solo pide y el [[daemon]] hace el trabajo",
+      "visual": {
+        "comparador": {
+          "conector": "a",
+          "paneles": [
+            {
+              "etiqueta": "Cliente docker",
+              "icono": "co_present",
+              "color": "blue",
+              "nodos": [
+                {
+                  "icono": "terminal",
+                  "texto": "Tú escribes docker run"
+                },
+                {
+                  "icono": "send",
+                  "texto": "Envía el pedido por una API"
+                },
+                {
+                  "icono": "visibility",
+                  "texto": "Muestra la respuesta"
+                }
+              ],
+              "ejemplo": "El director técnico grita la jugada desde la banca"
+            },
+            {
+              "etiqueta": "Daemon dockerd",
+              "icono": "inventory_2",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "sync",
+                  "texto": "Corre siempre en segundo plano"
+                },
+                {
+                  "icono": "build",
+                  "texto": "Construye y corre contenedores"
+                },
+                {
+                  "icono": "cloud_download",
+                  "texto": "Baja y sube imágenes"
+                }
+              ],
+              "ejemplo": "El utilero hace el trabajo en el cuarto de atrás"
+            }
+          ]
+        }
+      },
+      "hallazgo": "el comando docker no construye nada, solo se lo pide al daemon.",
+      "notas": "ESCENARIO: piensa en un partido. El director técnico grita la jugada desde la banca, pero quien saca los balones y prepara el equipo es el utilero en el cuarto de atrás. El comando docker es el director técnico, el daemon es el utilero. Si el utilero no está, las órdenes se pierden. Esta imagen vuelve en el siguiente bloque cuando veas el recorrido de docker run. DICCIONARIO: Docker Engine es una aplicación cliente y servidor con un daemon de larga vida llamado dockerd, una API y un cliente de línea de comandos que usa esa API. La CLI usa las APIs para controlar o interactuar con el daemon mediante scripts o comandos directos. Documentación: https://docs.docker.com/engine/"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c01-engine",
+      "subtema": "Un docker run por dentro",
+      "pasada": 1,
+      "disposicion": "fila",
+      "titular": "Un [[docker run]] viaja del cliente al daemon y al registro",
+      "nodos": [
+        {
+          "id": "cli",
+          "titulo": "Cliente docker",
+          "detalle": "En la banca",
+          "icono": "terminal"
+        },
+        {
+          "id": "dem",
+          "titulo": "Daemon",
+          "detalle": "El utilero",
+          "icono": "engineering"
+        },
+        {
+          "id": "hub",
+          "titulo": "Docker Hub",
+          "detalle": "Registro",
+          "icono": "cloud"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "cli",
+          "hasta": "dem",
+          "evento": "Pide hello-world",
+          "detalle": "Por la API."
+        },
+        {
+          "desde": "dem",
+          "hasta": "hub",
+          "evento": "Busca la imagen",
+          "detalle": "Si no la tienes."
+        },
+        {
+          "desde": "hub",
+          "hasta": "dem",
+          "evento": "Entrega la imagen",
+          "detalle": "Queda guardada."
+        },
+        {
+          "desde": "dem",
+          "hasta": "cli",
+          "evento": "Corre y responde",
+          "detalle": "Ves el resultado."
+        }
+      ],
+      "notas": "ESCENARIO: sigue el pedido de punta a punta. Clic 1: el cliente le pide hello-world al daemon. Clic 2: si la imagen no está en tu máquina, el daemon la busca en el registro. Clic 3: el registro la entrega y queda guardada. Clic 4: el daemon crea el contenedor, lo corre y tú ves el resultado en tu pantalla. Un registro es una bodega de imágenes, y Docker Hub es la que Docker usa si no le dices otra. DICCIONARIO: Docker Hub es el registro público de Docker y el predeterminado. Un registro es un servicio que guarda imágenes para que cualquiera con acceso las descargue. docker pull descarga una imagen sin correrla y docker run descarga la que necesita si aún no está en tu máquina. No hay una página oficial con el año de lanzamiento de Docker Hub, por eso no lleva fecha. Documentación: https://docs.docker.com/get-started/docker-overview/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-hello-twice",
+      "subtema": "Descargar una vez",
+      "pasada": 1,
+      "titular": "Antes del clic: corres [[hello-world]] dos veces, ¿cuántas veces se descarga?",
+      "consigna": "Piensa en lo que el daemon ya guardó",
+      "opciones": [
+        {
+          "texto": "Las dos veces, cada docker run descarga",
+          "motivo": "Descarga solo si falta en tu máquina."
+        },
+        {
+          "texto": "Solo la primera vez, luego usa la copia local",
+          "correcta": true
+        },
+        {
+          "texto": "Ninguna, hello-world viene dentro de Docker",
+          "motivo": "La primera vez no existe en tu máquina."
+        }
+      ],
+      "explicacion": "docker run solo descarga la imagen si no está en tu máquina.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. El utilero ya guardó la imagen la primera vez, así que la segunda vez no sale a buscarla. DICCIONARIO: la política por defecto es descargar la imagen si no se encontró en la caché de imágenes y usar la copia en caché en caso contrario. Documentación: https://docs.docker.com/reference/cli/docker/container/run/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-hello-world",
+      "subtema": "Tarea 1",
+      "pasada": 1,
+      "titular": "Cuatro comandos corren hello-world y muestran qué quedó",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "docker run hello-world",
+          "titulo": "Correr",
+          "detalle": "Descarga la imagen si falta y corre el contenedor."
+        },
+        {
+          "comando": "docker images",
+          "titulo": "Imágenes",
+          "detalle": "Lista las imágenes que tienes en la máquina."
+        },
+        {
+          "comando": "docker ps",
+          "titulo": "Contenedores activos",
+          "detalle": "Muestra solo los que siguen corriendo. Aquí no sale ninguno."
+        },
+        {
+          "comando": "docker ps -a",
+          "titulo": "Todos",
+          "detalle": "Agrega los que ya terminaron, con estado Exited."
+        }
+      ],
+      "notas": "ESCENARIO: es la tarea 1 del laboratorio. hello-world imprime un saludo y termina, así que no sigue corriendo. Por eso docker ps no lo muestra y docker ps -a sí. Clic 1: corres. Clic 2: ves la imagen que quedó. Clic 3: la lista de activos está vacía. Clic 4: con -a aparece, ya terminado. DICCIONARIO: docker ps solo muestra contenedores en ejecución por defecto, y la bandera -a muestra todos. El estado exited es un contenedor que ya no corre. El diseño de la tabla de docker images cambia según la versión de Docker, por eso aquí se muestran los comandos y no la tabla. Documentación: https://docs.docker.com/reference/cli/docker/container/ls/ y https://docs.docker.com/reference/cli/docker/image/ls/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-container-lifecycle",
+      "subtema": "Ciclo de vida",
+      "pasada": 1,
+      "titular": "Un contenedor corre, se detiene, se elimina y su imagen puede borrarse",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Corre",
+            "icono": "play_circle",
+            "nota": "docker run: Up"
+          },
+          {
+            "texto": "Se detiene",
+            "icono": "close",
+            "nota": "docker stop: Exited"
+          },
+          {
+            "texto": "Se elimina",
+            "icono": "delete",
+            "nota": "docker rm"
+          },
+          {
+            "texto": "Imagen fuera",
+            "icono": "image",
+            "nota": "docker rmi"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "stop: sustituido",
+          "detalle": "El jugador sale al banco, sigue en la plantilla.",
+          "icono": "swap_horiz"
+        },
+        {
+          "titulo": "rm: liberado",
+          "detalle": "Sale de la plantilla y pierde lo que llevaba.",
+          "icono": "group"
+        },
+        {
+          "titulo": "rmi: dado de baja",
+          "detalle": "Se borra del registro de la liga.",
+          "icono": "list_alt"
+        }
+      ],
+      "hallazgo": "stop no borra nada, rm borra el contenedor y rmi borra la imagen.",
+      "notas": "ESCENARIO: usa la plantilla de un club. Si sustituyes a un jugador, sigue en la plantilla y puede volver. Si lo liberas, sale de la plantilla. Si lo das de baja del registro de la liga, desaparece hasta de las listas. Eso son stop, rm y rmi. En docker ps -a un contenedor detenido sigue ahí con estado Exited. DICCIONARIO: stop envía SIGTERM al proceso principal y, tras un tiempo de gracia de 10 segundos en Linux, SIGKILL. rm elimina uno o más contenedores y con --force borra uno en ejecución con SIGKILL. rmi quita una imagen y no puedes quitar la de un contenedor en ejecución sin -f. Si una imagen tiene varios tags, usar el tag como parámetro solo quita ese tag. SIGTERM y el proceso PID 1 se explican en la lámina {lamina:04-containers:c01-pid1-signals} del módulo 04. Documentación: https://docs.docker.com/reference/cli/docker/container/stop/ y https://docs.docker.com/reference/cli/docker/container/rm/ y https://docs.docker.com/reference/cli/docker/image/rm/"
+    },
+    {
+      "tipo": "capas",
+      "id": "c01-writable-layer",
+      "subtema": "La capa de escritura",
+      "pasada": 1,
+      "titular": "Cada contenedor escribe en su propia [[capa de escritura]] y se pierde con rm",
+      "capas": [
+        {
+          "titulo": "Capa de escritura",
+          "detalle": "Es del contenedor. Se borra con docker rm.",
+          "icono": "edit_note"
+        },
+        {
+          "titulo": "Capas de la imagen",
+          "detalle": "Solo lectura. Varios contenedores las comparten.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Imagen node-app:0.1",
+          "detalle": "Sigue en disco aunque borres el contenedor.",
+          "icono": "inventory_2"
+        }
+      ],
+      "notas": "ESCENARIO: la imagen es el cuaderno impreso de jugadas y cada contenedor recibe una hoja transparente encima para anotar. Anotas en la hoja, y si tiras la hoja, pierdes tus notas pero el cuaderno queda intacto. Por eso lo que un contenedor escribe se pierde con docker rm. Dos contenedores de la misma imagen usan el mismo cuaderno, cada uno con su hoja. DICCIONARIO: cuando arrancas un contenedor se agrega una fina capa de escritura sobre las demás capas, y al eliminar el contenedor esa capa también se elimina. Varios contenedores pueden compartir la misma imagen y tener cada uno su propio estado de datos. Para guardar datos que sobrevivan se usan volúmenes, un tema del capítulo 3. Documentación: https://docs.docker.com/engine/storage/drivers/"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-names-defaults",
+      "subtema": "Nombres de imagen",
+      "pasada": 1,
+      "titular": "El nombre de una imagen dice dónde está y qué [[tag]] lleva",
+      "tarjetas": [
+        {
+          "etiqueta": "Por defecto",
+          "titulo": "Sin servidor, Docker Hub",
+          "detalle": "docker push node-app:0.2 va a Docker Hub.",
+          "icono": "cloud",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Regla",
+          "titulo": "Repositorio en minúsculas",
+          "detalle": "marcador sí, Marcador no.",
+          "icono": "text_snippet",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Tag",
+          "titulo": "Número de camiseta y temporada",
+          "detalle": "marcador:2026-1 es una versión concreta.",
+          "icono": "label",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Cuidado",
+          "titulo": "Sin tag es latest",
+          "detalle": "El titular de hoy, cambia sin aviso.",
+          "icono": "warning",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Fija siempre un tag y escribe el servidor cuando no sea Docker Hub."
+      },
+      "notas": "ESCENARIO: el nombre de una imagen es como el número de camiseta con la temporada: marcador:2026-1 dice qué jugador y de cuándo. Si no escribes tag, Docker usa latest, el titular de hoy, y mañana puede ser otro jugador. Si no escribes servidor, Docker va a Docker Hub, y por eso un push al registro de Google necesita el nombre completo. Un tag de Docker es un tag, nunca una etiqueta: la etiqueta es otra cosa de Kubernetes que ves en el capítulo 3. DICCIONARIO: el formato es [HOST[:PORT]/]NAMESPACE/REPOSITORY[:TAG]. Si no se da tag, Docker usa latest, y si se omite el servidor usa Docker Hub (docker.io). Para un registro privado debes incluir el nombre del servidor y el puerto si hace falta. El nombre del repositorio solo admite minúsculas según la especificación de distribución de OCI, y un tag tiene como máximo 128 caracteres. Documentación: https://docs.docker.com/reference/cli/docker/image/tag/ y https://github.com/opencontainers/distribution-spec/blob/main/spec.md"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-no-server",
+      "subtema": "Sin servidor",
+      "pasada": 1,
+      "titular": "Antes del clic: [[docker push]] node-app:0.2, ¿a qué registro va?",
+      "consigna": "Mira si el nombre trae un servidor",
+      "opciones": [
+        {
+          "texto": "A Docker Hub, el registro por defecto",
+          "correcta": true
+        },
+        {
+          "texto": "A Artifact Registry de tu proyecto",
+          "motivo": "Nada en el nombre apunta a pkg.dev."
+        },
+        {
+          "texto": "A ninguno, el comando da error de sintaxis",
+          "motivo": "Es un nombre válido que usa el servidor por defecto."
+        }
+      ],
+      "explicacion": "Sin servidor en el nombre, Docker usa Docker Hub.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es mandar el acta a la sede principal porque no escribiste otra dirección. DICCIONARIO: si se omite el servidor, Docker usa Docker Hub (docker.io). Documentación: https://docs.docker.com/reference/cli/docker/image/tag/"
+    }
+  ],
+  "quiz": []
+}

@@ -1,0 +1,294 @@
+{
+  "titulo": "Repaso y quiz",
+  "icono": "fact_check",
+  "pasada": 1,
+  "meta": "recordar de memoria lo nuevo antes del quiz",
+  "notas": "BLOQUE 7: una última predicción y un repaso rápido antes de las cinco preguntas del quiz.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-rm",
+      "subtema": "Qué pierdes",
+      "pasada": 1,
+      "titular": "Antes del clic: ¿qué pierdes al hacer [[docker rm]] a un contenedor?",
+      "consigna": "Recuerda la hoja transparente",
+      "opciones": [
+        {
+          "texto": "La capa de escritura con lo que guardó",
+          "correcta": true
+        },
+        {
+          "texto": "La imagen de la que nació",
+          "motivo": "La imagen se borra con docker rmi."
+        },
+        {
+          "texto": "Nada, solo se detiene",
+          "motivo": "Detener es stop, rm borra el contenedor."
+        }
+      ],
+      "explicacion": "rm borra el contenedor y su capa de escritura.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. DICCIONARIO: al eliminar el contenedor, su capa de escritura también se elimina. Documentación: https://docs.docker.com/engine/storage/drivers/"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c01-review-cards",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: lo que aprendiste de [[Docker por dentro]]",
+      "preguntas": [
+        {
+          "pregunta": "¿Quién hace el trabajo en Docker?",
+          "respuesta": "El daemon, a pedido del cliente.",
+          "icono": "engineering",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Qué abre un puerto?",
+          "respuesta": "La bandera -p, no EXPOSE.",
+          "icono": "login",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Qué trae la ruta de Artifact Registry?",
+          "respuesta": "Región, proyecto, repositorio e imagen.",
+          "icono": "folder",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué rol sube imágenes?",
+          "respuesta": "Writer, en el repositorio.",
+          "icono": "edit_note",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. Las láminas {lamina:c01-client-daemon}, {lamina:c01-expose-vs-publish}, {lamina:c01-ar-path} y {lamina:c01-ar-roles} guardan cada respuesta. DICCIONARIO: resumen del capítulo. Documentación: https://docs.docker.com/engine/"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "m07-c1-q1",
+      "titular": "¿Cómo respondes si curl falla con el contenedor Up?",
+      "resumen": "Un Dockerfile con EXPOSE 8080 corre con docker run -d y curl falla aunque docker ps muestra el contenedor Up.",
+      "claves": [
+        "EXPOSE 8080",
+        "docker run -d my-api:1.0",
+        "curl localhost:8080 fails"
+      ],
+      "pregunta": "A developer's Dockerfile contains EXPOSE 8080. They start the container with docker run -d my-api:1.0, and curl localhost:8080 fails, although docker ps shows the container as Up. What should the developer do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Add a second EXPOSE 8080 line to the Dockerfile and rebuild the image."
+        },
+        {
+          "letra": "B",
+          "texto": "Run the container again and publish the port with -p 8080:8080 this time.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Run docker pull my-api:1.0 again so the port opens on the local machine."
+        },
+        {
+          "letra": "D",
+          "texto": "Rebuild the image with the --platform flag set for the local machine."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "EXPOSE solo documenta el puerto y el daemon bloquea los puertos no publicados. Para llegar al contenedor desde tu máquina hay que publicarlo al correrlo con -p 8080:8080 (B), que une el puerto de afuera con el de adentro.",
+      "descartes": {
+        "A": "Repetir EXPOSE sigue siendo solo documentación. Ninguna cantidad de líneas EXPOSE abre el puerto en el daemon.",
+        "C": "docker pull solo baja la imagen otra vez. No cambia cómo se publica el puerto al correr el contenedor.",
+        "D": "La plataforma decide si el programa arranca, no si el puerto es alcanzable. El contenedor ya está Up."
+      },
+      "referencias": [
+        "c01-expose-vs-publish",
+        "c01-det-port"
+      ],
+      "notas": "ESCENARIO: es el programa del partido con la puerta impresa, pero nadie la abre. Pide que digan primero qué abre el puerto. DICCIONARIO: EXPOSE no publica el puerto y el daemon bloquea los puertos no publicados. Documentación: https://docs.docker.com/engine/network/port-publishing/",
+      "evidencia": "https://docs.docker.com/reference/dockerfile/"
+    },
+    {
+      "id": "m07-c1-q2",
+      "titular": "¿Por qué falla el push a Artifact Registry?",
+      "resumen": "Un pipeline de CI sube una imagen a us-central1 sin la parte del repositorio y falla, aunque el repositorio existe y la cuenta es Writer.",
+      "claves": [
+        "web-repo exists",
+        "Artifact Registry Writer role",
+        "the push fails"
+      ],
+      "pregunta": "A CI pipeline pushes the image us-central1-docker.pkg.dev/my-project/web:v1 and the push fails. The Docker repository web-repo exists in us-central1, and the CI service account has the Artifact Registry Writer role. What is wrong?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "The pipeline must run docker pull for the image before it pushes it now."
+        },
+        {
+          "letra": "B",
+          "texto": "The image needs a second docker tag called latest before the push works."
+        },
+        {
+          "letra": "C",
+          "texto": "The service account needs the Reader role in addition to the Writer role."
+        },
+        {
+          "letra": "D",
+          "texto": "The path lacks the repository, so it must be .../my-project/web-repo/web:v1.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "La ruta de una imagen en Artifact Registry tiene cuatro partes: región, proyecto, repositorio e imagen con tag. A la ruta le falta web-repo, así que el push no sabe en qué repositorio guardar. Con .../my-project/web-repo/web:v1 funciona (D).",
+      "descartes": {
+        "A": "docker pull baja imágenes de un registro. No agrega la parte que falta en la ruta, que es el repositorio.",
+        "B": "Otro tag cambia el nombre de la versión, pero no agrega el repositorio que falta en la ruta de la imagen.",
+        "C": "Reader solo sirve para bajar imágenes. La cuenta ya puede subir con Writer, así que otro rol no corrige la ruta."
+      },
+      "referencias": [
+        "c01-ar-path",
+        "c01-det-push"
+      ],
+      "notas": "ESCENARIO: es entregar el acta sin decir en qué carpeta va. Pide que cuenten las partes de la ruta. DICCIONARIO: us-west1-docker.pkg.dev/my-project/my-image:v1 es una ruta inválida porque falta el repositorio. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/troubleshoot",
+      "evidencia": "https://docs.cloud.google.com/artifact-registry/docs/docker/troubleshoot"
+    },
+    {
+      "id": "m07-c1-q3",
+      "titular": "¿Qué rol das para solo subir imágenes?",
+      "resumen": "La cuenta de servicio de un pipeline de CI debe subir imágenes a un solo repositorio de Artifact Registry con el mínimo privilegio.",
+      "claves": [
+        "only push container images",
+        "single Artifact Registry repository",
+        "least privilege"
+      ],
+      "pregunta": "A CI pipeline service account must only push container images to a single Artifact Registry repository. Which grant follows the principle of least privilege?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Artifact Registry Writer, granted on that single repository.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Artifact Registry Administrator, granted on the whole project."
+        },
+        {
+          "letra": "C",
+          "texto": "Artifact Registry Reader, granted on that single repository."
+        },
+        {
+          "letra": "D",
+          "texto": "Artifact Registry Writer, granted on the whole Cloud project."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Writer permite leer y escribir artefactos, y concederlo en el repositorio limita el alcance a ese único repositorio. Es el permiso mínimo que necesita para subir imágenes (A).",
+      "descartes": {
+        "B": "Administrator crea y administra repositorios y artefactos, y en todo el proyecto es mucho más de lo que el trabajo necesita.",
+        "C": "Reader solo ve y baja artefactos. Con ese rol el push sería rechazado, así que no cumple la tarea.",
+        "D": "Writer en todo el proyecto deja subir a todos los repositorios. Es más alcance del que pide el trabajo."
+      },
+      "referencias": [
+        "c01-ar-roles",
+        "c01-ar-path"
+      ],
+      "notas": "ESCENARIO: el delegado entrega actas, no abre carpetas nuevas. DICCIONARIO: Writer es roles/artifactregistry.writer. Si algunas cuentas necesitan niveles distintos, concede los roles en cada repositorio. Documentación: https://docs.cloud.google.com/artifact-registry/docs/access-control",
+      "evidencia": "https://docs.cloud.google.com/artifact-registry/docs/access-control"
+    },
+    {
+      "id": "m07-c1-q4",
+      "titular": "¿Cómo arreglas exec format error en nodos Arm?",
+      "resumen": "Un equipo construye imágenes en laptops con otra arquitectura y los Pods en nodos Arm de GKE registran exec format error.",
+      "claves": [
+        "x86 laptops",
+        "Arm processors",
+        "exec format error"
+      ],
+      "pregunta": "A team builds container images on x86 laptops and deploys them to GKE nodes that use Arm processors. The Pods log exec format error. What is the best fix?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Run docker pull on the Arm nodes so they download the image once more."
+        },
+        {
+          "letra": "B",
+          "texto": "Push the same image again with docker push so the registry refreshes it."
+        },
+        {
+          "letra": "C",
+          "texto": "Build a multi-architecture image with docker buildx and push it again.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Publish another port with docker run -p so the program can start up."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El error aparece cuando la imagen no se construyó para la arquitectura del nodo. Una imagen multiarquitectura, hecha con docker buildx y --platform para amd64 y arm64, deja que GKE use la que corresponde (C).",
+      "descartes": {
+        "A": "docker pull baja otra vez la misma imagen, que sigue siendo para otra arquitectura. El error no cambia.",
+        "B": "Subir la misma imagen otra vez deja el mismo binario. El registro no cambia su arquitectura.",
+        "D": "Publicar otro puerto no cambia el binario. El programa ni siquiera llega a arrancar."
+      },
+      "referencias": [
+        "c01-multiarch-boots",
+        "c01-det-arch"
+      ],
+      "notas": "ESCENARIO: botas juveniles en un jugador adulto. DICCIONARIO: la documentación de GKE dice que el problema ocurre cuando la imagen no se construyó para Arm, y que se resuelve con una imagen compatible. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/arm-workloads",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/build-multi-arch-for-arm"
+    },
+    {
+      "id": "m07-c1-q5",
+      "titular": "¿Cómo evitas subir .git y .env a cada build?",
+      "resumen": "Cada construcción sube una carpeta .git y node_modules grandes, y un archivo .env local termina dentro de la imagen.",
+      "claves": [
+        "large .git folder",
+        "node_modules",
+        "local .env file"
+      ],
+      "pregunta": "Each docker build uploads a large .git folder and node_modules, and a local .env file ends up inside the image. What fixes both problems?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Run docker rmi on the old image before every new docker build."
+        },
+        {
+          "letra": "B",
+          "texto": "Add a .dockerignore file at the root of the whole build context.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Run docker stop on the container before every new docker build."
+        },
+        {
+          "letra": "D",
+          "texto": "Run docker push after every build so the registry cleans the files."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "El contexto de construcción es todo lo que el builder recibe. Un archivo .dockerignore en su raíz excluye .git, node_modules y .env antes de enviarlo, y así se arreglan la subida lenta y el archivo dentro de la imagen (B).",
+      "descartes": {
+        "A": "Borrar la imagen vieja no cambia lo que el contexto envía. .git y node_modules se siguen subiendo.",
+        "C": "Detener el contenedor no cambia lo que el build recibe. .env sigue entrando en la imagen con COPY.",
+        "D": "Un push solo sube la imagen terminada. El contexto ya se envió y .env ya está dentro."
+      },
+      "referencias": [
+        "c01-dockerignore",
+        "c01-lab-dockerfile"
+      ],
+      "notas": "ESCENARIO: la lista pegada a la bolsa del utilero. DICCIONARIO: .dockerignore excluye archivos del contexto y el cliente lo busca en la raíz del contexto. Documentación: https://docs.docker.com/build/concepts/context/",
+      "evidencia": "https://docs.docker.com/build/concepts/context/"
+    }
+  ]
+}

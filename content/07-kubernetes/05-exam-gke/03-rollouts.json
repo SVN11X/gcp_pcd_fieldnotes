@@ -1,0 +1,852 @@
+{
+  "titulo": "Rollouts y paradas",
+  "icono": "deployed_code_update",
+  "pasada": 1,
+  "meta": "actualizar sin cortar el servicio y proteger los Pods en cada parada",
+  "notas": "BLOQUE 3: cambiar de versión es cambiar al equipo mientras se juega. Verás cómo RollingUpdate crea y retira Pods, qué pasa cuando falla, los comandos para vigilar y deshacer, y cómo un PodDisruptionBudget protege los Pods cuando un nodo se drena o se actualiza. Cierra con canary y blue-green.",
+  "terminos": [
+    {
+      "termino": "Recreate",
+      "definicion": "Estrategia de un Deployment que borra todos los Pods viejos antes de crear los nuevos."
+    },
+    {
+      "termino": "RollingUpdate",
+      "definicion": "Estrategia por defecto de un Deployment: reemplaza los Pods poco a poco."
+    },
+    {
+      "termino": "maxSurge",
+      "definicion": "Cuántos Pods extra puede crear un rollout sobre el número de réplicas."
+    },
+    {
+      "termino": "maxUnavailable",
+      "definicion": "Cuántos Pods puede perder un rollout mientras cambia de versión."
+    },
+    {
+      "termino": "strategy",
+      "definicion": "Campo de un Deployment que dice cómo se reemplazan los Pods al actualizar."
+    },
+    {
+      "termino": "drain / drenar",
+      "definicion": "Sacar los Pods de un nodo de forma ordenada antes de repararlo o actualizarlo."
+    },
+    {
+      "termino": "PDB / PodDisruptionBudget",
+      "definicion": "Objeto que limita cuántos Pods de una app pueden caer a la vez en paradas voluntarias."
+    },
+    {
+      "termino": "surge upgrade",
+      "definicion": "Actualización de nodos que crea un nodo nuevo antes de retirar el viejo."
+    },
+    {
+      "termino": "canary",
+      "definicion": "Versión nueva probada con una parte pequeña de los usuarios."
+    },
+    {
+      "termino": "blue-green",
+      "definicion": "Dos entornos completos: el tráfico pasa del viejo al nuevo de golpe."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "antes_despues",
+      "id": "c05-rollout-strategies",
+      "subtema": "Dos estrategias",
+      "mas_alla": true,
+      "titular": "[[Recreate]] vacía la cancha y [[RollingUpdate]] cambia a los Pods de uno en uno",
+      "etiqueta_actual": "Recreate",
+      "etiqueta_propuesta": "RollingUpdate (por defecto)",
+      "criterios": [
+        {
+          "criterio": "Los Pods viejos",
+          "actual": "Se borran todos antes de crear los nuevos",
+          "propuesta": "Se reemplazan poco a poco",
+          "delta": "Sin hueco",
+          "delta_color": "verde",
+          "icono": "layers"
+        },
+        {
+          "criterio": "Mientras cambia",
+          "actual": "El servicio queda en cero",
+          "propuesta": "Siempre atienden algunos Pods",
+          "delta": "Sin cortes",
+          "delta_color": "azul",
+          "icono": "shield"
+        },
+        {
+          "criterio": "Ajustes de ritmo",
+          "actual": "Ninguno, borra todo y crea todo",
+          "propuesta": "Dos ajustes para el ritmo",
+          "delta": "Más control",
+          "delta_color": "amarillo",
+          "icono": "tune"
+        }
+      ],
+      "notas": "ESCENARIO: cambiar de versión es cambiar al equipo. Con Recreate el equipo entero sale en el entretiempo y el nuevo entra después: la cancha queda vacía y el servicio se corta. Con RollingUpdate, que es el valor por defecto, los jugadores se sustituyen de uno en uno y siempre hay alguien jugando. DICCIONARIO: estrategias de un Deployment: RollingUpdate es la predeterminada y Recreate mata todos los Pods antes de crear los nuevos (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Recreate no usa maxSurge ni maxUnavailable, y esto decide la pregunta del examen. Cloud Deploy tiene solo dos estrategias, estándar y canary (https://docs.cloud.google.com/deploy/docs/deployment-strategies)."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-rollout",
+      "subtema": "Cuántos Pods a la vez",
+      "mas_alla": true,
+      "titular": "Antes del clic: 3 réplicas pasan de v1 a v2, ¿cuántos Pods como máximo?",
+      "consigna": "Los valores por defecto permiten un 25 % extra",
+      "opciones": [
+        {
+          "texto": "4 Pods",
+          "correcta": true
+        },
+        {
+          "texto": "3 Pods",
+          "motivo": "El valor por defecto permite un Pod extra."
+        },
+        {
+          "texto": "6 Pods",
+          "motivo": "Solo se permite un 25 % extra."
+        }
+      ],
+      "explicacion": "El 25 % de 3 sube a 1 Pod extra: máximo 4.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Dato: los valores por defecto permiten un 25 por ciento extra, y ese cálculo se redondea hacia arriba. Es tener un jugador más en la banda, listo para entrar antes de que salga el otro. DICCIONARIO: valores por defecto de maxSurge y maxUnavailable: 25 por ciento. maxSurge se redondea hacia arriba, así que con 3 réplicas da 1. Con 3 réplicas siempre hay 3 Pods disponibles y como máximo 4 en total (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)."
+    },
+    {
+      "tipo": "rollout_en_vivo",
+      "id": "c05-rollout-surge",
+      "subtema": "Rollout en vivo",
+      "mas_alla": true,
+      "titular": "Un rollout crea un Pod nuevo, espera que esté listo y retira uno viejo",
+      "version_actual": "v1",
+      "version_nueva": "v2",
+      "replicas": 3,
+      "max_surge": 1,
+      "max_unavailable": 0,
+      "pasos": [
+        {
+          "texto": "Crea un v2 extra.",
+          "pods": [
+            "actual",
+            "actual",
+            "actual",
+            "creando"
+          ]
+        },
+        {
+          "texto": "Listo el v2, sale un v1.",
+          "pods": [
+            "actual",
+            "actual",
+            "terminando",
+            "nueva"
+          ]
+        },
+        {
+          "texto": "Otro v2 listo, sale otro v1.",
+          "pods": [
+            "actual",
+            "terminando",
+            "nueva",
+            "nueva"
+          ]
+        },
+        {
+          "texto": "Crea el tercer v2.",
+          "pods": [
+            "actual",
+            "nueva",
+            "nueva",
+            "creando"
+          ]
+        },
+        {
+          "texto": "Último v2 listo, sale el v1.",
+          "pods": [
+            "terminando",
+            "nueva",
+            "nueva",
+            "nueva"
+          ]
+        }
+      ],
+      "concepto_clave": "Solo los Pods listos cuentan como disponibles.",
+      "notas": "ESCENARIO: mira cómo cambia el equipo sin dejar la cancha vacía. Las dos insignias de arriba son las reglas: maxSurge 1 permite un Pod extra, maxUnavailable 0 no deja que falte ninguno. Un clic agrega la siguiente fila. Siempre hay al menos 3 Pods atendiendo y nunca más de 4 en total. En el fútbol real se sustituye al revés, mira la tercera animación. DICCIONARIO: maxSurge es el máximo de Pods sobre el número deseado, se redondea hacia arriba y su valor por defecto es 25 por ciento. maxUnavailable es el máximo de Pods no disponibles, se redondea hacia abajo y por defecto es 25 por ciento. Ninguno puede ser 0 si el otro es 0. Un Pod cuenta como disponible cuando está listo (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Con 3 réplicas y valores por defecto, maxSurge es 1 y maxUnavailable es 0."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-rounding",
+      "subtema": "Redondeo y límites",
+      "mas_alla": true,
+      "titular": "Cuatro reglas de redondeo y límites en [[maxSurge]] y [[maxUnavailable]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Sube",
+          "titulo": "maxSurge",
+          "detalle": "Redondea hacia arriba. 25 % de 3 da 1.",
+          "icono": "trending_up",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Baja",
+          "titulo": "maxUnavailable",
+          "detalle": "Redondea hacia abajo. 25 % de 3 da 0.",
+          "icono": "low_priority",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Límite",
+          "titulo": "Nunca los dos en 0",
+          "detalle": "El rollout no podría avanzar.",
+          "icono": "warning",
+          "color": "red"
+        },
+        {
+          "etiqueta": "4 réplicas",
+          "titulo": "Entre 3 y 5 Pods",
+          "detalle": "Un Pod extra y un Pod ausente.",
+          "icono": "layers",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Con 3 réplicas los valores por defecto ya dan 1 y 0."
+      },
+      "notas": "ESCENARIO: cuatro datos que se piden con números. Un clic por tarjeta. maxSurge sube al redondear y maxUnavailable baja, por eso con 3 réplicas dan 1 y 0. Los dos en cero no se permiten porque el rollout no podría avanzar. Con 4 réplicas dan 1 y 1, y la cantidad de Pods oscila entre 3 y 5. DICCIONARIO: reglas del Deployment (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/): maxSurge se calcula redondeando hacia arriba y maxUnavailable hacia abajo, el valor por defecto de ambos es 25 por ciento, y no pueden ser ambos 0. Con 4 réplicas, la cantidad de Pods queda entre 3 y 5."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-order",
+      "subtema": "Quién sale primero",
+      "mas_alla": true,
+      "titular": "Antes del clic: con maxSurge 0 y maxUnavailable 1, ¿qué pasa primero?",
+      "consigna": "No cabe ningún Pod extra",
+      "opciones": [
+        {
+          "texto": "Se crea uno nuevo y luego se apaga uno viejo",
+          "motivo": "Sin Pod extra no hay dónde crear primero."
+        },
+        {
+          "texto": "Se apaga uno viejo y luego se crea uno nuevo",
+          "correcta": true
+        },
+        {
+          "texto": "Se apagan los tres viejos a la vez",
+          "motivo": "Solo puede faltar un Pod a la vez."
+        }
+      ],
+      "explicacion": "Sin margen, sale un Pod y luego entra el nuevo.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Si no cabe ningún Pod extra, solo queda hacer sitio quitando uno. Es la regla del fútbol: el suplente entra después de que el jugador sustituido salió del campo. En Kubernetes con maxSurge 1 es al revés. DICCIONARIO: con maxSurge 0 el total no pasa de las réplicas, y con maxUnavailable 1 puede faltar un Pod: un Pod viejo sale antes de que exista el nuevo (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Ley 3 del fútbol de la IFAB: el suplente entra después de que el sustituido salió (https://www.theifab.com/laws/latest/the-players/)."
+    },
+    {
+      "tipo": "rollout_en_vivo",
+      "id": "c05-rollout-unavailable",
+      "subtema": "Sale antes de entrar",
+      "mas_alla": true,
+      "titular": "Sin margen extra, el Pod viejo sale antes de que entre el nuevo",
+      "version_actual": "v1",
+      "version_nueva": "v2",
+      "replicas": 3,
+      "max_surge": 0,
+      "max_unavailable": 1,
+      "pasos": [
+        {
+          "texto": "Sale primero un v1.",
+          "pods": [
+            "terminando",
+            "actual",
+            "actual"
+          ]
+        },
+        {
+          "texto": "Crea el primer v2.",
+          "pods": [
+            "creando",
+            "actual",
+            "actual"
+          ]
+        },
+        {
+          "texto": "Listo el v2, sale otro v1.",
+          "pods": [
+            "nueva",
+            "terminando",
+            "actual"
+          ]
+        },
+        {
+          "texto": "Crea el segundo v2.",
+          "pods": [
+            "nueva",
+            "creando",
+            "actual"
+          ]
+        },
+        {
+          "texto": "Listo el v2, sale el último.",
+          "pods": [
+            "nueva",
+            "nueva",
+            "terminando"
+          ]
+        }
+      ],
+      "concepto_clave": "Con 3 réplicas, una sola puede faltar a la vez.",
+      "notas": "ESCENARIO: es la sustitución del fútbol real. Con maxSurge 0 no cabe un cuarto Pod, y con maxUnavailable 1 puede faltar uno. Un clic por fila. El Pod viejo termina, recién entonces se crea el nuevo. Durante el cambio hay solo 2 Pods atendiendo. DICCIONARIO: con maxSurge 0 y maxUnavailable 1 y tres réplicas el total no pasa de 3 y hay al menos 2 disponibles (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Es la opción A de la pregunta del examen sobre rollouts. Ley 3 de la IFAB: https://www.theifab.com/laws/latest/the-players/."
+    },
+    {
+      "tipo": "rollout_en_vivo",
+      "id": "c05-rollout-fail",
+      "subtema": "Un rollout que falla",
+      "mas_alla": true,
+      "titular": "Si el Pod nuevo falla, el rollout se detiene y los viejos siguen",
+      "version_actual": "v1",
+      "version_nueva": "v2",
+      "replicas": 3,
+      "max_surge": 1,
+      "max_unavailable": 0,
+      "pasos": [
+        {
+          "texto": "Crea un Pod v2 extra.",
+          "pods": [
+            "actual",
+            "actual",
+            "actual",
+            "creando"
+          ]
+        },
+        {
+          "texto": "Falla su sonda de listo. Los tres v1 siguen.",
+          "pods": [
+            "actual",
+            "actual",
+            "actual",
+            "falla"
+          ]
+        }
+      ],
+      "concepto_clave": "No hay rollback automático: lo haces tú con rollout undo.",
+      "notas": "ESCENARIO: un suplente que no pasa la revisión del árbitro se queda en la banda y el equipo sigue jugando. Un clic por fila. El Pod v2 extra falla su sonda de listo. Kubernetes detiene el avance y los tres Pods v1 siguen atendiendo. Nadie deshace nada por ti. DICCIONARIO: un Pod nuevo que no queda listo detiene el rollout y deja de escalar el ReplicaSet nuevo. No hay rollback automático: el Deployment solo informa la condición ProgressDeadlineExceeded tras progressDeadlineSeconds, 600 s por defecto. kubectl rollout status sale con código distinto de cero cuando se pasa el plazo (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-rollout-yaml",
+      "subtema": "La estrategia en YAML",
+      "mas_alla": true,
+      "titular": "Dos números en [[strategy]] mantienen los Pods viejos hasta que el nuevo esté listo",
+      "archivo": "marcador-deployment.yaml",
+      "lineas": [
+        "spec:",
+        "  replicas: 3",
+        "  strategy:",
+        "    type: RollingUpdate",
+        "    rollingUpdate:",
+        "      maxSurge: 1",
+        "      maxUnavailable: 0"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Estrategia gradual",
+          "detalle": "Cambia los Pods de uno en uno."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "Un Pod nuevo extra",
+          "detalle": "Crea el nuevo antes de quitar uno viejo."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Ningún Pod falta",
+          "detalle": "Los viejos siguen hasta que el nuevo esté listo."
+        }
+      ],
+      "notas": "ESCENARIO: es lo que pide la pregunta de examen del Deployment con tres réplicas: al menos un Pod nuevo y los viejos intactos hasta que el nuevo esté sano. Un clic por bloque. Con 3 réplicas los valores por defecto ya dan estos números, pero escribirlos mantiene la garantía con cualquier cantidad de réplicas. DICCIONARIO: fragmento de https://kubernetes.io/docs/concepts/workloads/controllers/deployment/ con maxUnavailable 0. Con 4 réplicas los valores por defecto permitirían 1 Pod ausente, por eso conviene escribirlos. Recreate no admite estos campos."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c05-rollout-commands",
+      "subtema": "Comandos de rollout",
+      "mas_alla": true,
+      "titular": "Cuatro comandos actualizan, vigilan, revisan y deshacen un rollout",
+      "nota_salida": "Salida resumida de la documentación oficial",
+      "pasos": [
+        {
+          "comando": [
+            "kubectl set image deployment/nginx-deployment \\",
+            "    nginx=nginx:1.16.1"
+          ],
+          "titulo": "Cambiar la imagen",
+          "detalle": "Cambia la plantilla y empieza el rollout."
+        },
+        {
+          "comando": "kubectl rollout status deployment/nginx-deployment",
+          "salida": [
+            "Waiting for rollout to finish: 2 out of 3 new replicas have been updated...",
+            "deployment \"nginx-deployment\" successfully rolled out"
+          ],
+          "titulo": "Mirar el avance",
+          "detalle": "Espera hasta que todo esté listo."
+        },
+        {
+          "comando": "kubectl rollout history deployment/nginx-deployment",
+          "titulo": "Ver las revisiones",
+          "detalle": "Una revisión por cada cambio de plantilla."
+        },
+        {
+          "comando": "kubectl rollout undo deployment/nginx-deployment",
+          "titulo": "Volver atrás",
+          "detalle": "Regresa a la revisión anterior."
+        }
+      ],
+      "notas": "ESCENARIO: es el tablero del entrenador. Un clic por comando. Cambias la imagen, miras el avance, revisas las revisiones y, si el cambio salió mal, vuelves atrás. Una revisión nueva nace solo cuando cambia la plantilla del Pod, no cuando solo escalas. DICCIONARIO: comandos de https://kubernetes.io/docs/concepts/workloads/controllers/deployment/. Una revisión nueva se crea solo si cambia .spec.template. Se guardan 10 ReplicaSets viejos por defecto y con revisionHistoryLimit 0 no se puede deshacer. La razón del cambio sale de la anotación kubernetes.io/change-cause, la bandera --record está obsoleta. kubectl rollout pause y resume agrupan varios cambios. Curso: los laboratorios no los usan."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-voluntary",
+      "subtema": "Tipos de parada",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Cuatro paradas posibles: dos fallan solas y dos las provoca alguien",
+      "tarjetas": [
+        {
+          "etiqueta": "Involuntaria",
+          "titulo": "Falla de hardware",
+          "detalle": "Se rompe la máquina del nodo.",
+          "icono": "error",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Involuntaria",
+          "titulo": "Caída del sistema",
+          "detalle": "El sistema del nodo se detiene.",
+          "icono": "warning",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Voluntaria",
+          "titulo": "Cambiar la plantilla",
+          "detalle": "Un Deployment reinicia sus Pods.",
+          "icono": "deployed_code_update",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Voluntaria",
+          "titulo": "Drenar un nodo",
+          "detalle": "Reparar o actualizar el nodo.",
+          "icono": "dns",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un PDB solo frena las paradas voluntarias."
+      },
+      "notas": "ESCENARIO: no todas las paradas son iguales. Las involuntarias son accidentes, como una máquina que se rompe. Las voluntarias las provoca alguien: cambiar la plantilla de un Deployment o drenar un nodo, que es sacar sus Pods de forma ordenada para repararlo. Un PDB solo frena las voluntarias. DICCIONARIO: involuntarias: falla de hardware del nodo y kernel panic. Voluntarias: actualizar la plantilla de un Deployment y drenar un nodo para reparar o actualizar (https://kubernetes.io/docs/concepts/workloads/pods/disruptions/). Las involuntarias no se pueden evitar con un PDB, pero sí cuentan contra el presupuesto."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-pdb-yaml",
+      "subtema": "El presupuesto en YAML",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un [[PodDisruptionBudget]] fija cuántos Pods deben seguir en pie",
+      "archivo": "marcador-pdb.yaml",
+      "lineas": [
+        "apiVersion: policy/v1",
+        "kind: PodDisruptionBudget",
+        "metadata:",
+        "  name: marcador-pdb",
+        "spec:",
+        "  minAvailable: 2",
+        "  selector:",
+        "    matchLabels:",
+        "      app: marcador"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Un objeto aparte",
+          "detalle": "Protege a otro grupo de Pods."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "Mínimo de Pods vivos",
+          "detalle": "Dos Pods deben seguir en pie en paradas voluntarias."
+        },
+        {
+          "desde": 7,
+          "hasta": 9,
+          "titulo": "A quién protege",
+          "detalle": "A los Pods con la etiqueta app: marcador."
+        }
+      ],
+      "notas": "ESCENARIO: es la regla de la liga: un partido no puede continuar con menos de siete jugadores. Un clic por bloque. El objeto elige los Pods por etiqueta y fija un mínimo. Google recomienda definir uno por cada aplicación. Se puede usar minAvailable o maxUnavailable, solo uno. DICCIONARIO: manifiesto de https://kubernetes.io/docs/tasks/run-application/configure-pdb/ con nombres del marcador. Los porcentajes se redondean hacia arriba, y se recomienda maxUnavailable porque responde solo a cambios de réplicas. Con cero desalojos permitidos el drenaje nunca termina. Google: es buena práctica definir un PDB por aplicación (https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke). Ley 3 de la IFAB: https://www.theifab.com/laws/latest/the-players/."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-pdb",
+      "subtema": "Perder como máximo 10 %",
+      "mas_alla": true,
+      "titular": "Antes del clic: perder como máximo 10 % de los Pods. ¿Qué minAvailable?",
+      "consigna": "Piensa en cuántos Pods quedan en pie",
+      "opciones": [
+        {
+          "texto": "minAvailable 10 %",
+          "motivo": "Permitiría perder el 90 % de los Pods."
+        },
+        {
+          "texto": "minAvailable 0 %",
+          "motivo": "Permitiría vaciar todos los Pods a la vez."
+        },
+        {
+          "texto": "minAvailable 90 %",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Perder 10 % máximo significa mantener minAvailable 90 %.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Si solo puedes perder un 10 por ciento, debe quedar el 90 por ciento en pie. La confusión es tentadora porque aparece el número 10. En el examen verás un enunciado parecido, lee con calma qué se mide. DICCIONARIO: ejemplo de la documentación para front ends sin estado: no reducir la capacidad más de un 10 por ciento se resuelve con minAvailable 90 por ciento (https://kubernetes.io/docs/tasks/run-application/configure-pdb/)."
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-pdb-myths",
+      "subtema": "Ideas sobre el PDB",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres ideas sobre el [[PDB]] y los rollouts, solo una se sostiene",
+      "frases": [
+        {
+          "frase": "El PDB marca el ritmo de un rollout.",
+          "veredicto": "mito",
+          "motivo": "Lo marcan maxSurge y maxUnavailable.",
+          "icono": "speed"
+        },
+        {
+          "frase": "Un drain respeta el PDB hasta una hora.",
+          "veredicto": "realidad",
+          "motivo": "Luego GKE desaloja el resto.",
+          "icono": "schedule"
+        },
+        {
+          "frase": "Borrar un Deployment respeta el PDB.",
+          "veredicto": "mito",
+          "motivo": "Borrar se salta el presupuesto.",
+          "icono": "delete"
+        }
+      ],
+      "notas": "ESCENARIO: antes del clic de cada frase, pide que digan mito o realidad. La primera es la más común: el ritmo de un rollout lo marcan maxSurge, maxUnavailable y las sondas, y el PDB cuida los desalojos. La segunda es la que sí vale: un drain espera al PDB hasta una hora. DICCIONARIO: kubernetes.io dice que los Deployments no están limitados por un PDB en las actualizaciones, y Google dice que el presupuesto se respeta en rollouts, actualizaciones de nodos y autoscaling (https://kubernetes.io/docs/concepts/workloads/pods/disruptions/ y https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke). La forma segura: maxSurge y maxUnavailable marcan el rollout y el PDB protege los desalojos. Borrar Pods o Deployments se salta el PDB. Las caídas involuntarias cuentan contra el presupuesto. En el drenaje de nodos, tras una hora se desalojan los Pods que queden (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-node-upgrade",
+      "subtema": "Actualizar un nodo",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un [[surge upgrade]] crea un nodo nuevo antes de drenar el viejo",
+      "nodos": [
+        {
+          "id": "gke",
+          "titulo": "GKE",
+          "detalle": "Dirige todo",
+          "icono": "autorenew"
+        },
+        {
+          "id": "nu",
+          "titulo": "Nodo nuevo",
+          "detalle": "Versión actualizada",
+          "icono": "dns"
+        },
+        {
+          "id": "vi",
+          "titulo": "Nodo viejo",
+          "detalle": "Se acordona y drena",
+          "icono": "storage"
+        },
+        {
+          "id": "pb",
+          "titulo": "PDB",
+          "detalle": "Mínimo de Pods",
+          "icono": "shield"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "gke",
+          "hasta": "nu",
+          "evento": "Crea el nodo nuevo",
+          "detalle": "Hasta estar listo."
+        },
+        {
+          "desde": "gke",
+          "hasta": "vi",
+          "evento": "Lo acordona",
+          "detalle": "Sin Pods nuevos."
+        },
+        {
+          "desde": "vi",
+          "hasta": "pb",
+          "evento": "Pide sacar Pods",
+          "detalle": "Consulta el mínimo."
+        },
+        {
+          "desde": "pb",
+          "hasta": "vi",
+          "evento": "Permite o espera",
+          "detalle": "Hasta una hora."
+        }
+      ],
+      "notas": "ESCENARIO: es abrir otra cancha, mover el partido y recién entonces cerrar la vieja. GKE crea un nodo nuevo y espera que esté listo. Luego acordona el viejo, que es marcarlo para que no reciba Pods nuevos, y lo drena respetando el PDB. Un clic por paso. Las actualizaciones llegan por canal, como viste en {lamina:c02-release-channels}. DICCIONARIO: en Standard, los nodos se actualizan en una ventana rodante: crear un nodo nuevo, esperar que esté listo, cordon y drain respetando el PDB y el plazo de gracia hasta una hora, tras la cual se desalojan los Pods (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies). El perfil Balanced por defecto usa maxSurge 1 y maxUnavailable 0, pero para nodos y no para Pods. En Autopilot actualiza hasta 20 nodos de un grupo a la vez y limita el plazo de gracia a 10 minutos (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot)."
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c05-node-order",
+      "subtema": "Ordena la actualización",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Ordena los cuatro pasos de la actualización de un nodo",
+      "consigna": "Antes del clic, ordénalos de memoria",
+      "pasos": [
+        {
+          "titulo": "Crear un nodo nuevo",
+          "icono": "add_circle"
+        },
+        {
+          "titulo": "Esperar que esté listo",
+          "icono": "hourglass_empty"
+        },
+        {
+          "titulo": "Acordonar el nodo viejo",
+          "icono": "lock"
+        },
+        {
+          "titulo": "Drenar sus Pods con el PDB",
+          "icono": "shield"
+        }
+      ],
+      "desorden": [
+        3,
+        1,
+        4,
+        2
+      ],
+      "notas": "ESCENARIO: es práctica de recuperación. Antes del clic, ordenen las tarjetas mezcladas de memoria. Cada clic pone un número. El orden es: crear el nodo nuevo, esperar que esté listo, acordonar el viejo y drenarlo con el PDB. DICCIONARIO: orden oficial de los surge upgrades de Standard: aprovisionar un nodo, esperar que esté listo, cordon y drain respetando el PDB (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies)."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-canary-labels",
+      "subtema": "Canary con etiquetas",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un canary con etiquetas: [[tres Pods]] estables y [[uno]] nuevo detrás de un Service",
+      "visual": {
+        "estructuras": {
+          "columnas": [
+            {
+              "titulo": "Deployment estable",
+              "complejidad": "3 réplicas",
+              "color": "blue",
+              "celdas": [
+                "Imagen v1",
+                "track: stable",
+                "app: marcador"
+              ],
+              "nota": "Atiende a cerca del 75 %.",
+              "icono": "deployed_code"
+            },
+            {
+              "titulo": "Deployment canary",
+              "complejidad": "1 réplica",
+              "color": "yellow",
+              "celdas": [
+                "Imagen v2",
+                "track: canary",
+                "app: marcador"
+              ],
+              "nota": "Prueba con cerca del 25 %.",
+              "icono": "science"
+            }
+          ]
+        }
+      },
+      "hallazgo": "un Service con app: marcador reparte entre los cuatro Pods.",
+      "notas": "ESCENARIO: es que uno de cuatro puestos venda la receta nueva: más o menos el 25 por ciento de los compradores la prueba. Dos Deployments comparten la etiqueta app y se distinguen por track. Un solo Service elige a los cuatro Pods. Para promover el canary, subes sus réplicas con kubectl scale. Repasa las estrategias del módulo 01: {lamina:01-foundations:c06-blue-green-vs-canary}. DICCIONARIO: tutorial oficial de canary con dos Deployments, stable con 3 réplicas y canary con 1, y un Service que elige solo app.kubernetes.io/name (https://kubernetes.io/docs/tutorials/stateless-application/canary-deployment/). Con esa proporción, aproximadamente el 25 por ciento del tráfico va al canary. Para un porcentaje exacto hace falta una malla o Gateway. Promover: kubectl scale deployment/rollout-demo-canary --replicas=2."
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c05-strategy-tree",
+      "subtema": "Elegir la estrategia",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Dos preguntas bastan para elegir entre [[blue-green]], malla y [[canary]]",
+      "arbol": {
+        "pregunta": "¿Cambias a todos a la vez y quieres volver rápido?",
+        "si": {
+          "respuesta": "Blue-green",
+          "detalle": "Todo el tráfico, de golpe.",
+          "icono": "swap_horiz"
+        },
+        "no": {
+          "pregunta": "¿Necesitas un porcentaje exacto de tráfico?",
+          "si": {
+            "respuesta": "Malla de servicios",
+            "detalle": "Reparte por peso exacto.",
+            "icono": "hub"
+          },
+          "no": {
+            "respuesta": "Canary con etiquetas",
+            "detalle": "Dos Deployments y un Service.",
+            "icono": "science"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es el árbol de decisión del entrenador. Un clic abre cada pregunta. Si cambias a todos a la vez y quieres volver rápido, es blue-green. Si necesitas un porcentaje exacto, hace falta una malla de servicios. Si basta con aproximar, un canary con dos Deployments. El módulo 01 ya definió las estrategias: {lamina:01-foundations:c06-release-strategies}. DICCIONARIO: blue-green cambia todo el tráfico de golpe y canary lo reparte (módulo 01). Istio usa reglas de enrutamiento que redirigen un porcentaje de tráfico (https://istio.io/latest/docs/tasks/traffic-management/traffic-shifting/). Cloud Service Mesh puede crear despliegues canary y blue-green (https://docs.cloud.google.com/service-mesh/docs/overview). La malla se enseña a fondo en su bloque."
+    }
+  ],
+  "quiz": [
+    {
+      "pasada": 2,
+      "titular": "¿Cómo mantienes los Pods viejos hasta que el nuevo esté sano?",
+      "resumen": "Al desplegar, 1 réplica nueva como mínimo y las anteriores hasta que sea sana.",
+      "claves": [
+        "at least 1 replica of the new version",
+        "maintain the previous replicas until the new replica is healthy"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "maxSurge 1 crea un Pod nuevo extra antes de quitar nada, y maxUnavailable 0 conserva los viejos hasta que el nuevo esté listo. Es una actualización gradual (B).",
+      "descartes": {
+        "A": "maxUnavailable 1 quita un Pod viejo antes de que exista el nuevo. Es lo contrario.",
+        "C": "Recreate no usa maxSurge y mata todos los Pods viejos primero.",
+        "D": "Recreate borra todos los Pods viejos antes de crear los nuevos."
+      },
+      "referencias": [
+        "c05-rollout-surge",
+        "c05-rollout-yaml"
+      ],
+      "notas": "ESCENARIO: es la pregunta 20 del banco, reescrita como pregunta propia porque su imagen no cabe en la lámina del quiz. El YAML original es un Deployment ecommerce-frontend-deployment con 3 réplicas, sin estrategia. Con 3 réplicas los valores por defecto ya dan 1 y 0, pero explicitarlos mantiene la garantía con cualquier número de réplicas. DICCIONARIO: maxSurge 1 y maxUnavailable 0 (https://kubernetes.io/docs/concepts/workloads/controllers/deployment/). Recreate: todos los Pods existentes se matan antes de crear los nuevos.",
+      "evidencia": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "id": "m07-c5-q20",
+      "pregunta": "Your application is deployed in a Google Kubernetes Engine (GKE) cluster. When a new version is released, your CI/CD tool updates spec.template.spec.containers[0].image of the Deployment. The Deployment ecommerce-frontend-deployment has replicas: 3 and no strategy defined. When the Deployment applies the change, you want to deploy at least 1 replica of the new version and maintain the previous replicas until the new replica is healthy. Which change should you make to the GKE Deployment object?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Set the Deployment strategy to RollingUpdate with maxSurge set to 0, maxUnavailable set to 1."
+        },
+        {
+          "letra": "B",
+          "texto": "Set the Deployment strategy to RollingUpdate with maxSurge set to 1, maxUnavailable set to 0."
+        },
+        {
+          "letra": "C",
+          "texto": "Set the Deployment strategy to Recreate with maxSurge set to 0, maxUnavailable set to 1."
+        },
+        {
+          "letra": "D",
+          "texto": "Set the Deployment strategy to Recreate with maxSurge set to 1, maxUnavailable set to 0."
+        }
+      ]
+    },
+    {
+      "numero": 146,
+      "pasada": 2,
+      "titular": "¿Cómo autoescalar con los menores cambios posibles?",
+      "resumen": "Hay que autoescalar un servicio sin estado y distribuido en GKE con los menores cambios posibles, porque sale en dos semanas.",
+      "claves": [
+        "autoscale your stateless and distributed service",
+        "minimizes changes"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Escalar la cantidad de Pods es trabajo de la HPA, y la CPU es una métrica que ya viene de serie. No exige exportar nada ni cambiar la app. Es el camino con menos cambios (C), siempre que los Pods declaren requests de CPU.",
+      "descartes": {
+        "A": "La VPA cambia el tamaño de cada Pod, no cuántos Pods hay. No sirve para autoescalar un servicio distribuido ante más usuarios.",
+        "B": "Suma dos cambios: la VPA, que no suma Pods, y una métrica propia que hay que exportar primero. Es lo contrario de mínimos cambios.",
+        "D": "La HPA es correcta, pero una métrica personalizada exige que la app la reporte, por ejemplo con Managed Service for Prometheus. La CPU ya existe."
+      },
+      "referencias": [
+        "c05-hpa-yaml",
+        "c05-metric-types"
+      ],
+      "notas": "ESCENARIO: la frase que decide es mínimos cambios. Pide que ordenen las opciones por trabajo. En el enunciado original, CPU load y cluster aparecen con errores de lectura de imagen, ya corregidos. DICCIONARIO: la HPA escala con métricas integradas de CPU y memoria (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler). Las métricas personalizadas piden exportarlas y se recomienda Managed Service for Prometheus (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/custom-and-external-metrics).",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+    },
+    {
+      "numero": 224,
+      "pasada": 2,
+      "titular": "¿Cómo minimizas el riesgo al desplegar una revisión en producción?",
+      "resumen": "Despliegas una revisión nueva en producción y el contenedor podría fallar. Minimiza el riesgo con buenas prácticas de Google.",
+      "claves": [
+        "minimize risk",
+        "Google-recommended best practices"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Google recomienda definir un PodDisruptionBudget para cada aplicación y hacer un rolling update. El presupuesto protege los desalojos que coincidan con el cambio, como drenajes o bajadas de escala, y el ritmo lo marcan maxSurge y las sondas (A).",
+      "descartes": {
+        "B": "Una política de bajada de la HPA con valor 0 solo cambia cómo se quitan Pods por menor carga. No protege contra un contenedor que no funciona.",
+        "C": "Un StatefulSet es el controlador para apps con estado y esta es sin estado. Convertir el Deployment no reduce el riesgo, solo añade complejidad.",
+        "D": "Mezcla un StatefulSet (controlador para apps con estado) innecesario con una política de la HPA que no protege el despliegue. Ninguna de las dos reduce el riesgo."
+      },
+      "referencias": [
+        "c05-pdb-yaml",
+        "c05-pdb-myths"
+      ],
+      "notas": "ESCENARIO: hay una discrepancia de documentación: kubernetes.io dice que los Deployments no están limitados por un PDB en los rolling updates, y Google dice que el presupuesto se respeta. No digas que el PDB marca el ritmo del rollout. Si algo sale mal, rollout undo. DICCIONARIO: Google: es buena práctica definir un PDB por aplicación, respetado en rollouts, actualizaciones de nodos y autoscaling (https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke). Kubernetes: https://kubernetes.io/docs/concepts/workloads/pods/disruptions/. La HPA con selectPolicy Disabled apaga la bajada.",
+      "evidencia": "https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke"
+    },
+    {
+      "numero": 198,
+      "pasada": 2,
+      "titular": "¿Qué escala un consumidor de Pub/Sub con ráfagas?",
+      "resumen": "Una app en GKE procesa mensajes de Pub/Sub con ráfagas de lotes. Cada Pod atiende un número fijo por minuto.",
+      "claves": [
+        "Pub/Sub messages",
+        "occasional large batches of messages"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "La cola vive fuera del clúster, así que la señal es una métrica externa, como los mensajes sin confirmar. La HPA suma Pods cuando la cola crece, antes de que suba la CPU, y procesa las ráfagas (C).",
+      "descartes": {
+        "A": "La VPA en modo Auto cambia el tamaño de los Pods y no suma Pods. No absorbe ráfagas de mensajes que llegan de golpe.",
+        "B": "El modo Recommendation no existe en la VPA. Off solo muestra recomendaciones y tampoco suma Pods para procesar la ráfaga.",
+        "D": "La CPU sube tarde, cuando la cola ya creció. Escalar por uso de recursos reacciona después de la ráfaga, no antes."
+      },
+      "referencias": [
+        "c05-hpa-pubsub",
+        "c05-metric-types"
+      ],
+      "notas": "ESCENARIO: la clave es que Pub/Sub no es parte del clúster. Pide que ubiquen dónde vive cada señal. Después, la VPA: ningún modo suma Pods. DICCIONARIO: una métrica externa viene de un servicio fuera del clúster (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/custom-and-external-metrics). Ejemplo con la cola de Pub/Sub: https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/autoscaling-metrics. Modos de la VPA: Auto, Initial, InPlaceOrRecreate y Off.",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/autoscaling-metrics"
+    },
+    {
+      "numero": 324,
+      "pasada": 2,
+      "titular": "¿Cómo aseguras capacidad del frontend antes de drenar nodos?",
+      "resumen": "Un frontend sin estado, en un clúster con actualización automática, necesita capacidad del 10 % de los Pods antes de drenar nodos.",
+      "claves": [
+        "automatically upgrade",
+        "serving capacity of 10% of the Pods"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Drenar un nodo es una parada voluntaria, y un PodDisruptionBudget limita cuántos Pods caen a la vez. Fijar minAvailable en 10 % hace que el drenaje respete esa capacidad antes de sacar Pods del nodo (C). Las otras opciones no frenan un desalojo.",
+      "descartes": {
+        "A": "La VPA solo cambia la CPU y la memoria de cada Pod. No limita cuántos Pods se desalojan durante el drenaje de un nodo.",
+        "B": "Más réplicas dan margen, pero no frenan el desalojo: el drenaje puede sacar varios Pods a la vez si no hay un presupuesto.",
+        "D": "maxReplicas es el techo de la HPA y no actúa durante un drenaje. Subirlo no protege la capacidad mientras se vacía el nodo."
+      },
+      "referencias": [
+        "c05-node-upgrade",
+        "c05-pdb-yaml"
+      ],
+      "notas": "ESCENARIO: ojo con el número: el enunciado dice capacidad de 10 %, que coincide con minAvailable 10 % tal como está escrito. En la lámina de predicción, perder como máximo 10 % pedía 90 %. Es el contraste a comentar. La respuesta del banco no cambia. DICCIONARIO: los surge upgrades drenan respetando el PDB hasta una hora (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-pool-upgrade-strategies). Un PDB limita los Pods caídos por paradas voluntarias (https://kubernetes.io/docs/concepts/workloads/pods/disruptions/). Con actualización automática, ver los canales: {lamina:c02-release-channels}.",
+      "evidencia": "https://kubernetes.io/docs/tasks/run-application/configure-pdb/"
+    }
+  ]
+}

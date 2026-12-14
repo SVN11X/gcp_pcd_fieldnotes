@@ -1,0 +1,979 @@
+{
+  "titulo": "Equipos y seguridad",
+  "icono": "groups",
+  "pasada": 1,
+  "meta": "dar a cada club su espacio, sus permisos y sus topes dentro de un solo clúster",
+  "notas": "BLOQUE 9: LigaBarrio crece y cada club quiere desplegar sus propias apps. En vez de un clúster por club, usas uno solo con un namespace por club, que viste en {lamina:c02-kube-contexts}. Aprendes quién puede hacer qué, cuánto puede gastar cada equipo, cómo habla un Pod con las APIs de Google sin llaves y qué cercas separan a los clubes. Primero lo esencial, después identidad, red y cadena de suministro. Este bloque va más allá del curso y es material de examen.",
+  "terminos": [
+    {
+      "termino": "RBAC",
+      "definicion": "Control de acceso por roles: reglas de Kubernetes sobre quién puede hacer qué."
+    },
+    {
+      "termino": "NetworkPolicy",
+      "definicion": "Regla que dice qué Pods pueden hablar con qué Pods, como una cerca."
+    },
+    {
+      "termino": "Workload Identity Federation for GKE",
+      "definicion": "Forma de que un Pod llame a las APIs de Google con una identidad propia, sin llaves."
+    },
+    {
+      "termino": "ResourceQuota",
+      "definicion": "Tope de recursos que puede usar en total un namespace."
+    },
+    {
+      "termino": "LimitRange",
+      "definicion": "Regla que fija valores por defecto y topes de recursos para cada contenedor de un namespace."
+    },
+    {
+      "termino": "inquilino / inquilinos",
+      "definicion": "Equipo o cliente que comparte el clúster con otros, en inglés tenant."
+    },
+    {
+      "termino": "roles básicos",
+      "definicion": "Roles amplios de IAM como Editor y Viewer, que valen en todo el proyecto."
+    },
+    {
+      "termino": "Role / ClusterRole",
+      "definicion": "Lista de permisos. Un Role vale en un namespace y un ClusterRole es una plantilla para todo el clúster."
+    },
+    {
+      "termino": "RoleBinding / ClusterRoleBinding",
+      "definicion": "Objeto que entrega un rol a personas o cuentas, en un namespace o en todo el clúster."
+    },
+    {
+      "termino": "KSA",
+      "definicion": "Cuenta de servicio de Kubernetes: la identidad de los Pods dentro del clúster."
+    },
+    {
+      "termino": "servidor de metadatos de GKE",
+      "definicion": "Programa de cada nodo que entrega credenciales a los Pods sin llaves."
+    },
+    {
+      "termino": "Security Token Service",
+      "definicion": "Servicio de Google que cambia un token de Kubernetes por uno de Google Cloud de corta vida."
+    },
+    {
+      "termino": "cifrado en la capa de aplicación",
+      "definicion": "Cifrado extra de los Secrets con una llave que guardas en Cloud KMS."
+    },
+    {
+      "termino": "Cloud KMS",
+      "definicion": "Servicio de Google Cloud que guarda y administra llaves de cifrado."
+    },
+    {
+      "termino": "Secret Manager",
+      "definicion": "Servicio de Google Cloud para guardar y rotar secretos."
+    },
+    {
+      "termino": "Calico",
+      "definicion": "Complemento de red que hace cumplir las NetworkPolicy en clústeres Standard."
+    },
+    {
+      "termino": "eBPF",
+      "definicion": "Tecnología del núcleo de Linux para manejar el tráfico de red muy rápido."
+    },
+    {
+      "termino": "Binary Authorization",
+      "definicion": "Control que solo deja desplegar imágenes con la firma que exige tu política."
+    },
+    {
+      "termino": "attestation / attestations",
+      "definicion": "Sello firmado que certifica que una imagen pasó una etapa previa."
+    },
+    {
+      "termino": "Cloud Audit Logs",
+      "definicion": "Registros de Google Cloud que anotan quién hizo qué, dónde y cuándo."
+    },
+    {
+      "termino": "Policy Controller",
+      "definicion": "Herramienta de políticas de GKE basada en Gatekeeper, antes llamada Anthos Policy Controller y obsoleta desde noviembre de 2026."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c05-origin-rbac",
+      "subtema": "De dónde vienen",
+      "mas_alla": true,
+      "titular": "[[RBAC]], NetworkPolicy y Workload Identity llegaron entre 2017 y 2019",
+      "fases": [
+        {
+          "fase": "RBAC",
+          "horizonte": "2017",
+          "color_hex": "#4285F4",
+          "icono": "manage_accounts",
+          "entregable": "Estable en la 1.8. Antes, cambiar permisos pedía reiniciar la API."
+        },
+        {
+          "fase": "NetworkPolicy",
+          "horizonte": "2017",
+          "color_hex": "#34A853",
+          "icono": "lan",
+          "entregable": "Estable en la 1.7: reglas sobre qué Pods hablan entre sí."
+        },
+        {
+          "fase": "Workload Identity",
+          "horizonte": "2019",
+          "color_hex": "#FBBC04",
+          "icono": "key",
+          "entregable": "Reemplaza las llaves guardadas. Desde 2024 es Federation for GKE."
+        },
+        {
+          "fase": "Dataplane V2",
+          "horizonte": "2020",
+          "color_hex": "#EA4335",
+          "icono": "router",
+          "entregable": "Red nueva de GKE, disponible para todos desde mayo de 2021."
+        }
+      ],
+      "notas": "ESCENARIO: antes de 2017, el control de acceso de Kubernetes se llamaba ABAC y cada cambio pedía entrar al nodo maestro y reiniciar la API. RBAC lo reemplazó con permisos que se cambian como cualquier otro objeto. Las cercas de red llegaron ese mismo año. En 2019 nació Workload Identity porque había dos malas formas de llamar a Google: guardar llaves como Secrets o usar la cuenta del nodo, que comparten todos los Pods. En 2024 se renombró a Workload Identity Federation for GKE. Clic en cada fase. DICCIONARIO: RBAC beta en Kubernetes 1.6 del 6 de abril de 2017 y estable en 1.8 del 28 de octubre de 2017, donde los usuarios empiezan sin permisos. ABAC pedía ssh y acceso a la raíz del nodo maestro y reiniciar el servidor de API. NetworkPolicy estable en 1.7, 30 de junio de 2017. Workload Identity en beta el 24 de junio de 2019, y el 21 de noviembre de 2024 Google cuenta que ese año la renombró Workload Identity Federation for GKE. No se confirmó el mes. GKE Dataplane V2: anuncio del 19 de agosto de 2020 y disponibilidad general el 10 de mayo de 2021 desde GKE 1.20.6-gke.700. Documentación: https://kubernetes.io/blog/2017/10/using-rbac-generally-available-18/ y https://kubernetes.io/blog/2017/06/kubernetes-1-7-security-hardening-stateful-application-extensibility-updates/ y https://cloud.google.com/blog/products/containers-kubernetes/introducing-workload-identity-better-authentication-for-your-gke-applications y https://cloud.google.com/blog/products/identity-security/make-iam-for-gke-easier-to-use-with-workload-identity-federation y https://cloud.google.com/blog/products/containers-kubernetes/bringing-ebpf-and-cilium-to-google-kubernetes-engine"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-iam-editor",
+      "titular": "Antes del clic: el delegado recibe Editor en el proyecto, ¿qué más cambia?",
+      "consigna": "El delegado de Águilas, y hasta dónde llega un rol de IAM",
+      "opciones": [
+        {
+          "texto": "Solo su namespace club-aguilas",
+          "motivo": "IAM no limita permisos a un namespace."
+        },
+        {
+          "texto": "Solo los Pods que él cree",
+          "motivo": "Un rol de proyecto ignora quién creó qué."
+        },
+        {
+          "texto": "Todos los clústeres del proyecto",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Un rol de IAM vale para todo el proyecto.",
+      "notas": "ESCENARIO: responde en voz alta. Es darle al delegado de un club el carnet de la federación: abre la puerta de todos los clubes del complejo, no solo el suyo. Para limitar a un equipo a su espacio, la lámina siguiente muestra la lista de personal de cada club, que es RBAC. Editor y Viewer son roles básicos y amplios. DICCIONARIO: un rol de IAM concede privilegios en todos los clústeres del proyecto y no puede limitar la creación a un namespace o a un clúster. IAM opera sobre todo a nivel de proyecto. Editor y Viewer son hoy los roles básicos heredados, o legacy basic roles, y los básicos actuales son Admin, Writer y Reader. En producción no se deben conceder roles básicos salvo que no haya alternativa. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/access-control y https://docs.cloud.google.com/iam/docs/roles-overview"
+    },
+    {
+      "tipo": "capas",
+      "id": "c05-multitenancy-map",
+      "subtema": "Un clúster para toda la liga",
+      "mas_alla": true,
+      "titular": "Un clúster compartido se protege por capas, con un namespace por club",
+      "capas": [
+        {
+          "titulo": "Namespace por club",
+          "icono": "apartment",
+          "detalle": "Cada club tiene su espacio."
+        },
+        {
+          "titulo": "Quién: RBAC",
+          "icono": "manage_accounts",
+          "detalle": "Qué puede hacer cada persona."
+        },
+        {
+          "titulo": "Cuánto: topes",
+          "icono": "data_usage",
+          "detalle": "ResourceQuota y LimitRange."
+        },
+        {
+          "titulo": "Quién habla: red",
+          "icono": "lan",
+          "detalle": "NetworkPolicy pone cercas."
+        },
+        {
+          "titulo": "Qué APIs de Google",
+          "icono": "key",
+          "detalle": "Workload Identity Federation."
+        }
+      ],
+      "notas": "ESCENARIO: es el complejo deportivo de LigaBarrio: un solo predio, una cancha por club, y cada capa es una regla que evita que un club moleste a otro. Primero el espacio de cada club. Luego quién puede hacer qué en él. Luego cuántas horas de cancha puede reservar. Luego las cercas entre canchas. Y al final, con qué carnet pide cosas a Google. Clic en cada capa. Un solo clúster cuesta y se administra menos que uno por club, pero Kubernetes no garantiza un aislamiento perfecto entre inquilinos. DICCIONARIO: un clúster multiinquilino lo comparten varios usuarios o cargas, los inquilinos o tenants. Ventajas: menos administración, menos fragmentación de recursos y no esperar la creación de un clúster para cada inquilino nuevo. Normalmente cada inquilino tiene un namespace, y los modelos de un clúster o un proyecto por inquilino son más difíciles de administrar. Los entornos van en clústeres separados y no en el nombre del namespace. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview y https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy y https://kubernetes.io/docs/concepts/security/multi-tenancy/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-iam-vs-rbac",
+      "subtema": "Dos sistemas de permisos",
+      "mas_alla": true,
+      "titular": "[[IAM]] vale en todo el proyecto y RBAC vale dentro de un namespace",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "IAM",
+              "color": "blue",
+              "icono": "badge",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Vale en todo el proyecto"
+                },
+                {
+                  "icono": "login",
+                  "texto": "Deja entrar al clúster"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "Los roles básicos valen en todo"
+                }
+              ],
+              "ejemplo": "El carnet de la federación"
+            },
+            {
+              "etiqueta": "RBAC",
+              "color": "green",
+              "icono": "manage_accounts",
+              "nodos": [
+                {
+                  "icono": "apartment",
+                  "texto": "Vale en un namespace"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "GKE lo revisa primero"
+                },
+                {
+                  "icono": "add_circle",
+                  "texto": "Solo suma permisos"
+                }
+              ],
+              "ejemplo": "La lista de personal de cada club"
+            }
+          ]
+        }
+      },
+      "hallazgo": "para limitar a un equipo a su namespace, usa RBAC y no IAM.",
+      "notas": "ESCENARIO: izquierda, el carnet de la federación, que abre las puertas de todo el complejo. Derecha, la lista de personal de cada club, válida solo en su cancha. Para tocar el clúster, la persona primero entra con un permiso de IAM llamado container.clusters.get, que lo trae el rol Kubernetes Engine Cluster Viewer y no autoriza nada dentro. Después RBAC dice qué puede hacer. Clic en cada panel. DICCIONARIO: IAM no es específico de Kubernetes y opera sobre todo a nivel de proyecto. RBAC permite crear y conceder roles para cualquier objeto o tipo de objeto dentro del clúster. Para autorizar una acción, GKE comprueba primero una política RBAC y, si no hay, los permisos de IAM. Por defecto los usuarios de Google Cloud no tienen RoleBindings. En casi todos los casos RBAC puede usarse en lugar de IAM. Conflicto entre páginas: una dice que basta con uno de los dos y otra que se necesitan ambos, así que se enseña que IAM deja entrar y RBAC o IAM autorizan la acción. Recuerdo de IAM: {lamina:01-foundations:c04-iam-roles}. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/role-based-access-control y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/iam"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-gke-iam-roles",
+      "subtema": "Roles de IAM en GKE",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "IAM trae tres roles de GKE: Kubernetes Engine Admin, Developer y Viewer",
+      "tarjetas": [
+        {
+          "etiqueta": "container.admin",
+          "titulo": "Kubernetes Engine Admin",
+          "detalle": "Administra clústeres y sus objetos Kubernetes.",
+          "icono": "admin_panel_settings",
+          "color": "red"
+        },
+        {
+          "etiqueta": "container.developer",
+          "titulo": "Kubernetes Engine Developer",
+          "detalle": "Accede a los objetos Kubernetes dentro de clústeres.",
+          "icono": "code",
+          "color": "green"
+        },
+        {
+          "etiqueta": "container.viewer",
+          "titulo": "Kubernetes Engine Viewer",
+          "detalle": "Solo lee los recursos de GKE.",
+          "icono": "visibility",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Estos roles de IAM valen en todo el proyecto, no en un namespace."
+      },
+      "notas": "ESCENARIO: son los tres carnets de la federación para el complejo de LigaBarrio. El Admin abre y administra todo el complejo, el Developer entra a las canchas a trabajar con los objetos de cada una y el Viewer mira desde la tribuna. Para limitar a un equipo a su cancha hace falta RBAC. Clic en cada tarjeta. DICCIONARIO: Kubernetes Engine Admin es roles/container.admin, Kubernetes Engine Developer es roles/container.developer y da acceso a los objetos de la API de Kubernetes dentro de los clústeres, y Kubernetes Engine Viewer es roles/container.viewer. Un rol de IAM concede privilegios en todos los clústeres del proyecto. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/iam y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/access-control"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-rbac-objects",
+      "subtema": "Los cuatro objetos de RBAC",
+      "mas_alla": true,
+      "titular": "[[RBAC]] usa cuatro objetos: dos listas de permisos y dos entregas",
+      "tarjetas": [
+        {
+          "etiqueta": "Permisos",
+          "titulo": "Role",
+          "detalle": "La lista de tareas permitidas en un namespace.",
+          "icono": "assignment_ind",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Plantilla",
+          "titulo": "ClusterRole",
+          "detalle": "La plantilla de la liga que cualquier club puede firmar.",
+          "icono": "description",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Entrega",
+          "titulo": "RoleBinding",
+          "detalle": "La firma que da un rol a personas, en un namespace.",
+          "icono": "handshake",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Todo",
+          "titulo": "ClusterRoleBinding",
+          "detalle": "La firma que da un rol en todo el clúster.",
+          "icono": "public",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Los permisos solo suman. No hay reglas de denegar y un binding no cambia su rol."
+      },
+      "notas": "ESCENARIO: el Role es la lista escrita de tareas, por ejemplo puede editar la alineación. El RoleBinding es la firma que la entrega a personas concretas. El ClusterRole es la plantilla estándar de la liga y un RoleBinding puede firmarla solo dentro de un club. Clic en cada tarjeta. Una vez creado un binding, no puedes cambiar el rol al que apunta: lo borras y creas otro. DICCIONARIO: cuatro tipos: Role, ClusterRole, RoleBinding y ClusterRoleBinding. Un Role siempre fija permisos dentro de un namespace, y un ClusterRole no pertenece a ningún namespace. Un binding lleva una lista de sujetos y una referencia al rol. Un RoleBinding puede apuntar a un ClusterRole y lo aplica al namespace del binding. Los permisos son puramente aditivos, no existen reglas de denegar. Los sujetos en GKE pueden ser un usuario de Google Cloud con su correo, una cuenta de servicio de Kubernetes, una cuenta de servicio de IAM o un grupo de Google. Documentación: https://kubernetes.io/docs/reference/access-authn-authz/rbac/ y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/role-based-access-control"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-rbac-default-roles",
+      "subtema": "Roles listos para usar",
+      "mas_alla": true,
+      "titular": "Kubernetes trae cuatro ClusterRole listos: cluster-admin, admin, edit y view",
+      "tarjetas": [
+        {
+          "etiqueta": "Todo",
+          "titulo": "cluster-admin",
+          "detalle": "Superusuario de todo el clúster.",
+          "icono": "admin_panel_settings",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Namespace",
+          "titulo": "admin",
+          "detalle": "Lee y escribe casi todo y crea roles. No cambia cuotas.",
+          "icono": "manage_accounts",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Escribe",
+          "titulo": "edit",
+          "detalle": "Lee y escribe objetos. No ve roles.",
+          "icono": "edit_note",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Solo lee",
+          "titulo": "view",
+          "detalle": "Solo lee casi todo. No ve Secrets.",
+          "icono": "visibility",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "A otro equipo se le da admin en su namespace con un RoleBinding."
+      },
+      "notas": "ESCENARIO: son las plantillas estándar de la liga. cluster-admin es el dueño del complejo. admin es el delegado del club en su cancha: arma su alineación, crea sus roles, pero no cambia el reparto de horas de la liga. edit juega pero no cambia el reglamento. view mira desde la tribuna y no abre los sobres de los Secrets. Clic en cada tarjeta. DICCIONARIO: cluster-admin permite cualquier acción sobre cualquier recurso. admin está pensado para concederse dentro de un namespace con un RoleBinding, permite leer y escribir casi todo, incluso crear roles y bindings, y no permite escribir en la cuota ni en el namespace. edit permite leer y escribir la mayoría de los objetos y no permite ver ni modificar roles ni bindings. view permite lectura y no permite ver Secrets. La guía de multiinquilino de GKE define al administrador de cada inquilino con el ClusterRole admin en un RoleBinding. Documentación: https://kubernetes.io/docs/reference/access-authn-authz/rbac/ y https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c05-rbac-commands",
+      "subtema": "Dar y comprobar un rol",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un RoleBinding da [[admin]] en un namespace y can-i comprueba el resultado",
+      "titulo": "Cloud Shell",
+      "nota_salida": "Respuestas yes y no como en la documentación oficial",
+      "pasos": [
+        {
+          "comando": [
+            "kubectl create rolebinding delegado-admin \\",
+            "    --clusterrole=admin \\",
+            "    --user=delegado@example.com \\",
+            "    --namespace=club-aguilas"
+          ],
+          "titulo": "Dar el rol",
+          "detalle": "El delegado es admin solo en club-aguilas."
+        },
+        {
+          "comando": [
+            "kubectl auth can-i create deployments \\",
+            "    --namespace club-aguilas \\",
+            "    --as delegado@example.com"
+          ],
+          "salida": [
+            "yes"
+          ],
+          "titulo": "En su namespace",
+          "detalle": "Puede crear Deployments."
+        },
+        {
+          "comando": [
+            "kubectl auth can-i create deployments \\",
+            "    --namespace club-leones \\",
+            "    --as delegado@example.com"
+          ],
+          "salida": [
+            "no"
+          ],
+          "titulo": "En otro namespace",
+          "detalle": "No puede tocar a otro club."
+        }
+      ],
+      "notas": "ESCENARIO: es firmar la lista de personal del club. Clic 1: el RoleBinding entrega la plantilla admin al delegado, pero solo en club-aguilas. Clic 2: can-i con --as simula al delegado y responde yes. Clic 3: en club-leones responde no. Sin la bandera --as, can-i habla de ti. Recuerda que el delegado también necesita container.clusters.get de IAM, por ejemplo con Kubernetes Engine Cluster Viewer, para llegar al clúster. El correo delegado@example.com es de ejemplo. DICCIONARIO: el comando de la guía de la pregunta del examen es kubectl create rolebinding NOMBRE --clusterrole=admin --user=USUARIO --namespace=NAMESPACE, y en GKE el usuario es el correo de su cuenta de Google. La documentación de autorización muestra kubectl auth can-i con yes y no como salidas. Con la bandera --as, GKE aplica la autorización de RBAC, y sin ella decide IAM. Los nombres de club son del caso de LigaBarrio. Documentación: https://kubernetes.io/docs/reference/access-authn-authz/authorization/ y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/role-based-access-control"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-quota",
+      "subtema": "Tope de recursos por club",
+      "mas_alla": true,
+      "titular": "Una [[ResourceQuota]] pone un tope a lo que un namespace puede usar",
+      "archivo": "cuota-club.yaml",
+      "lineas": [
+        "apiVersion: v1",
+        "kind: ResourceQuota",
+        "metadata:",
+        "  name: cuota-club",
+        "  namespace: club-aguilas",
+        "spec:",
+        "  hard:",
+        "    requests.cpu: \"1\"",
+        "    requests.memory: \"1Gi\"",
+        "    limits.cpu: \"2\"",
+        "    limits.memory: \"2Gi\""
+      ],
+      "focos": [
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Un tope por namespace",
+          "detalle": "Solo cuenta lo que corre en club-aguilas."
+        },
+        {
+          "desde": 8,
+          "hasta": 9,
+          "titulo": "Lo que piden los Pods",
+          "detalle": "Entre todos, hasta 1 CPU y 1 GiB pedidos."
+        },
+        {
+          "desde": 10,
+          "hasta": 11,
+          "titulo": "Lo que pueden llegar a usar",
+          "detalle": "Entre todos, hasta 2 CPU y 2 GiB."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Si se pasa",
+          "detalle": "El plano de control rechaza el pedido con un 403."
+        }
+      ],
+      "notas": "ESCENARIO: son las horas de cancha por semana de cada club. Cuando las gasta, las reservas se rechazan. Clic 1: la cuota es del namespace. Clic 2 y 3: los topes de lo pedido y de lo permitido. Clic 4: lo que pasa al pasarse, un 403 Forbidden. Para eso los Pods deben declarar sus requests y limits, o la cuota puede rechazarlos. No afecta a lo que ya estaba corriendo. Quité la línea de GPU del ejemplo oficial porque LigaBarrio no usa GPU. DICCIONARIO: una ResourceQuota limita el consumo agregado de recursos por namespace, y evita que un equipo use más de lo justo. Si crear un objeto la pasa, el plano de control lo rechaza con el código HTTP 403 Forbidden. Con cuotas de cpu o memory, los usuarios deben indicar requests o limits en cada Pod o el sistema puede rechazar su creación. Un Deployment se crea igual pero puede no conseguir todos sus Pods. Ni la contención ni los cambios de cuota afectan a lo ya creado. En clústeres con exceso de pedidos manda el primero que llega. Ejemplo adaptado de compute-resources de kubernetes.io. Documentación: https://kubernetes.io/docs/concepts/policy/resource-quotas/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-quota-no-requests",
+      "titular": "Antes del clic: con cuota de CPU, ¿qué pasa con un Pod sin requests?",
+      "consigna": "Piensa en un clúster Standard sin LimitRange",
+      "opciones": [
+        {
+          "texto": "Kubernetes puede rechazar el Pod",
+          "correcta": true
+        },
+        {
+          "texto": "El Pod entra con CPU sin tope",
+          "motivo": "Con cuota de CPU hay que declarar valores."
+        },
+        {
+          "texto": "Se aplican valores por defecto del clúster",
+          "motivo": "Sin LimitRange nadie rellena esos valores."
+        }
+      ],
+      "explicacion": "Con cuota de CPU, el Pod puede ser rechazado sin requests.",
+      "notas": "ESCENARIO: responde en voz alta. Es reservar la cancha sin decir cuántos minutos. Con horas limitadas, el encargado no puede anotar tu reserva y la rechaza. La lámina siguiente muestra el LimitRange, que anota un tiempo estándar por defecto a quien no dice nada. Piensa en un clúster Standard. En Autopilot los valores por defecto de requests los pone Autopilot, como en {lamina:c02-default-requests}. DICCIONARIO: con cuotas de cpu o memory, los usuarios deben indicar requests o limits al definir un Pod, o el sistema de cuotas puede rechazar su creación. Un LimitRange permite imponer valores por defecto a los Pods que no declaran recursos. No se confirmó si Autopilot aplica antes el LimitRange del namespace o sus propios valores por defecto. Documentación: https://kubernetes.io/docs/concepts/policy/resource-quotas/ y https://kubernetes.io/docs/concepts/policy/limit-range/"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-limitrange",
+      "subtema": "Valores por defecto",
+      "mas_alla": true,
+      "titular": "Un [[LimitRange]] pone valores por defecto a los contenedores que no piden nada",
+      "archivo": "limites-club.yaml",
+      "lineas": [
+        "apiVersion: v1",
+        "kind: LimitRange",
+        "metadata:",
+        "  name: limites-club",
+        "  namespace: club-aguilas",
+        "spec:",
+        "  limits:",
+        "  - default:",
+        "      memory: 512Mi",
+        "    defaultRequest:",
+        "      memory: 256Mi",
+        "    type: Container"
+      ],
+      "focos": [
+        {
+          "desde": 8,
+          "hasta": 9,
+          "titulo": "El tope por defecto",
+          "detalle": "Un contenedor sin tope recibe 512 MiB."
+        },
+        {
+          "desde": 10,
+          "hasta": 11,
+          "titulo": "Lo pedido por defecto",
+          "detalle": "Sin requests, recibe 256 MiB."
+        },
+        {
+          "desde": 12,
+          "hasta": 12,
+          "titulo": "A quién aplica",
+          "detalle": "A cada contenedor del namespace."
+        },
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Solo al crear",
+          "detalle": "No cambia los Pods que ya corren."
+        }
+      ],
+      "notas": "ESCENARIO: es el tiempo por defecto de la reserva: si no dices cuánto, te anotan 90 minutos, y ninguna reserva pasa de dos horas. Resuelve la predicción anterior: el LimitRange rellena los requests que faltan y la cuota ya puede contarlos. Clic 1 a 4. Los valores se aplican cuando el Pod se admite, no a los que ya corren. Con dos LimitRange en un namespace, no se sabe cuál valor por defecto se aplicará. DICCIONARIO: por defecto, los contenedores corren con recursos sin tope. Un LimitRange es una política que restringe límites y requests por tipo de objeto en un namespace. Puede fijar mínimos y máximos por Pod o contenedor, mínimos y máximos de almacenamiento por PVC, una razón entre request y límite, y valores por defecto que se inyectan a los contenedores. Las validaciones ocurren solo en la admisión del Pod. Con varios LimitRange no es determinista cuál valor por defecto se aplica. Un límite por defecto menor que un request enviado deja el Pod sin poder programarse. Ejemplo adaptado de memory-defaults de kubernetes.io. Recuerdo de requests: {lamina:c02-default-requests}. Documentación: https://kubernetes.io/docs/concepts/policy/limit-range/ y https://kubernetes.io/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-ksa-wif",
+      "subtema": "Un Pod llama a Google sin llaves",
+      "mas_alla": true,
+      "pasada": 2,
+      "disposicion": "fila",
+      "titular": "Un [[KSA]] cambia su token por uno de Google, sin llaves",
+      "nodos": [
+        {
+          "id": "pod",
+          "titulo": "Pod marcador",
+          "icono": "deployed_code"
+        },
+        {
+          "id": "meta",
+          "titulo": "Metadatos de GKE",
+          "icono": "dns"
+        },
+        {
+          "id": "sts",
+          "titulo": "Security Token Service",
+          "icono": "token"
+        },
+        {
+          "id": "api",
+          "titulo": "Cloud Storage",
+          "icono": "cloud"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "pod",
+          "hasta": "meta",
+          "evento": "Pide credenciales",
+          "detalle": "Código igual."
+        },
+        {
+          "desde": "meta",
+          "hasta": "sts",
+          "evento": "Envía su token",
+          "detalle": "Firmado."
+        },
+        {
+          "desde": "sts",
+          "hasta": "meta",
+          "evento": "Devuelve uno de Google",
+          "detalle": "Dura poco."
+        },
+        {
+          "desde": "pod",
+          "hasta": "api",
+          "evento": "Llama a la API",
+          "detalle": "Con el token."
+        }
+      ],
+      "notas": "ESCENARIO: es el marcador que, con su gafete de programa, pide en la mesa de la liga un vale de compra de una hora para el proveedor, en vez de llevar una fotocopia de la tarjeta de crédito de la liga, que sería una llave. El gafete es el KSA. Clic 1: el código pide credenciales como siempre. Clic 2: el servidor de metadatos de GKE, que vive en cada nodo, manda el token del KSA al servicio de tokens. Clic 3: vuelve un token federado de corta vida. Clic 4: el Pod llama a la API. En Autopilot está siempre activo. DICCIONARIO: Workload Identity Federation for GKE es la forma recomendada en casi todos los casos para que las cargas llamen a Google Cloud, sin llaves de cuenta de servicio. GKE crea el pool PROJECT_ID.svc.id.goog. El servidor de metadatos de GKE intercepta las peticiones de credenciales en cada nodo. El token del KSA es un JWT firmado por el servidor de API y el Security Token Service lo cambia por un token de acceso federado de corta vida. El código con las bibliotecas cliente funciona sin modificaciones. Habilitarlo no concede permisos adicionales de IAM. Las imágenes se descargan con la cuenta del grupo de nodos. Una llave de servicio solo vence cada 10 años salvo que la rotes: {lamina:01-foundations:c04-sa-key-risks}. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-wif-node-account",
+      "subtema": "La cuenta del nodo",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Sin Workload Identity, los Pods usan la cuenta de servicio del nodo",
+      "etiqueta_actual": "Sin la federación",
+      "etiqueta_propuesta": "Con la federación",
+      "criterios": [
+        {
+          "criterio": "La identidad",
+          "actual": "La del nodo, igual para todos los Pods",
+          "propuesta": "La del KSA de cada app",
+          "delta": "Más precisa",
+          "delta_color": "verde",
+          "icono": "badge"
+        },
+        {
+          "criterio": "Los permisos",
+          "actual": "Más amplios de lo que hace falta",
+          "propuesta": "Solo los que le concedes",
+          "delta": "Menos riesgo",
+          "delta_color": "azul",
+          "icono": "lock"
+        },
+        {
+          "criterio": "Las llaves",
+          "actual": "Tentación de guardar una llave",
+          "propuesta": "Ninguna llave en el Pod",
+          "delta": "Más segura",
+          "delta_color": "amarillo",
+          "icono": "vpn_key"
+        }
+      ],
+      "notas": "ESCENARIO: sin la federación es como si todos los jugadores entraran con el carnet del autobús que los trajo: el carnet del nodo abre lo mismo para cualquiera. Con la federación cada app lleva su propio gafete y solo abre lo que la liga le dio. Un clic por criterio. DICCIONARIO: sin Workload Identity Federation for GKE, los Pods usan la cuenta de servicio del nodo, la cuenta de servicio de las VM del grupo de nodos, que suele tener permisos más amplios. Con ella, cada KSA obtiene tokens de corta vida y los permisos se dan por cargas de trabajo. Las imágenes se siguen descargando con la cuenta del grupo de nodos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c05-wif-commands",
+      "subtema": "Armar la identidad",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Cuatro comandos dan al Pod su identidad y su permiso",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud container clusters update CLUSTER_NAME \\",
+            "    --location=LOCATION \\",
+            "    --workload-pool=PROJECT_ID.svc.id.goog"
+          ],
+          "titulo": "Solo en Standard",
+          "detalle": "Autopilot ya lo trae activo."
+        },
+        {
+          "comando": [
+            "kubectl create namespace club-aguilas && \\",
+            "    kubectl create serviceaccount marcador \\",
+            "    --namespace club-aguilas"
+          ],
+          "titulo": "El namespace y el KSA",
+          "detalle": "La identidad del marcador."
+        },
+        {
+          "comando": [
+            "MEMBER=principal://iam.googleapis.com/projects/\\",
+            "PROJECT_NUMBER/locations/global/workloadIdentityPools/\\",
+            "PROJECT_ID.svc.id.goog/subject/ns/club-aguilas/sa/marcador",
+            "gcloud storage buckets add-iam-policy-binding gs://BUCKET \\",
+            "    --role=roles/storage.objectViewer \\",
+            "    --member=\"$MEMBER\" --condition=None"
+          ],
+          "titulo": "El permiso",
+          "detalle": "Dar el rol de lectura al KSA."
+        },
+        {
+          "comando": "kubectl apply -f marcador-pod.yaml",
+          "titulo": "El Pod",
+          "detalle": "Con serviceAccountName: marcador."
+        }
+      ],
+      "notas": "ESCENARIO: es sacar el gafete y registrarlo. Clic 1, solo en Standard: el clúster recibe su pool de identidades. Clic 2: creas el espacio de la liga y el gafete del marcador. Clic 3: la liga autoriza ese gafete a leer un bucket. Clic 4: el Pod declara que usa ese KSA en su spec. En Standard faltan además los grupos de nodos con --workload-metadata=GKE_METADATA. En la documentación el principal va escrito dentro de --member y aquí lo separé en la variable MEMBER para que quepa. La forma antigua, con una anotación y roles/iam.workloadIdentityUser, es la alternativa que viste en {lamina:01-foundations:c04-workload-identity}. Los comandos de la documentación no llevan --location en update: aquí lo agregué por convención. DICCIONARIO: comandos de la guía de GKE con valores de LigaBarrio. La mejor práctica es usar identificadores de principal de IAM, y vincular un KSA con una cuenta de servicio de IAM es la alternativa para APIs con limitaciones, donde se necesitan la política de IAM y la anotación. Con Standard, los grupos de nodos usan --workload-metadata=GKE_METADATA, y con política de red hay que permitir la salida al servidor de metadatos. Si das acceso a un nombre de namespace que existe en dos clústeres, las cargas de ambos reciben ese acceso. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity"
+    },
+    {
+      "tipo": "capas",
+      "id": "c05-secrets-layers",
+      "subtema": "Proteger los secretos",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Los Secrets se protegen por capas y Google prefiere Secret Manager",
+      "capas": [
+        {
+          "titulo": "Secret de Kubernetes",
+          "icono": "lock",
+          "detalle": "Datos en base64, que no es un candado."
+        },
+        {
+          "titulo": "Cifrado de aplicación",
+          "icono": "encrypted",
+          "detalle": "Una llave de Cloud KMS cifra los Secrets del clúster."
+        },
+        {
+          "titulo": "Secret Manager",
+          "icono": "password",
+          "detalle": "La app lo lee por API y los cambios se rotan sin reiniciar."
+        }
+      ],
+      "notas": "ESCENARIO: los sobres sellados del capítulo 3 ahora van dentro de una caja fuerte cuya llave guarda el tesorero de la liga, que es Cloud KMS. Es una capa extra, pero Google recomienda leer los secretos por la API de Secret Manager siempre que se pueda. Clic en cada capa. Recuerda que base64 no es un candado, como viste en {lamina:c03-configmap-secret}. Secret Manager en Cloud Run: {lamina:05-cloud-run:c02-secret-manager-vault}. DICCIONARIO: el cifrado de secretos en la capa de aplicación añade una capa para los datos sensibles guardados en la base de estado del clúster, con una llave administrada en Cloud KMS. Con GKE 1.35 o posterior, si el almacén es Spanner cifra todos los objetos de la API, y con etcd cifra sobre todo los Secrets. Es un cifrado de sobre: una llave de datos cifra los Secrets y una llave de cifrado de llaves cifra la anterior, y Kubernetes no guarda la segunda. Google recomienda acceder a los secretos por programa con la API de Secret Manager. El complemento de Secret Manager envía los cambios a los volúmenes sin reiniciar el Pod, con un intervalo de 2 minutos por defecto, mínimo 60 segundos, desde GKE 1.32.2-gke.1059000. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/encrypting-secrets y https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/workload-identity-secrets y https://docs.cloud.google.com/secret-manager/docs/secret-manager-managed-csi-component"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-netpol",
+      "subtema": "Una cerca por defecto",
+      "mas_alla": true,
+      "titular": "Una [[NetworkPolicy]] que elige todos los Pods y no permite nada cierra la entrada",
+      "archivo": "negar-entrada.yaml",
+      "lineas": [
+        "apiVersion: networking.k8s.io/v1",
+        "kind: NetworkPolicy",
+        "metadata:",
+        "  name: default-deny-ingress",
+        "  namespace: club-aguilas",
+        "spec:",
+        "  podSelector: {}",
+        "  policyTypes:",
+        "  - Ingress",
+        "  # sin reglas ingress: no entra nadie"
+      ],
+      "focos": [
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "A quién elige",
+          "detalle": "Las llaves vacías eligen todos los Pods del namespace."
+        },
+        {
+          "desde": 8,
+          "hasta": 9,
+          "titulo": "Qué cierra",
+          "detalle": "La entrada de tráfico hacia esos Pods."
+        },
+        {
+          "desde": 10,
+          "hasta": 10,
+          "titulo": "Sin reglas",
+          "detalle": "Nadie entra hasta que otra política lo permita."
+        },
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Solo este namespace",
+          "detalle": "La cerca vale en club-aguilas."
+        }
+      ],
+      "notas": "ESCENARIO: sin políticas, los jugadores y las pelotas cruzan libremente entre canchas. Esta política cierra con una cerca toda la cancha de Águilas y no deja ninguna puerta abierta. Las demás políticas son puertas que se suman: no se contradicen, y para que pase una conexión deben permitirla la salida del origen y la entrada del destino. Clic 1 a 4. Ojo, la cerca solo existe si hay un plugin que la haga cumplir, como Dataplane V2 de {lamina:c03-service-types}. El tráfico desde y hacia el nodo donde corre un Pod siempre se permite. DICCIONARIO: por defecto un Pod no está aislado para la entrada y se permiten todas las conexiones entrantes. Una política que selecciona todos los Pods y no permite entrada los aísla. Las políticas son aditivas, no entran en conflicto, y la política de salida del origen y la de entrada del destino deben permitir la conexión. Actúan en capa 3 y 4 sobre Pods, namespaces y bloques de IP. Crear una NetworkPolicy sin un controlador que la implemente no tiene efecto. Por defecto, todos los Pods de un clúster de GKE se comunican libremente. El ejemplo es default-deny-ingress de kubernetes.io. Documentación: https://kubernetes.io/docs/concepts/services-networking/network-policies/ y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-netpol",
+      "titular": "Antes del clic: con la entrada negada, ¿el frontend llama al marcador?",
+      "consigna": "En club-aguilas, piensa a cuáles Pods elige la política",
+      "opciones": [
+        {
+          "texto": "Sí, el mismo namespace siempre habla",
+          "motivo": "La política elige todos los Pods del namespace."
+        },
+        {
+          "texto": "No, hasta que otra política lo permita",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, si ambos usan el mismo Service",
+          "motivo": "Un Service no salta una política de red."
+        }
+      ],
+      "explicacion": "La política cierra toda entrada hasta que otra regla la abra.",
+      "notas": "ESCENARIO: responde en voz alta. La cerca rodea toda la cancha, incluso a los de su propio club, y solo las puertas nuevas dejan pasar. Es la trampa típica: pensar que dentro del mismo namespace todo se abre solo. Para abrir una puerta se escribe otra NetworkPolicy que permita el tráfico del frontend al marcador. DICCIONARIO: la política default-deny-ingress tiene podSelector vacío, que selecciona todos los Pods del namespace, y garantiza que incluso Pods no seleccionados por otras políticas queden aislados para la entrada. Las políticas se suman. La política de ejemplo con permisos usa ipBlock, namespaceSelector y podSelector. Documentación: https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-dataplane-v2",
+      "subtema": "Quién hace cumplir la cerca",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Dataplane V2 hace cumplir la NetworkPolicy siempre y viene por defecto en Autopilot",
+      "etiqueta_actual": "Calico (Standard)",
+      "etiqueta_propuesta": "Dataplane V2",
+      "criterios": [
+        {
+          "criterio": "Tecnología",
+          "actual": "Calico",
+          "propuesta": "eBPF",
+          "delta": "Otro motor",
+          "delta_color": "azul",
+          "icono": "tune"
+        },
+        {
+          "criterio": "Cómo se activa",
+          "actual": "Dos comandos y se recrean los nodos",
+          "propuesta": "Al crear el clúster",
+          "delta": "Más simple",
+          "delta_color": "verde",
+          "icono": "settings_backup_restore"
+        },
+        {
+          "criterio": "Convivencia",
+          "actual": "No va con Dataplane V2",
+          "propuesta": "No va con Calico",
+          "delta": "Excluyentes",
+          "delta_color": "rojo",
+          "icono": "close"
+        }
+      ],
+      "notas": "ESCENARIO: es la cerca construida junto con el complejo, siempre ahí, frente a contratar a un contratista que hay que llamar y esperar. Dataplane V2 es el motor de red nuevo de GKE y trae las políticas siempre activas. Con el motor antiguo, en Standard, activas el complemento y la aplicación, y los nodos se recrean. Si activas Calico en un clúster con Dataplane V2, el comando falla. Clic en cada criterio. DICCIONARIO: GKE Dataplane V2 usa eBPF y Cilium, y el plano de datos anterior usa Calico. La NetworkPolicy siempre está activa con Dataplane V2, el registro de políticas es integrado y no usa kube-proxy. Es el plugin recomendado para todos los clústeres y es el predeterminado en Autopilot. Calico está solo en clústeres Standard. En Standard, Dataplane V2 solo se habilita al crear el clúster, aunque la migración en el sitio está en vista previa desde el 19 de noviembre de 2026. El camino antiguo pide NetworkPolicy=ENABLED en --update-addons y --enable-network-policy, y ocupa unos 128 MB y 300 milicores. En un clúster con Dataplane V2 esa petición falla con DatapathProvider=ADVANCED_DATAPATH. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/dataplane-v2 y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/dataplane-v2"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-binauthz",
+      "subtema": "Solo imágenes firmadas",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "[[Binary Authorization]] solo deja correr imágenes con las firmas que exiges",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Solo se inscribe al jugador con carnet de federado firmado por la liga",
+          "nodos": [
+            {
+              "texto": "Imagen",
+              "icono": "inventory_2",
+              "color": "blue",
+              "nota": "Pasa su etapa previa."
+            },
+            {
+              "texto": "Attestation",
+              "icono": "verified",
+              "color": "green",
+              "nota": "El sello de esa etapa."
+            },
+            {
+              "texto": "Binary Authorization",
+              "icono": "gavel",
+              "color": "yellow",
+              "nota": "Revisa al desplegar."
+            },
+            {
+              "texto": "GKE",
+              "icono": "hub",
+              "color": "red",
+              "nota": "Corre solo lo firmado."
+            }
+          ]
+        }
+      },
+      "hallazgo": "Binary Authorization revisa quién firmó la imagen antes de que corra.",
+      "notas": "ESCENARIO: es el carnet de federado firmado por la liga: sin esa firma de la etapa previa, el jugador no se inscribe en el partido. Clic en cada paso. Ya lo viste en {lamina:04-containers:c01-binary-auth}. En GKE solo revisa las imágenes de containers y ephemeralContainers, no las de init containers. Se activa en un clúster con la bandera --binauthz-evaluation-mode, que reemplaza a --enable-binauthz. DICCIONARIO: Binary Authorization aplica controles de seguridad al desplegar, para correr solo imágenes de confianza. Tiene los modos Enforce y Monitor, y funciona con Autopilot y Standard. Una attestation certifica que una imagen completó una etapa previa y se basa en la especificación Kritis, parte del proyecto Grafeas. Comando de la guía: gcloud container clusters update NAME --region REGION --binauthz-evaluation-mode=PROJECT_SINGLETON_POLICY_ENFORCE. La página de crear clúster usa gcloud beta con --location y la de habilitar usa --region, y la referencia de gcloud lista los valores en minúsculas. Fecha: las notas de la versión muestran GA el 16 de septiembre de 2019. Documentación: https://docs.cloud.google.com/binary-authorization/docs/overview y https://docs.cloud.google.com/binary-authorization/docs/setting-up y https://docs.cloud.google.com/binary-authorization/docs/enable-cluster"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-guardrails-myths",
+      "subtema": "Guardas que no son lo que parecen",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres ideas sobre seguridad en un clúster compartido, solo una se sostiene",
+      "frases": [
+        {
+          "frase": "Los registros de auditoría frenan lo malo.",
+          "veredicto": "mito",
+          "motivo": "Registran quién hizo qué, después.",
+          "icono": "history"
+        },
+        {
+          "frase": "Policy Controller y los taints reparten recursos.",
+          "veredicto": "mito",
+          "motivo": "Está obsoleto y los taints no imponen políticas.",
+          "icono": "policy"
+        },
+        {
+          "frase": "Sin plugin, la NetworkPolicy no se aplica.",
+          "veredicto": "realidad",
+          "motivo": "Sin quien la aplique, no hace nada.",
+          "icono": "lan"
+        }
+      ],
+      "notas": "ESCENARIO: antes del clic de cada frase, pide mito o realidad. Los registros son el acta de la liga: anotan quién cambió qué, después, y no frenan a nadie. Un taint es un cartel de reservado que cualquier equipo puede ignorar escribiendo su nombre. Policy Controller se llamaba Anthos Policy Controller. Clic en cada frase. DICCIONARIO: Cloud Audit Logs responde quién hizo qué, dónde y cuándo, y no se pueden desactivar los registros de actividad de administrador. Los taints y tolerations por sí solos no pueden imponer políticas de forma segura con inquilinos no confiables, y tampoco la anti-afinidad de Pods. Policy Controller se basa en Open Policy Agent Gatekeeper, está obsoleto desde el 12 de noviembre de 2026 y llega al fin del soporte el 31 de diciembre de 2027. Hoy las opciones son ValidatingAdmissionPolicy con CEL y el controlador de admisión PodSecurity. No se confirmó cuándo cambió su nombre desde Anthos Policy Controller. Recuerdo de taints: {lamina:c02-arm-spot}. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/audit-logging y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview y https://docs.cloud.google.com/kubernetes-engine/policy-controller/docs/overview y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 207,
+      "pasada": 2,
+      "titular": "¿Cómo dejas a otro equipo desplegar sin tocar tu app?",
+      "resumen": "Otro equipo va a integrarse con tu aplicación en GKE y debe poder desplegar la integración sin poder cambiar tu aplicación.",
+      "claves": [
+        "cannot make changes to your application",
+        "they can deploy the integration"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Un namespace nuevo en el mismo clúster y un RoleBinding con el rol admin de RBAC dan al otro equipo permisos de escritura solo en ese namespace (D). Un rol de IAM en el proyecto vale para todos los clústeres y no se limita a un namespace, y Viewer no permite desplegar.",
+      "descartes": {
+        "A": "Viewer solo permite lectura, así que el otro equipo no podría desplegar su integración.",
+        "B": "Editor en el proyecto alcanza todos los clústeres, incluida tu aplicación, y crear otro clúster cuesta más.",
+        "C": "IAM no limita permisos a un namespace: Editor en el proyecto da acceso a todo, incluida tu aplicación."
+      },
+      "referencias": [
+        "c05-iam-vs-rbac",
+        "c05-rbac-default-roles"
+      ],
+      "notas": "ESCENARIO: pide que digan qué dos cosas pide el enunciado: no tocar tu app y poder desplegar la suya. Es la lista de personal del club nuevo en su cancha, no el carnet de la federación. DICCIONARIO: el rol Admin de la opción D es el ClusterRole admin entregado con un RoleBinding en el namespace, como en kubectl create rolebinding ... --clusterrole=admin --namespace=.... Para llegar al clúster el equipo también necesita container.clusters.get, por ejemplo con Kubernetes Engine Cluster Viewer. Viewer y Editor son hoy roles básicos heredados. La explicación del banco solo repetía la opción D, aquí se reescribió. Documentación: https://kubernetes.io/docs/reference/access-authn-authz/rbac/ y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/role-based-access-control",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy"
+    },
+    {
+      "numero": 240,
+      "pasada": 2,
+      "titular": "¿Cómo separas a varios equipos en un solo clúster?",
+      "resumen": "Varios equipos usan el mismo namespace de un clúster grande de GKE y debes separarlos con seguridad y buen rendimiento al menor costo.",
+      "claves": [
+        "minimize cost",
+        "Google-recommended best practices"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Un namespace por equipo en el clúster existente, con cuotas, es el modelo recomendado: cada inquilino tiene su namespace y las cuotas evitan que uno use más de su parte (D). Es más barato y simple que un clúster por equipo. Los entornos se separan en clústeres, no por namespace.",
+      "descartes": {
+        "A": "Las cuotas viven por namespace y no por rol, así que con todos en un mismo namespace no se pueden separar.",
+        "B": "Google separa los entornos en clústeres y no tiene el nombre del entorno en el namespace, y así no se separa a los equipos.",
+        "C": "Un clúster por equipo cuesta más y es más difícil de administrar que un namespace por equipo."
+      },
+      "referencias": [
+        "c05-multitenancy-map",
+        "c05-quota"
+      ],
+      "notas": "ESCENARIO: pide que subrayen las dos restricciones: mínimo costo y buenas prácticas de Google. DICCIONARIO: el texto del banco decía team con un apóstrofo roto y se corrigió. La guía de multiinquilino dice que cada inquilino suele tener su namespace y que los modelos de un clúster o un proyecto por inquilino son más difíciles de administrar. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview y https://docs.cloud.google.com/kubernetes-engine/docs/best-practices/enterprise-multitenancy",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview"
+    },
+    {
+      "numero": 113,
+      "pasada": 2,
+      "titular": "¿Qué dos políticas reparten recursos entre equipos?",
+      "resumen": "Diseñas una política para repartir recursos entre equipos en un clúster de GKE y debes asegurar que todas las aplicaciones tengan lo necesario.",
+      "claves": [
+        "different teams",
+        "access the resources needed to run"
+      ],
+      "respuesta": [
+        "B",
+        "C"
+      ],
+      "explicacion": "Un namespace por equipo con ResourceQuota reparte el total del clúster (B) y un LimitRange pone valores por defecto a los contenedores que no declaran recursos, así la cuota puede contarlos (C). Pedir a cada equipo que lo escriba no es política, un KSA no reparte recursos y Policy Controller está obsoleto.",
+      "descartes": {
+        "A": "Es buena práctica, pero nada lo exige: depende de cada equipo y no es una política del clúster.",
+        "D": "Un KSA da una identidad a la aplicación y no reparte recursos entre equipos.",
+        "E": "Policy Controller, antes llamado Anthos Policy Controller, está obsoleto desde noviembre de 2026 y los taints solos no imponen una política segura."
+      },
+      "referencias": [
+        "c05-quota",
+        "c05-limitrange"
+      ],
+      "notas": "ESCENARIO: pide que digan que son dos respuestas. Una reparte el total por equipo y la otra rellena lo que falta. DICCIONARIO: la opción E del banco habla de Anthos Policy Controller, hoy llamado Policy Controller y obsoleto desde el 12 de noviembre de 2026. Con una cuota de cpu o memory, los Pods sin requests pueden ser rechazados, y un LimitRange los rellena. Documentación: https://kubernetes.io/docs/concepts/policy/resource-quotas/ y https://kubernetes.io/docs/concepts/policy/limit-range/ y https://docs.cloud.google.com/kubernetes-engine/policy-controller/docs/overview",
+      "evidencia": "https://kubernetes.io/docs/concepts/policy/limit-range/"
+    },
+    {
+      "numero": 97,
+      "pasada": 2,
+      "titular": "¿Cómo aíslas a cada cliente de un blog en un clúster?",
+      "resumen": "Un proveedor de SaaS despliega software de blogs para clientes en un clúster de GKE y cada cliente solo debe acceder a su blog.",
+      "claves": [
+        "secure multi-tenant platform",
+        "can't affect the workloads of other customers"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un namespace por inquilino y NetworkPolicy aíslan a cada cliente: GKE propone un modelo de inquilino por namespace, y sin política todos los Pods se hablan libremente (B). Cifrar Secrets, auditar después o verificar imágenes no aísla el tráfico entre clientes.",
+      "descartes": {
+        "A": "El cifrado de Secrets protege los datos del estado del clúster, pero no aísla a un inquilino de otro.",
+        "C": "Los registros de auditoría detectan después y no previenen nada, y no impiden que un cliente afecte a otro.",
+        "D": "Binary Authorization verifica que las imágenes sean de confianza, pero no aísla el tráfico entre clientes."
+      },
+      "referencias": [
+        "c05-multitenancy-map",
+        "c05-netpol"
+      ],
+      "notas": "ESCENARIO: pide que digan qué debe impedirse: que un cliente vea o afecte a otro. Es una cerca por cliente. DICCIONARIO: la red necesita Dataplane V2, por defecto en Autopilot, o Calico en Standard, o las políticas no se aplican. Una respuesta completa hoy también sumaría RBAC y cuotas, que no están entre las opciones. La opción A hoy se llama cifrado de secretos en la capa de aplicación. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/multitenancy-overview",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/network-policy"
+    }
+  ]
+}

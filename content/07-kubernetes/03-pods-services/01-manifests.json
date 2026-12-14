@@ -1,0 +1,248 @@
+{
+  "titulo": "Del clúster a los manifiestos",
+  "icono": "description",
+  "pasada": 1,
+  "meta": "leer y escribir un manifiesto antes de crear objetos",
+  "notas": "BLOQUE 1: ya tienes un clúster y sabes pedir cosas con comandos sueltos. Ahora aprendes a escribirlas en un archivo, que es como se trabaja de verdad. Primero preparas el laboratorio, luego lees un Pod escrito en un manifiesto casilla por casilla y cierras con la diferencia entre crear y aplicar.",
+  "terminos": [
+    {
+      "termino": "YAML",
+      "definicion": "Formato de texto que organiza la configuración con sangrías en vez de llaves."
+    },
+    {
+      "termino": "nginx",
+      "definicion": "Servidor web de código abierto que también puede pasar peticiones a otra aplicación."
+    },
+    {
+      "termino": "status",
+      "definicion": "Casilla donde Kubernetes anota el estado real del objeto. Tú no la escribes."
+    },
+    {
+      "termino": "limit / limits",
+      "definicion": "Techo de CPU o memoria que un contenedor no puede pasar."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c03-recall",
+      "subtema": "Lo que ya viste",
+      "titular": "Repaso rápido: [[lo que ya sabes]] de objetos y de pedir en archivo",
+      "preguntas": [
+        {
+          "pregunta": "¿Quién mantiene las copias de un Pod?",
+          "respuesta": "Un ReplicaSet. Lámina {lamina:c02-reconcile-loop}.",
+          "icono": "content_copy",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Qué da una dirección fija a los Pods?",
+          "respuesta": "Un Service. Lámina {lamina:c02-objects-recall}.",
+          "icono": "lan",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Qué estilo de pedir deja un archivo?",
+          "respuesta": "El declarativo. Lámina {lamina:c02-imperative-declarative}.",
+          "icono": "description",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué son port y targetPort?",
+          "respuesta": "La puerta de afuera y la de adentro. Lámina {lamina:c02-pred-port}.",
+          "icono": "swap_horiz",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: el capítulo 2 prometió que el capítulo 3 escribiría el archivo declarativo. Aquí empieza. Antes recuerdas cuatro ideas que usarás sin explicarlas de nuevo: el ReplicaSet que repone Pods, el Service que da una dirección fija, el estilo declarativo y la pareja port y targetPort. Cada respuesta apunta a su lámina por si alguien necesita verla otra vez. DICCIONARIO: ReplicaSet mantiene un conjunto estable de Pods réplica. Service expone una app que corre en uno o más Pods. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/ y https://kubernetes.io/docs/concepts/services-networking/service/"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab-setup",
+      "subtema": "Preparar el laboratorio",
+      "titular": "Cuatro comandos preparan el clúster y lanzan un [[nginx]] de prueba",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud container clusters create-auto io \\",
+            "    --location=us-central1"
+          ],
+          "titulo": "Crear el clúster io",
+          "detalle": "Autopilot, como en el capítulo 2. Tarda unos minutos."
+        },
+        {
+          "comando": [
+            "gcloud storage cp -r gs://spls/gsp021/* . && \\",
+            "    cd orchestrate-with-kubernetes/kubernetes"
+          ],
+          "titulo": "Copiar los archivos",
+          "detalle": "Trae los archivos YAML del laboratorio."
+        },
+        {
+          "comando": "kubectl create deployment nginx --image=nginx:1.30",
+          "titulo": "Crear un Deployment",
+          "detalle": "Lanza un nginx de prueba."
+        },
+        {
+          "comando": [
+            "kubectl expose deployment nginx \\",
+            "    --port 80 --type LoadBalancer"
+          ],
+          "titulo": "Exponerlo",
+          "detalle": "Pide una IP pública con un Service."
+        }
+      ],
+      "notas": "ESCENARIO: es el calentamiento antes del partido. Creas el clúster io, bajas los archivos que usará el laboratorio y haces una prueba rápida con el nginx para confirmar que todo responde. Clic 1: el clúster Autopilot, regional como siempre. Clic 2: los archivos del laboratorio. Clic 3: un Deployment de prueba. Clic 4: un Service LoadBalancer que ya conoces de la lámina {lamina:c02-lab-expose}. DICCIONARIO: versión del curso, una sola línea: el laboratorio usa gcloud config set compute/zone y clusters create io con --zone, o sea un clúster Standard zonal, y nginx:1.27.0. Hoy la documentación recomienda create-auto con --location y un tag de nginx vigente. create-auto ya guarda el acceso en el kubeconfig. Si Cloud Shell se reconecta, ejecuta gcloud container clusters get-credentials io --location=us-central1. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/deploy-app-cluster y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-manifest-form",
+      "subtema": "Qué es un manifiesto",
+      "titular": "Un [[manifiesto]] es una ficha de inscripción con cuatro casillas fijas",
+      "tarjetas": [
+        {
+          "etiqueta": "Casilla 1",
+          "titulo": "apiVersion",
+          "detalle": "Versión del formulario.",
+          "icono": "label",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Casilla 2",
+          "titulo": "kind",
+          "detalle": "Tipo de ficha: Pod, Service o Deployment.",
+          "icono": "category",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Casilla 3",
+          "titulo": "metadata",
+          "detalle": "El nombre y las etiquetas del objeto.",
+          "icono": "badge",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Casilla 4",
+          "titulo": "spec",
+          "detalle": "Lo que pides que exista.",
+          "icono": "checklist",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Tú escribes spec. Kubernetes escribe status con lo que ocurre de verdad."
+      },
+      "notas": "ESCENARIO: piensa en la ficha de inscripción de un jugador en la liga. Tiene cuatro casillas que siempre están: la versión del formulario, el tipo de ficha, el nombre con sus pegatinas y lo que pides. Un Pod, un Service y un Deployment son fichas de tipos distintos pero con las mismas cuatro casillas. La liga, o sea Kubernetes, escribe aparte el estado real en una quinta zona que se llama status. DICCIONARIO: los objetos de Kubernetes son entidades persistentes. El spec es su estado deseado y el status describe el estado actual, que escribe y actualiza el sistema. Por convención los manifiestos son YAML. apiVersion dice qué versión de la API usas, kind qué objeto quieres, metadata lo que lo identifica con nombre, UID y espacio de nombres opcional, y spec el estado que deseas. El formato del spec cambia en cada tipo de objeto. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-manifest-anatomy",
+      "subtema": "Un Pod en un manifiesto",
+      "titular": "Un [[YAML]] de Pod se lee casilla por casilla",
+      "archivo": "pods/fortune-app.yaml",
+      "lineas": [
+        "apiVersion: v1",
+        "kind: Pod",
+        "metadata:",
+        "  name: fortune-app",
+        "  labels:",
+        "    app: fortune-app",
+        "spec:",
+        "  containers:",
+        "    - name: fortune-app",
+        "      image: \"us-central1-docker.pkg.dev/qwiklabs-resources/\\",
+        "        spl-lab-apps/fortune-app:1.0.0\"",
+        "      resources:",
+        "        limits:",
+        "          cpu: 0.2",
+        "          memory: \"20Mi\""
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Versión y tipo",
+          "detalle": "Un Pod usa la versión v1."
+        },
+        {
+          "desde": 3,
+          "hasta": 6,
+          "titulo": "Nombre y etiqueta",
+          "detalle": "Se llama fortune-app y lleva app: fortune-app."
+        },
+        {
+          "desde": 7,
+          "hasta": 11,
+          "titulo": "Lo que pides",
+          "detalle": "Un contenedor con su imagen."
+        },
+        {
+          "desde": 12,
+          "hasta": 15,
+          "titulo": "Topes de recursos",
+          "detalle": "Hasta 0,2 CPU y 20 Mi de memoria."
+        }
+      ],
+      "notas": "ESCENARIO: es la primera ficha que llenas del laboratorio. Clic 1: las dos primeras líneas dicen que es un Pod de la versión v1. Clic 2: metadata le da nombre y una pegatina, la etiqueta app con valor fortune-app, que usarás en el bloque de etiquetas. Clic 3: el spec pide un contenedor con su imagen. Clic 4: los topes de recursos. Autopilot los trata de una forma especial, la verás en una lámina de profundización. DICCIONARIO: archivo real del laboratorio GSP021, leído del bucket público del laboratorio, que coincide con el texto del curso. Aquí se omiten las líneas del puerto 8080, y la imagen se parte en dos líneas con una barra al final, que YAML une como un solo texto. El status no aparece porque lo escribe Kubernetes. Documentación: https://kubernetes.io/docs/concepts/workloads/pods/ y https://kubernetes.io/docs/concepts/overview/working-with-objects/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-status",
+      "titular": "Antes del clic: ¿quién escribe la casilla [[status]] de un Pod?",
+      "consigna": "Piensa en quién ve lo que ocurre de verdad",
+      "opciones": [
+        {
+          "texto": "Tú, al escribir el archivo",
+          "motivo": "Tú declaras spec, no lo que ocurre ahora."
+        },
+        {
+          "texto": "El plano de control, al aplicar tu archivo",
+          "motivo": "Solo aplica tu archivo, no lo que observa."
+        },
+        {
+          "texto": "Kubernetes, al observar el Pod",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Tú declaras spec y Kubernetes anota en status lo que observa.",
+      "notas": "ESCENARIO: haz que respondan en voz alta antes del clic. Es el parte médico del jugador: tú pides que juegue, pero el parte con su estado real lo escribe el cuerpo médico, no tú. DICCIONARIO: el status describe el estado actual del objeto y lo escribe y actualiza el sistema de Kubernetes y sus componentes. Por eso un manifiesto tuyo casi nunca trae status. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-create-apply",
+      "subtema": "Crear contra aplicar",
+      "titular": "Con [[apply -f]] kubectl detecta la operación y con create -f la eliges tú",
+      "etiqueta_actual": "kubectl create -f (el laboratorio)",
+      "etiqueta_propuesta": "kubectl apply -f (producción)",
+      "criterios": [
+        {
+          "criterio": "Quién elige la operación",
+          "actual": "Tú: crear o reemplazar",
+          "propuesta": "kubectl la detecta por objeto",
+          "delta": "Declarativo",
+          "delta_color": "azul",
+          "icono": "tune"
+        },
+        {
+          "criterio": "Cambios hechos a mano",
+          "actual": "Se pierden en el próximo reemplazo",
+          "propuesta": "kubectl diff los muestra antes",
+          "delta": "Más control",
+          "delta_color": "verde",
+          "icono": "difference"
+        },
+        {
+          "criterio": "Mezclar técnicas",
+          "actual": "Comportamiento indefinido",
+          "propuesta": "Una sola técnica por objeto",
+          "delta": "Evita sorpresas",
+          "delta_color": "amarillo",
+          "icono": "rule"
+        }
+      ],
+      "notas": "ESCENARIO: es la pizza contra la receta de la lámina {lamina:c02-imperative-declarative}, ahora con archivo. Con create -f tú dices qué operación hacer sobre el archivo, y es lo que usa el laboratorio porque es directo. Con apply -f dejas que kubectl compare tu archivo con lo que hay y decida si crear, cambiar o borrar. En producción usa apply y revisa antes con kubectl diff. Elige una técnica por objeto: si creas con create y luego cambias con apply, no sabes qué pasará. DICCIONARIO: la configuración imperativa de objetos recibe la operación, como create o replace, y al menos un archivo. En ella, los cambios hechos en vivo deben reflejarse en los archivos o se pierden en el siguiente reemplazo. En la declarativa, las operaciones de crear, actualizar y borrar se detectan por objeto. Un objeto debe gestionarse con una sola técnica. Versión del curso: el laboratorio usa kubectl create -f en todo. Documentación: https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/"
+    }
+  ]
+}

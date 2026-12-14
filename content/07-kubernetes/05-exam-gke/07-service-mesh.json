@@ -1,0 +1,1146 @@
+{
+  "titulo": "Malla de servicios",
+  "icono": "hub",
+  "pasada": 1,
+  "meta": "proteger y repartir el tráfico entre servicios sin cambiar el código",
+  "notas": "BLOQUE 7: LigaBarrio ya sale por un Gateway, y ahora sus tres servicios necesitan hablar entre sí con cifrado, reintentos y reparto de tráfico. Verás qué es una malla, sus nombres viejos y el actual, mTLS, las políticas, el reparto por peso, la resistencia, los chequeos de salud y la malla gestionada. Más allá del curso.",
+  "terminos": [
+    {
+      "termino": "malla de servicios",
+      "definicion": "Capa que maneja cifrado, reintentos y métricas entre servicios con un proxy junto a cada uno."
+    },
+    {
+      "termino": "IBM",
+      "definicion": "Empresa de tecnología que creó Istio junto con Google y Lyft."
+    },
+    {
+      "termino": "URL / URLs",
+      "definicion": "Dirección web de un recurso, como /marcador/info."
+    },
+    {
+      "termino": "ALLOW / DENY",
+      "definicion": "Acciones de una AuthorizationPolicy: permitir lo que coincide o negarlo."
+    },
+    {
+      "termino": "Istio",
+      "definicion": "Malla de servicios de código abierto creada por Google, IBM y Lyft."
+    },
+    {
+      "termino": "Envoy",
+      "definicion": "Proxy de código abierto de Lyft que hace de intérprete en la malla."
+    },
+    {
+      "termino": "sidecar / proxy sidecar",
+      "definicion": "Contenedor extra en el Pod que intercepta y cifra su tráfico."
+    },
+    {
+      "termino": "Cloud Service Mesh",
+      "definicion": "Malla de servicios gestionada de Google Cloud, nombre actual de Traffic Director y Anthos Service Mesh."
+    },
+    {
+      "termino": "Traffic Director",
+      "definicion": "Antiguo plano de control de tráfico de Google Cloud, hoy parte de Cloud Service Mesh."
+    },
+    {
+      "termino": "Anthos Service Mesh",
+      "definicion": "Antigua malla basada en Istio para GKE, hoy Cloud Service Mesh."
+    },
+    {
+      "termino": "flota / fleet",
+      "definicion": "Grupo de clústeres que se administra junto en Google Cloud."
+    },
+    {
+      "termino": "mTLS",
+      "definicion": "TLS mutuo: cliente y servidor se muestran certificados y cifran la conexión."
+    },
+    {
+      "termino": "PERMISSIVE",
+      "definicion": "Modo de mTLS que acepta texto plano y mTLS."
+    },
+    {
+      "termino": "STRICT",
+      "definicion": "Modo de mTLS que solo acepta conexiones con mTLS."
+    },
+    {
+      "termino": "PeerAuthentication",
+      "definicion": "Política de Istio que fija el modo de mTLS."
+    },
+    {
+      "termino": "AuthorizationPolicy",
+      "definicion": "Política de Istio que permite o niega peticiones según ruta, origen y otros datos."
+    },
+    {
+      "termino": "VirtualService",
+      "definicion": "Objeto de Istio con las reglas de a dónde va cada petición y con qué peso."
+    },
+    {
+      "termino": "DestinationRule",
+      "definicion": "Objeto de Istio que define los grupos de destino, o subsets, de un servicio."
+    },
+    {
+      "termino": "subset / subsets",
+      "definicion": "Versión de un servicio elegida por etiquetas, como version: v2."
+    },
+    {
+      "termino": "circuit breaker",
+      "definicion": "Corta las conexiones a un destino saturado para fallar rápido."
+    },
+    {
+      "termino": "ServiceEntry",
+      "definicion": "Objeto de Istio que suma un servicio externo a la malla."
+    },
+    {
+      "termino": "PII",
+      "definicion": "Datos personales que identifican a alguien."
+    },
+    {
+      "termino": "Cloud VPN",
+      "definicion": "Túnel cifrado entre una red local y Google Cloud."
+    },
+    {
+      "termino": "Memorystore",
+      "definicion": "Caché en memoria gestionada de Google Cloud."
+    },
+    {
+      "termino": "MTU",
+      "definicion": "Tamaño máximo de un paquete de red."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c05-mesh-why",
+      "subtema": "De dónde viene",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Istio nació en 2017 para que ningún servicio repita [[TLS]] y reintentos",
+      "año": 2017,
+      "nombre": "Matt Klein",
+      "rol": "Creador de Envoy",
+      "organizacion": "Lyft",
+      "problema": "Al dividir una app en microservicios, cada equipo repetía TLS, reintentos y métricas dentro de su código.",
+      "casos": [
+        "Mayo de 2017: Google, IBM y Lyft publican Istio 0.1 sobre Envoy.",
+        "Julio de 2018: Istio 1.0 queda listo para producción.",
+        "Julio de 2023: Istio se gradúa en la CNCF."
+      ],
+      "notas": "ESCENARIO: LigaBarrio ya tiene frontend, marcador y auth, y cada uno necesitaría cifrar, reintentar y medir por su cuenta. Es como si cada jugador tuviera que aprender todos los idiomas de la liga. La idea fue darle a cada uno un intérprete personal. Muestra el retrato y el problema, y cada clic abre una fecha. DICCIONARIO: Istio fue fundado por Google, IBM y Lyft en 2016. Su primera versión pública, la 0.1, salió el 24 de mayo de 2017 y se apoya en Envoy, el proxy que Lyft había usado en producción más de un año (https://istio.io/latest/news/releases/0.x/announcing-0.1/). La 1.0, lista para producción, llegó el 31 de julio de 2018 (https://istio.io/latest/news/releases/1.0.x/announcing-1.0/). Istio se graduó en la CNCF el 12 de julio de 2023 (https://istio.io/latest/blog/2023/istio-graduates-within-cncf/). Dentro de Google existe una idea parecida: BeyondProd describe una malla como un tejido compartido que conecta todos los microservicios (https://docs.cloud.google.com/docs/security/beyondprod). Matt Klein, creador de Envoy, dijo que Traffic Director hace más fácil llevar la malla y Envoy a producción (https://cloud.google.com/blog/products/networking/traffic-director-global-traffic-management-for-open-service-mesh)."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-code-changes",
+      "subtema": "Cambiar la app",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Antes del clic: ¿qué cambias en tu app para sumar una malla?",
+      "consigna": "Piensa en un intérprete por jugador",
+      "opciones": [
+        {
+          "texto": "Reescribir cada llamada de red",
+          "motivo": "El proxy intercepta el tráfico sin reescribir."
+        },
+        {
+          "texto": "Cambiar el lenguaje de la app",
+          "motivo": "La malla no depende del lenguaje."
+        },
+        {
+          "texto": "Nada, se suma un proxy a cada Pod",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El proxy se agrega junto al Pod y la app no cambia.",
+      "notas": "ESCENARIO: pide que respondan en voz alta. Cada jugador recibe un intérprete personal y habla solo con él, así que el jugador no aprende nada nuevo. En la malla, el intérprete es un proxy que se agrega junto a cada Pod. DICCIONARIO: Istio usa un proxy para interceptar todo el tráfico de red y da balanceo, autenticación y monitoreo con pocos cambios o ninguno en el código del servicio (https://istio.io/latest/docs/overview/what-is-istio/). Cloud Service Mesh permite gestionar, observar y proteger servicios sin cambiar el código de la aplicación (https://docs.cloud.google.com/service-mesh/docs/overview)."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-mesh-anatomy",
+      "subtema": "Las dos partes de la malla",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "El control de la [[malla]] reparte reglas y los proxies hablan entre sí",
+      "nodos": [
+        {
+          "id": "cm",
+          "titulo": "Control de la malla",
+          "detalle": "La agencia",
+          "icono": "hub"
+        },
+        {
+          "id": "fe",
+          "titulo": "frontend",
+          "detalle": "Pod con su proxy",
+          "icono": "deployed_code"
+        },
+        {
+          "id": "mc",
+          "titulo": "marcador",
+          "detalle": "Pod con su proxy",
+          "icono": "deployed_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "cm",
+          "hasta": "fe",
+          "evento": "Entrega reglas",
+          "detalle": "Credenciales y rutas."
+        },
+        {
+          "desde": "cm",
+          "hasta": "mc",
+          "evento": "Entrega reglas",
+          "detalle": "Las mismas reglas vigentes."
+        },
+        {
+          "desde": "fe",
+          "hasta": "mc",
+          "evento": "Llama al marcador",
+          "detalle": "Proxy habla con proxy."
+        }
+      ],
+      "notas": "ESCENARIO: la agencia de intérpretes de LigaBarrio. Un clic por paso. La agencia entrena a los intérpretes y les entrega las reglas vigentes, y el frontend habla con el marcador a través de sus dos intérpretes, que son los proxies. La agencia no escucha las conversaciones: solo reparte reglas y credenciales. Palabra que choca: este plano de control es el de la malla, no el del clúster de {lamina:c02-cluster-anatomy}. El sidecar es el contenedor extra de {lamina:c03-pod-shapes}. DICCIONARIO: una malla de servicios es una arquitectura con uno o más planos de control y un plano de datos. En Kubernetes el proxy se despliega con el patrón sidecar en los microservicios de la malla (https://docs.cloud.google.com/service-mesh/docs/overview). Con las APIs de Istio el plano de datos lo dan los proxies Envoy (https://docs.cloud.google.com/service-mesh/docs/overview). Cada Pod se suma a la malla cuando se etiqueta su namespace con istio-injection=enabled y se reinicia (https://docs.cloud.google.com/service-mesh/docs/onboarding/provision-control-plane)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-csm-names",
+      "subtema": "Los nombres de la malla",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "[[Cloud Service Mesh]] es hoy el nombre de dos productos anteriores",
+      "tarjetas": [
+        {
+          "etiqueta": "Antes",
+          "titulo": "Traffic Director",
+          "detalle": "Plano de control de tráfico, desde 2019.",
+          "icono": "history",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Antes",
+          "titulo": "Anthos Service Mesh",
+          "detalle": "La malla basada en Istio para GKE.",
+          "icono": "history",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Hoy",
+          "titulo": "Cloud Service Mesh",
+          "detalle": "Un solo producto gestionado desde 2024.",
+          "icono": "hub",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Aparte",
+          "titulo": "Istio abierto",
+          "detalle": "Lo instalas y lo operas tú.",
+          "icono": "build",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "en el examen, Traffic Director y Anthos Service Mesh son Cloud Service Mesh."
+      },
+      "notas": "ESCENARIO: es como un club que cambió de nombre tras fusionarse. Un clic por tarjeta. En los exámenes y en tus lecturas viejas verás Traffic Director y Anthos Service Mesh, y hoy ambos son Cloud Service Mesh. Istio abierto es otra cosa: lo instalas y operas tú. Esta lámina es tu traductor de nombres para el examen. DICCIONARIO: el 23 de mayo de 2024 las notas de la versión dicen que Anthos Service Mesh y Traffic Director convergieron en un solo producto, Cloud Service Mesh (https://docs.cloud.google.com/service-mesh/docs/release-notes). Traffic Director se anunció en 2019 como plano de control de tráfico totalmente gestionado (https://cloud.google.com/blog/products/networking/traffic-director-global-traffic-management-for-open-service-mesh). Quien usaba Anthos Service Mesh usa hoy las APIs de Istio, y quien usaba Traffic Director usa el plano de control gestionado con las APIs de Google Cloud. Para cargas de GKE se usan las APIs de Istio, para Compute Engine las APIs de enrutamiento de servicios de Google Cloud (https://docs.cloud.google.com/service-mesh/docs/overview). Istio en GKE fue un complemento anterior. Curso: los laboratorios no usan malla."
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c05-mesh-setup",
+      "subtema": "Meter proxies en un namespace",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Una [[flota]] y una etiqueta en el namespace meten proxies en los Pods",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud services enable mesh.googleapis.com \\",
+            "    --project=FLEET_PROJECT_ID"
+          ],
+          "titulo": "Activar la API",
+          "detalle": "Enciende el servicio de la malla."
+        },
+        {
+          "comando": [
+            "gcloud container fleet mesh enable \\",
+            "    --project FLEET_PROJECT_ID"
+          ],
+          "titulo": "Activar la flota",
+          "detalle": "La malla vive en una flota de clústeres."
+        },
+        {
+          "comando": [
+            "kubectl label namespace liga istio.io/rev- \\",
+            "    istio-injection=enabled --overwrite"
+          ],
+          "titulo": "Etiquetar el namespace",
+          "detalle": "Cada Pod nuevo recibe un proxy."
+        },
+        {
+          "comando": "kubectl get namespace -L istio-injection",
+          "titulo": "Comprobar la etiqueta",
+          "detalle": "Reinicia los Pods que ya existían."
+        }
+      ],
+      "notas": "ESCENARIO: la agencia contrata intérpretes para el namespace liga. Un clic por comando. Primero se activa la malla en la flota, y después una etiqueta le dice a GKE que inyecte un proxy en cada Pod nuevo. Los Pods que ya existían se reinician para recibirlo. DICCIONARIO: comandos de https://docs.cloud.google.com/service-mesh/docs/onboarding/provision-control-plane con el namespace liga. Antes hay que activar la API con gcloud services enable mesh.googleapis.com --project=FLEET_PROJECT_ID y registrar el clúster con gcloud container clusters update CLUSTER_NAME --location CLUSTER_LOCATION --fleet-project FLEET_PROJECT_ID. El plano gestionado se pide con gcloud container fleet mesh update --management automatic --memberships MEMBERSHIP_NAME. Los clústeres deben estar registrados en una flota. La etiqueta istio-injection=enabled inyecta, y los workloads que ya existían se reinician. Curso: no hay laboratorio de malla."
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-mtls",
+      "subtema": "Dos credenciales",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "[[mTLS]] pide credencial a los dos lados y el proxy lo hace por ti",
+      "etiqueta_actual": "TLS normal",
+      "etiqueta_propuesta": "mTLS",
+      "criterios": [
+        {
+          "criterio": "Quién muestra credencial",
+          "actual": "Solo el servidor",
+          "propuesta": "Cliente y servidor",
+          "delta": "Se verifican",
+          "delta_color": "verde",
+          "icono": "badge"
+        },
+        {
+          "criterio": "Qué logra",
+          "actual": "Cifra la conexión",
+          "propuesta": "Cifra e identifica a ambos",
+          "delta": "Más seguro",
+          "delta_color": "azul",
+          "icono": "lock"
+        },
+        {
+          "criterio": "Quién lo programa",
+          "actual": "Cada app, con su código",
+          "propuesta": "El proxy, sin tocar la app",
+          "delta": "Sin cambios",
+          "delta_color": "amarillo",
+          "icono": "tune"
+        }
+      ],
+      "notas": "ESCENARIO: antes de hablar, los dos intérpretes se muestran su credencial de la agencia con foto, y después pasan a un código privado. Con TLS normal solo el servidor muestra su credencial, como un sitio web con candado. Un clic por criterio. Es una verificación entre dos personas, distinta de la lista de acreditados de las puertas del estadio del capítulo 2. DICCIONARIO: mTLS es TLS donde cliente y servidor presentan certificados y verifican su identidad, y es cómo Cloud Service Mesh implementa autenticación y cifrado entre servicios. Cloud Service Mesh rota las claves y certificados sin interrumpir las comunicaciones e incluye una autoridad certificadora privada multirregional gestionada (https://docs.cloud.google.com/service-mesh/docs/security/security-overview). Por defecto tiene mTLS automático, pero los servicios aceptan mTLS y texto plano. Nota de Q131: una NetworkPolicy no cifra, TLS no está en su API (https://kubernetes.io/docs/concepts/services-networking/network-policies/)."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-mtls-modes",
+      "subtema": "PERMISSIVE y STRICT",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "[[PERMISSIVE]] deja pasar texto plano y [[STRICT]] exige mTLS",
+      "visual": {
+        "comparador": {
+          "conector": "→",
+          "paneles": [
+            {
+              "etiqueta": "PERMISSIVE: transición",
+              "color": "yellow",
+              "icono": "swap_horiz",
+              "nodos": [
+                {
+                  "icono": "warning",
+                  "texto": "Acepta texto plano y mTLS"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "Es el modo por defecto"
+                },
+                {
+                  "icono": "sync",
+                  "texto": "Sirve mientras migras"
+                }
+              ],
+              "ejemplo": "Aún entran jugadores sin intérprete"
+            },
+            {
+              "etiqueta": "STRICT: solo credencial",
+              "color": "green",
+              "icono": "encrypted",
+              "nodos": [
+                {
+                  "icono": "lock",
+                  "texto": "Solo acepta mTLS"
+                },
+                {
+                  "icono": "close",
+                  "texto": "Rechaza el texto plano"
+                },
+                {
+                  "icono": "error",
+                  "texto": "Un Pod sin proxy falla"
+                }
+              ],
+              "ejemplo": "Solo entra quien muestra credencial"
+            }
+          ]
+        }
+      },
+      "hallazgo": "se pasa de PERMISSIVE a STRICT cuando todos tienen proxy.",
+      "notas": "ESCENARIO: la agencia exige credencial poco a poco. Mientras dura la transición deja entrar a quien aún no tiene intérprete, que es PERMISSIVE. Cuando todos están listos, solo pasan los que tienen credencial: STRICT. Un clic por panel. Por eso un Pod sin proxy falla en cuanto activas STRICT. DICCIONARIO: PERMISSIVE acepta mTLS y texto plano, STRICT solo mTLS, y DISABLE lo apaga. Una política de toda la malla sin modo usa PERMISSIVE por defecto (https://istio.io/latest/docs/concepts/security/). Google recomienda migrar para que los servicios acepten solo mTLS (https://docs.cloud.google.com/service-mesh/docs/security/security-overview). Una política STRICT para toda la malla no lleva selector y va en el namespace raíz istio-system (https://docs.cloud.google.com/service-mesh/docs/tutorials/mtls). Q177 opción D: PERMISSIVE no hace fallar, acepta texto plano."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-strict",
+      "subtema": "STRICT y un Pod sin proxy",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Antes del clic: sin proxy y con STRICT, ¿qué pasa con la llamada?",
+      "consigna": "STRICT solo acepta credenciales",
+      "opciones": [
+        {
+          "texto": "La llamada falla",
+          "correcta": true
+        },
+        {
+          "texto": "Pasa en texto plano",
+          "motivo": "STRICT rechaza el texto plano."
+        },
+        {
+          "texto": "El proxy se inyecta solo",
+          "motivo": "El proxy entra al crear el Pod."
+        }
+      ],
+      "explicacion": "STRICT solo acepta mTLS, y el texto plano de un Pod sin proxy falla.",
+      "notas": "ESCENARIO: un Pod viejo de LigaBarrio, sin intérprete, llama al marcador cuando ya se exige credencial. Pide que respondan en voz alta. No entra: habla en texto plano y STRICT solo escucha a quien muestra credencial. DICCIONARIO: el tutorial de mTLS de Cloud Service Mesh muestra el error de una petición en texto plano desde una carga sin sidecar cuando se aplica una política STRICT (https://docs.cloud.google.com/service-mesh/docs/tutorials/mtls)."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-peer-yaml",
+      "subtema": "Una PeerAuthentication",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Una [[PeerAuthentication]] pone un namespace en modo [[STRICT]]",
+      "archivo": "liga-estricto.yaml",
+      "lineas": [
+        "apiVersion: security.istio.io/v1",
+        "kind: PeerAuthentication",
+        "metadata:",
+        "  name: \"liga-estricto\"",
+        "  namespace: \"liga\"",
+        "spec:",
+        "  mtls:",
+        "    mode: STRICT"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "La política",
+          "detalle": "Dice cómo se autentican entre sí los Pods."
+        },
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "A quién aplica",
+          "detalle": "A todo el namespace liga."
+        },
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "El modo",
+          "detalle": "STRICT exige mTLS."
+        }
+      ],
+      "notas": "ESCENARIO: es la orden de la agencia para el namespace liga. Un clic por bloque. DICCIONARIO: manifiesto de https://istio.io/latest/docs/concepts/security/ con los nombres de LigaBarrio, con apiVersion security.istio.io/v1. El tutorial de Google usa v1beta1 (https://docs.cloud.google.com/service-mesh/docs/tutorials/mtls). Para toda la malla se crea en el namespace istio-system sin selector. Comprueba con kubectl get peerauthentication --all-namespaces."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-authz-vs-netpol",
+      "subtema": "Quién mira qué",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "La [[NetworkPolicy]] mira IP y puerto, y la [[AuthorizationPolicy]] mira la URL",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "NetworkPolicy: capas 3 y 4",
+              "color": "yellow",
+              "icono": "shield",
+              "nodos": [
+                {
+                  "icono": "lan",
+                  "texto": "Ve quién llama y el puerto"
+                },
+                {
+                  "icono": "visibility_off",
+                  "texto": "No lee la URL"
+                },
+                {
+                  "icono": "help",
+                  "texto": "No sabe de TLS"
+                }
+              ],
+              "ejemplo": "El guardia de la puerta"
+            },
+            {
+              "etiqueta": "AuthorizationPolicy: capa 7",
+              "color": "green",
+              "icono": "policy",
+              "nodos": [
+                {
+                  "icono": "route",
+                  "texto": "Lee la ruta de la petición"
+                },
+                {
+                  "icono": "dns",
+                  "texto": "Corre en el proxy del servidor"
+                },
+                {
+                  "icono": "gavel",
+                  "texto": "Si niega: RBAC: access denied"
+                }
+              ],
+              "ejemplo": "La tarjeta de reglas del intérprete"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si fallan unas rutas y otras pasan, mira la AuthorizationPolicy.",
+      "notas": "ESCENARIO: el cartero del estadio y el intérprete. La NetworkPolicy es el guardia de la puerta que mira quién llama y por qué línea, pero no lee la carta. La AuthorizationPolicy es la tarjeta de reglas del intérprete: solo el tesorero puede pedir /pagos. Un clic por panel. Repasa la NetworkPolicy en {lamina:c05-netpol}. Q177: si fallan algunas URLs y otras pasan, el culpable es quien lee rutas. DICCIONARIO: la AuthorizationPolicy aplica el control de acceso en el proxy Envoy del lado del servidor, con acciones ALLOW, DENY y CUSTOM, y se evalúan en el orden CUSTOM, DENY y ALLOW. Sin políticas, Istio permite todas las peticiones. Una denegación muestra RBAC: access denied (https://istio.io/latest/docs/concepts/security/ y https://istio.io/latest/docs/tasks/security/authorization/authz-http/). Las NetworkPolicy controlan el tráfico por IP y puerto, capas 3 y 4, y TLS está fuera de su API (https://kubernetes.io/docs/concepts/services-networking/network-policies/)."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-authz-yaml",
+      "subtema": "Una AuthorizationPolicy",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Una [[AuthorizationPolicy]] permite solo ciertas rutas del marcador",
+      "archivo": "solo-marcador.yaml",
+      "lineas": [
+        "apiVersion: security.istio.io/v1",
+        "kind: AuthorizationPolicy",
+        "metadata:",
+        "  name: solo-marcador",
+        "  namespace: liga",
+        "spec:",
+        "  selector:",
+        "    matchLabels:",
+        "      app: marcador",
+        "  action: ALLOW",
+        "  rules:",
+        "  - to:",
+        "    - operation:",
+        "        paths: [\"/marcador/*\", \"*/info\"]"
+      ],
+      "focos": [
+        {
+          "desde": 7,
+          "hasta": 9,
+          "titulo": "A quién protege",
+          "detalle": "A los Pods con app: marcador."
+        },
+        {
+          "desde": 10,
+          "hasta": 10,
+          "titulo": "La acción",
+          "detalle": "ALLOW permite lo que coincide y niega el resto."
+        },
+        {
+          "desde": 11,
+          "hasta": 14,
+          "titulo": "Las rutas",
+          "detalle": "Solo esas URLs pueden llamar."
+        }
+      ],
+      "notas": "ESCENARIO: la tarjeta de reglas del intérprete del marcador. Un clic por bloque. Con una política ALLOW lo que no coincide se niega. DICCIONARIO: manifiesto de https://istio.io/latest/docs/concepts/security/ con los nombres de LigaBarrio. paths es la lista de rutas de la petición HTTP (https://istio.io/latest/docs/reference/config/security/authorization-policy/). Con una política ALLOW el resto se deniega, y las cargas sin ninguna política permiten todas las peticiones. Orden de evaluación: CUSTOM, DENY y ALLOW."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-mesh-traffic-pieces",
+      "subtema": "Reparto en la malla",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Dos objetos de [[Istio]] reparten el tráfico: un VirtualService y una DestinationRule",
+      "tarjetas": [
+        {
+          "etiqueta": "Reparto",
+          "titulo": "VirtualService",
+          "detalle": "Dice a dónde va cada petición y con qué peso.",
+          "icono": "alt_route",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Grupos",
+          "titulo": "DestinationRule",
+          "detalle": "Define subsets por etiqueta, como version: v2.",
+          "icono": "label",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Futuro",
+          "titulo": "Gateway API",
+          "detalle": "Istio la apoya y quiere hacerla la API por defecto.",
+          "icono": "route",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "la malla reparte por porcentaje sin cambiar el número de Pods."
+      },
+      "notas": "ESCENARIO: la agencia reparte sobres. El VirtualService es la lista de a quién va cada petición y con qué porcentaje. La DestinationRule define los grupos de destino, o subsets, por etiqueta, como version v2. Es el canary de {lamina:c05-canary-labels} con porcentaje exacto. Repasa canary y blue-green en {lamina:01-foundations:c06-blue-green-vs-canary} y {lamina:01-foundations:c06-traffic-splitting}. Q239: un canary con etiquetas de versión más una regla de enrutamiento que manda un pequeño porcentaje a la versión nueva es lo que pide la prueba A/B con un subconjunto de usuarios. DICCIONARIO: VirtualService envía tráfico a versiones de un servicio, que son subsets, y puede repartir por porcentaje o por cabecera. Una DestinationRule define cada subset por etiquetas (https://istio.io/latest/docs/concepts/traffic-management/). Istio apoya Gateway API y quiere hacerla la API por defecto en el futuro (https://istio.io/latest/docs/tasks/traffic-management/traffic-shifting/)."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-mesh-traffic-yaml",
+      "subtema": "Un reparto 75 y 25",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un [[VirtualService]] manda 75 de cada 100 peticiones a v1 y 25 a v2",
+      "archivo": "marcador-vs.yaml",
+      "lineas": [
+        "apiVersion: networking.istio.io/v1",
+        "kind: VirtualService",
+        "metadata:",
+        "  name: marcador",
+        "spec:",
+        "  hosts:",
+        "  - marcador",
+        "  http:",
+        "  - route:",
+        "    - destination:",
+        "        host: marcador",
+        "        subset: v1",
+        "      weight: 75",
+        "    - destination:",
+        "        host: marcador",
+        "        subset: v2",
+        "      weight: 25"
+      ],
+      "focos": [
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "A quién",
+          "detalle": "Peticiones al servicio marcador."
+        },
+        {
+          "desde": 10,
+          "hasta": 13,
+          "titulo": "La versión estable",
+          "detalle": "El subset v1 recibe el peso 75."
+        },
+        {
+          "desde": 14,
+          "hasta": 17,
+          "titulo": "La versión nueva",
+          "detalle": "El subset v2 recibe el peso 25."
+        }
+      ],
+      "notas": "ESCENARIO: la tarjeta de clasificación del intérprete. Un clic por bloque. Los pesos suman 100 y el reparto no depende de cuántos Pods tenga cada versión. DICCIONARIO: ejemplo de https://istio.io/latest/docs/concepts/traffic-management/ con el nombre marcador en lugar de reviews, con pesos 75 y 25 y subsets v1 y v2 definidos en una DestinationRule. Sirve para pruebas A/B y canary. Además admite coincidencias por cabecera, que enrutan a un usuario concreto a otro subset. Contraste: en Gateway API es el peso de {lamina:c05-httproute-yaml}."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-resilience",
+      "subtema": "Resistir fallas",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Cuatro piezas de la malla protegen las llamadas sin cambiar el código",
+      "tarjetas": [
+        {
+          "etiqueta": "Espera",
+          "titulo": "Timeout",
+          "detalle": "Corta si no hay respuesta a tiempo. Viene apagado.",
+          "icono": "timer",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Repetir",
+          "titulo": "Reintentos",
+          "detalle": "Por defecto reintenta dos veces antes de fallar.",
+          "icono": "replay",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Proteger",
+          "titulo": "Circuit breaker",
+          "detalle": "Corta un host saturado y falla rápido.",
+          "icono": "bolt",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Sumar",
+          "titulo": "ServiceEntry",
+          "detalle": "Suma un servicio externo, como el registro local.",
+          "icono": "link",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "todo se configura en la malla y no en el código."
+      },
+      "notas": "ESCENARIO: el intérprete espera a lo más diez segundos una respuesta y, si falla, pregunta de nuevo. El interruptor del estadio salta cuando hay sobrecarga y así el resto sigue con luz. Y el registro viejo de la liga, fuera del estadio, se suma a la lista de oficinas que conocen los intérpretes. Un clic por tarjeta. DICCIONARIO: Istio ofrece recuperación de fallas y fallas inyectadas configurables en tiempo de ejecución. El timeout de HTTP está desactivado por defecto, los reintentos por defecto son dos antes de devolver el error, y un circuit breaker corta las conexiones a un host saturado para fallar rápido (https://istio.io/latest/docs/concepts/traffic-management/). Un ServiceEntry define reintentos, timeouts e inyección de fallas para destinos externos, y sin él no se pueden usar funciones de Istio con destinos no registrados en la malla. La malla puede incluir servicios de Kubernetes, máquinas virtuales, multinube, híbridos o locales (https://istio.io/latest/about/service-mesh/)."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-retries",
+      "subtema": "Reintentos por defecto",
+      "mas_alla": true,
+      "pasada": 1,
+      "titular": "Antes del clic: una petición HTTP falla, ¿cuántas veces reintenta Istio por defecto?",
+      "consigna": "Ni nunca ni para siempre",
+      "opciones": [
+        {
+          "texto": "Hasta que responda",
+          "motivo": "Sin límite saturaría al servicio."
+        },
+        {
+          "texto": "Ninguna vez",
+          "motivo": "Istio sí reintenta por defecto."
+        },
+        {
+          "texto": "Dos veces",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Istio reintenta dos veces y después devuelve el error.",
+      "notas": "ESCENARIO: el intérprete que no recibe respuesta pregunta de nuevo, pero no sin parar. Pide que respondan en voz alta. Por defecto reintenta dos veces y después devuelve el error. DICCIONARIO: el comportamiento por defecto de reintentos de Istio para HTTP es reintentar dos veces antes de devolver el error (https://istio.io/latest/docs/concepts/traffic-management/). Se puede cambiar con retries attempts y perTryTimeout en un VirtualService."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-serviceentry",
+      "subtema": "Un ServiceEntry",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un [[ServiceEntry]] suma el registro local a la malla",
+      "archivo": "registro-local.yaml",
+      "lineas": [
+        "apiVersion: networking.istio.io/v1",
+        "kind: ServiceEntry",
+        "metadata:",
+        "  name: registro-local",
+        "spec:",
+        "  hosts:",
+        "  - registro.example.com",
+        "  ports:",
+        "  - number: 443",
+        "    name: https",
+        "    protocol: HTTPS",
+        "  location: MESH_EXTERNAL",
+        "  resolution: DNS"
+      ],
+      "focos": [
+        {
+          "desde": 6,
+          "hasta": 7,
+          "titulo": "El servicio externo",
+          "detalle": "Su nombre, fuera del clúster."
+        },
+        {
+          "desde": 8,
+          "hasta": 11,
+          "titulo": "Su puerto",
+          "detalle": "HTTPS en el puerto 443."
+        },
+        {
+          "desde": 12,
+          "hasta": 13,
+          "titulo": "Fuera de la malla",
+          "detalle": "Se resuelve por DNS."
+        }
+      ],
+      "notas": "ESCENARIO: es agregar la vieja oficina de registro, fuera de la liga, a la lista de oficinas que conocen los intérpretes, para que valgan los mismos timeouts y reintentos. Un clic por bloque. DICCIONARIO: ejemplo de https://istio.io/latest/docs/concepts/traffic-management/ con el nombre registro-local y el host registro.example.com como ejemplo. MESH_EXTERNAL marca un servicio fuera de la malla y resolution DNS lo busca por nombre. Sin un ServiceEntry no puedes aplicar funciones de Istio a destinos no registrados en la malla."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-latency-options",
+      "subtema": "Lo que no arregla",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Caché, más túneles y menos [[MTU]] no resuelven un ancho de banda variable",
+      "tarjetas": [
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Caché de PII",
+          "detalle": "Copia datos personales a la nube y rompe la norma.",
+          "icono": "storage",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Más túneles Cloud VPN",
+          "detalle": "Suman capacidad, pero no toleran la latencia.",
+          "icono": "vpn_lock",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Menos MTU",
+          "detalle": "No estabiliza el ancho de banda.",
+          "icono": "compare_arrows",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "la malla suma timeouts y reintentos sin mover los datos."
+      },
+      "notas": "ESCENARIO: el registro viejo y su base con datos personales siguen en el centro de datos de la liga, y entre ambos hay un túnel. Las llamadas fallan porque el ancho de banda cambia. Tres ideas que parecen buenas y no sirven. Un clic por tarjeta. DICCIONARIO: PII son datos personales identificables. Memorystore es una caché en memoria de Google Cloud. Cloud VPN es el túnel cifrado entre la red local y Google Cloud. Un túnel de Cloud VPN admite hasta 250.000 paquetes por segundo y entre 1 Gbps y 3 Gbps (https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview). El MTU de Cloud VPN es de 1460 bytes y se debe activar la prefragmentación en la puerta de enlace VPN del par (https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/mtu-considerations). Copiar la PII a la nube incumple la norma que la deja en el centro de datos."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-mesh-observability",
+      "subtema": "Qué mide la malla",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "La malla mide [[tres señales de oro]] y dibuja el mapa de llamadas",
+      "tarjetas": [
+        {
+          "etiqueta": "Señal",
+          "titulo": "Latencia",
+          "detalle": "Cuánto tarda cada llamada.",
+          "icono": "timer",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Señal",
+          "titulo": "Tráfico",
+          "detalle": "Cuántas llamadas recibe cada servicio.",
+          "icono": "trending_up",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Señal",
+          "titulo": "Errores",
+          "detalle": "Cuántas llamadas fallan.",
+          "icono": "error",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Mapa",
+          "titulo": "Topología",
+          "detalle": "Quién llama a quién, dibujado.",
+          "icono": "account_tree",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "la consola solo muestra métricas de servicios HTTP."
+      },
+      "notas": "ESCENARIO: el cuaderno de bitácora compartido de los intérpretes. Cada uno anota cuántas llamadas, qué tan lentas y cuántas fallaron, y la agencia lo junta en un tablero. Un clic por tarjeta. Repasa las señales de oro en {lamina:01-foundations:c08-golden-signals} y los SLO en {lamina:01-foundations:c08-slo}. DICCIONARIO: los paneles dan tres de las cuatro señales de oro: latencia, tráfico y errores, además de SLO y un gráfico de topología. Los desarrolladores no necesitan instrumentar su código porque se apoya en proxies sidecar. Las métricas se muestran solo para servicios HTTP en las páginas de Cloud Service Mesh de la consola (https://docs.cloud.google.com/service-mesh/docs/observability-overview)."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-dataplane-choices",
+      "subtema": "Con proxy o sin proxy",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un servicio REST necesita [[sidecar]] y solo un servicio [[gRPC]] puede ir sin proxy",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "Con sidecar",
+              "color": "blue",
+              "icono": "deployed_code",
+              "nodos": [
+                {
+                  "icono": "swap_horiz",
+                  "texto": "Un proxy por Pod"
+                },
+                {
+                  "icono": "http",
+                  "texto": "Sirve a REST sin cambiar la app"
+                },
+                {
+                  "icono": "memory",
+                  "texto": "Pide 500m de CPU en Autopilot"
+                }
+              ],
+              "ejemplo": "Un intérprete por jugador"
+            },
+            {
+              "etiqueta": "Sin proxy, con gRPC",
+              "color": "green",
+              "icono": "translate",
+              "nodos": [
+                {
+                  "icono": "translate",
+                  "texto": "Habla directo con la malla"
+                },
+                {
+                  "icono": "api",
+                  "texto": "Solo sirve a servicios gRPC"
+                },
+                {
+                  "icono": "speed",
+                  "texto": "No paga el costo del proxy"
+                }
+              ],
+              "ejemplo": "Todos hablan el idioma común"
+            }
+          ]
+        }
+      },
+      "hallazgo": "REST pide sidecar y el gRPC sin proxy exige cambiar la app.",
+      "notas": "ESCENARIO: dos formas de hablar con el intérprete. El sidecar es un intérprete personal junto a cada Pod: sirve a cualquier jugador, hable como hable, pero ocupa un asiento. Los jugadores que ya hablan el idioma común de la liga, gRPC, hablan directo y solo reciben el reglamento. Un clic por panel. Recuerda REST y gRPC en {lamina:04-containers:c02-cr-grpc}. Q328 opción A y B: el servicio es REST, así que lleva sidecar. DICCIONARIO: si actualizas una app existente, el sidecar permite integrarla sin cambiarla. Si quieres evitar su costo, puedes actualizar la app para usar gRPC. Con las APIs abiertas de Istio, el plano de datos lo dan los proxies Envoy (https://docs.cloud.google.com/service-mesh/docs/overview). Las apps gRPC pueden estar en la malla sin proxy sidecar, e incluso sin ningún proxy (https://docs.cloud.google.com/service-mesh/docs/service-routing/proxyless-overview). En Autopilot los valores por defecto del proxy piden 500m de CPU y 512 Mb de memoria, y Autopilot cobra por requests ({lamina:c02-default-requests}) (https://docs.cloud.google.com/service-mesh/docs/onboarding/provision-control-plane)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-managed-mesh",
+      "subtema": "Malla gestionada",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Con la malla [[gestionada]], Google opera los planos y actualiza los proxies",
+      "tarjetas": [
+        {
+          "etiqueta": "Gestionado",
+          "titulo": "Plano de control",
+          "detalle": "Google lo opera, escala y protege.",
+          "icono": "hub",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Gestionado",
+          "titulo": "Plano de datos",
+          "detalle": "Google renueva los proxies de a poco.",
+          "icono": "autorenew",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Respeta",
+          "titulo": "El PDB",
+          "detalle": "Los desalojos son graduales y cuidan tu servicio.",
+          "icono": "shield",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "en el examen, gestionado y mTLS apuntan a Cloud Service Mesh."
+      },
+      "notas": "ESCENARIO: la agencia no solo entrena a los intérpretes, también reemplaza a los desactualizados, de pocos en pocos, sin dejar jamás a un equipo con menos de siete jugadores. Esa es la idea del presupuesto de {lamina:c05-pdb-yaml}. Un clic por tarjeta. Por eso el examen de cientos de microservicios pide una malla gestionada. DICCIONARIO: Cloud Service Mesh gestionado maneja las actualizaciones, el escalado y la seguridad, y la opción gestionada para GKE es la recomendada (https://docs.cloud.google.com/service-mesh/docs/overview). Si usas la malla gestionada, Google gestiona las actualizaciones de los proxies, reinicia las cargas para reinyectar versiones nuevas y suele completarlo en 2 semanas. Los desalojos son graduales y respetan el PodDisruptionBudget (https://docs.cloud.google.com/service-mesh/docs/onboarding/provision-control-plane). Q192 descarta: un balanceador HTTP(S) con certificado cifra hasta el balanceador, no entre servicios (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security), Istio abierto se instala y opera tú, y cert-manager renueva certificados pero no crea un mTLS gestionado."
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-mesh-health",
+      "subtema": "Chequeos centralizados",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un inspector central sondea desde [[35.191.0.0/16]] y el firewall debe dejarlo pasar",
+      "nodos": [
+        {
+          "id": "gc",
+          "titulo": "Inspector",
+          "detalle": "Sondeo de Google",
+          "icono": "search"
+        },
+        {
+          "id": "fw",
+          "titulo": "Firewall",
+          "detalle": "Regla de entrada",
+          "icono": "shield"
+        },
+        {
+          "id": "bk",
+          "titulo": "Backend",
+          "detalle": "Pods del servicio REST",
+          "icono": "deployed_code"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "gc",
+          "hasta": "fw",
+          "evento": "Sondea",
+          "detalle": "Desde el rango 35.191.0.0/16."
+        },
+        {
+          "desde": "fw",
+          "hasta": "bk",
+          "evento": "Deja pasar",
+          "detalle": "Solo si hay una regla que lo permite."
+        },
+        {
+          "desde": "bk",
+          "hasta": "gc",
+          "evento": "Responde",
+          "detalle": "El inspector lo marca sano."
+        }
+      ],
+      "notas": "ESCENARIO: en vez de que cada intérprete llame a cada oficina para ver si está abierta, un solo inspector de la liga visita todas las oficinas y publica quién abre. Un clic por paso. Ese inspector llega desde un rango fijo de IP, y si el firewall no lo deja entrar, todas las oficinas se ven cerradas. Recuerda la regla de módulo 01 en {lamina:01-foundations:c07-lb-health-check-firewall}. No son las sondas de Kubernetes de {lamina:c05-readiness-lb}. DICCIONARIO: los chequeos para backends de Cloud Service Mesh vienen de rangos de IP de Google, y para NEG zonales con GCE_VM_IP_PORT, los de GKE, el rango IPv4 es 35.191.0.0/16 (https://docs.cloud.google.com/load-balancing/docs/health-check-concepts). Envoy hace los chequeos solo para NEG de internet y NEG híbridos. Traffic Director centraliza los chequeos para evitar que cada proxy sondee cada instancia. Sin regla de entrada, el firewall implícito de denegación bloquea el tráfico y los backends quedan no sanos. La configuración heredada crea fw-allow-health-checks con 35.191.0.0/16 y 130.211.0.0/22 (https://docs.cloud.google.com/service-mesh/legacy/load-balancing-apis/set-up-gke-pods). Hoy la malla gestionada crea una regla de firewall por clúster (https://docs.cloud.google.com/service-mesh/docs/modernization). Q328: los rangos del servicio, del plano de control o de GKE como tal no son los sondeos."
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 131,
+      "pasada": 2,
+      "titular": "¿Cómo cifras el tráfico interno de GKE sin tocar las apps?",
+      "resumen": "Algunas apps de GKE envían tráfico en texto plano dentro del clúster. Hay que cifrarlo rápido, con pocos cambios y con soporte de Google.",
+      "claves": [
+        "clear text",
+        "minimizing changes to your applications"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un proxy inyectado junto a cada Pod más mTLS cifra el tráfico sin cambiar el código (B). Hoy esa malla con soporte de Google se llama Cloud Service Mesh, que es Istio gestionado, y la opción B se refería al complemento Istio en GKE. Una NetworkPolicy bloquea, no cifra.",
+      "descartes": {
+        "A": "Una NetworkPolicy bloquea o permite tráfico por IP y puerto, no lo cifra. TLS ni siquiera está en su API.",
+        "C": "Definir redes de confianza no cifra nada y obliga a cambiar cada aplicación para aceptar solo esas redes.",
+        "D": "Pedir certificados SSL, el nombre antiguo de TLS, para cada app obliga a cambiarlas y operarlas, y Google no da soporte a ese proceso."
+      },
+      "referencias": [
+        "c05-mesh-setup",
+        "c05-mtls"
+      ],
+      "notas": "ESCENARIO: pide que digan primero qué parte cifra y quién la programa. La respuesta es el proxy y la etiqueta del namespace. Di en voz alta que hoy el producto con soporte de Google es Cloud Service Mesh. DICCIONARIO: mTLS es cómo Cloud Service Mesh implementa autenticación y cifrado entre servicios (https://docs.cloud.google.com/service-mesh/docs/security/security-overview). Para inyectar proxies se etiqueta el namespace con istio-injection=enabled (https://docs.cloud.google.com/service-mesh/docs/onboarding/provision-control-plane). Cloud Service Mesh es la malla totalmente gestionada de Google (https://docs.cloud.google.com/service-mesh/docs/overview). Entre 2019 y 2022 la opción describía el complemento Istio en GKE.",
+      "evidencia": "https://docs.cloud.google.com/service-mesh/docs/security/security-overview"
+    },
+    {
+      "numero": 177,
+      "pasada": 2,
+      "titular": "¿Por qué fallan solo algunas URLs entre dos Pods?",
+      "resumen": "Con Istio, AuthorizationPolicy, NetworkPolicy y mTLS en GKE, fallan las peticiones HTTP a ciertas URLs y otras pasan.",
+      "claves": [
+        "to specific URLs fail",
+        "other requests to other URLs succeed"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Una AuthorizationPolicy corre en el proxy del servidor y compara rutas de la petición, así que puede negar unas URLs y dejar pasar otras (C). Una NetworkPolicy solo ve IP y puerto, un puerto errado fallaría todas las rutas y PERMISSIVE acepta texto plano sin fallar.",
+      "descartes": {
+        "A": "Una NetworkPolicy trabaja en capas 3 y 4 y no ve la URL. Si bloqueara el tráfico, fallarían todas las rutas, no solo algunas.",
+        "B": "Un puerto equivocado haría fallar todas las rutas hacia ese Pod, no solo algunas URLs.",
+        "D": "El modo PERMISSIVE acepta mTLS y texto plano. Un proxy que envía texto plano no falla en ese modo."
+      },
+      "referencias": [
+        "c05-authz-vs-netpol",
+        "c05-mtls-modes"
+      ],
+      "notas": "ESCENARIO: pide que se pregunten primero qué política puede ver la URL. Solo una lee la ruta. DICCIONARIO: la AuthorizationPolicy aplica control de acceso en el proxy Envoy del lado del servidor y su campo paths es la lista de rutas de la petición HTTP (https://istio.io/latest/docs/concepts/security/). Una NetworkPolicy controla tráfico por IP o puerto, capas 3 y 4 (https://kubernetes.io/docs/concepts/services-networking/network-policies/). PERMISSIVE acepta mTLS y texto plano.",
+      "evidencia": "https://istio.io/latest/docs/concepts/security/"
+    },
+    {
+      "numero": 192,
+      "pasada": 1,
+      "titular": "¿Qué servicio gestionado protege cientos de microservicios?",
+      "resumen": "Cientos de microservicios en GKE necesitan comunicación protegida mediante un servicio gestionado.",
+      "claves": [
+        "hundreds of microservices",
+        "managed service"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "La opción D nombra Anthos Service Mesh, que hoy se llama Cloud Service Mesh. Es una malla gestionada que cifra y autentica entre servicios con mTLS y que Google actualiza por ti. Un balanceador cifra hasta el borde, Istio abierto lo operas tú y cert-manager solo renueva certificados.",
+      "descartes": {
+        "A": "Un balanceador HTTP(S) con certificado gestionado cifra hasta el balanceador y reenvía sin cifrado a la app. No protege el tráfico entre servicios.",
+        "B": "Istio abierto lo instalas y operas tú, así que no es un servicio gestionado.",
+        "C": "cert-manager renueva certificados dentro del clúster, pero no crea un mTLS gestionado entre los servicios y también lo operas tú."
+      },
+      "referencias": [
+        "c05-managed-mesh",
+        "c05-mtls"
+      ],
+      "notas": "ESCENARIO: pide que lean dos palabras del enunciado: cientos de microservicios y servicio gestionado. La opción D usa el nombre viejo. En las láminas viste que hoy el producto es Cloud Service Mesh, el mismo. DICCIONARIO: Anthos Service Mesh y Traffic Director se unieron en Cloud Service Mesh (https://docs.cloud.google.com/service-mesh/docs/release-notes). Google gestiona actualizaciones, escalado y seguridad (https://docs.cloud.google.com/service-mesh/docs/overview). El balanceador envía la petición sin cifrado a la app tras terminar el TLS (https://docs.cloud.google.com/kubernetes-engine/docs/concepts/ingress-routing-security).",
+      "evidencia": "https://docs.cloud.google.com/service-mesh/docs/overview"
+    },
+    {
+      "numero": 178,
+      "pasada": 2,
+      "titular": "¿Cómo calmas fallas de latencia hacia servicios locales?",
+      "resumen": "Microservicios de GKE llaman por Cloud VPN a servicios locales con PII. El ancho de banda fluctúa y causa latencia.",
+      "claves": [
+        "fluctuating bandwidth",
+        "Cloud VPN"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Una malla con Istio, hoy Cloud Service Mesh, añade timeouts, reintentos y circuit breakers sin tocar el código (B). Un ServiceEntry suma los servicios locales a la malla para aplicarles esas reglas. Copiar PII a la nube, sumar túneles o bajar el MTU no resuelven el ancho de banda variable.",
+      "descartes": {
+        "A": "Cachear los datos con PII en Memorystore los copia a la nube, y la norma exige que sigan en el centro de datos.",
+        "C": "Más túneles Cloud VPN suman capacidad, pero no hacen que la aplicación tolere la latencia variable.",
+        "D": "Bajar el MTU cambia el tamaño de los paquetes y no estabiliza un ancho de banda que fluctúa."
+      },
+      "referencias": [
+        "c05-resilience",
+        "c05-latency-options"
+      ],
+      "notas": "ESCENARIO: pide que identifiquen el problema real: la aplicación se cae cuando una llamada tarda. La malla enseña a la app a esperar, reintentar y cortar. DICCIONARIO: Istio ofrece timeouts, reintentos y circuit breakers configurables (https://istio.io/latest/docs/concepts/traffic-management/). Un ServiceEntry permite definir reintentos y timeouts para destinos externos. La malla incluye servicios locales y de otras nubes (https://istio.io/latest/about/service-mesh/). Cloud Service Mesh es el Istio gestionado de Google.",
+      "evidencia": "https://istio.io/latest/docs/concepts/traffic-management/"
+    },
+    {
+      "numero": 239,
+      "pasada": 2,
+      "titular": "¿Cómo pruebas una versión nueva con un grupo de usuarios?",
+      "resumen": "Una app de GKE en internet valida funciones con pruebas A/B, sin caída y con un subconjunto de usuarios de producción.",
+      "claves": [
+        "A/B testing",
+        "subset of production users"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Dos Deployments con etiquetas de versión y una regla de enrutamiento de la malla que manda un pequeño porcentaje de tráfico a la versión nueva prueba con un subconjunto de usuarios y sin caída (C). Hoy Anthos Service Mesh se llama Cloud Service Mesh. Recrear, cambiar de namespace o actualizar en rolling no dan ese control.",
+      "descartes": {
+        "A": "Recrear los Pods cambia a todos los usuarios de una vez y no valida con un subconjunto, además de arriesgar una caída.",
+        "B": "Cambiar el Ingress hacia otro namespace pasa todo el tráfico de golpe, que es blue-green. Además un Ingress solo apunta a Services de su namespace.",
+        "D": "Una actualización gradual reemplaza Pods al azar para todos los usuarios y no controla quién ve la versión nueva."
+      },
+      "referencias": [
+        "c05-mesh-traffic-pieces",
+        "c05-mesh-traffic-yaml"
+      ],
+      "notas": "ESCENARIO: pide que digan qué pide cada requisito: sin caída y solo un grupo de usuarios. Solo un reparto por porcentaje cumple lo segundo. Esta pregunta del banco marcaba B y aquí se verifica C. DICCIONARIO: Istio redirige un porcentaje de tráfico entre versiones (https://istio.io/latest/docs/tasks/traffic-management/traffic-shifting/). Cloud Service Mesh puede crear despliegues canary y blue-green (https://docs.cloud.google.com/service-mesh/docs/overview). El Service de un Ingress debe estar en el mismo namespace (https://kubernetes.io/docs/reference/kubernetes-api/networking/ingress-v1/). Canary con etiquetas en {lamina:c05-canary-labels}.",
+      "evidencia": "https://istio.io/latest/docs/tasks/traffic-management/traffic-shifting/"
+    },
+    {
+      "numero": 328,
+      "pasada": 2,
+      "titular": "¿Cómo conectas con un servicio REST en dos clústeres y sus chequeos?",
+      "resumen": "Una app de GKE llama a un servicio REST desplegado en dos clústeres de dos regiones. Elige la conexión y los chequeos de salud.",
+      "claves": [
+        "REST service",
+        "two different regions"
+      ],
+      "respuesta": [
+        "A",
+        "E"
+      ],
+      "explicacion": "Un servicio REST necesita sidecar, así que se usa Cloud Service Mesh con proxies sidecar (A). Los sondeos de salud vienen de rangos de IP de Google Cloud, que se permiten con una regla de firewall (E). Sin proxy exige gRPC, y ni el rango del Service ni el plano de control sondean.",
+      "descartes": {
+        "B": "El gRPC sin proxy solo sirve a servicios gRPC y este servicio es REST.",
+        "C": "El rango de IP de los Services del clúster no envía los sondeos de salud.",
+        "D": "El plano de control de GKE no sondea la salud de los backends de la malla."
+      },
+      "referencias": [
+        "c05-dataplane-choices",
+        "c05-mesh-health"
+      ],
+      "notas": "ESCENARIO: es una pregunta de elegir dos. Una letra elige el proxy, la otra el firewall. Primero pregunta si el servicio es REST o gRPC y después quién sondea. La opción E decía los rangos de la sonda de GKE: en la lámina se explica que son los sondeos de Google Cloud. DICCIONARIO: con las APIs de Istio el plano de datos lo dan proxies Envoy y el gRPC sin proxy solo sirve a gRPC (https://docs.cloud.google.com/service-mesh/docs/overview). Los sondeos para NEG zonales vienen de 35.191.0.0/16 y Envoy solo sondea NEG de internet e híbridos (https://docs.cloud.google.com/load-balancing/docs/health-check-concepts). Sin regla de entrada el firewall implícito bloquea los sondeos. Estos son chequeos del balanceador, no sondas de Kubernetes de {lamina:c05-readiness-lb}.",
+      "evidencia": "https://docs.cloud.google.com/load-balancing/docs/health-check-concepts"
+    },
+    {
+      "numero": 171,
+      "pasada": 2,
+      "titular": "¿Cómo guardas y rotas credenciales de una base local?",
+      "resumen": "Un microservicio de GKE se conecta a una base de datos local de terceros y sus credenciales deben guardarse y rotarse con buenas prácticas.",
+      "claves": [
+        "store credentials",
+        "rotated"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Guardar las credenciales en un Secret de Kubernetes y cifrarlas con el plugin de Cloud KMS cumple lo pedido (D). Hoy Google prefiere acceder con la API de Secret Manager, que no es una opción aquí. Un sidecar no guarda ni rota credenciales, una malla controla tráfico y un PVC guarda datos.",
+      "descartes": {
+        "A": "Un sidecar proxy intercepta tráfico, pero no es un lugar para guardar ni rotar credenciales.",
+        "B": "Una malla permite o restringe el tráfico hacia la base, pero no guarda credenciales ni las rota.",
+        "C": "Un PVC es para datos de la aplicación. Los Secrets se montan en memoria y no en discos persistentes."
+      },
+      "referencias": [
+        "c05-secrets-layers",
+        "c05-authz-vs-netpol"
+      ],
+      "notas": "ESCENARIO: pide que separen tres trabajos: guardar un secreto, rotarlo y controlar el tráfico. La malla hace solo el tercero. DICCIONARIO: Google recomienda acceder a los secretos por la API de Secret Manager, y el complemento de Secret Manager entrega valores rotados sin reiniciar el Pod. Kubernetes cifra los Secrets con una clave de Cloud KMS en la capa de aplicación (https://docs.cloud.google.com/kubernetes-engine/docs/how-to/encrypting-secrets). El proveedor KMS usa gRPC con un plugin, y la versión 1 está obsoleta desde Kubernetes 1.28 (https://kubernetes.io/docs/tasks/administer-cluster/kms-provider/). Repasa {lamina:c05-secrets-layers}.",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/encrypting-secrets"
+    }
+  ]
+}

@@ -1,0 +1,991 @@
+{
+  "titulo": "Estado y almacenamiento",
+  "icono": "storage",
+  "pasada": 1,
+  "meta": "elegir el controlador y el almacenamiento de cada carga que guarda datos",
+  "notas": "BLOQUE 8: hasta aquí todo era sin estado, copias iguales que se reemplazan sin dolor. Ahora ves las cargas que recuerdan: bases de datos, agentes en cada nodo, tareas con horario y los discos y carpetas compartidas que las acompañan. Primero el controlador, luego el disco y al final el reto de ampliarlo. Este bloque va más allá del curso y es material de examen. Repasa el volumen y el PersistentVolume del módulo 04 en {lamina:04-containers:c02-k8s-network-storage}.",
+  "terminos": [
+    {
+      "termino": "Job",
+      "definicion": "Tarea que corre hasta terminar y se reintenta si falla."
+    },
+    {
+      "termino": "DaemonSet",
+      "definicion": "Controlador que mantiene un Pod en cada nodo del clúster."
+    },
+    {
+      "termino": "StatefulSet",
+      "definicion": "Controlador que da a cada Pod un nombre fijo y su propio disco."
+    },
+    {
+      "termino": "CronJob",
+      "definicion": "Job que Kubernetes crea solo, en un horario que se repite."
+    },
+    {
+      "termino": "PersistentVolume / PV",
+      "definicion": "Pieza de almacenamiento del clúster, con vida independiente de cualquier Pod."
+    },
+    {
+      "termino": "PersistentVolumeClaim / PVC",
+      "definicion": "Pedido de almacenamiento que hace un Pod, como un ticket de guardarropa."
+    },
+    {
+      "termino": "StorageClass",
+      "definicion": "Tipo de almacenamiento que ofrece el administrador, por ejemplo estándar o SSD."
+    },
+    {
+      "termino": "modo de acceso / modos de acceso",
+      "definicion": "Regla que dice cuántos nodos o Pods pueden montar un volumen y si leen o escriben."
+    },
+    {
+      "termino": "Service headless",
+      "definicion": "Service sin IP propia que da un nombre DNS a cada Pod."
+    },
+    {
+      "termino": "SSH",
+      "definicion": "Conexión remota segura a una máquina, como un nodo."
+    },
+    {
+      "termino": "Terraform",
+      "definicion": "Herramienta que crea infraestructura desde archivos de texto."
+    },
+    {
+      "termino": "backoffLimit",
+      "definicion": "Cuántas veces reintenta un Job antes de darse por fallido. Por defecto 6."
+    },
+    {
+      "termino": "idempotente",
+      "definicion": "Que repetirlo no cambia el resultado, como publicar la misma tabla dos veces."
+    },
+    {
+      "termino": "concurrencyPolicy",
+      "definicion": "Campo del CronJob que decide qué hacer si la tarea anterior sigue corriendo."
+    },
+    {
+      "termino": "CSI",
+      "definicion": "Estándar que conecta Kubernetes con un tipo de almacenamiento mediante un controlador."
+    },
+    {
+      "termino": "WaitForFirstConsumer",
+      "definicion": "Modo que crea el disco solo cuando un Pod ya está programado para usarlo."
+    },
+    {
+      "termino": "reclaimPolicy",
+      "definicion": "Campo que decide si el disco se borra o se conserva al borrar el PVC."
+    },
+    {
+      "termino": "allowVolumeExpansion",
+      "definicion": "Campo de la StorageClass que permite agrandar los volúmenes."
+    },
+    {
+      "termino": "sistema de archivos",
+      "definicion": "La estructura de carpetas y archivos con que un disco guarda sus datos."
+    },
+    {
+      "termino": "SSD",
+      "definicion": "Disco de estado sólido, más rápido que el disco magnético."
+    },
+    {
+      "termino": "MiB",
+      "definicion": "Mebibyte, unidad de memoria casi igual a un megabyte."
+    },
+    {
+      "termino": "Filestore",
+      "definicion": "Servidor de archivos administrado de Google Cloud con acceso NFS."
+    },
+    {
+      "termino": "NFS",
+      "definicion": "Sistema de archivos de red que varias máquinas montan a la vez."
+    },
+    {
+      "termino": "Persistent Disk",
+      "definicion": "Disco de bloques de Google Cloud que se conecta a una máquina virtual."
+    },
+    {
+      "termino": "Cloud Storage FUSE",
+      "definicion": "Herramienta que muestra un bucket como carpeta, sin ser un sistema de archivos completo."
+    },
+    {
+      "termino": "POSIX",
+      "definicion": "Estándar de sistemas de archivos con bloqueos, permisos y enlaces."
+    },
+    {
+      "termino": "gsutil",
+      "definicion": "Herramienta antigua de línea de comandos para Cloud Storage. Hoy se usa gcloud storage."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c05-origin-workloads",
+      "subtema": "De dónde vienen",
+      "mas_alla": true,
+      "titular": "Los [[Jobs]], [[DaemonSets]] y [[StatefulSets]] nacieron entre 2015 y 2017",
+      "fases": [
+        {
+          "fase": "Job",
+          "horizonte": "2015",
+          "color_hex": "#4285F4",
+          "icono": "task_alt",
+          "entregable": "Kubernetes 1.1 crea los lotes, como hacer miniaturas de fotos."
+        },
+        {
+          "fase": "DaemonSet",
+          "horizonte": "2016",
+          "color_hex": "#34A853",
+          "icono": "hub",
+          "entregable": "Kubernetes 1.2 trae un Pod por nodo, con un agente de logs de ejemplo."
+        },
+        {
+          "fase": "StatefulSet",
+          "horizonte": "2016",
+          "color_hex": "#FBBC04",
+          "icono": "dns",
+          "entregable": "Nació como PetSet en 1.3 y se renombró en 1.5."
+        },
+        {
+          "fase": "Discos bajo demanda",
+          "horizonte": "2017",
+          "color_hex": "#EA4335",
+          "icono": "storage",
+          "entregable": "En 1.6 el disco se crea solo cuando alguien lo pide."
+        }
+      ],
+      "notas": "ESCENARIO: cada controlador resolvió un dolor real. Antes de los Jobs, quien quería procesar un lote armaba scripts a mano. Antes del DaemonSet, un agente de logs se instalaba nodo por nodo. Antes de los discos bajo demanda, un administrador creaba cada disco a mano en la nube. Clic en cada fase. El nombre PetSet venía de mascotas, algo único que no se reemplaza, y se cambió por StatefulSet. DICCIONARIO: Job, Kubernetes 1.1, David Aronchick de Google, 9 de noviembre de 2015: pedido frecuente de trabajos por lotes, como crear miniaturas de imágenes. DaemonSet, Kubernetes 1.2, 17 de marzo de 2016: un Pod, y solo uno, por nodo, con un agente de logs como ejemplo. StatefulSet, PetSet en Kubernetes 1.3 del 6 de julio de 2016 y StatefulSet beta en 1.5 del 13 de diciembre de 2016, GA con apps/v1 en 1.9. Discos bajo demanda: aprovisionamiento dinámico estable en 1.6, 29 de marzo de 2017. Documentación: https://kubernetes.io/blog/2015/11/kubernetes-1-1-performance-upgrades-improved-tooling-and-a-growing-community/ y https://kubernetes.io/blog/2016/03/kubernetes-1-2-even-more-performance-upgrades-plus-easier-application-deployment-and-management/ y https://kubernetes.io/blog/2016/12/kubernetes-1-5-supporting-production-workloads/ y https://kubernetes.io/blog/2017/03/dynamic-provisioning-and-storage-classes-kubernetes/"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-workload-kinds",
+      "subtema": "Cinco controladores",
+      "mas_alla": true,
+      "titular": "Cinco controladores cubren lo que LigaBarrio necesita ejecutar",
+      "tarjetas": [
+        {
+          "etiqueta": "Sin estado",
+          "titulo": "Deployment",
+          "detalle": "Copias iguales. Ejemplo: el marcador.",
+          "icono": "layers",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Con estado",
+          "titulo": "StatefulSet",
+          "detalle": "Mesas con su carpeta. Ejemplo: resultados.",
+          "icono": "dns",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Uno por nodo",
+          "titulo": "DaemonSet",
+          "detalle": "Una por cancha. Ejemplo: agente de logs.",
+          "icono": "hub",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Hasta acabar",
+          "titulo": "Job",
+          "detalle": "Cuadrilla de limpieza. Ejemplo: limpiar fotos.",
+          "icono": "task_alt",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Con horario",
+          "titulo": "CronJob",
+          "detalle": "La tabla de cada lunes.",
+          "icono": "schedule",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Elige el controlador según lo que necesita la carga."
+      },
+      "notas": "ESCENARIO: imagina las mesas de anotadores del torneo: en el Deployment cualquiera se sienta en cualquier mesa y nadie nota el cambio. En el StatefulSet cada mesa tiene número y una carpeta de resultados propia, y si la persona de la mesa 1 se va, quien la reemplaza se sienta en la mesa 1 con la misma carpeta. El DaemonSet pone una fuente de agua en cada cancha. El Job es la cuadrilla que limpia la cancha hasta terminar. El CronJob publica la tabla de posiciones cada lunes. Clic en cada tarjeta. El Deployment es lo que ya viste en {lamina:c03-replicaset-hash}. DICCIONARIO: StatefulSet: Pods creados de la misma plantilla, pero no intercambiables, cada uno con un identificador persistente. Un Deployment o ReplicaSet sirve mejor para cargas sin estado. DaemonSet: asegura que todos los nodos, o algunos, ejecuten una copia del Pod. Job: tareas únicas que corren hasta completar y se detienen. CronJob: crea Jobs en un horario repetido, como una línea de crontab. Cloud Run también tiene jobs, mira {lamina:05-cloud-run:c01-services-vs-jobs}. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/ y https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/ y https://kubernetes.io/docs/concepts/workloads/controllers/job/ y https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-shared-disk",
+      "titular": "Antes del clic: resultados con 3 réplicas y un solo disco, ¿qué pasa?",
+      "consigna": "Piensa en cuántos nodos pueden usar un disco a la vez",
+      "opciones": [
+        {
+          "texto": "Cada réplica recibe su propio disco",
+          "motivo": "Un Deployment comparte un único PVC entre réplicas."
+        },
+        {
+          "texto": "Los Pods de otros nodos no arrancan",
+          "correcta": true
+        },
+        {
+          "texto": "Kubernetes copia los datos entre réplicas",
+          "motivo": "Kubernetes no sincroniza el contenido de los discos."
+        }
+      ],
+      "explicacion": "Un disco de lectura y escritura se monta en un solo nodo.",
+      "notas": "ESCENARIO: responde en voz alta. Es como tres anotadores que quieren la misma carpeta de papel y están en tres canchas distintas: solo uno puede tenerla en la mano. Un Deployment da el mismo PVC a todas sus réplicas, y un disco normal se monta en un nodo a la vez. Si el Deployment actualiza, el Pod nuevo nace antes de morir el viejo y tampoco arranca. Para esto existe el StatefulSet de las láminas siguientes, o una base administrada como Cloud SQL o Spanner. DICCIONARIO: la página de volúmenes persistentes de GKE dice que todas las réplicas de un Deployment comparten el mismo PersistentVolumeClaim, que solo los volúmenes ReadWriteMany funcionan así y que ni siquiera se recomienda un Deployment de una réplica con un volumen ReadWriteOnce, porque el segundo Pod no arranca mientras el volumen esté en uso. Una base administrada, como Cloud SQL o Spanner, reduce la carga operativa. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-pv-pvc",
+      "subtema": "El guardarropa del estadio",
+      "mas_alla": true,
+      "titular": "Un [[PVC]] es el ticket y el [[PV]] es el disco que recibes",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Aprovisionamiento dinámico: el encargado arma una percha nueva si no hay",
+          "nodos": [
+            {
+              "texto": "Pod",
+              "icono": "deployed_code",
+              "color": "blue",
+              "nota": "Muestra su ticket en volumeMounts."
+            },
+            {
+              "texto": "PVC",
+              "icono": "confirmation_number",
+              "color": "green",
+              "nota": "Pide 30 GiB."
+            },
+            {
+              "texto": "StorageClass",
+              "icono": "tune",
+              "color": "yellow",
+              "nota": "Tipo: standard-rwo."
+            },
+            {
+              "texto": "PV y disco",
+              "icono": "storage",
+              "color": "red",
+              "nota": "Se crea solo."
+            }
+          ]
+        }
+      },
+      "hallazgo": "el Pod no toca el disco, entrega su ticket y recibe una percha.",
+      "notas": "ESCENARIO: es el guardarropa del estadio. El PVC es el ticket que pides, el PV es la percha con tus cosas, la StorageClass es el tipo de casillero que solicitas, estándar o premium, y el aprovisionamiento dinámico es el encargado que arma una percha nueva cuando no queda ninguna. En GKE casi nunca creas el PV ni el disco a mano. Clic en cada paso. Lo que el Pod guarda sobrevive a su caída porque el PV vive aparte, a diferencia de los volúmenes simples de {lamina:c03-configmap-secret}. DICCIONARIO: un PV es almacenamiento del clúster aprovisionado por un administrador o de forma dinámica con StorageClass, con un ciclo de vida independiente de cualquier Pod. Un PVC es una petición de almacenamiento, similar a un Pod: los Pods consumen recursos de nodo y los PVC consumen recursos de PV. En GKE, un PV suele estar respaldado por un disco persistente, y los Pods usan los claims como volúmenes. Ejemplo oficial: PVC pvc-demo de 30Gi con storageClassName standard-rwo. Persistent Disk como bloque: {lamina:01-foundations:c03-decision-other}. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes y https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-access-modes",
+      "subtema": "Cuántos pueden montar el volumen",
+      "mas_alla": true,
+      "titular": "El [[modo de acceso]] dice cuántos nodos montan el volumen y qué hacen",
+      "tarjetas": [
+        {
+          "etiqueta": "Un nodo",
+          "titulo": "ReadWriteOnce",
+          "detalle": "Lee y escribe desde un nodo. Disco normal de GKE.",
+          "icono": "lock",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Muchos leen",
+          "titulo": "ReadOnlyMany",
+          "detalle": "Solo lectura desde muchos nodos, como el reglamento impreso.",
+          "icono": "visibility",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Muchos escriben",
+          "titulo": "ReadWriteMany",
+          "detalle": "Lee y escribe desde muchos nodos. Lo da Filestore.",
+          "icono": "group",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Un Pod",
+          "titulo": "ReadWriteOncePod",
+          "detalle": "Solo un Pod, como el brazalete del capitán.",
+          "icono": "person",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un disco normal solo escribe desde un nodo. Escribir desde varios pide ReadWriteMany."
+      },
+      "notas": "ESCENARIO: los cuatro modos son quién tiene llave del depósito. ReadWriteOnce es el depósito de una sola cancha, con una sola llave. ReadOnlyMany es el reglamento impreso que se copia en todas las canchas, solo para leer. ReadWriteMany es el depósito común de la liga con llave para cada cancha. ReadWriteOncePod es el brazalete del capitán, uno solo. Clic en cada tarjeta. El modo no protege contra escrituras una vez montado, es solo una regla de montaje. DICCIONARIO: kubernetes.io: ReadWriteOnce se monta lectura y escritura desde un solo nodo, y aun así varios Pods del mismo nodo pueden usarlo. ReadOnlyMany, solo lectura desde muchos nodos. ReadWriteMany, lectura y escritura desde muchos nodos. ReadWriteOncePod, un solo Pod. Los modos no imponen protección de escritura una vez montado el almacenamiento. GKE: Filestore es la solución recomendada para acceso compartido con múltiples escritores y los discos persistentes estándar no admiten ReadWriteMany. Los discos persistentes sí admiten ReadOnlyMany, por ejemplo para servir contenido estático. Documentación: https://kubernetes.io/docs/concepts/storage/persistent-volumes/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-statefulset-yaml",
+      "subtema": "Un StatefulSet en un manifiesto",
+      "mas_alla": true,
+      "titular": "Un [[StatefulSet]] pide a cada Pod su propio disco con una plantilla",
+      "archivo": "resultados-statefulset.yaml",
+      "lineas": [
+        "apiVersion: apps/v1",
+        "kind: StatefulSet",
+        "metadata:",
+        "  name: resultados",
+        "spec:",
+        "  serviceName: resultados",
+        "  replicas: 3",
+        "  # selector y template: como en un Deployment",
+        "  volumeClaimTemplates:",
+        "  - metadata:",
+        "      name: datos",
+        "    spec:",
+        "      accessModes: [ \"ReadWriteOnce\" ]",
+        "      storageClassName: standard-rwo",
+        "      resources:",
+        "        requests:",
+        "          storage: 1Gi"
+      ],
+      "focos": [
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "El nombre de red",
+          "detalle": "Apunta a un Service headless que da un DNS a cada Pod."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Tres Pods numerados",
+          "detalle": "Se llaman resultados-0, resultados-1 y resultados-2."
+        },
+        {
+          "desde": 9,
+          "hasta": 12,
+          "titulo": "La plantilla del disco",
+          "detalle": "Cada Pod recibe su propio PVC llamado datos."
+        },
+        {
+          "desde": 13,
+          "hasta": 17,
+          "titulo": "Qué pide cada PVC",
+          "detalle": "Un disco de 1 GiB de la clase standard-rwo."
+        }
+      ],
+      "notas": "ESCENARIO: resultados es la base de datos nueva de LigaBarrio, y el marcador sigue siendo un Deployment. Clic 1: serviceName nombra un Service sin IP propia, el headless, que da a cada mesa su chapita con nombre para llamarla directo. Clic 2: tres réplicas, y los nombres son fijos, en orden: resultados-0, resultados-1, resultados-2. Clic 3: volumeClaimTemplates crea un PVC por Pod. Clic 4: qué pide cada PVC. Las líneas con selector y template son iguales a las del Deployment de {lamina:c03-deployment-yaml}. Si borras el Pod, vuelve con el mismo nombre y el mismo disco. DICCIONARIO: manifiesto adaptado del ejemplo de kubernetes.io, con nombres de LigaBarrio y la clase standard-rwo de GKE. La página oficial recomienda ReadWriteOncePod para producción. Cada entrada de volumeClaimTemplates da un PVC a cada Pod. StatefulSet requiere un Service headless que debes crear tú. El nombre sigue el patrón NOMBRE-ORDINAL. En GKE, la IP de una réplica puede cambiar si se reprograma, así que usa nombres DNS y Services, nunca IP fijas. GKE recomienda StatefulSets para aplicaciones con estado que necesitan un volumen único por réplica. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/statefulset y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-statefulset-order",
+      "subtema": "Orden de nacimiento",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un StatefulSet crea sus Pods en orden y los borra en orden inverso",
+      "visual": {
+        "estados": {
+          "nodos": [
+            {
+              "estado": "resultados-0",
+              "detalle": "Nace primero.",
+              "ejemplo": "Con su PVC propio",
+              "icono": "dns",
+              "color": "blue"
+            },
+            {
+              "estado": "resultados-1",
+              "detalle": "Nace cuando el 0 está listo.",
+              "ejemplo": "Con su PVC propio",
+              "icono": "dns",
+              "color": "green"
+            },
+            {
+              "estado": "resultados-2",
+              "detalle": "Nace cuando el 1 está listo.",
+              "ejemplo": "Con su PVC propio",
+              "icono": "dns",
+              "color": "yellow"
+            }
+          ],
+          "transiciones": [
+            "Listo",
+            "Listo"
+          ],
+          "retorno": "Al borrar: salen 2, 1 y 0 en ese orden y los PVC se quedan."
+        }
+      },
+      "hallazgo": "reducir un StatefulSet no borra sus discos: los datos se conservan.",
+      "notas": "ESCENARIO: es la mesa 0 que abre primero y la mesa 2 que cierra primero. Nadie abre la mesa 1 hasta que la 0 esté lista, porque la 1 puede depender de ella, como una base que copia a otra. Clic en cada estado. Por seguridad de los datos, borrar o reducir no destruye los discos, y es posible cambiar ese comportamiento con persistentVolumeClaimRetentionPolicy. DICCIONARIO: la política por defecto OrderedReady crea de 0 a N-1 y termina de N-1 a 0, y no crea el Pod 1 hasta que el 0 esté Running y Ready. Parallel relaja el orden. Borrar o reducir un StatefulSet no borra los volúmenes asociados. persistentVolumeClaimRetentionPolicy, estable desde la 1.32, tiene whenDeleted y whenScaled con Retain por defecto o Delete. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-ssh-agent",
+      "titular": "Antes del clic: agente instalado por SSH y nodo recreado, ¿qué queda?",
+      "consigna": "Piensa en qué pasa cuando un nodo se recrea",
+      "opciones": [
+        {
+          "texto": "El agente sigue instalado",
+          "motivo": "Los cambios en el nodo no sobreviven."
+        },
+        {
+          "texto": "El agente pasa al nodo nuevo",
+          "motivo": "Un nodo nuevo nace limpio, sin tus instalaciones."
+        },
+        {
+          "texto": "Nada, el nodo nuevo nace limpio",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Un nodo recreado pierde todo lo instalado a mano.",
+      "notas": "ESCENARIO: responde en voz alta. Es como pintar una cancha con tiza y que pasen la cortadora: al día siguiente la cancha nueva está limpia. Los nodos se recrean al actualizar, reparar o escalar. Lo que debe vivir en todos los nodos se declara con un DaemonSet. En Autopilot ni siquiera puedes entrar por SSH. DICCIONARIO: GKE: las modificaciones del disco de arranque de una VM de nodo no persisten tras recrear el nodo, algo que ocurre en actualizaciones, reparación automática y autoescalado, y para conservarlas se usa un DaemonSet. Autopilot bloquea el acceso SSH a los nodos. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-images y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-security"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-daemonset",
+      "subtema": "Un Pod en cada nodo",
+      "mas_alla": true,
+      "titular": "Un [[DaemonSet]] pone el mismo agente de logs en cada nodo, solo",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Lo que falla",
+              "color": "red",
+              "icono": "close",
+              "nodos": [
+                {
+                  "icono": "terminal",
+                  "texto": "SSH al nodo: se pierde al recrear"
+                },
+                {
+                  "icono": "inventory_2",
+                  "texto": "Agente dentro de la app"
+                },
+                {
+                  "icono": "layers",
+                  "texto": "Deployment con Terraform: no es uno por nodo"
+                }
+              ],
+              "ejemplo": "Ninguno cubre cada nodo"
+            },
+            {
+              "etiqueta": "DaemonSet",
+              "color": "green",
+              "icono": "hub",
+              "nodos": [
+                {
+                  "icono": "dns",
+                  "texto": "Un Pod por nodo"
+                },
+                {
+                  "icono": "add_circle",
+                  "texto": "Nodo nuevo, Pod nuevo"
+                },
+                {
+                  "icono": "description",
+                  "texto": "Agente de logs en todos"
+                }
+              ],
+              "ejemplo": "Una fuente de agua por cancha"
+            }
+          ]
+        }
+      },
+      "hallazgo": "para ejecutar algo en todos los nodos, usa un DaemonSet.",
+      "notas": "ESCENARIO: una fuente de agua en cada cancha: cuando la liga abre una cancha nueva, aparece una fuente, y si cierra la cancha, la fuente se va. A la izquierda, tres ideas que parecen razonables y fallan. SSH se pierde al recrear el nodo. Meter el agente en la imagen de la aplicación mezcla dos cosas en un contenedor. Un Deployment, aunque lo despliegues con Terraform, no garantiza un Pod por nodo. Clic en cada panel. Es la pregunta típica del examen de un agente de logs de terceros. DICCIONARIO: un DaemonSet asegura que todos los nodos, o algunos, ejecutan una copia de un Pod, y al añadir nodos se añaden Pods. Usos típicos: demonio de almacenamiento, de recolección de logs y de monitoreo en cada nodo. En GKE puedes desplegar tu propio DaemonSet de fluentd o fluentbit. Cuidado: si el agente de GKE recolecta los mismos logs, verás logs duplicados en Logging. En Autopilot, un agente privilegiado necesita estar en la lista de socios. Requests por defecto en Autopilot para DaemonSets: 50 mCPU y 100 MiB. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-logs y https://docs.cloud.google.com/kubernetes-engine/docs/resources/autopilot-partners"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-job-cronjob",
+      "subtema": "Tareas que terminan",
+      "mas_alla": true,
+      "titular": "Un [[Job]] corre una vez hasta acabar y un [[CronJob]] lo repite",
+      "etiqueta_actual": "Job",
+      "etiqueta_propuesta": "CronJob",
+      "criterios": [
+        {
+          "criterio": "Cuándo corre",
+          "actual": "Una vez, al crearlo",
+          "propuesta": "En cada horario cron",
+          "delta": "Con horario",
+          "delta_color": "azul",
+          "icono": "schedule"
+        },
+        {
+          "criterio": "Si falla",
+          "actual": "Reintenta hasta backoffLimit",
+          "propuesta": "Crea un Job nuevo por turno",
+          "delta": "Idempotente",
+          "delta_color": "amarillo",
+          "icono": "replay"
+        },
+        {
+          "criterio": "Ejemplo",
+          "actual": "Limpiar las fotos del partido",
+          "propuesta": "Publicar la tabla cada lunes",
+          "delta": "LigaBarrio",
+          "delta_color": "verde",
+          "icono": "trophy"
+        }
+      ],
+      "notas": "ESCENARIO: el Job es la cuadrilla de limpieza: trabaja hasta dejar la cancha limpia y vuelve si algo la interrumpe, hasta seis intentos. El CronJob es publicar la tabla de posiciones cada lunes a las 8, con el horario de la liga escrito en el calendario. Si la publicación de la semana pasada sigue corriendo, puedes saltarte esta. Clic en cada criterio. Es lo mismo que en Cloud Run, pero aquí lo organiza Kubernetes: {lamina:05-cloud-run:c01-services-vs-jobs}. El formato de cinco campos ya lo viste en {lamina:02-orchestration:c03-scheduler-cron}. DICCIONARIO: Job: tareas únicas que corren hasta completar. Crea uno o más Pods y reintenta hasta que un número especificado termine con éxito. Solo se permite restartPolicy Never u OnFailure. backoffLimit vale 6 por defecto y los Pods fallidos vuelven con espera exponencial de 10 s, 20 s, 40 s, con tope de diez minutos. Es distinto del reinicio de contenedor, con tope de cinco minutos. activeDeadlineSeconds manda sobre backoffLimit. ttlSecondsAfterFinished limpia los Jobs terminados. CronJob: crea Jobs en un horario, como una línea de crontab. Los Jobs deben ser idempotentes. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/job/ y https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-cronjob-yaml",
+      "subtema": "Un CronJob en un manifiesto",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un CronJob escribe el horario, la zona y qué hacer si se solapa",
+      "archivo": "tabla-semanal.yaml",
+      "lineas": [
+        "apiVersion: batch/v1",
+        "kind: CronJob",
+        "metadata:",
+        "  name: tabla-semanal",
+        "spec:",
+        "  schedule: \"0 8 * * 1\"",
+        "  timeZone: \"America/Argentina/Buenos_Aires\"",
+        "  concurrencyPolicy: Forbid",
+        "  jobTemplate:",
+        "    spec:",
+        "      template:",
+        "        spec:",
+        "          containers:",
+        "          - name: tabla-semanal",
+        "            image: busybox",
+        "            args: [\"/bin/sh\", \"-c\", \"date\"]",
+        "          restartPolicy: OnFailure"
+      ],
+      "focos": [
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "El horario",
+          "detalle": "Lunes a las 8:00, con cinco campos cron."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "La zona horaria",
+          "detalle": "Sin ella, se usa la hora del controlador."
+        },
+        {
+          "desde": 8,
+          "hasta": 8,
+          "titulo": "Si se solapa",
+          "detalle": "Forbid salta la nueva si la anterior sigue."
+        },
+        {
+          "desde": 9,
+          "hasta": 17,
+          "titulo": "El Job que crea",
+          "detalle": "La plantilla de Pods que corre en cada turno."
+        }
+      ],
+      "notas": "ESCENARIO: es la tabla de posiciones de los lunes. Clic 1: 0 8 * * 1 son minuto cero, hora 8, cualquier día del mes, cualquier mes y lunes. Clic 2: la zona horaria va escrita en el calendario, o se interpreta con la hora del controlador de Kubernetes. Clic 3: Forbid, si la publicación anterior sigue corriendo, se salta esta. Clic 4: la plantilla del Job. La zona America/Argentina/Buenos_Aires es solo un ejemplo del caso. La imagen busybox y el comando date son los del ejemplo oficial. DICCIONARIO: manifiesto adaptado del ejemplo de GKE. concurrencyPolicy: Allow por defecto, Forbid omite la ejecución nueva, Replace reemplaza la que corre. timeZone es estable desde Kubernetes 1.27 y no se acepta CRON_TZ ni TZ dentro del horario. Historial por defecto: 3 Jobs exitosos y 1 fallido. El nombre tiene como máximo 52 caracteres. CronJobs es GA en GKE desde la versión 1.21. Formato y zonas horarias: {lamina:02-orchestration:c03-scheduler-timezone}. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cronjobs y https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-storageclass-gke",
+      "subtema": "Clases de almacenamiento en GKE",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "GKE ya trae [[StorageClass]] listas para disco y para archivos",
+      "tarjetas": [
+        {
+          "etiqueta": "Disco",
+          "titulo": "standard-rwo",
+          "detalle": "Disco balanceado. Es la clase por defecto de ReadWriteOnce.",
+          "icono": "storage",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Rápido",
+          "titulo": "premium-rwo",
+          "detalle": "Disco SSD, para cargas que piden más velocidad.",
+          "icono": "bolt",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Archivos",
+          "titulo": "Clases de Filestore",
+          "detalle": "zonal-rwx y otras para ReadWriteMany.",
+          "icono": "folder",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Al usar",
+          "titulo": "WaitForFirstConsumer",
+          "detalle": "El disco nace cuando el Pod ya tiene nodo.",
+          "icono": "hourglass_empty",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "kubectl get sc lista las clases de tu clúster y su política de borrado."
+      },
+      "notas": "ESCENARIO: son los tipos de casillero del guardarropa: el estándar, el premium y el depósito común. Clic en cada tarjeta. Con WaitForFirstConsumer el casillero no se arma hasta saber en qué cancha, o sea en qué zona, estará el Pod que lo usa. El controlador CSI de disco persistente viene siempre activo en Autopilot. DICCIONARIO: el controlador CSI del disco persistente de Compute Engine instala standard-rwo, con disco balanceado, y premium-rwo, con SSD, y siempre está activo en Autopilot. Los claims ReadWriteOnce toman standard-rwo y los ReadWriteMany toman regional-rwx desde GKE 1.37.1. standard-rwo usa WaitForFirstConsumer. Filestore instala zonal-rwx, enterprise-rwx, enterprise-multishare-rwx, standard-rwx y premium-rwx, con provisioner filestore.csi.storage.gke.io. Conflicto en la documentación: una página habla del plugin en el árbol gcePersistentDisk para la clase por defecto, otra de standard-rwo. Se enseña standard-rwo. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/gce-pd-csi-driver y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/filestore-csi-driver y https://kubernetes.io/docs/concepts/storage/storage-classes/"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c05-reclaim",
+      "subtema": "Qué pasa con el disco al borrar",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Con Delete el disco se borra con el PVC y con Retain se conserva",
+      "etiqueta_actual": "reclaimPolicy: Delete",
+      "etiqueta_propuesta": "reclaimPolicy: Retain",
+      "criterios": [
+        {
+          "criterio": "Al borrar el PVC",
+          "actual": "Se borran el PV y el disco",
+          "propuesta": "Se conservan el PV y el disco",
+          "delta": "Dato en riesgo",
+          "delta_color": "rojo",
+          "icono": "delete"
+        },
+        {
+          "criterio": "Por defecto",
+          "actual": "Sí, en StorageClass sin campo",
+          "propuesta": "No, hay que pedirlo",
+          "delta": "Delete manda",
+          "delta_color": "amarillo",
+          "icono": "rule"
+        },
+        {
+          "criterio": "Al borrar el clúster",
+          "actual": "GKE conserva los PV",
+          "propuesta": "GKE conserva los PV",
+          "delta": "Igual en ambos",
+          "delta_color": "azul",
+          "icono": "hub"
+        }
+      ],
+      "notas": "ESCENARIO: es lo que pasa con el casillero cuando un club deja la liga. Con Delete lo demuelen con todo lo que había adentro. Con Retain lo cierran con candado y lo guardado se queda. La causa más común de discos perdidos es una StorageClass con Delete que alguien olvidó revisar. Clic en cada criterio. DICCIONARIO: GKE: reclaimPolicy Delete es la política por defecto y al borrar el PVC se borran el PV y el disco. Con Retain no se borran. La causa más común de discos perdidos es un reclaimPolicy en Delete en la StorageClass. Si borras un clúster de GKE, GKE conserva los PV con Delete o con Retain. Si no se indica reclaimPolicy al crear una StorageClass, el valor es Delete. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes y https://kubernetes.io/docs/concepts/storage/storage-classes/"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c05-volume-expansion",
+      "subtema": "Agrandar un volumen",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Para agrandar un volumen, edita el [[PVC]] y no el PV",
+      "archivo": "agrandar-volumen.sh",
+      "pista": "Mira a qué objeto cambias el tamaño y qué le falta a la clase.",
+      "lineas": [
+        "# StorageClass datos-rwo",
+        "provisioner: pd.csi.storage.gke.io",
+        "parameters:",
+        "  type: pd-balanced",
+        "# El tamaño se cambia en el PV",
+        "kubectl edit pv pv-datos",
+        "# spec.capacity.storage: 40Gi"
+      ],
+      "error": {
+        "desde": 1,
+        "hasta": 7,
+        "titulo": "Dos fallas",
+        "detalle": "La clase no tiene allowVolumeExpansion y el tamaño se editó en el PV."
+      },
+      "arreglo": {
+        "lineas": [
+          "allowVolumeExpansion: true",
+          "kubectl edit pvc pvc-datos",
+          "# spec.resources.requests.storage: 40Gi",
+          "kubectl exec POD_NAME -- df -h"
+        ],
+        "titulo": "Clase y PVC",
+        "detalle": "Permite crecer, pide más en el PVC y comprueba el tamaño."
+      },
+      "notas": "ESCENARIO: es pedir un depósito más grande cambiando el ticket, no repintando la medida en la puerta. Clic 1: dos fallas, la clase no permite crecer y alguien editó el PV. Clic 2: la corrección en la clase y en el PVC, y el control con df -h dentro del Pod. El kubelet amplía el sistema de archivos solo, sin reiniciar el Pod, y no hace falta recrear nada ni usar fdisk. DICCIONARIO: kubernetes.io: para pedir un volumen más grande, edita el PVC con un tamaño mayor. No se crea un PV nuevo, se redimensiona el existente. Editar el tamaño del PV directamente puede impedir el redimensionamiento automático. Los sistemas de archivos soportados son XFS, Ext3 y Ext4, y un PVC en uso queda disponible en cuanto se expande el sistema de archivos. GKE: requiere allowVolumeExpansion: true, no se puede expandir con ReadOnlyMany, y en un StatefulSet se edita cada PVC porque editar volumeClaimTemplates da error. Si ya editaste el PV, edita el PVC con un valor mayor que el del PV y el kubelet lo ajustará. El pd.csi.storage.gke.io y pd-balanced son los de la documentación. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/volume-expansion y https://docs.cloud.google.com/kubernetes-engine/docs/troubleshooting/storage"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-filestore",
+      "subtema": "Carpeta compartida",
+      "mas_alla": true,
+      "titular": "[[Filestore]] da una carpeta [[NFS]] donde muchos nodos escriben a la vez",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Persistent Disk",
+              "color": "blue",
+              "icono": "storage",
+              "nodos": [
+                {
+                  "icono": "lock",
+                  "texto": "Escribe un solo nodo"
+                },
+                {
+                  "icono": "tune",
+                  "texto": "Clase standard-rwo"
+                },
+                {
+                  "icono": "dns",
+                  "texto": "Ideal con StatefulSet"
+                }
+              ],
+              "ejemplo": "El depósito de una cancha"
+            },
+            {
+              "etiqueta": "Filestore",
+              "color": "green",
+              "icono": "folder",
+              "nodos": [
+                {
+                  "icono": "group",
+                  "texto": "Escriben muchos nodos"
+                },
+                {
+                  "icono": "folder",
+                  "texto": "ReadWriteMany por NFS"
+                },
+                {
+                  "icono": "history",
+                  "texto": "Sin cambiar la app"
+                }
+              ],
+              "ejemplo": "El depósito común de la liga"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si varios Pods deben compartir archivos, la respuesta es Filestore.",
+      "notas": "ESCENARIO: izquierda, el depósito de una sola cancha con una sola llave. Derecha, el depósito común de la liga con llave para cada cancha. Para una aplicación heredada que lee un archivo en una ruta, Filestore evita reescribir código. Jellyfish, una agencia de marketing, contó en 2018 que Filestore le permitió integrar WordPress con Kubernetes sin complicaciones. Es un testimonio propio del cliente. Clic en cada panel. El controlador CSI de Filestore ya viene activado en Autopilot. DICCIONARIO: Filestore son servidores de archivos administrados con acceso de múltiples lectores y escritores, que permite montar PV de GKE como lectura y escritura por muchos nodos. Úsalo si tus aplicaciones necesitan NFS con múltiples lectores y escritores: gestores de contenido, migración de aplicaciones, análisis, renderizado. El controlador CSI es la forma principal de usarlo en GKE, está activado por defecto en Autopilot y, desde GKE 1.36.3, en los clústeres nuevos. Usa NFSv3 por defecto y es accesible desde cualquier zona. Evita cifras de tamaño porque la documentación se contradice. Comando de la documentación: gcloud container clusters update CLUSTER_NAME --update-addons=GcpFilestoreCsiDriver=ENABLED, y se prefiere --location. Recuerdo del módulo 05: {lamina:05-cloud-run:c03-filesystem-storage}. Documentación: https://docs.cloud.google.com/filestore/docs/overview y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/filestore-csi-driver y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/storage-overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-shared-folder",
+      "titular": "Antes del clic: tres Pods en tres nodos escriben las mismas fotos, ¿qué usas?",
+      "consigna": "Piensa en quién escribe y desde cuántos nodos",
+      "opciones": [
+        {
+          "texto": "Filestore",
+          "correcta": true
+        },
+        {
+          "texto": "Un Persistent Disk",
+          "motivo": "Un disco normal escribe desde un solo nodo."
+        },
+        {
+          "texto": "Un ConfigMap",
+          "motivo": "Un ConfigMap se monta siempre en solo lectura."
+        }
+      ],
+      "explicacion": "Filestore monta una misma carpeta con escritura desde muchos nodos.",
+      "notas": "ESCENARIO: responde en voz alta. Tres anotadores en tres canchas guardan fotos en la misma carpeta. El depósito común de la liga lo permite, el de una cancha no, y el reglamento impreso solo se lee. Es un caso distinto del examen, con la misma idea. DICCIONARIO: un Persistent Disk en modo escritura no puede conectarse a varios nodos a la vez. Un ConfigMap siempre se monta como solo lectura y no puede superar 1 MiB. Filestore es la solución recomendada para acceso compartido con múltiples escritores en GKE. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes y https://kubernetes.io/docs/concepts/configuration/configmap/"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-storage-myths",
+      "subtema": "Carpetas compartidas",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres ideas sobre carpetas compartidas, solo una se sostiene",
+      "frases": [
+        {
+          "frase": "Cloud Storage FUSE es un disco NFS.",
+          "veredicto": "mito",
+          "motivo": "No es POSIX ni bloquea archivos.",
+          "icono": "cloud"
+        },
+        {
+          "frase": "Un ConfigMap guarda lo que la app escribe.",
+          "veredicto": "mito",
+          "motivo": "Se monta siempre en solo lectura.",
+          "icono": "lock"
+        },
+        {
+          "frase": "Filestore deja escribir desde muchos nodos.",
+          "veredicto": "realidad",
+          "motivo": "Da ReadWriteMany por NFS.",
+          "icono": "folder"
+        }
+      ],
+      "notas": "ESCENARIO: antes del clic de cada frase, pide que digan mito o realidad. FUSE es mandar fotos por correo a un archivo: si dos personas editan la misma foto, la segunda copia rebota. Filestore es el depósito donde todos abren la misma carpeta. Clic en cada frase. DICCIONARIO: Cloud Storage FUSE no es compatible con POSIX, no admite bloqueo de archivos y varios montajes que modifican el mismo objeto terminan en ESTALE, y Google recomienda evitarlo. La documentación de Filestore lista lo que FUSE no ofrece: compatibilidad POSIX, enlaces duros y bloqueo de archivos. Un ConfigMap siempre se monta como solo lectura. Documentación: https://docs.cloud.google.com/storage/docs/cloud-storage-fuse/overview y https://docs.cloud.google.com/filestore/docs/overview y https://kubernetes.io/docs/reference/storage/volume-types/"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c05-config-nfs",
+      "subtema": "Configuración antes de servir",
+      "mas_alla": true,
+      "titular": "Una app heredada lee su configuración del NFS antes de recibir tráfico",
+      "consigna": "Ordena los cuatro pasos",
+      "pasos": [
+        {
+          "titulo": "Crear el PVC hacia el NFS",
+          "detalle": "Pide el almacenamiento.",
+          "icono": "confirmation_number"
+        },
+        {
+          "titulo": "Montar el volumen en el Pod",
+          "detalle": "Ya está antes de arrancar.",
+          "icono": "storage"
+        },
+        {
+          "titulo": "ENTRYPOINT lee la configuración",
+          "detalle": "Con COPY quedaría congelada.",
+          "icono": "description"
+        },
+        {
+          "titulo": "Arranca el servidor",
+          "detalle": "Solo entonces atiende.",
+          "icono": "play_circle"
+        }
+      ],
+      "desorden": [
+        3,
+        1,
+        4,
+        2
+      ],
+      "notas": "ESCENARIO: una aplicación vieja guarda su configuración en un servidor NFS y no debe atender hasta tenerla. Clic 1 a 4: el orden correcto. El volumen se monta antes de que el proceso empiece, así el script ve los archivos en una carpeta normal. Hoy lo habitual es sumar una sonda de preparación para retener el tráfico, que viste en {lamina:c03-probes-firstlook}. No sirven gsutil, que habla con Cloud Storage, ni copiar la configuración con COPY al construir la imagen. DICCIONARIO: un proceso en el contenedor ve un sistema de archivos formado por la imagen más los volúmenes, y los Pods usan los claims como volúmenes. Se puede montar con un PVC de Filestore o un PV de tipo nfs. NFS lo pueden montar varios escritores a la vez, y tú debes tener tu propio servidor NFS si no usas Filestore. gsutil no es la herramienta recomendada, se usa gcloud storage. ENTRYPOINT ya se vio en el módulo 04. Documentación: https://kubernetes.io/docs/concepts/storage/volumes/ y https://kubernetes.io/docs/reference/storage/volume-types/ y https://docs.cloud.google.com/storage/docs/gsutil"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-nfs-config-myths",
+      "subtema": "Configuración que no sirve",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Dos atajos para la configuración fallan y el PVC sí funciona",
+      "frases": [
+        {
+          "frase": "gsutil trae la configuración del NFS.",
+          "veredicto": "mito",
+          "motivo": "gsutil habla con Cloud Storage, no con NFS.",
+          "icono": "cloud_download"
+        },
+        {
+          "frase": "Un script de arranque del nodo conserva los archivos.",
+          "veredicto": "mito",
+          "motivo": "El nodo se recrea y pierde cambios.",
+          "icono": "terminal"
+        },
+        {
+          "frase": "Un PVC llega montado antes de arrancar el proceso.",
+          "veredicto": "realidad",
+          "motivo": "El volumen está listo desde el inicio.",
+          "icono": "storage"
+        }
+      ],
+      "notas": "ESCENARIO: antes del clic de cada frase, pide mito o realidad. Es la lista de opciones que el examen mezcla para despistar. El script de arranque del nodo se aplicaría al grupo de instancias que sostiene el grupo de nodos, y se pierde cuando el nodo se recrea, como en {lamina:c05-pred-ssh-agent}. DICCIONARIO: gsutil no es la herramienta recomendada para Cloud Storage, usa gcloud storage. Los grupos de nodos son grupos de instancias administrados, y para conservar cambios tras recrear un nodo se usa un DaemonSet. Un proceso del contenedor ve la imagen más los volúmenes. Documentación: https://docs.cloud.google.com/storage/docs/gsutil y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-images y https://kubernetes.io/docs/concepts/storage/volumes/"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 40,
+      "pasada": 2,
+      "titular": "¿Qué objeto da identidad de red y disco a cada réplica?",
+      "resumen": "Una aplicación escala horizontalmente y cada instancia necesita una identidad de red estable y su propio disco persistente en GKE.",
+      "claves": [
+        "stable network identity",
+        "its own persistent disk"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un StatefulSet da a cada réplica un nombre fijo y su propio PVC, y aun así escala con replicas (B). Un Deployment o un ReplicaSet crean Pods intercambiables que comparten un solo PVC. El ReplicationController es una API antigua que no da identidad estable.",
+      "descartes": {
+        "A": "Un Deployment comparte el mismo PVC entre sus réplicas y sus Pods son intercambiables, sin nombre fijo ni disco propio.",
+        "C": "Un ReplicaSet solo mantiene un número de copias iguales y no da identidad de red estable ni un disco a cada Pod.",
+        "D": "La opción D, ReplicaController, alude al ReplicationController, el objeto antiguo que ReplicaSet reemplazó. No da identidad estable a cada Pod."
+      },
+      "referencias": [
+        "c05-statefulset-yaml",
+        "c05-workload-kinds"
+      ],
+      "notas": "ESCENARIO: pide que digan primero qué dos cosas pide el enunciado: nombre estable y disco propio. Es el StatefulSet de las mesas numeradas, cada una con su carpeta. DICCIONARIO: la opción D del banco tenía un typo y ahora dice ReplicationController. StatefulSet da identificadores únicos y estables, almacenamiento persistente y orden. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/ y https://kubernetes.io/docs/concepts/workloads/controllers/replicationcontroller/",
+      "evidencia": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/"
+    },
+    {
+      "numero": 166,
+      "pasada": 2,
+      "titular": "¿Cómo instalas un agente de logs en cada nodo?",
+      "resumen": "Quieres instalar en cada nodo de GKE una solución de logging de terceros para ver los logs de una app con fallas intermitentes.",
+      "claves": [
+        "install this solution on each node",
+        "third-party logging solution"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Un DaemonSet asegura un Pod en cada nodo y añade uno cuando llega un nodo nuevo, justo lo que necesita un agente de logs (A). Los demás se pierden al recrear el nodo, mezclan agente y app o no aseguran un Pod por nodo.",
+      "descartes": {
+        "B": "Meter el agente en la imagen de la aplicación mezcla dos tareas en un contenedor y no lo pone en cada nodo.",
+        "C": "Los cambios hechos por SSH se pierden cuando el nodo se recrea, y Autopilot bloquea el acceso SSH a los nodos.",
+        "D": "Un Deployment no garantiza un Pod por nodo, y Terraform solo lo crea, no resuelve esa falla."
+      },
+      "referencias": [
+        "c05-daemonset",
+        "c05-pred-ssh-agent"
+      ],
+      "notas": "ESCENARIO: pide que identifiquen cada nodo en el enunciado: ahí está la pista del DaemonSet. DICCIONARIO: en Standard el agente de GKE ya puede recolectar los mismos logs, y con ambos verás logs duplicados en Logging. En Autopilot un agente privilegiado necesita estar en la lista de socios. Documentación: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-logs",
+      "evidencia": "https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/"
+    },
+    {
+      "numero": 175,
+      "pasada": 2,
+      "titular": "¿Qué almacenamiento comparten varias instancias de la app?",
+      "resumen": "Varias instancias deben leer y escribir un archivo de configuración en un sistema de archivos compartido, sin reescribir el código y con el menor esfuerzo.",
+      "claves": [
+        "shared file system",
+        "avoid rewriting the application code"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Filestore da una carpeta NFS que muchos nodos montan con lectura y escritura, y la app sigue leyendo una ruta de archivo sin cambios (C). Cloud Storage FUSE no es POSIX, un disco persistente no escribe desde varios nodos y un ConfigMap se monta siempre en solo lectura.",
+      "descartes": {
+        "A": "Cloud Storage FUSE no es POSIX ni admite bloqueo de archivos, y varios montajes sobre un mismo objeto terminan en errores de archivo desactualizado.",
+        "B": "Un disco persistente no se conecta en modo escritura a varios nodos a la vez, así que no sirve como volumen compartido.",
+        "D": "Un ConfigMap se monta con volumeMount, el campo del Pod que monta un volumen, siempre en solo lectura. Las instancias necesitan escribir el archivo."
+      },
+      "referencias": [
+        "c05-filestore",
+        "c05-storage-myths"
+      ],
+      "notas": "ESCENARIO: pide que digan quién escribe y desde cuántos nodos. Responder Filestore sin pensar es correcto, pero que sepan decir por qué cada opción falla. DICCIONARIO: Filestore es la solución recomendada para multi-escritor en GKE. Documentación: https://docs.cloud.google.com/filestore/docs/overview y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/storage-overview"
+    },
+    {
+      "numero": 116,
+      "pasada": 2,
+      "titular": "¿Cómo cargas la configuración desde NFS antes de servir?",
+      "resumen": "Una aplicación heredada guarda su configuración en un recurso NFS y no debe atender tráfico hasta haberla leído al desplegarla en GKE.",
+      "claves": [
+        "configuration on an NFS share",
+        "do not want the application serving traffic"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un PVC hacia el NFS monta el volumen antes de que arranque el proceso, y el script del ENTRYPOINT lee la configuración y solo después inicia el servidor (B). gsutil habla con Cloud Storage, COPY congela la configuración al construir la imagen y un script de nodo se pierde cuando el nodo se recrea.",
+      "descartes": {
+        "A": "gsutil es una herramienta antigua para Cloud Storage y la configuración vive en un NFS, no en un bucket.",
+        "C": "COPY congela la configuración dentro de la imagen al construirla, pero el enunciado pide leerla desde el NFS.",
+        "D": "Un script de arranque del grupo de instancias se pierde cuando el nodo se recrea, y copiar archivos a mano no es lo pedido."
+      },
+      "referencias": [
+        "c05-config-nfs",
+        "c05-nfs-config-myths"
+      ],
+      "notas": "ESCENARIO: pide que digan cuál paso va primero. DICCIONARIO: hoy la forma de Kubernetes de retener el tráfico hasta que la app esté lista es una sonda de preparación, que no es una opción, así que B sigue siendo la mejor. Documentación: https://kubernetes.io/docs/concepts/storage/volumes/ y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/node-images",
+      "evidencia": "https://kubernetes.io/docs/concepts/storage/volumes/"
+    },
+    {
+      "numero": 280,
+      "pasada": 2,
+      "titular": "¿Cómo se ve en el Pod un disco ampliado?",
+      "resumen": "Ampliaste el disco persistente de tus Pods en GKE, pero el contenedor no ve el aumento, y tienes un PVC y un PV.",
+      "claves": [
+        "disk expansion is not visible",
+        "PersistentVolumeClaim (PVC)"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El tamaño se pide en el PVC con spec.resources.requests.storage, y el kubelet amplía el sistema de archivos del Pod en uso sin reiniciarlo (C). Editar el PV puede impedir el ajuste automático, recrear los Pods no cambia el PVC y fdisk no es el camino en Kubernetes.",
+      "descartes": {
+        "A": "Editar el tamaño del PV directamente puede impedir el redimensionamiento automático, y GKE pide no tocar la capacidad del PV.",
+        "B": "Recrear los Pods no cambia el tamaño pedido en el PVC, y el comando real necesita la opción -f: kubectl apply -f deployment.yaml.",
+        "D": "Es el kubelet quien amplía el sistema de archivos solo, no hace falta fdisk ni parted dentro del Pod."
+      },
+      "referencias": [
+        "c05-volume-expansion",
+        "c05-pv-pvc"
+      ],
+      "notas": "ESCENARIO: pide que digan qué objeto es el ticket y cuál la percha. Se cambia el ticket. DICCIONARIO: el orden del enunciado, ampliar el disco en Compute Engine y luego editar el PVC, no está documentado paso a paso. El camino documentado es editar el PVC, con allowVolumeExpansion en la StorageClass. Documentación: https://kubernetes.io/docs/concepts/storage/persistent-volumes/ y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/volume-expansion",
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/how-to/persistent-volumes/volume-expansion"
+    }
+  ]
+}

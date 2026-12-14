@@ -1,0 +1,374 @@
+{
+  "titulo": "Publicar",
+  "icono": "cloud_upload",
+  "pasada": 1,
+  "meta": "crear un repositorio y subir una imagen con su ruta de cuatro partes",
+  "notas": "BLOQUE 6: la tarea 5 del laboratorio. Creas el repositorio, subes la imagen, la pruebas en una máquina limpia y ves quién puede leer o escribir. Al final, imágenes para varias arquitecturas.",
+  "terminos": [
+    {
+      "termino": "repositorio de Artifact Registry",
+      "definicion": "Carpeta de Artifact Registry con una región y un formato, donde viven tus imágenes."
+    },
+    {
+      "termino": "credential helper",
+      "definicion": "Ayudante que le da a Docker las credenciales de tu sesión de gcloud."
+    },
+    {
+      "termino": "plataforma",
+      "definicion": "Combinación de sistema y procesador de una imagen, como linux/amd64 o linux/arm64."
+    },
+    {
+      "termino": "CI",
+      "definicion": "Integración continua: proceso automático que construye y prueba cada cambio."
+    },
+    {
+      "termino": "GKE",
+      "definicion": "Google Kubernetes Engine, el servicio de Google Cloud que ejecuta Kubernetes por ti."
+    },
+    {
+      "termino": "nodo / nodos",
+      "definicion": "Máquina del clúster donde corren tus Pods. En GKE es una VM de Compute Engine."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "pilares",
+      "id": "c01-ar-path",
+      "subtema": "La ruta de cuatro partes",
+      "pasada": 1,
+      "titular": "Una imagen en Artifact Registry necesita [[cuatro partes]] en su ruta",
+      "columnas": [
+        {
+          "titulo": "Región",
+          "color": "#4285F4",
+          "vinetas": [
+            "us-central1",
+            "Región del repositorio."
+          ],
+          "icono": "public"
+        },
+        {
+          "titulo": "Proyecto",
+          "color": "#34A853",
+          "vinetas": [
+            "PROJECT_ID",
+            "El club dueño de todo."
+          ],
+          "icono": "corporate_fare"
+        },
+        {
+          "titulo": "Repositorio",
+          "color": "#FBBC04",
+          "vinetas": [
+            "liga",
+            "Se crea antes: el push no lo crea."
+          ],
+          "icono": "folder"
+        },
+        {
+          "titulo": "Imagen y tag",
+          "color": "#EA4335",
+          "vinetas": [
+            "marcador:1.0",
+            "El jugador con su número."
+          ],
+          "icono": "inventory_2"
+        }
+      ],
+      "notas": "ESCENARIO: es el archivo de la liga. Para guardar el acta de un jugador necesitas la sede, el club, la carpeta y el jugador con su número. Si falta una parte, el empleado no sabe dónde guardarla. La ruta completa es us-central1-docker.pkg.dev/PROJECT_ID/liga/marcador:1.0. Un repositorio de Artifact Registry es esa carpeta: tiene región y formato, y se crea aparte. DICCIONARIO: el formato es LOCATION-docker.pkg.dev/PROJECT-ID/REPOSITORY/IMAGE:TAG. El nombre de la imagen puede ser distinto de su nombre local. Cada repositorio es un recurso separado, así que no puedes subir una imagen a una ruta sin repositorio, y us-west1-docker.pkg.dev/my-project/my-image:v1 es una ruta inválida. A diferencia de Container Registry, crear el repositorio es una operación distinta del primer push. La ubicación no se puede cambiar después de crearlo, y los nombres de repositorio son únicos por ubicación en un proyecto. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling y https://docs.cloud.google.com/artifact-registry/docs/docker/troubleshoot y https://docs.cloud.google.com/artifact-registry/docs/repositories/create-repos"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-repo",
+      "subtema": "El push no crea",
+      "pasada": 1,
+      "titular": "Antes del clic: ¿un [[docker push]] a pkg.dev crea el repositorio si falta?",
+      "consigna": "Piensa en la carpeta del archivo",
+      "opciones": [
+        {
+          "texto": "Sí, lo crea si tienes permiso",
+          "motivo": "En pkg.dev el push no crea repositorios."
+        },
+        {
+          "texto": "No, el repositorio se crea aparte",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, lo crea configure-docker al ejecutarse",
+          "motivo": "configure-docker solo guarda credenciales, no crea nada."
+        }
+      ],
+      "explicacion": "Crear el repositorio es una operación aparte del primer push.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. La carpeta debe existir antes de guardar el acta. DICCIONARIO: a diferencia de Container Registry, la creación del repositorio es una operación separada del primer push. La excepción es el rol Create-on-push Writer, que solo sirve para repositorios gcr.io. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/troubleshoot y https://docs.cloud.google.com/artifact-registry/docs/access-control"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-create-repo",
+      "subtema": "Tarea 5, primera parte",
+      "pasada": 1,
+      "titular": "Tres comandos activan la API, crean el repositorio y dan la llave",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "gcloud services enable artifactregistry.googleapis.com",
+          "titulo": "Activar la API",
+          "detalle": "Sin ella, el proyecto no atiende a Artifact Registry."
+        },
+        {
+          "comando": [
+            "gcloud artifacts repositories create my-repository \\",
+            "    --repository-format=docker \\",
+            "    --location=REGION \\",
+            "    --description=\"Docker repository\""
+          ],
+          "titulo": "Crear el repositorio",
+          "detalle": "Formato docker, en la región que te da el laboratorio."
+        },
+        {
+          "comando": "gcloud auth configure-docker REGION-docker.pkg.dev",
+          "titulo": "Dar la llave",
+          "detalle": "Docker usa tus credenciales de gcloud para ese servidor."
+        }
+      ],
+      "notas": "ESCENARIO: es la tarea 5 del laboratorio. Primero abres el archivo, luego creas la carpeta y al final le das la llave a Docker. Clic 1: activar la API. Clic 2: crear my-repository. Clic 3: configure-docker. DICCIONARIO: versión del curso en una línea: el laboratorio primero crea my-repository en la consola y luego manda ejecutar el comando gcloud. Haz una cosa o la otra, porque en una región los nombres de repositorio son únicos y el segundo intento falla. Para LigaBarrio sería gcloud artifacts repositories create liga con --location=us-central1. El laboratorio no muestra la región: usa la que te da. El credential helper de gcloud es el método más simple para autenticar Docker, usa las credenciales del usuario o cuenta de servicio activa y las guarda en tu carpeta de usuario. El rol para crear repositorios es Artifact Registry Administrator, roles/artifactregistry.admin. Documentación: https://docs.cloud.google.com/artifact-registry/docs/repositories/create-repos y https://docs.cloud.google.com/artifact-registry/docs/docker/authentication y https://docs.cloud.google.com/artifact-registry/docs/enable-service"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-tag-push",
+      "subtema": "Tarea 5, segunda parte",
+      "pasada": 1,
+      "titular": "Cuatro comandos guardan la ruta, nombran, suben y listan la imagen",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "REPO=REGION-docker.pkg.dev/PROJECT_ID/my-repository",
+          "titulo": "Guardar la ruta",
+          "detalle": "Una variable evita repetir la ruta larga."
+        },
+        {
+          "comando": "docker tag node-app:0.2 $REPO/node-app:0.2",
+          "titulo": "Nombrar",
+          "detalle": "Le da la ruta de cuatro partes sin reconstruir."
+        },
+        {
+          "comando": "docker push $REPO/node-app:0.2",
+          "titulo": "Subir",
+          "detalle": "Envía la imagen al repositorio."
+        },
+        {
+          "comando": "gcloud artifacts docker images list $REPO",
+          "titulo": "Comprobar",
+          "detalle": "Lista lo que quedó guardado."
+        }
+      ],
+      "notas": "ESCENARIO: ponerle al jugador su ruta completa, enviarlo al archivo y pedir la lista para confirmar. Clic 1: docker tag no copia nada, solo agrega un nombre. Clic 2: el push. Clic 3: la lista. DICCIONARIO: versión del curso en una línea: el laboratorio ejecuta docker build con el nombre largo en vez de docker tag, que es una reconstrucción. La documentación usa docker tag SOURCE TARGET sin reconstruir. Subir necesita el rol Artifact Registry Writer y bajar el rol Reader. Con --include-tags la lista muestra también digests y tags, y sin la bandera solo muestra imágenes de nivel superior. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling y https://docs.cloud.google.com/artifact-registry/docs/docker/manage-images"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-fresh-machine",
+      "subtema": "Tarea 5, prueba final",
+      "pasada": 1,
+      "titular": "Borras todo lo local y corres la imagen desde el registro",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "docker rm -f $(docker ps -aq)",
+          "titulo": "Borrar contenedores",
+          "detalle": "Quita todos, también los que están corriendo."
+        },
+        {
+          "comando": "docker rmi -f $(docker images -aq)",
+          "titulo": "Borrar imágenes",
+          "detalle": "Deja la máquina sin imágenes locales."
+        },
+        {
+          "comando": "REPO=REGION-docker.pkg.dev/PROJECT_ID/my-repository",
+          "titulo": "Guardar la ruta",
+          "detalle": "La misma variable de la tarea anterior."
+        },
+        {
+          "comando": "docker run -d -p 4000:80 $REPO/node-app:0.2",
+          "titulo": "Correr desde el registro",
+          "detalle": "Docker baja la imagen porque ya no existe aquí."
+        }
+      ],
+      "notas": "ESCENARIO: es dejar el vestuario vacío y comprobar que el archivo de la liga tiene todo. Clic 1 y 2: limpias. Clic 3: guardas la ruta. Clic 4: corres desde el registro, y luego pruebas con curl http://localhost:4000. Esto repite la lámina {lamina:04-containers:c01-lab-docker-pull} del módulo 04. DICCIONARIO: rm -f con la lista de ID de ps -aq detiene y borra todos los contenedores. rmi -f fuerza el borrado de imágenes. Si la imagen no está en tu máquina, docker run la descarga primero. Documentación: https://docs.docker.com/reference/cli/docker/container/ls/ y https://docs.docker.com/reference/cli/docker/image/rm/"
+    },
+    {
+      "tipo": "ordena_pasos",
+      "id": "c01-publish-order",
+      "subtema": "El orden de publicar",
+      "pasada": 1,
+      "titular": "Ordena los cinco pasos para [[publicar]] una imagen",
+      "consigna": "Antes del clic, ordénalos de memoria",
+      "pasos": [
+        {
+          "titulo": "Crear el repositorio",
+          "icono": "folder"
+        },
+        {
+          "titulo": "Dar la llave a Docker",
+          "icono": "key"
+        },
+        {
+          "titulo": "Nombrarla con docker tag",
+          "icono": "label"
+        },
+        {
+          "titulo": "Subirla con docker push",
+          "icono": "cloud_upload"
+        },
+        {
+          "titulo": "Comprobar con images list",
+          "icono": "checklist"
+        }
+      ],
+      "desorden": [
+        4,
+        1,
+        5,
+        3,
+        2
+      ],
+      "notas": "ESCENARIO: antes del clic pide que ordenen las tarjetas mezcladas. Primero la carpeta, luego la llave, el nombre, el envío y la comprobación. Lo que no puede cambiar es que el repositorio existe antes del push. DICCIONARIO: el orden sale de las páginas de crear repositorios, autenticación y subir y bajar imágenes de Artifact Registry. Documentación: https://docs.cloud.google.com/artifact-registry/docs/docker/store-docker-container-images"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-ar-roles",
+      "subtema": "Quién puede qué",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Cuatro roles de Artifact Registry separan leer, subir, borrar y crear",
+      "tarjetas": [
+        {
+          "etiqueta": "Reader",
+          "titulo": "El hincha",
+          "detalle": "Ve y baja artefactos.",
+          "icono": "visibility",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Writer",
+          "titulo": "El delegado",
+          "detalle": "Lee y sube artefactos.",
+          "icono": "edit_note",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Repo Admin",
+          "titulo": "El encargado",
+          "detalle": "Lee, sube y borra artefactos.",
+          "icono": "delete",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Admin",
+          "titulo": "El secretario",
+          "detalle": "Crea repositorios y administra todo.",
+          "icono": "admin_panel_settings",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Para subir imágenes basta Writer, y se da en el repositorio."
+      },
+      "notas": "ESCENARIO: en la liga, el hincha lee el tablero, el delegado entrega actas, el encargado puede retirar actas viejas y solo el secretario abre carpetas nuevas. Para subir imágenes, da Writer en ese repositorio y no Admin en todo el proyecto: es el mínimo privilegio. DICCIONARIO: Reader es roles/artifactregistry.reader, ver y obtener artefactos. Writer es roles/artifactregistry.writer, leer y escribir. Repository Administrator es roles/artifactregistry.repoAdmin, leer, escribir y borrar. Administrator es roles/artifactregistry.admin, crear y administrar repositorios y artefactos. Si algunas cuentas necesitan niveles distintos, concede los roles a nivel de repositorio. Subir y etiquetar imágenes pide Writer y bajar pide Reader. El rol Create-on-push Writer es solo para repositorios gcr.io. Documentación: https://docs.cloud.google.com/artifact-registry/docs/access-control y https://docs.cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-multiarch-boots",
+      "subtema": "Varias arquitecturas",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Una imagen [[multiarquitectura]] trae una talla para cada nodo",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Una plataforma",
+              "icono": "error",
+              "color": "red",
+              "nodos": [
+                {
+                  "icono": "memory",
+                  "texto": "Solo linux/amd64"
+                },
+                {
+                  "icono": "close",
+                  "texto": "En un nodo Arm no arranca"
+                }
+              ],
+              "ejemplo": "Botas juveniles en un jugador adulto: no entran"
+            },
+            {
+              "etiqueta": "Multiarquitectura",
+              "icono": "check_circle",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "inventory_2",
+                  "texto": "amd64 y arm64 en una caja"
+                },
+                {
+                  "icono": "sync",
+                  "texto": "GKE elige la que corresponde"
+                }
+              ],
+              "ejemplo": "Una caja con las mismas botas en dos tallas"
+            }
+          ]
+        }
+      },
+      "hallazgo": "una imagen multiarquitectura sirve a nodos x86 y Arm.",
+      "notas": "ESCENARIO: el utilero trae una caja con las mismas botas en talla adulta y juvenil, y entrega a cada jugador la suya. exec format error son botas juveniles en un adulto: no se ponen. DICCIONARIO: no puedes correr un contenedor linux/amd64 en un host arm64 sin emulación. Una imagen multiarquitectura es una lista de imágenes organizada por un manifest list, y GKE elige la correcta al desplegarla. Documentación: https://docs.docker.com/build/building/multi-platform/ y https://docs.cloud.google.com/kubernetes-engine/docs/how-to/build-multi-arch-for-arm"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-multiarch-build",
+      "subtema": "Construir para dos plataformas",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Un solo [[docker buildx]] construye y sube las dos plataformas",
+      "archivo": "terminal",
+      "lineas": [
+        "# Construye y sube dos plataformas",
+        "docker buildx build . -t PATH_TO_REGISTRY \\",
+        "  --platform linux/amd64,linux/arm64 \\",
+        "  --push",
+        "",
+        "# Revisa qué plataformas trae",
+        "docker buildx imagetools inspect IMAGE"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "Construir",
+          "detalle": "PATH_TO_REGISTRY es la ruta de cuatro partes."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Dos plataformas",
+          "detalle": "Una imagen para x86 y otra para Arm."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Subir directo",
+          "detalle": "--push la envía al registro sin pasos extra."
+        },
+        {
+          "desde": 7,
+          "hasta": 7,
+          "titulo": "Comprobar",
+          "detalle": "Lista una línea Platform por cada plataforma."
+        }
+      ],
+      "notas": "ESCENARIO: una orden, dos tallas. Clic 1: construir. Clic 2: las plataformas. Clic 3: subir. Clic 4: revisar que estén las dos. Esto resuelve el síntoma de {lamina:c01-det-arch} y sirve para los nodos Arm de {lamina:c02-arm-spot}. DICCIONARIO: la página de GKE usa docker buildx build . -t PATH_TO_REGISTRY --platform linux/amd64,linux/arm64 --push. La página de Docker explica que puedes subir directo con --push y que BuildKit trae emuladores QEMU. imagetools inspect imprime líneas como Platform: linux/amd64. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/build-multi-arch-for-arm y https://docs.docker.com/build/building/multi-platform/ y https://docs.docker.com/reference/cli/docker/buildx/imagetools/inspect/"
+    }
+  ],
+  "quiz": []
+}

@@ -1,0 +1,290 @@
+{
+  "titulo": "Construir mejor",
+  "icono": "build",
+  "pasada": 1,
+  "meta": "leer el Dockerfile del laboratorio y abrir un puerto de forma correcta",
+  "notas": "BLOQUE 3: el Dockerfile del laboratorio con lo que hoy se recomienda, la diferencia entre anotar un puerto y abrirlo, y cómo evitar que la imagen cargue archivos que no debe.",
+  "terminos": [
+    {
+      "termino": "EXPOSE",
+      "definicion": "Instrucción del Dockerfile que anota un puerto, pero no abre nada."
+    },
+    {
+      "termino": "ADD",
+      "definicion": "Instrucción del Dockerfile parecida a COPY que además abre archivos tar y baja URL."
+    },
+    {
+      "termino": "publicar un puerto",
+      "definicion": "Abrir un puerto del contenedor hacia tu máquina con la bandera -p."
+    },
+    {
+      "termino": ".dockerignore",
+      "definicion": "Archivo con la lista de lo que nunca debe entrar al contexto de construcción."
+    },
+    {
+      "termino": "COPY",
+      "definicion": "Instrucción del Dockerfile que copia tus archivos dentro de la imagen."
+    },
+    {
+      "termino": "FROM",
+      "definicion": "Primera instrucción del Dockerfile: indica la imagen base de la que partes."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-lab-dockerfile",
+      "subtema": "El Dockerfile del laboratorio",
+      "pasada": 1,
+      "titular": "El Dockerfile del laboratorio usa COPY, [[EXPOSE]] y una sola CMD",
+      "archivo": "Dockerfile",
+      "lineas": [
+        "FROM node:lts",
+        "WORKDIR /app",
+        "COPY . /app",
+        "EXPOSE 80",
+        "CMD [\"node\", \"app.js\"]"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Base y carpeta",
+          "detalle": "Parte de Node y trabaja en /app."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Copia tu código",
+          "detalle": "COPY trae tus archivos. El curso usa ADD."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Anota el puerto",
+          "detalle": "EXPOSE avisa del 80 y no abre nada."
+        },
+        {
+          "desde": 5,
+          "hasta": 5,
+          "titulo": "Una sola CMD",
+          "detalle": "Si hay varias, cuenta la última."
+        }
+      ],
+      "notas": "ESCENARIO: es la hoja de alineación de la app del laboratorio. Clic 1: de qué parte y dónde trabaja. Clic 2: trae tu código. Clic 3: anota el puerto. Clic 4: el comando de arranque. No expliques FROM ni CMD otra vez: están en las láminas {lamina:04-containers:c01-dockerfile-reference} y {lamina:04-containers:c01-predict-entrypoint-cmd} del módulo 04. DICCIONARIO: versión del curso en una línea: el laboratorio usa ADD . /app, y hoy la guía de buenas prácticas recomienda COPY. El curso también usa node:lts, una etiqueta móvil que cambia con el tiempo, así que en producción conviene fijar una versión o un digest. Un Dockerfile debe empezar con FROM. Si WORKDIR no existe, se crea aunque ninguna instrucción posterior lo use. Solo puede haber una instrucción CMD y, si hay varias, solo la última tiene efecto. CMD casi siempre debe ir en la forma de lista. Documentación: https://docs.docker.com/reference/dockerfile/ y https://docs.docker.com/build/building/best-practices/"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-add-vs-copy",
+      "subtema": "ADD frente a COPY",
+      "pasada": 1,
+      "titular": "Hoy se prefiere [[COPY]] y se deja ADD para bajar archivos remotos",
+      "etiqueta_actual": "ADD (el curso)",
+      "etiqueta_propuesta": "COPY (hoy)",
+      "criterios": [
+        {
+          "criterio": "Qué hace",
+          "actual": "Copia y además abre archivos tar",
+          "propuesta": "Solo copia archivos",
+          "delta": "Más simple",
+          "delta_color": "verde",
+          "icono": "content_copy"
+        },
+        {
+          "criterio": "Cuándo conviene",
+          "actual": "Para bajar un archivo remoto",
+          "propuesta": "Para tu propio código",
+          "delta": "Casi siempre",
+          "delta_color": "azul",
+          "icono": "task_alt"
+        },
+        {
+          "criterio": "En el laboratorio",
+          "actual": "ADD . /app",
+          "propuesta": "COPY . /app",
+          "delta": "El cambio",
+          "delta_color": "amarillo",
+          "icono": "edit_note"
+        }
+      ],
+      "notas": "ESCENARIO: ADD es una caja que además de copiar, desempaca y puede bajar cosas de internet, y eso sorprende. COPY solo mueve tus archivos, justo lo que quieres casi siempre. Cambiar una línea del laboratorio no cambia el resultado, pero sí la claridad. DICCIONARIO: ADD y COPY son funcionalmente similares pero sirven a propósitos distintos. Si el origen es un archivo tar local, ADD lo descomprime en el destino. La guía de buenas prácticas dice que ADD es lo mejor cuando necesitas descargar un artefacto remoto durante la construcción. Documentación: https://docs.docker.com/build/building/best-practices/ y https://docs.docker.com/reference/dockerfile/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-expose-vs-publish",
+      "subtema": "Anotar frente a abrir",
+      "pasada": 1,
+      "titular": "[[EXPOSE]] solo anota un puerto y la bandera -p lo abre de verdad",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "EXPOSE 80",
+              "icono": "description",
+              "color": "yellow",
+              "nodos": [
+                {
+                  "icono": "edit_note",
+                  "texto": "Se escribe en el Dockerfile"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "No abre ningún puerto"
+                }
+              ],
+              "ejemplo": "El número de puerta impreso en el programa"
+            },
+            {
+              "etiqueta": "-p 4000:80",
+              "icono": "login",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "terminal",
+                  "texto": "Se escribe al correr"
+                },
+                {
+                  "icono": "link",
+                  "texto": "Une tu puerto con el del contenedor"
+                }
+              ],
+              "ejemplo": "La puerta que de verdad se abre en el estadio"
+            }
+          ]
+        }
+      },
+      "hallazgo": "EXPOSE es documentación y -p es lo que abre el puerto.",
+      "notas": "ESCENARIO: en el programa del partido dice puerta 5, pero si nadie la abre, nadie entra. EXPOSE es ese número impreso: informa a quien lee. La bandera -p es la persona que abre la puerta. Por eso un contenedor puede estar Up y aun así no responder. DICCIONARIO: la instrucción EXPOSE no publica realmente el puerto, funciona como documentación entre quien construye la imagen y quien corre el contenedor. Para publicarlo se usa -p en docker run, y EXPOSE asume TCP por defecto. Por defecto el daemon bloquea el acceso a los puertos que no se han publicado. Publicar puertos es inseguro por defecto: para limitarlo a tu máquina se usa -p 127.0.0.1:8080:80. Documentación: https://docs.docker.com/reference/dockerfile/ y https://docs.docker.com/engine/network/port-publishing/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-port-doors",
+      "subtema": "Dos puertas",
+      "pasada": 1,
+      "titular": "En [[-p 4000:80]] el primer número es la puerta de afuera",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "curl",
+            "icono": "terminal",
+            "nota": "Llama al 4000"
+          },
+          {
+            "texto": "Puerta de afuera",
+            "icono": "login",
+            "nota": "Puerto 4000 de tu máquina"
+          },
+          {
+            "texto": "Puerta interior",
+            "icono": "lock",
+            "nota": "Puerto 80 del contenedor"
+          },
+          {
+            "texto": "app.js",
+            "icono": "deployed_code",
+            "nota": "Responde"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Afuera: 4000",
+          "detalle": "Es el que tecleas en curl.",
+          "icono": "login"
+        },
+        {
+          "titulo": "Adentro: 80",
+          "detalle": "Es donde escucha la app.",
+          "icono": "home"
+        }
+      ],
+      "hallazgo": "-p afuera:adentro une la puerta del estadio con la del vestuario.",
+      "notas": "ESCENARIO: el hincha entra por la puerta del estadio, la de afuera, y de ahí un pasillo lo lleva a la puerta del vestuario, la de adentro. El primer número de -p es la del estadio y el segundo es la del vestuario. Esta misma imagen la usas en el capítulo 2, en {lamina:c02-lab-expose}, donde port es la puerta pública y targetPort la del contenedor. DICCIONARIO: docker run -p 8080:80 crea una asignación entre el puerto 8080 de cualquier dirección de la máquina anfitriona y el puerto 80 del contenedor. En el laboratorio el puerto 4000 de la máquina se une con el 80 porque, según el laboratorio, no puedes usar el 4000 de afuera si ya está ocupado. Documentación: https://docs.docker.com/engine/network/port-publishing/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-port-order",
+      "subtema": "Cuál es cuál",
+      "pasada": 1,
+      "titular": "Antes del clic: en [[-p 8080:80]], ¿cuál es el puerto de tu máquina?",
+      "consigna": "Piensa en la puerta del estadio",
+      "opciones": [
+        {
+          "texto": "El 80, el segundo",
+          "motivo": "El 80 es la puerta de adentro, del contenedor."
+        },
+        {
+          "texto": "Los dos son de tu máquina",
+          "motivo": "Solo el primero es de tu máquina."
+        },
+        {
+          "texto": "El 8080, el primero",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El primer número va afuera y el segundo es del contenedor.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Afuera primero, adentro después, como entrar a un estadio. DICCIONARIO: la documentación dice que -p 8080:80 crea una asignación entre el puerto 8080 de la máquina y el puerto 80 del contenedor. Documentación: https://docs.docker.com/engine/network/port-publishing/"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c01-dockerignore",
+      "subtema": "La bolsa del utilero",
+      "pasada": 1,
+      "titular": "Sin [[.dockerignore]], COPY mete .git, node_modules y .env en la imagen",
+      "archivo": "Dockerfile",
+      "pista": "Piensa qué archivos hay en la carpeta del proyecto.",
+      "lineas": [
+        "# Carpeta del proyecto: app.js, package.json,",
+        "# .git, node_modules y .env",
+        "FROM node:lts",
+        "WORKDIR /app",
+        "COPY . /app",
+        "EXPOSE 80",
+        "CMD [\"node\", \"app.js\"]"
+      ],
+      "error": {
+        "desde": 5,
+        "hasta": 5,
+        "titulo": "COPY . trae todo",
+        "detalle": "Sin lista de exclusión, entran .git, node_modules y .env."
+      },
+      "arreglo": {
+        "lineas": [
+          "# Archivo .dockerignore en la raíz",
+          ".git",
+          "node_modules",
+          ".env"
+        ],
+        "titulo": "Una lista pegada a la bolsa",
+        "detalle": "El builder deja fuera esos archivos y la construcción empieza más rápido."
+      },
+      "notas": "ESCENARIO: el utilero solo puede empacar lo que está en la bolsa que le entregas. La bolsa es el contexto de construcción, la carpeta del proyecto. Si no pegas una lista de lo que nunca debe entrar, mete hasta las botas con barro y tu archivo secreto .env. Clic 1: COPY . trae todo. Clic 2: el archivo .dockerignore deja esos archivos fuera. DICCIONARIO: el contexto de construcción es el conjunto de archivos a los que tu construcción puede acceder. Puedes usar un archivo .dockerignore para excluir archivos o directorios del contexto, y el cliente busca ese archivo en la raíz del contexto. Evita enviar archivos no deseados al builder y mejora la velocidad, sobre todo con un builder remoto. El contexto como idea ya está en {lamina:04-containers:c01-predict-build-context}. Documentación: https://docs.docker.com/build/concepts/context/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-cache",
+      "subtema": "La caché al reconstruir",
+      "pasada": 1,
+      "titular": "Antes del clic: editas app.js y construyes 0.2, ¿qué capas salen de [[caché]]?",
+      "consigna": "Recuerda la lámina del orden de la caché",
+      "opciones": [
+        {
+          "texto": "FROM y WORKDIR salen de caché, COPY en adelante se rehace",
+          "correcta": true
+        },
+        {
+          "texto": "Todas salen de caché porque el Dockerfile no cambió",
+          "motivo": "Cambió el contenido que copia COPY."
+        },
+        {
+          "texto": "Ninguna, cualquier cambio rehace todo",
+          "motivo": "Las capas anteriores al cambio se reutilizan."
+        }
+      ],
+      "explicacion": "Docker reutiliza las capas hasta el cambio y rehace las siguientes.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es el orden de la caché de la lámina {lamina:04-containers:c01-cache-order}: lo que no cambió arriba se reutiliza, lo que viene después del cambio se rehace. DICCIONARIO: versión del curso en una línea: el laboratorio dice que notes un paso con capa en caché y que desde el paso 3 se rehace, con el formato Step N del constructor antiguo. Hoy el constructor por defecto es BuildKit y su salida ya no numera así los pasos, pero la idea es la misma. Documentación: https://docs.docker.com/build/buildkit/ y https://docs.docker.com/build/cache/"
+    }
+  ],
+  "quiz": []
+}
