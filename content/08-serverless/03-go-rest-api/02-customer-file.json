@@ -1,0 +1,237 @@
+{
+  "titulo": "Leer del archivo de clientes",
+  "icono": "database",
+  "pasada": 1,
+  "meta": "leer Firestore desde Go sin abrir la puerta de más",
+  "notas": "BLOQUE 2: la API de la Copistería es un empleado que consulta el fichero de clientes para dar totales a las oficinas socias, sin enseñar nombres. Ves el recorrido de una consulta, cómo se crea el cliente de Firestore en Go, qué debe responder si el cliente no existe y quién abre la puerta de la base de datos.",
+  "terminos": [
+    {
+      "termino": "GET",
+      "definicion": "Método HTTP que pide datos sin cambiarlos."
+    },
+    {
+      "termino": "IAM",
+      "definicion": "Sistema de permisos de Google Cloud que dice quién puede hacer qué."
+    },
+    {
+      "termino": "Firestore",
+      "definicion": "Base de datos de documentos de Google Cloud. Guarda cada cliente como un documento."
+    },
+    {
+      "termino": "Application Default Credentials",
+      "definicion": "Forma en que el código de servidor toma por sí solo la identidad del entorno donde corre."
+    },
+    {
+      "termino": "Security rules / reglas de seguridad",
+      "definicion": "Reglas de Firestore para apps web y móviles. El código de servidor no pasa por ellas."
+    },
+    {
+      "termino": "roles/datastore.user",
+      "definicion": "Rol de IAM que permite leer y escribir datos de Firestore."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-firestore-from-go",
+      "subtema": "Una consulta de principio a fin",
+      "caso": true,
+      "pasada": 1,
+      "disposicion": "fila",
+      "titular": "La API en Go lee la ficha en [[Firestore]] y devuelve totales",
+      "nodos": [
+        {
+          "id": "ofi",
+          "titulo": "Oficina socia",
+          "detalle": "Pide totales",
+          "icono": "person"
+        },
+        {
+          "id": "api",
+          "titulo": "API en Go",
+          "detalle": "Cloud Run",
+          "icono": "api"
+        },
+        {
+          "id": "cli",
+          "titulo": "Cliente",
+          "detalle": "NewClient",
+          "icono": "hub"
+        },
+        {
+          "id": "fs",
+          "titulo": "Firestore",
+          "detalle": "Fichas",
+          "icono": "database"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "ofi",
+          "hasta": "api",
+          "evento": "Pide",
+          "detalle": "GET /v1/customer/123"
+        },
+        {
+          "desde": "api",
+          "hasta": "cli",
+          "evento": "Crea cliente",
+          "detalle": "NewClient con el proyecto."
+        },
+        {
+          "desde": "cli",
+          "hasta": "fs",
+          "evento": "Lee la ficha",
+          "detalle": "Entra con IAM."
+        },
+        {
+          "desde": "api",
+          "hasta": "ofi",
+          "evento": "Responde",
+          "detalle": "En JSON, solo totales."
+        }
+      ],
+      "notas": "ESCENARIO: la Copistería guarda una ficha por cliente y quiere que las oficinas socias vean totales, nunca nombres. Un empleado, la API, consulta el fichero. Clic 1: la oficina pide GET /v1/customer/123. Clic 2: la API crea el cliente de Firestore con el ID del proyecto. Clic 3: el cliente lee la ficha con la identidad del servicio de Cloud Run. Clic 4: la API responde en JSON solo con totales. El laboratorio usa clientes y tratamientos de una clínica veterinaria, aquí es la Copistería. Para Firestore repasa las láminas {lamina:01-foundations:c03-firestore-modes} y {lamina:01-foundations:c03-firestore-model}. DICCIONARIO: el objetivo del laboratorio es dejar que aseguradoras vean totales sin exponer datos personales. El cliente de Go se crea con firestore.NewClient(ctx, projectID). Documentación: https://docs.cloud.google.com/firestore/native/docs/create-database-server-client-library"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-firestore-code",
+      "subtema": "El cliente de Firestore en Go",
+      "pasada": 1,
+      "titular": "NewClient devuelve [[dos valores]]: el cliente y un error que debes revisar",
+      "archivo": "main.go",
+      "lineas": [
+        "func createClient(ctx context.Context) *firestore.Client {",
+        "    projectID := \"YOUR_PROJECT_ID\"",
+        "",
+        "    client, err := firestore.NewClient(ctx, projectID)",
+        "    if err != nil {",
+        "        log.Fatalf(\"Failed to create client: %v\", err)",
+        "    }",
+        "    return client",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Una función con resultado",
+          "detalle": "Recibe ctx y devuelve un cliente de Firestore."
+        },
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "El proyecto",
+          "detalle": "El ejemplo oficial escribe el ID del proyecto a mano."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Dos valores",
+          "detalle": "NewClient devuelve el cliente y un error."
+        },
+        {
+          "desde": 5,
+          "hasta": 7,
+          "titulo": "Revisa el error",
+          "detalle": "Si no es nil, escribe el fallo y termina."
+        }
+      ],
+      "notas": "ESCENARIO: es el recibo de la lámina {lamina:c03-go-basics} en acción: la función NewClient devuelve dos cosas, el cliente y un error. Piensa en pedir una llave del fichero: el empleado te da la llave y un recibo, y antes de abrir lees el recibo. Clic 1: createClient devuelve un cliente. Clic 2: el ejemplo oficial escribe YOUR_PROJECT_ID, tú pones el ID real. Clic 3: dos valores a la izquierda. Clic 4: si err no es nil, se escribe el fallo y el programa termina. DICCIONARIO: el ejemplo viene de la página oficial para crear un cliente de servidor en Go y se recortó (sin imports, sin comentarios y sin devolver el cliente a un main). Se instala con go get cloud.google.com/go/firestore. El cliente de servidor usa credenciales predeterminadas del entorno. Documentación: https://docs.cloud.google.com/firestore/native/docs/create-database-server-client-library"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-unknown-customer",
+      "subtema": "Un cliente que no existe",
+      "pasada": 1,
+      "titular": "Antes del clic: ¿qué debe responder la API si el cliente [[no existe]]?",
+      "consigna": "Piensa si falló el servidor o simplemente no hay ficha",
+      "opciones": [
+        {
+          "texto": "200 con una respuesta vacía",
+          "motivo": "Un 200 dice que todo salió bien."
+        },
+        {
+          "texto": "500, error del servidor",
+          "motivo": "El servidor funciona, solo falta la ficha."
+        },
+        {
+          "texto": "404, no se encontró el recurso",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Un 404 avisa que la ficha no existe, sin culpar al servidor.",
+      "notas": "ESCENARIO: ya conoces los códigos HTTP: 200 es éxito, 404 es no encontrado y 500 es falla del servidor. Piensa en el mostrador: si pides la ficha de alguien que nunca vino, el empleado dice no la encuentro, no dice se rompió el archivero. Clic 1: la respuesta correcta. Clic 2: por qué las otras no sirven. DICCIONARIO: el laboratorio promete un 404 para un cliente desconocido y su prueba usa el cliente 12345. Según la lectura del código del laboratorio, no ejecutada, la función de búsqueda devuelve siempre un valor, así que la rama del 404 nunca se activa y la consulta termina en un 500. Documentación del código 404: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c03-bug-ignored-error",
+      "subtema": "Un error que nadie lee",
+      "pasada": 1,
+      "titular": "Un guion bajo [[tira el error]] y nadie sabe que el cliente falló",
+      "archivo": "main.go",
+      "pista": "NewClient devuelve dos valores. ¿Cuántos guardas?",
+      "lineas": [
+        "func createClient(ctx context.Context) *firestore.Client {",
+        "    projectID := \"YOUR_PROJECT_ID\"",
+        "    client, _ := firestore.NewClient(ctx, projectID)",
+        "    return client",
+        "}"
+      ],
+      "error": {
+        "desde": 3,
+        "hasta": 3,
+        "titulo": "Se tira el error",
+        "detalle": "El guion bajo descarta el error y el programa sigue."
+      },
+      "arreglo": {
+        "lineas": [
+          "client, err := firestore.NewClient(",
+          "    ctx, projectID)",
+          "if err != nil {",
+          "    log.Fatal(err)",
+          "}"
+        ],
+        "titulo": "Guarda y revisa",
+        "detalle": "Si falla, lo dice en el momento."
+      },
+      "notas": "ESCENARIO: es el recibo tirado a la basura sin leerlo. Pide que busquen cuántos valores devuelve la función y cuántos se guardan. Clic 1: en la línea 3 el guion bajo descarta el error, así que si Firestore no responde el programa sigue y falla lejos de la causa. Clic 2: se guarda en err y se revisa antes de seguir, como en la lámina {lamina:c03-firestore-code}. DICCIONARIO: en Go un valor de error es la forma normal de avisar un fallo y se compara con nil, según el blog oficial. La corrección conserva los nombres projectID, ctx y client del código con error. Documentación: https://go.dev/blog/error-handling-and-go"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-rules-vs-iam",
+      "subtema": "Quién abre la puerta de Firestore",
+      "pasada": 1,
+      "titular": "El código de servidor entra a Firestore con [[IAM]], no con reglas",
+      "etiqueta_actual": "Laboratorio: reglas Open",
+      "etiqueta_propuesta": "Hoy: Restrictive e IAM",
+      "criterios": [
+        {
+          "criterio": "Quién decide",
+          "actual": "Reglas que el servidor Go ignora",
+          "propuesta": "IAM, con la cuenta del servicio",
+          "delta": "Otra puerta",
+          "delta_color": "azul",
+          "icono": "key"
+        },
+        {
+          "criterio": "Tipo de reglas",
+          "actual": "Open no ayuda ni conviene con datos",
+          "propuesta": "Restrictive si no usas Firebase web ni móvil",
+          "delta": "Más seguro",
+          "delta_color": "verde",
+          "icono": "lock"
+        },
+        {
+          "criterio": "Rol de lectura",
+          "actual": "La cuenta por defecto, a veces con Editor",
+          "propuesta": "roles/datastore.user en una cuenta propia",
+          "delta": "Mínimo privilegio",
+          "delta_color": "verde",
+          "icono": "verified_user"
+        }
+      ],
+      "notas": "ESCENARIO: las reglas de seguridad de Firestore son el portero de las apps web y móviles, pero el empleado de la Copistería entra por la puerta de servicio, que revisa IAM. Clic 1: el código de servidor usa credenciales predeterminadas y se salta las reglas. Clic 2: el laboratorio elige Open, que no sirve para el servidor Go y no conviene con datos de clientes, y hoy se elige Restrictive. Clic 3: el rol roles/datastore.user basta para esta API y debe ir en una cuenta propia, no en la de Compute Engine por defecto (lámina {lamina:05-cloud-run:c02-default-sa-risk}). DICCIONARIO: las bibliotecas de cliente de servidor se saltan todas las reglas y se autentican con credenciales predeterminadas de la aplicación. La página de crear base dice que se elija Restrictive si no se van a usar los SDK web ni móviles de Firebase. roles/datastore.user tiene datastore.entities.* y datastore.databases.get. Documentación: https://docs.cloud.google.com/firestore/native/docs/security/get-started, https://docs.cloud.google.com/firestore/native/docs/manage-databases y https://docs.cloud.google.com/firestore/native/docs/security/iam"
+    }
+  ]
+}
