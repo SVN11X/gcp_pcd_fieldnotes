@@ -1,0 +1,314 @@
+{
+  "titulo": "Una orden dos veces",
+  "icono": "difference",
+  "pasada": 2,
+  "meta": "aceptar que hay duplicados y escribir un handler idempotente",
+  "notas": "BLOQUE 5: Pub/Sub puede entregar dos veces el mismo pedido. Verás por qué push no tiene exactly-once, cómo escribir un handler idempotente y cómo resuelve Dataflow el problema.",
+  "terminos": [
+    {
+      "termino": "exactly-once delivery",
+      "definicion": "Garantía de Pub/Sub de entregar cada mensaje una sola vez, solo en suscripciones pull."
+    },
+    {
+      "termino": "idempotent handler",
+      "definicion": "Código que, ante el mismo mensaje dos veces, deja el mismo resultado que ante uno."
+    },
+    {
+      "termino": "Dataflow",
+      "definicion": "Servicio de Google Cloud sin servidor que procesa datos en flujo."
+    },
+    {
+      "termino": "Apache Beam",
+      "definicion": "Biblioteca abierta para escribir canalizaciones de datos que Dataflow ejecuta."
+    },
+    {
+      "termino": "Dataproc",
+      "definicion": "Servicio de Google Cloud que corre Spark y Hadoop en clústeres."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "mito_realidad",
+      "id": "c02-myths",
+      "subtema": "Mito o realidad",
+      "mas_alla": true,
+      "titular": "Tres ideas sobre reintentos que conviene [[revisar]]",
+      "frases": [
+        {
+          "frase": "Sin dead-letter topic, Pub/Sub se rinde a los 5 intentos.",
+          "veredicto": "mito",
+          "motivo": "Sin él, reintenta hasta que vence la retención."
+        },
+        {
+          "frase": "El push backoff se apaga con una bandera.",
+          "veredicto": "mito",
+          "motivo": "Es automático y no se enciende ni se apaga."
+        },
+        {
+          "frase": "Un 204 confirma el mensaje.",
+          "veredicto": "realidad",
+          "motivo": "Un código de éxito confirma el procesamiento."
+        }
+      ],
+      "notas": "ESCENARIO: tres frases que un principiante cree. Pide mito o realidad antes de cada clic. DICCIONARIO: sin dead-letter topic el mensaje se reintenta mientras viva su retención. Push backoff can not be turned on or off. Success codes such as HTTP 200 or 204 acknowledge complete processing. Documentación: https://docs.cloud.google.com/pubsub/docs/push y https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-recall-at-least-once",
+      "subtema": "Repaso",
+      "mas_alla": true,
+      "titular": "Ya sabes que Pub/Sub puede entregar el mismo pedido [[más de una vez]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Falla",
+          "titulo": "El servicio devuelve 500",
+          "detalle": "Pub/Sub reenvía el mismo pedido.",
+          "color_hex": "#EA4335",
+          "icono": "replay"
+        },
+        {
+          "etiqueta": "Tarda",
+          "titulo": "Se vence el plazo",
+          "detalle": "Sin respuesta de éxito a tiempo, reenvía.",
+          "color_hex": "#FBBC04",
+          "icono": "timer"
+        },
+        {
+          "etiqueta": "Aun así",
+          "titulo": "Ya estaba confirmado",
+          "detalle": "Puede repetirse incluso tras confirmar.",
+          "color_hex": "#4285F4",
+          "icono": "difference"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Repasa",
+        "texto": "Mira la lámina {lamina:02-orchestration:c02-at-least-once} y la lámina {lamina:02-orchestration:c02-idempotent}."
+      },
+      "notas": "ESCENARIO: la misma hoja de pedido puede llegar dos veces al escritorio. Ya lo viste con Comanda. DICCIONARIO: By default, Pub/Sub performs at-least-once message delivery. Retries might also occur before the acknowledgment deadline, or after a message has been acknowledged. Documentación: https://docs.cloud.google.com/dataflow/docs/concepts/streaming-with-cloud-pubsub"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-no-exactly-once-push",
+      "subtema": "Exactly-once",
+      "mas_alla": true,
+      "titular": "Un servicio de Cloud Run recibe push, así que debe tolerar [[duplicados]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Soporta",
+          "titulo": "Suscripción pull",
+          "detalle": "Exactly-once delivery solo existe aquí, dentro de una región.",
+          "color_hex": "#34A853",
+          "icono": "download"
+        },
+        {
+          "etiqueta": "No soporta",
+          "titulo": "Suscripción push",
+          "detalle": "Tu servicio en Cloud Run recibe por push, sin esa garantía.",
+          "color_hex": "#EA4335",
+          "icono": "send"
+        },
+        {
+          "etiqueta": "Cuesta",
+          "titulo": "Más latencia",
+          "detalle": "Activarlo sube la espera entre publicar y recibir.",
+          "color_hex": "#FBBC04",
+          "icono": "schedule"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Regla",
+        "texto": "Con push, la protección es tu idempotent handler."
+      },
+      "notas": "ESCENARIO: el sello de una sola entrega solo existe en el mostrador de recogida, no en el reparto a domicilio. DICCIONARIO: Only the pull subscription type supports exactly-once delivery. Push and export subscriptions do not support it. Se activa con --enable-exactly-once-delivery y tiene una latencia de publicación a suscripción significativamente mayor. Documentación: https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-idempotent-code",
+      "subtema": "Handler",
+      "mas_alla": true,
+      "caso": true,
+      "titular": "Un handler idempotente revisa el número de pedido antes de enviar",
+      "archivo": "correo/main.py",
+      "lineas": [
+        "import base64",
+        "import json",
+        "from flask import Flask, request",
+        "app = Flask(__name__)",
+        "@app.post(\"/\")",
+        "def recibir():",
+        "    mensaje = request.get_json()[\"message\"]",
+        "    pedido = json.loads(base64.b64decode(mensaje[\"data\"]))",
+        "    if ya_enviado(pedido[\"numero\"]):  # Helper propio",
+        "        return \"\", 204",
+        "    enviar_correo(pedido)  # Helper propio",
+        "    marcar_enviado(pedido[\"numero\"])  # Helper propio",
+        "    return \"\", 204"
+      ],
+      "focos": [
+        {
+          "desde": 7,
+          "hasta": 8,
+          "titulo": "Abre el sobre",
+          "detalle": "El pedido llega en message, codificado en base64."
+        },
+        {
+          "desde": 9,
+          "hasta": 10,
+          "titulo": "Descarta repetidos",
+          "detalle": "Si ese número ya salió, confirma con 204 y termina."
+        },
+        {
+          "desde": 11,
+          "hasta": 12,
+          "titulo": "Haz el trabajo",
+          "detalle": "Envía el correo y apunta el número de pedido."
+        },
+        {
+          "desde": 13,
+          "hasta": 13,
+          "titulo": "Confirma",
+          "detalle": "Un 204 le dice a Pub/Sub que terminó."
+        }
+      ],
+      "nota": "Los helpers guardan los números en una base compartida, como Firestore.",
+      "notas": "ESCENARIO: el empleado mira la libreta antes de imprimir. Si el número ya está anotado, firma de recibido sin imprimir otra vez. DICCIONARIO: el cuerpo de un push trae message.data en base64. Las tres funciones marcadas son ayudantes propios. La base debe ser compartida porque varias instancias de Cloud Run atienden a la vez. Si el servicio se cae entre enviar y anotar, el pedido se reenvía, por eso el efecto debe ser seguro de repetir. Firestore se vio en la lámina {lamina:01-foundations:c03-firestore-modes}. Documentación: https://docs.cloud.google.com/pubsub/docs/push y https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-duplicate",
+      "subtema": "Dos correos",
+      "mas_alla": true,
+      "caso": true,
+      "titular": "Pub/Sub entrega el pedido 481 dos veces. ¿Qué evita dos correos?",
+      "consigna": "Piensa en el sello de la libreta",
+      "opciones": [
+        {
+          "texto": "Activar exactly-once en la suscripción push",
+          "motivo": "Push no soporta exactly-once delivery."
+        },
+        {
+          "texto": "Devolver 200 en vez de 204",
+          "motivo": "Los dos códigos confirman igual y no evitan el repetido."
+        },
+        {
+          "texto": "Revisar el número de pedido antes de enviar",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Solo tu código puede reconocer un pedido repetido: revisa el número.",
+      "notas": "ESCENARIO: dos hojas iguales del pedido 481 llegan al escritorio. DICCIONARIO: push no soporta exactly-once y los códigos 200 y 204 confirman por igual. Documentación: https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-dataflow-dedup",
+      "subtema": "Dataflow",
+      "mas_alla": true,
+      "titular": "[[Dataflow]] procesa sin clúster y deduplica por id de mensaje",
+      "tarjetas": [
+        {
+          "etiqueta": "Qué es",
+          "titulo": "Dataflow",
+          "detalle": "Sin servidor, corre canalizaciones de Apache Beam en flujo (streaming).",
+          "color_hex": "#4285F4",
+          "icono": "analytics"
+        },
+        {
+          "etiqueta": "Cómo",
+          "titulo": "Confirma al terminar",
+          "detalle": "Confirma un mensaje solo después de procesarlo.",
+          "color_hex": "#34A853",
+          "icono": "check_circle"
+        },
+        {
+          "etiqueta": "Resultado",
+          "titulo": "Exactly-once",
+          "detalle": "Descarta duplicados usando el id del mensaje.",
+          "color_hex": "#FBBC04",
+          "icono": "fingerprint"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Ojo",
+        "texto": "Google no recomienda usar el exactly-once de Pub/Sub con Dataflow."
+      },
+      "notas": "ESCENARIO: un contador que revisa cada hoja por su número y tira las repetidas antes de archivar. DICCIONARIO: Dataflow acknowledges messages after they are successfully processed y, en modo streaming exactly-once, Dataflow deduplicates these messages to achieve exactly-once semantics, por defecto según el id del mensaje. It is not recommended to use exactly-once delivery with Dataflow. Documentación: https://docs.cloud.google.com/dataflow/docs/concepts/streaming-with-cloud-pubsub y https://docs.cloud.google.com/dataflow/docs/concepts/exactly-once"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-stream-choices",
+      "subtema": "Elegir servicio",
+      "mas_alla": true,
+      "titular": "Para procesar mensajes una sola vez, elige el servicio con menos piezas",
+      "tarjetas": [
+        {
+          "etiqueta": "Elegir",
+          "titulo": "Dataflow",
+          "detalle": "Sin clúster y con deduplicación incluida.",
+          "color_hex": "#34A853",
+          "icono": "check_circle"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Dataproc",
+          "detalle": "Exige un clúster que tú administras.",
+          "color_hex": "#EA4335",
+          "icono": "dns"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Cloud Run functions",
+          "detalle": "Repite entregas y deduplicar después es trabajo extra.",
+          "color_hex": "#EA4335",
+          "icono": "functions"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Dos pipelines y Bigtable",
+          "detalle": "Suman costo y complejidad solo para quitar duplicados.",
+          "color_hex": "#EA4335",
+          "icono": "stacks"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Menos piezas y sin clúster: Dataflow resuelve los duplicados."
+      },
+      "notas": "ESCENARIO: tres formas de archivar las hojas sin repetir, y la más simple es el contador que ya trae el sistema. DICCIONARIO: Cloud Function es hoy Cloud Run functions. Dataproc necesita un clúster. Documentación: https://docs.cloud.google.com/dataflow/docs/concepts/exactly-once"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c02-review",
+      "subtema": "Repaso",
+      "titular": "Repaso rápido: lo que aprendiste de [[pedidos que sobreviven]]",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué código pide reenviar?",
+          "respuesta": "Cualquiera fuera de 102, 200, 201, 202 y 204.",
+          "icono": "replay",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Cuánto guarda Pub/Sub un mensaje?",
+          "respuesta": "7 días por defecto, de 10 minutos a 31 días.",
+          "icono": "schedule",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Qué protege del duplicado?",
+          "respuesta": "Un handler que revisa el número de pedido.",
+          "icono": "fingerprint",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué lleva una carta muerta?",
+          "respuesta": "Topic, dos roles para Pub/Sub y una suscripción.",
+          "icono": "inbox",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. Las láminas {lamina:c02-ack-codes}, {lamina:c02-retention}, {lamina:c02-idempotent-code} y {lamina:c02-dead-letter-cmds} guardan cada respuesta. DICCIONARIO: resumen del capítulo. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties"
+    }
+  ],
+  "quiz": []
+}
