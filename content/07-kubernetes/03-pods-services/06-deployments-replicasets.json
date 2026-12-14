@@ -245,24 +245,34 @@
       "titulo": "Cloud Shell",
       "pasos": [
         {
-          "comando": "kubectl delete services fortune-app auth frontend fortune --ignore-not-found",
+          "comando": [
+            "kubectl delete services fortune-app auth \\",
+            "    frontend fortune --ignore-not-found"
+          ],
           "titulo": "Los Services",
           "detalle": "El LoadBalancer libera su IP pública."
         },
         {
           "comando": [
-            "kubectl delete deployments auth frontend fortune --ignore-not-found",
-            "kubectl delete pods fortune-app secure-fortune --ignore-not-found",
-            "kubectl delete secret tls-certs --ignore-not-found",
-            "kubectl delete configmap nginx-proxy-conf nginx-frontend-conf --ignore-not-found"
+            "kubectl delete deployments auth frontend \\",
+            "    fortune --ignore-not-found",
+            "kubectl delete pods fortune-app \\",
+            "    secure-fortune --ignore-not-found"
           ],
-          "titulo": "El resto de objetos",
-          "detalle": "Deployments, Pods, Secret y ConfigMaps."
+          "titulo": "Deployments y Pods",
+          "detalle": "Los objetos que corren la app."
         },
         {
-          "comando": "gcloud compute firewall-rules delete allow-fortune-nodeport",
-          "titulo": "La regla",
-          "detalle": "El laboratorio no la borra y sigue abierta."
+          "comando": [
+            "kubectl delete secret tls-certs \\",
+            "    --ignore-not-found",
+            "kubectl delete configmap nginx-proxy-conf \\",
+            "    nginx-frontend-conf --ignore-not-found",
+            "gcloud compute firewall-rules delete \\",
+            "    allow-fortune-nodeport"
+          ],
+          "titulo": "Secret, ConfigMaps y regla",
+          "detalle": "El laboratorio no borra la regla y sigue abierta."
         },
         {
           "comando": [

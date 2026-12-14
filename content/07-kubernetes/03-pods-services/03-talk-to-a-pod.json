@@ -45,12 +45,18 @@
           "detalle": "El puerto local 10080 llega al 8080 del Pod."
         },
         {
-          "comando": "TOKEN=$(curl -u user http://127.0.0.1:10080/login | jq -r .token)",
+          "comando": [
+            "TOKEN=$(curl -u user \\",
+            "    http://127.0.0.1:10080/login | jq -r .token)"
+          ],
           "titulo": "Iniciar sesión",
           "detalle": "La app devuelve un JWT, un pase firmado."
         },
         {
-          "comando": "curl -H \"Authorization: Bearer $TOKEN\" http://127.0.0.1:10080/secure",
+          "comando": [
+            "curl -H \"Authorization: Bearer $TOKEN\" \\",
+            "    http://127.0.0.1:10080/secure"
+          ],
           "titulo": "Entrar a lo protegido",
           "detalle": "Envías el pase con la petición."
         }
@@ -97,7 +103,10 @@
           "detalle": "La bandera -f transmite lo nuevo."
         },
         {
-          "comando": "kubectl exec fortune-app --stdin --tty -c fortune-app -- /bin/sh",
+          "comando": [
+            "kubectl exec fortune-app --stdin --tty \\",
+            "    -c fortune-app -- /bin/sh"
+          ],
           "titulo": "Entrar",
           "detalle": "Abre una shell dentro del contenedor."
         },
@@ -263,7 +272,7 @@
       "id": "c03-crash-commands",
       "subtema": "Investigar la caída",
       "pasada": 2,
-      "titular": "Con un Pod que cae, lee primero los eventos y después los logs [[--previous]]",
+      "titular": "[[--previous]] trae los logs del Pod caído, después de leer sus eventos",
       "titulo": "Cloud Shell",
       "pasos": [
         {

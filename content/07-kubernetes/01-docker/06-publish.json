@@ -137,27 +137,26 @@
       "id": "c01-lab-tag-push",
       "subtema": "Tarea 5, segunda parte",
       "pasada": 1,
-      "titular": "Tres comandos nombran, suben y listan la imagen",
+      "titular": "Cuatro comandos guardan la ruta, nombran, suben y listan la imagen",
       "titulo": "Cloud Shell",
       "pasos": [
         {
-          "comando": [
-            "docker tag node-app:0.2 \\",
-            "    REGION-docker.pkg.dev/PROJECT_ID/my-repository/node-app:0.2"
-          ],
+          "comando": "REPO=REGION-docker.pkg.dev/PROJECT_ID/my-repository",
+          "titulo": "Guardar la ruta",
+          "detalle": "Una variable evita repetir la ruta larga."
+        },
+        {
+          "comando": "docker tag node-app:0.2 $REPO/node-app:0.2",
           "titulo": "Nombrar",
           "detalle": "Le da la ruta de cuatro partes sin reconstruir."
         },
         {
-          "comando": "docker push REGION-docker.pkg.dev/PROJECT_ID/my-repository/node-app:0.2",
+          "comando": "docker push $REPO/node-app:0.2",
           "titulo": "Subir",
           "detalle": "Envía la imagen al repositorio."
         },
         {
-          "comando": [
-            "gcloud artifacts docker images list \\",
-            "    REGION-docker.pkg.dev/PROJECT_ID/my-repository"
-          ],
+          "comando": "gcloud artifacts docker images list $REPO",
           "titulo": "Comprobar",
           "detalle": "Lista lo que quedó guardado."
         }
@@ -173,14 +172,9 @@
       "titulo": "Cloud Shell",
       "pasos": [
         {
-          "comando": "docker stop $(docker ps -q)",
-          "titulo": "Parar todo",
-          "detalle": "ps -q lista solo los ID de los que corren."
-        },
-        {
-          "comando": "docker rm $(docker ps -aq)",
+          "comando": "docker rm -f $(docker ps -aq)",
           "titulo": "Borrar contenedores",
-          "detalle": "Quita todos los contenedores, también los detenidos."
+          "detalle": "Quita todos, también los que están corriendo."
         },
         {
           "comando": "docker rmi -f $(docker images -aq)",
@@ -188,15 +182,17 @@
           "detalle": "Deja la máquina sin imágenes locales."
         },
         {
-          "comando": [
-            "docker run -d -p 4000:80 \\",
-            "    REGION-docker.pkg.dev/PROJECT_ID/my-repository/node-app:0.2"
-          ],
+          "comando": "REPO=REGION-docker.pkg.dev/PROJECT_ID/my-repository",
+          "titulo": "Guardar la ruta",
+          "detalle": "La misma variable de la tarea anterior."
+        },
+        {
+          "comando": "docker run -d -p 4000:80 $REPO/node-app:0.2",
           "titulo": "Correr desde el registro",
           "detalle": "Docker baja la imagen porque ya no existe aquí."
         }
       ],
-      "notas": "ESCENARIO: es dejar el vestuario vacío y comprobar que el archivo de la liga tiene todo. Clic 1 a 3: limpias. Clic 4: corres desde el registro, y luego pruebas con curl http://localhost:4000. Esto repite la lámina {lamina:04-containers:c01-lab-docker-pull} del módulo 04. DICCIONARIO: ps -q muestra solo los ID. rm con la lista de ID de ps -aq borra todos los contenedores. rmi -f fuerza el borrado de imágenes. Si la imagen no está en tu máquina, docker run la descarga primero. Documentación: https://docs.docker.com/reference/cli/docker/container/ls/ y https://docs.docker.com/reference/cli/docker/image/rm/"
+      "notas": "ESCENARIO: es dejar el vestuario vacío y comprobar que el archivo de la liga tiene todo. Clic 1 y 2: limpias. Clic 3: guardas la ruta. Clic 4: corres desde el registro, y luego pruebas con curl http://localhost:4000. Esto repite la lámina {lamina:04-containers:c01-lab-docker-pull} del módulo 04. DICCIONARIO: rm -f con la lista de ID de ps -aq detiene y borra todos los contenedores. rmi -f fuerza el borrado de imágenes. Si la imagen no está en tu máquina, docker run la descarga primero. Documentación: https://docs.docker.com/reference/cli/docker/container/ls/ y https://docs.docker.com/reference/cli/docker/image/rm/"
     },
     {
       "tipo": "ordena_pasos",
