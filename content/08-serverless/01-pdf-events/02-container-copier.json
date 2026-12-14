@@ -1,0 +1,175 @@
+{
+  "titulo": "Un contenedor con su propia fotocopiadora",
+  "icono": "deployed_code",
+  "pasada": 1,
+  "meta": "instalar LibreOffice dentro del contenedor y entender su carpeta temporal",
+  "notas": "BLOQUE 2: Copistería necesita un programa que convierta Word a PDF. Ese programa es LibreOffice. Como Cloud Run corre contenedores, lo instalas dentro de la imagen, como un cubículo de trabajo con su propia fotocopiadora. Después ves una trampa de la carpeta temporal, que vive en la memoria, y el comando que usa LibreOffice sin pantalla.",
+  "terminos": [
+    {
+      "termino": "LibreOffice",
+      "definicion": "Suite de oficina libre. Abre y convierte Word, Excel y otros formatos."
+    },
+    {
+      "termino": "headless / modo headless",
+      "definicion": "Modo sin ventana: el programa trabaja a ciegas, recibe un archivo y devuelve otro."
+    },
+    {
+      "termino": "MiB / GiB",
+      "definicion": "Unidades de memoria, muy cercanas al megabyte y al gigabyte."
+    },
+    {
+      "termino": "RUN",
+      "definicion": "Instrucción del Dockerfile que ejecuta un comando al construir la imagen."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c01-libreoffice-origin",
+      "subtema": "De dónde viene LibreOffice",
+      "pasada": 1,
+      "titular": "[[LibreOffice]] nació en 2010 y convierte documentos sin pagar licencia",
+      "año": 2010,
+      "nombre": "Comunidad libre",
+      "rol": "Líderes del proyecto",
+      "organizacion": "Document Foundation",
+      "problema": "Líderes de la comunidad lo bifurcaron de OpenOffice.org y hoy es software libre y abierto.",
+      "casos": [
+        "Su licencia es la Mozilla Public License v2.0.",
+        "Convierte Word, Excel e imágenes a PDF, según el laboratorio.",
+        "El laboratorio lo ejecuta dentro de un contenedor de Cloud Run."
+      ],
+      "notas": "ESCENARIO: antes de instalar el programa, mira qué es. LibreOffice es la suite de oficina libre que Copistería usará como su fotocopiadora de documentos. Nació el 28 de septiembre de 2010 como bifurcación de OpenOffice.org por líderes de la comunidad. Hoy es software libre y abierto de The Document Foundation. Clic 1: la licencia, Mozilla Public License v2.0. Clic 2: los formatos que convierte según el laboratorio. Clic 3: dónde lo ejecuta este laboratorio. DICCIONARIO: el año 2010 viene del blog de The Document Foundation, la página del producto solo dice que se basó en OpenOffice.org. Documentación: https://blog.documentfoundation.org/blog/2015/09/28/five-years-of-libreoffice/, https://www.libreoffice.org/who-are-we/ y https://www.libreoffice.org/licenses/"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-binary-in-container",
+      "subtema": "Un programa dentro de la imagen",
+      "pasada": 1,
+      "titular": "Cloud Run corre [[cualquier programa]] que instales en el contenedor",
+      "visual": {
+        "codigo": [
+          "RUN apt-get update -y && apt-get install -y \\",
+          "  libreoffice \\",
+          "  && apt-get clean"
+        ],
+        "archivo": "Dockerfile"
+      },
+      "pasos": [
+        {
+          "titulo": "Cubículo con fotocopiadora",
+          "detalle": "El contenedor trae su LibreOffice listo.",
+          "icono": "deployed_code"
+        },
+        {
+          "titulo": "Una línea RUN",
+          "detalle": "apt-get lo instala al construir la imagen.",
+          "icono": "terminal"
+        },
+        {
+          "titulo": "Igual en cada tienda",
+          "detalle": "Cada instancia nueva arranca con esa copia.",
+          "icono": "content_copy"
+        }
+      ],
+      "hallazgo": "Si puedes instalar un programa en la imagen, Cloud Run lo ejecuta.",
+      "notas": "ESCENARIO: imagina un cubículo de trabajo con su propia fotocopiadora ya instalada. Puedes montar ese mismo cubículo en tantas tiendas como necesites y todas funcionan igual. Eso es un contenedor con LibreOffice. Clic 1: el contenedor trae su propia fotocopiadora. Clic 2: una sola línea RUN del Dockerfile la instala al construir la imagen. Clic 3: cada instancia nueva arranca con la misma copia. Recuerda cómo es un Dockerfile en la lámina {lamina:04-containers:c01-fotolab-dockerfile}. DICCIONARIO: Cloud Run permite código en cualquier lenguaje si puedes construir una imagen con él. El tutorial oficial de paquetes del sistema usa el mismo patrón RUN apt-get update -y && apt-get install -y graphviz && apt-get clean. Esta línea con libreoffice es la del laboratorio, no un ejemplo de Google. Versión del curso, una sola línea: el laboratorio escribe la instrucción en tres líneas con barra al final, sobre una imagen base de Node. Documentación: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run y https://docs.cloud.google.com/run/docs/tutorials/system-packages"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-tmp",
+      "subtema": "La carpeta temporal",
+      "pasada": 1,
+      "titular": "Antes del clic: ¿dónde vive la carpeta [[/tmp]] de Cloud Run?",
+      "consigna": "Piensa en el escritorio de trabajo de la tienda",
+      "opciones": [
+        {
+          "texto": "En un disco aparte con su propio tope",
+          "motivo": "Cloud Run no da un disco aparte para /tmp."
+        },
+        {
+          "texto": "En la memoria de la instancia",
+          "correcta": true
+        },
+        {
+          "texto": "En un bucket de Cloud Storage",
+          "motivo": "Un bucket es otro servicio y no es /tmp."
+        }
+      ],
+      "explicacion": "Escribir en /tmp gasta la memoria de la instancia.",
+      "notas": "ESCENARIO: haz que respondan en voz alta antes del clic. Es el escritorio de trabajo de la copistería: cada hoja que dejas ahí ocupa espacio de la propia tienda, no de una bodega aparte. DICCIONARIO: el sistema de archivos de Cloud Run es en memoria, así que escribir en él usa la memoria de la instancia, y los datos no persisten cuando la instancia se detiene. Recuerda la lámina {lamina:05-cloud-run:c03-filesystem-storage}. Documentación: https://docs.cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-tmp-memory",
+      "subtema": "El escritorio es memoria",
+      "pasada": 1,
+      "titular": "Un archivo en [[/tmp]] ocupa memoria, no disco, y se pierde al apagar",
+      "etiqueta_actual": "Lo que parece: un disco",
+      "etiqueta_propuesta": "Lo que es: la memoria",
+      "criterios": [
+        {
+          "criterio": "Dónde vive el archivo",
+          "actual": "En un disco de la instancia",
+          "propuesta": "En la memoria de la instancia",
+          "delta": "Gasta memoria",
+          "delta_color": "amarillo",
+          "icono": "memory"
+        },
+        {
+          "criterio": "Al apagarse la instancia",
+          "actual": "El archivo se queda guardado",
+          "propuesta": "El archivo se pierde",
+          "delta": "No persiste",
+          "delta_color": "rojo",
+          "icono": "delete"
+        },
+        {
+          "criterio": "Tamaño máximo",
+          "actual": "Un tope de disco lo frena",
+          "propuesta": "Sin tope: uno grande tumba la instancia",
+          "delta": "Cuida el tamaño",
+          "delta_color": "amarillo",
+          "icono": "warning"
+        }
+      ],
+      "hallazgo": "Con 512 MiB por defecto, el laboratorio sube la memoria con --memory=2Gi.",
+      "notas": "ESCENARIO: el escritorio de trabajo de la tienda es la propia memoria de la tienda. Un archivo enorme sobre el escritorio puede tirar todo lo demás al suelo. Por eso Copistería da más memoria al servicio que convierte. Clic 1: el archivo vive en la memoria y no en un disco. Clic 2: cuando la instancia se apaga, el archivo se pierde. Clic 3: no puedes fijar un tope de tamaño a ese sistema de archivos, así que un archivo grande puede tumbar la instancia. DICCIONARIO: Cloud Run dice que su sistema de archivos es en memoria y que no se puede fijar un límite de tamaño. La memoria por defecto es 512 MiB y el laboratorio despliega con --memory=2Gi para LibreOffice. Recuerda la lámina {lamina:05-cloud-run:c03-filesystem-storage}. Documentación: https://docs.cloud.google.com/run/docs/container-contract y https://docs.cloud.google.com/run/docs/configuring/services/memory-limits"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-headless-flags",
+      "subtema": "LibreOffice sin pantalla",
+      "pasada": 1,
+      "titular": "Tres piezas del comando hacen que LibreOffice [[trabaje sin pantalla]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Sin ventana",
+          "titulo": "--headless",
+          "detalle": "Recibe un archivo y devuelve otro sin abrir ventana.",
+          "icono": "terminal",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Formato",
+          "titulo": "--convert-to pdf",
+          "detalle": "Pide el resultado en PDF.",
+          "icono": "description",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Carpeta",
+          "titulo": "--outdir /tmp",
+          "detalle": "Deja el PDF en la carpeta temporal.",
+          "icono": "folder",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Es una impresora sin pantalla: le mandas el archivo y te devuelve el PDF."
+      },
+      "notas": "ESCENARIO: una impresora sin pantalla. No hay ventana ni botones, le mandas el archivo y te devuelve el PDF. Clic 1: --headless quita la ventana. Clic 2: --convert-to pdf elige el formato de salida. Clic 3: --outdir dice dónde deja el resultado, aquí el escritorio de trabajo que ya conoces. DICCIONARIO: el laboratorio ejecuta libreoffice --headless --convert-to pdf --outdir /tmp con la ruta del archivo. La documentación de LibreOffice describe el programa como soffice, por ejemplo soffice --convert-to pdf *.doc, y define --headless como iniciar sin interfaz de usuario. Documentación: https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html y https://help.libreoffice.org/latest/en-US/text/shared/guide/convertfilters.html"
+    }
+  ]
+}
