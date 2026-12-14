@@ -23,7 +23,7 @@ Module 08 follows course_templates/741: four labs and a challenge lab. The whole
 | 1 De Word a PDF con eventos | `content/08-serverless/01-pdf-events.json` | `content/08-serverless/01-pdf-events/` | `c01-...` | GSP644 |
 | 2 Pedidos que sobreviven a una caída | `content/08-serverless/02-resilient-async.json` | `content/08-serverless/02-resilient-async/` | `c02-...` | GSP650 |
 | 3 Una API REST en Go | `content/08-serverless/03-go-rest-api.json` | `content/08-serverless/03-go-rest-api/` | `c03-...` | GSP761 |
-| 4 PDFs con Go y Cloud Run | `content/08-serverless/04-go-pdfs.json` | `content/08-serverless/04-go-pdfs/` | `c04-...` | GSP762 |
+| 4 Convertir en Go | `content/08-serverless/04-go-pdfs.json` | `content/08-serverless/04-go-pdfs/` | `c04-...` | GSP762 |
 | 5 Reto del laboratorio | `content/08-serverless/05-challenge.json` | `content/08-serverless/05-challenge/` | `c05-...` | GSP328 |
 | 6 Repaso integrador Copistería | `content/08-serverless/06-module-review.json` | none | `c06-...` | none |
 
