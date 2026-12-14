@@ -1,0 +1,247 @@
+{
+  "titulo": "Tarea 2: cambiar la petición y la respuesta",
+  "icono": "swap_horiz",
+  "pasada": 2,
+  "meta": "armar dos llamadas nuevas con flujos, AssignMessage y JavaScript",
+  "notas": "BLOQUE 3: la tarea más larga. Armas un property set, dos flujos condicionales, tres AssignMessage y un script. Cada pista te lleva al capítulo 2. Al final cazas dos errores de etiquetas que trae el texto del laboratorio.",
+  "terminos": [
+    {
+      "termino": "plantilla de mensaje",
+      "definicion": "Texto entre llaves que Apigee reemplaza por un valor al ejecutar, por ejemplo con jsonPath."
+    },
+    {
+      "termino": "jsonPath",
+      "definicion": "Función de plantilla que lee un campo de un JSON con una ruta como $.text."
+    },
+    {
+      "termino": "firstnonnull",
+      "definicion": "Función de plantilla que devuelve el primer valor que no esté vacío."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-flows",
+      "subtema": "Property set y flujos",
+      "pasada": 2,
+      "titular": "Reto 3: crea language.properties y dos flujos condicionales",
+      "tarea": "Crea language.properties con output es y caller en. Crea el flujo translate para POST / y getLanguages para /languages, sin verbo.",
+      "criterio": "Control de 20 puntos: Change the API request and response.",
+      "pistas": [
+        "Los datos fuera del código: lámina {lamina:c02-property-set}.",
+        "Las condiciones: lámina {lamina:c02-conditions}.",
+        "getLanguages no lleva verbo, porque cambia el GET a POST."
+      ],
+      "solucion": {
+        "lineas": [
+          "# language.properties",
+          "output=es",
+          "caller=en",
+          "# Flujo translate",
+          "(proxy.pathsuffix MatchesPath \"/\") and (request.verb = \"POST\")",
+          "# Flujo getLanguages, sin verbo",
+          "(proxy.pathsuffix MatchesPath \"/languages\")"
+        ],
+        "explicacion": "output es el idioma por defecto al traducir y caller es el idioma de los nombres de la lista. Sin verbo en getLanguages, las políticas de respuesta siguen corriendo después de cambiar el verbo."
+      },
+      "concepto_clave": "Un verbo en la condición se rompe cuando la política cambia el verbo.",
+      "notas": "ESCENARIO: es el aviso pegado en el mostrador y dos ventanillas con su letrero. Una atiende pedidos de traducción y la otra la lista de idiomas. Clic 1: dónde viven los datos. Clic 2: cómo se escribe la condición. Clic 3: por qué una ventanilla no lleva verbo. DICCIONARIO: el laboratorio pide un property set llamado language.properties con output es y caller en. Se lee como propertyset.language.output y propertyset.language.caller. El archivo usa líneas clave=valor, como en la documentación. Las condiciones de la solución son una forma válida con los operadores de la lámina {lamina:c02-flow-xml}. El texto explica que, si getLanguages tuviera verbo, las políticas de respuesta no correrían porque request.verb ya no sería GET. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/cache/property-sets y https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c06-pred-verb",
+      "subtema": "El verbo del flujo",
+      "pasada": 2,
+      "titular": "Antes del clic: condición con GET, política pasa a POST, ¿corre la respuesta?",
+      "consigna": "Piensa en qué valor tiene request.verb después",
+      "opciones": [
+        {
+          "texto": "No, request.verb ya no es GET",
+          "correcta": true
+        },
+        {
+          "texto": "Sí, la condición se evalúa una sola vez",
+          "motivo": "La condición se mira otra vez en cada tramo."
+        },
+        {
+          "texto": "Sí, porque la ruta no cambió",
+          "motivo": "El verbo también está en la condición."
+        }
+      ],
+      "explicacion": "Con el verbo cambiado, la condición ya no se cumple y la respuesta no corre.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es como un letrero que dice solo visitas con tarjeta azul, y a mitad de camino te cambian la tarjeta. DICCIONARIO: el texto del laboratorio explica que, si la condición de getLanguages incluyera un verbo, las políticas de respuesta no correrían porque request.verb dejaría de ser GET. Las condiciones leen variables de flujo, como en la lámina {lamina:c02-conditions}. Laboratorio: https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-assignmessage",
+      "subtema": "Variables de la petición",
+      "pasada": 2,
+      "titular": "Reto 4: en AM-BuildTranslateRequest crea las variables text y language",
+      "tarea": "En AM-BuildTranslateRequest crea text con el campo text del cuerpo. Crea language con el parámetro lang o, si falta, el idioma por defecto del property set.",
+      "criterio": "Control de 20 puntos: Change the API request and response.",
+      "pistas": [
+        "AssignMessage: lámina {lamina:c02-message-tools}.",
+        "Usa una plantilla con jsonPath para leer el cuerpo.",
+        "Usa firstnonnull con el parámetro lang y la propiedad output."
+      ],
+      "solucion": {
+        "lineas": [
+          "<AssignVariable>",
+          "  <Name>text</Name>",
+          "  <Template>{jsonPath('$.text',request.content)}</Template>",
+          "</AssignVariable>",
+          "<AssignVariable>",
+          "  <Name>language</Name>",
+          "  <Template>{firstnonnull(request.queryparam.lang,propertyset.language.output)}</Template>",
+          "</AssignVariable>"
+        ],
+        "explicacion": "jsonPath lee el campo text del JSON. firstnonnull toma lang y, si viene vacío, usa es del property set. Cada AssignVariable se cierra con </AssignVariable>."
+      },
+      "concepto_clave": "Cada bloque abre y cierra con su propia etiqueta.",
+      "notas": "ESCENARIO: es la hoja de pedido que el mostrador reescribe. Primero anota qué texto trajo el cliente y a qué idioma lo quiere, y si no dijo, usa el de la casa. Clic 1: la política. Clic 2: la lectura del cuerpo. Clic 3: el idioma con respaldo. DICCIONARIO: jsonPath(json-path,json-var,want-array) lee un valor de una variable JSON, y firstnonnull devuelve el argumento no nulo más a la izquierda, según la página de plantillas de mensaje. El texto del laboratorio muestra el cierre de AssignVariable como <AssignVariable> y lo correcto es </AssignVariable>. Estas variables se usan después en el mensaje del registro. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/message-template-intro y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-payload",
+      "subtema": "Cuerpo de la petición",
+      "pasada": 2,
+      "titular": "Reto 5: arma el cuerpo JSON que pide Translation y usa el mensaje actual",
+      "tarea": "En AM-BuildTranslateRequest arma el JSON con q y target, con text y language. Cambia la petición existente.",
+      "criterio": "Control de 20 puntos: Change the API request and response.",
+      "pistas": [
+        "Set escribe el cuerpo, y es hijo directo de AssignMessage.",
+        "En JSON, un prefijo y un sufijo marcan las variables.",
+        "AssignTo con createNew en false cambia la petición que ya existe."
+      ],
+      "solucion": {
+        "lineas": [
+          "<Set><Payload contentType=\"application/json\" variablePrefix=\"@\" variableSuffix=\"#\">",
+          "  {\"q\": \"@text#\", \"target\": \"@language#\"}</Payload></Set>",
+          "<AssignTo createNew=\"false\" transport=\"http\" type=\"request\"/>"
+        ],
+        "explicacion": "El cuerpo usa las dos variables entre @ y #. AssignTo con createNew en false modifica la petición que llegó."
+      },
+      "concepto_clave": "Set va dentro de AssignMessage, nunca dentro de AssignVariable.",
+      "notas": "ESCENARIO: la hoja de pedido se reescribe con los dos datos que anotaste y sigue siendo la misma hoja. Clic 1: dónde va Set. Clic 2: cómo se meten las variables. Clic 3: qué mensaje se cambia. DICCIONARIO: la documentación muestra variablePrefix y variableSuffix en el elemento Payload para insertar variables en JSON, y dice que también puedes usar llaves. AssignTo createNew en false cambia el mensaje existente. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-response",
+      "subtema": "Respuesta con otro nombre",
+      "pasada": 2,
+      "titular": "Reto 6: en AM-BuildTranslateResponse devuelve translated en una respuesta nueva",
+      "tarea": "Crea la variable translated con el texto traducido de la respuesta de Google. Devuelve un JSON nuevo con ese valor, sin tocar la respuesta original.",
+      "criterio": "Control de 20 puntos: Change the API request and response.",
+      "pistas": [
+        "La respuesta de Google trae el texto en data, translations y translatedText.",
+        "La ruta empieza en $.data y termina en translatedText.",
+        "AssignTo con createNew en true crea un mensaje nuevo."
+      ],
+      "solucion": {
+        "lineas": [
+          "<AssignVariable>",
+          "  <Name>translated</Name>",
+          "  <Template>{jsonPath('$.data.translations[0].translatedText',response.content)}</Template>",
+          "</AssignVariable>",
+          "<Set><Payload contentType=\"application/json\" variablePrefix=\"@\" variableSuffix=\"#\">",
+          "  {\"translated\": \"@translated#\"}</Payload></Set>",
+          "<AssignTo createNew=\"true\" transport=\"http\" type=\"response\"/>"
+        ],
+        "explicacion": "Primero se lee el campo y después se arma la respuesta nueva. AssignMessage ejecuta sus acciones en el orden en que están escritas."
+      },
+      "concepto_clave": "createNew en true crea un mensaje nuevo para el llamador.",
+      "notas": "ESCENARIO: la recepción no devuelve el sobre de Google, escribe una nota nueva con solo la traducción. Clic 1: dónde está el texto. Clic 2: la ruta exacta. Clic 3: la nota nueva. DICCIONARIO: el texto del laboratorio da la ruta $.data.translations[0].translatedText y pide createNew en true. Las acciones de AssignMessage se ejecutan en el orden en que aparecen en la política. Esta política va en el flujo translate. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/message-template-intro"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-languages",
+      "subtema": "La lista de idiomas",
+      "pasada": 2,
+      "titular": "Reto 7: en AM-BuildLanguagesRequest cambia el GET por un POST con su cuerpo",
+      "tarea": "Convierte el GET a /languages en un POST a Google. El cuerpo lleva target con el idioma caller.",
+      "criterio": "Control de 20 puntos: Change the API request and response.",
+      "pistas": [
+        "Set cambia el verbo y el cuerpo.",
+        "El cuerpo es JSON con la propiedad caller del property set.",
+        "Set es hijo directo de AssignMessage."
+      ],
+      "solucion": {
+        "lineas": [
+          "<AssignMessage name=\"AM-BuildLanguagesRequest\">",
+          "  <Set>",
+          "    <Verb>POST</Verb>",
+          "    <Payload contentType=\"application/json\" variablePrefix=\"@\" variableSuffix=\"#\">",
+          "      {\"target\": \"@propertyset.language.caller#\"}</Payload>",
+          "  </Set>",
+          "  <AssignTo createNew=\"false\" transport=\"http\" type=\"request\"/>",
+          "</AssignMessage>"
+        ],
+        "explicacion": "Set cambia el verbo a POST y pone el cuerpo en JSON. El idioma de los nombres viene de caller."
+      },
+      "concepto_clave": "Set es hijo directo de AssignMessage.",
+      "notas": "ESCENARIO: la ventanilla de idiomas recibe un GET sencillo pero la oficina de Google solo contesta a un POST con un papel, así que la recepción lo traduce. Clic 1: qué cambia. Clic 2: qué cuerpo lleva. Clic 3: dónde va Set. DICCIONARIO: AssignVariable acepta Name, PropertySetRef, Ref, ResourceURL, Template o Value, y Set es hijo directo de AssignMessage, según la documentación. El texto del laboratorio muestra Set dentro de AssignVariable, lo que no es válido. Versión del curso: ver la lámina siguiente de errores. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c06-bug-tags",
+      "subtema": "Etiquetas mal puestas",
+      "pasada": 2,
+      "titular": "Esta política copia dos errores de etiquetas del texto del laboratorio",
+      "archivo": "AM-BuildLanguagesRequest.xml",
+      "pista": "Mira dónde se cierra AssignVariable y qué contiene.",
+      "lineas": [
+        "<AssignMessage name=\"AM-BuildLanguagesRequest\">",
+        "  <AssignVariable>",
+        "    <Name>target</Name>",
+        "    <Ref>propertyset.language.caller</Ref>",
+        "    <Set>",
+        "      <Verb>POST</Verb>",
+        "    </Set>",
+        "  <AssignVariable>",
+        "</AssignMessage>"
+      ],
+      "error": {
+        "desde": 5,
+        "hasta": 8,
+        "titulo": "Set dentro y cierre falso",
+        "detalle": "Set no cabe dentro de AssignVariable, y el cierre debe ser </AssignVariable>."
+      },
+      "arreglo": {
+        "lineas": [
+          "  </AssignVariable>",
+          "  <Set>",
+          "    <Verb>POST</Verb>",
+          "  </Set>"
+        ],
+        "titulo": "Cierra y saca Set",
+        "detalle": "Cierras AssignVariable y pones Set como hijo de AssignMessage."
+      },
+      "notas": "ESCENARIO: es una hoja con una caja dentro de otra caja y una tapa que no cierra. Pide que busquen los dos errores antes del clic. Clic 1: marca las líneas del fallo. Clic 2: muestra el arreglo. DICCIONARIO: el texto del laboratorio cierra los AssignVariable con la etiqueta de apertura y muestra Set dentro de AssignVariable. La documentación dice que el cierre es </AssignVariable> y que AssignVariable solo acepta Name, PropertySetRef, Ref, ResourceURL, Template o Value. Set es hijo directo de AssignMessage. Si copias el ejemplo del texto, el XML no se guarda. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/assign-message-policy"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-js",
+      "subtema": "Respuesta de idiomas",
+      "pasada": 2,
+      "titular": "Reto 8: JS-BuildLanguagesResponse deja solo la lista de idiomas",
+      "tarea": "Con JavaScript, saca el campo languages de la respuesta de Google y devuélvelo como el cuerpo completo. Ponlo en el flujo getLanguages.",
+      "criterio": "Control de 20 puntos: Change the API request and response.",
+      "pistas": [
+        "La política JavaScript sigue el modelo de la lámina {lamina:c02-js-addaddress}.",
+        "Lee response.content, conviértelo en objeto y toma data.languages.",
+        "Vuelve a escribir response.content con la lista convertida a texto."
+      ],
+      "solucion": {
+        "lineas": [
+          "var payload = context.getVariable(\"response.content\");",
+          "var payloadObj = JSON.parse(payload);",
+          "var newPayload = JSON.stringify(payloadObj.data.languages);",
+          "context.setVariable(\"response.content\", newPayload);"
+        ],
+        "explicacion": "El script abre la respuesta, toma la lista y la devuelve sin los envoltorios data y languages."
+      },
+      "concepto_clave": "Un script de cuatro pasos reemplaza el cuerpo de la respuesta.",
+      "notas": "ESCENARIO: la recepción abre el sobre de Google, saca solo la lista y entrega eso. Clic 1: de dónde copiarte. Clic 2: qué se lee. Clic 3: qué se reescribe. DICCIONARIO: el texto da los cuatro pasos con context.getVariable, JSON.parse, JSON.stringify y context.setVariable, y pide crear cada política dentro de su flujo condicional. La política JavaScript corre sobre Rhino 1.7.13. Para probar, GET a https://eval.example.com/translate/v1/languages debe devolver la lista, y POST a ?lang=de con text Hello world! devuelve translated Hallo Welt!. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/javascript-policy y https://partner.skills.google/course_templates/714/labs/613039"
+    }
+  ]
+}

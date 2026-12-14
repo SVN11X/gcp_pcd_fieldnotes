@@ -1,0 +1,197 @@
+{
+  "notas_portadilla": "PORTADILLA: Reto del laboratorio. ESCENARIO: la cooperativa te da un pedido sin instrucciones y un asistente te susurra pistas desde el costado. Primero una general, luego una concreta y al final casi la jugada. Cada pista te manda a la lámina donde ya lo aprendiste. Haces el laboratorio Develop and Secure APIs with Apigee X: Challenge Lab con los nombres exactos que piden los controles. DICCIONARIO: el laboratorio es GSP363 en Google Skills y su historia oficial es la de Cymbal Shops. Documentación: https://partner.skills.google/course_templates/714/labs/613039",
+  "terminos": [],
+  "bloques": [
+    "06-challenge/01-mission.json",
+    "06-challenge/02-proxy.json",
+    "06-challenge/03-mediation.json",
+    "06-challenge/04-publish-limit.json",
+    "06-challenge/05-logging-errors.json",
+    "06-challenge/06-review.json"
+  ],
+  "quiz": [
+    {
+      "id": "m09-c6-q1",
+      "pasada": 1,
+      "titular": "¿Cómo autentica el proxy la llamada a Translation?",
+      "resumen": "Las llamadas llegan a Google pero fallan por autenticación, y el proxy corre con su propia cuenta de servicio.",
+      "claves": [
+        "Cloud Translation API",
+        "fail with an authentication error"
+      ],
+      "pregunta": "A proxy forwards requests to the Cloud Translation API. The requests reach Google but fail with an authentication error. The proxy runs as its own service account. What should you add to the default TargetEndpoint?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Add GoogleIDToken with the Translation API URL as the audience."
+        },
+        {
+          "letra": "B",
+          "texto": "Add GoogleAccessToken with the cloud-translation scope.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Add VerifyAPIKey so each request carries a consumer key."
+        },
+        {
+          "letra": "D",
+          "texto": "Add a PopulateCache policy so the token is saved for later."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Translation es una API de Google, y esas APIs piden un access token con scopes. GoogleAccessToken lo manda con la cuenta del proxy (B).",
+      "descartes": {
+        "A": "GoogleIDToken lleva una audiencia y sirve para servicios como Cloud Run, no para APIs de Google.",
+        "C": "VerifyAPIKey protege la entrada al proxy y no autentica al proxy ante Google.",
+        "D": "PopulateCache guarda datos en caché y no manda ninguna credencial al backend."
+      },
+      "referencias": [
+        "c06-hint-proxy",
+        "c05-token-recall"
+      ],
+      "notas": "ESCENARIO: es el gafete del proxy ante la oficina de traducción. DICCIONARIO: GoogleAccessToken pide un access token con la cuenta de servicio con la que se despliega el proxy. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview"
+    },
+    {
+      "id": "m09-c6-q2",
+      "pasada": 1,
+      "titular": "¿Cómo limitas cada app a un tope de su producto?",
+      "resumen": "Solo las apps con clave pueden llamar y cada una tiene un tope por minuto definido en su producto.",
+      "claves": [
+        "each app can send only the limit",
+        "defined in its API product"
+      ],
+      "pregunta": "Only apps with a valid key may call a proxy, and each app can send only the limit defined in its API product. Which policies should you add to the ProxyEndpoint PreFlow?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "SpikeArrest in the TargetEndpoint, with the consumer key as the identifier."
+        },
+        {
+          "letra": "B",
+          "texto": "Quota first, then VerifyAPIKey in the PostFlow, with a fixed number of calls."
+        },
+        {
+          "letra": "C",
+          "texto": "A Cloud Armor rule that counts the requests of each consumer key."
+        },
+        {
+          "letra": "D",
+          "texto": "VerifyAPIKey, then Quota reading the limit of the API product.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "VerifyAPIKey identifica la app y deja el client_id. Quota, después, lee el tope del producto con UseQuotaConfigInAPIProduct (D).",
+      "descartes": {
+        "A": "SpikeArrest suaviza picos por segundo y no aplica el tope contratado de un producto. Además va en el TargetEndpoint.",
+        "B": "Con Quota primero aún no se sabe qué app llama, y en el PostFlow la llamada ya pasó.",
+        "C": "Cloud Armor frena ataques en el borde y no conoce las apps ni los productos de Apigee."
+      },
+      "referencias": [
+        "c06-hint-verify",
+        "c06-hint-quota",
+        "c03-quota-or-spike"
+      ],
+      "notas": "ESCENARIO: primero el sello de la clave y luego el contador de cada socio. DICCIONARIO: Quota con UseQuotaConfigInAPIProduct lee la cuota del producto que identificó VerifyAPIKey. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "id": "m09-c6-q3",
+      "pasada": 1,
+      "titular": "¿Dónde pones el registro de las traducciones?",
+      "resumen": "Una política debe anotar cada traducción, con el texto traducido, pero no las demás llamadas del proxy.",
+      "claves": [
+        "log only the translation",
+        "translated text"
+      ],
+      "pregunta": "A proxy has a translate flow and a languages flow. You must log only the translation calls, including the translated text. Where should you place the MessageLogging policy?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "In the translate flow, after the policy that builds the response.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "In the PostClientFlow, so it runs once for every call to the proxy."
+        },
+        {
+          "letra": "C",
+          "texto": "In the PreFlow of the ProxyEndpoint, before the key is verified."
+        },
+        {
+          "letra": "D",
+          "texto": "In a FaultRule of the TargetEndpoint, next to the error message."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El registro necesita la variable translated, que existe después de armar la respuesta, y solo debe correr en el flujo translate (A).",
+      "descartes": {
+        "B": "El PostClientFlow corre en todas las llamadas, también la de idiomas, y no solo al traducir.",
+        "C": "En el PreFlow aún no hay respuesta de Google, así que translated no existe.",
+        "D": "Una FaultRule corre solo cuando el backend falla, y una traducción buena no pasa por ahí."
+      },
+      "referencias": [
+        "c06-hint-logging",
+        "c06-pred-log-where",
+        "c05-logbook"
+      ],
+      "notas": "ESCENARIO: se anota en el libro solo cuando se entrega una traducción. DICCIONARIO: el laboratorio pide el registro en el flujo translate tras AM-BuildTranslateResponse. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/message-logging-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/message-logging-policy"
+    },
+    {
+      "id": "m09-c6-q4",
+      "pasada": 1,
+      "titular": "¿Cómo cambias el error 400 del backend?",
+      "resumen": "El backend responde un 400 técnico que confunde a los llamadores y quieres devolver un texto claro.",
+      "claves": [
+        "400 JSON error",
+        "clear message"
+      ],
+      "pregunta": "The backend returns a confusing 400 JSON error when the target language is invalid. Callers must receive a clear message instead. What should you configure?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "A JavaScript policy in the PostClientFlow that edits the response."
+        },
+        {
+          "letra": "B",
+          "texto": "An AssignMessage in the PostFlow of the ProxyEndpoint with a new body."
+        },
+        {
+          "letra": "C",
+          "texto": "A FaultRule in the TargetEndpoint that runs an AssignMessage with the new body.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "A ResetQuota policy so the caller can try the same call again."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Un error saca la llamada del flujo normal y solo una FaultRule arma la respuesta. La regla del TargetEndpoint corre AssignMessage con el texto nuevo (C).",
+      "descartes": {
+        "A": "El PostClientFlow corre cuando la respuesta ya se envió, así que no puede cambiarla.",
+        "B": "Tras un error la llamada no vuelve al flujo normal, así que el PostFlow no corre.",
+        "D": "ResetQuota devuelve cupo a una app y no cambia ningún mensaje de error."
+      },
+      "referencias": [
+        "c06-hint-fault",
+        "c06-hint-errormsg",
+        "c04-fault-rules"
+      ],
+      "notas": "ESCENARIO: la hoja amable sale solo cuando la regla de error se activa. DICCIONARIO: un error pasa al estado de error y solo corre una FaultRule. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling"
+    }
+  ]
+}
