@@ -1,0 +1,173 @@
+{
+  "notas_portadilla": "PORTADILLA: Pedidos que sobreviven a una caída. ESCENARIO: la Copistería ya recibe pedidos y avisa por correo y SMS. En este capítulo rompes el servicio de correo a propósito, ves cómo Pub/Sub reintenta, cuánto guarda un mensaje, cómo apartar los que nunca se procesan y por qué el servicio debe tolerar duplicados. Es el laboratorio Build a Resilient Asynchronous System with Cloud Run and Pub/Sub. DICCIONARIO: el laboratorio es GSP650 en Google Skills. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties",
+  "terminos": [],
+  "bloques": [
+    "02-resilient-async/01-why-async.json",
+    "02-resilient-async/02-break-email.json",
+    "02-resilient-async/03-retry-retention.json",
+    "02-resilient-async/04-dead-letter.json",
+    "02-resilient-async/05-duplicates.json"
+  ],
+  "quiz": [
+    {
+      "numero": 157,
+      "pasada": 2,
+      "titular": "¿Cómo procesas cada mensaje exactamente una vez?",
+      "resumen": "Un equipo procesa mensajes de un tema de Pub/Sub y los guarda, cada uno exactamente una vez, con la solución más barata y simple.",
+      "claves": [
+        "processed exactly once",
+        "cheapest and most simple solution"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Pub/Sub entrega al menos una vez, así que hay duplicados. Un pipeline de streaming de Dataflow deduplica por id de mensaje y logra exactly-once sin clúster (B). Es la opción con menos piezas y no necesita administrar servidores.",
+      "descartes": {
+        "A": "Dataproc exige un clúster que alguien administra, y eso lo hace más caro y complejo que un servicio sin servidor como Dataflow.",
+        "C": "Una función repite entregas, y deduplicar después en BigQuery añade un trabajo extra que Dataflow ya resuelve al procesar.",
+        "D": "Una segunda pipeline y Bigtable solo para deduplicar suman costo y complejidad que una sola pipeline de Dataflow evita."
+      },
+      "referencias": [
+        "c02-dataflow-dedup",
+        "c02-stream-choices"
+      ],
+      "notas": "ESCENARIO: es el contador que descarta hojas repetidas por su número. Pide que descarten primero las dos opciones con piezas extra. DICCIONARIO: en el enunciado Cloud Function es hoy Cloud Run functions. Dataflow deduplicates these messages to achieve exactly-once semantics. Documentación: https://docs.cloud.google.com/dataflow/docs/concepts/streaming-with-cloud-pubsub",
+      "evidencia": "https://docs.cloud.google.com/dataflow/docs/concepts/streaming-with-cloud-pubsub"
+    },
+    {
+      "id": "m08-c2-q1",
+      "pasada": 2,
+      "titular": "¿Cómo apartas mensajes que fallan cinco veces?",
+      "resumen": "Un servicio de Cloud Run recibe push y algunos mensajes fallan siempre. Tras 5 intentos deben pasar a otro topic para revisarlos.",
+      "claves": [
+        "after 5 failed delivery attempts",
+        "separate topic for review"
+      ],
+      "pregunta": "A Cloud Run service receives Pub/Sub push messages, and some messages fail every time. The team wants Pub/Sub to move a message to a separate topic for review after 5 failed delivery attempts. What should the team do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Set the retry policy to exponential backoff with a maximum delay of 600 seconds on the subscription."
+        },
+        {
+          "letra": "B",
+          "texto": "Create a dead-letter topic and attach it to the original topic with a limit of 5 delivery attempts."
+        },
+        {
+          "letra": "C",
+          "texto": "Set a dead-letter topic and 5 maximum delivery attempts on the subscription, then grant Pub/Sub its roles.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Delete the subscription and publish the failed messages again from the publisher after five minutes."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El dead-letter topic se configura en la suscripción, con un máximo de intentos de 5 a 100. Después hay que dar a la cuenta de Pub/Sub el rol publisher en el topic y el rol subscriber en la suscripción (C). Sin esos permisos no se cuentan los intentos.",
+      "descartes": {
+        "A": "La retry policy solo cambia cuánto espera Pub/Sub entre intentos. No aparta mensajes ni limita a 5 intentos, así que el mensaje seguiría reintentándose.",
+        "B": "El dead-letter topic se configura en la suscripción, no en el topic de origen. Un topic no tiene límite de intentos de entrega, que es propio de cada suscripción.",
+        "D": "Borrar la suscripción pierde los mensajes pendientes y no aparta nada. Republicar a mano no es automático y duplica trabajo que Pub/Sub ya sabe hacer."
+      },
+      "referencias": [
+        "c02-dead-letter-settings",
+        "c02-dead-letter-cmds"
+      ],
+      "notas": "ESCENARIO: es la carpeta de no se pudo imprimir. Pide que digan primero dónde se configura. DICCIONARIO: You configure a dead-letter topic on a subscription, not on the topic it pulls from. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics",
+      "evidencia": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "id": "m08-c2-q2",
+      "pasada": 2,
+      "titular": "¿Cómo evitas correos duplicados con push?",
+      "resumen": "Cloud Run envía un correo por pedido y Pub/Sub a veces entrega dos veces el mismo pedido. Evita duplicados con el menor cambio.",
+      "claves": [
+        "delivers the same order twice",
+        "least change"
+      ],
+      "pregunta": "A Cloud Run service receives Pub/Sub push messages and sends one email per order. Pub/Sub sometimes delivers the same order twice. You must avoid duplicate emails with the least change. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Check a stored order number before sending the email, and skip orders that were already sent.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Enable exactly-once delivery on the push subscription so that duplicate messages never arrive."
+        },
+        {
+          "letra": "C",
+          "texto": "Return HTTP 200 instead of HTTP 204 so that Pub/Sub treats the message as acknowledged once."
+        },
+        {
+          "letra": "D",
+          "texto": "Set the message retention to 10 minutes so that old messages expire before a second delivery."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Pub/Sub entrega al menos una vez y el exactly-once solo existe en suscripciones pull. Con push, el servicio debe ser idempotente: revisa el número de pedido guardado y salta los que ya envió (A). Así un repetido no genera otro correo.",
+      "descartes": {
+        "B": "Solo las suscripciones pull soportan exactly-once delivery. Las suscripciones push, como la de este servicio de Cloud Run, no lo soportan.",
+        "C": "Los códigos 200 y 204 confirman el mensaje por igual. Cambiar uno por otro no impide que Pub/Sub entregue dos veces el mismo pedido.",
+        "D": "Reducir la retención solo acorta cuánto guarda Pub/Sub un mensaje sin confirmar. Un repetido puede llegar en segundos, mucho antes de que expire."
+      },
+      "referencias": [
+        "c02-no-exactly-once-push",
+        "c02-idempotent-code"
+      ],
+      "notas": "ESCENARIO: el empleado mira la libreta antes de imprimir. DICCIONARIO: Push and export subscriptions do not support exactly-once delivery. Documentación: https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery",
+      "evidencia": "https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery"
+    },
+    {
+      "id": "m08-c2-q3",
+      "pasada": 2,
+      "titular": "¿Cómo espaciar los reintentos de una suscripción push?",
+      "resumen": "Pub/Sub reintenta de inmediato un servicio que falla y lo sobrecarga. Debe esperar más entre reintentos con el menor esfuerzo.",
+      "claves": [
+        "retries a failing Cloud Run service immediately",
+        "wait longer between retries"
+      ],
+      "pregunta": "A Pub/Sub push subscription retries a failing Cloud Run service immediately, and the service becomes more overloaded. You want Pub/Sub to wait longer between retries, with the least effort. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Turn on push backoff in the subscription settings and set its range from 100 milliseconds to 60 seconds."
+        },
+        {
+          "letra": "B",
+          "texto": "Enable exactly-once delivery on the subscription so that each message arrives only one time."
+        },
+        {
+          "letra": "C",
+          "texto": "Add a dead-letter topic with 100 maximum delivery attempts so that failed messages leave sooner."
+        },
+        {
+          "letra": "D",
+          "texto": "Change the retry policy to exponential backoff with a minimum and a maximum retry delay.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "La retry policy por defecto reintenta de inmediato. Cambiarla a exponential backoff, con retraso mínimo y máximo, hace que Pub/Sub espere cada vez más entre intentos (D). Es un ajuste de la suscripción y no exige tocar el código del servicio.",
+      "descartes": {
+        "A": "El push backoff es automático y no se puede encender, apagar ni configurar. La retry policy sí se ajusta.",
+        "B": "Exactly-once no existe en suscripciones push y no cambia el tiempo de espera entre reintentos de un mensaje que sigue fallando.",
+        "C": "Con 100 intentos máximos el mensaje se reintenta más veces antes de apartarse. No agrega espera entre intentos y sobrecarga más al servicio."
+      },
+      "referencias": [
+        "c02-retry-policy",
+        "c02-push-backoff"
+      ],
+      "notas": "ESCENARIO: es llamar a la puerta cada vez más despacio. DICCIONARIO: --min-retry-delay y --max-retry-delay. Push backoff can not be turned on or off. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties",
+      "evidencia": "https://docs.cloud.google.com/pubsub/docs/subscription-properties"
+    }
+  ]
+}
