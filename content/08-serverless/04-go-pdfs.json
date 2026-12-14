@@ -1,0 +1,147 @@
+{
+  "notas_portadilla": "PORTADILLA: PDFs con Go y Cloud Run. ESCENARIO: la Copistería repite la cadena del capítulo 1, pero ahora el empleado de conversión está escrito en Go. Recuerdas la cadena y la base de Go, ves el convertidor y su Dockerfile, decides memoria y concurrencia para un trabajo pesado y aprendes qué pasa con el archivo dañado que nunca se convierte. Haces el laboratorio Create PDFs with Go and Cloud Run con los comandos de hoy. DICCIONARIO: el laboratorio es GSP762 en Google Skills y usa el caso Pet Theory. Documentación: https://docs.cloud.google.com/run/docs/tutorials/system-packages",
+  "terminos": [],
+  "bloques": [
+    "04-go-pdfs/01-same-chain.json",
+    "04-go-pdfs/02-image-memory.json",
+    "04-go-pdfs/03-poison-file.json"
+  ],
+  "quiz": [
+    {
+      "id": "m08-c4-q1",
+      "pasada": 1,
+      "titular": "¿Qué ajustas para un convertidor pesado?",
+      "resumen": "Un convertidor en Go con LibreOffice usa 2 GiB y se cae cuando llegan muchos archivos grandes juntos, y su código no procesa en paralelo.",
+      "claves": [
+        "2 GiB of memory",
+        "many large files arrive together",
+        "cannot process requests in parallel"
+      ],
+      "pregunta": "A Go service on Cloud Run runs LibreOffice for every request and has 2 GiB of memory. Instances crash when many large files arrive together, and the code cannot process requests in parallel. What should the developer change?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Raise the maximum number of instances and keep the default concurrency of the service."
+        },
+        {
+          "letra": "B",
+          "texto": "Set the concurrency of the service to 1 so that each instance converts one file at a time.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Lower the memory limit so that fewer requests fit in the memory of each instance."
+        },
+        {
+          "letra": "D",
+          "texto": "Increase the acknowledgment deadline of the subscription to 600 seconds for the service."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La carpeta temporal de Cloud Run es memoria, y por defecto una instancia atiende muchas peticiones a la vez. Si el código no procesa en paralelo, la documentación dice que pongas la concurrencia en 1 (B), y cada instancia convierte un archivo.",
+      "descartes": {
+        "A": "Más instancias no cambian que cada una reciba muchas conversiones a la vez con la concurrencia por defecto, y el tope puede superarse en picos.",
+        "C": "Con menos memoria caben menos archivos, pero el servicio se cae antes. Quitar memoria no cambia cuántas peticiones recibe cada instancia.",
+        "D": "El plazo de confirmación decide cuándo Pub/Sub reenvía el mensaje. No cambia cuántas conversiones corren a la vez en una instancia."
+      },
+      "referencias": [
+        "c04-pred-parallel",
+        "c04-memory-concurrency"
+      ],
+      "notas": "ESCENARIO: son diez hojas grandes sobre el mismo escritorio de trabajo, y la memoria del escritorio se acaba. Pide que digan primero qué comparte la memoria. DICCIONARIO: la documentación de concurrencia dice que si tu código no puede procesar peticiones en paralelo, pongas la concurrencia en 1. El sistema de archivos de Cloud Run es en memoria. Documentación: https://docs.cloud.google.com/run/docs/about-concurrency y https://docs.cloud.google.com/run/docs/container-contract",
+      "evidencia": "https://docs.cloud.google.com/run/docs/about-concurrency"
+    },
+    {
+      "id": "m08-c4-q2",
+      "pasada": 1,
+      "titular": "¿Para qué procesador construyes la imagen?",
+      "resumen": "Un desarrollador compila el convertidor en Go y lo copia a una imagen Debian, y Cloud Run debe poder ejecutarla.",
+      "claves": [
+        "copies it into a Debian image",
+        "must run the image"
+      ],
+      "pregunta": "A developer compiles a Go converter and copies it into a Debian image that also installs LibreOffice. Cloud Run must run the image. For which platform should the developer build the binary and the image?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Linux for ARM, because the converter is a small program and needs little power."
+        },
+        {
+          "letra": "B",
+          "texto": "Windows Server, because LibreOffice reads Word and Excel files from Microsoft."
+        },
+        {
+          "letra": "C",
+          "texto": "Linux with any processor, because Cloud Run translates the image when it starts."
+        },
+        {
+          "letra": "D",
+          "texto": "Linux for x86_64, which Docker calls amd64 and is the only format Cloud Run runs.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Cloud Run admite específicamente el formato Linux x86_64, que Docker llama amd64. Por eso la imagen parte de amd64/debian (D) y el binario se compila para ese procesador. Ni ARM ni Windows se ejecutan en Cloud Run.",
+      "descartes": {
+        "A": "Cloud Run no ejecuta imágenes para ARM. El tamaño pequeño del programa no cambia el procesador que Cloud Run admite.",
+        "B": "LibreOffice lee archivos de Microsoft en Linux. Cloud Run no ejecuta imágenes de Windows Server, solo Linux x86_64.",
+        "C": "Cloud Run no traduce imágenes al arrancar. Admite específicamente Linux x86_64, así que el procesador sí importa."
+      },
+      "referencias": [
+        "c04-dockerfile-debian"
+      ],
+      "notas": "ESCENARIO: la fotocopiadora del cubículo debe encajar en el enchufe de todas las tiendas, y Cloud Run solo tiene un tipo de enchufe. Pide que digan primero qué procesador admite Cloud Run. DICCIONARIO: el contrato de contenedor dice que Cloud Run soporta específicamente el formato Linux x86_64. Documentación: https://docs.cloud.google.com/run/docs/container-contract",
+      "evidencia": "https://docs.cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "id": "m08-c4-q3",
+      "pasada": 2,
+      "titular": "¿Qué pasa con un archivo que nunca se convierte?",
+      "resumen": "Un servicio en Go responde 500 con un DOCX dañado, la suscripción push no tiene dead-letter topic y la retención es la de por defecto.",
+      "claves": [
+        "responds with HTTP 500",
+        "has no dead-letter topic",
+        "default message retention"
+      ],
+      "pregunta": "A Go service on Cloud Run responds with HTTP 500 every time a corrupt DOCX file reaches LibreOffice. The push subscription has no dead-letter topic and keeps the default message retention. What happens to that message?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Pub/Sub redelivers it again and again until the message retention period ends.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Pub/Sub drops it after five failed attempts, the default maximum delivery attempts."
+        },
+        {
+          "letra": "C",
+          "texto": "Pub/Sub treats the 500 as an acknowledgment, so the message is removed at once."
+        },
+        {
+          "letra": "D",
+          "texto": "Pub/Sub sends it to a dead-letter topic that Google Cloud creates for the subscription."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Un 500 no confirma el mensaje, y sin dead-letter topic no hay máximo de intentos. Pub/Sub reintenta mientras viva la retención, que por defecto es de 7 días (A). Para apartarlo antes hay que configurar un dead-letter topic.",
+      "descartes": {
+        "B": "Los cinco intentos por defecto solo cuentan cuando hay un dead-letter topic bien configurado. Sin él, Pub/Sub sigue reintentando.",
+        "C": "Solo los códigos de éxito, como 200 o 204, confirman el mensaje. Un 500 pide que Pub/Sub lo reenvíe.",
+        "D": "Google Cloud no crea un dead-letter topic por su cuenta. Hay que crearlo, ponerlo en la suscripción y dar los roles a Pub/Sub."
+      },
+      "referencias": [
+        "c04-pred-poison",
+        "c04-poison-file"
+      ],
+      "notas": "ESCENARIO: es la hoja con la tinta corrida que vuelve al mostrador cada vez. Pide que digan primero qué responde el servicio y si eso confirma el mensaje. DICCIONARIO: sin dead-letter topic el mensaje se reintenta mientras viva su retención, 7 días por defecto, y los intentos máximos solo se cuentan con un dead-letter topic configurado. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics y https://docs.cloud.google.com/pubsub/docs/subscription-properties",
+      "evidencia": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    }
+  ]
+}
