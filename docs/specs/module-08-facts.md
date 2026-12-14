@@ -462,7 +462,7 @@ Google Cloud docs: CC BY 4.0 per page footer, author Google LLC. I read the page
 1. Cloud Storage to Pub/Sub to Cloud Run flow, page https://docs.cloud.google.com/run/docs/tutorials/image-processing (architecture figure of the tutorial). Ch1. UNVERIFIED image URL.
 2. Pub/Sub push flow, page https://docs.cloud.google.com/pubsub/docs/push. Ch1 and ch2. UNVERIFIED image URL.
 3. Dead-letter topic, page https://docs.cloud.google.com/pubsub/docs/dead-letter-topics. Ch2. UNVERIFIED image URL.
-4. gRPC logo, https://commons.wikimedia.org/wiki/File:GRPC_logo.svg (check author and license on the file page before use, UNVERIFIED).
+4. gRPC logo: the Commons file GRPC_logo.svg named in the first draft does not exist (404 on 2026-12-14). No deck slide uses a gRPC logo.
 5. Go gopher: the Go blog images are CC BY 3.0 under Renee French's gopher rules, see https://go.dev/blog/gopher. Not verified today, read the page first. Teach with a native shape if unclear.
 6. Case intro only (REGLA 9 forbids stock photos on technical slides): a copy shop or photocopier from Wikimedia Commons or Openverse with CC0 or CC BY. No candidate checked today, search "photocopier" on https://commons.wikimedia.org and note author and license before choosing.
 
