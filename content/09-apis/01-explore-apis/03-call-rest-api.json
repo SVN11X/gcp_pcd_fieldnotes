@@ -1,0 +1,182 @@
+{
+  "titulo": "Llamar una API REST con curl",
+  "icono": "terminal",
+  "pasada": 1,
+  "meta": "crear un bucket y subir un archivo llamando una API REST",
+  "notas": "BLOQUE 3: llamas la API JSON de Cloud Storage desde la terminal con curl y un token de acceso. Así ves una llamada REST completa: el método, la dirección, el encabezado con el token y el cuerpo. Es la parte práctica del laboratorio Explore APIs in Google Cloud, con la forma de hoy.",
+  "terminos": [
+    {
+      "termino": "curl",
+      "definicion": "Programa de terminal que envía peticiones HTTP."
+    },
+    {
+      "termino": "JSON",
+      "definicion": "Formato de texto con pares nombre y valor para intercambiar datos."
+    },
+    {
+      "termino": "bucket",
+      "definicion": "Contenedor de archivos en Cloud Storage."
+    },
+    {
+      "termino": "Cloud Storage",
+      "definicion": "Servicio de Google Cloud para guardar archivos como objetos."
+    },
+    {
+      "termino": "IAM",
+      "definicion": "Sistema de Google Cloud que define quién puede hacer qué."
+    },
+    {
+      "termino": "POST / GET",
+      "definicion": "Métodos de HTTP: POST envía datos y GET solo los lee."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-storage-json-create",
+      "subtema": "El cuerpo de la petición",
+      "titular": "Para crear un bucket con la API JSON empiezas por un archivo [[JSON]]",
+      "archivo": "values.json",
+      "lineas": [
+        "{",
+        "  \"name\": \"BUCKET_NAME\",",
+        "  \"location\": \"US\",",
+        "  \"storageClass\": \"STANDARD\",",
+        "  \"iamConfiguration\": {",
+        "    \"uniformBucketLevelAccess\": {",
+        "      \"enabled\": true",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "Nombre y lugar",
+          "detalle": "El bucket lleva un nombre único y una ubicación."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Clase STANDARD",
+          "detalle": "Multi-Regional es una clase heredada. Hoy se usa Standard."
+        },
+        {
+          "desde": 5,
+          "hasta": 9,
+          "titulo": "Acceso uniforme",
+          "detalle": "Los permisos se mandan solo con IAM. Es lo recomendado."
+        }
+      ],
+      "notas": "ESCENARIO: antes de pedir el bucket, escribes la hoja de pedido. Es un archivo de texto con pares nombre y valor. Clic 1: el nombre del bucket y su ubicación. Clic 2: la clase de almacenamiento, aquí STANDARD. Clic 3: el acceso uniforme a nivel de bucket, que deja los permisos solo en IAM. DICCIONARIO: Google llama heredadas a clases como Multi-Regional y recomienda usar Standard salvo que ya las uses. Recomienda el acceso uniforme a nivel de bucket porque evita exposición no intencional por las ACL. El ejemplo de la documentación trae una coma sobrante después del bloque uniformBucketLevelAccess, que no es JSON válido, aquí está corregido. Versión del curso: storageClass multi_regional y la salida con enabled false. Documentación: https://docs.cloud.google.com/storage/docs/creating-buckets, https://docs.cloud.google.com/storage/docs/storage-classes y https://docs.cloud.google.com/storage/docs/uniform-bucket-level-access"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-token",
+      "titular": "Antes del clic: ¿dónde viaja el token en la llamada con curl?",
+      "consigna": "Mira qué lleva cada parte de la petición",
+      "opciones": [
+        {
+          "texto": "Dentro del archivo values.json",
+          "motivo": "Ese archivo solo describe el bucket nuevo."
+        },
+        {
+          "texto": "En el encabezado Authorization",
+          "correcta": true
+        },
+        {
+          "texto": "En la dirección, después de project",
+          "motivo": "Esa parte solo lleva el proyecto, no el token."
+        }
+      ],
+      "explicacion": "El encabezado Authorization lleva la palabra Bearer y el token.",
+      "notas": "ESCENARIO: la petición tiene tres lugares: el cuerpo con los datos, la dirección y los encabezados. El token es la pulsera, y la pulsera se muestra en el encabezado, no se pega en la hoja de pedido. Pide que respondan antes del clic. DICCIONARIO: la documentación de Cloud Storage envía -H Authorization: Bearer con la salida de gcloud auth print-access-token a la dirección https://storage.googleapis.com/storage/v1/b?project=PROJECT_IDENTIFIER. Documentación: https://docs.cloud.google.com/storage/docs/creating-buckets"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-storage-curl",
+      "subtema": "La llamada completa",
+      "titular": "[[curl]] crea el bucket y sube un archivo con un token de acceso",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "token=$(gcloud auth print-access-token)",
+            "api=https://storage.googleapis.com",
+            "upload=$api/upload/storage/v1/b"
+          ],
+          "titulo": "Guardar token y rutas",
+          "detalle": "token guarda la pulsera. Las otras dos, las direcciones."
+        },
+        {
+          "comando": [
+            "curl -X POST --data-binary @values.json \\",
+            "  -H \"Authorization: Bearer $token\" \\",
+            "  -H \"Content-Type: application/json\" \\",
+            "  \"$api/storage/v1/b?project=PROJECT_IDENTIFIER\""
+          ],
+          "titulo": "Crear el bucket",
+          "detalle": "POST envía values.json y el token."
+        },
+        {
+          "comando": [
+            "curl -X POST --data-binary @OBJECT_LOCATION \\",
+            "  -H \"Authorization: Bearer $token\" \\",
+            "  -H \"Content-Type: OBJECT_CONTENT_TYPE\" \\",
+            "  \"$upload/BUCKET_NAME/o?uploadType=media&name=OBJECT_NAME\""
+          ],
+          "titulo": "Subir un objeto",
+          "detalle": "La ruta upload recibe el archivo."
+        }
+      ],
+      "notas": "ESCENARIO: es la llamada completa a la ventanilla. Clic 1: pides la pulsera, un token de acceso temporal, y guardas las direcciones para no repetirlas. Clic 2: envías la hoja de pedido con POST, mostrando la pulsera en el encabezado Authorization, y el bucket se crea. Clic 3: subes un archivo, con la misma pulsera, a la ruta de subida. Cambia PROJECT_IDENTIFIER, BUCKET_NAME, OBJECT_LOCATION, OBJECT_CONTENT_TYPE y OBJECT_NAME por tus valores. DICCIONARIO: ambos comandos son los de la documentación de Cloud Storage, con el host storage.googleapis.com. La documentación pone el token en línea con $(gcloud auth print-access-token), aquí está guardado en token para que las líneas quepan. Versión del curso: el token salía del OAuth 2.0 Playground con el alcance devstorage.full_control y la dirección www.googleapis.com. Hoy el token sale de gcloud auth print-access-token. Documentación: https://docs.cloud.google.com/storage/docs/creating-buckets y https://docs.cloud.google.com/storage/docs/uploading-objects"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-http-codes-api",
+      "subtema": "Leer la respuesta",
+      "titular": "El código HTTP de la respuesta dice si salió bien o quién falló",
+      "visual": {
+        "http_codes": {
+          "grupos": [
+            {
+              "etiqueta": "Arregla la petición",
+              "color": "red",
+              "codigos": [
+                {
+                  "codigo": "401",
+                  "uso": "No hay identidad válida: falta el token."
+                },
+                {
+                  "codigo": "403",
+                  "uso": "Te conoce, pero no tienes permiso."
+                },
+                {
+                  "codigo": "404",
+                  "uso": "El recurso no existe."
+                }
+              ]
+            },
+            {
+              "etiqueta": "Funciona o espera",
+              "color": "green",
+              "codigos": [
+                {
+                  "codigo": "200",
+                  "uso": "La petición salió bien."
+                },
+                {
+                  "codigo": "429",
+                  "uso": "Demasiadas peticiones: espera y reintenta."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "con 401 revisa el token, con 429 espera antes de reintentar.",
+      "notas": "ESCENARIO: la respuesta de la ventanilla trae un número. Los de la izquierda piden que cambies algo tú: 401 es que no mostraste la pulsera, 403 es que la mostraste pero no te dejan, 404 es que el puesto no existe. A la derecha, 200 es que salió bien y 429 es que pediste demasiado y debes esperar. Es solo un repaso: ya viste estos códigos antes. DICCIONARIO: la lámina {lamina:06-gemini:c03-quotas-costs-429} explica el 429 y el reintento con espera. El 401 aparece cuando falta una identidad válida, como en una llamada sin el encabezado Authorization, según la lámina {lamina:05-cloud-run:c01-iam-invoker-gate} sobre el 403."
+    }
+  ]
+}
