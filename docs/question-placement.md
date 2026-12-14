@@ -82,8 +82,22 @@ To keep submodule-end testing intact, Module 06 adds 20 original PCD-style quest
 
 Owner decision of 2026-12-14: 211 is retired, because its answer B rests on a liveness probe that checks the database, which the current docs advise against (`docs/specs/module-07-ch5a-facts.md`, P5). The probes block still teaches liveness, readiness and the preStop hook. Owner decisions of 2026-12-13: 111 is retired, because options A and C now name the same product (Anthos Service Mesh and Traffic Director became Cloud Service Mesh). 246 is skipped as a near duplicate of 277. 277 is placed with answer A and E, not the bank key A and C, because GKE NEG backends are health-checked centrally by Google Cloud and not by the Envoy proxies (`docs/specs/module-07-ch5c-facts.md`, M16). The chapter 2 answers were checked against the live official pages and agree with the bank. 362 is still valid: today the simplest request is `kubernetes.io/arch: arm64` or the `autopilot-arm` compute class, and neither is among the options. 209 shows `--zone` and a stray trailing backslash in its stem image, and today `--location` is preferred. HipLocal questions 43 to 50, 80 to 83, 167 to 169, 186, 187 and 189 go to the cross-module deck. Apigee and API management questions 107, 236, 281, 294, 305, 307, 317, 336, 347 and 375 go to module 09. 153, 155, 157, 225 and 331 stay reserved for module 08. 146 and 198 moved from the scaling quiz to the rollouts quiz to break a run of C answers. 20 stays unplaced: its Deployment YAML is an image too tall for the quiz slide, so the rollouts quiz asks the same scenario as own question m07-c5-q20 (answer B, like the bank). 239 is answered C, not the bank key B: B switches every user at once, which is blue-green and not the subset the stem asks for, and an Ingress cannot point at a Service in another namespace (`docs/specs/module-07-ch5a-facts.md`). Its option still says Anthos Service Mesh, and the explanation gives today's name, Cloud Service Mesh.
 
-## Not placed yet (37 questions)
+## Module 09, Develop and Secure APIs with Apigee X (10 bank questions and 21 own questions placed)
 
-To be placed when their module is written: advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicates 261 and 246, retired 111 and 211, and 20, asked as own question m07-c5-q20).
+| Chapter | Bank numbers |
+|---|---|
+| 1. Explorar APIs en Google Cloud | 236, then own questions m09-c1-q1 to m09-c1-q3 (B, A, C, D) |
+| 2. Tu primer proxy de Apigee | 281, 317, then m09-c2-q1 to m09-c2-q3 (D, D, B, A, C) |
+| 3. Publicar APIs | 307, m09-c3-q1, 375, m09-c3-q2 (A, B, A, D) |
+| 4. Proteger APIs | 336, 347, m09-c4-q1, m09-c4-q2 (C, D, B, A) |
+| 5. Apigee con Google Cloud | m09-c5-q1, m09-c5-q2, 294, m09-c5-q3 (C, A, B, D) |
+| 6. Reto del laboratorio | own questions m09-c6-q1 to m09-c6-q4 (B, D, A, C) that combine chapters 1 to 5 |
+| 7. Repaso integrador FeriaVecinal | m09-c7-q1, 107, m09-c7-q2, m09-c7-q3, 305, m09-c7-q4 (B, C, A, D, A, C) |
 
-20, 43, 44, 45, 46, 47, 48, 49, 50, 80, 81, 82, 83, 107, 111, 153, 155, 157, 167, 168, 169, 186, 187, 189, 211, 225, 236, 246, 261, 281, 294, 305, 307, 317, 331, 336, 347, 375.
+The ten answers were checked against the live official pages on 2026-12-14 (`docs/specs/module-09-facts.md`, section 5). 347 is answered D, not the bank key C: in Google's WAAP architecture Cloud Armor filters the attack and Apigee validates the OAuth token and returns 403, so D repeats the documented flow. reCAPTCHA Enterprise in its options is now reCAPTCHA in Google Cloud Fraud Defense, and the explanation says so. 281, 307 and 347 had OCR typos, fixed in both bank files.
+
+## Not placed yet (27 questions)
+
+To be placed when their module is written: advanced Cloud Run and Cloud Run services (module 08), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicates 261 and 246, retired 111 and 211, and 20, asked as own question m07-c5-q20).
+
+20, 43, 44, 45, 46, 47, 48, 49, 50, 80, 81, 82, 83, 111, 153, 155, 157, 167, 168, 169, 186, 187, 189, 211, 225, 246, 261, 331.
