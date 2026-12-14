@@ -885,31 +885,6 @@
       ],
       "notas": "ESCENARIO: ojo con C: separar componentes es correcto, pero lanzarlos con un script es lo que sobra. Lo que Google recomienda es separar y dejar que Kubernetes, con las sondas, controle disponibilidad. Recuerda PID 1 en el módulo 04. DICCIONARIO: Google recomienda una sola aplicación por contenedor y dar a Kubernetes las sondas para vigilar (https://cloud.google.com/blog/products/containers-kubernetes/7-best-practices-for-building-containers). En GKE MySQL como contenedor es una carga con estado, tema de otro bloque. Cloud SQL no es opción en esta pregunta.",
       "evidencia": "https://cloud.google.com/blog/products/containers-kubernetes/7-best-practices-for-building-containers"
-    },
-    {
-      "numero": 211,
-      "pasada": 2,
-      "titular": "¿Cómo reinicias y apagas con calma si no conecta a la base?",
-      "resumen": "Un Deployment debe comprobar que el contenedor conecta con la base de datos y, si falla, ejecutar un script de apagado ordenado.",
-      "claves": [
-        "verifies that the containers can connect to the database",
-        "graceful shutdown"
-      ],
-      "respuesta": [
-        "B"
-      ],
-      "explicacion": "Una sonda de vida que falla si no conecta es lo único que provoca el reinicio, y el hook preStop corre antes de terminar el contenedor, también cuando lo termina una sonda. Así corre el script de apagado (B). En la práctica, conviene que la sonda de vida revise solo la app y la dependencia vaya en la de listo.",
-      "descartes": {
-        "A": "Los Jobs corren tareas aparte. No vigilan un contenedor ni lo detienen, así que no conectan la falla con el script de apagado.",
-        "C": "postStart corre una sola vez al iniciar el contenedor. No repite la comprobación ni se ejecuta cuando el contenedor falla más tarde.",
-        "D": "Un initContainer corre antes de arrancar, una sola vez, y no vigila el Pod después. No dispara el apagado cuando la conexión falla más adelante."
-      },
-      "referencias": [
-        "c05-lifecycle-moments",
-        "c05-hooks"
-      ],
-      "notas": "ESCENARIO: señal de alerta: Google dice nunca hacer que una sonda acceda a otros servicios. La respuesta B del examen sigue siendo la única que hace lo que el enunciado pide: una sonda de vida que reinicia y un preStop que apaga. Explícalo como respuesta de examen frente a práctica real. DICCIONARIO: preStop se llama justo antes de terminar el contenedor, incluso por falla de una sonda de vida o arranque (https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/ y https://kubernetes.io/docs/tasks/configure-pod-container/attach-handler-lifecycle-event/). La guía de Google (https://docs.cloud.google.com/architecture/best-practices-for-running-cost-effective-kubernetes-applications-on-gke) desaconseja que las sondas consulten otros servicios. Los campos reales son postStart y preStop.",
-      "evidencia": "https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/"
     }
   ]
 }
