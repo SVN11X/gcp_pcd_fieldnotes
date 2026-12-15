@@ -1,0 +1,181 @@
+{
+  "titulo": "Dockerfile, memoria y concurrencia",
+  "icono": "memory",
+  "pasada": 1,
+  "meta": "armar la imagen del convertidor y decidir cuántos archivos convierte a la vez",
+  "notas": "BLOQUE 2: el convertidor en Go se copia a una imagen con LibreOffice, y como cada conversión pesa, hay que decidir cuánta memoria tiene una instancia y cuántos archivos convierte a la vez. Ves el Dockerfile, haces una predicción, revisas tres ajustes y una idea equivocada, y sigues los comandos de hoy.",
+  "terminos": [
+    {
+      "termino": "amd64",
+      "definicion": "Nombre que Docker da al procesador x86_64, el único que Cloud Run admite."
+    },
+    {
+      "termino": "CMD",
+      "definicion": "Línea del Dockerfile que dice qué programa arranca el contenedor."
+    },
+    {
+      "termino": "vCPU",
+      "definicion": "Procesador virtual que una instancia de Cloud Run usa para trabajar."
+    },
+    {
+      "termino": "ARM",
+      "definicion": "Familia de procesadores distinta de x86_64, común en portátiles recientes."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-dockerfile-debian",
+      "subtema": "La imagen del convertidor",
+      "pasada": 1,
+      "titular": "El Dockerfile parte de [[amd64]] y copia el binario en Go junto a LibreOffice",
+      "archivo": "Dockerfile",
+      "lineas": [
+        "FROM amd64/debian",
+        "RUN apt-get update -y && apt-get install -y \\",
+        "  libreoffice \\",
+        "  && apt-get clean",
+        "COPY server /server",
+        "CMD [\"/server\"]"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Base x86_64",
+          "detalle": "Cloud Run solo corre ese procesador."
+        },
+        {
+          "desde": 2,
+          "hasta": 4,
+          "titulo": "La fotocopiadora",
+          "detalle": "Instala LibreOffice al construir."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "El binario",
+          "detalle": "Copia server y lo arranca."
+        }
+      ],
+      "notas": "ESCENARIO: es el cubículo del capítulo 1, ahora con una base Debian y el empleado en Go ya compilado dentro. Clic 1: la base amd64, el único procesador que Cloud Run admite. Clic 2: la misma línea RUN con apt-get que instala LibreOffice. Clic 3: COPY trae el binario server a la imagen y CMD lo arranca. Recuerda cómo es un Dockerfile en la lámina {lamina:04-containers:c01-fotolab-dockerfile} y la línea RUN en {lamina:c01-binary-in-container}. DICCIONARIO: Cloud Run soporta específicamente el formato Linux x86_64, y el laboratorio escribe FROM amd64/debian sin fijar la versión de la imagen, así que las construcciones pueden cambiar con el tiempo. La línea CMD es la forma mínima para arrancar el binario y no está copiada del laboratorio. La línea RUN con libreoffice es la del laboratorio, no un ejemplo de Google. Documentación: https://docs.cloud.google.com/run/docs/container-contract, https://docs.cloud.google.com/run/docs/tutorials/system-packages y https://docs.docker.com/reference/dockerfile/"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-parallel",
+      "subtema": "Diez archivos juntos",
+      "pasada": 1,
+      "titular": "Antes del clic: diez archivos llegan juntos a una instancia. ¿Qué [[se agota]] primero?",
+      "consigna": "Piensa dónde vive la carpeta temporal",
+      "opciones": [
+        {
+          "texto": "El disco, que se llena de PDF",
+          "motivo": "La carpeta temporal es memoria, no disco."
+        },
+        {
+          "texto": "El orden, Cloud Run va de uno en uno",
+          "motivo": "Por defecto caben muchas peticiones a la vez."
+        },
+        {
+          "texto": "La memoria, que comparten las conversiones",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Las conversiones en paralelo comparten la memoria de la instancia.",
+      "notas": "ESCENARIO: pide que respondan antes del clic. En el mostrador entran diez hojas grandes a la vez y todas se apoyan en el mismo escritorio de trabajo. Ese escritorio es la memoria de la instancia, y si se llena, la instancia se cae. Clic 1: la respuesta correcta. Clic 2: por qué las otras no. Repasa la carpeta temporal en la lámina {lamina:c01-tmp-memory} y el choque entre memoria y concurrencia en {lamina:05-cloud-run:c01-bug-concurrency-memory}. DICCIONARIO: el sistema de archivos de Cloud Run es en memoria, así que escribir en él usa la memoria de la instancia, y no se puede fijar un límite de tamaño. Por defecto una instancia atiende 80 peticiones por vCPU a la vez. Documentación: https://docs.cloud.google.com/run/docs/container-contract y https://docs.cloud.google.com/run/docs/about-concurrency"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-memory-concurrency",
+      "subtema": "Tres ajustes",
+      "pasada": 1,
+      "titular": "Tres ajustes deciden [[cuántos archivos]] convierte cada instancia",
+      "tarjetas": [
+        {
+          "etiqueta": "Memoria",
+          "titulo": "--memory=2Gi",
+          "detalle": "Cada archivo grande ocupa la carpeta temporal, que es memoria.",
+          "icono": "memory",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Concurrencia",
+          "titulo": "--concurrency=1",
+          "detalle": "Por defecto caben 80 por vCPU. Con 1, una instancia convierte un archivo.",
+          "icono": "speed",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Instancias",
+          "titulo": "--max-instances=3",
+          "detalle": "Tope de instancias. Puede superarse un momento si hay picos.",
+          "icono": "layers",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Si el código no procesa en paralelo, pon la concurrencia en 1."
+      },
+      "notas": "ESCENARIO: son tres perillas del mostrador. La memoria es el tamaño del escritorio de trabajo, la concurrencia es cuántas hojas se atienden a la vez en ese escritorio, y las instancias son cuántos escritorios se montan. Clic 1: 2 GiB de memoria, como el laboratorio. Clic 2: concurrencia 1, una hoja por escritorio. Clic 3: el tope de instancias. Recuerda las perillas de escala en la lámina {lamina:05-cloud-run:c01-scaling-knobs}. DICCIONARIO: la documentación dice que si tu código no puede procesar peticiones en paralelo, pongas la concurrencia en 1. El máximo de instancias puede superarse por poco tiempo en picos de tráfico. Versión del curso, una sola línea: el laboratorio despliega con --memory=2Gi y --max-instances=3, deja la concurrencia por defecto y no cambia el plazo de confirmación, así que sigue en 10 segundos como en la lámina {lamina:c01-ack-deadline}. Documentación: https://docs.cloud.google.com/run/docs/about-concurrency y https://docs.cloud.google.com/run/docs/configuring/max-instances"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c04-myths",
+      "subtema": "Mito o realidad",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres ideas sobre memoria y concurrencia que conviene [[revisar]]",
+      "frases": [
+        {
+          "frase": "Con más memoria, la instancia nunca se cae.",
+          "veredicto": "mito",
+          "motivo": "Con mucha concurrencia, los archivos se la reparten."
+        },
+        {
+          "frase": "Con concurrencia 1, una instancia convierte un archivo.",
+          "veredicto": "realidad",
+          "motivo": "Atiende una petición a la vez."
+        },
+        {
+          "frase": "Con max-instances=3 nunca hay una cuarta.",
+          "veredicto": "mito",
+          "motivo": "Puede superarse un momento en picos."
+        }
+      ],
+      "notas": "ESCENARIO: tres frases que un principiante cree. Pide mito o realidad antes de cada clic. DICCIONARIO: la documentación de concurrencia dice que si tu código no puede procesar peticiones en paralelo, pongas la concurrencia en 1. La de máximo de instancias dice que el máximo puede superarse por poco tiempo debido a picos de tráfico. Como la carpeta temporal es memoria, varios archivos grandes a la vez se reparten la memoria de la instancia. Documentación: https://docs.cloud.google.com/run/docs/about-concurrency, https://docs.cloud.google.com/run/docs/configuring/max-instances y https://docs.cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-lab-flow",
+      "subtema": "Construir y desplegar",
+      "pasada": 2,
+      "titular": "Dos comandos construyen la imagen y despliegan el [[convertidor]] con su memoria",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud builds submit \\",
+            "  --tag us-central1-docker.pkg.dev/\\",
+            "$GOOGLE_CLOUD_PROJECT/REPOSITORY/pdf-converter"
+          ],
+          "titulo": "Construir la imagen",
+          "detalle": "Cloud Build arma el cubículo con LibreOffice."
+        },
+        {
+          "comando": [
+            "gcloud run deploy pdf-converter \\",
+            "  --image us-central1-docker.pkg.dev/\\",
+            "$GOOGLE_CLOUD_PROJECT/REPOSITORY/pdf-converter \\",
+            "  --region us-central1 --no-allow-unauthenticated \\",
+            "  --memory=2Gi --concurrency=1 --max-instances=3 \\",
+            "  --set-env-vars PDF_BUCKET=$GOOGLE_CLOUD_PROJECT-processed"
+          ],
+          "titulo": "Desplegar",
+          "detalle": "Privado, 2 GiB y un archivo por instancia."
+        }
+      ],
+      "notas": "ESCENARIO: es la receta del capítulo 1 con dos cambios para un convertidor pesado. Clic 1: Cloud Build construye la imagen con el Dockerfile de la lámina {lamina:c04-dockerfile-debian}. El repositorio de Artifact Registry se crea como en la lámina {lamina:c01-lab-build}. Clic 2: el despliegue deja el servicio privado, con 2 GiB, una conversión por instancia y un máximo de tres instancias. La campana y la suscripción push con su plazo de 600 segundos se crean como en las láminas {lamina:c01-lab-bell} y {lamina:c01-lab-subscription}. DICCIONARIO: el nombre pdf-converter y el repositorio son los de la Copistería, así que usa el nombre exacto que pida tu laboratorio. Versión del curso, una sola línea: el laboratorio no pone --concurrency, que es un cambio de esta guía, y crea la suscripción sin --ack-deadline. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    }
+  ]
+}

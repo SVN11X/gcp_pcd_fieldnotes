@@ -1,0 +1,166 @@
+{
+  "titulo": "Romper el servicio de correo",
+  "icono": "bug_report",
+  "pasada": 1,
+  "meta": "ver cómo Pub/Sub reintenta cuando un servicio falla",
+  "notas": "BLOQUE 2: el laboratorio rompe el servicio de correo a propósito. Verás qué hacen los otros servicios, qué códigos confirman y cómo se diagnostican los reintentos.",
+  "terminos": [
+    {
+      "termino": "negative acknowledgment",
+      "definicion": "Respuesta que dice no pude procesar este mensaje y le pide a Pub/Sub que lo reenvíe."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-email-down",
+      "subtema": "Servicio caído",
+      "caso": true,
+      "titular": "Antes del clic: el [[correo]] falla. ¿Qué pasa con el resto?",
+      "consigna": "Piensa en una copia por suscripción",
+      "opciones": [
+        {
+          "texto": "El mostrador falla y el cliente ve un error",
+          "motivo": "El mostrador solo publica y sigue."
+        },
+        {
+          "texto": "El SMS espera a que vuelva el correo",
+          "motivo": "Cada suscripción tiene su propia copia."
+        },
+        {
+          "texto": "El SMS sigue y el correo se reintenta solo",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El SMS no se entera. Pub/Sub reenvía al correo hasta que confirme.",
+      "notas": "ESCENARIO: el laboratorio agrega texto inválido al servicio de correo y lo despliega. Pide que respondan en voz alta antes del clic. DICCIONARIO: cada suscripción recibe su propia copia, por eso un consumidor caído no frena a los demás. Documentación: https://docs.cloud.google.com/pubsub/docs/overview"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-retry-flow",
+      "subtema": "Reintento",
+      "caso": true,
+      "disposicion": "fila",
+      "titular": "Un [[500]] le pide a Pub/Sub que reenvíe y un [[204]] cierra el mensaje",
+      "nodos": [
+        {
+          "id": "mostrador",
+          "titulo": "Mostrador",
+          "icono": "storefront"
+        },
+        {
+          "id": "pubsub",
+          "titulo": "Pub/Sub",
+          "icono": "hub"
+        },
+        {
+          "id": "correo",
+          "titulo": "Correo",
+          "icono": "mail"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "mostrador",
+          "hasta": "pubsub",
+          "evento": "Pedido 12",
+          "detalle": "se publica"
+        },
+        {
+          "desde": "pubsub",
+          "hasta": "correo",
+          "evento": "Entrega 1",
+          "detalle": "llega al correo roto"
+        },
+        {
+          "desde": "correo",
+          "hasta": "pubsub",
+          "evento": "Responde 500",
+          "detalle": "falló, sin confirmar"
+        },
+        {
+          "desde": "pubsub",
+          "hasta": "correo",
+          "evento": "Entrega de nuevo",
+          "detalle": "reintenta de inmediato"
+        },
+        {
+          "desde": "correo",
+          "hasta": "pubsub",
+          "evento": "Responde 204",
+          "detalle": "arreglado, confirmado"
+        }
+      ],
+      "notas": "ESCENARIO: la clienta del pedido 12 espera su correo. El empleado de correo devuelve la hoja diciendo que no pudo. El tablero se la entrega otra vez hasta que alguien firme de recibido. En el laboratorio los registros muestran Email server is down con código 500 y, al corregir, los reportes 12, 34 y 56 salen con 204. Repasa lámina {lamina:05-cloud-run:c03-predict-ack-code} y lámina {lamina:02-orchestration:c03-predict-push-ack}. DICCIONARIO: los códigos de éxito como 200 o 204 confirman el procesamiento y los de error como 400 o 500 indican que se reintentará. Documentación: https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-ack-codes",
+      "subtema": "Qué confirma",
+      "caso": true,
+      "titular": "Cinco códigos [[confirman]] el mensaje y cualquier otro pide reenviarlo",
+      "tarjetas": [
+        {
+          "etiqueta": "Confirma",
+          "titulo": "102, 200, 201, 202 o 204",
+          "detalle": "Pub/Sub da el mensaje por entregado.",
+          "color_hex": "#34A853",
+          "icono": "check_circle"
+        },
+        {
+          "etiqueta": "Rechaza",
+          "titulo": "Cualquier otro código",
+          "detalle": "Es un negative acknowledgment y Pub/Sub reenvía.",
+          "color_hex": "#EA4335",
+          "icono": "replay"
+        },
+        {
+          "etiqueta": "Tarda",
+          "titulo": "Se vence el plazo",
+          "detalle": "Sin respuesta de éxito a tiempo, Pub/Sub reenvía.",
+          "color_hex": "#FBBC04",
+          "icono": "timer"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Recuerda",
+        "texto": "El código de respuesta decide: 204 dice listo y 500 dice reintenta."
+      },
+      "notas": "ESCENARIO: el sello de recibido tiene cinco formas válidas, cualquier otra devuelve la hoja. La tercera tarjeta recuerda la espera de 10 segundos del empleado. DICCIONARIO: para confirmar se devuelve 102, 200, 201, 202 o 204. Con cualquier otro código Pub/Sub reenvía. Documentación: https://docs.cloud.google.com/pubsub/docs/push"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c02-det-redelivery",
+      "subtema": "Pedido repetido",
+      "caso": true,
+      "titular": "El mismo pedido llega [[una y otra vez]] al servicio de correo",
+      "sintoma": {
+        "titulo": "El pedido 12 vuelve a entrar y el correo no sale.",
+        "evidencia": "Los registros repiten el pedido"
+      },
+      "pistas": [
+        {
+          "comando": "gcloud logging read \"resource.labels.service_name=email-service\" --limit=2",
+          "salida": [
+            "Email server is down",
+            "status: 500"
+          ],
+          "lectura": "Responde 500 y Pub/Sub reenvía."
+        },
+        {
+          "comando": "gcloud pubsub subscriptions describe email-service-sub",
+          "salida": [
+            "ackDeadlineSeconds: 10",
+            "messageRetentionDuration: 604800s"
+          ],
+          "lectura": "Guarda 7 días y no hay carta muerta."
+        }
+      ],
+      "causa": "El servicio falla y nada limita los reintentos.",
+      "solucion": "Despliega una revisión corregida del correo.",
+      "concepto_clave": "Sin carta muerta, Pub/Sub insiste hasta vencer la retención.",
+      "notas": "ESCENARIO: pide que digan la causa antes de las pistas. Clic 1: los registros muestran el error y el 500. Clic 2: la suscripción tiene los valores por defecto. Clic 3: el veredicto. DICCIONARIO: las salidas siguen el texto del laboratorio y los valores por defecto de la documentación, no son capturas reales. 604800 segundos son 7 días. La suscripción del laboratorio no configura plazo, política de reintentos ni dead-letter topic. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties"
+    }
+  ],
+  "quiz": []
+}

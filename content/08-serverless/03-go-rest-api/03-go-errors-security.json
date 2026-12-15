@@ -1,0 +1,194 @@
+{
+  "titulo": "Errores de Go y de seguridad",
+  "icono": "bug_report",
+  "pasada": 2,
+  "meta": "evitar tres errores de Go y cerrar una API que quedó pública",
+  "notas": "BLOQUE 3: aquí se corrigen los fallos que deja el laboratorio. Una línea de Go que escribe un JSON inválido, una ruta que ya no necesita librería extra, un id de la URL que se revisa antes de usarlo y una API que quedó pública con una cuenta demasiado amplia.",
+  "terminos": [
+    {
+      "termino": "JSON",
+      "definicion": "Formato de texto con pares clave y valor que usan las APIs para intercambiar datos."
+    },
+    {
+      "termino": "PathValue",
+      "definicion": "Método de Go que entrega el valor de un comodín de la ruta, como el id de /customer/{id}."
+    },
+    {
+      "termino": "regular expression / expresión regular",
+      "definicion": "Patrón que describe qué texto es válido, por ejemplo solo dígitos."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "caza_error",
+      "id": "c03-bug-json-format",
+      "subtema": "JSON a mano",
+      "pasada": 2,
+      "titular": "Una línea de [[Fprintf]] esconde dos fallos: el formato y el JSON",
+      "archivo": "main.go",
+      "pista": "¿Qué recibe Fprintf y es JSON ese texto?",
+      "lineas": [
+        "func status(w http.ResponseWriter, r *http.Request) {",
+        "    msg := \"running\"",
+        "    fmt.Fprintf(w, fmt.Sprintf(\"{status: %s}\", msg))",
+        "}"
+      ],
+      "error": {
+        "desde": 3,
+        "hasta": 3,
+        "titulo": "Dos fallos",
+        "detalle": "El formato no es fijo y el texto no es JSON: faltan comillas."
+      },
+      "arreglo": {
+        "lineas": [
+          "body := map[string]string{\"status\": msg}",
+          "err := json.NewEncoder(w).Encode(body)",
+          "if err != nil {",
+          "    log.Print(err)",
+          "}"
+        ],
+        "titulo": "Codifica el JSON",
+        "detalle": "Un encabezado Content-Type solo avisa del tipo."
+      },
+      "notas": "ESCENARIO: es una tarjeta de pedido escrita a mano que el cliente no puede leer. Pide que busquen dos cosas: qué recibe Fprintf y si el texto sería JSON. Clic 1: la línea 3 pasa a Fprintf un formato que no es una constante, y desde Go 1.24 la herramienta go vet lo señala, además el texto no es JSON válido porque la clave y el valor van sin comillas dobles. Clic 2: json.NewEncoder escribe un JSON correcto, el encabezado Content-Type avisa que la respuesta es JSON y el error que devuelve Encode se revisa como en la lámina {lamina:c03-bug-ignored-error}. El laboratorio escribe las comillas simples en el JSON. DICCIONARIO: Go 1.24 hace que la comprobación printf informe llamadas del tipo fmt.Printf(s) con una cadena de formato que no es constante y sin otros argumentos. Las comillas simples tampoco son JSON válido. Documentación: https://go.dev/doc/go1.24 y https://pkg.go.dev/encoding/json"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c03-router-now",
+      "subtema": "Rutas con comodín",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Desde Go 1.22 la ruta con [[comodín]] no necesita librería extra",
+      "etiqueta_actual": "Laboratorio: gorilla/mux",
+      "etiqueta_propuesta": "Hoy: net/http con Go 1.22",
+      "criterios": [
+        {
+          "criterio": "La ruta",
+          "actual": "Una librería externa lee /v1/customer/{id}",
+          "propuesta": "GET /v1/customer/{id} en el mismo patrón",
+          "delta": "Más claro",
+          "delta_color": "azul",
+          "icono": "route"
+        },
+        {
+          "criterio": "Leer el id",
+          "actual": "La librería lo entrega",
+          "propuesta": "r.PathValue(\"id\") lo entrega",
+          "delta": "Sin paquete extra",
+          "delta_color": "verde",
+          "icono": "search"
+        },
+        {
+          "criterio": "Dependencias",
+          "actual": "Una más en el proyecto",
+          "propuesta": "Solo la biblioteca estándar",
+          "delta": "Menos que vigilar",
+          "delta_color": "verde",
+          "icono": "inventory_2"
+        }
+      ],
+      "notas": "ESCENARIO: para atender una ruta con el id de un cliente, el laboratorio suma una librería externa. Desde Go 1.22 el enrutador de la biblioteca estándar entiende el método y los comodines, como pedir a la ventanilla correcta con el número de ficha. Clic 1: la ruta se escribe con el método y el comodín. Clic 2: PathValue entrega el id. Clic 3: una dependencia menos. La línea mux.HandleFunc con GET /v1/customer/{id} es una adaptación de las notas de Go 1.22, no un ejemplo copiado de Google. DICCIONARIO: Go 1.22 dice que registrar un handler con un método, como POST /items/create, limita las invocaciones a ese método, y que los comodines como /items/{id} entregan el valor con Request.PathValue. El laboratorio usa gorilla/mux solo para /v1/customer/{id}. No se afirma nada sobre el mantenimiento de esa librería. Documentación: https://go.dev/doc/go1.22"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-input-checks",
+      "subtema": "Revisar lo que llega",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Revisa el [[id]] de la URL antes de usarlo en cualquier búsqueda",
+      "archivo": "main.go",
+      "lineas": [
+        "var idPattern = regexp.MustCompile(`^[0-9]{1,10}$`)",
+        "",
+        "func customerHandler(w http.ResponseWriter, r *http.Request) {",
+        "    id := r.PathValue(\"id\")",
+        "    if !idPattern.MatchString(id) {",
+        "        http.Error(w, \"invalid id\", http.StatusBadRequest)",
+        "        return",
+        "    }",
+        "    // lee el cliente id en Firestore",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Lo que es válido",
+          "detalle": "Solo de uno a diez dígitos."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Lo que llega",
+          "detalle": "El id viene de la URL, escrito por quien llama."
+        },
+        {
+          "desde": 5,
+          "hasta": 8,
+          "titulo": "Rechaza lo demás",
+          "detalle": "Responde 400, petición mal formada, y termina."
+        }
+      ],
+      "notas": "ESCENARIO: el id de la URL lo escribe quien llama, y una entrada no revisada es la puerta de la inyección que viste en la lámina {lamina:c01-injection}: un nombre con una orden escondida se ejecuta como orden. Piensa en el mostrador: el empleado mira que el número de ficha sean solo dígitos antes de ir al fichero. Clic 1: el patrón dice qué es válido. Clic 2: el id sale de la URL. Clic 3: lo que no coincide se rechaza con un 400. El patrón de uno a diez dígitos es un ejemplo de la Copistería, no un valor del laboratorio, y la línea del comentario marca dónde seguiría la búsqueda en Firestore. DICCIONARIO: la documentación oficial de Cloud Run advierte que, si aceptas entrada de usuario, debes protegerte contra la inyección de comandos, por ejemplo con valores permitidos conocidos. Además, el paquete os/exec de Go intencionalmente no invoca el shell del sistema. Documentación: https://docs.cloud.google.com/run/docs/tutorials/system-packages y https://pkg.go.dev/os/exec"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-who-calls",
+      "subtema": "Quién puede llamar",
+      "pasada": 2,
+      "titular": "Antes del clic: ¿quién puede llamar a la API que despliega el laboratorio?",
+      "consigna": "Piensa qué pasa si el despliegue usa --allow-unauthenticated",
+      "opciones": [
+        {
+          "texto": "Cualquiera que conozca la URL",
+          "correcta": true
+        },
+        {
+          "texto": "Solo cuentas con roles/run.invoker",
+          "motivo": "El laboratorio quita esa revisión a propósito."
+        },
+        {
+          "texto": "Solo las aseguradoras que usan la API",
+          "motivo": "Nadie identifica a quien llama."
+        }
+      ],
+      "explicacion": "El laboratorio despliega sin autenticación y nunca agrega el paso de seguridad.",
+      "notas": "ESCENARIO: el laboratorio quiere mostrar totales a aseguradoras sin datos personales y su plan tiene cuatro pasos, el cuarto es agregar autenticación a la API. Pide que respondan antes del clic. Clic 1: la respuesta correcta. Clic 2: por qué las otras no. Repasa el portero de la lámina {lamina:05-cloud-run:c01-iam-invoker-gate}. DICCIONARIO: por defecto cada petición debe incluir un token de ID o de acceso firmado por Google. El laboratorio despliega con --allow-unauthenticated y nunca agrega el cuarto paso. Documentación: https://docs.cloud.google.com/run/docs/authenticating/overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-public-by-mistake",
+      "subtema": "Pública sin querer",
+      "pasada": 2,
+      "titular": "La API del laboratorio queda [[pública]] y corre con una cuenta demasiado amplia",
+      "tarjetas": [
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Pública sin querer",
+          "detalle": "--allow-unauthenticated deja entrar a cualquiera.",
+          "icono": "public",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Cuidado",
+          "titulo": "Cuenta por defecto",
+          "detalle": "Sin --service-account, corre como la cuenta de Compute Engine, a veces con Editor.",
+          "icono": "badge",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Elegir",
+          "titulo": "Cerrarla",
+          "detalle": "Quita lo público, da roles/run.invoker a quien llama y usa una cuenta propia.",
+          "icono": "verified_user",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Una API con datos de clientes identifica a quien llama y limita lo que puede hacer el servicio."
+      },
+      "notas": "ESCENARIO: el laboratorio dice que protege los datos personales, pero deja la puerta abierta. Clic 1: con --allow-unauthenticated cualquiera con la URL entra, y falta el cuarto paso del plan, agregar autenticación. Clic 2: sin --service-account, el servicio corre con la cuenta de Compute Engine por defecto, que según la política de la organización puede tener el rol Editor (lámina {lamina:05-cloud-run:c02-default-sa-risk}). Clic 3: la solución es quitar el acceso público, dar roles/run.invoker a las cuentas que llaman, que envían un token de ID, y usar una cuenta propia con roles/datastore.user. El gateway del laboratorio es un servicio de Cloud Run, no el producto API Gateway. DICCIONARIO: hoy la forma recomendada de hacer público un servicio es desactivar la revisión de invocador con --no-invoker-iam-check, y --allow-unauthenticated sigue funcionando. Las organizaciones creadas después del 3 de mayo de 2024 aplican por omisión la restricción sobre el rol Editor de la cuenta por defecto. Documentación: https://docs.cloud.google.com/run/docs/authenticating/overview, https://docs.cloud.google.com/run/docs/authenticating/public y https://docs.cloud.google.com/run/docs/securing/service-identity"
+    }
+  ]
+}

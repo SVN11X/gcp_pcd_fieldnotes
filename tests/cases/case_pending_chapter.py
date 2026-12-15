@@ -33,4 +33,12 @@ with tempfile.TemporaryDirectory() as tmp:
     assert built == {2}, built
     assert spec["laminas"][-1]["tipo"] == "cierre" and spec["laminas"][-1]["capitulo"] == 2
 
+    for ch in meta["capitulos"]:
+        ch["pendiente"] = True
+    (deck / "deck.json").write_text(json.dumps(meta), encoding="utf-8")
+    spec, _, errors = bd.assemble(deck, bank, assets)
+    assert not errors, errors
+    assert not {x["capitulo"] for x in spec["laminas"] if x["tipo"] not in ("portada", "agenda", "cierre") and "capitulo" in x}
+    assert spec["laminas"][-1]["tipo"] == "cierre" and spec["laminas"][-1]["capitulo"] == 3
+
 print("pending chapter checks OK")

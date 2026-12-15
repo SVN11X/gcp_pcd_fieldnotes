@@ -1,0 +1,165 @@
+{
+  "titulo": "Por qué desacoplar",
+  "icono": "call_split",
+  "pasada": 1,
+  "meta": "entender por qué un pedido se reparte con Pub/Sub",
+  "notas": "BLOQUE 1: la Copistería recibe un pedido y debe avisar por correo y por SMS. Verás por qué conviene repartirlo con Pub/Sub y qué arma el laboratorio.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-why-async",
+      "subtema": "Desacoplar",
+      "caso": true,
+      "disposicion": "estrella",
+      "titular": "Un pedido, tres trabajos: [[Pub/Sub]] reparte una copia a cada servicio",
+      "nodos": [
+        {
+          "id": "tema",
+          "titulo": "Pub/Sub",
+          "detalle": "tema de pedidos",
+          "icono": "hub"
+        },
+        {
+          "id": "mostrador",
+          "titulo": "Mostrador en línea",
+          "detalle": "recibe el pedido",
+          "icono": "storefront"
+        },
+        {
+          "id": "correo",
+          "titulo": "Correo",
+          "detalle": "avisa al cliente",
+          "icono": "mail"
+        },
+        {
+          "id": "sms",
+          "titulo": "SMS",
+          "detalle": "avisa al cliente",
+          "icono": "smartphone"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "mostrador",
+          "hasta": "tema",
+          "evento": "Pedido publicado",
+          "detalle": "el mostrador no espera a nadie"
+        },
+        {
+          "desde": "tema",
+          "hasta": "correo",
+          "evento": "Copia para correo",
+          "detalle": "su propia suscripción"
+        },
+        {
+          "desde": "tema",
+          "hasta": "sms",
+          "evento": "Copia para SMS",
+          "detalle": "otra suscripción"
+        }
+      ],
+      "notas": "ESCENARIO: en la Copistería, el cliente hace un pedido en línea. El mostrador lo recibe y cuelga una hoja en el tablero de pedidos. Cada equipo tiene su gancho: el de correo y el de SMS leen la misma hoja. Clic 1: el mostrador publica. Clic 2 y 3: cada servicio recibe su copia. Si mañana se suma un tercer aviso, solo se agrega un gancho nuevo. Repasa lámina {lamina:02-orchestration:c03-pubsub-parts} y lámina {lamina:05-cloud-run:c03-pubsub-concepts}. DICCIONARIO: Pub/Sub entrega los eventos a todos los servicios que reaccionan a ellos, con una suscripción por consumidor. Documentación: https://docs.cloud.google.com/pubsub/docs/overview"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c02-coupling",
+      "subtema": "Servicio caído",
+      "caso": true,
+      "titular": "Con [[Pub/Sub]] en medio, un servicio caído no tumba el mostrador",
+      "etiqueta_actual": "Llamada directa",
+      "etiqueta_propuesta": "Con Pub/Sub",
+      "criterios": [
+        {
+          "criterio": "Cae el correo",
+          "actual": "El mostrador recibe el error y el pedido falla",
+          "propuesta": "El mensaje espera su turno en la suscripción",
+          "delta": "Sin pérdida",
+          "delta_color": "verde"
+        },
+        {
+          "criterio": "Nuevo aviso",
+          "actual": "Hay que editar y desplegar el mostrador",
+          "propuesta": "Se suma una suscripción y el mostrador no cambia",
+          "delta": "Sin tocar",
+          "delta_color": "azul"
+        },
+        {
+          "criterio": "Quién espera",
+          "actual": "El cliente espera los tres trabajos",
+          "propuesta": "El mostrador publica y responde",
+          "delta": "Sin espera",
+          "delta_color": "azul"
+        }
+      ],
+      "notas": "ESCENARIO: es la diferencia entre entregar en mano y dejar la hoja en el tablero. Si la persona no está, la entrega en mano falla. En el tablero la hoja espera. Cada clic compara un criterio. DICCIONARIO: Cloud Run recomienda Cloud Tasks para comunicación asíncrona uno a uno, Pub/Sub para uno a muchos, uno a uno y muchos a uno, Cloud Scheduler para tareas programadas y Eventarc para eventos. Documentación: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c02-narvar-case",
+      "subtema": "Caso real",
+      "titular": "Un cliente real cuenta que [[Cloud Run]] acelera su desarrollo 3X",
+      "pregunta": "¿Qué dijo Narvar al salir Cloud Run a producción?",
+      "kpis": [
+        {
+          "valor": "3X",
+          "etiqueta": "Velocidad de desarrollo",
+          "evidencia": "Dicho por su director técnico",
+          "color": "azul"
+        },
+        {
+          "valor": "Cero",
+          "etiqueta": "Intervención de dev-ops",
+          "evidencia": "Cifra y frase del propio cliente",
+          "color": "verde"
+        },
+        {
+          "valor": "2019",
+          "etiqueta": "Cloud Run disponible en general",
+          "evidencia": "Anuncio del 14 de noviembre",
+          "color": "oscuro"
+        }
+      ],
+      "notas": "ESCENARIO: un equipo pequeño no quiere administrar servidores para cada servicio nuevo. Narvar es un cliente real y sus cifras son suyas, no medidas por Google. Cada clic muestra un dato. DICCIONARIO: el CTO Ram Ravichandran dijo que Cloud Run aceleró su velocidad de desarrollo 3X y permite crear servicios a escala con cero participación de dev-ops. Cloud Run salió disponible en general el 14 de noviembre de 2019. Fuente: https://cloud.google.com/blog/products/serverless/knative-based-cloud-run-services-are-ga"
+    },
+    {
+      "tipo": "hoja_de_ruta",
+      "id": "c02-lab-map",
+      "subtema": "El laboratorio",
+      "caso": true,
+      "titular": "El laboratorio arma [[tres servicios]], un tema y dos suscripciones",
+      "fases": [
+        {
+          "fase": "Mostrador",
+          "horizonte": "Público",
+          "color": "#4285F4",
+          "entregable": "lab-report-service recibe el pedido y lo publica.",
+          "icono": "storefront"
+        },
+        {
+          "fase": "Tema",
+          "horizonte": "new-lab-report",
+          "color": "#34A853",
+          "entregable": "Pub/Sub guarda y reparte cada mensaje.",
+          "icono": "hub"
+        },
+        {
+          "fase": "Correo",
+          "horizonte": "Privado",
+          "color": "#FBBC04",
+          "entregable": "email-service-sub entrega al servicio de correo.",
+          "icono": "mail"
+        },
+        {
+          "fase": "SMS",
+          "horizonte": "Privado",
+          "color": "#EA4335",
+          "entregable": "sms-service-sub entrega al servicio de SMS.",
+          "icono": "smartphone"
+        }
+      ],
+      "notas": "ESCENARIO: la puerta de la calle es pública a propósito y las oficinas de atrás son privadas. El laboratorio usa Pet Theory, clínicas veterinarias, y aquí lo contamos con la Copistería. Una fase por clic. DICCIONARIO: lab-report-service es público porque la empresa del laboratorio le hace POST. Hoy la forma recomendada de hacer público un servicio es --no-invoker-iam-check, el curso usa --allow-unauthenticated. Recuerda lámina {lamina:05-cloud-run:c03-pubsub-push-vs-pull}. Documentación: https://docs.cloud.google.com/run/docs/authenticating/public y https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    }
+  ],
+  "quiz": []
+}

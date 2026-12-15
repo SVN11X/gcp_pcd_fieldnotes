@@ -82,8 +82,21 @@ To keep submodule-end testing intact, Module 06 adds 20 original PCD-style quest
 
 Owner decision of 2026-12-14: 211 is retired, because its answer B rests on a liveness probe that checks the database, which the current docs advise against (`docs/specs/module-07-ch5a-facts.md`, P5). The probes block still teaches liveness, readiness and the preStop hook. Owner decisions of 2026-12-13: 111 is retired, because options A and C now name the same product (Anthos Service Mesh and Traffic Director became Cloud Service Mesh). 246 is skipped as a near duplicate of 277. 277 is placed with answer A and E, not the bank key A and C, because GKE NEG backends are health-checked centrally by Google Cloud and not by the Envoy proxies (`docs/specs/module-07-ch5c-facts.md`, M16). The chapter 2 answers were checked against the live official pages and agree with the bank. 362 is still valid: today the simplest request is `kubernetes.io/arch: arm64` or the `autopilot-arm` compute class, and neither is among the options. 209 shows `--zone` and a stray trailing backslash in its stem image, and today `--location` is preferred. HipLocal questions 43 to 50, 80 to 83, 167 to 169, 186, 187 and 189 go to the cross-module deck. Apigee and API management questions 107, 236, 281, 294, 305, 307, 317, 336, 347 and 375 go to module 09. 153, 155, 157, 225 and 331 stay reserved for module 08. 146 and 198 moved from the scaling quiz to the rollouts quiz to break a run of C answers. 20 stays unplaced: its Deployment YAML is an image too tall for the quiz slide, so the rollouts quiz asks the same scenario as own question m07-c5-q20 (answer B, like the bank). 239 is answered C, not the bank key B: B switches every user at once, which is blue-green and not the subset the stem asks for, and an Ingress cannot point at a Service in another namespace (`docs/specs/module-07-ch5a-facts.md`). Its option still says Anthos Service Mesh, and the explanation gives today's name, Cloud Service Mesh.
 
-## Not placed yet (37 questions)
+## Module 08, Develop Serverless Applications on Cloud Run (3 bank questions and 22 own questions placed)
 
-To be placed when their module is written: advanced Cloud Run and Cloud Run services (module 08), Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicates 261 and 246, retired 111 and 211, and 20, asked as own question m07-c5-q20).
+| Chapter | Bank numbers |
+|---|---|
+| 1. De Word a PDF con eventos | own questions m08-c1-q1 to m08-c1-q4 (C, B, D, A), no bank question fits |
+| 2. Pedidos que sobreviven a una caída | 157, then m08-c2-q1 to m08-c2-q3 (B, C, A, D) |
+| 3. Una API REST en Go | own questions m08-c3-q1 to m08-c3-q4 (C, B, D, A) |
+| 4. Convertir en Go | own questions m08-c4-q1 to m08-c4-q3 (B, D, A) |
+| 5. Reto del laboratorio | own questions m08-c5-q1 to m08-c5-q4 (C, A, D, B) that combine chapters 1 to 3 |
+| 6. Repaso integrador Copistería | 331, 225, then m08-c6-q1 to m08-c6-q4 (A, B, C, D, A, C) |
 
-20, 43, 44, 45, 46, 47, 48, 49, 50, 80, 81, 82, 83, 107, 111, 153, 155, 157, 167, 168, 169, 186, 187, 189, 211, 225, 236, 246, 261, 281, 294, 305, 307, 317, 331, 336, 347, 375.
+The answers were checked against the live official pages on 2026-12-14 (`docs/specs/module-08-facts.md`, section 5) and agree with the bank. 225 names Anthos Service Mesh, now Cloud Service Mesh, and the explanation gives today's name. Owner rule of 2026-12-13 (apply the research's recommendation): 153 is retired because it tests the retired name Cloud Run for Anthos (now Knative serving on GKE Enterprise), and 155 is retired because its diagram is missing from the bank. HipLocal questions 47 and 168 stay for the cross-module deck.
+
+## Not placed yet (34 questions)
+
+To be placed when their module is written: Apigee and API management (module 09), the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicates 261 and 246, retired 111, 153, 155 and 211, and 20, asked as own question m07-c5-q20).
+
+20, 43, 44, 45, 46, 47, 48, 49, 50, 80, 81, 82, 83, 107, 111, 153, 155, 167, 168, 169, 186, 187, 189, 211, 236, 246, 261, 281, 294, 305, 307, 317, 336, 347, 375.

@@ -1,0 +1,172 @@
+{
+  "titulo": "La misma cadena, otro lenguaje",
+  "icono": "conversion_path",
+  "pasada": 1,
+  "meta": "ver el convertidor de PDF escrito en Go y qué cambia por dentro",
+  "notas": "BLOQUE 1: la cadena de la Copistería es la misma que en el capítulo 1, una subida, una campana, un pedido y un servicio de Cloud Run que convierte. Lo único que cambia es el servicio, que ahora está escrito en Go. Recuerdas la cadena y la base de Go y miras por dentro qué hace el servicio con cada archivo.",
+  "terminos": [
+    {
+      "termino": "os.MkdirTemp",
+      "definicion": "Función de Go que crea una carpeta temporal nueva, distinta en cada llamada."
+    },
+    {
+      "termino": "defer",
+      "definicion": "Palabra de Go que deja una línea para el final de la función, pase lo que pase."
+    },
+    {
+      "termino": "exec.Command",
+      "definicion": "Función de Go que lanza un programa con una lista de argumentos, sin pasar por una shell."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c04-recall-chain",
+      "subtema": "Lo que ya viste",
+      "pasada": 1,
+      "titular": "Repaso rápido: la [[misma cadena]] del capítulo 1, ahora con Go",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué cruza una subida?",
+          "respuesta": "Campana, tablero de pedidos y push hasta el servicio. Lámina {lamina:c01-event-chain}.",
+          "icono": "conversion_path",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Cómo avisa Go de un fallo?",
+          "respuesta": "Con un valor de error que tú revisas. Lámina {lamina:c03-go-basics}.",
+          "icono": "receipt_long",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Qué hace un 500?",
+          "respuesta": "Pide a Pub/Sub que reenvíe. Lámina {lamina:c02-retry-flow}.",
+          "icono": "replay",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Adónde van los que fallan siempre?",
+          "respuesta": "Al dead-letter topic. Lámina {lamina:c02-dead-letter-path}.",
+          "icono": "inbox",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: la Copistería cambia solo el empleado del mostrador de conversión, el que antes estaba escrito en Node y ahora está escrito en Go. La campana, el tablero y la insignia son los mismos. Clic 1: la cadena completa del capítulo 1. Clic 2: Go devuelve el error como un recibo con nota. Clic 3: un 500 pide reenviar. Clic 4: un mensaje que falla siempre se aparta en el dead-letter topic. DICCIONARIO: Pub/Sub trata como confirmación los códigos 102, 200, 201, 202 y 204, y cualquier otro código pide reenviar. Documentación: https://docs.cloud.google.com/pubsub/docs/push y https://go.dev/blog/error-handling-and-go"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c04-go-steps",
+      "subtema": "Dentro del servicio",
+      "disposicion": "fila",
+      "pasada": 1,
+      "titular": "Para cada pedido, el servicio en Go sigue [[tres pasos]] y limpia al terminar",
+      "nodos": [
+        {
+          "id": "pedido",
+          "titulo": "Pedido",
+          "detalle": "Llega por push",
+          "icono": "mail"
+        },
+        {
+          "id": "carpeta",
+          "titulo": "Carpeta temporal",
+          "detalle": "Una por pedido",
+          "icono": "folder"
+        },
+        {
+          "id": "libre",
+          "titulo": "LibreOffice",
+          "detalle": "Sin pantalla",
+          "icono": "description"
+        },
+        {
+          "id": "lista",
+          "titulo": "Bandeja lista",
+          "detalle": "Bucket -processed",
+          "icono": "cloud_done"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "pedido",
+          "hasta": "carpeta",
+          "evento": "Descarga",
+          "detalle": "Baja el original a su carpeta."
+        },
+        {
+          "desde": "carpeta",
+          "hasta": "libre",
+          "evento": "Convierte",
+          "detalle": "Lanza el programa con argumentos."
+        },
+        {
+          "desde": "libre",
+          "hasta": "lista",
+          "evento": "Sube el PDF",
+          "detalle": "Deja el PDF y borra el original."
+        }
+      ],
+      "notas": "ESCENARIO: es el mismo empleado de conversión del capítulo 1 con otro uniforme. Cada pedido recibe su propio escritorio de trabajo, una carpeta temporal que nadie más usa. Clic 1: el servicio baja el original a esa carpeta. Clic 2: lanza LibreOffice sin pantalla con una lista de argumentos. Clic 3: sube el PDF a la bandeja lista y borra el original. Si borrar el original falla, el código del laboratorio no lo trata como error que frene el proceso. Recuerda que la carpeta temporal es memoria en la lámina {lamina:c01-tmp-memory}. DICCIONARIO: el laboratorio GSP762 usa buckets terminados en -upload y -processed. Versión del curso, una sola línea: los datos del mensaje llegan en base64, como en el capítulo 1. Documentación: https://docs.cloud.google.com/run/docs/tutorials/image-processing y https://pkg.go.dev/os"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-go-handler",
+      "subtema": "El convertidor en Go",
+      "pasada": 1,
+      "titular": "El convertidor crea una carpeta con [[os.MkdirTemp]] y lanza LibreOffice sin shell",
+      "archivo": "main.go",
+      "lineas": [
+        "func convertFile(bucket, name string) error {",
+        "    dir, err := os.MkdirTemp(\"\", \"pdf-\")",
+        "    if err != nil {",
+        "        return err",
+        "    }",
+        "    defer os.RemoveAll(dir)",
+        "    file, err := download(bucket, name, dir)",
+        "    if err != nil {",
+        "        return err",
+        "    }",
+        "    cmd := exec.Command(\"libreoffice\", \"--headless\",",
+        "        \"--convert-to\", \"pdf\", \"--outdir\", dir, file)",
+        "    if err := cmd.Run(); err != nil {",
+        "        return err",
+        "    }",
+        "    return upload(dir, name)",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 6,
+          "titulo": "Carpeta propia",
+          "detalle": "defer la borra al terminar."
+        },
+        {
+          "desde": 7,
+          "hasta": 10,
+          "titulo": "Bajar el original",
+          "detalle": "Si falla, devuelve el error."
+        },
+        {
+          "desde": 11,
+          "hasta": 12,
+          "titulo": "Sin shell",
+          "detalle": "Cada argumento va por separado."
+        },
+        {
+          "desde": 13,
+          "hasta": 15,
+          "titulo": "Fallo de conversión",
+          "detalle": "Devuelve el error, no lo traga."
+        },
+        {
+          "desde": 16,
+          "hasta": 16,
+          "titulo": "Subir el PDF",
+          "detalle": "Deja el resultado en su bandeja."
+        }
+      ],
+      "notas": "ESCENARIO: es la ficha de trabajo del empleado, recortada. Cada pedido tiene su escritorio y se desmonta al final. Clic 1: MkdirTemp crea la carpeta, y defer deja anotado que RemoveAll la borre al acabar, aunque algo falle. Clic 2: baja el original, y si falla, devuelve el error como un recibo con nota, como en la lámina {lamina:c03-go-basics}. Clic 3: exec.Command recibe el programa y cada argumento por separado, así que un nombre de archivo con trampa no se lee como orden, a diferencia de lo que viste en la lámina {lamina:c01-injection}. Clic 4: si la conversión falla, la función devuelve el error y no responde un OK que miente, como en la lámina {lamina:c01-bug-swallowed-error}. Clic 5: sube el PDF. DICCIONARIO: download y upload son funciones propias que esta lámina no muestra, y el código está recortado del laboratorio GSP762. El tutorial oficial de paquetes del sistema también lanza el programa con exec.Command y una lista de argumentos. La documentación de os dice que varias llamadas a MkdirTemp a la vez no eligen la misma carpeta. Documentación: https://docs.cloud.google.com/run/docs/tutorials/system-packages y https://pkg.go.dev/os"
+    }
+  ]
+}
