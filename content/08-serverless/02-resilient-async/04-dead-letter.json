@@ -1,0 +1,228 @@
+{
+  "titulo": "Cartas muertas",
+  "icono": "move_to_inbox",
+  "pasada": 2,
+  "meta": "apartar los mensajes que nunca se procesan y dar sus permisos",
+  "notas": "BLOQUE 4: la carpeta de no se pudo imprimir. Verás el recorrido, los ajustes, los comandos y los permisos del dead-letter topic.",
+  "terminos": [
+    {
+      "termino": "dead-letter topic",
+      "definicion": "Topic al que Pub/Sub manda los mensajes que nadie logra confirmar."
+    },
+    {
+      "termino": "maximum delivery attempts",
+      "definicion": "Cuántas veces intenta entregar Pub/Sub antes de mandar el mensaje a la carta muerta."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-dead-letter-path",
+      "subtema": "El recorrido",
+      "mas_alla": true,
+      "titular": "Tras sus intentos máximos, un mensaje pasa al [[dead-letter topic]]",
+      "visual": {
+        "estados": {
+          "nodos": [
+            {
+              "estado": "Entrega falla",
+              "detalle": "El servicio responde 500 una y otra vez.",
+              "ejemplo": "Intento 1, 2, 3",
+              "icono": "error",
+              "color": "yellow"
+            },
+            {
+              "estado": "Intentos agotados",
+              "detalle": "Se llega al máximo, 5 por defecto.",
+              "ejemplo": "maximum delivery attempts",
+              "icono": "hourglass_empty",
+              "color": "red"
+            },
+            {
+              "estado": "Carta muerta",
+              "detalle": "Pub/Sub lo reenvía al topic apartado.",
+              "ejemplo": "Una persona lo revisa",
+              "icono": "inbox",
+              "color": "blue"
+            }
+          ],
+          "transiciones": [
+            "Sin confirmar",
+            "Se agota"
+          ],
+          "retorno": "Sin una suscripción en ese topic, los mensajes publicados se pierden."
+        }
+      },
+      "hallazgo": "un mensaje defectuoso sale del camino y los demás siguen.",
+      "notas": "ESCENARIO: es la carpeta no se pudo imprimir. Un archivo que falla cinco veces se aparta para que una persona lo mire. Un clic por estado. Repasa lámina {lamina:02-orchestration:c02-dead-letter}. DICCIONARIO: Pub/Sub can forward undeliverable messages to a dead-letter topic. Un topic sin suscripciones pierde lo que recibe, por eso hay que suscribirse a la carta muerta. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-dead-letter-settings",
+      "subtema": "Ajustes",
+      "mas_alla": true,
+      "titular": "Se configura en la suscripción y fija cuántos [[intentos]] son el máximo",
+      "tarjetas": [
+        {
+          "etiqueta": "Dónde",
+          "titulo": "En la suscripción",
+          "detalle": "No va en el tema de origen del mensaje.",
+          "color_hex": "#4285F4",
+          "icono": "tune"
+        },
+        {
+          "etiqueta": "Intentos",
+          "titulo": "De 5 a 100",
+          "detalle": "Si no lo cambias, son 5.",
+          "color_hex": "#34A853",
+          "icono": "format_list_numbered"
+        },
+        {
+          "etiqueta": "Conteo",
+          "titulo": "Aproximado",
+          "detalle": "Cuenta solo si los permisos están bien puestos.",
+          "color_hex": "#FBBC04",
+          "icono": "rule"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Recuerda",
+        "texto": "El máximo es un tope aproximado, no una cuenta exacta."
+      },
+      "notas": "ESCENARIO: la regla de cinco fallos se escribe en el gancho de cada equipo, no en el tablero. DICCIONARIO: You configure a dead-letter topic on a subscription, not on the topic it pulls from. Mínimo 5, máximo 100, por defecto 5, y es best-effort. Los intentos se cuentan solo cuando el dead-letter topic está bien configurado y tiene los permisos. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-dead-letter-cmds",
+      "subtema": "Comandos",
+      "mas_alla": true,
+      "titular": "Un comando crea la suscripción con su [[dead-letter topic]] y sus intentos",
+      "archivo": "Cloud Shell",
+      "lineas": [
+        "gcloud pubsub subscriptions create subscription-id \\",
+        "  --topic=topic-id \\",
+        "  --dead-letter-topic=dead-letter-topic-name \\",
+        "  --max-delivery-attempts=5"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "Crear la suscripción",
+          "detalle": "Lee del topic de origen."
+        },
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Apuntar a la carta muerta",
+          "detalle": "Nombra el topic que recibe los fallidos."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Fijar el tope",
+          "detalle": "Tras 5 intentos fallidos, el mensaje se aparta."
+        }
+      ],
+      "notas": "ESCENARIO: se escribe en el gancho del equipo la regla de la carpeta no se pudo imprimir. Un clic por grupo de líneas. DICCIONARIO: el máximo de intentos es opcional y vale de 5 a 100. Todavía faltan los permisos, que están en la lámina siguiente. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-dead-letter-roles",
+      "subtema": "Permisos",
+      "mas_alla": true,
+      "titular": "Dos comandos más dan a Pub/Sub los permisos sobre la carta muerta",
+      "archivo": "Cloud Shell",
+      "lineas": [
+        "PUBSUB_SERVICE_ACCOUNT=\\",
+        "\"service-PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com\"",
+        "gcloud pubsub topics \\",
+        "  add-iam-policy-binding dead-letter-topic-name \\",
+        "  --member=\"serviceAccount:$PUBSUB_SERVICE_ACCOUNT\" \\",
+        "  --role=\"roles/pubsub.publisher\"",
+        "gcloud pubsub subscriptions \\",
+        "  add-iam-policy-binding subscription-id \\",
+        "  --member=\"serviceAccount:$PUBSUB_SERVICE_ACCOUNT\" \\",
+        "  --role=\"roles/pubsub.subscriber\""
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 2,
+          "titulo": "La cuenta de Pub/Sub",
+          "detalle": "Es la cuenta propia de Pub/Sub que mueve los mensajes."
+        },
+        {
+          "desde": 3,
+          "hasta": 6,
+          "titulo": "Publicar en el topic",
+          "detalle": "Con rol publisher, Pub/Sub deja ahí el mensaje."
+        },
+        {
+          "desde": 7,
+          "hasta": 10,
+          "titulo": "Leer la suscripción",
+          "detalle": "Con rol subscriber, Pub/Sub gestiona sus mensajes."
+        }
+      ],
+      "nota": "Suscríbete también a la carta muerta: un topic sin suscripción pierde lo que recibe.",
+      "notas": "ESCENARIO: son dos llaves, una para dejar la hoja en la carpeta y otra para tocar el gancho del equipo. Un clic por grupo. DICCIONARIO: comandos de la documentación oficial. Para procesar los mensajes apartados hay que añadir una suscripción al dead-letter topic. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-dl-perms",
+      "subtema": "Sin permisos",
+      "mas_alla": true,
+      "titular": "Creas la carta muerta y olvidas los roles. ¿Qué pasa con los fallidos?",
+      "consigna": "Piensa en las tres llaves",
+      "opciones": [
+        {
+          "texto": "Pub/Sub los aparta igual",
+          "motivo": "Sin permisos correctos no se cuentan los intentos."
+        },
+        {
+          "texto": "Los intentos no se cuentan y nada se aparta",
+          "correcta": true
+        },
+        {
+          "texto": "Pub/Sub apaga la suscripción",
+          "motivo": "La suscripción sigue reintentando con normalidad."
+        }
+      ],
+      "explicacion": "Sin los roles, Pub/Sub no cuenta intentos y no aparta nada.",
+      "notas": "ESCENARIO: sin las llaves, el archivo sigue dando vueltas. DICCIONARIO: delivery attempts are counted only when a dead-letter topic is configured correctly and includes the correct IAM permissions. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c02-complete-dl-flag",
+      "subtema": "La bandera",
+      "mas_alla": true,
+      "titular": "Qué bandera apunta la suscripción a su [[dead-letter topic]]",
+      "lineas": [
+        "gcloud pubsub subscriptions create email-service-sub \\",
+        "  --topic=new-lab-report \\",
+        "  --____=pedidos-fallidos \\",
+        "  --max-delivery-attempts=5"
+      ],
+      "pista": "Nombra el topic que recibe los mensajes agotados.",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "dead-letter-queue"
+        },
+        {
+          "letra": "B",
+          "texto": "dead-letter-topic"
+        },
+        {
+          "letra": "C",
+          "texto": "retry-topic"
+        }
+      ],
+      "respuesta": "B",
+      "por_que": "--dead-letter-topic nombra el topic que recibe los mensajes agotados.",
+      "notas": "ESCENARIO: elige la bandera que nombra la carpeta de no se pudo imprimir. Aquí solo se muestran las banderas de este bloque. DICCIONARIO: la bandera es --dead-letter-topic y el máximo es --max-delivery-attempts. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    }
+  ],
+  "quiz": []
+}

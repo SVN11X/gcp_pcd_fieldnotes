@@ -1,0 +1,232 @@
+{
+  "titulo": "Producción y acceso seguro",
+  "icono": "rocket_launch",
+  "pasada": 1,
+  "meta": "desplegar producción con cuentas propias y dar solo el rol que hace falta",
+  "notas": "BLOQUE 3: los últimos cuatro retos, que valen más puntos. Das nombre a las dos cuentas, despliegas la facturación real con la suya, das la llave al frontend y abres la pantalla real. Al final ves por qué el token lleva una audiencia.",
+  "terminos": [
+    {
+      "termino": "audience / audiencia",
+      "definicion": "Dirección del servicio para el que sirve un token de ID, y donde debe llegar."
+    },
+    {
+      "termino": "metadata server / servidor de metadatos",
+      "definicion": "Servicio interno de Google que entrega datos del entorno, como el token de la cuenta."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "reto_pistas",
+      "id": "c05-hint-billing-sa",
+      "subtema": "Cuenta de facturación",
+      "pasada": 1,
+      "titular": "Reto 5: ponle su nombre a la cuenta de la facturación",
+      "tarea": "La cuenta de servicio de facturación ya existe. Cambia su nombre para mostrar a Billing Service Cloud Run.",
+      "criterio": "Control de 20 puntos: Create a Billing Service Account.",
+      "pistas": [
+        "Qué es una cuenta de servicio: lámina {lamina:05-cloud-run:c02-service-account-badge}.",
+        "Una cuenta por servicio y sin permisos de más: lámina {lamina:05-cloud-run:c02-least-privilege-why}.",
+        "El comando es gcloud iam service-accounts update."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud iam service-accounts update BILLING_SA_EMAIL \\",
+          "  --display-name=\"Billing Service Cloud Run\""
+        ],
+        "explicacion": "El comando solo cambia el nombre para mostrar de una cuenta que ya existe. Usa su correo, que ya está en tu proyecto."
+      },
+      "concepto_clave": "Actualizar una cuenta existente no la crea de nuevo.",
+      "notas": "ESCENARIO: el gafete ya está impreso y solo hay que escribir el nombre correcto en él. Clic 1: qué es el gafete. Clic 2: una por servicio. Clic 3: el comando. DICCIONARIO: la tarea 4 se titula Create a billing service account y pide el nombre Billing Service Cloud Run para el servicio billing-service. Su nota dice que la cuenta está preaprovisionada y que se actualiza con gcloud iam service-accounts update. El valor Role de la tabla es N/A. Versión del curso: el título dice crear, pero el comando es actualizar. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/update"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c05-hint-billing-prod",
+      "subtema": "Facturación real",
+      "pasada": 1,
+      "titular": "Reto 6: despliega billing-prod-api:0.1 con su cuenta propia",
+      "tarea": "Construye billing-prod-api:0.1 con el código prod-api-billing. Despliégala con la cuenta de facturación y pidiendo autenticación.",
+      "criterio": "Control de 20 puntos: Deploy a Billing Service in Production.",
+      "pistas": [
+        "La bandera que fija la cuenta: lámina {lamina:05-cloud-run:c02-complete-sa-deploy}.",
+        "Sin ella corre con la cuenta por defecto: lámina {lamina:05-cloud-run:c02-default-sa-risk}.",
+        "Se cierra como en el reto 3: lámina {lamina:c05-hint-private}."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud builds submit prod-api-billing \\",
+          "  --tag us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/billing-prod-api:0.1",
+          "gcloud run deploy PROD_BILLING \\",
+          "  --image us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/billing-prod-api:0.1 \\",
+          "  --service-account BILLING_SA_EMAIL \\",
+          "  --no-allow-unauthenticated"
+        ],
+        "explicacion": "La imagen se construye igual. Al desplegar, --service-account fija la cuenta con la que corre el servicio y la facturación sigue cerrada."
+      },
+      "concepto_clave": "La cuenta del servicio se elige al desplegar.",
+      "notas": "ESCENARIO: abres la caja real con su gafete propio y la puerta cerrada con llave. Clic 1: la bandera del gafete. Clic 2: qué pasa si no la pones. Clic 3: cómo se cierra. DICCIONARIO: la tarea 5 pide billing-prod-api:0.1, el código pet-theory/lab07/prod-api-billing, autenticación y la cuenta de servicio de facturación. La bandera --service-account recibe el correo de la cuenta asociada a la revisión del servicio. Para probarlo, guarda su dirección en PROD_BILLING_URL y llámala como en la lámina {lamina:c05-hint-call} con -X GET. Versión del curso: Repository gcr.io y -X get. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c05-hint-invoker",
+      "subtema": "La llave de la caja",
+      "pasada": 1,
+      "titular": "Reto 7: la cuenta del frontend recibe el rol invoker",
+      "tarea": "Cambia el nombre de la cuenta del frontend a Billing Service Cloud Run Invoker. Dale roles/run.invoker sobre la facturación de producción.",
+      "criterio": "Control de 20 puntos: Create a Frontend Service Account.",
+      "pistas": [
+        "El rol que deja llamar a un servicio privado: lámina {lamina:05-cloud-run:c01-iam-invoker-gate}.",
+        "El comando que da el rol sobre un servicio: lámina {lamina:c01-lab-subscription}.",
+        "Dalo sobre el servicio y no sobre el proyecto: lámina {lamina:05-cloud-run:c02-lab1-project-trap}."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud iam service-accounts update FRONTEND_SA_EMAIL \\",
+          "  --display-name=\"Billing Service Cloud Run Invoker\"",
+          "gcloud run services add-iam-policy-binding PROD_BILLING \\",
+          "  --member=serviceAccount:FRONTEND_SA_EMAIL \\",
+          "  --role=roles/run.invoker"
+        ],
+        "explicacion": "El primer comando pone el nombre. El segundo da el rol solo sobre la facturación de producción, así la cuenta no abre otros servicios."
+      },
+      "concepto_clave": "El rol invoker se da sobre el servicio que se quiere llamar.",
+      "notas": "ESCENARIO: la pantalla de atención recibe una llave que abre solo la caja real y ninguna otra puerta. Clic 1: qué rol es la llave. Clic 2: cómo se entrega. Clic 3: por qué solo para una caja. DICCIONARIO: la tarea 6 pide el nombre Billing Service Cloud Run Invoker y el rol run.invoker. Su nota dice que la cuenta está preaprovisionada y que debe recibir roles/run.invoker sobre el servicio de facturación. La tabla nombra el servicio frontend-prod-service, que se despliega en el reto 8, así que la cuenta existe antes que el servicio. Documentación: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-no-invoker",
+      "subtema": "Sin la llave",
+      "pasada": 1,
+      "titular": "Antes del clic: el frontend llama sin el rol invoker, ¿qué responde?",
+      "consigna": "Piensa en la llave de la caja",
+      "opciones": [
+        {
+          "texto": "200, porque la cuenta existe",
+          "motivo": "Existir no basta, falta el rol."
+        },
+        {
+          "texto": "403, la cuenta no tiene el rol",
+          "correcta": true
+        },
+        {
+          "texto": "200, Cloud Run da el rol solo",
+          "motivo": "Cloud Run revisa roles, no los entrega."
+        }
+      ],
+      "explicacion": "Sin roles/run.invoker sobre el servicio, Cloud Run responde 403.",
+      "notas": "ESCENARIO: la pantalla llega con su gafete pero sin la llave de la caja, y el guardia la deja afuera. Haz que respondan en voz alta. DICCIONARIO: el rol roles/run.invoker puede invocar servicios de Cloud Run, y cada petición debe llevar un token que identifique a quien llama. Recuerda la lámina {lamina:05-cloud-run:c01-iam-invoker-gate}. Documentación: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-flow-prod",
+      "subtema": "Quién llama a quién",
+      "pasada": 1,
+      "titular": "El navegador abre el frontend público y este llama a la facturación privada",
+      "nodos": [
+        {
+          "id": "nav",
+          "titulo": "Navegador",
+          "detalle": "Cliente",
+          "icono": "person"
+        },
+        {
+          "id": "front",
+          "titulo": "Frontend",
+          "detalle": "Público",
+          "icono": "storefront"
+        },
+        {
+          "id": "bill",
+          "titulo": "Facturación",
+          "detalle": "Privada",
+          "icono": "lock"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "nav",
+          "hasta": "front",
+          "evento": "Abre",
+          "detalle": "Sin token, es público."
+        },
+        {
+          "desde": "front",
+          "hasta": "bill",
+          "evento": "Token de ID",
+          "detalle": "Con su cuenta."
+        },
+        {
+          "desde": "bill",
+          "hasta": "front",
+          "evento": "Responde",
+          "detalle": "Si tiene roles/run.invoker."
+        }
+      ],
+      "notas": "ESCENARIO: el cliente se acerca a la pantalla del mostrador, que está abierta. La pantalla usa su llave de tarjeta para pedir los cobros a la caja de atrás, y la caja revisa el sello. Clic 1: el navegador abre el frontend sin token. Clic 2: el frontend manda su token. Clic 3: la facturación responde solo si la cuenta tiene el rol. DICCIONARIO: el frontend es público porque los navegadores no llevan token, y la facturación es privada. La tabla de la tarea 7 dice unauthenticated, mientras que sus viñetas dicen Enable Authentication y Enable Service Account. Se enseña la lectura que cuadra con ambas: frontend abierto a los navegadores y llamada a la facturación con su cuenta. Recuerda la lámina {lamina:05-cloud-run:c02-s2s-flow}. Documentación: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c05-hint-frontend-prod",
+      "subtema": "Frontend real",
+      "pasada": 1,
+      "titular": "Reto 8: despliega frontend-prod:0.1 público y con la cuenta del frontend",
+      "tarea": "Construye frontend-prod:0.1 con el código prod-frontend-billing. Despliégalo abierto a los navegadores y con la cuenta del frontend.",
+      "criterio": "Control de 20 puntos: Deploy the Frontend Service in Production.",
+      "pistas": [
+        "Abierto a los navegadores: lámina {lamina:c05-hint-public-frontend}.",
+        "La cuenta se fija al desplegar: lámina {lamina:05-cloud-run:c02-complete-sa-deploy}.",
+        "Quién llama a quién: lámina {lamina:c05-flow-prod}."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud builds submit prod-frontend-billing \\",
+          "  --tag us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/frontend-prod:0.1",
+          "gcloud run deploy PROD_FRONTEND \\",
+          "  --image us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/REPOSITORY/frontend-prod:0.1 \\",
+          "  --service-account FRONTEND_SA_EMAIL \\",
+          "  --allow-unauthenticated"
+        ],
+        "explicacion": "El frontend queda abierto para los navegadores, pero corre con la cuenta que tiene la llave de la facturación."
+      },
+      "concepto_clave": "Abierto hacia afuera y con llave hacia adentro.",
+      "notas": "ESCENARIO: abres la pantalla real al público, y por dentro lleva la llave de la caja. Clic 1: abierta. Clic 2: con su cuenta. Clic 3: el recorrido completo. DICCIONARIO: la tarea 7 pide frontend-prod:0.1, el código pet-theory/lab07/prod-frontend-billing y una cuenta de servicio. Al terminar, abre el frontend para ver la pantalla, que lee los datos de la facturación privada con la cuenta. Versión del curso: Repository gcr.io. Documentación: https://docs.cloud.google.com/run/docs/authenticating/service-to-service y https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-audience-token",
+      "subtema": "La audiencia del token",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "El token de ID lleva la [[audiencia]] y el [[servidor de metadatos]] lo entrega",
+      "archivo": "pedir-token.sh",
+      "lineas": [
+        "# Dentro de Cloud Run el token sale del servidor de metadatos",
+        "curl \"http://metadata.google.internal/\\",
+        "computeMetadata/v1/instance/service-accounts/\\",
+        "default/identity?audience=$BILLING_URL\" \\",
+        "  -H \"Metadata-Flavor: Google\"",
+        "# Luego va en la cabecera Authorization: Bearer ID_TOKEN"
+      ],
+      "focos": [
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "La audiencia",
+          "detalle": "Es la dirección del servicio que recibe."
+        },
+        {
+          "desde": 5,
+          "hasta": 5,
+          "titulo": "La cabecera",
+          "detalle": "Metadata-Flavor deja que el servidor responda."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "El envío",
+          "detalle": "El token viaja en Authorization."
+        }
+      ],
+      "notas": "ESCENARIO: el sello del gafete dice para qué oficina vale. Un gafete sellado para la caja de atrás no abre la bodega. Clic 1: la audiencia es la dirección del servicio que recibe. Clic 2: la cabecera que pide el servidor de metadatos. Clic 3: dónde viaja el token. DICCIONARIO: la audiencia, aud, es la dirección del servicio receptor o una audiencia personalizada, y los dominios propios no se admiten como audiencia. El token también puede ir en X-Serverless-Authorization: Bearer ID_TOKEN. Desde Cloud Run la cuenta del servicio pide el token al servidor de metadatos, y la cabecera Metadata-Flavor: Google le permite devolver el dato. Este tema es más allá del curso, porque el código del frontend del laboratorio no se revisó aquí. Documentación: https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    }
+  ]
+}

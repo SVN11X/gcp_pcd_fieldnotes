@@ -1,0 +1,379 @@
+{
+  "titulo": "Probar y cerrar con llave",
+  "icono": "lock",
+  "pasada": 1,
+  "meta": "recorrer el laboratorio GSP644 con los comandos de hoy",
+  "notas": "BLOQUE 4: es el calentamiento antes del laboratorio. Despliegas el servicio privado, compruebas que cierra la puerta sin token, conectas la campana, el tablero y el empleado, y ves dos fallos que el laboratorio no corrige: el servicio que siempre responde OK y el nombre de archivo con un comando escondido. Cierras con los puntos de control del laboratorio.",
+  "terminos": [
+    {
+      "termino": "command injection / inyección de comandos",
+      "definicion": "Ataque que mete órdenes extra en un comando armado con datos de un usuario."
+    },
+    {
+      "termino": "shell",
+      "definicion": "Programa que lee una línea de texto y ejecuta lo que dice como órdenes."
+    },
+    {
+      "termino": "OK",
+      "definicion": "Texto de respuesta que significa que la petición salió bien."
+    },
+    {
+      "termino": "Go",
+      "definicion": "Lenguaje de programación creado en Google, compilado y simple."
+    },
+    {
+      "termino": "REST",
+      "definicion": "Estilo de API web que manda pedidos y respuestas como texto, por ejemplo en JSON."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-build",
+      "subtema": "Construir la imagen",
+      "pasada": 1,
+      "titular": "Dos comandos preparan el repositorio y construyen la [[imagen]]",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud artifacts repositories create REPOSITORY \\",
+            "  --repository-format=docker \\",
+            "  --location=us-central1"
+          ],
+          "titulo": "Crear el repositorio",
+          "detalle": "Es la estantería de imágenes de Artifact Registry."
+        },
+        {
+          "comando": [
+            "gcloud builds submit \\",
+            "  --tag us-central1-docker.pkg.dev/\\",
+            "$GOOGLE_CLOUD_PROJECT/REPOSITORY/pdf-converter"
+          ],
+          "titulo": "Construir la imagen",
+          "detalle": "Cloud Build arma la imagen con LibreOffice."
+        }
+      ],
+      "notas": "ESCENARIO: preparas el cubículo con LibreOffice. Clic 1: el repositorio de imágenes, la estantería de Artifact Registry. Clic 2: Cloud Build construye la imagen con la instrucción RUN de LibreOffice. DICCIONARIO: Versión del curso, una sola línea: el laboratorio construye con gcr.io/$GOOGLE_CLOUD_PROJECT/pdf-converter. Todas las direcciones gcr.io se alojan hoy en Artifact Registry y siguen funcionando, pero las guías actuales de Cloud Run usan REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE. Recuerda los repositorios en la lámina {lamina:05-cloud-run:c03-artifact-registry}. Documentación: https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-deploy",
+      "subtema": "Desplegar el servicio privado",
+      "pasada": 1,
+      "titular": "Dos comandos despliegan el servicio [[pdf-converter]] y guardan su dirección",
+      "titulo": "Cloud Shell",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud run deploy pdf-converter \\",
+            "  --image us-central1-docker.pkg.dev/\\",
+            "$GOOGLE_CLOUD_PROJECT/REPOSITORY/pdf-converter \\",
+            "  --region us-central1 --memory=2Gi \\",
+            "  --no-allow-unauthenticated --max-instances=1 \\",
+            "  --set-env-vars PDF_BUCKET=$GOOGLE_CLOUD_PROJECT-processed"
+          ],
+          "salida": [
+            "Service [pdf-converter] revision [pdf-converter-00001] has been",
+            "deployed and is serving 100 percent of traffic"
+          ],
+          "titulo": "Desplegar privado",
+          "detalle": "2 GiB de memoria y nadie entra sin token."
+        },
+        {
+          "comando": [
+            "SERVICE_URL=$(gcloud run services describe pdf-converter \\",
+            "  --region us-central1 \\",
+            "  --format=\"value(status.url)\")"
+          ],
+          "titulo": "Guardar la dirección",
+          "detalle": "La suscripción la usará como destino."
+        }
+      ],
+      "notas": "ESCENARIO: abres la tienda con la puerta cerrada con llave. Clic 1: el despliegue lleva la memoria a 2 GiB, cierra la puerta con --no-allow-unauthenticated, fija un máximo de una instancia como el laboratorio y pasa el nombre del bucket de salida en PDF_BUCKET. Clic 2: guarda la dirección del servicio. DICCIONARIO: Versión del curso, una sola línea: el laboratorio despliega la imagen gcr.io. La salida es la del primer despliegue del laboratorio, recortada. Recuerda el tope de instancias en la lámina {lamina:05-cloud-run:c01-scaling-knobs}. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/run/deploy y https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lock-service",
+      "subtema": "Cerrado con llave",
+      "pasada": 1,
+      "titular": "Sin [[token]] el servicio privado rechaza y con token responde bien",
+      "titulo": "Cloud Shell",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": "curl -X POST $SERVICE_URL",
+          "salida": [
+            "Your client does not have permission to get the URL."
+          ],
+          "titulo": "Llamar sin token",
+          "detalle": "Un cliente anónimo no pasa."
+        },
+        {
+          "comando": [
+            "curl -X POST \\",
+            "  -H \"Authorization: Bearer \\",
+            "$(gcloud auth print-identity-token)\" \\",
+            "  $SERVICE_URL"
+          ],
+          "salida": [
+            "OK"
+          ],
+          "titulo": "Llamar con token",
+          "detalle": "Tu token de ID abre la puerta."
+        }
+      ],
+      "notas": "ESCENARIO: pruebas la cerradura. Entras al mostrador sin credencial y no pasas. Entras con tu insignia y sí. Clic 1: una petición anónima falla con un mensaje de permiso. Clic 2: con tu token de ID en la cabecera Authorization, el servicio responde OK. Es la misma insignia que Pub/Sub mostrará más adelante. DICCIONARIO: por defecto, cada petición a Cloud Run debe llevar un token de ID o de acceso de Google que identifique a quien llama. El rol roles/run.invoker puede invocar servicios de Cloud Run. Hoy la forma recomendada de hacer público un servicio es desactivar la comprobación de IAM con --no-invoker-iam-check, y --allow-unauthenticated sigue funcionando. Este servicio es privado a propósito. Mantén -X POST con X mayúscula. Recuerda la lámina {lamina:05-cloud-run:c01-iam-invoker-gate}. Documentación: https://docs.cloud.google.com/run/docs/authenticating/overview, https://docs.cloud.google.com/run/docs/authenticating/public y https://docs.cloud.google.com/sdk/gcloud/reference/auth/print-identity-token"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-bell",
+      "subtema": "Las bandejas y la campana",
+      "pasada": 1,
+      "titular": "Dos comandos crean las bandejas e [[instalan la campana]]",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud storage buckets create \\",
+            "  gs://$GOOGLE_CLOUD_PROJECT-upload",
+            "gcloud storage buckets create \\",
+            "  gs://$GOOGLE_CLOUD_PROJECT-processed"
+          ],
+          "titulo": "Crear las dos bandejas",
+          "detalle": "Una para entrar y otra para lo listo."
+        },
+        {
+          "comando": [
+            "gcloud storage buckets notifications create \\",
+            "  --topic=new-doc \\",
+            "  --payload-format=json \\",
+            "  --event-types=OBJECT_FINALIZE \\",
+            "  gs://$GOOGLE_CLOUD_PROJECT-upload"
+          ],
+          "titulo": "Instalar la campana",
+          "detalle": "También crea el tema new-doc si falta."
+        }
+      ],
+      "notas": "ESCENARIO: primero las dos bandejas, luego la campana que apunta al tablero new-doc cuando una hoja termina de subir. Clic 1: dos buckets. Clic 2: la configuración de notificación con OBJECT_FINALIZE, que además crea el tema. DICCIONARIO: Versión del curso, una sola línea: el laboratorio escribe -t, -f y -e, las formas cortas de --topic, --payload-format y --event-types. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/notifications/create"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c01-lab-subscription",
+      "subtema": "El empleado con insignia",
+      "pasada": 1,
+      "titular": "Dos comandos dan el rol invoker y crean la [[suscripción push]]",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud run services add-iam-policy-binding pdf-converter \\",
+            "  --member=serviceAccount:pubsub-cloud-run-invoker@\\",
+            "$GOOGLE_CLOUD_PROJECT.iam.gserviceaccount.com \\",
+            "  --role=roles/run.invoker \\",
+            "  --region us-central1"
+          ],
+          "titulo": "Dar el rol invoker",
+          "detalle": "La cuenta ya puede llamar al servicio."
+        },
+        {
+          "comando": [
+            "gcloud pubsub subscriptions create pdf-conv-sub \\",
+            "  --topic new-doc --ack-deadline=600 \\",
+            "  --push-endpoint=$SERVICE_URL \\",
+            "  --push-auth-service-account=\\",
+            "pubsub-cloud-run-invoker@$GOOGLE_CLOUD_PROJECT\\",
+            ".iam.gserviceaccount.com"
+          ],
+          "titulo": "Crear la suscripción push",
+          "detalle": "El empleado entrega con insignia."
+        }
+      ],
+      "notas": "ESCENARIO: das a la cuenta pubsub-cloud-run-invoker permiso para llamar al servicio y creas la suscripción push, el empleado que lleva cada pedido con su insignia. Clic 1: el rol invoker. Clic 2: la suscripción con plazo de 600 segundos y cuenta de servicio de autenticación. Si algo falla, el capítulo 2 explica reintentos y cartas muertas. DICCIONARIO: Versión del curso, una sola línea: el laboratorio crea pdf-conv-sub sin --ack-deadline y crea la identidad de servicio de Pub/Sub con gcloud beta services identity create, un comando marcado BETA cuya versión estable es gcloud workload-identity service-agents generate. Después sube los archivos de prueba con gcloud storage cp gs://spls/gsp644/* gs://$GOOGLE_CLOUD_PROJECT-upload y mira los registros que empiezan con file: en Cloud Logging. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c01-bug-swallowed-error",
+      "subtema": "Un OK que miente",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Este servicio responde [[200]] aunque la conversión falle",
+      "archivo": "index.js",
+      "pista": "Mira qué responde al entrar en catch.",
+      "lineas": [
+        "app.post(\"/\", async (req, res) => {",
+        "  try {",
+        "    const file = decodeBase64Json(req.body.message.data);",
+        "    await downloadFile(file.bucket, file.name);",
+        "    const pdfFileName = await convertFile(file.name);",
+        "    await uploadFile(process.env.PDF_BUCKET, pdfFileName);",
+        "    await deleteFile(file.bucket, file.name);",
+        "  } catch (ex) {",
+        "    console.log(`Error: ${ex}`);",
+        "  }",
+        "  res.set(\"Content-Type\", \"text/plain\");",
+        "  res.send(\"\\n\\nOK\\n\\n\");",
+        "});"
+      ],
+      "error": {
+        "desde": 8,
+        "hasta": 12,
+        "titulo": "El catch no frena",
+        "detalle": "Sigue y responde 200: Pub/Sub cree que salió bien."
+      },
+      "arreglo": {
+        "titulo": "Responder con error",
+        "detalle": "Un 500 dice que no se recibió.",
+        "lineas": [
+          "  } catch (ex) {",
+          "    console.log(`Error: ${ex}`);",
+          "    res.status(500).send(\"Error\");",
+          "    return;",
+          "  }"
+        ]
+      },
+      "notas": "ESCENARIO: el mostrador que siempre dice listo. Si una hoja no se pudo imprimir pero el mostrador responde listo, el empleado no vuelve a intentarlo y la hoja se pierde. Pista: mira qué pasa cuando algo falla. Clic 1: el catch solo escribe el error en el registro y el código sigue hasta responder OK con un 200. Clic 2: en el catch, responde con un 500 y termina. DICCIONARIO: un 200 confirma el mensaje, y cualquier otro código le dice a Pub/Sub que no se recibió y que lo reenvíe. Este es el código del laboratorio. Versión del curso, una sola línea: el laboratorio deja este catch y pide repetir el comando de subida si faltan PDF. Cómo reintenta Pub/Sub, con qué espera y qué pasa tras varios fallos lo enseña el capítulo 2. Documentación: https://docs.cloud.google.com/pubsub/docs/push y https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-injection",
+      "subtema": "Un nombre con trampa",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Antes del clic: ¿qué pasa si el nombre del archivo trae un comando?",
+      "consigna": "Piensa en cómo el servicio arma el comando",
+      "opciones": [
+        {
+          "texto": "El bucket bloquea el nombre antes de avisar",
+          "motivo": "El aviso sale igual: la subida terminó bien."
+        },
+        {
+          "texto": "El shell puede ejecutarlo como una orden",
+          "correcta": true
+        },
+        {
+          "texto": "Solo se pierde ese archivo",
+          "motivo": "El comando escondido podría actuar sobre todo el contenedor."
+        }
+      ],
+      "explicacion": "El shell lee el nombre como parte del comando y puede ejecutarlo.",
+      "notas": "ESCENARIO: haz que respondan antes del clic. Un cliente llama a su archivo con un comando escondido y el empleado, en vez de leerlo como un nombre, lo lee en voz alta como una instrucción. DICCIONARIO: el código del laboratorio arma un texto de shell con el nombre del objeto y lo pasa a exec. El tutorial oficial de paquetes del sistema advierte que, si aceptas entrada del usuario como parámetros de línea de comandos, debes protegerte contra ataques de inyección de comandos. Documentación: https://docs.cloud.google.com/run/docs/tutorials/system-packages"
+    },
+    {
+      "tipo": "antes_despues",
+      "id": "c01-injection",
+      "subtema": "Inyección de comandos",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Un nombre de archivo con trampa puede ejecutar [[comandos ajenos]]",
+      "etiqueta_actual": "Texto de shell (el laboratorio)",
+      "etiqueta_propuesta": "Lista de argumentos (más seguro)",
+      "criterios": [
+        {
+          "criterio": "Cómo se arma el comando",
+          "actual": "Un texto con el nombre pegado",
+          "propuesta": "Programa y argumentos por separado",
+          "delta": "Sin shell",
+          "delta_color": "verde",
+          "icono": "terminal"
+        },
+        {
+          "criterio": "Un nombre como a.docx && rm -rf /",
+          "actual": "El shell lo lee como órdenes",
+          "propuesta": "Llega como un nombre y nada más",
+          "delta": "Sin efecto",
+          "delta_color": "verde",
+          "icono": "bug_report"
+        },
+        {
+          "criterio": "Datos del usuario",
+          "actual": "Se aceptan tal cual",
+          "propuesta": "Se validan contra valores seguros",
+          "delta": "Más control",
+          "delta_color": "azul",
+          "icono": "rule"
+        }
+      ],
+      "hallazgo": "El servicio en Go del capítulo 4 pasa los argumentos sin shell.",
+      "notas": "ESCENARIO: un cliente llama a su archivo con un comando escondido. Si el empleado lee el nombre en voz alta como una instrucción, la ejecuta. Si lo trata como un simple nombre, no pasa nada. Clic 1: arma el comando como programa y argumentos separados, sin pasar por un shell. Clic 2: el mismo nombre malicioso llega como texto inerte. Clic 3: valida lo que viene del usuario. DICCIONARIO: el tutorial oficial dice que hay que protegerse contra la inyección de comandos y propone mapear las entradas a valores admitidos, validarlas contra valores seguros o escaparlas. También aconseja una cuenta de servicio sin permisos en lugar de la cuenta por defecto, tema de la lámina {lamina:05-cloud-run:c02-default-sa-risk}. El código Node del laboratorio ejecuta un texto de shell armado con el nombre del objeto. Versión del curso, una sola línea: el laboratorio no menciona este riesgo. El código en Go del laboratorio 4 pasa los argumentos sin shell. Documentación: https://docs.cloud.google.com/run/docs/tutorials/system-packages"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-lab-checklist",
+      "subtema": "Hazlo tú",
+      "pasada": 1,
+      "titular": "Hazlo tú: los primeros [[cuatro]] puntos de control del laboratorio",
+      "tarjetas": [
+        {
+          "etiqueta": "20 puntos",
+          "titulo": "API simple",
+          "detalle": "Build simple a REST API",
+          "icono": "api",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "20 puntos",
+          "titulo": "Revisión privada",
+          "detalle": "Create a Revision for Cloud Run",
+          "icono": "lock",
+          "color": "green"
+        },
+        {
+          "etiqueta": "10 puntos",
+          "titulo": "Dos buckets",
+          "detalle": "Create two cloud storage buckets",
+          "icono": "folder",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "10 puntos",
+          "titulo": "Tema",
+          "detalle": "Create a Pub/Sub topic for handling notifications from storage bucket",
+          "icono": "hub",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Sigue los comandos del laboratorio allí y vuelve aquí para entender cada paso."
+      },
+      "notas": "ESCENARIO: ahora te toca a ti. Abre el laboratorio Build a Serverless App with Cloud Run that Creates PDF Files, GSP644, en Google Skills. Al final de cada tarea marca el control. Al terminar sube los archivos de prueba, mira cómo desaparecen del bucket -upload y aparecen como PDF en el bucket -processed. DICCIONARIO: los puntos suman 100 y cada nombre es el que califica el laboratorio. El laboratorio usa el caso Pet Theory, una clínica veterinaria, y aquí se cambia por Copistería. Documentación: https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-lab-checklist-2",
+      "subtema": "Hazlo tú",
+      "pasada": 1,
+      "titular": "Hazlo tú: los últimos [[tres]] puntos de control del laboratorio",
+      "tarjetas": [
+        {
+          "etiqueta": "10 puntos",
+          "titulo": "Suscripción",
+          "detalle": "Create a Pub/Sub subscription",
+          "icono": "send",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "15 puntos",
+          "titulo": "Segunda imagen",
+          "detalle": "Create another build for REST API",
+          "icono": "build",
+          "color": "green"
+        },
+        {
+          "etiqueta": "15 puntos",
+          "titulo": "Con LibreOffice",
+          "detalle": "Create a new Revision",
+          "icono": "description",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Sigue los comandos del laboratorio allí y vuelve aquí para entender cada paso."
+      },
+      "notas": "ESCENARIO: segunda mitad de los puntos de control. Al terminar sube los archivos de prueba, mira cómo desaparecen del bucket -upload y aparecen como PDF en el bucket -processed. DICCIONARIO: los puntos suman 100 entre las dos láminas. Documentación: https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    }
+  ]
+}

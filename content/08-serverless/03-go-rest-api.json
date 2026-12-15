@@ -1,0 +1,195 @@
+{
+  "notas_portadilla": "PORTADILLA: Una API REST en Go. ESCENARIO: la Copistería quiere que las oficinas socias consulten totales por cliente sin ver nombres. Un servicio de Cloud Run escrito en Go lee el fichero de clientes en Firestore y responde en JSON. Como Go es nuevo en la guía, empiezas con tres palabras, paquete, función y valor de error, y luego ves el servidor más corto, cómo leer Firestore, los errores que deja el laboratorio y cómo cerrar una API que quedó pública. Haces el laboratorio Developing a REST API with Go and Cloud Run con los comandos de hoy. DICCIONARIO: el laboratorio es GSP761 en Google Skills y usa el caso Pet Theory. Documentación: https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-go-service",
+  "terminos": [],
+  "bloques": [
+    "03-go-rest-api/01-go-and-service.json",
+    "03-go-rest-api/02-customer-file.json",
+    "03-go-rest-api/03-go-errors-security.json",
+    "03-go-rest-api/04-hands-on.json"
+  ],
+  "quiz": [
+    {
+      "id": "m08-c3-q1",
+      "pasada": 1,
+      "titular": "¿Cómo escucha un servidor Go en Cloud Run?",
+      "resumen": "Un servidor Go escucha en el puerto fijo 3000 y el despliegue falla, y el equipo no quiere cambiar ajustes del despliegue.",
+      "claves": [
+        "fixed port 3000",
+        "does not listen on the port",
+        "no change to the deployment settings"
+      ],
+      "pregunta": "A developer deploys a Go web server to Cloud Run. The code listens on the fixed port 3000, and the deployment fails because the container does not listen on the port that Cloud Run sends requests to. The team wants no change to the deployment settings. What should the developer do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Change the code to listen on port 80, the usual port of web servers."
+        },
+        {
+          "letra": "B",
+          "texto": "Build the image on a distroless base so that the port opens by itself."
+        },
+        {
+          "letra": "C",
+          "texto": "Read the PORT environment variable and listen on it, with 8080 as the fallback.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Check the error that ListenAndServe returns and keep the fixed port 3000."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Cloud Run manda las peticiones al puerto que pone en la variable PORT, con 8080 como valor habitual. El código debe leerla y escuchar ahí (C). Un puerto fijo, sea 80 o 3000, falla igual, y la imagen no cambia el puerto.",
+      "descartes": {
+        "A": "Cambiar el puerto fijo al 80 sigue ignorando PORT. Cloud Run no manda el tráfico al 80, así que el contenedor seguiría sin recibir peticiones.",
+        "B": "Una imagen distroless solo reduce el tamaño y quita la shell. No decide en qué puerto escucha el programa, eso lo hace el código.",
+        "D": "Revisar el error de ListenAndServe ayuda a ver el fallo en los registros, pero conservar el puerto 3000 deja el servidor fuera del puerto de Cloud Run."
+      },
+      "referencias": [
+        "c03-pred-port",
+        "c03-hello-run"
+      ],
+      "notas": "ESCENARIO: es la ventanilla que el contenedor le indica a Cloud Run por la variable PORT. Pide que digan primero dónde mira Cloud Run. DICCIONARIO: el contrato de contenedor de Cloud Run dice que el servicio debe escuchar en el puerto de PORT, 8080 por defecto. Documentación: https://docs.cloud.google.com/run/docs/container-contract",
+      "evidencia": "https://docs.cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "id": "m08-c3-q2",
+      "pasada": 1,
+      "titular": "¿Qué identidad usa la API para leer Firestore?",
+      "resumen": "Un servicio Go en Cloud Run lee y escribe clientes en Firestore con el menor privilegio y sin depender de las reglas de seguridad.",
+      "claves": [
+        "least privilege",
+        "does not want to depend on",
+        "Firestore Security Rules"
+      ],
+      "pregunta": "A Go service on Cloud Run reads and writes customer documents in Firestore. The security team wants the least privilege and does not want to depend on Firestore Security Rules. What should the team do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Choose the Open security rules and deploy with the default service account."
+        },
+        {
+          "letra": "B",
+          "texto": "Create a dedicated service account with roles/datastore.user and deploy with it.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Grant the Editor role to the Compute Engine default service account of the project."
+        },
+        {
+          "letra": "D",
+          "texto": "Choose the Restrictive security rules and keep the default service account as it is."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "El código de servidor se salta las reglas y entra con IAM. Una cuenta propia con roles/datastore.user (B) da justo lo que la API necesita y nada más. Las otras opciones dejan el acceso en reglas que el servidor ignora o en una cuenta por defecto demasiado amplia.",
+      "descartes": {
+        "A": "Las reglas Open no gobiernan al código de servidor y la cuenta por defecto puede tener permisos de sobra. No hay menor privilegio ni identidad propia.",
+        "C": "El rol Editor es amplio y rompe el menor privilegio. Darlo a la cuenta por defecto abre muchos recursos, no solo Firestore.",
+        "D": "Restrictive solo afecta a apps web y móviles. El servidor no pasa por las reglas y la cuenta por defecto sigue con permisos amplios."
+      },
+      "referencias": [
+        "c03-rules-vs-iam",
+        "c03-public-by-mistake"
+      ],
+      "notas": "ESCENARIO: es la puerta de servicio del fichero de clientes. Pide que digan primero quién revisa al empleado que entra, las reglas o IAM. DICCIONARIO: las bibliotecas de cliente de servidor omiten las reglas de seguridad y se autentican con credenciales predeterminadas. roles/datastore.user permite leer y escribir entidades. Documentación: https://docs.cloud.google.com/firestore/native/docs/security/get-started y https://docs.cloud.google.com/firestore/native/docs/security/iam",
+      "evidencia": "https://docs.cloud.google.com/firestore/native/docs/security/iam"
+    },
+    {
+      "id": "m08-c3-q3",
+      "pasada": 2,
+      "titular": "¿Cómo respondes JSON válido desde Go?",
+      "resumen": "Una app socia no lee la respuesta de una API Go porque el JSON se arma a mano, y el cambio debe ser mínimo.",
+      "claves": [
+        "fails to parse",
+        "by hand",
+        "smallest code change"
+      ],
+      "pregunta": "A partner application fails to parse the response of a Go API. The handler builds the text {status: running} by hand with fmt.Fprintf. The team wants a valid JSON response with the smallest code change. What should the team do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Raise the memory limit of the Cloud Run service to 2 GiB."
+        },
+        {
+          "letra": "B",
+          "texto": "Set the Content-Type header to application/json and keep the same text."
+        },
+        {
+          "letra": "C",
+          "texto": "Replace gorilla/mux with the route patterns of Go 1.22."
+        },
+        {
+          "letra": "D",
+          "texto": "Encode a map with json.NewEncoder instead of building the text by hand.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El texto del handler no es JSON válido, así que el problema está en cómo se arma. Codificar un mapa con json.NewEncoder (D) produce JSON correcto. Un encabezado no arregla el cuerpo, y más memoria o otra ruta no tocan la respuesta.",
+      "descartes": {
+        "A": "La memoria no cambia el contenido. La respuesta seguiría siendo un texto con comillas faltantes y la app socia seguiría sin poder leerla.",
+        "B": "El encabezado solo avisa que el cuerpo es JSON. Si el texto sigue sin comillas dobles, el analizador de la app socia sigue fallando.",
+        "C": "Las rutas de Go 1.22 solo cambian cómo se enruta la petición. No modifican el texto que escribe el handler en la respuesta."
+      },
+      "referencias": [
+        "c03-bug-json-format"
+      ],
+      "notas": "ESCENARIO: es la tarjeta de pedido escrita a mano. Pide que digan primero qué texto sale de verdad. DICCIONARIO: Go 1.24 hace que go vet avise de un formato de Printf que no es constante. json.NewEncoder escribe valores como JSON. Documentación: https://go.dev/doc/go1.24 y https://pkg.go.dev/encoding/json",
+      "evidencia": "https://pkg.go.dev/encoding/json"
+    },
+    {
+      "id": "m08-c3-q4",
+      "pasada": 2,
+      "titular": "¿Cómo cierras una API que quedó pública?",
+      "resumen": "Una API Go de totales quedó pública con --allow-unauthenticated y solo las cuentas de servicio de dos socios deben poder llamarla.",
+      "claves": [
+        "--allow-unauthenticated",
+        "two insurer partners",
+        "only the partners service accounts"
+      ],
+      "pregunta": "A Go API on Cloud Run returns customer totals to two insurer partners. It was deployed with --allow-unauthenticated, and the security team requires that only the partners service accounts can call it. What should the team do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Remove public access and grant roles/run.invoker to each partner service account.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Check the customer id in the URL with a regular expression before reading Firestore."
+        },
+        {
+          "letra": "C",
+          "texto": "Switch the Firestore security rules to Restrictive for the database of customers."
+        },
+        {
+          "letra": "D",
+          "texto": "Rewrite the routes of the API with the patterns that Go 1.22 added to net/http."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Quien puede llamar a un servicio de Cloud Run lo decide la revisión de invocador. Quitar el acceso público y dar roles/run.invoker a cada cuenta de socio (A) deja pasar solo a quien envía su token de ID. Revisar el id, las reglas de Firestore o las rutas no controlan quién llama.",
+      "descartes": {
+        "B": "Validar el id protege la búsqueda contra entradas raras, pero cualquiera con la URL puede seguir llamando a la API. No identifica a quien llama.",
+        "C": "Las reglas de Firestore no cubren al código de servidor ni a la URL del servicio. La API seguiría pública aunque se cambien.",
+        "D": "Las rutas de Go 1.22 solo cambian cómo se enruta la petición. No agregan ninguna comprobación de identidad a quien llama."
+      },
+      "referencias": [
+        "c03-pred-who-calls",
+        "c03-public-by-mistake"
+      ],
+      "notas": "ESCENARIO: es la puerta del mostrador que quedó abierta. Pide que digan primero quién decide quién entra. DICCIONARIO: por defecto cada petición a Cloud Run debe incluir un token de ID o de acceso firmado por Google, y roles/run.invoker permite invocar servicios. Documentación: https://docs.cloud.google.com/run/docs/authenticating/overview",
+      "evidencia": "https://docs.cloud.google.com/run/docs/authenticating/overview"
+    }
+  ]
+}

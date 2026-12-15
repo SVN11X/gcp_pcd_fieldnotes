@@ -1,0 +1,763 @@
+{
+  "notas_portadilla": "PORTADILLA: Repaso integrador Copistería. ESCENARIO: en este capítulo final no aprendes casi nada nuevo. Sigues un archivo por todas las piezas de la Copistería, repasas cómo elegir protocolo y cómo repartir tráfico, ves los nombres que cambiaron y cierras con un simulacro de seis preguntas. Cada lámina apunta a la lámina de los capítulos 1 a 4 o de otro mazo que enseñó el tema. DICCIONARIO: el simulacro mezcla preguntas del banco con preguntas propias que unen varios capítulos. Documentación: https://docs.cloud.google.com/run/docs",
+  "terminos": [
+    {
+      "termino": "gRPC",
+      "definicion": "Marco de Google para que un servicio llame a otro con mensajes compactos."
+    },
+    {
+      "termino": "SOAP",
+      "definicion": "Estilo antiguo de servicios web que manda sus mensajes en XML."
+    },
+    {
+      "termino": "XML",
+      "definicion": "Formato de texto con etiquetas, más largo que los mensajes compactos de gRPC."
+    },
+    {
+      "termino": "GKE",
+      "definicion": "Google Kubernetes Engine, el servicio de Google que administra clústeres de Kubernetes."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "flujo_eventos",
+      "id": "c06-file-journey",
+      "subtema": "El viaje de un archivo",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Un archivo cruza [[cinco piezas]] de la Copistería y una más si falla",
+      "nodos": [
+        {
+          "id": "up",
+          "titulo": "Para imprimir",
+          "detalle": "Capítulo 1",
+          "icono": "cloud_upload"
+        },
+        {
+          "id": "top",
+          "titulo": "Tablero",
+          "detalle": "Capítulos 1 y 2",
+          "icono": "hub"
+        },
+        {
+          "id": "run",
+          "titulo": "Convertidor",
+          "detalle": "Capítulos 1 y 4",
+          "icono": "rocket_launch"
+        },
+        {
+          "id": "out",
+          "titulo": "Bandeja lista",
+          "detalle": "Capítulo 1",
+          "icono": "cloud_done"
+        },
+        {
+          "id": "dl",
+          "titulo": "Apartados",
+          "detalle": "Capítulos 2 y 4",
+          "icono": "inbox"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "up",
+          "hasta": "top",
+          "evento": "Suena la campana",
+          "detalle": "Publica el pedido."
+        },
+        {
+          "desde": "top",
+          "hasta": "run",
+          "evento": "Push con insignia",
+          "detalle": "Lleva un token."
+        },
+        {
+          "desde": "run",
+          "hasta": "out",
+          "evento": "PDF listo",
+          "detalle": "Convierte y sube."
+        },
+        {
+          "desde": "top",
+          "hasta": "dl",
+          "evento": "Cinco fallos",
+          "detalle": "Se aparta."
+        }
+      ],
+      "notas": "ESCENARIO: sigue una hoja de principio a fin. El cliente la deja en la bandeja para imprimir y suena la campana ({lamina:c01-bell-notification}). El pedido queda en el tablero y un empleado lo lleva al servicio con su insignia sellada ({lamina:c01-push-auth}). El servicio convierte la hoja y deja el PDF en la bandeja lista, otra bandeja para que no suene la campana otra vez ({lamina:c01-event-chain}). Si la hoja falla cinco veces, se aparta en la carpeta para que una persona la mire ({lamina:c02-dead-letter-path} y {lamina:c04-poison-fix}). Un clic por salto. La API en Go del capítulo 3 es otra puerta de la misma Copistería: sirve totales desde Firestore ({lamina:c03-firestore-from-go}). DICCIONARIO: cada salto es un paso que ya viste. Cuatro eventos cubren el camino feliz y el camino del fallo, y el servicio convierte con LibreOffice sin pantalla. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-push y https://docs.cloud.google.com/storage/docs/pubsub-notifications"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c06-trigger-choice",
+      "subtema": "El viaje de un archivo",
+      "pasada": 1,
+      "mas_alla": true,
+      "titular": "Dos preguntas eligen cómo reaccionar a un [[archivo nuevo]] en un bucket",
+      "arbol": {
+        "pregunta": "¿Basta una función ligera y suelta?",
+        "si": {
+          "respuesta": "Cloud Run functions",
+          "detalle": "Una función por evento.",
+          "icono": "functions"
+        },
+        "no": {
+          "pregunta": "¿Quieres el mensaje estándar de Pub/Sub?",
+          "si": {
+            "respuesta": "Notificación y push",
+            "detalle": "Como el laboratorio.",
+            "icono": "notifications"
+          },
+          "no": {
+            "respuesta": "Eventarc",
+            "detalle": "Filtros y CloudEvents.",
+            "icono": "filter_alt"
+          }
+        }
+      },
+      "notas": "ESCENARIO: llega una hoja nueva y hay tres formas de avisar al personal. Si basta una persona suelta con una tarea corta, usa Cloud Run functions ({lamina:03-functions:c01-event-function}). Si quieres el pedido en el tablero de Pub/Sub para repartirlo a un servicio de Cloud Run, usa la campana de Cloud Storage con una suscripción push, que es el camino del laboratorio ({lamina:c01-event-chain}). Si prefieres filtros y eventos en formato CloudEvents sin armar el tema a mano, usa Eventarc ({lamina:02-orchestration:c03-eventarc-filters}). Un clic por pregunta. DICCIONARIO: la página de Cloud Run dice que puedes activar servicios desde Cloud Storage con Eventarc, con el tipo de evento google.cloud.storage.object.v1.finalized, y que el servicio y el bucket deben estar en el mismo proyecto. La página de Cloud Storage manda a Cloud Run functions si solo quieres activar una función ligera e independiente. El laboratorio usa la ruta más manual. Hay otro disparador directo de Pub/Sub para servicios, recomendado cuando ya tienes un tema. Documentación: https://docs.cloud.google.com/run/docs/triggering/storage-triggers y https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c06-rest-vs-grpc",
+      "subtema": "Elegir protocolo",
+      "pasada": 2,
+      "caso": true,
+      "titular": "Entre servicios internos, [[gRPC]] viaja por un tubo y REST por un formulario",
+      "visual": {
+        "comparador": {
+          "conector": "vs",
+          "paneles": [
+            {
+              "etiqueta": "REST",
+              "color": "yellow",
+              "icono": "description",
+              "secuencia": true,
+              "nodos": [
+                {
+                  "icono": "description",
+                  "texto": "Formulario en papel"
+                },
+                {
+                  "icono": "badge",
+                  "texto": "Se entrega en mostrador"
+                },
+                {
+                  "icono": "hourglass_empty",
+                  "texto": "Más texto y más espera"
+                }
+              ],
+              "ejemplo": "Bueno para socios y navegadores."
+            },
+            {
+              "etiqueta": "gRPC",
+              "color": "green",
+              "icono": "bolt",
+              "secuencia": true,
+              "nodos": [
+                {
+                  "icono": "swap_horiz",
+                  "texto": "Tubo entre escritorios"
+                },
+                {
+                  "icono": "speed",
+                  "texto": "Mensajes compactos"
+                },
+                {
+                  "icono": "dynamic_feed",
+                  "texto": "Puede enviar un flujo"
+                }
+              ],
+              "ejemplo": "Bueno entre servicios internos."
+            }
+          ]
+        }
+      },
+      "hallazgo": "gRPC usa protocol buffers y HTTP/2, y Google dice que sus llamadas son hasta siete veces más rápidas que REST.",
+      "notas": "ESCENARIO: dentro de la Copistería, el escritorio de copias habla con el de engrapado cientos de veces por minuto. Con REST se pasan un formulario de papel por el mostrador. Con gRPC usan un tubo neumático solo para el personal: es más rápido y puede enviar un flujo de piezas. Un clic por lado. gRPC lo abrió Google en 2015 como marco de llamadas remotas. DICCIONARIO: gRPC es un marco de llamadas remotas entre servicios. Protocol buffers es su formato compacto de mensajes, y la página de Cloud Run dice que es hasta siete veces más rápido que las llamadas REST. HTTP/2 es la versión del protocolo web que gRPC necesita para funcionar. Cloud Run sirve gRPC en comunicación sencilla y de alto rendimiento entre microservicios internos y acepta todos los tipos de gRPC, con flujo o sin él. Ya viste dónde encaja en {lamina:04-containers:c02-cr-grpc}. Documentación: https://docs.cloud.google.com/run/docs/triggering/grpc y https://developers.googleblog.com/en/introducing-grpc-a-new-open-source-http2-rpc-framework/"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c06-http2-rules",
+      "subtema": "Elegir protocolo",
+      "pasada": 2,
+      "titular": "Para gRPC con flujo, activa [[HTTP/2]] en el servicio de Cloud Run",
+      "tarjetas": [
+        {
+          "etiqueta": "Bandera",
+          "titulo": "--use-http2",
+          "detalle": "Se pone al desplegar o actualizar.",
+          "icono": "flag",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Regla",
+          "titulo": "Solo gRPC pasa",
+          "detalle": "El resto de HTTP/2 baja a HTTP/1.",
+          "icono": "compare_arrows",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Flujo",
+          "titulo": "Streaming",
+          "detalle": "Envía muchos datos sin cortar la llamada.",
+          "icono": "dynamic_feed",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "gRPC con flujo pide HTTP/2 en el servicio."
+      },
+      "notas": "ESCENARIO: el tubo entre escritorios necesita su propio sistema de conexión. Clic 1: avisas al servicio con la bandera al desplegarlo. Clic 2: solo el tubo gRPC conserva su conexión rápida, y el resto de llamadas se baja a la versión anterior. Clic 3: con flujo, el escritorio envía un archivo grande en trozos sin cortar. DICCIONARIO: la documentación dice que configures el servicio para usar HTTP/2 si usas gRPC con flujo, y que Google lo recomienda para todo gRPC. Cloud Run baja las peticiones de HTTP/2 a HTTP/1 salvo el tráfico gRPC nativo, que necesita HTTP/2. Tu servicio debe aceptar h2c, que es HTTP/2 sin cifrado propio entre Cloud Run y el contenedor. El comando es gcloud run services update SERVICE --use-http2 o gcloud run deploy con la misma bandera. El servidor escucha en PORT, como en {lamina:c03-hello-run}. Documentación: https://docs.cloud.google.com/run/docs/configuring/http2 y https://docs.cloud.google.com/run/docs/triggering/grpc"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c06-protocol-distractors",
+      "subtema": "Elegir protocolo",
+      "pasada": 2,
+      "titular": "Tres caminos más no bajan la latencia entre servicios internos",
+      "tarjetas": [
+        {
+          "etiqueta": "REST",
+          "titulo": "REST más Apigee",
+          "detalle": "Apigee gestiona APIs y limita llamadas, no cambia el protocolo.",
+          "icono": "api",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Pesado",
+          "titulo": "SOAP con XML",
+          "detalle": "Su XML es más texto y más lento que protocol buffers.",
+          "icono": "code",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Base de datos",
+          "titulo": "Paginación e índices",
+          "detalle": "Aceleran consultas, no la charla entre servicios.",
+          "icono": "database",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Para menos latencia cambia el protocolo a gRPC, no lo que hay alrededor."
+      },
+      "notas": "ESCENARIO: tres arreglos que parecen razonables en el mostrador, y ninguno acorta el tubo. Poner un portero que limita cuántos formularios entran no los hace más rápidos. Un formulario en XML es más texto que llevar. Ordenar mejor el archivador acelera la búsqueda, no la charla entre escritorios. Un clic por tarjeta. Esta lámina prepara la primera pregunta del simulacro. DICCIONARIO: Apigee es la plataforma de gestión de APIs de Google Cloud, y limitar llamadas por cliente es una de sus funciones. SOAP es un estilo antiguo de servicios que manda mensajes en XML, un formato de texto con etiquetas. La paginación parte una respuesta larga en trozos y un índice acelera búsquedas en la base. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee y https://docs.cloud.google.com/run/docs/triggering/grpc"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c06-pred-header",
+      "subtema": "Repartir tráfico",
+      "pasada": 2,
+      "titular": "Antes del clic: ¿qué reparte la lista nueva solo a quienes usan iPhone?",
+      "consigna": "Piensa en qué mira cada reparto",
+      "opciones": [
+        {
+          "texto": "Un porcentaje de Cloud Run",
+          "motivo": "Reparte por porcentaje, no mira el aparato."
+        },
+        {
+          "texto": "La ruta por cabecera de una malla",
+          "correcta": true
+        },
+        {
+          "texto": "Una etiqueta de revisión",
+          "motivo": "Da una URL propia, no elige por aparato."
+        }
+      ],
+      "explicacion": "Solo la malla puede mirar la cabecera de la petición y elegir por ella.",
+      "notas": "ESCENARIO: es probar la lista nueva en un solo mostrador, pero eligiendo a los clientes por el aparato con que llegan. El porcentaje de Cloud Run reparte por suerte, como tirar una moneda ({lamina:05-cloud-run:c03-traffic-split}). La etiqueta da una puerta aparte con su propia dirección y no decide quién entra. La ruta de la malla lee la cabecera de la petición, como en {lamina:07-kubernetes:c05-route-matches}. DICCIONARIO: el aparato del cliente viaja en la cabecera user-agent. Una HTTPRoute de Gateway API o una ruta de Cloud Service Mesh pueden comparar cabeceras. Documentación: https://docs.cloud.google.com/service-mesh/docs/service-routing/advanced-traffic-management"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c06-header-vs-percent",
+      "subtema": "Repartir tráfico",
+      "pasada": 2,
+      "caso": true,
+      "titular": "Cloud Run reparte por [[porcentaje]] o etiqueta y la malla por cabecera",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "Cloud Run",
+              "color": "blue",
+              "icono": "call_split",
+              "secuencia": true,
+              "nodos": [
+                {
+                  "icono": "rocket_launch",
+                  "texto": "Despliega sin tráfico"
+                },
+                {
+                  "icono": "call_split",
+                  "texto": "Reparte 90 y 10"
+                },
+                {
+                  "icono": "settings_backup_restore",
+                  "texto": "Vuelve con 100 a la vieja"
+                }
+              ],
+              "ejemplo": "Porcentaje o etiqueta con su URL."
+            },
+            {
+              "etiqueta": "Malla de servicios",
+              "color": "green",
+              "icono": "alt_route",
+              "secuencia": true,
+              "nodos": [
+                {
+                  "icono": "mail",
+                  "texto": "Lee la cabecera"
+                },
+                {
+                  "icono": "alt_route",
+                  "texto": "Elige la ruta"
+                },
+                {
+                  "icono": "settings_backup_restore",
+                  "texto": "Cambia los pesos"
+                }
+              ],
+              "ejemplo": "Cloud Service Mesh en GKE."
+            }
+          ]
+        }
+      },
+      "hallazgo": "Para elegir usuarios por su sistema operativo hace falta una cabecera, y Cloud Run no la mira.",
+      "notas": "ESCENARIO: probar la lista nueva en un mostrador. En Cloud Run despliegas la revisión sin tráfico, le das un 10 por ciento o una etiqueta con su dirección, y para volver pones 100 en la vieja ({lamina:05-cloud-run:c03-traffic-split}, {lamina:05-cloud-run:c03-bug-deploy-immediate} y {lamina:05-cloud-run:c04-final-predict}). En la malla, una ruta lee la cabecera y manda esa petición a la versión nueva, y volver es cambiar los pesos ({lamina:07-kubernetes:c05-route-matches}). Un clic por lado. DICCIONARIO: la página de Cloud Run pide que los porcentajes sumen 100 y no tiene una regla por cabecera ni por sistema operativo. Una ruta de la malla compara el nombre de una cabecera con una expresión regular o mira si existe, y también reparte por pesos. Documentación: https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration y https://docs.cloud.google.com/service-mesh/docs/service-routing/advanced-traffic-management"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c06-split-options",
+      "subtema": "Repartir tráfico",
+      "pasada": 2,
+      "titular": "Cuatro formas de repartir una versión nueva y qué mira cada una",
+      "tarjetas": [
+        {
+          "etiqueta": "Cloud Run",
+          "titulo": "Porcentaje o tag",
+          "detalle": "Suma 100 o usa la URL de una etiqueta.",
+          "icono": "call_split",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "GKE y malla",
+          "titulo": "Cabecera",
+          "detalle": "Elige por user-agent o por otra cabecera.",
+          "icono": "alt_route",
+          "color": "green"
+        },
+        {
+          "etiqueta": "App Engine",
+          "titulo": "IP o cookie",
+          "detalle": "Mira la IP o una cookie, no el sistema.",
+          "icono": "public",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Pesos",
+          "titulo": "Solo pesos",
+          "detalle": "Pesos fijos no eligen usuarios.",
+          "icono": "balance",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Elegir por sistema operativo pide cabecera, y solo la malla la lee."
+      },
+      "notas": "ESCENARIO: cuatro mostradores con reglas distintas para probar la lista nueva. Un clic por tarjeta. Cloud Run reparte como una moneda o abre una puerta con etiqueta. La malla lee un dato de la petición. App Engine mira la dirección o la cookie, y los pesos fijos solo mandan una parte al azar. Esta lámina prepara la segunda pregunta del simulacro. DICCIONARIO: App Engine divide el tráfico por la dirección IP del remitente o por una cookie HTTP. Una cookie es un dato pequeño que el navegador guarda y devuelve. Cloud Service Mesh reparte por pesos y también compara cabeceras. Anthos Service Mesh y Traffic Director hoy son Cloud Service Mesh ({lamina:07-kubernetes:c05-csm-names}). Documentación: https://docs.cloud.google.com/appengine/docs/standard/splitting-traffic y https://docs.cloud.google.com/service-mesh/docs/overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c06-hybrid-run",
+      "subtema": "Híbrido",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "[[Knative serving]] corre en tus clústeres y Cloud Run gestionado corre en Google",
+      "tarjetas": [
+        {
+          "etiqueta": "En tu clúster",
+          "titulo": "Knative serving",
+          "detalle": "En GKE Enterprise, dentro o fuera de Google Cloud.",
+          "icono": "dns",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "En Google",
+          "titulo": "Cloud Run gestionado",
+          "detalle": "Sigue la API de Knative y no pide clúster.",
+          "icono": "cloud",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Mudanza",
+          "titulo": "Guía de migración",
+          "detalle": "Hay guía para pasar de Knative a Cloud Run.",
+          "icono": "drive_file_move",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un mismo servicio corre en tu clúster o en Cloud Run."
+      },
+      "notas": "ESCENARIO: la Copistería puede montar su cubículo con fotocopiadora en un local propio o en un local de Google, con la misma forma de trabajar. Clic 1: en un clúster que tú administras. Clic 2: en el servicio gestionado, sin clúster. Clic 3: una guía para cambiar de uno a otro. Recuerda que Knative da portabilidad ({lamina:04-containers:c02-cr-global-lb}). DICCIONARIO: Cloud Run for Anthos se renombró Knative serving. Hoy la documentación dice que Knative serving es compatible con GKE Enterprise mediante flotas y Cloud Service Mesh dentro del clúster, en clústeres en Google Cloud o fuera de él. Cloud Run gestionado implementa la especificación de la API de Knative Serving. GKE Enterprise es el nombre actual de Anthos. Documentación: https://docs.cloud.google.com/kubernetes-engine/enterprise/knative-serving/docs/install y https://docs.cloud.google.com/kubernetes-engine/enterprise/knative-serving/docs/migrate/cloud-run"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c06-names-review",
+      "subtema": "Nombres que cambiaron",
+      "pasada": 2,
+      "titular": "Cuatro nombres viejos que el examen aún usa y su [[nombre de hoy]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Antes",
+          "titulo": "Cloud Run for Anthos",
+          "detalle": "Hoy es Knative serving en GKE Enterprise.",
+          "icono": "history",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Antes",
+          "titulo": "Anthos Service Mesh",
+          "detalle": "Hoy es Cloud Service Mesh, igual que Traffic Director.",
+          "icono": "history",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Antes",
+          "titulo": "Cloud Functions",
+          "detalle": "Hoy es Cloud Run functions.",
+          "icono": "history",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Antes",
+          "titulo": "Container Registry",
+          "detalle": "Su ruta gcr.io (legado) la sirve Artifact Registry.",
+          "icono": "history",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Si una opción usa un nombre viejo, busca el producto de hoy y juzga lo que hace."
+      },
+      "notas": "ESCENARIO: son los carteles viejos de la Copistería. El local sigue igual, pero la rotulación cambió. Un clic por tarjeta. DICCIONARIO: la documentación de la malla dice que Anthos Service Mesh y Traffic Director ahora son Cloud Service Mesh ({lamina:07-kubernetes:c05-csm-names}). Cloud Functions es hoy Cloud Run functions ({lamina:03-functions:c01-gcf-origin}). Container Registry ya no existe y Artifact Registry sirve las rutas gcr.io ({lamina:04-containers:c01-artifact-registry}). Cloud Run for Anthos es Knative serving ({lamina:c06-hybrid-run}). Documentación: https://docs.cloud.google.com/service-mesh/docs/overview y https://docs.cloud.google.com/artifact-registry/docs/transition/gcr-repositories"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c06-decision-cheatsheet",
+      "subtema": "Entrega fiable",
+      "pasada": 1,
+      "titular": "Cuatro frases fijan la [[entrega fiable]] de Pub/Sub",
+      "preguntas": [
+        {
+          "pregunta": "¿Cuánto espera Pub/Sub un recibido por defecto?",
+          "respuesta": "10 segundos, hasta 600.",
+          "icono": "timer",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Qué hace la espera creciente entre reintentos?",
+          "respuesta": "Deja respirar al servicio roto.",
+          "icono": "trending_up",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Dónde termina un mensaje que falla siempre?",
+          "respuesta": "En el dead-letter topic.",
+          "icono": "inbox",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué protege contra un duplicado con push?",
+          "respuesta": "Un handler idempotente.",
+          "icono": "fingerprint",
+          "color": "red"
+        }
+      ],
+      "notas": "ESCENARIO: pide que respondan en voz alta antes de cada clic. Son cuatro ideas de los capítulos 1 y 2 que las preguntas vuelven a mezclar: el plazo del recibido ({lamina:c01-ack-deadline}), la espera creciente ({lamina:c02-retry-policy}), la carta muerta ({lamina:c02-dead-letter-path}) y el duplicado con push ({lamina:c02-no-exactly-once-push}). DICCIONARIO: el plazo por defecto es de 10 segundos y el máximo de 600. Con push no existe la entrega exactly-once, así que el servicio debe ser idempotente, como en {lamina:c02-idempotent-code}. Documentación: https://docs.cloud.google.com/pubsub/docs/push y https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "tipo": "repaso",
+      "id": "c06-spaced-review",
+      "subtema": "Repaso espaciado",
+      "pasada": 1,
+      "titular": "Cuatro preguntas rápidas de los capítulos [[1 a 4]] antes del simulacro",
+      "preguntas": [
+        {
+          "pregunta": "¿Dónde vive /tmp en Cloud Run?",
+          "respuesta": "En memoria: un archivo grande la llena.",
+          "icono": "memory",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Qué rol abre un servicio privado?",
+          "respuesta": "roles/run.invoker con token de ID.",
+          "icono": "key",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Cómo entra el código a Firestore?",
+          "respuesta": "Con IAM, no con reglas.",
+          "icono": "database",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué pones si el código no es paralelo?",
+          "respuesta": "Concurrencia 1.",
+          "icono": "speed",
+          "color": "red"
+        }
+      ],
+      "notas": "ESCENARIO: es el repaso del día siguiente, con las respuestas antes del clic. Cuatro ideas de los capítulos 1 a 4 que el simulacro combina: la carpeta temporal en memoria ({lamina:c01-tmp-memory}), el rol de invocador ({lamina:c03-public-by-mistake}), la entrada a Firestore ({lamina:c03-rules-vs-iam}) y la concurrencia de un convertidor pesado ({lamina:c04-memory-concurrency}). DICCIONARIO: /tmp está en memoria y cuenta para el límite del servicio. roles/run.invoker deja llamar a un servicio de Cloud Run, y quien llama manda un token de ID. El código de servidor entra a Firestore con IAM. La documentación dice que, si tu código no procesa peticiones en paralelo, pongas la concurrencia en 1. Documentación: https://docs.cloud.google.com/run/docs/about-concurrency y https://docs.cloud.google.com/run/docs/authenticating/overview"
+    }
+  ],
+  "quiz": [
+    {
+      "numero": 331,
+      "pasada": 2,
+      "titular": "¿Qué protocolo da la menor latencia entre microservicios en Cloud Run?",
+      "resumen": "Diseñas microservicios en Cloud Run que se comunican con alto rendimiento y quieres el protocolo más eficaz y de menor latencia.",
+      "claves": [
+        "high-throughput communication",
+        "internal microservices",
+        "lowest latency communication protocol"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "gRPC va sobre HTTP/2 con protocol buffers, que son hasta siete veces más rápidos que REST. Con HTTP/2 activo en el servicio, el flujo ayuda cuando se envían muchos datos (A). Es la opción pensada para comunicación interna de alto rendimiento.",
+      "descartes": {
+        "B": "REST con Apigee limita tasas y gestiona la API, pero no cambia el protocolo ni baja la latencia entre servicios.",
+        "C": "SOAP con XML manda más texto que protocol buffers, así que es más pesado y lento para llamadas internas.",
+        "D": "Paginación e índices aceleran consultas a la base, pero no cambian el protocolo de comunicación entre los servicios."
+      },
+      "referencias": [
+        "c06-rest-vs-grpc",
+        "c06-http2-rules",
+        "c06-protocol-distractors"
+      ],
+      "notas": "ESCENARIO: es el tubo neumático contra el formulario de papel. Pide que descarten primero lo que no cambia el protocolo: el portero con límites, el índice del archivador y el XML pesado. DICCIONARIO: gRPC con HTTP/2 y protocol buffers es la forma recomendada de comunicación sencilla y de alto rendimiento entre microservicios internos de Cloud Run. Documentación: https://docs.cloud.google.com/run/docs/triggering/grpc",
+      "evidencia": "https://docs.cloud.google.com/run/docs/triggering/grpc"
+    },
+    {
+      "numero": 225,
+      "pasada": 2,
+      "titular": "¿Cómo pruebas una versión nueva por sistema operativo y vuelves atrás rápido?",
+      "resumen": "Quieres probar la nueva versión con usuarios de producción, elegidos por su sistema operativo, y volver atrás pronto si hay errores.",
+      "claves": [
+        "based on their operating system",
+        "control which users are forwarded",
+        "roll back the newly deployed version"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Elegir por sistema operativo exige mirar una cabecera como user-agent. Una malla de servicios, hoy Cloud Service Mesh (antes Anthos Service Mesh), compara cabeceras y reparte por pesos en GKE, y volver atrás es cambiar los pesos (B).",
+      "descartes": {
+        "A": "Cloud Run reparte por porcentaje o por etiqueta de revisión, no por el sistema operativo del usuario.",
+        "C": "App Engine divide por dirección IP o cookie, y ninguna de las dos dice el sistema operativo.",
+        "D": "Traffic Director, hoy Cloud Service Mesh, podría mirar cabeceras, pero esta opción reparte por pesos predefinidos y eso no elige a los usuarios por sistema."
+      },
+      "referencias": [
+        "c06-header-vs-percent",
+        "c06-split-options",
+        "c06-names-review"
+      ],
+      "notas": "ESCENARIO: es probar la lista nueva solo con quienes llegan con cierto aparato. Pide que busquen primero la palabra que decide: sistema operativo, que viaja en una cabecera. DICCIONARIO: Anthos Service Mesh y Traffic Director hoy son Cloud Service Mesh. La opción D es débil por decir pesos predefinidos, no porque el producto no lea cabeceras. Documentación: https://docs.cloud.google.com/service-mesh/docs/service-routing/advanced-traffic-management y https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration",
+      "evidencia": "https://docs.cloud.google.com/service-mesh/docs/service-routing/advanced-traffic-management"
+    },
+    {
+      "id": "m08-c6-q1",
+      "pasada": 2,
+      "titular": "¿Cómo evitas que un convertidor pesado se quede sin memoria?",
+      "resumen": "Un servicio de Cloud Run convierte DOCX de cientos de megabytes en /tmp y sus instancias caen por falta de memoria bajo carga.",
+      "claves": [
+        "several hundred megabytes",
+        "/tmp",
+        "cannot process requests in parallel"
+      ],
+      "pregunta": "A Cloud Run service converts DOCX files of several hundred megabytes to PDF with LibreOffice. It writes each file to /tmp. Under load, instances crash with out-of-memory errors. The code cannot process requests in parallel. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Mount a persistent disk to /tmp so large files do not use the instance memory."
+        },
+        {
+          "letra": "B",
+          "texto": "Raise the maximum number of instances and keep the default memory and concurrency."
+        },
+        {
+          "letra": "C",
+          "texto": "Raise the memory limit of the service and set the concurrency to 1.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Raise the acknowledgment deadline of the push subscription to 600 seconds."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Cloud Run guarda /tmp en memoria, así que cada archivo grande consume la memoria de la instancia. Subir la memoria da espacio y la concurrencia 1 evita que varias conversiones compartan esa memoria (C).",
+      "descartes": {
+        "A": "Cloud Run no monta un disco persistente en /tmp: la carpeta es memoria y se pierde al apagar la instancia.",
+        "B": "Más instancias reparten la carga, pero con la memoria y la concurrencia por defecto cada instancia sigue llena y se cae.",
+        "D": "El plazo de confirmación solo cambia cuánto espera Pub/Sub un recibido. No cambia la memoria de la instancia."
+      },
+      "referencias": [
+        "c01-tmp-memory",
+        "c04-memory-concurrency"
+      ],
+      "notas": "ESCENARIO: es el escritorio de trabajo que se llena. Cada hoja grande ocupa el escritorio, y dos hojas a la vez no caben. Pide que sumen los dos remedios: escritorio más grande y una hoja a la vez. Une los capítulos 1 y 4. DICCIONARIO: la documentación dice que, si tu código no procesa peticiones en paralelo, pongas la concurrencia en 1. Documentación: https://docs.cloud.google.com/run/docs/about-concurrency",
+      "evidencia": "https://docs.cloud.google.com/run/docs/about-concurrency"
+    },
+    {
+      "id": "m08-c6-q2",
+      "pasada": 2,
+      "titular": "¿Cómo cortas el ciclo de un archivo dañado sin perder el pedido?",
+      "resumen": "Un DOCX dañado hace que el convertidor responda 500 siempre y Pub/Sub lo reenvía sin parar, mientras los demás pedidos se atrasan.",
+      "claves": [
+        "always returns HTTP 500",
+        "again and again",
+        "without losing the order"
+      ],
+      "pregunta": "A Cloud Run converter always returns HTTP 500 for one damaged DOCX file. Its push subscription uses default settings, so Pub/Sub sends the same message again and again and slows the other orders. You want to stop the loop without losing the order. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Make the converter return HTTP 200 when the conversion fails so Pub/Sub stops sending it."
+        },
+        {
+          "letra": "B",
+          "texto": "Switch the push subscription to exactly-once delivery so the message arrives only once."
+        },
+        {
+          "letra": "C",
+          "texto": "Raise the acknowledgment deadline of the subscription to 600 seconds for the damaged file."
+        },
+        {
+          "letra": "D",
+          "texto": "Add a dead-letter topic to the subscription, grant Pub/Sub its roles and read that topic later.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Tras los intentos máximos, el dead-letter topic aparta el mensaje y los demás pedidos siguen. Con los roles dados a Pub/Sub y una suscripción para leerlo, una persona revisa el archivo después sin perder el pedido (D).",
+      "descartes": {
+        "A": "Un 200 confirma el mensaje y el archivo se pierde en silencio, sin que nadie sepa que falló.",
+        "B": "Exactly-once delivery solo existe en suscripciones pull. Con push, la suscripción no lo admite.",
+        "C": "Un plazo mayor solo espera más un recibido. El servicio sigue respondiendo 500 y el mensaje vuelve igual."
+      },
+      "referencias": [
+        "c04-poison-fix",
+        "c02-dead-letter-path",
+        "c02-no-exactly-once-push"
+      ],
+      "notas": "ESCENARIO: es la hoja que nunca sale de la fotocopiadora. Se aparta tras cinco intentos para que el resto avance. Pide que descarten la tentación del 200, que esconde el fallo. Une los capítulos 2 y 4. DICCIONARIO: el dead-letter topic se configura en la suscripción, con un máximo de intentos de 5 a 100, y requiere roles para el agente de Pub/Sub. Un topic sin suscripciones pierde lo que recibe. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics",
+      "evidencia": "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "id": "m08-c6-q3",
+      "pasada": 2,
+      "titular": "¿Cómo dejas que solo un servicio socio llame a tu API?",
+      "resumen": "Una API en Go sobre Cloud Run devuelve totales desde Firestore. Hoy es pública y solo un servicio socio debe poder llamarla.",
+      "claves": [
+        "Go API on Cloud Run",
+        "currently public",
+        "Only one partner service"
+      ],
+      "pregunta": "A Go API on Cloud Run returns customer totals from Firestore. It is currently public. Only one partner service must be able to call it, and the API code must keep reading Firestore with its own identity. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Remove public access, grant roles/run.invoker to the partner service account and have it send an ID token.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Keep public access and add a Firestore security rule that blocks every caller except the partner."
+        },
+        {
+          "letra": "C",
+          "texto": "Grant roles/datastore.user to the partner service account so that it reads Firestore directly."
+        },
+        {
+          "letra": "D",
+          "texto": "Keep public access and ask the partner to send its project number in an HTTP header."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Un servicio privado solo abre a quien manda un token de ID de una cuenta con roles/run.invoker. Quitar lo público y dar ese rol a la cuenta del socio limita quién llama, y la API sigue entrando a Firestore con su propia cuenta (A).",
+      "descartes": {
+        "B": "El código de servidor entra a Firestore con IAM, y las reglas de seguridad no se aplican a esas llamadas. Además, el servicio seguiría público.",
+        "C": "roles/datastore.user le da al socio acceso directo a las fichas, así vería datos personales en lugar de solo totales.",
+        "D": "Un número en una cabecera lo puede escribir cualquiera, así que no identifica al que llama ni cierra el servicio."
+      },
+      "referencias": [
+        "c03-public-by-mistake",
+        "c03-rules-vs-iam",
+        "c01-lock-service"
+      ],
+      "notas": "ESCENARIO: es la llave de la trastienda. El socio muestra su insignia y la puerta comprueba quién es, mientras el empleado de dentro sigue usando su propia llave del archivador. Une los capítulos 1 y 3. DICCIONARIO: por defecto, cada petición a Cloud Run debe llevar un token de ID o de acceso que identifique a quien llama. roles/run.invoker deja invocar un servicio. Documentación: https://docs.cloud.google.com/run/docs/authenticating/overview",
+      "evidencia": "https://docs.cloud.google.com/run/docs/authenticating/overview"
+    },
+    {
+      "id": "m08-c6-q4",
+      "pasada": 2,
+      "titular": "¿Por qué se convierte varias veces el mismo archivo lento?",
+      "resumen": "Un servicio tarda cuatro minutos en convertir un archivo y Pub/Sub lo entrega varias veces, aunque la conversión termina bien.",
+      "claves": [
+        "about four minutes",
+        "converted several times",
+        "default settings"
+      ],
+      "pregunta": "A Cloud Run service takes about four minutes to convert one file and returns HTTP 200 at the end. The push subscription uses default settings, and the same file is converted several times. What is the smallest change that stops the repeated deliveries?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Raise the request timeout of the Cloud Run service to 3600 seconds."
+        },
+        {
+          "letra": "B",
+          "texto": "Switch the push subscription to exactly-once delivery with its flag."
+        },
+        {
+          "letra": "C",
+          "texto": "Set the acknowledgment deadline of the subscription to 600 seconds.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Raise the maximum number of instances of the service to 100."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El plazo de confirmación por defecto es de 10 segundos. Si la conversión tarda cuatro minutos, Pub/Sub reenvía el pedido antes de recibir el 200. Subir ese plazo a 600 segundos lo evita (C).",
+      "descartes": {
+        "A": "El timeout de petición de Cloud Run es otro reloj, de 300 segundos por defecto. Los cuatro minutos ya caben y Pub/Sub reenvía a los 10 segundos.",
+        "B": "Exactly-once delivery no existe en suscripciones push, así que esa bandera no sirve para este servicio.",
+        "D": "Más instancias atienden más mensajes a la vez, pero Pub/Sub seguiría reenviando cada pedido cada 10 segundos."
+      },
+      "referencias": [
+        "c01-ack-deadline",
+        "c01-pred-ack-deadline",
+        "c02-no-exactly-once-push"
+      ],
+      "notas": "ESCENARIO: el empleado espera 10 segundos un recibido, y si el escritorio sigue ocupado, regresa con el mismo pedido. Pide que distingan los dos relojes. Une los capítulos 1 y 2. DICCIONARIO: Cloud Run dice que las suscripciones push tienen un plazo por defecto de 10 segundos y un máximo de 10 minutos. El timeout de petición de Cloud Run es de 300 segundos por defecto. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers y https://docs.cloud.google.com/pubsub/docs/subscription-properties",
+      "evidencia": "https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers"
+    }
+  ]
+}

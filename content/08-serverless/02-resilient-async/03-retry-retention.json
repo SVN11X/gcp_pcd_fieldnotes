@@ -1,0 +1,203 @@
+{
+  "titulo": "Reintentos y retención",
+  "icono": "replay",
+  "pasada": 2,
+  "meta": "elegir cuánto espera Pub/Sub y cuánto guarda un mensaje",
+  "notas": "BLOQUE 3: lo que el laboratorio deja en sus valores por defecto. Verás la retry policy, el push backoff y la retención.",
+  "terminos": [
+    {
+      "termino": "retry policy",
+      "definicion": "Regla de la suscripción que decide cuánto espera Pub/Sub antes de reenviar un mensaje."
+    },
+    {
+      "termino": "exponential backoff",
+      "definicion": "Espera que crece entre intentos, entre un mínimo y un máximo."
+    },
+    {
+      "termino": "push backoff",
+      "definicion": "Freno automático de una suscripción push cuando recibe demasiados rechazos."
+    },
+    {
+      "termino": "message retention",
+      "definicion": "Tiempo que Pub/Sub guarda un mensaje que nadie confirmó."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-retry-policy",
+      "subtema": "Retry policy",
+      "mas_alla": true,
+      "titular": "La [[retry policy]] por defecto reintenta ya, la alternativa espera cada vez más",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "Reintentar de inmediato",
+              "icono": "replay",
+              "color": "yellow",
+              "secuencia": true,
+              "nodos": [
+                {
+                  "icono": "error",
+                  "texto": "El servicio falla"
+                },
+                {
+                  "icono": "replay",
+                  "texto": "Pub/Sub reenvía sin pausa"
+                },
+                {
+                  "icono": "bolt",
+                  "texto": "Un servicio roto recibe golpes seguidos"
+                }
+              ],
+              "ejemplo": "Es el valor por defecto"
+            },
+            {
+              "etiqueta": "Exponential backoff",
+              "icono": "timer",
+              "color": "green",
+              "secuencia": true,
+              "nodos": [
+                {
+                  "icono": "error",
+                  "texto": "El servicio falla"
+                },
+                {
+                  "icono": "hourglass_empty",
+                  "texto": "Espera 10 s como mínimo por defecto"
+                },
+                {
+                  "icono": "trending_up",
+                  "texto": "La espera crece hasta 600 s"
+                }
+              ],
+              "ejemplo": "--min-retry-delay y --max-retry-delay"
+            }
+          ]
+        }
+      },
+      "hallazgo": "con espera creciente el servicio roto respira entre intentos, y 600 s es el máximo permitido.",
+      "notas": "ESCENARIO: es llamar a la puerta de golpe cada vez o esperar un poco más entre cada llamada. Un clic por paso. DICCIONARIO: por defecto la suscripción usa Retry immediately. La alternativa es Retry after exponential backoff delay, con retraso mínimo de 10 segundos por defecto y máximo de 600 segundos, el más largo permitido. Banderas --min-retry-delay y --max-retry-delay. Esta lámina no dice nada sobre los reintentos de Eventarc, que se configuran distinto. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties y https://docs.cloud.google.com/sdk/gcloud/reference/pubsub/subscriptions/create"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-push-backoff",
+      "subtema": "Push backoff",
+      "mas_alla": true,
+      "titular": "El [[push backoff]] frena a toda la suscripción y no se puede apagar",
+      "tarjetas": [
+        {
+          "etiqueta": "Solo",
+          "titulo": "Puede activarse solo",
+          "detalle": "Aparece si el servicio manda demasiados rechazos.",
+          "color_hex": "#4285F4",
+          "icono": "autorenew"
+        },
+        {
+          "etiqueta": "Espera",
+          "titulo": "De 100 ms a 60 s",
+          "detalle": "Pub/Sub espacia las entregas dentro de ese rango.",
+          "color_hex": "#34A853",
+          "icono": "schedule"
+        },
+        {
+          "etiqueta": "Alcance",
+          "titulo": "Toda la suscripción",
+          "detalle": "Frena todos los mensajes, no solo el que falló.",
+          "color_hex": "#FBBC04",
+          "icono": "low_priority"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "No los confundas",
+        "texto": "La retry policy se configura. El push backoff no."
+      },
+      "notas": "ESCENARIO: si el mismo empleado devuelve muchas hojas seguidas, el tablero deja de traerle hojas a cada rato a todo el escritorio. DICCIONARIO: If a push subscriber sends too many negative acknowledgments, Pub/Sub might start delivering messages using a push backoff, entre 100 milisegundos y 60 segundos. Push backoff can not be turned on or off. Documentación: https://docs.cloud.google.com/pubsub/docs/push"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-retention",
+      "subtema": "Cuánto guarda",
+      "mas_alla": true,
+      "titular": "Nueve días sin arreglar el correo. ¿Qué pasa con el pedido del día 1?",
+      "consigna": "Recuerda cuánto guarda Pub/Sub un mensaje",
+      "opciones": [
+        {
+          "texto": "Pub/Sub puede descartarlo tras 7 días",
+          "correcta": true
+        },
+        {
+          "texto": "Se reintenta sin fin hasta que se arregle",
+          "motivo": "La retención por defecto lo limita a 7 días."
+        },
+        {
+          "texto": "Pasa solo a una carta muerta",
+          "motivo": "Sin dead-letter topic configurado nada lo aparta."
+        }
+      ],
+      "explicacion": "Con 7 días de retención por defecto, el mensaje puede desaparecer.",
+      "notas": "ESCENARIO: la hoja cuelga del tablero una semana y luego se retira, la hayan atendido o no. Pide que respondan antes del clic. DICCIONARIO: la retención por defecto es 7 días. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-retention",
+      "subtema": "Retención",
+      "mas_alla": true,
+      "titular": "La [[message retention]] limita cuánto insiste Pub/Sub: 7 días por defecto",
+      "visual": {
+        "barras_tiempo": {
+          "titulo": "Mensaje sin confirmar, con la retención por defecto de 7 días",
+          "escala": [
+            "Día 0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "Día 7"
+          ],
+          "clientes": [
+            {
+              "nombre": "Arreglas el día 2",
+              "color": "green",
+              "barras": [
+                {
+                  "inicio": 0,
+                  "ancho": 0.28,
+                  "texto": "Reintenta"
+                },
+                {
+                  "inicio": 0.29,
+                  "ancho": 0.2,
+                  "texto": "Entregado"
+                }
+              ]
+            },
+            {
+              "nombre": "Nadie lo arregla",
+              "color": "red",
+              "barras": [
+                {
+                  "inicio": 0,
+                  "ancho": 0.84,
+                  "texto": "Reintenta sin éxito"
+                },
+                {
+                  "inicio": 0.85,
+                  "ancho": 0.15,
+                  "texto": "Descarte"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "mínimo 10 minutos y máximo 31 días: lo que no se confirma a tiempo puede perderse.",
+      "notas": "ESCENARIO: dos hojas en el tablero. La primera se atiende el día 2. La segunda nadie la atiende y a los 7 días se retira. Un clic por barra. DICCIONARIO: la retención por defecto es 7 días, mínimo 10 minutos y máximo 31. Después, Pub/Sub might discard the message independent of the acknowledgment state. El laboratorio dice que no se perdió ningún dato, y eso es cierto solo si arreglas el servicio dentro de esa ventana. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties"
+    }
+  ],
+  "quiz": []
+}

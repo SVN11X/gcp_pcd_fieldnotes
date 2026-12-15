@@ -1,0 +1,200 @@
+{
+  "titulo": "Go y un servicio mínimo",
+  "icono": "code",
+  "pasada": 1,
+  "meta": "leer un programa en Go y llevarlo a Cloud Run",
+  "notas": "BLOQUE 1: Go es nuevo en la guía, así que no empieza con código sino con una tienda. Ves qué son un paquete, una función y un valor de error con imágenes de la Copistería, de dónde viene Go, el servidor más corto que Cloud Run acepta y tres caminos para convertirlo en una imagen.",
+  "terminos": [
+    {
+      "termino": "package / paquete",
+      "definicion": "Grupo de código de Go. Todo programa arranca en el paquete main."
+    },
+    {
+      "termino": "PORT",
+      "definicion": "Variable de entorno con el puerto donde Cloud Run espera que escuche el servicio."
+    },
+    {
+      "termino": "nil",
+      "definicion": "Valor vacío de Go. Un error nil significa que no hubo error."
+    },
+    {
+      "termino": "distroless image / imagen distroless",
+      "definicion": "Imagen mínima sin shell ni gestor de paquetes, solo lo necesario para correr el programa."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c03-go-basics",
+      "subtema": "Go en una lámina",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Un programa en [[Go]] usa paquetes, funciones y valores de error",
+      "tarjetas": [
+        {
+          "etiqueta": "Paquete",
+          "titulo": "package",
+          "detalle": "Un cajón de la tienda con tareas afines. Todo programa parte del cajón main.",
+          "icono": "folder",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Función",
+          "titulo": "func",
+          "detalle": "Una tarjeta de tarea: recibe datos y devuelve un resultado.",
+          "icono": "task_alt",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Valor",
+          "titulo": "error",
+          "detalle": "Un recibo con nota. Si no es nil, algo falló.",
+          "icono": "receipt_long",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Go, el lenguaje de Google, devuelve el error como un valor y tú lo revisas."
+      },
+      "notas": "ESCENARIO: Go es nuevo en la guía, así que antes de ver una línea de código se explican tres palabras con la Copistería. Un paquete es un cajón del mostrador donde viven tareas parecidas, y el programa siempre empieza en el cajón llamado main. Una función es una tarjeta de tarea: entra un pedido, sale un resultado. Un valor de error es un recibo que vuelve con la tarjeta: si trae una nota, algo falló y la persona debe leerla, y si viene vacío (nil) todo salió bien. Clic 1 a 3: una tarjeta por palabra. DICCIONARIO: la especificación de Go dice que los programas se construyen enlazando paquetes y que una función se declara con func. El blog oficial dice que el código de Go usa valores de error para indicar un estado anormal. nil es el valor vacío, así que un error nil significa sin error. Documentación: https://go.dev/ref/spec y https://go.dev/blog/error-handling-and-go"
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-go-origin",
+      "subtema": "De dónde viene Go",
+      "pasada": 1,
+      "titular": "[[Go]] nació en una pizarra de Google en 2007 para evitar la complejidad",
+      "año": 2007,
+      "nombre": "Tres ingenieros",
+      "rol": "Griesemer, Pike y Thompson",
+      "organizacion": "Google",
+      "problema": "Querían un lenguaje que evitara la complejidad que les estorbaba al construir software grande.",
+      "casos": [
+        "21 de septiembre de 2007: primer boceto en una pizarra.",
+        "10 de noviembre de 2009: Go se vuelve código abierto.",
+        "28 de marzo de 2012: Go 1, una base estable."
+      ],
+      "notas": "ESCENARIO: antes de usar Go en la Copistería, mira por qué existe. Tres ingenieros de Google dibujaron las metas en una pizarra el 21 de septiembre de 2007 porque la complejidad de los lenguajes que usaban les frenaba el trabajo en proyectos grandes. Clic 1: Go se abrió al público como código abierto el 10 de noviembre de 2009. Clic 2: Go 1, anunciado el 28 de marzo de 2012, prometió una base estable para programas de largo plazo. DICCIONARIO: la razón de la FAQ de Go es que habían sentido frustración por la complejidad innecesaria para construir proyectos grandes. La página de versiones de Go lista go1.27.0 como la más reciente, publicada el 19 de agosto de 2026. Documentación: https://go.dev/doc/faq, https://go.dev/blog/go1 y https://go.dev/doc/devel/release"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-port",
+      "subtema": "El puerto del servidor",
+      "pasada": 1,
+      "titular": "Antes del clic: ¿en qué puerto debe escuchar tu [[servidor en Go]]?",
+      "consigna": "Piensa cómo sabe Cloud Run a dónde mandar las peticiones",
+      "opciones": [
+        {
+          "texto": "En el 80, el puerto web de siempre",
+          "motivo": "Cloud Run no manda el tráfico al 80."
+        },
+        {
+          "texto": "En el que diga la variable PORT",
+          "correcta": true
+        },
+        {
+          "texto": "En cualquiera, Cloud Run lo busca solo",
+          "motivo": "No lo busca: usa el valor de PORT."
+        }
+      ],
+      "explicacion": "Cloud Run pasa el puerto en PORT, con 8080 como valor habitual.",
+      "notas": "ESCENARIO: es el recuerdo del contrato de ejecución del módulo 05 aplicado a Go. Pide que respondan antes del clic. Piensa en el mostrador: Cloud Run es el cliente que siempre llama a la ventanilla que el contenedor le indica por la variable PORT. Clic 1: la respuesta correcta. Clic 2: por qué las otras no. Repasa la lámina {lamina:05-cloud-run:c03-runtime-contract}. DICCIONARIO: el contrato de contenedor de Cloud Run dice que el servicio debe escuchar en el puerto de la variable PORT, y que el valor por defecto es 8080. Documentación: https://docs.cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-hello-run",
+      "subtema": "El servidor más corto",
+      "pasada": 1,
+      "titular": "Un servidor web en Go lee [[PORT]] y responde desde una función",
+      "archivo": "main.go",
+      "lineas": [
+        "package main",
+        "import (",
+        "    \"log\"",
+        "    \"net/http\"",
+        "    \"os\"",
+        ")",
+        "func main() {",
+        "    http.HandleFunc(\"/\", handler)",
+        "    port := os.Getenv(\"PORT\")",
+        "    if port == \"\" {",
+        "        port = \"8080\"",
+        "    }",
+        "    log.Fatal(http.ListenAndServe(\":\"+port, nil))",
+        "}",
+        "func handler(w http.ResponseWriter, r *http.Request) {",
+        "    w.Write([]byte(\"Hello World!\"))",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 6,
+          "titulo": "Paquete y librerías",
+          "detalle": "main arranca, import trae lo que usa."
+        },
+        {
+          "desde": 8,
+          "hasta": 8,
+          "titulo": "Una ruta",
+          "detalle": "handler atiende las peticiones a /."
+        },
+        {
+          "desde": 9,
+          "hasta": 12,
+          "titulo": "El puerto",
+          "detalle": "Lee PORT, o 8080 si está vacío."
+        },
+        {
+          "desde": 13,
+          "hasta": 13,
+          "titulo": "Arranca",
+          "detalle": "Si devuelve un error, log.Fatal lo escribe."
+        },
+        {
+          "desde": 15,
+          "hasta": 17,
+          "titulo": "El manejador",
+          "detalle": "Escribe la respuesta."
+        }
+      ],
+      "notas": "ESCENARIO: es el servidor más corto que Cloud Run acepta, tomado del inicio rápido oficial de Go y recortado (sin mensajes de registro ni la variable NAME). Clic 1: el paquete main y las librerías. Clic 2: la ruta / apunta a la función handler. Clic 3: el puerto sale de PORT y vale 8080 si está vacío. Clic 4: ListenAndServe devuelve un valor de error, el recibo de la lámina {lamina:c03-go-basics}, y log.Fatal lo escribe y termina el programa. Clic 5: handler escribe el texto de respuesta. Por ahora responde texto, más adelante responde JSON. DICCIONARIO: el inicio rápido oficial despliega con gcloud run deploy --source . y el servidor escucha en PORT con 8080 por defecto. Documentación: https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-go-service"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-image-options",
+      "subtema": "De código a imagen",
+      "pasada": 1,
+      "titular": "Hay [[tres caminos]] para llevar un programa en Go a Cloud Run",
+      "tarjetas": [
+        {
+          "etiqueta": "Laboratorio",
+          "titulo": "Binario listo",
+          "detalle": "go build crea el binario y un Dockerfile lo copia a una imagen distroless.",
+          "icono": "deployed_code",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Oficial",
+          "titulo": "Varias etapas",
+          "detalle": "Una etapa compila y la última copia solo el binario a la imagen static.",
+          "icono": "layers",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Más simple",
+          "titulo": "Desde el código",
+          "detalle": "gcloud run deploy --source . arma el Dockerfile por ti.",
+          "icono": "rocket_launch",
+          "color": "blue"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Los tres dan una imagen para Linux x86_64, la única que Cloud Run acepta."
+      },
+      "notas": "ESCENARIO: el laboratorio compila el binario en Cloud Shell y lo copia a una imagen mínima, y hoy hay dos caminos más. Piensa en tres formas de empacar una máquina de la Copistería: llevarla armada en una caja pequeña, armarla en el taller y mandar solo la pieza final, o dejar que el despacho la empaque por ti. Clic 1: el camino del laboratorio. Clic 2: el camino oficial de varias etapas. Clic 3: el despliegue desde el código. Las imágenes distroless y las etapas ya se vieron en las láminas {lamina:04-containers:c01-distroless-size} y {lamina:04-containers:c01-multistage-layers}, y el despliegue desde el código en {lamina:05-cloud-run:c03-complete-source-deploy}. DICCIONARIO: una imagen distroless no trae gestores de paquetes ni shell, y la más pequeña, gcr.io/distroless/static-debian13, ocupa unos 2 MiB. El ejemplo de Go de su README es de varias etapas con CGO_ENABLED=0. Cloud Run admite específicamente el formato Linux x86_64. El Dockerfile del laboratorio no fija versión de Go porque copia un binario. Cuando se despliega desde el código, Cloud Run arma el Dockerfile por ti. Documentación: https://raw.githubusercontent.com/GoogleContainerTools/distroless/main/README.md, https://docs.cloud.google.com/run/docs/container-contract y https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-go-service"
+    }
+  ]
+}

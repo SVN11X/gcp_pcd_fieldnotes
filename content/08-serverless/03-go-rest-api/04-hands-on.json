@@ -1,0 +1,73 @@
+{
+  "titulo": "Hazlo tú: la API de la Copistería",
+  "icono": "terminal",
+  "pasada": 1,
+  "meta": "repetir el laboratorio con los comandos de hoy y comprobar el resultado",
+  "notas": "BLOQUE 4: haces el laboratorio Developing a REST API with Go and Cloud Run con los comandos de hoy, sin dejar la API pública, y compruebas cuatro cosas al terminar.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "terminal_paso",
+      "id": "c03-lab-commands",
+      "subtema": "Datos y despliegue",
+      "pasada": 1,
+      "titular": "Dos comandos cargan los datos y despliegan la API desde el [[código]]",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": "gcloud firestore import gs://mybucket/my/path",
+          "titulo": "Importar los datos",
+          "detalle": "Pone en Firestore los clientes de ejemplo."
+        },
+        {
+          "comando": "gcloud run deploy --source .",
+          "titulo": "Desplegar",
+          "detalle": "Cloud Run arma la imagen y crea el servicio."
+        }
+      ],
+      "notas": "ESCENARIO: es la receta de hoy en dos pasos. Clic 1: la importación pone las fichas de ejemplo en Firestore, y en su lugar usas la ruta de bucket que da el laboratorio, que lleva el nombre exacto de su recurso. Clic 2: el despliegue desde el código recuerda la lámina {lamina:05-cloud-run:c03-complete-source-deploy} y no pide un go build local ni --allow-unauthenticated: por defecto el servicio queda privado. La versión del laboratorio compila un binario con go build -o server, lo copia con un Dockerfile y despliega con --allow-unauthenticated, además usa gcloud beta firestore import. DICCIONARIO: el comando de importación disponible hoy es gcloud firestore import, ya sin beta. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/firestore/import y https://docs.cloud.google.com/run/docs/quickstarts/build-and-deploy/deploy-go-service"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-lab-checklist",
+      "subtema": "Lista de comprobación",
+      "pasada": 1,
+      "titular": "Hazlo tú: [[cuatro comprobaciones]] antes de dar la API por buena",
+      "tarjetas": [
+        {
+          "etiqueta": "Datos",
+          "titulo": "Firestore",
+          "detalle": "Base en edición Standard y datos importados.",
+          "icono": "database",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Código",
+          "titulo": "Puerto y JSON",
+          "detalle": "Escucha en PORT y responde JSON válido.",
+          "icono": "code",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Ficha",
+          "titulo": "Cliente inexistente",
+          "detalle": "Prueba el 12345: debe dar 404, no 500.",
+          "icono": "search",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Acceso",
+          "titulo": "Quién llama",
+          "detalle": "Comprueba que no es pública y con qué cuenta corre.",
+          "icono": "lock",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Compara lo que haces con lo que el laboratorio deja abierto."
+      },
+      "notas": "ESCENARIO: es el hazlo tú del laboratorio GSP761, Developing a REST API with Go and Cloud Run, de la ruta 82 de Google Skills. Clic 1: la base de Firestore usa la edición Standard y los datos se importan. Clic 2: el servidor lee PORT y escribe JSON válido, como en las láminas {lamina:c03-hello-run} y {lamina:c03-bug-json-format}. Clic 3: el cliente 12345 es la prueba del laboratorio y debe dar 404. Clic 4: revisa que la API no sea pública y con qué cuenta corre, como en la lámina {lamina:c03-public-by-mistake}. El laboratorio usa el caso Pet Theory y en esta guía es la Copistería. DICCIONARIO: la consola de Firestore ofrece las ediciones Standard y Enterprise. Documentación: https://docs.cloud.google.com/firestore/native/docs/editions-overview"
+    }
+  ]
+}

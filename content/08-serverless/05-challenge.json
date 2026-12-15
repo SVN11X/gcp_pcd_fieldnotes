@@ -1,0 +1,196 @@
+{
+  "notas_portadilla": "PORTADILLA: Reto del laboratorio. ESCENARIO: la Copistería te da un pedido sin instrucciones y un asistente te susurra pistas desde el costado. Primero una general, luego una concreta y al final casi la jugada. Cada pista te manda a la lámina donde ya lo aprendiste. Haces el laboratorio Develop Serverless Applications on Cloud Run: Challenge Lab con los nombres exactos que piden los controles, primero un staging público, luego una producción privada y por último el acceso seguro entre las piezas. DICCIONARIO: el laboratorio es GSP328 en Google Skills y su historia oficial es la de Pet Theory. El texto marca la última prueba el 28 de noviembre de 2023, así que cada pista se revisó contra la documentación vigente. Laboratorio: https://partner.skills.google/course_templates/741/labs/592448",
+  "terminos": [],
+  "bloques": [
+    "05-challenge/01-mission.json",
+    "05-challenge/02-staging.json",
+    "05-challenge/03-production.json",
+    "05-challenge/04-review.json"
+  ],
+  "quiz": [
+    {
+      "id": "m08-c5-q1",
+      "pasada": 1,
+      "titular": "¿Cómo dejas que solo el frontend llame a la facturación?",
+      "resumen": "Un frontend público llama a una facturación privada, y su cuenta no debe poder llamar a ningún otro servicio.",
+      "claves": [
+        "private billing service",
+        "must not be able to call any other service"
+      ],
+      "pregunta": "A public frontend on Cloud Run must call a private billing service on Cloud Run. The frontend's service account must not be able to call any other service. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Give allUsers the Cloud Run Invoker role on the billing service and keep its URL secret."
+        },
+        {
+          "letra": "B",
+          "texto": "Give the frontend's service account roles/run.invoker on the project and send an ID token."
+        },
+        {
+          "letra": "C",
+          "texto": "Give the frontend's service account roles/run.invoker on the billing service and send an ID token.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Add a push subscription from the frontend to the billing service with an OIDC token."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El rol roles/run.invoker se da sobre el servicio de facturación y el frontend manda su token de ID (C). Así la cuenta abre solo esa caja.",
+      "descartes": {
+        "A": "Con allUsers cualquiera que conozca o adivine la dirección entra, y una dirección secreta no es un permiso.",
+        "B": "En el proyecto, el rol se hereda a todos los servicios y la cuenta podría llamar a los demás.",
+        "D": "Una suscripción push entrega eventos de un tema, no sirve para que el frontend llame de forma directa."
+      },
+      "referencias": [
+        "c05-hint-invoker",
+        "c05-flow-prod"
+      ],
+      "notas": "ESCENARIO: es la llave que abre solo la caja de atrás y ninguna otra puerta. DICCIONARIO: Google recomienda una cuenta de servicio por servicio con el mínimo de permisos, con roles/run.invoker sobre el servicio receptor y un token de ID firmado por Google. Documentación: https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+      "evidencia": "https://docs.cloud.google.com/run/docs/authenticating/service-to-service"
+    },
+    {
+      "id": "m08-c5-q2",
+      "pasada": 1,
+      "titular": "¿Cómo exiges autenticación a una API de staging pública?",
+      "resumen": "Una API de staging es pública y la nueva versión debe pedir autenticación, y quienes llaman enviarán un token de ID.",
+      "claves": [
+        "staging billing API",
+        "must require authentication"
+      ],
+      "pregunta": "A team runs a public staging billing API on Cloud Run. The new version must require authentication, and callers will send an ID token. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Deploy the new image with --no-allow-unauthenticated and give each caller roles/run.invoker.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Deploy the new image with --allow-unauthenticated so that Cloud Run checks tokens on each request."
+        },
+        {
+          "letra": "C",
+          "texto": "Delete the old image from Artifact Registry so that the public version cannot run again."
+        },
+        {
+          "letra": "D",
+          "texto": "Keep the service public and grant allUsers the invoker role so that tokens are accepted."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Sin acceso público, cada petición debe llevar un token de ID, y quien llama necesita roles/run.invoker (A). Es la receta de la lámina del reto 3.",
+      "descartes": {
+        "B": "Esa bandera deja el servicio abierto, y entonces Cloud Run ya no pide token.",
+        "C": "Borrar la imagen no cambia quién puede llamar al servicio que ya está desplegado.",
+        "D": "allUsers con el rol invoker es justo el acceso público, así que cualquiera entra sin token."
+      },
+      "referencias": [
+        "c05-hint-private",
+        "c01-lock-service",
+        "c03-public-by-mistake"
+      ],
+      "notas": "ESCENARIO: es cambiar la puerta abierta del mostrador de ensayo por la puerta con llave. DICCIONARIO: por defecto cada petición debe incluir un token de ID o de acceso que identifique a quien llama. Hoy la forma recomendada de abrir un servicio es --no-invoker-iam-check, y --allow-unauthenticated sigue funcionando. Documentación: https://docs.cloud.google.com/run/docs/authenticating/overview y https://docs.cloud.google.com/run/docs/authenticating/public",
+      "evidencia": "https://docs.cloud.google.com/run/docs/authenticating/overview"
+    },
+    {
+      "id": "m08-c5-q3",
+      "pasada": 1,
+      "titular": "¿Qué cuenta necesita el rol invoker para el push?",
+      "resumen": "Una suscripción push llama a un servicio privado y los mensajes que fallan cinco veces van a un tema de cartas muertas.",
+      "claves": [
+        "push subscription",
+        "dead-letter topic"
+      ],
+      "pregunta": "A Pub/Sub push subscription delivers orders to a private Cloud Run service. Messages that fail five times go to a dead-letter topic. Which identity needs roles/run.invoker on the Cloud Run service?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "The Pub/Sub service agent, because it signs the OIDC token."
+        },
+        {
+          "letra": "B",
+          "texto": "The service account that the Cloud Run service runs as."
+        },
+        {
+          "letra": "C",
+          "texto": "allUsers, because push subscriptions send no token."
+        },
+        {
+          "letra": "D",
+          "texto": "The service account set for authentication on the push subscription.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "La suscripción push firma el token con la cuenta que le diste, y esa cuenta necesita roles/run.invoker sobre el servicio (D).",
+      "descartes": {
+        "A": "El agente de servicio de Pub/Sub firma el token y necesita permisos sobre la carta muerta, no el rol invoker.",
+        "B": "La cuenta con la que corre el servicio es su identidad al llamar a otros, no la que lo invoca.",
+        "C": "El push sí manda un token OIDC, y abrir el servicio a todos quita justo esa protección."
+      },
+      "referencias": [
+        "c01-push-auth",
+        "c01-lab-subscription",
+        "c02-dead-letter-roles"
+      ],
+      "notas": "ESCENARIO: el empleado que lleva el pedido muestra una insignia, y la cuenta de esa insignia es la que tiene la llave. DICCIONARIO: Pub/Sub firma un token OIDC con la cuenta de servicio elegida en la suscripción, y esa cuenta debe tener roles/run.invoker sobre el servicio. Documentación: https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions",
+      "evidencia": "https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions"
+    },
+    {
+      "id": "m08-c5-q4",
+      "pasada": 1,
+      "titular": "¿Cómo despliegas una API en Go que lee Firestore?",
+      "resumen": "Una API en Go lee clientes de Firestore, solo el frontend debe llamarla y la API debe tener el mínimo acceso.",
+      "claves": [
+        "Go API on Cloud Run",
+        "Only the company frontend may call it",
+        "the least access it needs"
+      ],
+      "pregunta": "A Go API on Cloud Run reads customer data in Firestore. Only the company frontend may call it, and the API must have the least access it needs. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Write Restrictive security rules for the frontend and run the API as the default account."
+        },
+        {
+          "letra": "B",
+          "texto": "Run the API as its own account with roles/datastore.user, require authentication and give the frontend's account the invoker role.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Keep the API public, check a secret header in the Go code and run it as the default account."
+        },
+        {
+          "letra": "D",
+          "texto": "Give the frontend's account roles/datastore.user and keep the API public."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La API usa su propia cuenta con roles/datastore.user, exige autenticación y solo la cuenta del frontend recibe el rol invoker (B).",
+      "descartes": {
+        "A": "El código de servidor se salta las reglas de seguridad, y la cuenta por defecto es demasiado amplia.",
+        "C": "Una API pública con una clave en la cabecera no limita quién llega, y la cuenta por defecto da de más.",
+        "D": "El rol de Firestore no cierra la API, que sigue pública, y el frontend no debería leer la base."
+      },
+      "referencias": [
+        "c03-rules-vs-iam",
+        "c03-public-by-mistake",
+        "c05-hint-invoker"
+      ],
+      "notas": "ESCENARIO: la API es la oficinista que lee el archivo de clientes, y solo la pantalla del mostrador puede pedirle algo. DICCIONARIO: el código de servidor usa credenciales predeterminadas y entra a Firestore con IAM, no con reglas. roles/datastore.user basta para leer y escribir documentos. Documentación: https://docs.cloud.google.com/firestore/native/docs/security/iam y https://docs.cloud.google.com/run/docs/authenticating/service-to-service",
+      "evidencia": "https://docs.cloud.google.com/firestore/native/docs/security/iam"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "titulo": "El archivo que nunca se convierte",
+  "icono": "bug_report",
+  "pasada": 2,
+  "meta": "frenar un archivo dañado y comprobar el laboratorio",
+  "notas": "BLOQUE 3: un archivo dañado falla en cada intento y Pub/Sub no se rinde. Ves qué pasa sin ayuda, qué frena el ciclo, tres avisos sobre el texto del laboratorio y cuatro comprobaciones para cerrar.",
+  "terminos": [
+    {
+      "termino": "poison message / mensaje venenoso",
+      "definicion": "Mensaje que falla siempre, por muchas veces que se reintente. Es un nombre común, no de Google."
+    },
+    {
+      "termino": "DOCX",
+      "definicion": "Formato de archivo de Word."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-poison",
+      "subtema": "El archivo dañado",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Antes del clic: un DOCX dañado nunca se convierte, sin dead-letter topic. ¿Qué pasa?",
+      "consigna": "Piensa qué responde el servicio y qué hace Pub/Sub",
+      "opciones": [
+        {
+          "texto": "Pub/Sub lo descarta tras cinco intentos",
+          "motivo": "Sin dead-letter topic no hay máximo."
+        },
+        {
+          "texto": "Pub/Sub lo reintenta hasta que vence la retención",
+          "correcta": true
+        },
+        {
+          "texto": "El servicio lo da por convertido",
+          "motivo": "Un 500 no confirma el mensaje."
+        }
+      ],
+      "explicacion": "El 500 no confirma, así que Pub/Sub reintenta mientras viva la retención.",
+      "notas": "ESCENARIO: pide que respondan antes del clic. Una hoja con la tinta corrida nunca sale en PDF, y el empleado la devuelve al mostrador una y otra vez. Clic 1: la respuesta correcta. Clic 2: por qué las otras no. Repasa el mito del dead-letter topic en la lámina {lamina:c02-myths} y la retención en {lamina:c02-retention}. DICCIONARIO: sin dead-letter topic el mensaje se reintenta mientras viva su retención, que por defecto es de 7 días. El servicio en Go responde 500 cuando falla la descarga, la conversión o la subida, según el código del laboratorio. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties y https://docs.cloud.google.com/pubsub/docs/dead-letter-topics"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-poison-file",
+      "subtema": "El ciclo sin fin",
+      "mas_alla": true,
+      "titular": "Un [[mensaje venenoso]] vuelve una y otra vez hasta que vence su retención",
+      "visual": {
+        "estados": {
+          "nodos": [
+            {
+              "estado": "Archivo dañado",
+              "detalle": "LibreOffice no puede convertirlo.",
+              "ejemplo": "Un DOCX corrupto",
+              "icono": "bug_report",
+              "color": "yellow"
+            },
+            {
+              "estado": "El servicio da 500",
+              "detalle": "La conversión falla y devuelve error.",
+              "ejemplo": "Sin confirmar",
+              "icono": "error",
+              "color": "red"
+            },
+            {
+              "estado": "Pub/Sub reenvía",
+              "detalle": "Insiste mientras viva la retención.",
+              "ejemplo": "7 días por defecto",
+              "icono": "replay",
+              "color": "blue"
+            }
+          ],
+          "transiciones": [
+            "Falla",
+            "Sin confirmar"
+          ],
+          "retorno": "Falla otra vez hasta que vence la retención o un dead-letter topic lo aparta."
+        }
+      },
+      "hallazgo": "un archivo que nunca se convierte gasta intentos hasta que alguien lo aparta.",
+      "notas": "ESCENARIO: es la hoja con la tinta corrida que vuelve al mostrador cada vez. El empleado no se cansa y la hoja nunca sale. Un clic por estado. DICCIONARIO: el servicio en Go del laboratorio responde 500 cuando algo falla, y Pub/Sub reenvía los mensajes sin confirmar. La retención por defecto es de 7 días, con mínimo de 10 minutos y máximo de 31 días. Para quitar el ciclo antes, configura un dead-letter topic, que se ve en la lámina {lamina:c02-dead-letter-settings}. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties y https://docs.cloud.google.com/pubsub/docs/push"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-poison-fix",
+      "subtema": "Cómo frenarlo",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Tres [[frenos]] cortan el ciclo del archivo dañado sin perder el pedido",
+      "tarjetas": [
+        {
+          "etiqueta": "Apartar",
+          "titulo": "Dead-letter topic",
+          "detalle": "Tras los intentos máximos, el mensaje sale del camino.",
+          "icono": "inbox",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Espaciar",
+          "titulo": "Backoff",
+          "detalle": "Con espera creciente, el servicio respira entre intentos.",
+          "icono": "timer",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Revisar",
+          "titulo": "Una persona",
+          "detalle": "Mira la carpeta apartada y arregla o descarta el archivo.",
+          "icono": "person",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "No respondas 200 al fallo: el archivo se perdería en silencio."
+      },
+      "notas": "ESCENARIO: la carpeta no se pudo imprimir. Cuando una hoja falla cinco veces, se aparta y una persona la mira. Clic 1: el dead-letter topic, con sus permisos y una suscripción para leerlo, en la lámina {lamina:c02-dead-letter-settings}. Clic 2: la espera creciente de la lámina {lamina:c02-retry-policy}. Clic 3: una persona decide qué hacer con la hoja. Responder 200 a un fallo es el error de la lámina {lamina:c01-bug-swallowed-error}. DICCIONARIO: el dead-letter topic se configura en la suscripción, con un máximo de intentos de 5 a 100, y los mensajes publicados en un topic sin suscripciones se pierden. Un código de éxito confirma el mensaje. Documentación: https://docs.cloud.google.com/pubsub/docs/dead-letter-topics y https://docs.cloud.google.com/pubsub/docs/push"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-names-translator",
+      "subtema": "Avisos del laboratorio",
+      "pasada": 1,
+      "titular": "Tres [[avisos]] para leer el laboratorio sin perderte",
+      "tarjetas": [
+        {
+          "etiqueta": "Nombre",
+          "titulo": "Drive o Storage",
+          "detalle": "El resumen habla de Google Drive, pero se usan buckets de Cloud Storage.",
+          "icono": "cloud",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Código",
+          "titulo": "Archivos aparte",
+          "detalle": "notification.go y gcs.go salen de un repositorio personal clonado de GitHub.",
+          "icono": "code",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Buckets",
+          "titulo": "Ya existen",
+          "detalle": "Ningún paso los crea: el laboratorio los deja preparados.",
+          "icono": "inventory_2",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Si el texto y la consola no coinciden, manda lo que ves en la consola."
+      },
+      "notas": "ESCENARIO: el letrero de la tienda dice una cosa y el mostrador hace otra, así que conviene leer con tres avisos en la mano. Clic 1: el resumen del laboratorio dice que convierte archivos de Google Drive a carpetas de Drive, pero el laboratorio usa buckets terminados en -upload y -processed. Clic 2: los archivos notification.go y gcs.go no se muestran y vienen de un clon de un repositorio personal de GitHub, no de un bucket de Google. Clic 3: ningún paso crea los dos buckets. DICCIONARIO: el laboratorio es GSP762 en Google Skills, usa el caso Pet Theory y su fuente se clona con git clone. Versión del curso, una sola línea: la tarea 4 habla de actualizar el código para avisar al subir un archivo, pero en realidad solo crea la configuración de notificación con gcloud storage buckets notifications create, como en la lámina {lamina:c01-lab-bell}. Documentación: https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/notifications/create"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-lab-checklist",
+      "subtema": "Lista de comprobación",
+      "pasada": 1,
+      "titular": "Hazlo tú: [[cuatro comprobaciones]] antes de dar el convertidor por bueno",
+      "tarjetas": [
+        {
+          "etiqueta": "Bandejas",
+          "titulo": "Dos buckets",
+          "detalle": "Existen -upload y -processed.",
+          "icono": "inventory_2",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Servicio",
+          "titulo": "Imagen y despliegue",
+          "detalle": "Privado, con 2 GiB y concurrencia 1.",
+          "icono": "rocket_launch",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Campana",
+          "titulo": "Aviso y suscripción",
+          "detalle": "Notificación y suscripción push.",
+          "icono": "notifications",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Prueba",
+          "titulo": "Bueno y dañado",
+          "detalle": "Un archivo sano y uno dañado, con registros.",
+          "icono": "fact_check",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un archivo sano da PDF y uno dañado debe quedar a la vista."
+      },
+      "notas": "ESCENARIO: es el hazlo tú del laboratorio GSP762, Create PDFs with Go and Cloud Run. Clic 1: comprueba los dos buckets, que el laboratorio deja preparados. Clic 2: la imagen se construye y el servicio se despliega como en la lámina {lamina:c04-lab-flow}. Clic 3: la notificación y la suscripción push se crean como en las láminas {lamina:c01-lab-bell} y {lamina:c01-lab-subscription}. Clic 4: sube un archivo sano y uno dañado y mira en Cloud Logging qué pasa con cada uno, como en la lámina {lamina:c04-poison-file}. Estas cuatro comprobaciones son de esta guía, no la lista oficial de puntos de control del laboratorio. El laboratorio usa el caso Pet Theory y en esta guía es la Copistería. DICCIONARIO: Cloud Logging guarda los registros de Cloud Run. Documentación: https://docs.cloud.google.com/run/docs/tutorials/pubsub"
+    }
+  ]
+}

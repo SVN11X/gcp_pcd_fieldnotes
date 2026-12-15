@@ -1,0 +1,273 @@
+{
+  "titulo": "La campana de la bandeja",
+  "icono": "notifications",
+  "pasada": 1,
+  "meta": "seguir un archivo desde la subida hasta el servicio y asegurarlo",
+  "notas": "BLOQUE 3: ahora conectas las piezas. Cuando un cliente deja un archivo en la bandeja de entrada suena una campana, la campana apunta un pedido en el tablero y un empleado lleva el pedido al servicio de conversión. Ves cada salto, qué pasa si el PDF cae en la misma bandeja, cómo el servicio comprueba al empleado y cuánto espera el empleado un recibido.",
+  "terminos": [
+    {
+      "termino": "OBJECT_FINALIZE",
+      "definicion": "Evento de Cloud Storage que sale cuando un objeto nuevo se crea con éxito."
+    },
+    {
+      "termino": "notification configuration / configuración de notificación",
+      "definicion": "Regla de un bucket que publica sus eventos en un tema de Pub/Sub."
+    },
+    {
+      "termino": "Pub/Sub",
+      "definicion": "Servicio de mensajes: quien publica no espera a quien recibe."
+    },
+    {
+      "termino": "push subscription / suscripción push",
+      "definicion": "Suscripción en la que Pub/Sub entrega cada mensaje a una dirección web."
+    },
+    {
+      "termino": "OIDC / token OIDC",
+      "definicion": "Token firmado que dice quién llama. Pub/Sub lo envía en la cabecera."
+    },
+    {
+      "termino": "Pub/Sub service agent",
+      "definicion": "Cuenta de servicio de Google que Pub/Sub usa para firmar ese token."
+    },
+    {
+      "termino": "acknowledgment deadline / plazo de confirmación",
+      "definicion": "Tiempo que Pub/Sub espera el recibido antes de entregar el mensaje otra vez."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c01-bell-notification",
+      "subtema": "La campana",
+      "pasada": 1,
+      "mas_alla": true,
+      "titular": "Una [[configuración de notificación]] hace sonar la campana al terminar una subida",
+      "tarjetas": [
+        {
+          "etiqueta": "Cuándo",
+          "titulo": "OBJECT_FINALIZE",
+          "detalle": "Suena al crear un objeto. Una subida fallida no suena.",
+          "icono": "notifications",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Qué lleva",
+          "titulo": "Atributos",
+          "detalle": "eventType, objectId y bucketId dicen qué pasó y dónde.",
+          "icono": "mail",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Garantía",
+          "titulo": "Al menos una vez",
+          "detalle": "Puede llegar repetida y sin orden fijo.",
+          "icono": "replay",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "La campana puede sonar dos veces: el servicio debe aguantar un aviso repetido."
+      },
+      "notas": "ESCENARIO: la campana de la bandeja. Suena cuando alguien termina de dejar una hoja nueva, y no suena si la hoja se cayó a medio camino. Cada toque lleva una tarjeta con tres datos: qué pasó, qué hoja y en qué bandeja. A veces la campana suena dos veces por la misma hoja. Clic 1: OBJECT_FINALIZE sale cuando un objeto nuevo se crea con éxito. Clic 2: los atributos del mensaje. Clic 3: la garantía es al menos una vez, así que el servicio debe tolerar repetidos. El capítulo 2 enseña cómo. DICCIONARIO: OBJECT_FINALIZE se envía cuando se crea con éxito un objeto o una nueva generación de uno existente, y una subida fallida no lo dispara. Los atributos son eventType, objectId y bucketId. Cloud Storage garantiza entrega al menos una vez a Pub/Sub, y las notificaciones no tienen orden garantizado. El comando de la configuración de notificación comprueba que el tema exista y lo crea si hace falta, y da al agente de servicio de Cloud Storage el permiso de publicar. Hay un máximo de 100 configuraciones por bucket. Documentación: https://docs.cloud.google.com/storage/docs/pubsub-notifications y https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/notifications/create"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c01-event-chain",
+      "subtema": "De la subida al PDF",
+      "disposicion": "fila",
+      "pasada": 1,
+      "titular": "Una subida cruza [[tres saltos]] y termina en otra bandeja",
+      "nodos": [
+        {
+          "id": "upload",
+          "titulo": "Bandeja para imprimir",
+          "detalle": "Bucket -upload",
+          "icono": "cloud_upload"
+        },
+        {
+          "id": "tema",
+          "titulo": "Tablero de pedidos",
+          "detalle": "Tema new-doc",
+          "icono": "hub"
+        },
+        {
+          "id": "run",
+          "titulo": "Servicio",
+          "detalle": "pdf-converter",
+          "icono": "rocket_launch"
+        },
+        {
+          "id": "out",
+          "titulo": "Bandeja lista",
+          "detalle": "Bucket -processed",
+          "icono": "cloud_done"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "upload",
+          "hasta": "tema",
+          "evento": "OBJECT_FINALIZE",
+          "detalle": "La campana publica un mensaje en el tema."
+        },
+        {
+          "desde": "tema",
+          "hasta": "run",
+          "evento": "Push con token",
+          "detalle": "pdf-conv-sub lleva el pedido al servicio."
+        },
+        {
+          "desde": "run",
+          "hasta": "out",
+          "evento": "PDF listo",
+          "detalle": "Descarga, convierte y sube el PDF."
+        }
+      ],
+      "notas": "ESCENARIO: sigue una hoja. Un cliente la deja en la bandeja para imprimir. La campana suena y apunta un pedido en el tablero. Un empleado, que es la suscripción push, lleva el pedido al servicio y muestra su insignia. El servicio baja la hoja, la convierte y deja el PDF en otra bandeja, la bandeja lista. Los dos buckets son a propósito: un PDF terminado nunca vuelve a sonar la campana de entrada. Clic 1: OBJECT_FINALIZE publica en el tema new-doc. Clic 2: la suscripción pdf-conv-sub entrega el mensaje con un token. Clic 3: el servicio descarga el original, convierte y sube el PDF al segundo bucket. DICCIONARIO: el laboratorio nombra los buckets con el id del proyecto, terminados en -upload y -processed, y usa el tema new-doc y la suscripción pdf-conv-sub. En push, Pub/Sub inicia las peticiones al suscriptor, y los datos del mensaje van en message.data en base64. Hay otra vía más directa, un disparador de Eventarc con el evento google.cloud.storage.object.v1.finalized, que se ve en la lámina {lamina:02-orchestration:c03-eventarc-filters}. El laboratorio usa la vía manual porque muestra cada pieza. Recuerda push contra pull en la lámina {lamina:05-cloud-run:c03-pubsub-push-vs-pull}. Documentación: https://docs.cloud.google.com/run/docs/tutorials/image-processing y https://docs.cloud.google.com/pubsub/docs/push"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-two-trays",
+      "subtema": "Dos bandejas",
+      "pasada": 1,
+      "titular": "Antes del clic: ¿qué pasa si el PDF cae en la [[misma bandeja]]?",
+      "consigna": "Piensa en qué hace sonar la campana",
+      "opciones": [
+        {
+          "texto": "Nada, el servicio ignora los PDF",
+          "motivo": "La campana suena con cualquier objeto nuevo, también un PDF."
+        },
+        {
+          "texto": "Cloud Storage no deja subir el PDF ahí",
+          "motivo": "El bucket acepta el PDF y la campana suena."
+        },
+        {
+          "texto": "Cada PDF vuelve a llamar al servicio",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Cada objeto nuevo hace sonar la campana, incluso el PDF.",
+      "notas": "ESCENARIO: haz que respondan antes del clic. Si el PDF terminado cae en la misma bandeja de entrada, la campana suena otra vez y el servicio recibe un pedido nuevo con un PDF. Por eso hay dos bandejas: una para imprimir y otra para lo listo. DICCIONARIO: el tutorial oficial de procesamiento de imágenes con Cloud Run usa el mismo diseño y lo explica así: usar un bucket aparte evita que las imágenes procesadas vuelvan a activar el servicio. Documentación: https://docs.cloud.google.com/run/docs/tutorials/image-processing"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-push-auth",
+      "subtema": "La insignia sellada",
+      "pasada": 1,
+      "titular": "Pub/Sub entrega el pedido con una [[insignia sellada]] que Cloud Run revisa",
+      "tarjetas": [
+        {
+          "etiqueta": "Insignia",
+          "titulo": "Token OIDC",
+          "detalle": "Pub/Sub lo firma y dice quién llama.",
+          "icono": "badge",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Cuenta",
+          "titulo": "Cuenta invoker",
+          "detalle": "Su cuenta de servicio tiene roles/run.invoker sobre el servicio.",
+          "icono": "key",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Firma",
+          "titulo": "Pub/Sub service agent",
+          "detalle": "Firma el token. Cuentas viejas necesitan un rol extra.",
+          "icono": "verified_user",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El servicio privado solo abre a quien muestra una insignia firmada con rol de invoker."
+      },
+      "notas": "ESCENARIO: el empleado lleva el pedido al servicio y muestra una insignia sellada. El servicio revisa el sello y solo abre si la insignia es válida y su dueño tiene permiso. Clic 1: la insignia es un token OIDC que Pub/Sub firma. Clic 2: la cuenta de servicio pubsub-cloud-run-invoker tiene el rol roles/run.invoker sobre el servicio, así que puede llamarlo. Clic 3: el agente de servicio de Pub/Sub firma el token. DICCIONARIO: Pub/Sub firma un JWT y lo envía en la cabecera authorization, un token OpenID Connect con las afirmaciones email y aud. Crear la suscripción exige el permiso iam.serviceAccounts.actAs sobre la cuenta elegida. El agente es service-PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com. Solo los proyectos creados el 8 de abril de 2021 o antes necesitan darle roles/iam.serviceAccountTokenCreator, los nuevos ya tienen roles/pubsub.serviceAgent. Cloud Run revisa por sí mismo que el token sea válido y que la cuenta pueda invocar el servicio. Versión del curso, una sola línea: el laboratorio ya trae creada la cuenta y comprueba el rol del agente. Recuerda la insignia de cuenta de servicio en la lámina {lamina:05-cloud-run:c02-service-account-badge} y el rol en la lámina {lamina:05-cloud-run:c01-iam-invoker-gate}. Documentación: https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions y https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-ack-deadline",
+      "subtema": "El recibido de 10 segundos",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Antes del clic: ¿qué pasa si la conversión tarda más de [[10 segundos]]?",
+      "consigna": "Piensa en el empleado que espera un recibido",
+      "opciones": [
+        {
+          "texto": "Pub/Sub entrega el mensaje otra vez",
+          "correcta": true
+        },
+        {
+          "texto": "Pub/Sub espera sin límite la respuesta",
+          "motivo": "El plazo por defecto vence a los 10 segundos."
+        },
+        {
+          "texto": "Cloud Run corta la conversión de golpe",
+          "motivo": "Cloud Run corta por su propio timeout, no por este plazo."
+        }
+      ],
+      "explicacion": "Sin recibido en 10 segundos, Pub/Sub vuelve a entregar el mensaje.",
+      "notas": "ESCENARIO: haz que respondan antes del clic. El empleado espera 10 segundos un recibido. Si el escritorio sigue ocupado, regresa con el mismo pedido. DICCIONARIO: el plazo de confirmación por defecto de Pub/Sub es de 10 segundos, con mínimo 10 y máximo 600. No puedes cambiar el plazo de mensajes sueltos en una suscripción push. Versión del curso, una sola línea: el laboratorio crea pdf-conv-sub sin indicar plazo, así que usa el de 10 segundos. Documentación: https://docs.cloud.google.com/pubsub/docs/subscription-properties"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-ack-deadline",
+      "subtema": "El plazo de confirmación",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Pide [[600 segundos]] de plazo si la conversión es lenta",
+      "visual": {
+        "comparador": {
+          "conector": "arrow",
+          "paneles": [
+            {
+              "etiqueta": "Plazo de 10 s",
+              "color": "red",
+              "icono": "timer_off",
+              "secuencia": true,
+              "nodos": [
+                {
+                  "icono": "send",
+                  "texto": "Pub/Sub envía el pedido"
+                },
+                {
+                  "icono": "hourglass_empty",
+                  "texto": "La conversión sigue"
+                },
+                {
+                  "icono": "replay",
+                  "texto": "Lo entrega otra vez"
+                }
+              ],
+              "ejemplo": "Por defecto, como en el laboratorio."
+            },
+            {
+              "etiqueta": "Plazo de 600 s",
+              "color": "green",
+              "icono": "timer",
+              "secuencia": true,
+              "nodos": [
+                {
+                  "icono": "send",
+                  "texto": "Pub/Sub envía el pedido"
+                },
+                {
+                  "icono": "hourglass_empty",
+                  "texto": "La conversión termina"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "Responde a tiempo"
+                }
+              ],
+              "ejemplo": "--ack-deadline=600, el máximo."
+            }
+          ]
+        }
+      },
+      "hallazgo": "El plazo de Pub/Sub y el timeout de Cloud Run son dos relojes distintos.",
+      "notas": "ESCENARIO: el empleado espera un recibido. Con 10 segundos, si el escritorio sigue ocupado, regresa con el mismo pedido y alguien convierte el archivo dos veces. Con 600 segundos espera hasta diez minutos. Clic 1: plazo por defecto de 10 segundos. Clic 2: plazo de 600 segundos. Aparte corre otro reloj, el timeout de petición de Cloud Run, 300 segundos por defecto y hasta 3600, que se vio en la lámina {lamina:05-cloud-run:c03-predict-504-timeout}. DICCIONARIO: Cloud Run dice que las suscripciones push tienen un plazo por defecto de 10 segundos y un máximo de 10 minutos, y su guía crea la suscripción con --ack-deadline=600. Versión del curso, una sola línea: el laboratorio no pone el plazo. Qué pasa cuando el servicio falla del todo lo ve el capítulo 2. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers, https://docs.cloud.google.com/pubsub/docs/subscription-properties y https://docs.cloud.google.com/run/docs/configuring/request-timeout"
+    }
+  ]
+}
