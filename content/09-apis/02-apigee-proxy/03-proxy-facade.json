@@ -1,0 +1,475 @@
+{
+  "titulo": "El proxy como fachada",
+  "icono": "hub",
+  "pasada": 1,
+  "meta": "crear un proxy y seguir el camino de una petición por sus tramos",
+  "notas": "BLOQUE 3: ahora que sabes dónde vive tu API, pones la recepción. Verás qué es un proxy, sus dos lados, cómo se crea en la consola, la diferencia entre revisión y versión, los tramos por donde pasa una petición y cómo una condición elige el flujo.",
+  "terminos": [
+    {
+      "termino": "proxy de API",
+      "definicion": "Servicio de Apigee que recibe las llamadas de las apps y las pasa a tu servicio, con reglas en el medio."
+    },
+    {
+      "termino": "política / políticas",
+      "definicion": "Regla única que Apigee aplica en un paso del flujo, como un sello."
+    },
+    {
+      "termino": "ProxyEndpoint",
+      "definicion": "Parte del proxy que recibe a los clientes y define cómo usan la API."
+    },
+    {
+      "termino": "TargetEndpoint",
+      "definicion": "Parte del proxy que habla con el backend."
+    },
+    {
+      "termino": "base path",
+      "definicion": "Parte inicial de la ruta que identifica al proxy, como /feria/v1."
+    },
+    {
+      "termino": "revisión",
+      "definicion": "Edición guardada de un proxy que se puede desplegar en un entorno."
+    },
+    {
+      "termino": "PreFlow",
+      "definicion": "Primer tramo de un flujo: corre antes que los demás."
+    },
+    {
+      "termino": "PostFlow",
+      "definicion": "Último tramo de un flujo, después de los flujos condicionales."
+    },
+    {
+      "termino": "flujo condicional",
+      "definicion": "Flujo que corre solo si se cumple su condición."
+    },
+    {
+      "termino": "condición",
+      "definicion": "Regla de verdadero o falso que decide si un flujo o un paso corre."
+    },
+    {
+      "termino": "variable de flujo / variables de flujo",
+      "definicion": "Dato con nombre, como request.verb, que Apigee llena en cada petición."
+    },
+    {
+      "termino": "RouteRule",
+      "definicion": "Regla que elige a qué TargetEndpoint va la petición."
+    },
+    {
+      "termino": "PostClientFlow",
+      "definicion": "Tramo que corre después de enviar la respuesta al cliente."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-proxy-facade",
+      "subtema": "La recepción",
+      "pasada": 1,
+      "titular": "Un [[proxy de API]] es la recepción entre los repartidores y tu backend",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Los repartidores nunca entran a los puestos",
+          "nodos": [
+            {
+              "texto": "App de reparto",
+              "icono": "local_shipping",
+              "color": "blue",
+              "nota": "Pide stock y pedidos a feria-v1."
+            },
+            {
+              "texto": "Proxy feria-v1",
+              "icono": "hub",
+              "color": "green",
+              "nota": "Recibe, revisa con políticas y reenvía."
+            },
+            {
+              "texto": "Backend feria-rest",
+              "icono": "storefront",
+              "color": "yellow",
+              "nota": "El servicio real, en Cloud Run."
+            }
+          ]
+        }
+      },
+      "hallazgo": "el proxy es una fachada: los clientes solo conocen su dirección.",
+      "notas": "ESCENARIO: es la recepción del mercado. Los repartidores no caminan entre los puestos, entregan la hoja de pedido en la recepción. La recepción la revisa con sus sellos, que son las políticas, y la pasa por la puerta de atrás al puesto correcto. El servicio real se llama backend. Si mañana cambia el puesto, los repartidores siguen yendo a la misma recepción. En el laboratorio la API es de un banco llamado SimpleBank y el servicio se llama simplebank-rest. Aquí usamos FeriaVecinal con feria-v1 y feria-rest. Un clic por pieza. DICCIONARIO: Apigee describe los proxies de API como fachadas administradas para servicios de backend. Una política es un módulo que ejecuta una función específica de gestión de API dentro de un flujo. Apigee X ofrece una capa de proxy de API que se sitúa entre tus servicios de backend y los clientes internos o externos. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-apis-and-api-proxies y https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee",
+      "glossary_exclude": [
+        "app"
+      ]
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-endpoints",
+      "subtema": "Mostrador y puerta trasera",
+      "pasada": 1,
+      "titular": "El proxy tiene un [[ProxyEndpoint]] al frente y un [[TargetEndpoint]] atrás",
+      "tarjetas": [
+        {
+          "etiqueta": "Mostrador",
+          "titulo": "ProxyEndpoint",
+          "detalle": "Define cómo las apps usan la API.",
+          "icono": "storefront",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Puerta trasera",
+          "titulo": "TargetEndpoint",
+          "detalle": "Define cómo el proxy habla con el backend.",
+          "icono": "swap_horiz",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Dirección",
+          "titulo": "Base path",
+          "detalle": "Parte de la ruta que identifica al proxy, como /feria/v1.",
+          "icono": "link",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El base path de cada proxy debe ser único."
+      },
+      "notas": "ESCENARIO: la recepción tiene dos lados. El mostrador mira a los repartidores y define cómo piden. La puerta trasera mira a los puestos y define cómo se les habla. La dirección del mostrador es el base path: Apigee lo usa para saber a qué proxy mandar cada petición, así que dos proxies no pueden tener el mismo. Un clic por tarjeta. DICCIONARIO: ProxyEndpoint define la forma en que las apps cliente consumen tus APIs. TargetEndpoint define la forma en que el proxy interactúa con tus servicios de backend. El base path es el fragmento de URI que aparece después del host de tu proxy, Apigee lo usa para enrutar al proxy correcto, y no se pueden desplegar dos proxies con el mismo base path. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-apis-and-api-proxies y https://docs.cloud.google.com/apigee/docs/api-platform/develop/ui-create-proxy",
+      "glossary_exclude": [
+        "app"
+      ]
+    },
+    {
+      "tipo": "maqueta",
+      "id": "c02-create-proxy-ui",
+      "subtema": "Crear el proxy",
+      "pasada": 1,
+      "titular": "El asistente de Apigee crea un proxy en [[tres pasos]]",
+      "ventana": "Apigee, API proxies, Create",
+      "menu": [
+        "Template",
+        "Proxy details",
+        "Deploy"
+      ],
+      "paneles": [
+        {
+          "titulo": "Reverse proxy (Most common)",
+          "icono": "alt_route",
+          "detalle": "el molde de un proxy normal"
+        },
+        {
+          "titulo": "Nombre, base path y destino",
+          "icono": "edit_note",
+          "detalle": "feria-v1, /feria/v1, feria-rest"
+        },
+        {
+          "titulo": "Deploy es opcional",
+          "icono": "rocket_launch",
+          "detalle": "entorno y cuenta de servicio"
+        }
+      ],
+      "notas": "ESCENARIO: así se ve el asistente en la consola. Primero eliges el molde, aquí el proxy inverso, que es el más común. Luego escribes el nombre, el base path y la dirección del backend. El tercer paso, desplegar, puedes dejarlo para después. Es una maqueta hecha con formas: no es una captura de pantalla. En el laboratorio el proxy se llama bank-v1, su base path es /bank/v1 y el destino es la URL de simplebank-rest. Elige el molde Reverse proxy del General template, no el del OpenAPI spec template. DICCIONARIO: la documentación dice que el asistente siempre incluye Proxy details y un paso Deploy opcional, y que Template permite elegir el molde, por ejemplo Reverse proxy (Most common). En Deploy puedes elegir entornos y una cuenta de servicio, ambos opcionales. La documentación actual no lista una página de Common Policies en el asistente. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/develop/ui-create-proxy"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-revision",
+      "titular": "Antes del clic: guardas un cambio como nueva revisión, ¿qué ven los socios?",
+      "consigna": "Piensa qué cambia por dentro y qué por fuera",
+      "opciones": [
+        {
+          "texto": "Siguen llamando a v1 con la misma dirección",
+          "correcta": true
+        },
+        {
+          "texto": "Pasan a v2 de forma automática",
+          "motivo": "Otra versión sería un contrato nuevo, no una edición."
+        },
+        {
+          "texto": "Tienen que registrarse otra vez",
+          "motivo": "Una revisión no cambia lo que los socios usan."
+        }
+      ],
+      "explicacion": "Una revisión edita el proxy y la versión sigue igual.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. La revisión es una edición nueva del procedimiento de la recepción, y la versión es la tarjeta de pedidos que los socios tienen en la mano. Reimprimir el procedimiento no cambia la tarjeta. DICCIONARIO: la documentación avisa: no confundas la versión de una API con la revisión de un proxy de API. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-apis-and-api-proxies"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-revision-version",
+      "subtema": "Edición y tarjeta",
+      "pasada": 1,
+      "titular": "Una [[revisión]] edita el proxy y una versión es el contrato de los socios",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Revisión",
+              "color": "blue",
+              "icono": "history",
+              "nodos": [
+                {
+                  "icono": "edit_note",
+                  "texto": "Nace con Save As New Revision"
+                },
+                {
+                  "icono": "deployed_code",
+                  "texto": "Se despliega en un entorno"
+                },
+                {
+                  "icono": "tune",
+                  "texto": "Cambia el proxy por dentro"
+                }
+              ],
+              "ejemplo": "Una edición impresa del procedimiento"
+            },
+            {
+              "etiqueta": "Versión",
+              "color": "green",
+              "icono": "label",
+              "nodos": [
+                {
+                  "icono": "link",
+                  "texto": "Va en la ruta: /feria/v1"
+                },
+                {
+                  "icono": "handshake",
+                  "texto": "Los socios dependen de ella"
+                },
+                {
+                  "icono": "difference",
+                  "texto": "No es una revisión"
+                }
+              ],
+              "ejemplo": "La tarjeta de pedidos de los socios"
+            }
+          ]
+        }
+      },
+      "hallazgo": "la revisión cambia el proxy por dentro y la versión es lo que los socios llaman.",
+      "notas": "ESCENARIO: a la izquierda, la edición impresa del procedimiento de la recepción. Cada vez que guardas un cambio nuevo imprimes otra edición, y la despliegas en una sala. A la derecha, la tarjeta de pedidos que los socios usan, con su número v1. Los dos nombres suenan parecido y se confunden mucho, por eso van lado a lado. DICCIONARIO: la documentación pide no confundir la versión de una API con la revisión de un proxy. En el laboratorio, Save As New Revision crea una revisión nueva del proxy antes de desplegarla en el entorno eval. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-apis-and-api-proxies"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-flows-basics",
+      "subtema": "Tramos del proxy",
+      "pasada": 1,
+      "titular": "Cada tramo del proxy tiene [[PreFlow]], flujos condicionales y [[PostFlow]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Primero",
+          "titulo": "PreFlow",
+          "detalle": "Sella todas las peticiones. Aquí va la seguridad.",
+          "icono": "flag",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Si se cumple",
+          "titulo": "Flujo condicional",
+          "detalle": "Corre solo si su condición es cierta. Corre uno por tramo.",
+          "icono": "call_split",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Al final",
+          "titulo": "PostFlow",
+          "detalle": "Sella al salir, después de los condicionales.",
+          "icono": "check_circle",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Seguridad y cuota van en el PreFlow, antes de todo lo demás."
+      },
+      "notas": "ESCENARIO: la hoja de pedido sigue una ruta con sellos en orden fijo. El PreFlow sella todas las hojas, y ahí van los sellos de seguridad. El flujo condicional sella solo las hojas que cumplen algo, por ejemplo las de frutas. El PostFlow sella al final. Un clic por tarjeta. DICCIONARIO: un flujo es una ruta por donde pasa una petición. Cada ProxyEndpoint y TargetEndpoint tiene PreFlow, flujos condicionales y PostFlow. En cada tramo solo se ejecuta un flujo condicional. La documentación recomienda poner las políticas de seguridad y de cuota en el PreFlow. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-conditions",
+      "subtema": "Condiciones y variables",
+      "pasada": 1,
+      "titular": "Una [[condición]] lee [[variables de flujo]] para decidir si un flujo corre",
+      "visual": {
+        "codigo": [
+          "(proxy.pathsuffix MatchesPath \"/puntos/{name}\")",
+          "and (request.verb = \"GET\")"
+        ],
+        "archivo": "condition"
+      },
+      "pasos": [
+        {
+          "titulo": "proxy.pathsuffix",
+          "detalle": "Variable con lo que sigue al base path.",
+          "icono": "link"
+        },
+        {
+          "titulo": "request.verb",
+          "detalle": "Variable con el método, aquí GET.",
+          "icono": "http"
+        },
+        {
+          "titulo": "and",
+          "detalle": "Pide que se cumplan las dos reglas.",
+          "icono": "merge"
+        }
+      ],
+      "hallazgo": "Apigee llena las variables en cada petición y las condiciones las leen.",
+      "notas": "ESCENARIO: es la pregunta que hace el guardia del flujo condicional: ¿es una petición GET a un punto de retiro? Si la respuesta es sí, el flujo corre. Las variables son las notas en la pizarra de la recepción: Apigee escribe en ellas el método y la ruta de cada pedido. La condición solo las lee. Un clic por variable. DICCIONARIO: la documentación muestra la condición (proxy.pathsuffix MatchesPath \"/statuses\") and (request.verb = \"GET\"). Los operadores incluyen MatchesPath, LesserThan (<) y JavaRegex. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/reference/conditions-reference"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-flows-order",
+      "subtema": "El camino de una petición",
+      "pasada": 1,
+      "titular": "La petición cruza los tramos del proxy antes de llegar al backend",
+      "nodos": [
+        {
+          "id": "app",
+          "titulo": "App de reparto",
+          "icono": "local_shipping"
+        },
+        {
+          "id": "pre",
+          "titulo": "PreFlow",
+          "icono": "flag"
+        },
+        {
+          "id": "cond",
+          "titulo": "Flujo condicional",
+          "icono": "call_split"
+        },
+        {
+          "id": "post",
+          "titulo": "PostFlow",
+          "icono": "check_circle"
+        },
+        {
+          "id": "back",
+          "titulo": "Backend",
+          "icono": "storefront"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "app",
+          "hasta": "pre",
+          "evento": "petición",
+          "detalle": "seguridad y cuota primero"
+        },
+        {
+          "desde": "pre",
+          "hasta": "cond",
+          "evento": "si coincide",
+          "detalle": "corre solo uno"
+        },
+        {
+          "desde": "cond",
+          "hasta": "post",
+          "evento": "sigue",
+          "detalle": "sella al final"
+        },
+        {
+          "desde": "post",
+          "hasta": "back",
+          "evento": "enrutar",
+          "detalle": "elige el destino"
+        }
+      ],
+      "notas": "ESCENARIO: sigue la hoja de pedido. Entra por el mostrador, recibe los sellos de seguridad del PreFlow, pasa por el flujo condicional solo si coincide, recibe el sello final del PostFlow y sale por la puerta trasera al backend. La respuesta vuelve por los mismos tramos del mostrador, pero en sentido contrario, y el lado de la puerta trasera tiene sus propios tramos. Un clic por salto. DICCIONARIO: ProxyEndpoint: PreFlow, flujos condicionales, PostFlow y PostClientFlow. TargetEndpoint: PreFlow, flujos condicionales y PostFlow. Solo se ejecuta un flujo condicional por tramo. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows",
+      "glossary_exclude": [
+        "app"
+      ]
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-route-postclient",
+      "subtema": "Destino y cierre",
+      "pasada": 1,
+      "titular": "La [[RouteRule]] elige el destino y el [[PostClientFlow]] corre al final",
+      "tarjetas": [
+        {
+          "etiqueta": "Elige destino",
+          "titulo": "RouteRule",
+          "detalle": "La primera que coincide manda la petición a un TargetEndpoint.",
+          "icono": "alt_route",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Tras responder",
+          "titulo": "PostClientFlow",
+          "detalle": "Corre cuando la respuesta ya salió. Sirve para el registro final.",
+          "icono": "history",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El registro final va en el PostClientFlow: nadie espera por él."
+      },
+      "notas": "ESCENARIO: la RouteRule es la señal que dice a qué puerta trasera va cada hoja. Puede haber varias y gana la primera que coincide. El PostClientFlow es el cuaderno de registro: el repartidor ya se fue con su respuesta y entonces la recepción anota lo ocurrido, sin hacer esperar a nadie. Un clic por tarjeta. DICCIONARIO: la RouteRule determina el destino del proxy, se evalúa después de los flujos de petición del ProxyEndpoint y se ejecuta la primera que coincide. El PostClientFlow se ejecuta después de enviar la respuesta al cliente, solo acepta FlowCallout, MessageLogging y ServiceCallout, y es bueno para el registro final. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes y https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-where-stamp",
+      "titular": "Antes del clic: ¿en qué tramo pones la política de seguridad?",
+      "consigna": "Piensa qué sello va primero",
+      "opciones": [
+        {
+          "texto": "En el PostFlow, al salir",
+          "motivo": "La seguridad va primero, no al final."
+        },
+        {
+          "texto": "En el PostClientFlow",
+          "motivo": "Corre después de enviar la respuesta."
+        },
+        {
+          "texto": "En el PreFlow, antes de todo",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Seguridad y cuota van en el PreFlow, el primer tramo.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es el guardia de la puerta: se coloca antes de que nadie entre, no después de que la hoja ya pasó por todas partes. DICCIONARIO: la documentación de flujos dice que pongas las políticas de seguridad y de cuota en el segmento PreFlow. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-flow-xml",
+      "subtema": "Así se ve un flujo",
+      "pasada": 1,
+      "titular": "Un flujo condicional lista sus pasos y la condición que lo activa",
+      "archivo": "proxy-endpoint.xml",
+      "lineas": [
+        "<Flow name=\"GetPunto\">",
+        "  <Response>",
+        "    <Step>",
+        "      <Condition>",
+        "        latitude != null AND longitude != null",
+        "      </Condition>",
+        "      <Name>FC-GetAddress</Name>",
+        "    </Step>",
+        "  </Response>",
+        "  <Condition>",
+        "    (proxy.pathsuffix MatchesPath \"/puntos/{name}\")",
+        "    and (request.verb = \"GET\")",
+        "  </Condition>",
+        "</Flow>"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "El flujo condicional",
+          "detalle": "GetPunto es un flujo con nombre propio."
+        },
+        {
+          "desde": 10,
+          "hasta": 13,
+          "titulo": "Su condición",
+          "detalle": "Solo corre en un GET a /puntos/{name}."
+        },
+        {
+          "desde": 3,
+          "hasta": 8,
+          "titulo": "Un paso condicional",
+          "detalle": "Llama a una política solo si hay latitud y longitud."
+        }
+      ],
+      "nota": "La política de ese paso se explica en el bloque 5.",
+      "notas": "ESCENARIO: es el flujo del laboratorio escrito en XML, el formato de texto con etiquetas que usa Apigee. La condición decide cuándo corre, y cada paso nombra una política. Aquí la condición se parte en líneas para que quepa, en el laboratorio va en una sola. El paso del bloque 5 busca la dirección de un punto de retiro. En el laboratorio el flujo se llama GetATM y la ruta es /atms/{name}, con cajeros en lugar de puntos de retiro. Un clic por pieza. DICCIONARIO: el XML resume el flujo GetATM del laboratorio GSP842, que además tiene un paso EV-ExtractLatLng, una Description y un Request vacío. Cada Step puede llevar su propia Condition. Los pasos de la sección Response corren cuando vuelve la respuesta del backend. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows y el laboratorio https://partner.skills.google/course_templates/714/labs/613035"
+    }
+  ]
+}

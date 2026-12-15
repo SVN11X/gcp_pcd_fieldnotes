@@ -1,0 +1,174 @@
+{
+  "notas_portadilla": "PORTADILLA: Explorar APIs en Google Cloud. ESCENARIO: en este capítulo entiendes qué es una API con el caso FeriaVecinal, activas una API de Google, aprendes qué prueba una clave y qué no, llamas la API JSON de Cloud Storage con curl y un token de acceso, y cierras con el mapa de productos de API de Google Cloud. Haces el laboratorio Explore APIs in Google Cloud con los nombres de hoy. DICCIONARIO: el laboratorio es GSP294 en Google Skills. Documentación: https://docs.cloud.google.com/docs/authentication/api-keys",
+  "terminos": [],
+  "bloques": [
+    "01-explore-apis/01-what-is-an-api.json",
+    "01-explore-apis/02-library-and-keys.json",
+    "01-explore-apis/03-call-rest-api.json",
+    "01-explore-apis/04-product-map.json"
+  ],
+  "quiz": [
+    {
+      "numero": 236,
+      "pasada": 2,
+      "titular": "¿Qué herramienta gestiona una API pública con cuotas?",
+      "resumen": "Una API pública debe autenticar, aplicar cuotas y reportar métricas de quienes la llaman, y falta la pieza del diagrama.",
+      "claves": [
+        "public API",
+        "authenticates, enforces quotas",
+        "reports metrics"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Piden autenticar, aplicar cuotas y reportar métricas por quien llama: gestionar la API. Cloud Endpoints es un sistema de gestión de APIs con claves, cuotas y métricas (B), y su proxy es la caja vacía. Hoy Google dirige las APIs de alto valor a Apigee.",
+      "descartes": {
+        "A": "App Engine solo ejecuta código. No autentica llamadas ni aplica cuotas.",
+        "C": "Identity-Aware Proxy controla qué usuarios entran. No cuenta cuotas ni métricas de cada cliente.",
+        "D": "GKE Ingress solo reparte tráfico HTTP. No aplica cuotas ni identifica clientes."
+      },
+      "referencias": [
+        "c01-endpoints-espv2",
+        "c01-gateway-tools-recall"
+      ],
+      "notas": "ESCENARIO: es el lector de tarjeta del quiosco. Pide que descarten primero lo que solo aloja o solo reparte. La imagen del examen no tiene descripción en el banco: muestra una laptop, Cloud Load Balancing, una caja vacía y una app PHP en Compute Engine, y la caja vacía es la pieza que gestiona la API. DICCIONARIO: Google describe Endpoints como un sistema distribuido de gestión de APIs. La pregunta sigue vigente, aunque la tabla actual de Google dirige las APIs de alto valor a Apigee y las cuotas de Endpoints figuran como Beta. Documentación: https://docs.cloud.google.com/endpoints/docs/openapi/about-cloud-endpoints",
+      "evidencia": "https://docs.cloud.google.com/endpoints/docs/openapi/about-cloud-endpoints"
+    },
+    {
+      "id": "m09-c1-q1",
+      "pasada": 1,
+      "titular": "¿Cómo sabes qué persona hizo cada llamada con una clave?",
+      "resumen": "Una app socia llama a tu API pública con una clave de API estándar y seguridad quiere saber qué persona hizo cada llamada.",
+      "claves": [
+        "standard Google Cloud API key",
+        "which person at the partner"
+      ],
+      "pregunta": "A partner delivery app calls your public API and sends a standard Google Cloud API key with every request. The security team wants to know which person at the partner made each call. What should you tell the team?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "A standard key only ties the call to a project, so identity needs OAuth tokens or service accounts.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "The key already names the person who created it, so security can read the name from each request."
+        },
+        {
+          "letra": "C",
+          "texto": "Create an authorization key for every person and use those keys in production for all partners."
+        },
+        {
+          "letra": "D",
+          "texto": "Add an API restriction to the key, so that every call carries the name of the person calling."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Una clave estándar asocia la petición con un proyecto para cuota y cobro, pero no autentica a ninguna persona (A). Para saber quién llama se usan tokens de OAuth o cuentas de servicio.",
+      "descartes": {
+        "B": "Una clave estándar no lleva el nombre de nadie. Solo asocia la petición con un proyecto.",
+        "C": "Una clave de autorización va ligada a una cuenta de servicio y Google advierte no usarla en producción.",
+        "D": "Una restricción de API limita qué APIs llama la clave. No agrega el nombre de nadie."
+      },
+      "referencias": [
+        "c01-pred-key-power",
+        "c01-keys-vs-oauth"
+      ],
+      "notas": "ESCENARIO: es el número de socio de la app de reparto. Dice a qué socio cobrarle, no qué repartidor escribió el pedido. Pide que respondan antes de ver las opciones. DICCIONARIO: Google dice que una clave estándar no autentica a un principal y que la clave de autorización se asocia a una cuenta de servicio, con la advertencia de no usarla en producción. Documentación: https://docs.cloud.google.com/docs/authentication/api-keys",
+      "evidencia": "https://docs.cloud.google.com/docs/authentication/api-keys"
+    },
+    {
+      "id": "m09-c1-q2",
+      "pasada": 1,
+      "titular": "¿Qué falta en una llamada curl que devuelve 401?",
+      "resumen": "Un POST con curl a la API JSON de Cloud Storage para crear un bucket devuelve 401 aunque el cuerpo JSON es válido.",
+      "claves": [
+        "POST request with curl",
+        "answers HTTP 401"
+      ],
+      "pregunta": "A developer sends a POST request with curl to https://storage.googleapis.com/storage/v1/b?project=my-project to create a bucket. The JSON body is valid, but the API answers HTTP 401. What should the developer add to the request?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Switch to the GET method, because creating a bucket is a read operation in this API."
+        },
+        {
+          "letra": "B",
+          "texto": "Add the uniformBucketLevelAccess block to the body, because it identifies the caller."
+        },
+        {
+          "letra": "C",
+          "texto": "Add an Authorization header with the word Bearer and the token from gcloud auth print-access-token.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Set the storage class to MULTI_REGIONAL in the body, because that class skips authentication."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Un 401 significa que la API no recibió una identidad válida. La llamada de la documentación manda el encabezado Authorization con Bearer y el token que imprime gcloud auth print-access-token (C). El cuerpo describe el bucket y no identifica a nadie.",
+      "descartes": {
+        "A": "Crear un bucket usa POST, no GET. Cambiar el método no da una identidad a la llamada.",
+        "B": "El acceso uniforme solo decide cómo se manejan los permisos del bucket. No identifica a quien llama.",
+        "D": "Ninguna clase de almacenamiento se salta la autenticación. Además Multi-Regional es una clase heredada."
+      },
+      "referencias": [
+        "c01-pred-token",
+        "c01-storage-curl"
+      ],
+      "notas": "ESCENARIO: la hoja de pedido está bien escrita, pero no mostraste la pulsera. Pide que busquen dónde viaja la identidad: en el encabezado, no en el cuerpo. DICCIONARIO: la documentación de Cloud Storage usa -H Authorization: Bearer con la salida de gcloud auth print-access-token para crear un bucket con POST en https://storage.googleapis.com/storage/v1/b. Documentación: https://docs.cloud.google.com/storage/docs/creating-buckets",
+      "evidencia": "https://docs.cloud.google.com/storage/docs/creating-buckets"
+    },
+    {
+      "id": "m09-c1-q3",
+      "pasada": 2,
+      "titular": "¿Qué producto publica funciones como API con poco esfuerzo?",
+      "resumen": "Un equipo con funciones de Cloud Run quiere el servicio totalmente administrado más simple para publicarlas como API REST en una prueba de concepto.",
+      "claves": [
+        "fully managed",
+        "package them as a REST API",
+        "proof of concept"
+      ],
+      "pregunta": "A team has Cloud Run functions and needs the simplest fully managed Google Cloud service to package them as a REST API for a proof of concept. Which product should the team choose?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Cloud Endpoints, which runs ESPv2 as its own service next to the functions."
+        },
+        {
+          "letra": "B",
+          "texto": "Apigee API hub, which lists and organizes the APIs of the whole company."
+        },
+        {
+          "letra": "C",
+          "texto": "Apigee hybrid, which processes the API traffic inside a Kubernetes cluster."
+        },
+        {
+          "letra": "D",
+          "texto": "API Gateway, which packages serverless functions as REST APIs without servers.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "API Gateway es un servicio totalmente administrado para empaquetar funciones sin servidor como APIs REST, y Google lo recomienda para pruebas de concepto y casos de entrada (D). Los otros tres piden operar un proxy, solo catalogan o exigen un clúster propio.",
+      "descartes": {
+        "A": "Endpoints lo administra el cliente: hay que desplegar y mantener ESPv2 como su propio servicio, así que no es el esfuerzo mínimo.",
+        "B": "API hub es un directorio para organizar y buscar APIs. No publica funciones ni procesa tráfico.",
+        "C": "Apigee hybrid exige instalar el plano de ejecución en tu propio clúster de Kubernetes, y eso es más trabajo que una prueba de concepto."
+      },
+      "referencias": [
+        "c01-light-gateways",
+        "c01-apigee-family"
+      ],
+      "notas": "ESCENARIO: es el lector de tarjeta que instala y mantiene el mercado en un solo puesto. Pide que descarten primero lo que pide clúster o proxy propio. DICCIONARIO: la tabla de Google define API Gateway como un servicio totalmente administrado para empaquetar funciones sin servidor como APIs REST, ideal para pruebas de concepto y casos de entrada. Endpoints es un servicio administrado por el cliente. Documentación: https://cloud.google.com/apigee y https://docs.cloud.google.com/api-gateway/docs/about-api-gateway",
+      "evidencia": "https://cloud.google.com/apigee"
+    }
+  ]
+}

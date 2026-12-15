@@ -1,0 +1,216 @@
+{
+  "titulo": "Avisar con Pub/Sub",
+  "icono": "notifications",
+  "pasada": 1,
+  "meta": "publicar un aviso en un tema sin hacer esperar al repartidor",
+  "notas": "BLOQUE 2: una reseña muy negativa debe llegar al comité de calidad. El proxy no llama al comité, deja un mensaje en un tema de Pub/Sub con la política PublishMessage y sigue con su trabajo. Verás la campana, una predicción, el recorrido de la reseña, el XML y un error típico.",
+  "terminos": [
+    {
+      "termino": "PublishMessage",
+      "definicion": "Política que publica un mensaje en un tema de Pub/Sub."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c05-pubsub-recall",
+      "subtema": "La campana",
+      "pasada": 1,
+      "titular": "Un tema de [[Pub/Sub]] es la campana y la suscripción es quien la escucha",
+      "tarjetas": [
+        {
+          "etiqueta": "Publica",
+          "titulo": "Tema",
+          "detalle": "Donde el proxy deja el mensaje.",
+          "icono": "notifications",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Recibe",
+          "titulo": "Suscripción",
+          "detalle": "Lee lo que llega al tema.",
+          "icono": "inbox",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Consola",
+          "titulo": "Por defecto",
+          "detalle": "La consola crea una suscripción con el tema.",
+          "icono": "add_circle",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El proxy solo publica en el tema. Otros lo leen cuando pueden."
+      },
+      "notas": "ESCENARIO: el comité de calidad de la cooperativa tiene una campana. Quien toca la campana no espera a que alguien llegue, y quien escucha atiende cuando puede. El tema es la campana y la suscripción es la persona del comité que escucha. Ya lo viste en la lámina {lamina:02-orchestration:c03-pubsub-parts} y en la lámina {lamina:05-cloud-run:c03-pubsub-concepts}. Clic 1: el tema. Clic 2: la suscripción. Clic 3: al crear un tema en la consola, la opción de crear una suscripción por defecto viene activada, por eso en el laboratorio aparecen las dos piezas. DICCIONARIO: cita oficial, to create a default subscription for the topic, select Add a default subscription. This option is enabled by default. Documentación: https://docs.cloud.google.com/pubsub/docs/create-topic"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-angry-review",
+      "subtema": "Predice",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Llega una reseña con score de -0,6: ¿qué hace el [[proxy]] con el aviso?",
+      "opciones": [
+        {
+          "texto": "Publica en el tema y responde sin esperar",
+          "correcta": true
+        },
+        {
+          "texto": "Espera a que el comité lea y luego responde",
+          "motivo": "Publicar no obliga a leer ya."
+        },
+        {
+          "texto": "Rechaza la reseña con un 400",
+          "motivo": "Una reseña enojada es válida."
+        }
+      ],
+      "explicacion": "El aviso queda en el tema y el proxy responde. El comité lo lee después.",
+      "notas": "ESCENARIO: el repartidor deja su reseña enojada en la ventanilla. La recepción toca la campana del comité y le da el recibo al repartidor al instante, sin esperar a que el comité llegue. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: PublishMessage es una política Standard que publica el flujo del proxy en un tema de Google Cloud Pub/Sub. Un mensaje publicado queda en el tema y las suscripciones lo leen después, como viste en la lámina {lamina:05-cloud-run:c03-pubsub-push-vs-pull}. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/publish-message-policy"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c05-publish-flow",
+      "subtema": "El recorrido",
+      "caso": true,
+      "disposicion": "estrella",
+      "pasada": 1,
+      "titular": "El proxy mide la reseña, avisa al tema y responde al repartidor",
+      "nodos": [
+        {
+          "id": "proxy",
+          "titulo": "Proxy de reseñas",
+          "detalle": "Sin backend",
+          "icono": "hub"
+        },
+        {
+          "id": "app",
+          "titulo": "App del repartidor",
+          "detalle": "Envía la reseña",
+          "icono": "smartphone"
+        },
+        {
+          "id": "nl",
+          "titulo": "Natural Language",
+          "detalle": "Mide el tono",
+          "icono": "psychology"
+        },
+        {
+          "id": "pubsub",
+          "titulo": "Pub/Sub",
+          "detalle": "Tema del comité",
+          "icono": "notifications"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "app",
+          "hasta": "proxy",
+          "evento": "POST reseña",
+          "detalle": "Entra al proxy"
+        },
+        {
+          "desde": "proxy",
+          "hasta": "nl",
+          "evento": "analyzeSentiment",
+          "detalle": "Vuelve el score"
+        },
+        {
+          "desde": "proxy",
+          "hasta": "pubsub",
+          "evento": "PublishMessage",
+          "detalle": "Aviso al tema"
+        },
+        {
+          "desde": "proxy",
+          "hasta": "app",
+          "evento": "Respuesta 200",
+          "detalle": "Sin esperar al comité"
+        }
+      ],
+      "notas": "ESCENARIO: sigue la hoja de la reseña. Clic 1: la app del repartidor envía la reseña con POST. Clic 2: el proxy llama a Natural Language y recibe el score. Clic 3: como el score es negativo, toca la campana con PublishMessage y deja el aviso en el tema. Clic 4: responde al repartidor sin esperar al comité. Compara este recorrido con tu respuesta de la predicción anterior. DICCIONARIO: una política PublishMessage publica en un solo tema. El comité lee desde su suscripción cuando puede. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/publish-message-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c05-publish-message",
+      "subtema": "La política",
+      "caso": true,
+      "pasada": 1,
+      "titular": "PublishMessage elige el tema con una plantilla y lleva el score",
+      "archivo": "AlertCommittee.xml",
+      "lineas": [
+        "<PublishMessage name=\"AlertCommittee\">",
+        "  <Source>{\"score\": \"{sentiment.score}\"}</Source>",
+        "  <Attributes>",
+        "    <Attribute name=\"content-type\">application/json</Attribute>",
+        "  </Attributes>",
+        "  <CloudPubSub>",
+        "    <Topic>projects/PROYECTO/topics/res-{review.category}</Topic>",
+        "  </CloudPubSub>",
+        "</PublishMessage>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "El mensaje",
+          "detalle": "Source arma un JSON con el score de la reseña."
+        },
+        {
+          "desde": 3,
+          "hasta": 5,
+          "titulo": "Los atributos",
+          "detalle": "Datos extra que viajan con el mensaje."
+        },
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "El tema",
+          "detalle": "Un solo tema por política, con variables en el nombre."
+        },
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Quién publica",
+          "detalle": "La cuenta del proxy necesita pubsub.topics.publish."
+        }
+      ],
+      "notas": "ESCENARIO: es la nota que la recepción deja junto a la campana. Clic 1: Source es el texto del mensaje, con el score que sacó ExtractVariables de la respuesta de Google. Clic 2: Attributes son etiquetas del mensaje, aquí el tipo de contenido. Clic 3: el tema se escribe como projects, el proyecto, topics y el nombre. Aquí lleva una variable con la categoría de la reseña, por ejemplo frutas o huevos, así un solo XML sirve a varios temas. Clic 4: para poder publicar, la cuenta de servicio del proxy debe tener un rol con el permiso pubsub.topics.publish. Los nombres sentiment.score, review.id y review.category son de FeriaVecinal. DICCIONARIO: la política no tiene un elemento Authentication, el token sale del despliegue con Google authentication. Hay que habilitar las APIs de Pub/Sub en el proyecto, y la cuenta debe tener también roles/iam.serviceAccountTokenCreator, como en la lámina {lamina:c02-proxy-sa}. Es una política Standard. Cita oficial, you can publish to only one Pub/Sub topic. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/publish-message-policy"
+    },
+    {
+      "tipo": "caza_error",
+      "id": "c05-two-topics",
+      "subtema": "Caza el error",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Una política publica en un solo [[tema]], así que sobra un Topic",
+      "archivo": "AlertCommittee.xml",
+      "pista": "Cuenta cuántos temas caben en una política.",
+      "lineas": [
+        "<PublishMessage name=\"AlertCommittee\">",
+        "  <Source>{\"score\": \"{sentiment.score}\"}</Source>",
+        "  <CloudPubSub>",
+        "    <Topic>projects/PROYECTO/topics/res-frutas</Topic>",
+        "    <Topic>projects/PROYECTO/topics/res-huevos</Topic>",
+        "  </CloudPubSub>",
+        "</PublishMessage>"
+      ],
+      "error": {
+        "desde": 5,
+        "hasta": 5,
+        "titulo": "Dos Topic",
+        "detalle": "Cada política publica en un solo tema."
+      },
+      "arreglo": {
+        "lineas": [
+          "<Topic>{topic.path}</Topic>"
+        ],
+        "titulo": "Un Topic con plantilla",
+        "detalle": "El tema acepta una variable del flujo con su ruta."
+      },
+      "notas": "ESCENARIO: la recepción quiere tocar dos campanas con un solo gesto, la de frutas y la de huevos. Una política solo toca una. Primero deja que busquen el error con la pista. Clic 1: se marca el segundo Topic. Clic 2: la corrección usa un solo Topic con una variable en el nombre, la misma de la lámina {lamina:c05-publish-message}. Otra salida válida es una segunda política PublishMessage. DICCIONARIO: cita oficial, you can publish to only one Pub/Sub topic. Hence, you can have only one Topic element in the CloudPubSub element. El elemento Topic acepta plantillas con variables de flujo. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/publish-message-policy"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "titulo": "Varias regiones",
+  "icono": "public",
+  "pasada": 2,
+  "meta": "elegir el backend de la misma región, un tema que pregunta el examen",
+  "notas": "BLOQUE 6: más allá del curso. FeriaVecinal crece a dos regiones con un almacén en cada una. Verás los TargetServer, los algoritmos de reparto, la variable que dice la región y las reglas de ruta. Cierras con la pregunta 317 del examen.",
+  "terminos": [
+    {
+      "termino": "DNS",
+      "definicion": "Sistema que traduce un nombre de dominio en una dirección IP."
+    },
+    {
+      "termino": "TargetServer",
+      "definicion": "Nombre que apunta a la dirección real de un backend, creado en un entorno."
+    },
+    {
+      "termino": "RoundRobin",
+      "definicion": "Algoritmo que alterna una petición a cada destino."
+    },
+    {
+      "termino": "Weighted",
+      "definicion": "Algoritmo que reparte según un peso por destino."
+    },
+    {
+      "termino": "LeastConnections",
+      "definicion": "Algoritmo que elige el destino con menos conexiones abiertas."
+    },
+    {
+      "termino": "system.region.name",
+      "definicion": "Variable de flujo con el nombre de la región donde corre el proxy."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-target-server",
+      "subtema": "Nombre para un backend",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Un [[TargetServer]] pone un nombre a la dirección de un backend",
+      "visual": {
+        "icono": "dns",
+        "color": "azul"
+      },
+      "pasos": [
+        {
+          "titulo": "Se crea en el entorno",
+          "detalle": "Una vez, con su nombre y su dirección real.",
+          "icono": "deployed_code"
+        },
+        {
+          "titulo": "El proxy lo cita por nombre",
+          "detalle": "El TargetEndpoint usa el nombre, no la dirección.",
+          "icono": "link"
+        },
+        {
+          "titulo": "Cambias un solo lugar",
+          "detalle": "Si la dirección cambia, editas el TargetServer.",
+          "icono": "edit_note"
+        }
+      ],
+      "hallazgo": "un TargetServer separa la dirección real de la configuración del proxy.",
+      "notas": "ESCENARIO: FeriaVecinal tiene dos almacenes, uno en cada región. En vez de escribir las direcciones dentro del proxy, les pone un nombre en una lista de la recepción. El proxy dice mándalo al almacén de Estados Unidos y la lista sabe la dirección. Si el almacén se muda, se cambia la lista. Es contenido más allá del curso, de la pregunta 317 del examen. Un clic por idea. DICCIONARIO: la documentación dice: los target servers desacoplan las URL concretas de los endpoints de las configuraciones del TargetEndpoint. Hay un límite de 8000 target servers por entorno. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-lb",
+      "mas_alla": true,
+      "titular": "Antes del clic: dos TargetServer sin algoritmo, ¿cómo reparte Apigee?",
+      "consigna": "Piensa en turnos",
+      "opciones": [
+        {
+          "texto": "Alterna una petición a cada uno",
+          "correcta": true
+        },
+        {
+          "texto": "Manda todo al primero",
+          "motivo": "Sin algoritmo, Apigee reparte entre todos."
+        },
+        {
+          "texto": "Reparte según el peso de cada uno",
+          "motivo": "Los pesos solo existen si tú los eliges."
+        }
+      ],
+      "explicacion": "Sin algoritmo, Apigee alterna uno a uno entre los destinos.",
+      "notas": "ESCENARIO: haz que respondan en voz alta. Es el turno de la fila de la recepción: primero uno, luego el otro, y así sucesivamente. DICCIONARIO: la documentación dice que RoundRobin es el algoritmo por defecto: sin algoritmo, las peticiones salientes alternan una a una entre los servidores. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-lb-algorithms",
+      "subtema": "Tres formas de repartir",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Apigee reparte con [[RoundRobin]], [[Weighted]] o [[LeastConnections]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Por defecto",
+          "titulo": "RoundRobin",
+          "detalle": "Alterna una petición a cada TargetServer.",
+          "icono": "autorenew",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Por pesos",
+          "titulo": "Weighted",
+          "detalle": "El de más peso recibe más peticiones.",
+          "icono": "balance",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Menos carga",
+          "titulo": "LeastConnections",
+          "detalle": "Elige el que tiene menos conexiones abiertas.",
+          "icono": "low_priority",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Sin algoritmo, Apigee usa RoundRobin."
+      },
+      "notas": "ESCENARIO: tres maneras de repartir los pedidos entre los almacenes. RoundRobin es un turno justo. Weighted da más pedidos al almacén más grande, con un peso por cada uno. LeastConnections manda al que está menos ocupado. Ninguno mira la región del cliente. Un clic por tarjeta. DICCIONARIO: el balanceador admite RoundRobin, Weighted y LeastConnections, y RoundRobin es el valor por defecto. Weighted necesita un peso por servidor y reparte en proporción directa a él: con pesos 1 y 2, dos peticiones van al segundo por cada una al primero. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-lb-xml",
+      "subtema": "El balanceo en el código",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "El TargetEndpoint lista sus TargetServer dentro de LoadBalancer",
+      "archivo": "TargetEndpoint.xml",
+      "lineas": [
+        "<TargetEndpoint name=\"default\">",
+        "  <HTTPTargetConnection>",
+        "    <LoadBalancer>",
+        "      <Algorithm>RoundRobin</Algorithm>",
+        "      <Server name=\"feria-us\" />",
+        "      <Server name=\"feria-asia\" />",
+        "    </LoadBalancer>",
+        "    <Path>/stock</Path>",
+        "  </HTTPTargetConnection>",
+        "</TargetEndpoint>"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 7,
+          "titulo": "LoadBalancer",
+          "detalle": "Reúne los TargetServer entre los que reparte."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "El algoritmo",
+          "detalle": "Si lo omites, usa RoundRobin."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "Los servidores",
+          "detalle": "Cada Server cita un TargetServer por su nombre."
+        },
+        {
+          "desde": 8,
+          "hasta": 8,
+          "titulo": "La ruta",
+          "detalle": "Se suma a la dirección de cada TargetServer."
+        }
+      ],
+      "notas": "ESCENARIO: es la lista de almacenes escrita en el proxy. Cada Server es un nombre de la lista de la recepción, y el LoadBalancer decide a cuál mandar. Los nombres feria-us y feria-asia son de FeriaVecinal. Un clic por pieza. DICCIONARIO: la estructura sigue el ejemplo de la documentación, que usa los nombres target1 y target2 y la ruta /test. El elemento Path forma el base path del URI del TargetEndpoint para todos los servidores y solo se usa con LoadBalancer. Los reintentos se activan con excepciones de E/S y tiempos de espera, no con códigos 4xx o 5xx. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-region-variable",
+      "subtema": "Varias regiones",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Un proxy en varias regiones sabe dónde corre con [[system.region.name]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Más regiones",
+          "titulo": "Menos latencia",
+          "detalle": "Regiones adicionales pueden bajar la latencia de los clientes.",
+          "icono": "speed",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Variable",
+          "titulo": "system.region.name",
+          "detalle": "Nombre de la región donde corre el proxy.",
+          "icono": "public",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Una condición puede leer la región para elegir el backend."
+      },
+      "notas": "ESCENARIO: FeriaVecinal pone su recepción en dos ciudades. Cada sucursal sabe en qué ciudad está porque lo lee de una variable de flujo, y eso permite mandar sus pedidos al almacén de su misma ciudad. Es la idea de la pregunta 317 del examen. Las regiones de los ejemplos son us-central1 y asia-southeast1. Un clic por tarjeta. DICCIONARIO: la variable system.region.name es el nombre de la región del centro de datos donde corre el proxy. La documentación dice que las regiones adicionales pueden reducir la latencia total de las transacciones para los clientes. Ninguna página oficial muestra el patrón exacto de enrutar por system.region.name: la pregunta 317 del banco lo da por respuesta y la lámina siguiente enseña las condiciones y las RouteRule que lo hacen posible. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/reference/variables-reference y https://docs.cloud.google.com/apigee/docs/api-platform/system-administration/multi-region"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c02-route-rules",
+      "subtema": "Condición y regla por defecto",
+      "pasada": 2,
+      "mas_alla": true,
+      "titular": "Una RouteRule con condición va primero y la regla por defecto va al final",
+      "archivo": "ProxyEndpoint.xml",
+      "lineas": [
+        "<RouteRule name=\"MyRoute\">",
+        "  <Condition>",
+        "    request.header.routeTo = \"TargetEndpoint1\"",
+        "  </Condition>",
+        "  <TargetEndpoint>TargetEndpoint1</TargetEndpoint>",
+        "</RouteRule>",
+        "<RouteRule name=\"default\">",
+        "  <TargetEndpoint>TargetEndpoint2</TargetEndpoint>",
+        "</RouteRule>"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 6,
+          "titulo": "Regla con condición",
+          "detalle": "Solo gana si su condición es cierta."
+        },
+        {
+          "desde": 7,
+          "hasta": 9,
+          "titulo": "Regla por defecto",
+          "detalle": "Sin condición y siempre al final, recoge el resto."
+        }
+      ],
+      "notas": "ESCENARIO: es la señal de la recepción: si la hoja trae la marca routeTo, va a la puerta indicada, y si no, a la puerta de siempre. Gana la primera regla que coincide, por eso la regla por defecto va última. Con una condición sobre la región, esta misma estructura manda cada sucursal a su almacén. Es contenido más allá del curso. Un clic por regla. DICCIONARIO: es el ejemplo de la documentación de rutas. Una RouteRule sin TargetEndpoint es una ruta nula, como <RouteRule name=\"GoNowhere\"/>, y el laboratorio la usa en otros proxies. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes"
+    }
+  ]
+}

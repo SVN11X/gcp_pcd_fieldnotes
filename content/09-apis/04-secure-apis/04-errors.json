@@ -1,0 +1,248 @@
+{
+  "titulo": "Errores con buena cara",
+  "icono": "report",
+  "pasada": 2,
+  "meta": "devolver un error propio en lugar de la página del backend",
+  "notas": "BLOQUE 4: cuando algo falla, el backend suele contestar con su propio mensaje, a veces con datos que no quieres mostrar. Aquí ves qué pasa dentro del proxy cuando hay un error, cómo una FaultRule y una RaiseFault arman una respuesta limpia y cómo una última ruta responde 404 por todo lo que no esté en la lista.",
+  "terminos": [
+    {
+      "termino": "FaultRule",
+      "definicion": "Regla del proxy que decide cómo responder cuando ocurre un error."
+    },
+    {
+      "termino": "RF",
+      "definicion": "Prefijo del nombre de una política RaiseFault en el laboratorio."
+    },
+    {
+      "termino": "HTML",
+      "definicion": "Lenguaje de las páginas web."
+    },
+    {
+      "termino": "RaiseFault",
+      "definicion": "Política que devuelve una respuesta de error propia."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-fault-rules",
+      "subtema": "El estado de error",
+      "pasada": 2,
+      "titular": "Un error saca la llamada del flujo normal y una [[FaultRule]] arma la respuesta",
+      "visual": {
+        "estados": {
+          "nodos": [
+            {
+              "estado": "Flujo normal",
+              "detalle": "Los sellos corren en orden.",
+              "ejemplo": "PreFlow y PostFlow",
+              "icono": "route",
+              "color": "blue"
+            },
+            {
+              "estado": "Estado de error",
+              "detalle": "Falla una política o el backend da error.",
+              "ejemplo": "Un 404 del backend",
+              "icono": "error",
+              "color": "red"
+            },
+            {
+              "estado": "FaultRule",
+              "detalle": "Solo una regla arma la respuesta.",
+              "ejemplo": "Con su condición",
+              "icono": "rule",
+              "color": "green"
+            }
+          ],
+          "transiciones": [
+            "Algo falla",
+            "Se evalúan las reglas"
+          ],
+          "retorno": "Del estado de error no hay vuelta al flujo normal."
+        }
+      },
+      "hallazgo": "un error corta el flujo y responde una FaultRule.",
+      "notas": "ESCENARIO: es el mostrador de la recepción cuando alguien grita desde la bodega. La recepción deja el trámite normal y saca una hoja impresa con una disculpa en vez de dejar que el dueño del puesto conteste a gritos. Clic 1: el flujo normal con sus sellos. Clic 2: algo falla, ya sea una política o una respuesta del backend 4xx o 5xx, y el proxy entra en estado de error. Clic 3: se evalúan las FaultRules y solo una se ejecuta. No hay vuelta atrás al flujo normal. DICCIONARIO: cita oficial, it cannot return processing back to the normal flow pipeline y only one FaultRule is executed when an API proxy goes into an error state. Por defecto, los códigos de respuesta del backend 4xx a 5xx son fallos, y success.codes lo cambia. Las condiciones leen fault.name, por ejemplo fault.name = QuotaViolation. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-html",
+      "subtema": "Predice",
+      "pasada": 2,
+      "titular": "Sin FaultRule, el backend responde 404 en HTML: ¿qué ve la app?",
+      "opciones": [
+        {
+          "texto": "Un JSON limpio de Apigee",
+          "motivo": "Sin una regla, nadie reescribe la respuesta."
+        },
+        {
+          "texto": "La página HTML del backend",
+          "correcta": true
+        },
+        {
+          "texto": "Un 200 vacío",
+          "motivo": "El 404 del backend sigue siendo un fallo."
+        }
+      ],
+      "explicacion": "Sin FaultRule, la app ve el error tal como lo manda el backend.",
+      "notas": "ESCENARIO: el dueño del puesto grita desde la bodega y la recepción no tiene hoja impresa, así que el cliente oye el grito completo. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: en el laboratorio, GET /users devuelve un 404 con una página HTML que dice Cannot GET /users, un formato que no coincide con el JSON de la política RF-InvalidTokenRequest. El laboratorio añade que una respuesta del backend puede traer datos sensibles, así que es buena práctica reescribir sus errores. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-raisefault-xml",
+      "subtema": "RaiseFault",
+      "pasada": 2,
+      "titular": "RaiseFault arma un 404 en JSON y quita los encabezados del backend",
+      "archivo": "RF-404NotFound.xml",
+      "lineas": [
+        "<RaiseFault name=\"RF-404NotFound\">",
+        "  <FaultResponse>",
+        "    <Remove><Headers/></Remove>",
+        "    <Set>",
+        "      <StatusCode>404</StatusCode>",
+        "      <ReasonPhrase>Not Found</ReasonPhrase>",
+        "      <Headers>",
+        "        <Header name=\"FaultName\">{fault.name}</Header>",
+        "      </Headers>",
+        "      <Payload contentType=\"application/json\">{",
+        "        \"error\": \"{request.verb} {proxy.pathsuffix} not found\"",
+        "      }</Payload>",
+        "    </Set>",
+        "  </FaultResponse>",
+        "  <AssignTo createNew=\"true\" type=\"response\"/>",
+        "</RaiseFault>"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Limpia",
+          "detalle": "Quita los encabezados del backend."
+        },
+        {
+          "desde": 4,
+          "hasta": 13,
+          "titulo": "Arma el 404",
+          "detalle": "Un JSON con el verbo y la ruta."
+        },
+        {
+          "desde": 7,
+          "hasta": 9,
+          "titulo": "El nombre",
+          "detalle": "fault.name dice qué falló."
+        }
+      ],
+      "notas": "ESCENARIO: es la hoja impresa que dice no tenemos ese producto, con el mismo formato para todos. Clic 1: Remove borra los encabezados que traía el backend, porque podrían mostrar datos internos. Clic 2: Set crea el 404 con su frase y un cuerpo JSON con el verbo y la ruta pedidos. Clic 3: el encabezado FaultName muestra el valor de fault.name, para que sepas quién respondió. DICCIONARIO: el XML es el del laboratorio, sin la línea IgnoreUnresolvedVariables en true y con Remove en una sola línea por espacio. Es una política Standard. El laboratorio usa también RF-InvalidTokenRequest, un RaiseFault que devuelve 400 Bad Request al endpoint token. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/raise-fault-policy"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c04-faultrule-xml",
+      "subtema": "FaultRule",
+      "pasada": 2,
+      "titular": "Una [[FaultRule]] corre la política cuando el backend responde 404",
+      "archivo": "default-target.xml",
+      "lineas": [
+        "<FaultRules>",
+        "  <FaultRule name=\"404\">",
+        "    <Step>",
+        "      <Name>RF-404NotFound</Name>",
+        "    </Step>",
+        "    <Condition>response.status.code == 404</Condition>",
+        "  </FaultRule>",
+        "</FaultRules>"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Dónde va",
+          "detalle": "Bajo el TargetEndpoint default."
+        },
+        {
+          "desde": 3,
+          "hasta": 5,
+          "titulo": "El paso",
+          "detalle": "Corre RF-404NotFound."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "La condición",
+          "detalle": "Solo si el backend dice 404."
+        }
+      ],
+      "notas": "ESCENARIO: es la regla que dice cuándo sacar la hoja impresa. Clic 1: el paso es la política RaiseFault que acabas de ver. Clic 2: la condición pregunta si el código de la respuesta es 404. Clic 3: el bloque va justo debajo de la etiqueta TargetEndpoint, que es donde está la llamada al backend (lámina {lamina:c02-endpoints}). Cuando el backend responde 404, el proxy entra en estado de error y evalúa esta regla. DICCIONARIO: el XML es el del laboratorio. El laboratorio guarda una revisión nueva y la despliega en eval con la cuenta apigee-internal-access. Cita oficial, only one FaultRule is executed when an API proxy goes into an error state. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-catch-all",
+      "subtema": "La última ruta",
+      "pasada": 2,
+      "titular": "Una última ruta sin condición responde 404 a lo que no esté listado",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "GET /users",
+            "icono": "send",
+            "nota": "No es una operación"
+          },
+          {
+            "texto": "Flujos con condición",
+            "icono": "rule",
+            "nota": "Ninguno coincide"
+          },
+          {
+            "texto": "404NotFound",
+            "icono": "report",
+            "nota": "Sin condición, al final"
+          },
+          {
+            "texto": "RaiseFault",
+            "icono": "report",
+            "nota": "Responde el 404"
+          }
+        ]
+      },
+      "hallazgo": "solo las operaciones de la lista llegan al backend.",
+      "notas": "ESCENARIO: es el último mostrador de la fila, que atiende a quien no encaja en ninguno de los anteriores y le entrega la hoja impresa. Clic 1: llega una petición que el proxy no tiene en su lista. Clic 2: ningún flujo condicional coincide. Clic 3: el flujo 404NotFound, sin condición y al final, se ejecuta. Clic 4: llama a RF-404NotFound, que responde el 404 sin llegar al backend. Así solo pasan las operaciones listadas. DICCIONARIO: el laboratorio crea el flujo con la condición DELETETHIS y luego la borra, para que no tenga condición. Solo se ejecuta un flujo condicional por tramo según la documentación, por eso el último va sin condición. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows y https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-fault-terminal",
+      "subtema": "Dos 404",
+      "pasada": 2,
+      "titular": "El encabezado [[faultname]] dice si respondió la regla o el flujo",
+      "titulo": "Terminal del test VM",
+      "nota_salida": "Salida resumida del laboratorio",
+      "pasos": [
+        {
+          "comando": [
+            "curl -i -k -H \"Authorization: Bearer ${JWT_TOKEN}\" \\",
+            "  \"https://eval.example.com/feria/v1/users\""
+          ],
+          "salida": [
+            "HTTP/2 404",
+            "faultname: ErrorResponseCode",
+            "{ \"error\": \"GET /users not found\" }"
+          ],
+          "titulo": "Con la FaultRule",
+          "detalle": "Responde la regla del target."
+        },
+        {
+          "comando": [
+            "curl -i -k -H \"Authorization: Bearer ${JWT_TOKEN}\" \\",
+            "  \"https://eval.example.com/feria/v1/users\""
+          ],
+          "salida": [
+            "HTTP/2 404",
+            "faultname: RaiseFault",
+            "{ \"error\": \"GET /users not found\" }"
+          ],
+          "titulo": "Con la última ruta",
+          "detalle": "Responde el flujo 404NotFound."
+        }
+      ],
+      "notas": "ESCENARIO: la misma petición dos veces, y las dos reciben la hoja impresa. Lo único que cambia es quién la sacó. Clic 1: con la FaultRule del target, el backend contestó 404, el proxy entró en estado de error y la regla armó la respuesta. El encabezado faultname vale ErrorResponseCode. Clic 2: con el flujo 404NotFound, la petición ni llegó al backend y la política RaiseFault respondió. El encabezado vale RaiseFault. DICCIONARIO: las salidas son las del laboratorio, recortadas. En el laboratorio la ruta es bank/v1/users, aquí se usa la de FeriaVecinal y la respuesta dice GET /users not found, que es el verbo y la ruta que el proxy recibió. fault.name es la variable que guarda el nombre del fallo. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling"
+    }
+  ]
+}

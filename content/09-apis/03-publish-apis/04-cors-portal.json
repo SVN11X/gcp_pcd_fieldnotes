@@ -1,0 +1,221 @@
+{
+  "titulo": "CORS y el portal de developers",
+  "icono": "web",
+  "pasada": 1,
+  "meta": "dejar que un navegador llame a la API y publicar el catálogo",
+  "notas": "BLOQUE 4: los socios con tienda web llaman a la API desde un navegador, y el navegador pregunta antes de enviar. Aquí ves en qué orden van los sellos CORS, VerifyAPIKey y Quota, y cómo el portal pone el catálogo de FeriaVecinal a la vista de los socios.",
+  "terminos": [
+    {
+      "termino": "CORS",
+      "definicion": "Reglas con las que un servidor dice qué otros sitios web pueden llamarlo desde un navegador."
+    },
+    {
+      "termino": "preflight",
+      "definicion": "Pregunta OPTIONS que el navegador envía antes de la llamada real."
+    },
+    {
+      "termino": "developer portal",
+      "definicion": "Sitio donde los developers ven el catálogo de APIs, se registran y crean apps."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-preflight",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "Un OPTIONS sin clave llega a VerifyAPIKey [[primero]]. ¿Qué responde?",
+      "opciones": [
+        {
+          "texto": "Un 401 por falta de clave",
+          "correcta": true
+        },
+        {
+          "texto": "Un 200 con las cabeceras CORS",
+          "motivo": "Nadie las añadió, porque CORS no corrió."
+        },
+        {
+          "texto": "Un 404 por ruta inexistente",
+          "motivo": "La ruta existe. Falla la clave, no la ruta."
+        }
+      ],
+      "explicacion": "El preflight no lleva clave, así que VerifyAPIKey lo rechaza.",
+      "notas": "ESCENARIO: el navegador es un guardia que pregunta por teléfono si la tienda web puede enviar pedidos. En esa llamada no lleva número de socio. Si el primer sello exige el número, corta la llamada. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: el laboratorio dice que para las solicitudes preflight no debe exigirse una clave, por eso mueve CORS antes de VAK-VerifyKey. Un 401 es lo que da VerifyAPIKey cuando falta la clave (lámina {lamina:c03-key-errors}). Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/cors-policy"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c03-cors-policy",
+      "subtema": "CORS",
+      "pasada": 1,
+      "titular": "Con [[CORS]] antes de VerifyAPIKey, el preflight no necesita clave",
+      "nodos": [
+        {
+          "id": "nv",
+          "titulo": "Navegador",
+          "icono": "public"
+        },
+        {
+          "id": "co",
+          "titulo": "CORS",
+          "icono": "swap_horiz"
+        },
+        {
+          "id": "vk",
+          "titulo": "VerifyAPIKey",
+          "icono": "key"
+        },
+        {
+          "id": "ru",
+          "titulo": "Cloud Run",
+          "icono": "cloud"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "nv",
+          "hasta": "co",
+          "evento": "OPTIONS",
+          "detalle": "pregunta previa, sin clave"
+        },
+        {
+          "desde": "co",
+          "hasta": "nv",
+          "evento": "Cabeceras CORS",
+          "detalle": "responde y no avanza"
+        },
+        {
+          "desde": "nv",
+          "hasta": "co",
+          "evento": "GET con apikey",
+          "detalle": "la llamada real"
+        },
+        {
+          "desde": "co",
+          "hasta": "vk",
+          "evento": "sigue el flujo",
+          "detalle": "revisa la clave"
+        },
+        {
+          "desde": "vk",
+          "hasta": "ru",
+          "evento": "clave válida",
+          "detalle": "llega al backend"
+        }
+      ],
+      "notas": "ESCENARIO: la tienda web de un socio quiere enviar pedidos desde el navegador. Antes de enviar, el navegador llama por teléfono para preguntar si puede, y eso es el preflight que ya viste (lámina {lamina:03-functions:c02-cors-preflight}). Clic 1: el navegador envía OPTIONS sin clave. Clic 2: el sello CORS responde con las cabeceras y la llamada no avanza al backend. Clic 3: ahora sí llega el GET con la clave. Clic 4: CORS lo deja seguir. Clic 5: VerifyAPIKey acepta la clave y la llamada llega a Cloud Run. Recuerda que un asterisco en los orígenes anula la protección (lámina {lamina:03-functions:c02-cors-bug}). DICCIONARIO: en la página de la política, en una solicitud preflight OPTIONS el flujo pasa directo al PreFlow de la respuesta y se salta los flujos de la solicitud. Nota de la documentación: la guía de CORS dice en el título PreFlow de la solicitud del ProxyEndpoint, pero en sus pasos nombra el PreFlow del TargetEndpoint. La página de la política y el laboratorio usan el ProxyEndpoint antes de VerifyAPIKey. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/cors-policy",
+      "glossary_exclude": [
+        "APIKey"
+      ]
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-cors-config",
+      "subtema": "Política CORS",
+      "pasada": 1,
+      "titular": "La política CORS dice quién entra y qué [[cabeceras]] pasan",
+      "archivo": "CORS.xml",
+      "lineas": [
+        "<CORS continueOnError=\"false\" enabled=\"true\" name=\"CORS\">",
+        "  <AllowOrigins>{request.header.origin}</AllowOrigins>",
+        "  <AllowHeaders>origin, x-requested-with, accept,",
+        "    content-type, apikey</AllowHeaders>",
+        "  <MaxAge>-1</MaxAge>",
+        "  <GeneratePreflightResponse>true</GeneratePreflightResponse>",
+        "</CORS>"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 2,
+          "titulo": "Quién entra",
+          "detalle": "El valor por defecto acepta cualquier origen."
+        },
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Qué cabeceras",
+          "detalle": "apikey va en la lista, o el navegador no la envía."
+        },
+        {
+          "desde": 5,
+          "hasta": 5,
+          "titulo": "Cuánto dura",
+          "detalle": "El valor -1 apaga la caché del preflight."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "Quién responde",
+          "detalle": "La política contesta el preflight sola."
+        }
+      ],
+      "notas": "ESCENARIO: es la lista de la puerta con los sitios web que pueden pedir desde un navegador y las cabeceras que se aceptan. Clic 1: AllowOrigins repite el origen que llega, así acepta cualquiera. En producción conviene listar solo los sitios de los socios, porque permitir todos desactiva la protección del mismo origen. Clic 2: la cabecera apikey debe estar en AllowHeaders, porque la tienda web la usa para enviar la clave. Clic 3: MaxAge en -1 hace que el navegador no guarde la respuesta y veas cada preflight. En producción se suele permitir la caché para no hacer dos llamadas por petición. Clic 4: la política genera la respuesta del preflight. DICCIONARIO: la política por defecto de la interfaz repite request.header.origin y guarda el preflight 3628800 segundos. Cita oficial, allowing * effectively disables the same-origin protection. El laboratorio cambia AllowHeaders y pone MaxAge en -1. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/cors-policy. Versión del curso en una línea: el laboratorio llama CORS a la política y pone el nombre CORS.",
+      "glossary_exclude": [
+        "APIKey"
+      ]
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-preflow-order",
+      "subtema": "Orden en el PreFlow",
+      "pasada": 1,
+      "titular": "En el PreFlow van [[CORS]], luego la clave y al final la cuota",
+      "archivo": "ProxyEndpoint PreFlow",
+      "lineas": [
+        "<PreFlow name=\"PreFlow\">",
+        "  <Request>",
+        "    <Step><Name>CORS</Name></Step>",
+        "    <Step><Name>VAK-VerifyKey</Name></Step>",
+        "    <Step><Name>Q-EnforceQuota</Name></Step>",
+        "  </Request>",
+        "  <Response/>",
+        "</PreFlow>"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Primero CORS",
+          "detalle": "Responde el preflight sin pedir clave."
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Luego la clave",
+          "detalle": "Identifica a la app y su producto."
+        },
+        {
+          "desde": 5,
+          "hasta": 5,
+          "titulo": "Al final la cuota",
+          "detalle": "Necesita saber qué app llama."
+        }
+      ],
+      "notas": "ESCENARIO: son tres sellos en una fila y el orden importa. CORS atiende la llamada previa del navegador. VerifyAPIKey mira el número de socio. Quota cuenta, y para eso necesita saber de quién es la tarjeta, así que va después de VerifyAPIKey. Clic 1: CORS primero. Clic 2: VAK-VerifyKey después. Clic 3: Q-EnforceQuota al final. Cuando añades CORS desde la interfaz, se pone al final del flujo, por eso el laboratorio lo mueve a mano al principio. DICCIONARIO: el XML es el del laboratorio. Cita oficial de la página de flujos, you put security and quota policies in the PreFlow segment. La política Quota depende de una variable que llena VerifyAPIKey. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-portal",
+      "subtema": "El portal",
+      "pasada": 1,
+      "titular": "El [[developer portal]] pone el catálogo de FeriaVecinal a la vista",
+      "visual": {
+        "ui_mockup": {
+          "ventana": "Portal de FeriaVecinal",
+          "principal": {
+            "etiqueta": "Portal integrado",
+            "titulo": "Catálogo de APIs",
+            "detalle": "Apigee aloja el portal. Muestra feria-v1, su documentación OpenAPI y deja que los developers se registren y creen apps."
+          },
+          "degradado": {
+            "etiqueta": "Preview",
+            "titulo": "Audiencias",
+            "detalle": "Gestionarlas exige inscribirse en Preview."
+          }
+        }
+      },
+      "hallazgo": "Traveloka pasó de hasta tres meses a unos días para dar una API a un socio.",
+      "notas": "ESCENARIO: es el tablón del mercado, con la lista de ventanas, la hoja de inscripción y el manual de cada ventana. En el laboratorio publicas el producto de acceso completo en un portal llamado bank y el catálogo muestra la API con su especificación OpenAPI. Un developer crea una cuenta, su app y recibe la clave. Hay tres formas de hacer un portal: el integrado de Apigee, los módulos de Drupal 10 o uno que construyes tú. Sobre Traveloka: la propia empresa dice que antes tardaban hasta tres meses en desplegar una API nueva para un socio y que con el portal de Apigee bastan unos días. DICCIONARIO: la gestión de audiencias es Preview, cita, to manage audiences, you must enroll in the Preview release. Versión del curso en una línea: el laboratorio lo llama beta al inscribirse. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/publish/intro-portals y https://docs.cloud.google.com/apigee/docs/api-platform/publish/portal/portal-audience. Caso: https://cloud.google.com/blog/products/api-management/how-traveloka-brings-partners-in-for-a-smooth-landing-with-apis"
+    }
+  ]
+}

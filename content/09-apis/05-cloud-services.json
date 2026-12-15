@@ -1,0 +1,176 @@
+{
+  "notas_portadilla": "PORTADILLA: Servicios de Google Cloud desde Apigee. ESCENARIO: el proxy de FeriaVecinal ya cuida la puerta. En este capítulo trabaja solo, sin backend. Llama a la API Natural Language para medir una reseña de entrega, avisa al comité de calidad por Pub/Sub, anota cada reseña en Cloud Logging y al final verás cómo el equipo de operaciones revisa el tráfico con API Analytics. Haces el laboratorio Using Google Cloud Services with Apigee X, que usa SimpleBank y Cymbal Shops como historia oficial. DICCIONARIO: el laboratorio es GSP845 en Google Skills. Curso: https://partner.skills.google/course_templates/714. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview",
+  "terminos": [],
+  "bloques": [
+    "05-cloud-services/01-no-backend.json",
+    "05-cloud-services/02-pubsub.json",
+    "05-cloud-services/03-logging.json",
+    "05-cloud-services/04-analytics-roles.json"
+  ],
+  "quiz": [
+    {
+      "id": "m09-c5-q1",
+      "pasada": 1,
+      "titular": "¿Qué token usa el proxy para llamar a Natural Language?",
+      "resumen": "Un proxy sin backend llama a la API Natural Language con ServiceCallout y su propia cuenta de servicio.",
+      "claves": [
+        "has no backend",
+        "Natural Language API",
+        "its own service account"
+      ],
+      "pregunta": "A proxy for a delivery-review API has no backend. A ServiceCallout must send each review to the Natural Language API, and the proxy runs with its own service account. How should the developer authenticate the call?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Add GoogleIDToken to the ServiceCallout with the API URL as the audience."
+        },
+        {
+          "letra": "B",
+          "texto": "Send the consumer key of the calling app in the Authorization header."
+        },
+        {
+          "letra": "C",
+          "texto": "Add GoogleAccessToken to the ServiceCallout with the cloud-language scope.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Open the API to the public so the proxy sends no credentials at all."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Natural Language es una API de Google, y las APIs de Google piden un access token con scopes. El elemento GoogleAccessToken del ServiceCallout lo pide con la cuenta del proxy y el scope cloud-language (C). El ID token es para servicios como Cloud Run.",
+      "descartes": {
+        "A": "GoogleIDToken lleva una audiencia y sirve para servicios como Cloud Run. Una API de Google pide un access token con scopes.",
+        "B": "La consumer key identifica a la app de un socio ante Apigee. No es una credencial que Google acepte para sus APIs.",
+        "D": "Una API de Google no se deja sin credenciales. La llamada exige un token de la cuenta de servicio del proxy."
+      },
+      "referencias": [
+        "c05-token-recall",
+        "c05-sentiment-callout"
+      ],
+      "notas": "ESCENARIO: es el gafete de la recepción ante la oficina de lenguaje de la ciudad. Esa oficina pide un access token con el scope de lenguaje, no un ID token. Pide que digan antes a qué tipo de destino llama el proxy. DICCIONARIO: cita oficial, Apigee supports using Google OAuth tokens or OpenID Connect tokens to authenticate with Google services. GoogleAccessToken usa Scopes y GoogleIDToken usa Audience. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview"
+    },
+    {
+      "id": "m09-c5-q2",
+      "pasada": 1,
+      "titular": "¿Por qué PublishMessage falla con permiso denegado?",
+      "resumen": "Una política PublishMessage falla siempre con permiso denegado, aunque el tema existe y la API de Pub/Sub está habilitada.",
+      "claves": [
+        "PublishMessage policy",
+        "permission denied",
+        "the Pub/Sub API is enabled"
+      ],
+      "pregunta": "A proxy uses a PublishMessage policy to send an alert to a Pub/Sub topic. Every call fails with a permission denied error, although the topic exists and the Pub/Sub API is enabled. What should the developer do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Grant the proxy deployment service account a role that includes pubsub.topics.publish.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Add an Authentication element with GoogleIDToken inside the PublishMessage policy."
+        },
+        {
+          "letra": "C",
+          "texto": "Create a default subscription on the topic so that the topic can accept messages."
+        },
+        {
+          "letra": "D",
+          "texto": "Move the PublishMessage policy to the PostClientFlow, where publishing is allowed."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "PublishMessage usa la cuenta de servicio con la que se despliega el proxy, y esa cuenta necesita un rol con el permiso pubsub.topics.publish (A). Sin ese permiso, Pub/Sub niega la llamada aunque la política y el tema estén bien.",
+      "descartes": {
+        "B": "La política no tiene un elemento Authentication. El token sale del despliegue con Google authentication y la cuenta de servicio.",
+        "C": "Una suscripción es quien lee mensajes del tema. No da permiso para publicar, que es lo que falla.",
+        "D": "El PostClientFlow solo acepta FlowCallout, MessageLogging y ServiceCallout. Y cambiar de flujo no da ningún permiso."
+      },
+      "referencias": [
+        "c05-deploy-sa",
+        "c05-publish-message"
+      ],
+      "notas": "ESCENARIO: la recepción toca la campana, pero el gafete no tiene permiso para tocarla. No es un problema de la campana ni del lugar donde está la nota. DICCIONARIO: cita oficial, you must deploy your API proxy with a service account that has a role with the pubsub.topics.publish permission. La política no tiene elemento Authentication. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/publish-message-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/publish-message-policy"
+    },
+    {
+      "numero": 294,
+      "pasada": 2,
+      "titular": "¿Cómo ve operaciones el tráfico de dos entornos?",
+      "resumen": "El equipo de operaciones quiere revisar los patrones de tráfico de dos entornos de Apigee siguiendo las prácticas de Google.",
+      "claves": [
+        "traffic patterns",
+        "orders-prod and users-prod",
+        "Google-recommended practices"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Operaciones solo necesita ver tendencias, así que basta el rol Analytics Viewer, que ve la analítica y las estadísticas del entorno y se da en cada entorno. La herramienta de Apigee para el tráfico es API Analytics (B). API Reader da más lectura de la necesaria.",
+      "descartes": {
+        "A": "El rol es correcto, pero Cloud Monitoring mide el proyecto. Para tendencias de tráfico de Apigee, la herramienta es API Analytics.",
+        "C": "API Reader lee casi todo Apigee y da más permisos de los necesarios. Además se queda con Cloud Monitoring, que no es la herramienta de Apigee.",
+        "D": "La herramienta es la correcta, pero API Reader da más permisos de los necesarios. Para ver solo tendencias basta Analytics Viewer."
+      },
+      "referencias": [
+        "c05-analytics",
+        "c05-roles-compare"
+      ],
+      "notas": "ESCENARIO: operaciones solo quiere mirar el libro semanal de pedidos. Pide la llave más pequeña, la de analítica, y el libro de Apigee, no uno general. Pide que digan qué mira cada rol y qué herramienta muestra el tráfico. DICCIONARIO: citas oficiales, Analytics Viewer views analytics data for an organization, API Reader provides read-only access to most Apigee features, y API Analytics responde How is my API traffic trending over time. Los roles pueden darse en un solo entorno. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/system-administration/apigee-roles y https://docs.cloud.google.com/apigee/docs/api-platform/analytics/analytics-services-overview",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/analytics/analytics-services-overview"
+    },
+    {
+      "id": "m09-c5-q3",
+      "pasada": 1,
+      "titular": "¿Dónde pones el registro sin demorar al cliente?",
+      "resumen": "Un proxy debe escribir una entrada en Cloud Logging por cada solicitud sin sumar espera a la respuesta del cliente.",
+      "claves": [
+        "one log entry",
+        "Cloud Logging",
+        "no extra wait"
+      ],
+      "pregunta": "A proxy must write one log entry to Cloud Logging for every request. The client must get its response with no extra wait for the logging. What should the developer do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Add a JavaScript policy to the PreFlow that writes the entry to Cloud Logging."
+        },
+        {
+          "letra": "B",
+          "texto": "Add a MessageLogging policy to the response PostFlow of the ProxyEndpoint."
+        },
+        {
+          "letra": "C",
+          "texto": "Add a ServiceCallout to the PreFlow that posts the entry to a logging service."
+        },
+        {
+          "letra": "D",
+          "texto": "Add a MessageLogging policy to the PostClientFlow of the ProxyEndpoint.",
+          "correcta": true
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El PostClientFlow corre después de enviar la respuesta al cliente, y acepta MessageLogging. Una política MessageLogging ahí escribe en Cloud Logging sin que el cliente espere (D), que es lo que pide el enunciado.",
+      "descartes": {
+        "A": "Apigee no recomienda la política JavaScript para registrar. MessageLogging en el PostClientFlow es mejor, y un PreFlow corre antes de responder.",
+        "B": "El PostFlow de la respuesta corre antes de enviarla. El cliente esperaría la escritura del registro, que es lo que se quiere evitar.",
+        "C": "Un ServiceCallout en el PreFlow añade una llamada antes de responder. Suma espera en lugar de quitarla."
+      },
+      "referencias": [
+        "c05-logbook",
+        "c05-attach-postclient"
+      ],
+      "notas": "ESCENARIO: el libro de registro se llena cuando el repartidor ya salió. Cualquier anotación antes de la respuesta hace esperar al repartidor. Pide que digan primero cuándo sale la respuesta. DICCIONARIO: cita oficial, un PostClientFlow executes after the response is sent to the requesting client, y accepts only FlowCallout, MessageLogging and ServiceCallout. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows"
+    }
+  ]
+}

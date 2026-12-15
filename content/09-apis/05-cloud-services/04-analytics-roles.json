@@ -1,0 +1,142 @@
+{
+  "titulo": "Analítica y roles",
+  "icono": "insights",
+  "pasada": 2,
+  "meta": "ver el tráfico con API Analytics y dar el rol más pequeño que alcanza",
+  "notas": "BLOQUE 4, más allá del curso: el laboratorio termina con los servicios de Google, pero el examen pregunta cómo revisa el equipo de operaciones el tráfico de la API y qué rol de Apigee recibe. Verás qué responde API Analytics, la diferencia entre dos roles de IAM y cómo se limita un rol a un entorno. Cierra con una pregunta del examen.",
+  "terminos": [
+    {
+      "termino": "API Analytics",
+      "definicion": "Herramienta de Apigee que muestra el tráfico y quién llama."
+    },
+    {
+      "termino": "Analytics Viewer",
+      "definicion": "Rol de IAM de Apigee que solo ve la analítica."
+    },
+    {
+      "termino": "API Reader",
+      "definicion": "Rol de IAM de Apigee que lee casi todas las funciones."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c05-analytics",
+      "subtema": "API Analytics",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "[[API Analytics]] responde cómo va el tráfico y quién llama más",
+      "tarjetas": [
+        {
+          "etiqueta": "Tiempo",
+          "titulo": "Tendencia",
+          "detalle": "¿Cómo va mi tráfico a lo largo del tiempo?",
+          "icono": "trending_up",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Socios",
+          "titulo": "Top developers",
+          "detalle": "¿Quiénes son mis developers que más llaman?",
+          "icono": "group",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Operación",
+          "titulo": "Instancias",
+          "detalle": "Monitoreo detallado de cada instancia de Apigee.",
+          "icono": "monitoring",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Para ver patrones de tráfico de Apigee, usa API Analytics."
+      },
+      "notas": "ESCENARIO: es el libro semanal de la cooperativa con los pedidos de cada socio y cada ventanilla. Clic 1: la tendencia en el tiempo. Clic 2: qué developers llaman más. Clic 3: el monitoreo operativo de cada instancia. Cloud Monitoring es el servicio de métricas de todo el proyecto que viste en la lámina {lamina:01-foundations:c08-suite-overview}, pero para el tráfico de tus APIs de Apigee la herramienta es API Analytics. DICCIONARIO: cita oficial, Apigee API Analytics offers deep-dive operational monitoring for specific Apigee gateway instances. Responde preguntas como How is my API traffic trending over time y Who are my top developers. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/analytics/analytics-services-overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-roles-compare",
+      "subtema": "Dos roles",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "[[Analytics Viewer]] solo ve analítica y [[API Reader]] lee casi todo Apigee",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "Analytics Viewer",
+              "icono": "insights",
+              "color": "green",
+              "ejemplo": "Quien mira tendencias",
+              "nodos": [
+                {
+                  "icono": "bar_chart",
+                  "texto": "Ve la analítica"
+                },
+                {
+                  "icono": "query_stats",
+                  "texto": "Lee estadísticas del entorno"
+                }
+              ]
+            },
+            {
+              "etiqueta": "API Reader",
+              "icono": "visibility",
+              "color": "blue",
+              "ejemplo": "Quien revisa la configuración",
+              "nodos": [
+                {
+                  "icono": "visibility",
+                  "texto": "Lee casi todas las funciones"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "Da más de lo que pide un analista"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "para mirar tendencias, da el rol más pequeño que alcanza.",
+      "notas": "ESCENARIO: dos llaves de la oficina de la cooperativa. Una abre solo el libro semanal de pedidos. La otra abre casi todos los archivadores en modo lectura. Para quien solo mira tendencias, basta la primera. Clic 1: Analytics Viewer, rol roles/apigee.analyticsViewer. Clic 2: API Reader, rol roles/apigee.apiReaderV2. DICCIONARIO: citas oficiales, Analytics Viewer views analytics data for an organization. This role can get environment stats, y API Reader provides read-only access to most Apigee features. Es la regla del mínimo privilegio. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/system-administration/apigee-roles y https://docs.cloud.google.com/iam/docs/roles-permissions/apigee"
+    },
+    {
+      "tipo": "kpi_heroe",
+      "id": "c05-roles-env",
+      "subtema": "Un entorno",
+      "caso": true,
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "Un rol de Apigee puede darse sobre un solo [[entorno]]",
+      "pregunta": "¿Qué recibe el equipo de operaciones de FeriaVecinal?",
+      "kpis": [
+        {
+          "valor": "Viewer",
+          "etiqueta": "Analytics Viewer",
+          "evidencia": "Basta para ver tendencias",
+          "color": "verde",
+          "icono": "insights"
+        },
+        {
+          "valor": "1 entorno",
+          "etiqueta": "Rol por entorno",
+          "evidencia": "Limita los permisos a ese entorno",
+          "color": "azul",
+          "icono": "lock"
+        },
+        {
+          "valor": "API Admin",
+          "etiqueta": "Reemplaza a API Creator",
+          "evidencia": "API Creator está en desuso",
+          "color": "oscuro",
+          "icono": "admin_panel_settings"
+        }
+      ],
+      "notas": "ESCENARIO: la llave de lectura puede abrir solo el salón real y no el salón de práctica. Clic 1: para las tendencias, Analytics Viewer. Clic 2: un rol se puede dar sobre un solo entorno, y eso limita sus permisos a ese entorno. Para varios entornos, das el rol en cada uno. Clic 3: el rol API Admin reemplaza al rol API Creator, que está en desuso. DICCIONARIO: cita oficial, un rol a nivel de entorno restricts the user's permissions to a specific environment. Los entornos son los de la lámina {lamina:c02-org-env-group}. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/system-administration/apigee-roles"
+    }
+  ]
+}

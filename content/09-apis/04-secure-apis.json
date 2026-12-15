@@ -1,0 +1,158 @@
+{
+  "notas_portadilla": "PORTADILLA: Proteger APIs. ESCENARIO: la API de FeriaVecinal ya está abierta a los socios. Ahora la proteges mejor. Verás cómo las apps piden un token OAuth con JWT, cómo SpikeArrest frena los picos que Quota no ve, cómo esconder secretos en Debug, cómo devolver errores con buena cara y qué hace Cloud Armor delante de Apigee. Haces el laboratorio Securing APIs with Apigee X, que usa la API SimpleBank como historia oficial. DICCIONARIO: el laboratorio es GSP844 en Google Skills. Curso: https://partner.skills.google/course_templates/714/labs/613037. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/oauth/oauth-introduction",
+  "terminos": [],
+  "bloques": [
+    "04-secure-apis/01-oauth-jwt.json",
+    "04-secure-apis/02-spikes.json",
+    "04-secure-apis/03-secrets-debug.json",
+    "04-secure-apis/04-errors.json",
+    "04-secure-apis/05-edge.json",
+    "04-secure-apis/06-lab.json"
+  ],
+  "quiz": [
+    {
+      "numero": 336,
+      "pasada": 2,
+      "titular": "¿Cómo expones APIs públicas solo a usuarios autorizados?",
+      "resumen": "Una app de comercio electrónico con funciones en la nube expone APIs al público y solo debe dejar pasar a usuarios autorizados con tráfico protegido.",
+      "claves": [
+        "only authorized users",
+        "encrypted and protected",
+        "most scalable and secure approach"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Apigee está hecha para crear, gestionar y proteger APIs. Sus políticas, como OAuthV2 y VerifyAPIKey, deciden quién entra, y el proxy corta lo que no está autorizado antes de llegar a las funciones (C). Cada una de las otras opciones cubre solo una parte del problema.",
+      "descartes": {
+        "A": "Cloud Armor frena un DDoS, pero no autoriza usuarios. Falta quien decida quién entra a cada API.",
+        "B": "Security Command Center detecta riesgos y no controla el acceso. IAM tampoco gestiona usuarios públicos de una API.",
+        "D": "Una API key de API Gateway identifica un proyecto, no a un usuario. No sirve para autorizar personas."
+      },
+      "referencias": [
+        "c04-who-guards",
+        "c04-cloud-armor"
+      ],
+      "notas": "ESCENARIO: es elegir quién abre la puerta a los clientes de la tienda. El guardia del estacionamiento frena multitudes, el auditor anota riesgos y la caja solo anota el barrio, pero quien revisa la pulsera de cada cliente es la recepción. Pide que digan antes qué pieza autoriza usuarios. DICCIONARIO: Apigee es la plataforma para build, manage, and secure APIs, con VerifyAPIKey y OAuthV2 para autenticar y autorizar. La API key de API Gateway identifica un proyecto. La fuente escribe Cloud Functions y Cloud API Gateway, hoy se llaman Cloud Run functions y API Gateway. La fuente no trae explicación y esta es propia. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee"
+    },
+    {
+      "numero": 347,
+      "pasada": 2,
+      "titular": "¿Cómo proteges una API pública con OAuth y 403?",
+      "resumen": "Una API pública en GKE usa OAuth 2.0, debe responder 403 a lo ilegítimo y resistir DDoS, SQLi y XSS.",
+      "claves": [
+        "OAuth 2.0",
+        "403 response code",
+        "distributed denial of service (DDoS) attacks"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Google recomienda enviar la API por un balanceador externo con Cloud Armor y luego por Apigee. Cloud Armor frena DDoS, SQLi y XSS, y Apigee comprueba si el token es válido y puede responder 403 (D). La fuente marcaba C, pero reCAPTCHA puntúa bots y no valida tokens OAuth. La D repite la guía oficial.",
+      "descartes": {
+        "A": "Un service mesh con firewall de VPC no frena SQLi ni XSS. Esas reglas las trae Cloud Armor con reglas WAF.",
+        "B": "Un Apache propio en Cloud Run no es una práctica recomendada y tendrías que mantenerlo, parchearlo y escalarlo tú.",
+        "C": "reCAPTCHA evalúa si el tráfico es de un bot, no valida los tokens OAuth. Sin Apigee, nadie decide quién entra y devuelve 403."
+      },
+      "referencias": [
+        "c04-waap-flow",
+        "c04-waap-roles"
+      ],
+      "notas": "ESCENARIO: son tres guardias en fila, el del estacionamiento, el de los bots y la recepción que revisa la pulsera. La pregunta pide los tres trabajos a la vez, y solo una opción pone a Apigee al final para decidir quién entra con un 403. Pide que subrayen OAuth 2.0, 403 y DDoS antes de elegir. DICCIONARIO: la fuente marcaba C, pero la documentación de arquitectura de Google dice que, para peticiones de API, tras las reglas OWASP y la protección DDoS de Cloud Armor la petición pasa a Apigee, que determina si las claves o tokens son válidos y puede enviar un 403. La explicación de la fuente dice que Apigee se enfoca en gobernanza del tráfico y monetización, y eso es incompleto para este caso. El examen aún escribe reCAPTCHA Enterprise. Documentación: https://docs.cloud.google.com/architecture/best-practices-securing-applications-and-apis-using-apigee",
+      "evidencia": "https://docs.cloud.google.com/architecture/best-practices-securing-applications-and-apis-using-apigee"
+    },
+    {
+      "id": "m09-c4-q1",
+      "pasada": 1,
+      "titular": "¿Cómo dejas pasar solo apps con un token que vence?",
+      "resumen": "Las apps de reparto cambian sus credenciales por un token de 30 minutos y el proxy debe rechazar las llamadas sin un token válido.",
+      "claves": [
+        "exchange its credentials",
+        "expires after 30 minutes",
+        "without a valid token"
+      ],
+      "pregunta": "A company exposes a partner API through an Apigee proxy. Each partner app must first exchange its credentials for an access token that expires after 30 minutes, and the proxy must reject calls without a valid token. What should the developer do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Add a VerifyAPIKey policy and ask each app to send its consumer key on every call."
+        },
+        {
+          "letra": "B",
+          "texto": "Add OAuthV2 policies that generate a JWT for client credentials and verify it on every call.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Add a CORS policy that lists the partner domains allowed to call the API from browsers."
+        },
+        {
+          "letra": "D",
+          "texto": "Add a Quota policy that counts the calls of each app and rejects the ones over the limit."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Un token que se pide con credenciales y vence se resuelve con OAuthV2. Una política genera el JWT con client credentials y otra lo verifica en cada llamada, y sin token válido el proxy responde 401 (B). La clave sola identifica a la app, pero no es un token.",
+      "descartes": {
+        "A": "La consumer key identifica a la app, pero no es un token que se pida con credenciales y venza a los 30 minutos.",
+        "C": "CORS decide qué sitios web pueden llamar desde un navegador. No revisa credenciales ni crea tokens.",
+        "D": "Quota cuenta las llamadas de cada app y devuelve 429 al pasar el tope. No emite ni verifica tokens."
+      },
+      "referencias": [
+        "c04-client-credentials",
+        "c04-verify-xml"
+      ],
+      "notas": "ESCENARIO: es la ventanilla de pulseras. La app muestra su número de socio y su secreto, recibe una pulsera que vence a la media hora y la recepción la revisa en cada pedido. Pide que digan qué política crea y cuál revisa. DICCIONARIO: OAuthV2 tiene las operaciones GenerateJWTAccessToken y VerifyJWTAccessToken, y el tipo de concesión client_credentials. En el laboratorio el token vence a los 1800000 milisegundos. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/oauthv2-policy"
+    },
+    {
+      "id": "m09-c4-q2",
+      "pasada": 1,
+      "titular": "¿Cómo proteges el backend de una avalancha repentina?",
+      "resumen": "Muchas apps socias envían cientos de llamadas en pocos segundos, el backend se ralentiza y los contratos del día ya se cuentan.",
+      "claves": [
+        "same few seconds",
+        "already enforced",
+        "sudden bursts"
+      ],
+      "pregunta": "A flash sale makes many partner apps send hundreds of calls to an API in the same few seconds, and the Cloud Run backend slows down. The daily contract of each partner is already enforced. You must protect the backend from sudden bursts. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Add a SpikeArrest policy to the proxy PreFlow with a Rate that the backend can handle.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Raise the Allow count of each API product so every app can send more calls per day."
+        },
+        {
+          "letra": "C",
+          "texto": "Add a FaultRule that rewrites the backend errors into a friendly JSON message."
+        },
+        {
+          "letra": "D",
+          "texto": "Add the VerifyAPIKey policy a second time so that every call is checked twice."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El problema es un pico de llamadas, no un contrato. SpikeArrest suaviza las ráfagas con una tasa, y va en el PreFlow antes de que las llamadas lleguen al backend (A). Quota ya cuenta los contratos por periodos largos y no frena lo que pasa en unos segundos.",
+      "descartes": {
+        "B": "Subir la cuota deja pasar más llamadas por día y no suaviza una ráfaga de pocos segundos.",
+        "C": "Una FaultRule cambia el mensaje de un error, pero no evita que la ráfaga llegue al backend.",
+        "D": "Revisar la clave dos veces gasta tiempo y no limita cuántas llamadas llegan juntas."
+      },
+      "referencias": [
+        "c04-spike-vs-quota",
+        "c04-spike-xml"
+      ],
+      "notas": "ESCENARIO: son las siete de la mañana y todos llegan a la vez. El contrato de cada uno ya se cuenta en su tarjeta, lo que falta es el dispensador de turnos. Pide que digan antes si el problema es un contrato o un pico. DICCIONARIO: cita oficial, use SpikeArrest to protect against sudden spikes in API traffic. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy"
+    }
+  ]
+}

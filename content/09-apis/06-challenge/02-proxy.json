@@ -1,0 +1,110 @@
+{
+  "titulo": "Tarea 1: el proxy hacia Translation",
+  "icono": "translate",
+  "pasada": 1,
+  "meta": "dar permisos a apigee-proxy y crear el proxy con su access token",
+  "notas": "BLOQUE 2: primera tarea. Primero los permisos de la cuenta apigee-proxy y después el proxy con el token de Google. Cada pista te manda a la lámina del capítulo donde ya lo viste.",
+  "terminos": [
+    {
+      "termino": "SSH",
+      "definicion": "Conexión segura que abre una terminal en otra máquina."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-perms",
+      "subtema": "Tarea 1, permisos",
+      "pasada": 1,
+      "titular": "Reto 1: da permisos a apigee-proxy y deja que Apigee genere sus tokens",
+      "tarea": "Activa Cloud Translation. Da a apigee-proxy el rol de escritor de registros y deja que el agente de Apigee cree sus tokens.",
+      "criterio": "Control de 20 puntos: Proxy the Cloud Translation API.",
+      "pistas": [
+        "Se activa en la API Library, lámina {lamina:c01-api-library}.",
+        "El rol de registros es el de la lámina {lamina:c05-deploy-sa}.",
+        "El permiso del agente está en la lámina {lamina:c02-token-creator-cmd}."
+      ],
+      "solucion": {
+        "lineas": [
+          "gcloud projects add-iam-policy-binding PROJECT_ID \\",
+          "  --member=\"serviceAccount:apigee-proxy@PROJECT_ID.iam.gserviceaccount.com\" \\",
+          "  --role=\"roles/logging.logWriter\" --condition=None",
+          "gcloud iam service-accounts add-iam-policy-binding \\",
+          "  apigee-proxy@PROJECT_ID.iam.gserviceaccount.com \\",
+          "  --member=\"serviceAccount:service-PROJECT_NUMBER@gcp-sa-apigee.iam.gserviceaccount.com\" \\",
+          "  --role=\"roles/iam.serviceAccountTokenCreator\""
+        ],
+        "explicacion": "El primer comando le da a la cuenta el rol para escribir registros. El segundo deja que el agente de servicio de Apigee genere tokens en nombre de apigee-proxy."
+      },
+      "concepto_clave": "La cuenta ya existe: solo le das roles.",
+      "notas": "ESCENARIO: es el gafete del proxy. Ya viene hecho con su nombre, tú solo le abres dos puertas. Clic 1: dónde activas la API. Clic 2: el rol del libro de registros. Clic 3: el permiso para generar tokens. La lámina siguiente trae los comandos. DICCIONARIO: el texto del laboratorio pide en el punto 2 buscar la cuenta pre-creada apigee-proxy y darle Logging, Logs Writer, y añade --condition=None si usas gcloud projects add-iam-policy-binding. En el punto 3 el laboratorio guarda antes PROJECT_NUMBER con gcloud projects describe y el formato value(projectNumber), aquí va escrito como marcador. La cuenta del agente es service-PROJECT_NUMBER@gcp-sa-apigee.iam.gserviceaccount.com. Versión del curso: el texto dice la cuenta que acabas de crear, pero la cuenta ya existía. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview y https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "reto_pistas",
+      "id": "c06-hint-proxy",
+      "subtema": "Tarea 1, el proxy",
+      "pasada": 1,
+      "titular": "Reto 2: crea translate-v1 hacia Translation Basic y envía un access token",
+      "tarea": "Crea el proxy inverso translate-v1, con base path /translate/v1, hacia Translation Basic. Que mande un access token. Despliégalo en eval con apigee-proxy.",
+      "criterio": "Control de 20 puntos: Proxy the Cloud Translation API.",
+      "pistas": [
+        "El asistente lo crea, lámina {lamina:c02-create-proxy-ui}.",
+        "El token es el de la lámina {lamina:c05-sentiment-callout}.",
+        "Edita default.xml y despliega con la cuenta de la lámina {lamina:c05-deploy-sa}."
+      ],
+      "solucion": {
+        "lineas": [
+          "<HTTPTargetConnection>",
+          "  <URL>https://translation.googleapis.com/language/translate/v2</URL>",
+          "  <Authentication>",
+          "    <GoogleAccessToken>",
+          "      <Scopes><Scope>https://www.googleapis.com/auth/cloud-translation</Scope></Scopes>",
+          "    </GoogleAccessToken>",
+          "  </Authentication>",
+          "</HTTPTargetConnection>"
+        ],
+        "explicacion": "El destino es la API Basic. GoogleAccessToken manda un access token con el scope cloud-translation en cada llamada al backend."
+      },
+      "concepto_clave": "Una API de Google pide un access token con su scope.",
+      "notas": "ESCENARIO: es la recepción que lleva su propio gafete al mostrador de traducción. Clic 1: cómo se crea el proxy. Clic 2: qué token manda. Clic 3: dónde se edita y con qué cuenta se despliega. DICCIONARIO: el texto pide un proxy inverso translate-v1 con base path /translate/v1 y destino https://translation.googleapis.com/language/translate/v2, y dejar los valores por defecto en la página resumen. Pide no añadir autorización, CORS ni cuota con la página Common Policies del asistente. La documentación actual del asistente muestra Template, Proxy details y un paso opcional Deploy, sin esa página. La sección Authentication va en el TargetEndpoint default, con un elemento GoogleAccessToken y el scope https://www.googleapis.com/auth/cloud-translation. Se despliega en el entorno eval con la cuenta apigee-proxy. Hasta que el runtime termine de instalarse, puedes ver un 502. El laboratorio da un script que espera el estado ACTIVE de la instancia eval-instance y avisa ORG IS READY TO USE. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/develop/ui-create-proxy , https://docs.cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference y https://partner.skills.google/course_templates/714/labs/613039"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c06-test-vm",
+      "subtema": "Probar desde la VM",
+      "pasada": 1,
+      "titular": "Pruebas desde la máquina de prueba, porque eval.example.com solo existe en la red",
+      "titulo": "Cloud Shell y la VM",
+      "pasos": [
+        {
+          "comando": [
+            "TEST_VM_ZONE=$(gcloud compute instances list \\",
+            "  --filter=\"name=('apigeex-test-vm')\" \\",
+            "  --format \"value(zone)\")"
+          ],
+          "titulo": "Buscar la zona",
+          "detalle": "Guarda la zona de la VM de prueba."
+        },
+        {
+          "comando": [
+            "gcloud compute ssh apigeex-test-vm --zone=${TEST_VM_ZONE} \\",
+            "  --tunnel-through-iap --force-key-file-overwrite"
+          ],
+          "titulo": "Entrar a la VM",
+          "detalle": "Abre una sesión SSH dentro de la red."
+        },
+        {
+          "comando": [
+            "curl -i -k -X POST \\",
+            "  \"https://eval.example.com/translate/v1\" \\",
+            "  -H \"Content-Type: application/json\" \\",
+            "  -d '{ \"q\": \"Translate this text!\", \"target\": \"es\" }'"
+          ],
+          "titulo": "Traducir",
+          "detalle": "Debe devolver la frase en español."
+        }
+      ],
+      "notas": "ESCENARIO: la recepción solo atiende dentro del edificio, así que entras por la puerta de servicio a una máquina que ya está adentro. Clic 1: la zona. Clic 2: el túnel. Clic 3: la llamada. DICCIONARIO: el texto dice que eval.example.com es un nombre que solo existe en la red interna, por eso se usa la VM apigeex-test-vm. Si todo salió bien, la respuesta trae data, translations y translatedText con el texto traducido y detectedSourceLanguage en. Durante unos minutos puede dar 502 hasta que el proxy termina de desplegarse. Si pregunta algo gcloud, pulsa Enter para los valores por defecto. Laboratorio: https://partner.skills.google/course_templates/714/labs/613039"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "notas_portadilla": "PORTADILLA: Tu primer proxy de Apigee. ESCENARIO: FeriaVecinal ya sabe llamar APIs. Ahora pone una recepción delante de su API de stock y pedidos. Verás de dónde viene Apigee, cómo se ordena en organización, entornos y grupos, qué es un proxy con sus flujos y políticas, cómo llama a un servicio privado de Cloud Run, cómo guarda direcciones en caché con un flujo compartido y cómo elige un backend por región. Haces el laboratorio Modernizing Applications with Apigee X con los nombres de hoy. DICCIONARIO: el laboratorio es GSP842 en Google Skills. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-apis-and-api-proxies",
+  "terminos": [],
+  "bloques": [
+    "02-apigee-proxy/01-origin.json",
+    "02-apigee-proxy/02-org-env-groups.json",
+    "02-apigee-proxy/03-proxy-facade.json",
+    "02-apigee-proxy/04-cloud-run-auth.json",
+    "02-apigee-proxy/05-mediation-cache.json",
+    "02-apigee-proxy/06-regions.json"
+  ],
+  "quiz": [
+    {
+      "numero": 281,
+      "pasada": 1,
+      "titular": "¿Dónde asignas el hostname de cada entorno?",
+      "resumen": "Una API de pedidos expuesta con Apigee tiene dos entornos, de pruebas y de producción, y cada uno debe usar solo su URL.",
+      "claves": [
+        "unique URLs",
+        "each environment only uses the assigned URL"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Los hostnames se definen en los grupos de entornos y no en cada entorno. Para que cada entorno use solo su URL, cada uno va en su propio grupo y cada hostname se agrega a su grupo (D). Con un grupo compartido, los dos hostnames llegarían a los dos entornos.",
+      "descartes": {
+        "A": "Los hostnames no se asignan a entornos individuales, sino a grupos. Además, con un grupo compartido los dos hostnames llegarían a ambos entornos.",
+        "B": "En el grupo orders compartido, cada hostname llega a orders-test y a orders-prod, porque los hostnames no enrutan a un entorno específico.",
+        "C": "Separa bien los grupos, pero agrega cada hostname al entorno. Los hostnames se definen en los grupos de entornos, no en los entornos."
+      },
+      "referencias": [
+        "c02-hostname-sign",
+        "c02-hostname-routing"
+      ],
+      "notas": "ESCENARIO: es el cartel de la entrada. Si dos salas comparten entrada, los dos carteles llevan a las dos salas. Para que cada cartel lleve a una sola sala, cada sala tiene su propia entrada, que es su propio grupo. Pide que lean primero qué pide el enunciado: que cada entorno use solo su URL. DICCIONARIO: la documentación dice que los hostnames se definen en los grupos de entornos y no en entornos individuales, y que no enrutan a un entorno específico. Para servir un entorno desde un hostname, crea otro grupo que contenga solo ese entorno. El examen puede escribir el dominio como lnk-42.com o Ink-42.com. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/environments-overview",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/environments-overview"
+    },
+    {
+      "numero": 317,
+      "pasada": 2,
+      "titular": "¿Cómo envías cada región a su backend local?",
+      "resumen": "Un proxy de Apigee se despliega en dos regiones y cada región tiene su propio backend. Hay que enrutar al backend local de cada una.",
+      "claves": [
+        "across two regions",
+        "route traffic to the appropriate local region backend"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Un TargetServer por backend separa la dirección real de la configuración del proxy, y la variable system.region.name dice en qué región corre. Con ella el proxy elige el TargetServer local (D). Los pesos, un DNS compartido o un balanceador global no dependen de la región del proxy.",
+      "descartes": {
+        "A": "Weighted reparte por pesos entre los backends y no mira la región. Con pesos iguales, cada región enviaría pedidos también al backend de la otra.",
+        "B": "Un registro DNS con las direcciones de ambos balanceadores no asegura afinidad regional: el nombre puede resolverse al balanceador de la otra región.",
+        "C": "Un balanceador global externo agrega un salto fuera de Apigee y reparte el tráfico sin respetar la región donde corre el proxy."
+      },
+      "referencias": [
+        "c02-target-server",
+        "c02-region-variable"
+      ],
+      "notas": "ESCENARIO: son los dos almacenes de FeriaVecinal. Cada sucursal debe mandar sus pedidos al almacén de su propia ciudad. Pide que digan primero qué pieza conoce la región y cuál guarda la dirección de cada almacén. DICCIONARIO: la documentación dice que los target servers desacoplan las URL concretas de la configuración del TargetEndpoint y que system.region.name es el nombre de la región donde corre el proxy. Ninguna página oficial muestra el patrón exacto de enrutar por system.region.name, que es la respuesta de la pregunta del banco. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers y https://docs.cloud.google.com/apigee/docs/api-platform/reference/variables-reference",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers"
+    },
+    {
+      "id": "m09-c2-q1",
+      "pasada": 1,
+      "titular": "¿Cómo haces que el proxy entre a un Cloud Run privado?",
+      "resumen": "Un proxy ya tiene el rol Invoker en un servicio de Cloud Run con autenticación, pero sus llamadas siguen devolviendo 403.",
+      "claves": [
+        "requires authentication",
+        "still return 403 Forbidden"
+      ],
+      "pregunta": "An Apigee API proxy forwards requests to a Cloud Run service that requires authentication. The proxy's service account already has the Cloud Run Invoker role on the service. Calls from the proxy still return 403 Forbidden. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Make the Cloud Run service public by granting the invoker role to allUsers."
+        },
+        {
+          "letra": "B",
+          "texto": "Add a GoogleIDToken element to the HTTPTargetConnection of the TargetEndpoint.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Add a ServiceCallout policy to the PreFlow to request a token from the service."
+        },
+        {
+          "letra": "D",
+          "texto": "Deploy the proxy to a different environment in the same environment group."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "El proxy ya tiene el rol Invoker, pero un servicio privado de Cloud Run también exige un ID token en cada llamada. El elemento GoogleIDToken, dentro de Authentication en HTTPTargetConnection, hace que Apigee lo consiga y lo mande (B). Abrir el servicio o cambiar de entorno no resuelve la falta de credencial.",
+      "descartes": {
+        "A": "Hacer público el servicio quita la protección y cualquiera podría llamarlo. El requisito es que el proxy se identifique, no dejar de pedir identidad.",
+        "C": "ServiceCallout llama a otro servicio desde un flujo y no entrega un token al TargetEndpoint. Para eso existe Authentication con GoogleIDToken.",
+        "D": "Otro entorno no cambia lo que la llamada al backend presenta. Sin un ID token, el servicio privado seguiría respondiendo 403."
+      },
+      "referencias": [
+        "c02-bughunt-403",
+        "c02-auth-element"
+      ],
+      "notas": "ESCENARIO: es la puerta trasera del puesto: el repartidor ya tiene permiso en la lista, pero no muestra su gafete. Pide que digan qué falta en la llamada, no qué permiso falta. DICCIONARIO: el rol roles/run.invoker permite invocar el servicio, y el ID token es la credencial que la llamada debe llevar. GoogleIDToken va dentro de Authentication en HTTPTargetConnection. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/security/google-auth/overview"
+    },
+    {
+      "id": "m09-c2-q2",
+      "pasada": 1,
+      "titular": "¿Cuándo corren los pasos que llaman al mapa?",
+      "resumen": "Un flujo compartido busca una dirección en la caché y solo si falta debe llamar, extraer y guardar.",
+      "claves": [
+        "only when the address is not in the cache"
+      ],
+      "pregunta": "A shared flow starts with a LookupCache policy named LC-LookupAddress, followed by ServiceCallout, ExtractVariables and PopulateCache policies. The last three policies must run only when the address is not in the cache. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Add the condition lookupcache.LC-LookupAddress.cachehit == false to each of the last three steps.",
+          "correcta": true
+        },
+        {
+          "letra": "B",
+          "texto": "Add the condition lookupcache.LC-LookupAddress.cachehit == true to each of the last three steps."
+        },
+        {
+          "letra": "C",
+          "texto": "Move the ServiceCallout policy to the PostClientFlow of the proxy that calls the shared flow."
+        },
+        {
+          "letra": "D",
+          "texto": "Replace the LookupCache policy with a property set that stores each address for an hour."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "LookupCache deja la variable cachehit. Si vale false, la dirección no estaba y hay que llamar al mapa, extraer y guardar. Por eso los tres últimos pasos llevan la condición cachehit == false (A). Con true correrían justo cuando no hacen falta.",
+      "descartes": {
+        "B": "Con true, los tres pasos correrían solo cuando la dirección ya estaba guardada: llamarían al mapa justo cuando no hace falta.",
+        "C": "El PostClientFlow corre después de enviar la respuesta. La llamada al mapa llegaría tarde, cuando la dirección ya no puede agregarse.",
+        "D": "Un property set guarda datos fijos que no vencen, en texto plano. No sustituye a una caché con tiempo de vida ni crea la condición."
+      },
+      "referencias": [
+        "c02-cache-hit",
+        "c02-shared-flow"
+      ],
+      "notas": "ESCENARIO: es la recepción que mira la pizarra antes de llamar por teléfono. Solo si no encuentra la dirección sigue con la llamada. Pide que digan primero qué valor tiene cachehit cuando la dirección no estaba. DICCIONARIO: el laboratorio agrega la condición lookupcache.LC-LookupAddress.cachehit == false a los pasos segundo, tercero y cuarto del flujo compartido. Fuente: https://partner.skills.google/course_templates/714/labs/613035 y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy"
+    },
+    {
+      "id": "m09-c2-q3",
+      "pasada": 1,
+      "titular": "¿Dónde guardas una contraseña que el proxy lee?",
+      "resumen": "Un proxy lee una contraseña de un tercero que debe guardarse cifrada y fuera del código del proxy.",
+      "claves": [
+        "stored encrypted",
+        "kept out of the proxy code"
+      ],
+      "pregunta": "A proxy must read a third-party password at runtime. The password must be stored encrypted and kept out of the proxy code. Where should you store it?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "In a property set resource attached to the proxy revision."
+        },
+        {
+          "letra": "B",
+          "texto": "In a JavaScript resource file, as a constant that the script reads."
+        },
+        {
+          "letra": "C",
+          "texto": "In a key value map in the environment, which is always encrypted.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "In the Description element of the policy that needs the password."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Un KVM guarda pares de clave y valor siempre cifrados, y el proxy los lee al ejecutarse sin escribir el secreto en su código (C). Un property set va en texto plano y los demás dejan el secreto escrito en el proxy.",
+      "descartes": {
+        "A": "Un property set guarda sus valores en texto plano, sin cifrar.",
+        "B": "Una constante en JavaScript queda escrita y visible en el código del proxy.",
+        "D": "Una descripción es solo documentación: va visible y sin cifrar."
+      },
+      "referencias": [
+        "c02-property-set",
+        "c02-notice-vs-drawer"
+      ],
+      "notas": "ESCENARIO: es el cajón con llave frente al aviso en el mostrador. Pide que digan qué dos condiciones impone el enunciado: cifrado y fuera del código. DICCIONARIO: los KVM siempre están cifrados y los property sets guardan texto plano. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/cache/key-value-maps y https://docs.cloud.google.com/apigee/docs/api-platform/cache/property-sets",
+      "evidencia": "https://docs.cloud.google.com/apigee/docs/api-platform/cache/key-value-maps"
+    }
+  ]
+}
