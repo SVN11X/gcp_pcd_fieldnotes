@@ -785,7 +785,9 @@
               "# 1. Crea el attestor",
               "gcloud container binauthz attestors create qa-ok --attestation-authority-note=qa-note",
               "# 2. Firma tras pasar las pruebas",
-              "gcloud container binauthz attestations sign-and-create --attestor=qa-ok --artifact-url=IMAGE_DIGEST_URL",
+              "gcloud container binauthz attestations \\",
+              "    sign-and-create --attestor=qa-ok \\",
+              "    --artifact-url=IMAGE_DIGEST_URL",
               "# 3. Aplica la política",
               "gcloud container binauthz policy import policy.yaml"
             ]
@@ -894,10 +896,15 @@
             "titulo": "gcloud",
             "terminal": [
               "# 1. Crea el release en dev",
-              "gcloud deploy releases create rel-001 --delivery-pipeline=web --region=us-central1",
+              "gcloud deploy releases create rel-001 \\",
+              "    --delivery-pipeline=web \\",
+              "    --region=us-central1",
               "# 2. Cloud Deploy publica SUCCEEDED en el tema clouddeploy-operations",
               "# 3. Un trigger de Cloud Build promueve a test",
-              "gcloud deploy releases promote --release=rel-001 --delivery-pipeline=web --to-target=test --region=us-central1"
+              "gcloud deploy releases promote \\",
+              "    --release=rel-001 \\",
+              "    --delivery-pipeline=web \\",
+              "    --to-target=test --region=us-central1"
             ]
           },
           "pasos": [
@@ -1160,11 +1167,13 @@
             "terminal": [
               "# Entorno nuevo por cada build",
               "terraform init",
-              "terraform apply -auto-approve -var=env=test-$BUILD_ID",
+              "terraform apply -auto-approve \\",
+              "    -var=env=test-$BUILD_ID",
               "# Ejecuta las pruebas",
               "./run_tests.sh",
               "# Limpia al terminar",
-              "terraform destroy -auto-approve -var=env=test-$BUILD_ID"
+              "terraform destroy -auto-approve \\",
+              "    -var=env=test-$BUILD_ID"
             ]
           },
           "pasos": [

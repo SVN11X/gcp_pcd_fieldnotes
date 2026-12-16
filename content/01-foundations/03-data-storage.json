@@ -250,9 +250,11 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Aplica un archivo de reglas al bucket",
-              "gcloud storage buckets update gs://mi-bucket --lifecycle-file=lifecycle.json",
+              "gcloud storage buckets update gs://mi-bucket \\",
+              "    --lifecycle-file=lifecycle.json",
               "# 2. Revisa qué reglas quedaron",
-              "gcloud storage buckets describe gs://mi-bucket --format=\"default(lifecycle_config)\"",
+              "gcloud storage buckets describe gs://mi-bucket \\",
+              "    --format=\"default(lifecycle_config)\"",
               "# 3. Vacía y borra un bucket completo al instante",
               "gcloud storage rm --recursive gs://mi-bucket/"
             ]
@@ -847,9 +849,13 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Crea la instancia solo con IP privada",
-              "gcloud sql instances create mi-db --database-version=POSTGRES_15 --region=us-central1 --network=default --no-assign-ip",
+              "gcloud sql instances create mi-db \\",
+              "    --database-version=POSTGRES_15 \\",
+              "    --region=us-central1 --network=default \\",
+              "    --no-assign-ip",
               "# 2. Inicia el proxy en tu equipo",
-              "cloud-sql-proxy mi-proyecto:us-central1:mi-db --port=5432",
+              "cloud-sql-proxy mi-proyecto:us-central1:mi-db \\",
+              "    --port=5432",
               "# 3. Conecta como si la base fuera local",
               "psql \"host=127.0.0.1 port=5432 user=app dbname=tienda\""
             ]
@@ -1141,7 +1147,8 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Crea el dataset en Europa",
-              "bq mk --location=europe-west1 --dataset mi-proyecto:clientes_europa",
+              "bq mk --location=europe-west1 --dataset \\",
+              "    mi-proyecto:clientes_europa",
               "# 2. Une dos tablas sin duplicados",
               "bq query --use_legacy_sql=false \"select id from ventas.a union distinct select id from ventas.b\"",
               "# 3. Borra a un usuario con DML",
@@ -1382,7 +1389,8 @@
               "gcloud auth list",
               "# 2. Crea la carpeta e instala dependencias",
               "mkdir bookshelf",
-              "pip3 install -r bookshelf/requirements.txt --user",
+              "pip3 install -r bookshelf/requirements.txt \\",
+              "    --user",
               "# 3. Ejecuta el servidor en el puerto 8080",
               "cd bookshelf",
               "../.local/bin/gunicorn -b :8080 main:app"
@@ -1492,9 +1500,14 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Crea el bucket de portadas en una región",
-              "gcloud storage buckets create gs://mi-proyecto-covers --location=us-central1",
+              "gcloud storage buckets create \\",
+              "    gs://mi-proyecto-covers \\",
+              "    --location=us-central1",
               "# 2. Permite solo leer objetos a todos",
-              "gcloud storage buckets add-iam-policy-binding gs://mi-proyecto-covers --member=allUsers --role=roles/storage.legacyObjectReader",
+              "gcloud storage buckets \\",
+              "    add-iam-policy-binding \\",
+              "    gs://mi-proyecto-covers --member=allUsers \\",
+              "    --role=roles/storage.legacyObjectReader",
               "# 3. Añade el cliente y reinstala",
               "echo google-cloud-storage==2.17.0 >> bookshelf/requirements.txt"
             ]

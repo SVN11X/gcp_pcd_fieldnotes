@@ -356,7 +356,8 @@
             "terminal": [
               "# 1. Instala el Ops Agent",
               "curl -O https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh",
-              "sudo bash add-google-cloud-ops-agent-repo.sh --also-install",
+              "sudo bash add-google-cloud-ops-agent-repo.sh \\",
+              "    --also-install",
               "# 2. Declara el archivo de log",
               "sudo nano /etc/google-cloud-ops-agent/config.yaml",
               "# 3. Reinicia el agente",
@@ -485,7 +486,8 @@
               "# 2. Sink agregado para toda la organización",
               "gcloud logging sinks create auditoria-org pubsub.googleapis.com/projects/seguridad/topics/logs --organization=123456 --include-children",
               "# 3. Revisa la identidad de escritura",
-              "gcloud logging sinks describe auditoria-org --organization=123456"
+              "gcloud logging sinks describe auditoria-org \\",
+              "    --organization=123456"
             ]
           },
           "pasos": [
@@ -522,7 +524,8 @@
               "# 2. Logs stdout de todos los Pods de un clúster",
               "gcloud logging read \"resource.type=k8s_container AND log_id(stdout)\" --freshness=1h",
               "# 3. Salida completa para automatizar",
-              "gcloud logging read \"severity>=WARNING\" --format=json --limit=3"
+              "gcloud logging read \"severity>=WARNING\" \\",
+              "    --format=json --limit=3"
             ]
           },
           "pasos": [
@@ -616,7 +619,9 @@
               "gcloud logging metrics create alpha-requests --log-filter=httpRequest.requestUrl:/api/alpha/",
               "# 2. Confirma que existe",
               "gcloud logging metrics describe alpha-requests",
-              "# 3. Grafica logging.googleapis.com/user/alpha-requests en Monitoring"
+              "# 3. Grafica",
+              "# logging.googleapis.com/user/alpha-requests en",
+              "# Monitoring"
             ]
           },
           "pasos": [
@@ -1249,12 +1254,16 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Crea el repositorio de imágenes",
-              "gcloud artifacts repositories create app-repo --repository-format=docker --location=us-central1",
+              "gcloud artifacts repositories create app-repo \\",
+              "    --repository-format=docker \\",
+              "    --location=us-central1",
               "# 2. Construye con buildpacks, sin Dockerfile",
               "img=us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/app-repo/bookshelf",
               "gcloud builds submit --pack image=$img bookshelf",
               "# 3. Despliega y abre la URL",
-              "gcloud run deploy bookshelf --image=$img --region=us-central1 --allow-unauthenticated"
+              "gcloud run deploy bookshelf --image=$img \\",
+              "    --region=us-central1 \\",
+              "    --allow-unauthenticated"
             ]
           },
           "pasos": [
@@ -1352,7 +1361,11 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Permite escribir errores",
-              "gcloud projects add-iam-policy-binding $GOOGLE_CLOUD_PROJECT --member=serviceAccount:$SA_EMAIL --role=roles/errorreporting.writer",
+              "gcloud projects \\",
+              "    add-iam-policy-binding \\",
+              "    $GOOGLE_CLOUD_PROJECT \\",
+              "    --member=serviceAccount:$SA_EMAIL \\",
+              "    --role=roles/errorreporting.writer",
               "# 2. Agrega la biblioteca a requirements.txt",
               "echo google-cloud-error-reporting==1.12.0 >> bookshelf/requirements.txt",
               "# 3. Reconstruye, redespliega y visita /raiseerror",
