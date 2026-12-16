@@ -210,7 +210,10 @@
       "nota_salida": "Salida resumida del laboratorio",
       "pasos": [
         {
-          "comando": "SERVICE_ACCOUNT=service-$PROJECT_NUMBER@gcf-admin-robot.iam.gserviceaccount.com",
+          "comando": [
+            "SA_DOMAIN=gcf-admin-robot.iam.gserviceaccount.com",
+            "SERVICE_ACCOUNT=service-$PROJECT_NUMBER@$SA_DOMAIN"
+          ],
           "titulo": "Cuenta del servicio",
           "detalle": "El service agent de Cloud Run functions."
         },
@@ -391,11 +394,11 @@
       "pasos": [
         {
           "comando": [
-            "gcloud functions deploy newCustomer --gen2 \\",
+            "gcloud functions deploy newCustomer --gen2 --source=. \\",
             "  --runtime=<runtime> --region=<región> --trigger-location=<región> \\",
-            "  --source=. --entry-point=newCustomer \\",
+            "  --entry-point=newCustomer --trigger-event-filters=database='(default)' \\",
             "  --trigger-event-filters=type=google.cloud.firestore.document.v1.created \\",
-            "  --trigger-event-filters=database='(default)' --trigger-event-filters-path-pattern=document='customers/{name}' \\",
+            "  --trigger-event-filters-path-pattern=document='customers/{name}' \\",
             "  --set-secrets '/etc/secrets/api_cred/latest=api-cred:latest'"
           ],
           "titulo": "Redesplegar",
