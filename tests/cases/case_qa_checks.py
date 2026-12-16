@@ -77,6 +77,31 @@ class QaChecksTest(unittest.TestCase):
             im.save(bad_png)
             self.assertEqual(qp.detect_black_block(bad_png), (15, 15))
 
+    def test_black_region_check_skips_photos_but_not_icons(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            img = Path(tmp) / "img.png"
+            Image.new("RGB", (40, 40), (120, 120, 120)).save(img)
+            pptx_path = Path(tmp) / "deck.pptx"
+            prs = Presentation()
+            prs.slide_width, prs.slide_height = Inches(10), Inches(5)
+            for _ in range(2):
+                s = prs.slides.add_slide(prs.slide_layouts[6])
+                s.shapes.add_picture(str(img), Inches(1), Inches(1), Inches(4), Inches(3))
+                s.shapes.add_picture(str(img), Inches(6), Inches(1), Inches(0.5), Inches(0.5))
+            prs.save(str(pptx_path))
+            photo_png = Path(tmp) / "page-1.png"
+            im = Image.new("RGB", (1000, 500), (248, 249, 250))
+            ImageDraw.Draw(im).rectangle([150, 150, 200, 200], fill=(0, 0, 0))
+            im.save(photo_png)
+            icon_png = Path(tmp) / "page-2.png"
+            im = Image.new("RGB", (1000, 500), (248, 249, 250))
+            ImageDraw.Draw(im).rectangle([605, 105, 640, 140], fill=(0, 0, 0))
+            im.save(icon_png)
+            errors = qp.check_png_black_regions([photo_png, icon_png], pptx_path)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("page-2.png", errors[0])
+            self.assertEqual(len(qp.check_png_black_regions([photo_png])), 1)
+
     def test_lint_sdk_rest_coherence_and_reverse_quiz(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             deck_dir = Path(tmp) / "06-test"

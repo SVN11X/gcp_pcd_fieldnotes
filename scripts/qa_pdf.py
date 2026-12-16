@@ -11,7 +11,8 @@ Checks performed on the exported PDF and rendered slide PNGs:
 2. Every "Repasa lámina <N>" reference is within [1, total_pages].
 3. Visual scan of rendered PNGs (at 100 DPI via pdftoppm) for anomalous solid-black
    regions (pure near-black RGB <= 12 blocks >= 14x14 px) indicating broken shapes,
-   connectors, or SVG/vector rendering failures.
+   connectors, or SVG/vector rendering failures. Photos of 1.5 in or more per side are
+   skipped, because their dark areas are content. Icons stay checked.
 """
 
 from __future__ import annotations
@@ -190,8 +191,14 @@ def check_pdf_text_integrity(pdf_path: Path, pptx_path: Path) -> list[str]:
     return errors
 
 
-def detect_black_block(png_path: Path, threshold: int = 4, block: int = 16) -> tuple[int, int] | None:
-    """Return (x, y) if an anomalous contiguous pure-black block (>= block x block px) exists."""
+def detect_black_block(
+    png_path: Path, threshold: int = 4, block: int = 16, skip: list[tuple[int, int, int, int]] | None = None
+) -> tuple[int, int] | None:
+    """Return (x, y) if an anomalous contiguous pure-black block (>= block x block px) exists.
+
+    Pixels inside a skip box (x0, y0, x1, y1) never count as black: dark areas of a photo are content.
+    """
+    skip = skip or []
     with Image.open(png_path) as im:
         rgb = im.convert("RGB")
         w, h = rgb.size
@@ -204,7 +211,10 @@ def detect_black_block(png_path: Path, threshold: int = 4, block: int = 16) -> t
         dp_cur = [0] * w
         for x in range(w):
             i = row_offset + x * 3
-            if raw[i] <= threshold and raw[i + 1] <= threshold and raw[i + 2] <= threshold:
+            if (
+                raw[i] <= threshold and raw[i + 1] <= threshold and raw[i + 2] <= threshold
+                and not any(x0 <= x < x1 and y0 <= y < y1 for x0, y0, x1, y1 in skip)
+            ):
                 if x == 0 or y == 0:
                     s = 1
                 else:
@@ -234,11 +244,39 @@ def render_pdf_pngs(pdf_path: Path, png_dir: Path, dpi: int = 100) -> list[Path]
     return sorted(png_dir.glob("page-*.png"))
 
 
-def check_png_black_regions(pngs: list[Path]) -> list[str]:
-    """Scan rendered PDF PNGs for solid pure-black regions."""
+PHOTO_MIN_SIDE_EMU = 1371600  # 1.5 in: photos are larger, icons are smaller and keep the check
+
+
+def photo_boxes(pptx_path: Path) -> list[list[tuple[float, float, float, float]]]:
+    """Per slide, the boxes of large images as fractions of the slide (x0, y0, x1, y1)."""
+    prs = Presentation(str(pptx_path))
+    sw, sh = prs.slide_width, prs.slide_height
+    slides: list[list[tuple[float, float, float, float]]] = []
+    for slide in prs.slides:
+        boxes = []
+        for shape in slide.shapes:
+            if shape.width is None or shape.height is None:
+                continue
+            if min(shape.width, shape.height) < PHOTO_MIN_SIDE_EMU:
+                continue
+            if not shape._element.xpath(".//a:blip"):
+                continue
+            boxes.append((shape.left / sw, shape.top / sh, (shape.left + shape.width) / sw, (shape.top + shape.height) / sh))
+        slides.append(boxes)
+    return slides
+
+
+def check_png_black_regions(pngs: list[Path], pptx_path: Path | None = None) -> list[str]:
+    """Scan rendered PDF PNGs for solid pure-black regions outside the photos of each slide."""
     errors: list[str] = []
-    for png in pngs:
-        hit = detect_black_block(png)
+    boxes = photo_boxes(pptx_path) if pptx_path else []
+    for n, png in enumerate(pngs):
+        skip: list[tuple[int, int, int, int]] = []
+        if n < len(boxes):
+            with Image.open(png) as im:
+                w, h = im.size
+            skip = [(int(a * w), int(b * h), int(c * w) + 1, int(d * h) + 1) for a, b, c, d in boxes[n]]
+        hit = detect_black_block(png, skip=skip)
         if hit is not None:
             errors.append(f"PNG {png.name}: región negra sólida anómala en pixel {hit}")
     return errors
@@ -268,7 +306,7 @@ def main() -> int:
     if not args.skip_png_scan:
         png_dir = args.png_dir or (Path(tempfile.gettempdir()) / f"{pptx.stem}-qa-png")
         pngs = render_pdf_pngs(out_pdf, png_dir, dpi=args.dpi)
-        errors.extend(check_png_black_regions(pngs))
+        errors.extend(check_png_black_regions(pngs, pptx))
 
     for err in errors:
         print(f"ERROR {err}")

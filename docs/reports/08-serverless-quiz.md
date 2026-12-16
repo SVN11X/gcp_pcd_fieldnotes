@@ -14,28 +14,28 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 
 | Bank # or own id | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |
 |---|---|---|---|---|---|---|
-| m08-c1-q1 | De Word a PDF con eventos | 38-39-40 | C | C | 17, 18 |  |
-| m08-c1-q2 | De Word a PDF con eventos | 41-42-43 | B | B | 23 |  |
-| m08-c1-q3 | De Word a PDF con eventos | 44-45-46 | D | D | 20, 28 |  |
-| m08-c1-q4 | De Word a PDF con eventos | 47-48-49 | A | A | 13 |  |
-| 157 | Pedidos que sobreviven a una caída | 88-89-90 | B | B | 85, 86 |  |
-| m08-c2-q1 | Pedidos que sobreviven a una caída | 91-92-93 | C | C | 71, 72 |  |
-| m08-c2-q2 | Pedidos que sobreviven a una caída | 94-95-96 | A | A | 81, 82 |  |
-| m08-c2-q3 | Pedidos que sobreviven a una caída | 97-98-99 | D | D | 64, 65 |  |
-| m08-c3-q1 | Una API REST en Go | 127-128-129 | C | C | 104, 106 |  |
-| m08-c3-q2 | Una API REST en Go | 130-131-132 | B | B | 115, 122 |  |
-| m08-c3-q3 | Una API REST en Go | 133-134-135 | D | D | 117 |  |
-| m08-c3-q4 | Una API REST en Go | 136-137-138 | A | A | 120, 122 |  |
-| m08-c4-q1 | Convertir en Go | 159-160-161 | B | B | 146, 148 |  |
-| m08-c4-q2 | Convertir en Go | 162-163-164 | D | D | 145 |  |
-| m08-c4-q3 | Convertir en Go | 165-166-167 | A | A | 153, 155 |  |
-| m08-c5-q1 | Reto del laboratorio | 205-206-207 | C | C | 192, 196 |  |
-| m08-c5-q2 | Reto del laboratorio | 208-209-210 | A | A | 182, 28 |  |
-| m08-c5-q3 | Reto del laboratorio | 211-212 | D | D | 20, 30 |  |
-| m08-c5-q4 | Reto del laboratorio | 213-214-215 | B | B | 115, 122 |  |
-| 331 | Repaso integrador Copistería | 231-232-233 | A | A | 219, 220 |  |
-| 225 | Repaso integrador Copistería | 234-235-236 | B | B | 224, 225 |  |
-| m08-c6-q1 | Repaso integrador Copistería | 237-238 | C | C | 13, 148 |  |
-| m08-c6-q2 | Repaso integrador Copistería | 239-240 | D | D | 156, 70 |  |
-| m08-c6-q3 | Repaso integrador Copistería | 241-242-243 | A | A | 122, 115 |  |
-| m08-c6-q4 | Repaso integrador Copistería | 244-245-246 | C | C | 23, 21 |  |
+| m08-c1-q1 | De Word a PDF con eventos | 39-40-41 | C | C | 18, 19 |  |
+| m08-c1-q2 | De Word a PDF con eventos | 42-43-44 | B | B | 24 |  |
+| m08-c1-q3 | De Word a PDF con eventos | 45-46-47 | D | D | 21, 29 |  |
+| m08-c1-q4 | De Word a PDF con eventos | 48-49-50 | A | A | 14 |  |
+| 157 | Pedidos que sobreviven a una caída | 91-92-93 | B | B | 87, 88 |  |
+| m08-c2-q1 | Pedidos que sobreviven a una caída | 94-95-96 | C | C | 72, 73 |  |
+| m08-c2-q2 | Pedidos que sobreviven a una caída | 97-98-99 | A | A | 83, 84 |  |
+| m08-c2-q3 | Pedidos que sobreviven a una caída | 100-101-102 | D | D | 65, 66 |  |
+| m08-c3-q1 | Una API REST en Go | 130-131-132 | C | C | 107, 109 |  |
+| m08-c3-q2 | Una API REST en Go | 133-134-135 | B | B | 118, 125 |  |
+| m08-c3-q3 | Una API REST en Go | 136-137-138 | D | D | 120 |  |
+| m08-c3-q4 | Una API REST en Go | 139-140-141 | A | A | 123, 125 |  |
+| m08-c4-q1 | Convertir en Go | 163-164-165 | B | B | 150, 152 |  |
+| m08-c4-q2 | Convertir en Go | 166-167-168 | D | D | 149 |  |
+| m08-c4-q3 | Convertir en Go | 169-170-171 | A | A | 157, 159 |  |
+| m08-c5-q1 | Reto del laboratorio | 210-211-212 | C | C | 196, 200 |  |
+| m08-c5-q2 | Reto del laboratorio | 213-214-215 | A | A | 186, 29 |  |
+| m08-c5-q3 | Reto del laboratorio | 216-217 | D | D | 21, 31 |  |
+| m08-c5-q4 | Reto del laboratorio | 218-219-220 | B | B | 118, 125 |  |
+| 331 | Repaso integrador Copistería | 238-239-240 | A | A | 224, 225 |  |
+| 225 | Repaso integrador Copistería | 241-242-243 | B | B | 229, 230 |  |
+| m08-c6-q1 | Repaso integrador Copistería | 244-245 | C | C | 14, 152 |  |
+| m08-c6-q2 | Repaso integrador Copistería | 246-247 | D | D | 160, 71 |  |
+| m08-c6-q3 | Repaso integrador Copistería | 248-249-250 | A | A | 125, 118 |  |
+| m08-c6-q4 | Repaso integrador Copistería | 251-252-253 | C | C | 24, 22 |  |
