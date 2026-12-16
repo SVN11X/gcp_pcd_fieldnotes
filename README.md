@@ -23,13 +23,17 @@ python scripts/build_decks.py
 
 | Deck | Source | Status |
 |---|---|---|
-| Overview of the certification and the path | `content/00-overview/` | 43 slides, five chapters |
-| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 963 slides in nine chapter files in `decks/01-foundations/` (chapters 1 and 2 edited in PowerPoint), 241 questions |
-| Module 02: Application Development, Orchestration and Events | `content/02-orchestration/` | 242 slides, four chapters, 4 questions |
-| Module 03: Developing Serverless Applications with Cloud Run Functions | `content/03-functions/` | 485 slides, six chapters, 27 questions |
-| Module 04: Developing Containerized Applications on Google Cloud | `content/04-containers/` | 156 slides, three chapters, 18 questions |
-| Module 05: Developing Applications with Cloud Run on Google Cloud, Fundamentals | `content/05-cloud-run/` | 171 slides, four chapters, 22 questions |
-| Module 06: Integrate Applications with Gemini on Google Cloud | `content/06-gemini/` | 140 slides, four chapters, 20 practice questions |
+| Overview of the certification and the path | `content/00-overview/` | 48 slides, five chapters |
+| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 1169 slides in nine chapter files in `decks/01-foundations/` (chapters 1 and 2 edited in PowerPoint), 241 questions |
+| Module 02: Application Development, Orchestration and Events | `content/02-orchestration/` | 302 slides, four chapters, 12 questions |
+| Module 03: Developing Serverless Applications with Cloud Run Functions | `content/03-functions/` | 607 slides, six chapters, 27 questions |
+| Module 04: Developing Containerized Applications on Google Cloud | `content/04-containers/` | 204 slides, three chapters, 18 questions |
+| Module 05: Developing Applications with Cloud Run on Google Cloud, Fundamentals | `content/05-cloud-run/` | 236 slides, four chapters, 22 questions |
+| Module 06: Integrate Applications with Gemini on Google Cloud | `content/06-gemini/` | 167 slides, four chapters, 20 practice questions |
+| Module 07: Deploy Kubernetes Applications on Google Cloud | `content/07-kubernetes/` | 613 slides, six chapters, 52 questions |
+| Module 08: Develop Serverless Applications on Cloud Run | `content/08-serverless/` | 254 slides, six chapters, 25 questions |
+| Module 09: Develop and Secure APIs with Apigee X | `content/09-apis/` | 368 slides, seven chapters, 31 questions |
+| HipLocal case study, across modules | `content/10-hiplocal/` | 201 slides, six chapters, 25 questions |
 
 Each quiz slide shows the question in English, as in the exam. Click 1 marks the right answer, click 2 shows the Spanish explanation and a button to the slide that teaches the concept. When the source of the question marked another answer, the slide says so, and each `docs/reports/<deck>-quiz.md` report lists every case for review with the slide of each question.
 
