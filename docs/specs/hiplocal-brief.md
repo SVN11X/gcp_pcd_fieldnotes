@@ -22,7 +22,7 @@ The HipLocal case study questions need several modules, so they go to a separate
 | Chapter | Chapter file | Block folder | Ids | Writer |
 |---|---|---|---|---|
 | 1 Leer el caso HipLocal | `content/10-hiplocal/01-read-the-case.json` | `content/10-hiplocal/01-read-the-case/` | `c01-...` | A |
-| 2 Cómputo que escala solo | `content/10-hiplocal/02-compute.json` | `content/10-hiplocal/02-compute/` | `c02-...` | A |
+| 2 Apps que escalan solas | `content/10-hiplocal/02-compute.json` | `content/10-hiplocal/02-compute/` | `c02-...` | A |
 | 3 Estado y datos | `content/10-hiplocal/03-state-data.json` | `content/10-hiplocal/03-state-data/` | `c03-...` | B |
 | 4 Red, acceso y privacidad | `content/10-hiplocal/04-network-access.json` | `content/10-hiplocal/04-network-access/` | `c04-...` | C |
 | 5 Lanzar, medir y prometer | `content/10-hiplocal/05-release-observe.json` | `content/10-hiplocal/05-release-observe/` | `c05-...` | D |
