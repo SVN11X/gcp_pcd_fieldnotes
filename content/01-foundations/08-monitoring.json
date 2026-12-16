@@ -260,11 +260,13 @@
           "visual": {
             "titulo": "Cloud Shell",
             "terminal": [
-              "# 1. La app imprime una línea JSON en stdout",
-              "echo {\"severity\":\"ERROR\",\"message\":\"pago rechazado\"}",
-              "# 2. Cloud Logging coloca severity y message en su sitio",
+              "# 1. La app imprime JSON en stdout",
+              "echo '{\"severity\":\"ERROR\",' \\",
+              "    '\"message\":\"pago rechazado\"}'",
+              "# 2. Logging separa severity y message",
               "# 3. Busca por cualquier campo del JSON",
-              "gcloud logging read jsonPayload.message:pago --limit=5"
+              "gcloud logging read \\",
+              "    jsonPayload.message:pago --limit=5"
             ]
           },
           "pasos": [
@@ -526,9 +528,13 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Errores de un servicio de Cloud Run",
-              "gcloud logging read \"resource.type=cloud_run_revision AND severity>=ERROR\" --limit=10",
+              "gcloud logging read \\",
+              "    \"resource.type=cloud_run_revision \\",
+              "    AND severity>=ERROR\" --limit=10",
               "# 2. Logs stdout de todos los Pods de un clúster",
-              "gcloud logging read \"resource.type=k8s_container AND log_id(stdout)\" --freshness=1h",
+              "gcloud logging read \\",
+              "    \"resource.type=k8s_container \\",
+              "    AND log_id(stdout)\" --freshness=1h",
               "# 3. Salida completa para automatizar",
               "gcloud logging read \"severity>=WARNING\" \\",
               "    --format=json --limit=3"
@@ -1375,7 +1381,8 @@
               "    --member=serviceAccount:$SA_EMAIL \\",
               "    --role=roles/errorreporting.writer",
               "# 2. Agrega la biblioteca a requirements.txt",
-              "echo google-cloud-error-reporting==1.12.0 >> bookshelf/requirements.txt",
+              "echo google-cloud-error-reporting==1.12.0 \\",
+              "    >> bookshelf/requirements.txt",
               "# 3. Reconstruye, redespliega y visita /raiseerror",
               "gcloud builds submit --pack image=$img bookshelf"
             ]

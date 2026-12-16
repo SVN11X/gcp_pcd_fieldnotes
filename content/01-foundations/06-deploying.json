@@ -337,17 +337,19 @@
           "subtema": "Cloud Build",
           "titular": "El archivo de configuración de [[Cloud Build]] lista pasos y la imagen resultante",
           "visual": {
-            "titulo": "cloudbuild.yaml",
-            "terminal": [
+            "codigo": [
               "steps:",
-              "# Imagen oficial legado, guarda tus imágenes en Artifact Registry",
+              "# Builder oficial en gcr.io, el registro antiguo.",
+              "# Tus imágenes van en Artifact Registry.",
               "- name: gcr.io/cloud-builders/docker",
-              "  args: [\"build\", \"-t\", \"$_REPO/app:$SHORT_SHA\", \".\"]",
+              "  args: [\"build\", \"-t\",",
+              "         \"$_REPO/app:$SHORT_SHA\", \".\"]",
               "images:",
               "- $_REPO/app:$SHORT_SHA",
               "substitutions:",
               "  _REPO: us-docker.pkg.dev/my-proj/apps"
-            ]
+            ],
+            "archivo": "cloudbuild.yaml"
           },
           "pasos": [
             {
@@ -902,7 +904,8 @@
               "gcloud deploy releases create rel-001 \\",
               "    --delivery-pipeline=web \\",
               "    --region=us-central1",
-              "# 2. Cloud Deploy publica SUCCEEDED en el tema clouddeploy-operations",
+              "# 2. Cloud Deploy publica SUCCEEDED en el tema",
+              "# clouddeploy-operations",
               "# 3. Un trigger de Cloud Build promueve a test",
               "gcloud deploy releases promote \\",
               "    --release=rel-001 \\",

@@ -857,7 +857,7 @@
               "cloud-sql-proxy mi-proyecto:us-central1:mi-db \\",
               "    --port=5432",
               "# 3. Conecta como si la base fuera local",
-              "psql \"host=127.0.0.1 port=5432 user=app dbname=tienda\""
+              "psql -h 127.0.0.1 -p 5432 -U app -d tienda"
             ]
           },
           "pasos": [
@@ -1150,9 +1150,13 @@
               "bq mk --location=europe-west1 --dataset \\",
               "    mi-proyecto:clientes_europa",
               "# 2. Une dos tablas sin duplicados",
-              "bq query --use_legacy_sql=false \"select id from ventas.a union distinct select id from ventas.b\"",
+              "bq query --use_legacy_sql=false \\",
+              "    \"select id from ventas.a union distinct \\",
+              "    select id from ventas.b\"",
               "# 3. Borra a un usuario con DML",
-              "bq query --use_legacy_sql=false \"delete from clientes_europa.cuentas where user_id = 42\""
+              "bq query --use_legacy_sql=false \\",
+              "    \"delete from clientes_europa.cuentas \\",
+              "    where user_id = 42\""
             ]
           },
           "pasos": [
@@ -1509,7 +1513,8 @@
               "    gs://mi-proyecto-covers --member=allUsers \\",
               "    --role=roles/storage.legacyObjectReader",
               "# 3. Añade el cliente y reinstala",
-              "echo google-cloud-storage==2.17.0 >> bookshelf/requirements.txt"
+              "echo google-cloud-storage==2.17.0 \\",
+              "    >> bookshelf/requirements.txt"
             ]
           },
           "pasos": [
