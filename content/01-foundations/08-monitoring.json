@@ -1447,9 +1447,9 @@
       ],
       "explicacion": "Tras instalar el agente, este no sabe qué archivo leer. Lo primero es declarar el archivo de la aplicación como fuente personalizada. En el [[Ops Agent]] es un receptor de tipo files.",
       "descartes": {
-        "A": "Activar la API del servicio de errores no le dice al agente qué archivo leer, así que el log de la aplicación seguiría sin enviarse.",
+        "A": "Activar la API de errores no le dice al agente qué archivo leer, y el log seguiría sin enviarse.",
         "B": "Dar acceso total a todas las APIs de Cloud a la instancia es excesivo y tampoco indica qué archivo debe leer el agente.",
-        "D": "Un sink exporta logs que ya están en Cloud Logging. Antes de crearlo, el agente debe enviar el archivo, por eso viene después de configurar la fuente."
+        "D": "Un sink exporta logs que ya están en Cloud Logging, así que viene después de configurar la fuente."
       },
       "referencias": [
         "c08-custom-log-source",
@@ -1564,8 +1564,8 @@
       "explicacion": "Hay varios clústeres con muchas réplicas y se quiere ver stdout de todas. Ese stdout ya está en Cloud Logging, y gcloud logging read consulta ese almacén central con filtros.",
       "descartes": {
         "A": "kubectl logs lee los logs de un Pod concreto en un clúster, así que habría que repetirlo por cada réplica y cada clúster.",
-        "C": "kubectl exec con journalctl abre una sesión dentro de un Pod y lee el registro del sistema de un solo nodo, no el stdout de todas las réplicas.",
-        "D": "Entrar a una VM por conexión remota y usar journalctl lee un solo nodo y no es el camino para ver logs de contenedores de todos los clústeres."
+        "C": "kubectl exec con journalctl entra en un Pod y lee el registro de un solo nodo, no el stdout de todas las réplicas.",
+        "D": "Entrar a una VM por conexión remota y usar journalctl lee un solo nodo, no los contenedores de todos los clústeres."
       },
       "referencias": [
         "c08-logging-query",
@@ -1770,9 +1770,9 @@
       ],
       "explicacion": "Compute Engine no informa la memoria interna de la VM sin ayuda, porque el hipervisor no la ve. Hay que instalar el agente de monitoreo, hoy el [[Ops Agent]], y la memoria llega a Cloud Monitoring.",
       "descartes": {
-        "A": "La biblioteca cliente sirve para enviar métricas propias que programa la aplicación, no para obtener la memoria del sistema operativo de la VM.",
-        "C": "Metrics Explorer solo muestra las métricas que ya se recogen, y la memoria del sistema operativo no está entre esos datos sin agente.",
-        "D": "La consola de Google Cloud solo muestra lo que ya se recoge, y la memoria interna de la VM no está entre esos datos sin agente."
+        "A": "La biblioteca cliente envía métricas propias de la aplicación, no la memoria del sistema operativo de la VM.",
+        "C": "Metrics Explorer solo muestra métricas ya recogidas, y sin agente la memoria del sistema operativo no se recoge.",
+        "D": "La consola solo muestra lo que ya se recoge, y sin agente no recoge la memoria interna de la VM."
       },
       "referencias": [
         "c08-monitoring-metrics",
@@ -1906,8 +1906,8 @@
       ],
       "explicacion": "Cloud Monitoring cuenta los procesos que coinciden con un filtro y avisa si el conteo baja de un umbral, por ejemplo menos de 1 durante 5 minutos.",
       "descartes": {
-        "A": "Un uptime check prueba direcciones web o puertos desde fuera, así que no ve si un proceso de Unix dentro de la VM está corriendo.",
-        "C": "La ausencia de métrica avisa cuando una serie deja de llegar, y la documentación no la propone para vigilar procesos del sistema operativo.",
+        "A": "Un uptime check prueba direcciones web o puertos desde fuera y no ve los procesos dentro de la VM.",
+        "C": "La ausencia de métrica avisa cuando una serie deja de llegar. La documentación no la propone para procesos.",
         "D": "Un umbral genérico compara el valor de una métrica y no cuenta procesos, así que no detecta que el proceso dejó de correr."
       },
       "referencias": [

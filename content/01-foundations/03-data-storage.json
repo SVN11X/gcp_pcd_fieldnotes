@@ -2023,9 +2023,9 @@
       ],
       "explicacion": "El estado de usuario varía según la antigüedad y el esquema en MySQL se vuelve difícil de evolucionar. Firestore, antes Cloud Datastore, es NoSQL de documentos sin esquema rígido y sin administración, ideal para datos muy específicos de cada usuario.",
       "descartes": {
-        "A": "Cloud SQL sigue siendo relacional con un esquema fijo, el mismo problema que ya sufre MySQL al cambiar el esquema para distintos usuarios.",
+        "A": "Cloud SQL sigue siendo relacional con esquema fijo, el mismo problema que ya sufre MySQL.",
         "B": "Cloud Storage guarda archivos como objetos, no registros que se puedan consultar por campos. No sirve para guardar el estado de cada usuario.",
-        "C": "Spanner es una base relacional con esquema fijo. Mantiene la dificultad de evolucionar el esquema y es mucho más de lo que este estado de usuario necesita."
+        "C": "Spanner es relacional con esquema fijo. Mantiene la dificultad de evolucionar el esquema y es más de lo que este estado necesita."
       },
       "referencias": [
         "c03-firestore-modes"
@@ -2283,8 +2283,8 @@
       ],
       "explicacion": "La clave debe empezar con un valor de alta cardinalidad, como la cuenta, y luego la marca de tiempo. Así las escrituras se reparten entre nodos y se leen rangos de eventos por cuenta.",
       "descartes": {
-        "A": "Con solo la cuenta como clave, cada cuenta tendría una única fila y no se guardaría cada evento. Se pierde el historial que la tabla original conserva.",
-        "C": "Una marca de tiempo al inicio de la clave concentra todas las escrituras recientes en un mismo nodo, y se forma un punto caliente que frena el rendimiento.",
+        "A": "Con solo la cuenta como clave, cada cuenta tendría una única fila y se perdería el historial de eventos.",
+        "C": "Una marca de tiempo al inicio de la clave concentra las escrituras recientes en un nodo y forma un punto caliente.",
         "D": "Solo la marca de tiempo como clave concentra las escrituras en un nodo y repite claves entre cuentas. No permite leer los eventos de una cuenta."
       },
       "referencias": [
@@ -2642,8 +2642,8 @@
       ],
       "explicacion": "La aplicación prioriza la latencia sobre la consistencia. Las lecturas obsoletas leen en un instante ligeramente pasado y evitan coordinarse, así bajan la latencia. Hacerlas con métodos de lectura única es más barato que abrir una transacción.",
       "descartes": {
-        "A": "Una transacción de solo lectura ofrece una vista consistente y coordina la lectura, así que prioriza consistencia sobre latencia, al revés de lo que la aplicación necesita.",
-        "C": "Una lectura fuerte devuelve siempre el dato más reciente y debe coordinarse con las réplicas. Prioriza consistencia, y la aplicación es más sensible a la latencia.",
+        "A": "Una transacción de solo lectura coordina la lectura para dar una vista consistente. Prioriza consistencia, al revés de lo que se pide.",
+        "C": "Una lectura fuerte devuelve siempre el dato más reciente y debe coordinarse con las réplicas, así que suma latencia.",
         "D": "Una lectura obsoleta dentro de una transacción de lectura y escritura no existe. Las transacciones de lectura y escritura usan lecturas fuertes y bloqueos."
       },
       "referencias": [
