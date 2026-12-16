@@ -14,15 +14,15 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 
 | Bank # or own id | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |
 |---|---|---|---|---|---|---|
-| 251 | Introducción a los microservicios | 61-62-63 | B | B | 57 |  |
-| 152 | Aplicaciones orientadas a eventos | 110-111-112 | C | C | 92 |  |
-| 274 | Aplicaciones orientadas a eventos | 113-114-115 | B | B | 95 |  |
-| 74 | Coreografía y orquestación | 237-238-239 | A | A | 139 |  |
-| 263 | Coreografía y orquestación | 240-241-242 | B | B | 150 |  |
-| 378 | Coreografía y orquestación | 243-244-245 | B | B | 153 |  |
-| 313 | Coreografía y orquestación | 246-247-248 | A | A | 153 |  |
-| 290 | Coreografía y orquestación | 249-250-251 | B | B | 167 |  |
-| 302 | Coreografía y orquestación | 252-253-254 | C | C | 174 |  |
-| 365 | Coreografía y orquestación | 255-256-257 | C | C | 173 |  |
-| 268 | Coreografía y orquestación | 258-259-260 | D | D | 214 |  |
-| 279 | Repaso integrador | 281-282-283-284 | D | D | 135, 95 |  |
+| 251 | Introducción a los microservicios | 66-67-68 | B | B | 61 |  |
+| 152 | Aplicaciones orientadas a eventos | 119-120-121 | C | C | 99 |  |
+| 274 | Aplicaciones orientadas a eventos | 122-123-124 | B | B | 102 |  |
+| 74 | Coreografía y orquestación | 252-253-254 | A | A | 149 |  |
+| 263 | Coreografía y orquestación | 255-256-257 | B | B | 160 |  |
+| 378 | Coreografía y orquestación | 258-259-260 | B | B | 163 |  |
+| 313 | Coreografía y orquestación | 261-262-263 | A | A | 163 |  |
+| 290 | Coreografía y orquestación | 264-265-266 | B | B | 177 |  |
+| 302 | Coreografía y orquestación | 267-268-269 | C | C | 184 |  |
+| 365 | Coreografía y orquestación | 270-271-272 | C | C | 183 |  |
+| 268 | Coreografía y orquestación | 273-274-275 | D | D | 227 |  |
+| 279 | Repaso integrador | 298-299-300-301 | D | D | 145, 102 |  |
