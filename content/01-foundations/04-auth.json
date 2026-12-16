@@ -693,16 +693,14 @@
               "gcloud container clusters update mi-cluster \\",
               "    --location=us-central1 \\",
               "    --workload-pool=mi-proyecto.svc.id.goog",
-              "# 2. GSA y KSA guardan los nombres de las cuentas",
+              "# 2. Une las cuentas: GSA en Google, KSA en GKE",
               "GSA=app-gsa@mi-proyecto.iam.gserviceaccount.com",
               "KSA=\"mi-proyecto.svc.id.goog[default/app-ksa]\"",
-              "# La cuenta de Kubernetes actúa como la de Google",
               "gcloud iam service-accounts add-iam-policy-binding \\",
               "    $GSA --role=roles/iam.workloadIdentityUser \\",
               "    --member=\"serviceAccount:$KSA\"",
               "# 3. Anota la cuenta de Kubernetes",
-              "kubectl annotate serviceaccount app-ksa \\",
-              "    --namespace default \\",
+              "kubectl annotate sa app-ksa --namespace default \\",
               "    iam.gke.io/gcp-service-account=$GSA"
             ]
           },
@@ -1199,11 +1197,12 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Firma una URL válida por 10 minutos",
-              "SA=firmante@mi-proyecto.iam.gserviceaccount.com",
+              "SA=firma@mi-proyecto.iam.gserviceaccount.com",
               "gcloud storage sign-url \\",
-              "    gs://mi-bucket/informe.pdf --duration=10m \\",
+              "    gs://mi-bucket/informe.pdf \\",
+              "    --duration=10m \\",
               "    --impersonate-service-account=$SA",
-              "# 2. Quien reciba el enlace descarga el archivo",
+              "# 2. Quien recibe el enlace baja el archivo",
               "curl -o informe.pdf \"URL_FIRMADA\""
             ]
           },

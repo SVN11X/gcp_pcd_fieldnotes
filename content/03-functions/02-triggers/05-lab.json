@@ -499,12 +499,20 @@
           "detalle": "Con conector y sin permitir llamadas anónimas."
         },
         {
-          "comando": "FUNCTION_URI=$(gcloud functions describe http-get-redis --gen2 --region $REGION --format \"value(serviceConfig.uri)\"); echo $FUNCTION_URI",
+          "comando": [
+            "FUNCTION_URI=$(gcloud functions describe http-get-redis \\",
+            "    --gen2 --region $REGION \\",
+            "    --format \"value(serviceConfig.uri)\"); echo $FUNCTION_URI"
+          ],
           "titulo": "La URL",
           "detalle": "Guarda la dirección de la función."
         },
         {
-          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?id=1234\"",
+          "comando": [
+            "TOKEN=$(gcloud auth print-identity-token)",
+            "curl -H \"Authorization: bearer $TOKEN\" \\",
+            "    \"${FUNCTION_URI}?id=1234\""
+          ],
           "salida": [
             "{\"id\": 1234, \"firstName\": \"Lucas\" ,\"lastName\": \"Sherman\", \"Phone\": \"555-555-5555\"}"
           ],
