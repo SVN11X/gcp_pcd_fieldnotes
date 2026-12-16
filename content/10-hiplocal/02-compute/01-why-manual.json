@@ -1,0 +1,141 @@
+{
+  "titulo": "Por qué duele escalar a mano",
+  "icono": "speed",
+  "pasada": 1,
+  "meta": "ver cómo las VMs fijas chocan con tres requisitos del caso",
+  "notas": "BLOQUE 1: HipLocal corre sus APIs en máquinas virtuales y las despliega a mano. Aquí ves por qué eso choca con los requisitos de escalar, de soportar diez veces más usuarios y de gastar menos en gestión, con la imagen de las carpas del festival que se levantan una por una.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-manual-vs-need",
+      "subtema": "Hoy contra el caso",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Las VMs a mano chocan con [[tres requisitos]] del caso",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Hoy",
+              "color": "red",
+              "icono": "dns",
+              "nodos": [
+                {
+                  "icono": "host",
+                  "texto": "APIs en VMs de Compute Engine"
+                },
+                {
+                  "icono": "engineering",
+                  "texto": "Despliegue a mano"
+                },
+                {
+                  "icono": "notifications",
+                  "texto": "Alertas si no responden"
+                }
+              ],
+              "ejemplo": "Son hechos del entorno."
+            },
+            {
+              "etiqueta": "El caso pide",
+              "color": "green",
+              "icono": "flag",
+              "nodos": [
+                {
+                  "icono": "groups",
+                  "texto": "Diez veces más usuarios"
+                },
+                {
+                  "icono": "speed",
+                  "texto": "Escalar con la demanda"
+                },
+                {
+                  "icono": "savings",
+                  "texto": "Menos gestión y costo"
+                }
+              ],
+              "ejemplo": "Negocio 2 y 6, técnico 6."
+            }
+          ]
+        }
+      },
+      "hallazgo": "cada pico de usuarios hoy se vuelve trabajo humano.",
+      "notas": "ESCENARIO: en el festival, las carpas se levantan una por una a mano. Si vienen diez veces más vecinos, alguien debe levantar diez veces más carpas, y de noche. Clic 1: lo que pasa hoy, con APIs en máquinas virtuales, despliegue manual y alertas cuando no responden. Clic 2: lo que el caso pide, que es soportar diez veces más usuarios a la vez, escalar con la demanda y reducir el tiempo y el costo de gestión. DICCIONARIO: del PDF oficial, hechos del entorno: Existing APIs run on Compute Engine virtual machine instances, Applications are manually deployed by infrastructure engineers y alerts are frequently fired when the APIs are unresponsive. Requisitos: Support 10x as many concurrent users, Must scale to meet user demand y Reduce infrastructure management time and cost. Caso: https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c02-night-flow",
+      "subtema": "Un pico",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Con VMs fijas, un pico acaba en [[trabajo manual]]",
+      "nodos": [
+        {
+          "id": "users",
+          "titulo": "Usuarios",
+          "icono": "groups"
+        },
+        {
+          "id": "vms",
+          "titulo": "VMs fijas",
+          "icono": "host"
+        },
+        {
+          "id": "alert",
+          "titulo": "Alerta",
+          "icono": "notifications"
+        },
+        {
+          "id": "eng",
+          "titulo": "Ingeniero",
+          "icono": "engineering"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "users",
+          "hasta": "vms",
+          "evento": "Pico de tráfico",
+          "detalle": "llegan muchas más peticiones"
+        },
+        {
+          "desde": "vms",
+          "hasta": "alert",
+          "evento": "No responden",
+          "detalle": "las APIs dejan de contestar"
+        },
+        {
+          "desde": "alert",
+          "hasta": "eng",
+          "evento": "Suena la alerta",
+          "detalle": "alguien debe actuar"
+        }
+      ],
+      "notas": "ESCENARIO: es un ejemplo para imaginar, no un hecho del caso. Llegan muchos vecinos al festival y las pocas carpas se llenan. Clic 1: los usuarios suben de golpe y las VMs fijas reciben el pico. Clic 2: las VMs no alcanzan, las APIs dejan de responder y se dispara la alerta. Clic 3: la alerta llega a un ingeniero, que debe añadir máquinas y desplegar a mano. Cada vuelta depende de una persona. DICCIONARIO: el PDF oficial dice que las alertas se disparan con frecuencia cuando las APIs no responden y que los despliegues son manuales. La secuencia es una ilustración de este mazo. Caso: https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-vm",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "Antes del clic: una [[VM dedicada]] recibe diez veces más tráfico. ¿Qué pasa?",
+      "opciones": [
+        {
+          "texto": "Compute Engine crea VMs nuevas solo",
+          "motivo": "Una VM no se multiplica sola."
+        },
+        {
+          "texto": "Sigue siendo una VM y alguien añade más",
+          "correcta": true
+        },
+        {
+          "texto": "Se apaga hasta que baje el tráfico",
+          "motivo": "Sigue encendida y saturada."
+        }
+      ],
+      "explicacion": "Una VM dedicada no cambia sola. Alguien añade máquinas.",
+      "notas": "ESCENARIO: una carpa no se convierte en tres cuando llegan más vecinos. Antes del clic, pide que respondan en voz alta. El clic 1 marca la correcta y el clic 2 explica. DICCIONARIO: es la idea detrás de las opciones C y D de la pregunta 43 del banco. Un clúster de VMs o una VM dedicada se escalan a mano, mientras que App Engine o Cloud Run lo hacen solos. Documentación: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    }
+  ]
+}
