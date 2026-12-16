@@ -355,7 +355,8 @@
             "titulo": "VM de Compute Engine",
             "terminal": [
               "# 1. Instala el Ops Agent",
-              "curl -O https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh",
+              "BASE=https://dl.google.com/cloudagents",
+              "curl -O $BASE/add-google-cloud-ops-agent-repo.sh",
               "sudo bash add-google-cloud-ops-agent-repo.sh \\",
               "    --also-install",
               "# 2. Declara el archivo de log",
@@ -482,9 +483,14 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Sink de un proyecto hacia BigQuery",
-              "gcloud logging sinks create errores-bq bigquery.googleapis.com/projects/mi-proyecto/datasets/logs --log-filter=severity>=ERROR",
+              "BQ=bigquery.googleapis.com/projects/mi-proyecto",
+              "gcloud logging sinks create errores-bq \\",
+              "    $BQ/datasets/logs --log-filter=\"severity>=ERROR\"",
               "# 2. Sink agregado para toda la organización",
-              "gcloud logging sinks create auditoria-org pubsub.googleapis.com/projects/seguridad/topics/logs --organization=123456 --include-children",
+              "PS=pubsub.googleapis.com/projects/seguridad",
+              "gcloud logging sinks create auditoria-org \\",
+              "    $PS/topics/logs \\",
+              "    --organization=123456 --include-children",
               "# 3. Revisa la identidad de escritura",
               "gcloud logging sinks describe auditoria-org \\",
               "    --organization=123456"
@@ -616,12 +622,13 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Cuenta las peticiones a /api/alpha/",
-              "gcloud logging metrics create alpha-requests --log-filter=httpRequest.requestUrl:/api/alpha/",
+              "FILTRO=httpRequest.requestUrl:/api/alpha/",
+              "gcloud logging metrics create alpha-requests \\",
+              "    --log-filter=$FILTRO",
               "# 2. Confirma que existe",
               "gcloud logging metrics describe alpha-requests",
-              "# 3. Grafica",
-              "# logging.googleapis.com/user/alpha-requests en",
-              "# Monitoring"
+              "# 3. Grafica la métrica en Monitoring:",
+              "# logging.googleapis.com/user/alpha-requests"
             ]
           },
           "pasos": [
@@ -1258,7 +1265,8 @@
               "    --repository-format=docker \\",
               "    --location=us-central1",
               "# 2. Construye con buildpacks, sin Dockerfile",
-              "img=us-central1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/app-repo/bookshelf",
+              "reg=us-central1-docker.pkg.dev",
+              "img=$reg/$GOOGLE_CLOUD_PROJECT/app-repo/bookshelf",
               "gcloud builds submit --pack image=$img bookshelf",
               "# 3. Despliega y abre la URL",
               "gcloud run deploy bookshelf --image=$img \\",

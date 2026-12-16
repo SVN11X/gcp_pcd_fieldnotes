@@ -691,11 +691,19 @@
             "terminal": [
               "# 1. Activa la función en el clúster",
               "gcloud container clusters update mi-cluster \\",
-              "    --location=us-central1 --workload-pool=mi-proyecto.svc.id.goog",
-              "# 2. Permite que la cuenta de Kubernetes actúe como la de Google",
-              "gcloud iam service-accounts add-iam-policy-binding app-gsa@mi-proyecto.iam.gserviceaccount.com --role=roles/iam.workloadIdentityUser --member=\"serviceAccount:mi-proyecto.svc.id.goog[default/app-ksa]\"",
+              "    --location=us-central1 \\",
+              "    --workload-pool=mi-proyecto.svc.id.goog",
+              "# 2. GSA y KSA guardan los nombres de las cuentas",
+              "GSA=app-gsa@mi-proyecto.iam.gserviceaccount.com",
+              "KSA=\"mi-proyecto.svc.id.goog[default/app-ksa]\"",
+              "# La cuenta de Kubernetes actúa como la de Google",
+              "gcloud iam service-accounts add-iam-policy-binding \\",
+              "    $GSA --role=roles/iam.workloadIdentityUser \\",
+              "    --member=\"serviceAccount:$KSA\"",
               "# 3. Anota la cuenta de Kubernetes",
-              "kubectl annotate serviceaccount app-ksa --namespace default iam.gke.io/gcp-service-account=app-gsa@mi-proyecto.iam.gserviceaccount.com"
+              "kubectl annotate serviceaccount app-ksa \\",
+              "    --namespace default \\",
+              "    iam.gke.io/gcp-service-account=$GSA"
             ]
           },
           "pasos": [
@@ -1191,7 +1199,10 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Firma una URL válida por 10 minutos",
-              "gcloud storage sign-url gs://mi-bucket/informe.pdf --duration=10m --impersonate-service-account=firmante@mi-proyecto.iam.gserviceaccount.com",
+              "SA=firmante@mi-proyecto.iam.gserviceaccount.com",
+              "gcloud storage sign-url \\",
+              "    gs://mi-bucket/informe.pdf --duration=10m \\",
+              "    --impersonate-service-account=$SA",
               "# 2. Quien reciba el enlace descarga el archivo",
               "curl -o informe.pdf \"URL_FIRMADA\""
             ]
@@ -1274,8 +1285,11 @@
               "echo -n \"clave-inicial\" | gcloud secrets create \\",
               "    db-password --data-file=- \\",
               "    --replication-policy=automatic",
-              "# 2. Autoriza a la cuenta de la aplicación",
-              "gcloud secrets add-iam-policy-binding db-password --member=\"serviceAccount:mi-app@mi-proyecto.iam.gserviceaccount.com\" --role=\"roles/secretmanager.secretAccessor\"",
+              "# 2. Autoriza a la cuenta de la app, guardada en SA",
+              "SA=mi-app@mi-proyecto.iam.gserviceaccount.com",
+              "gcloud secrets add-iam-policy-binding db-password \\",
+              "    --member=\"serviceAccount:$SA\" \\",
+              "    --role=\"roles/secretmanager.secretAccessor\"",
               "# 3. Lee la versión más reciente",
               "gcloud secrets versions access latest \\",
               "    --secret=db-password"

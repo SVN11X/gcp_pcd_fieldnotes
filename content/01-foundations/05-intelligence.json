@@ -431,8 +431,11 @@
             "terminal": [
               "# 1. Crea la cuenta de servicio de la app",
               "gcloud iam service-accounts create bookshelf-app",
-              "# 2. Dale solo el rol necesario",
-              "gcloud projects add-iam-policy-binding PROJECT_ID --member=serviceAccount:bookshelf-app@PROJECT_ID.iam.gserviceaccount.com --role=roles/cloudtranslate.user",
+              "# 2. Guarda su correo en SA y dale un solo rol",
+              "SA=bookshelf-app@PROJECT_ID.iam.gserviceaccount.com",
+              "gcloud projects add-iam-policy-binding \\",
+              "    PROJECT_ID --member=serviceAccount:$SA \\",
+              "    --role=roles/cloudtranslate.user",
               "# 3. Instala la biblioteca cliente",
               "pip3 install google-cloud-translate"
             ]
@@ -1028,8 +1031,8 @@
               "gcloud secrets create \\",
               "    bookshelf-client-secrets \\",
               "    --data-file=client_secret.json",
-              "tr -dc A-Za-z0-9 </dev/urandom | head \\",
-              "    -c 20 | gcloud secrets create \\",
+              "tr -dc A-Za-z0-9 </dev/urandom | \\",
+              "    head -c 20 | gcloud secrets create \\",
               "    flask-secret-key --data-file=-",
               "pip3 install google-cloud-secret-manager"
             ]
