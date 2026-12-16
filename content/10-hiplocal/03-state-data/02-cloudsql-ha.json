@@ -1,0 +1,203 @@
+{
+  "titulo": "Cloud SQL con alta disponibilidad",
+  "icono": "dns",
+  "pasada": 1,
+  "meta": "saber qué protege la HA de Cloud SQL y que debes activarla tú",
+  "notas": "BLOQUE 2: el MySQL de HipLocal es una sola instancia. Cloud SQL lo reemplaza como servicio administrado y la alta disponibilidad (HA) le pone un gemelo en otra zona, como un segundo cajero en la taquilla. La HA no viene encendida: la contratas tú. Aquí aprendes solo la HA regional de hoy, y ves por qué protege una región y no el mundo. Casos del caso oficial: C9 (un solo MySQL) y C19 (reducir tiempo y costo de infraestructura).",
+  "terminos": [
+    {
+      "termino": "HA",
+      "definicion": "Alta disponibilidad: un gemelo listo que toma el relevo si el principal falla."
+    },
+    {
+      "termino": "standby",
+      "definicion": "Instancia gemela en espera, en otra zona, lista para tomar el relevo."
+    },
+    {
+      "termino": "réplica de lectura",
+      "definicion": "Copia de una base que solo atiende consultas de lectura."
+    },
+    {
+      "termino": "zona",
+      "definicion": "Parte aislada de una región de Google Cloud, con sus propios recursos."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-cloudsql-ha-twin",
+      "subtema": "El gemelo",
+      "pasada": 1,
+      "caso": true,
+      "titular": "[[Cloud SQL]] con HA tiene un gemelo listo en otra zona",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Primaria",
+            "icono": "dns",
+            "nota": "Zona A, atiende todo"
+          },
+          {
+            "texto": "Deja de responder",
+            "icono": "warning",
+            "nota": "Falla la zona A"
+          },
+          {
+            "texto": "Cambio automático",
+            "icono": "sync",
+            "nota": "Lo hace Cloud SQL"
+          },
+          {
+            "texto": "Standby",
+            "icono": "check_circle",
+            "nota": "Zona B, sigue sirviendo"
+          }
+        ]
+      },
+      "hallazgo": "la HA es el cajero gemelo y tú lo contratas. Lámina {lamina:01-foundations:c03-cloudsql-ha}.",
+      "notas": "ESCENARIO: la taquilla del festival con dos cajeros. Uno atiende y el gemelo está sentado detrás, con la misma lista. Si el primero se desmaya, el gemelo sigue sin que la fila lo note. Clic 1: la instancia primaria en la zona A. Clic 2: deja de responder. Clic 3: Cloud SQL cambia solo. Clic 4: el standby de la zona B sirve los datos. Tú no cambias nada en la app. DICCIONARIO: la documentación dice que la HA es una configuración regional, con una zona primaria y otra secundaria dentro de la región configurada, y que Cloud SQL cambia automáticamente al standby si la primaria no responde. El estado de HipLocal es hoy un MySQL de una sola instancia (hecho C9). Esta lámina enseña solo la HA regional vigente. Fuente: https://docs.cloud.google.com/sql/docs/mysql/high-availability"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-standby",
+      "subtema": "El standby",
+      "pasada": 1,
+      "titular": "Antes del clic: ¿el standby de HA atiende consultas de lectura?",
+      "consigna": "Piensa en el cajero gemelo sentado detrás",
+      "opciones": [
+        {
+          "texto": "Sí, reparte la carga de lectura",
+          "motivo": "El standby no atiende consultas de lectura."
+        },
+        {
+          "texto": "No, solo espera el relevo",
+          "correcta": true
+        },
+        {
+          "texto": "Solo cuando hay mucho tráfico",
+          "motivo": "Nunca atiende lecturas, ni con mucho tráfico."
+        }
+      ],
+      "explicacion": "El standby espera y toma el relevo si falla la primaria.",
+      "notas": "ESCENARIO: pide que respondan en voz alta antes del clic. El cajero gemelo no atiende a la fila mientras el primero trabaja. Clic 1: marca la respuesta correcta. Clic 2: explica. Para repartir lecturas existen las réplicas de lectura, que son otra cosa. DICCIONARIO: la documentación dice que el standby no puede atender consultas de lectura. Fuente: https://docs.cloud.google.com/sql/docs/mysql/high-availability"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c03-ha-myths",
+      "subtema": "Mito o realidad",
+      "pasada": 2,
+      "titular": "Tres ideas sobre la HA de Cloud SQL que conviene [[revisar]]",
+      "frases": [
+        {
+          "frase": "Cloud SQL trae la HA encendida desde que creas la instancia.",
+          "veredicto": "mito",
+          "motivo": "La configuras al crear la instancia o la activas después."
+        },
+        {
+          "frase": "Una réplica de lectura ya es alta disponibilidad.",
+          "veredicto": "mito",
+          "motivo": "No por defecto: la HA se puede activar en las réplicas."
+        },
+        {
+          "frase": "La primaria y la secundaria viven en zonas distintas.",
+          "veredicto": "realidad",
+          "motivo": "Ambas están en una región, en zonas separadas."
+        }
+      ],
+      "notas": "ESCENARIO: tres frases que un principiante cree. Pide mito o realidad antes de cada clic. Clic 1: la HA no viene sola. Clic 2: una réplica no es un gemelo de HA. Clic 3: así es la HA regional, con cambio automático al standby. Esta lámina deja listo el Q50 del quiz. DICCIONARIO: la documentación habla de configurar una instancia nueva para HA o habilitar HA en una existente, y dice que puedes habilitar HA en las réplicas. La configuración antigua de HA quedó obsoleta el 13 de enero de 2025, así que aquí solo se enseña la regional. Fuente: https://docs.cloud.google.com/sql/docs/mysql/high-availability"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-cloudsql-options",
+      "subtema": "Opciones de resiliencia",
+      "pasada": 2,
+      "caso": true,
+      "titular": "Cloud SQL con HA reemplaza la instancia única, las otras opciones la mantienen",
+      "tarjetas": [
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Más MySQL en VMs",
+          "detalle": "Sigues administrando MySQL en máquinas virtuales.",
+          "icono": "dns",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Copiar a Cloud SQL",
+          "detalle": "La instancia original en Compute Engine sigue ahí.",
+          "icono": "content_copy",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Elegir",
+          "titulo": "Cloud SQL con HA",
+          "detalle": "Reemplaza la instancia única y tú activas la HA.",
+          "icono": "verified_user",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Reemplaza el MySQL único y activa la HA, no la dejes a medias."
+      },
+      "notas": "ESCENARIO: tres formas de arreglar el cajero único del festival. Contratar más cajeros en la misma caseta sigue siendo trabajo tuyo. Copiar la lista a otra caseta deja al primer cajero igual de frágil. Cambiar a una taquilla administrada con cajero gemelo arregla la raíz. Clic 1 y 2: las dos opciones débiles. Clic 3: Cloud SQL con HA, que cumple resiliencia y menos administración (requisito de negocio de reducir tiempo y costo de infraestructura, hecho C19). DICCIONARIO: la opción de replicar con un maestro externo usa un nombre antiguo, hoy se llama replicación con servidor externo. Es la dirección contraria a la que importa aquí: el MySQL de Compute Engine seguiría siendo la base principal. Fuente: https://docs.cloud.google.com/sql/docs/mysql/replication/configure-external-replica. Cloud SQL se enseñó en la lámina {lamina:01-foundations:c03-cloudsql-intro}."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-cloudsql-vs-spanner",
+      "subtema": "Una región o el mundo",
+      "pasada": 2,
+      "caso": true,
+      "titular": "La HA de [[Cloud SQL]] protege una región y Spanner cubre varias",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "Cloud SQL con HA",
+              "icono": "dns",
+              "color": "blue",
+              "nodos": [
+                {
+                  "icono": "dns",
+                  "texto": "Primaria y standby"
+                },
+                {
+                  "icono": "location_on",
+                  "texto": "Una sola región"
+                },
+                {
+                  "icono": "settings_backup_restore",
+                  "texto": "Sigues con MySQL"
+                }
+              ],
+              "ejemplo": "Un cajero gemelo en la taquilla"
+            },
+            {
+              "etiqueta": "Spanner",
+              "icono": "public",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Varias regiones"
+                },
+                {
+                  "icono": "verified",
+                  "texto": "Consistencia fuerte"
+                },
+                {
+                  "icono": "trending_up",
+                  "texto": "Crece sumando nodos"
+                }
+              ],
+              "ejemplo": "La misma libreta en cada salón"
+            }
+          ]
+        }
+      },
+      "hallazgo": "para estado global y consistente, el gemelo de zona no basta.",
+      "notas": "ESCENARIO: la taquilla con cajero gemelo protege un salón. La libreta compartida cubre todos los salones. Clic 1: Cloud SQL con HA, un par de zonas dentro de una región. Clic 2: Spanner, que mantiene el mismo estado en varias regiones. Si el requisito dice experiencia consistente al viajar, eliges Spanner. Si solo dice más resiliente para el MySQL, Cloud SQL con HA es el cambio más pequeño. DICCIONARIO: la HA de Cloud SQL es regional según https://docs.cloud.google.com/sql/docs/mysql/high-availability. Spanner: consistencia transaccional fuerte y 99,999 % de disponibilidad según https://cloud.google.com/spanner/. Esta lámina deja listo el Q48 del quiz, donde Cloud SQL como reemplazo no da estado global."
+    }
+  ]
+}
