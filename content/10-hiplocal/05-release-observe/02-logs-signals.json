@@ -3,7 +3,7 @@
   "icono": "description",
   "pasada": 1,
   "meta": "recoger los logs de las VMs y elegir la señal que explica cada síntoma",
-  "notas": "BLOQUE 2: HipLocal no tiene registros consistentes (hecho C11) y necesita registros y métricas que den información útil para depurar y alertar (requisito técnico C25). Aquí ves cómo llegan los logs de una VM, qué señal mira cada herramienta y cómo seguir pistas desde un síntoma. Es el festival con un cuaderno donde cada puesto anota lo que pasó.",
+  "notas": "BLOQUE 2: HipLocal no tiene registros consistentes (hecho C11) y necesita registros y métricas que den información útil para depurar y alertar (requisito técnico C25). Aquí ves cómo llegan los logs de una VM, qué señal mira cada herramienta y cómo seguir pistas desde un síntoma. Es el festival con una bitácora donde cada puesto anota lo que pasó.",
   "terminos": [
     {
       "termino": "Ops Agent",
@@ -14,8 +14,11 @@
       "definicion": "Línea escrita por la app que cuenta qué pasó y cuándo."
     },
     {
-      "termino": "métrica",
-      "definicion": "Número medido en el tiempo, como peticiones por minuto."
+      "termino": "métricas",
+      "definicion": "Números medidos en el tiempo, como peticiones por minuto.",
+      "capitulos": [
+        5
+      ]
     },
     {
       "termino": "traza",
@@ -52,7 +55,7 @@
       "pasos": [
         {
           "titulo": "Un solo agente",
-          "detalle": "Reemplaza a los dos antiguos.",
+          "detalle": "Reemplaza a los agentes de Logging y de Monitoring.",
           "icono": "hub"
         },
         {
@@ -61,13 +64,13 @@
           "icono": "verified"
         },
         {
-          "titulo": "Un cuaderno",
+          "titulo": "La bitácora",
           "detalle": "Cada puesto anota qué pasó.",
           "icono": "edit_note"
         }
       ],
       "hallazgo": "hoy instalas el Ops Agent en cada VM. Lámina {lamina:01-foundations:c08-ops-agent}.",
-      "notas": "ESCENARIO: en el festival cada puesto anota en un cuaderno lo que pasó, y un repartidor recoge todos los cuadernos y los deja en una sola mesa. Clic 1: la VM con la API de HipLocal escribe sus logs. Clic 2: el Ops Agent los recoge, junto con las métricas. Clic 3: llegan a Cloud Logging. Resuelve el hecho C11 de que no hay registros consistentes. Recuerda {lamina:01-foundations:c08-ops-agent} y {lamina:01-foundations:c08-log-sources}. DICCIONARIO: la documentación dice que el Ops Agent es el agente principal para recoger telemetría de instancias de Compute Engine y que combina logs, métricas y trazas en un solo proceso. También dice que desde el 28 de septiembre de 2026 el agente de Logging heredado terminó su soporte. Documentación: https://docs.cloud.google.com/stackdriver/docs/solutions/agents/ops-agent y https://docs.cloud.google.com/logging/docs/agent/logging"
+      "notas": "ESCENARIO: en el festival cada puesto anota en su bitácora lo que pasó, y un repartidor recoge todas las bitácoras y los deja en una sola mesa. Clic 1: la VM con la API de HipLocal escribe sus logs. Clic 2: el Ops Agent los recoge, junto con las métricas. Clic 3: llegan a Cloud Logging. Resuelve el hecho C11 de que no hay registros consistentes. Recuerda {lamina:01-foundations:c08-ops-agent} y {lamina:01-foundations:c08-log-sources}. DICCIONARIO: la documentación dice que el Ops Agent es el agente principal para recoger telemetría de instancias de Compute Engine y que combina logs, métricas y trazas en un solo proceso. También dice que desde el 28 de septiembre de 2026 el agente de Logging heredado terminó su soporte. Documentación: https://docs.cloud.google.com/stackdriver/docs/solutions/agents/ops-agent y https://docs.cloud.google.com/logging/docs/agent/logging"
     },
     {
       "tipo": "mito_realidad",
@@ -93,7 +96,7 @@
           "motivo": "En Compute Engine instalas el Ops Agent."
         }
       ],
-      "notas": "ESCENARIO: tres frases sobre los cuadernos del festival. Clic 1: seguir con el repartidor antiguo es mito, ya no tiene soporte. Clic 2: el repartidor nuevo lleva cartas, paquetes y mapas en un solo viaje, es realidad. Clic 3: sin repartidor los cuadernos se quedan en el puesto, es mito. Esto explica por qué la pregunta 44 dice agente de Logging, un nombre heredado, y hoy la respuesta moderna es el Ops Agent. DICCIONARIO: la documentación dice que desde el 28 de septiembre de 2026 el agente de Logging heredado terminó su soporte, y que el Ops Agent es el agente principal para Compute Engine. En {lamina:01-foundations:c08-log-sources} viste que en una VM instalas el Ops Agent. Documentación: https://docs.cloud.google.com/logging/docs/agent/logging"
+      "notas": "ESCENARIO: tres frases sobre las bitácoras del festival. Clic 1: seguir con el repartidor antiguo es mito, ya no tiene soporte. Clic 2: el repartidor nuevo lleva cartas, paquetes y mapas en un solo viaje, es realidad. Clic 3: sin repartidor las bitácoras se quedan en el puesto, es mito. Esto explica por qué la pregunta 44 dice agente de Logging, un nombre heredado, y hoy la respuesta moderna es el Ops Agent. DICCIONARIO: la documentación dice que desde el 28 de septiembre de 2026 el agente de Logging heredado terminó su soporte, y que el Ops Agent es el agente principal para Compute Engine. En {lamina:01-foundations:c08-log-sources} viste que en una VM instalas el Ops Agent. Documentación: https://docs.cloud.google.com/logging/docs/agent/logging"
     },
     {
       "tipo": "tarjetas",
@@ -159,7 +162,7 @@
         }
       ],
       "explicacion": "Los logs guardan el mensaje de cada error y el momento en que ocurrió.",
-      "notas": "ESCENARIO: para saber qué pasó en un puesto, lees su cuaderno de anotaciones. El contador de puerta solo dice cuántos entraron. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Prepara la pregunta 44 del banco. DICCIONARIO: los logs son el registro de eventos con el detalle del error, las métricas son números y las trazas miden el tiempo. Documentación: https://docs.cloud.google.com/logging/docs/overview"
+      "notas": "ESCENARIO: para saber qué pasó en un puesto, lees su bitácora de anotaciones. El contador de puerta solo dice cuántos entraron. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Prepara la pregunta 44 del banco. DICCIONARIO: los logs son el registro de eventos con el detalle del error, las métricas son números y las trazas miden el tiempo. Documentación: https://docs.cloud.google.com/logging/docs/overview"
     },
     {
       "tipo": "detective_sintomas",
