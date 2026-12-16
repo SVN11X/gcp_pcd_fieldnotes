@@ -1,0 +1,191 @@
+{
+  "titulo": "Actividad de usuarios y otras bases",
+  "icono": "query_stats",
+  "pasada": 1,
+  "meta": "ubicar BigQuery, Bigtable, Firestore y Dataproc en el caso HipLocal",
+  "notas": "BLOQUE 3: HipLocal quiere métricas de actividad de usuarios para saber cómo monetizar (requisito de negocio, hecho C17). Eso es analítica, no estado. Aquí ves de dónde viene BigQuery y por qué es el archivo con el empleado veloz. Ves también Bigtable y Firestore, que son bases NoSQL y sirven de distractores, y Dataproc, la herramienta para Hadoop y Spark.",
+  "terminos": [
+    {
+      "termino": "NoSQL",
+      "definicion": "Bases que no usan tablas relacionales con SQL tradicional."
+    },
+    {
+      "termino": "Dataproc",
+      "definicion": "Servicio para crear clústeres de Hadoop y Spark en pocos segundos."
+    },
+    {
+      "termino": "Hadoop",
+      "definicion": "Herramienta de código abierto para procesar datos en muchos servidores."
+    },
+    {
+      "termino": "Spark",
+      "definicion": "Motor de código abierto para analizar datos en la memoria de un clúster."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "origen",
+      "id": "c03-bigquery-origin",
+      "subtema": "De dónde viene",
+      "pasada": 1,
+      "titular": "[[BigQuery]] nació de Dremel para responder en segundos y no en horas",
+      "año": "Hace más de diez años",
+      "nombre": "Google Cloud",
+      "rol": "Equipo de BigQuery",
+      "organizacion": "Google",
+      "problema": "La gente esperaba horas por una consulta. Google quería respuestas en segundos con una herramienta interna llamada Dremel.",
+      "casos": [
+        "Dremel analizaba datos más rápido para mejorar Search.",
+        "Quantum Metric analiza el comportamiento de usuarios con BigQuery, sobre petabytes en segundos."
+      ],
+      "notas": "ESCENARIO: el archivo de HipLocal con un empleado muy veloz. Antes, contar qué eventos llenaron más salones tomaba horas. Dremel, la herramienta interna de Google, lo hacía en segundos y de ahí salió BigQuery. Clic 1: Dremel y Search. Clic 2: Quantum Metric, una empresa de analítica de comportamiento de usuarios, que dice que BigQuery consulta petabytes en segundos. Es lo mismo que HipLocal necesita para sus métricas de actividad. DICCIONARIO: no se muestra año de lanzamiento porque las fuentes no coinciden, solo hace más de diez años. Fuentes: https://cloud.google.com/blog/products/data-analytics/bigquery-turns-10 y https://research.google/pubs/dremel-a-decade-of-interactive-sql-analysis-at-web-scale/. Caso de Quantum Metric, página antigua que aún dice Google Cloud Platform: https://cloud.google.com/customers/quantum-metric"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-bigquery-activity",
+      "subtema": "Actividad de usuarios",
+      "pasada": 1,
+      "caso": true,
+      "titular": "[[BigQuery]] cuenta la actividad de usuarios para decidir cómo monetizar",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Actividad",
+            "icono": "groups",
+            "nota": "Quién va a qué evento"
+          },
+          {
+            "texto": "BigQuery",
+            "icono": "query_stats",
+            "nota": "SQL sin servidores"
+          },
+          {
+            "texto": "Decisión",
+            "icono": "trending_up",
+            "nota": "Cómo monetizar"
+          }
+        ]
+      },
+      "hallazgo": "terabytes en segundos y petabytes en minutos. Spanner guarda el estado, no cuenta actividad. Lámina {lamina:01-foundations:c03-bigquery-intro}.",
+      "notas": "ESCENARIO: el archivo con el empleado veloz. Los asistentes dejan huellas, el archivo las guarda y el empleado cuenta en segundos qué eventos y barrios rinden más. Clic 1: la actividad de los usuarios. Clic 2: BigQuery la consulta con SQL y sin administrar servidores. Clic 3: el equipo de producto decide cómo monetizar. Es el requisito de negocio de obtener métricas de actividad de usuarios (hecho C17). DICCIONARIO: la documentación dice que BigQuery combina un almacén de datos en la nube con herramientas de análisis potentes, que consulta terabytes en segundos y petabytes en minutos, y que acepta datos en streaming. Fuente: https://docs.cloud.google.com/bigquery/docs/introduction. Repaso: lámina {lamina:01-foundations:c03-bigquery-intro}. Este tema lo tocará la pregunta Q80 del quiz."
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-bigtable-origin",
+      "subtema": "De dónde viene",
+      "pasada": 1,
+      "titular": "[[Bigtable]] salió en 2016 con la base que ya movía Search y Gmail",
+      "año": 2016,
+      "nombre": "Google Cloud",
+      "rol": "Equipo de Cloud Bigtable",
+      "organizacion": "Google",
+      "problema": "Google ya usaba Bigtable en sus productos. En 2016 la ofreció como servicio administrado para cargas NoSQL enormes.",
+      "casos": [
+        "Spotify pasó su sistema de monitoreo Heroic de Cassandra a Bigtable.",
+        "Energyworx guarda en ella datos de medidores inteligentes."
+      ],
+      "notas": "ESCENARIO: la pared de casilleros del festival. Cada casillero se abre por su número y responde muy rápido. Google ya usaba esa pared en Search, Analytics, Maps y Gmail, y en 2016 la ofreció a todos. Clic 1: Spotify guarda series de tiempo de su sistema de monitoreo. Clic 2: Energyworx guarda datos de medidores. Bigtable sirve para datos de una sola clave, no para el estado relacional de HipLocal. DICCIONARIO: disponibilidad general el 17 de agosto de 2016. Fuente: https://cloud.google.com/blog/products/gcp/google-cloud-bigtable-is-generally-available-for-petabyte-scale-nosql-workloads"
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-firestore-origin",
+      "subtema": "De dónde viene",
+      "pasada": 1,
+      "titular": "[[Firestore]] llegó en 2019 como la siguiente generación de Datastore",
+      "año": 2019,
+      "nombre": "Google Cloud",
+      "rol": "Equipo de Cloud Firestore",
+      "organizacion": "Google",
+      "problema": "Firestore es una base de documentos sin servidores. El modo Datastore es un ajuste que mantiene la API de Datastore y apaga las funciones nuevas de Firestore.",
+      "casos": [
+        "Ofrece 99,999 % en multirregión y 99,99 % en una región.",
+        "The Telegraph armó un feed de noticias personalizado en tiempo real."
+      ],
+      "notas": "ESCENARIO: una caja de fichas del festival. Cada evento es una ficha y cada ficha puede tener campos distintos. Clic 1: el compromiso de disponibilidad de Firestore. Clic 2: The Telegraph armó con ella un feed de noticias personalizado en tiempo real. Lo que el banco llama Cloud Datastore hoy es Firestore en modo Datastore. DICCIONARIO: disponibilidad general anunciada el 31 de enero de 2019. Cita de Google, as the next generation of Cloud Datastore, Cloud Firestore is compatible with all Cloud Datastore APIs and client libraries. Fuente: https://cloud.google.com/blog/products/databases/announcing-cloud-firestore-general-availability-and-updates. Modos: lámina {lamina:01-foundations:c03-firestore-modes}."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-by-key",
+      "subtema": "Por clave",
+      "pasada": 2,
+      "titular": "Antes del clic: ¿qué base se abre por su clave, como un casillero numerado?",
+      "consigna": "Piensa en la pared de casilleros",
+      "opciones": [
+        {
+          "texto": "Spanner",
+          "motivo": "Spanner es relacional y se consulta con SQL."
+        },
+        {
+          "texto": "Firestore",
+          "motivo": "Firestore guarda documentos, como fichas con campos."
+        },
+        {
+          "texto": "Bigtable",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Bigtable es un mapa ordenado de clave a valor, muy rápido por clave.",
+      "notas": "ESCENARIO: pide que respondan en voz alta antes del clic. Clic 1: marca Bigtable y apaga las otras. Clic 2: explica. DICCIONARIO: la documentación dice que Bigtable guarda datos en tablas muy escalables, cada una un mapa ordenado de clave y valor, y que no es una base relacional tradicional. Fuente: https://docs.cloud.google.com/bigtable/docs/overview. Repaso: lámina {lamina:01-foundations:c03-bigtable-intro}."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-nosql-distractors",
+      "subtema": "Distractores",
+      "pasada": 2,
+      "caso": true,
+      "titular": "Tres distractores no dan un estado global y relacional como Spanner",
+      "tarjetas": [
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Bigtable",
+          "detalle": "No es relacional. Hay que reescribir esquema y consultas.",
+          "icono": "table_chart",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Firestore",
+          "detalle": "Es NoSQL de documentos, también en modo Datastore. Cambia el modelo de datos.",
+          "icono": "description",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "GKE",
+          "detalle": "Escala la app, no la base de datos.",
+          "icono": "deployed_code",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Elegir",
+          "titulo": "Spanner",
+          "detalle": "Sigue siendo relacional y escala a varias regiones.",
+          "icono": "public",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Para el estado de HipLocal, relacional y global apunta a Spanner."
+      },
+      "notas": "ESCENARIO: el festival tiene hoy una libreta con columnas fijas. Cambiar a casilleros o a fichas sueltas significa copiar todo a otra forma. Spanner mantiene la libreta con columnas y la reparte por el mundo. Clic 1: Bigtable. Clic 2: Firestore. Clic 3: GKE, que escala la aplicación pero no la base de datos. Clic 4: Spanner. Aviso para el quiz Q186: migrar de MySQL a Spanner también cuesta trabajo, así que least amount of effort es relativo. Aquí significa el menor cambio de modelo entre las opciones que ofrece la pregunta. DICCIONARIO: Bigtable no es una base relacional tradicional y es ideal para datos de una sola clave con baja latencia, https://docs.cloud.google.com/bigtable/docs/overview. Firestore es una base de documentos con colecciones y documentos, https://docs.cloud.google.com/firestore/native/docs/firestore-or-datastore. Spanner combina escalabilidad con semántica relacional, https://cloud.google.com/spanner/."
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-dataproc-origin",
+      "subtema": "De dónde viene",
+      "pasada": 2,
+      "titular": "[[Dataproc]] arranca clústeres de Hadoop y Spark en 90 segundos",
+      "año": 2016,
+      "nombre": "Google Cloud",
+      "rol": "Equipo de Cloud Dataproc",
+      "organizacion": "Google",
+      "problema": "Un clúster tardaba 10, 15 o más minutos en arrancar o parar. Dataproc lo hace en 90 segundos o menos.",
+      "casos": [
+        "La documentación de hoy lo llama Managed Service for Apache Spark.",
+        "Guarda los datos fuera del clúster, en Cloud Storage, BigQuery o Bigtable."
+      ],
+      "notas": "ESCENARIO: la cuadrilla temporal del festival. Se contrata para un trabajo grande de datos, se disuelve al terminar y no cuesta nada mientras no trabaja. Clic 1: el nombre de hoy, Managed Service for Apache Spark, que se nombra una sola vez en el mazo. Clic 2: los datos viven fuera del clúster, así que borrar el clúster no los pierde. HipLocal no usa Dataproc en el caso oficial, aparece como contexto de otras preguntas de este mazo. DICCIONARIO: disponibilidad general el 22 de febrero de 2016, https://cloud.google.com/blog/products/gcp/google-cloud-dataproc-managed-spark-and-hadoop-service-now-ga/. Documentación actual: https://docs.cloud.google.com/dataproc/docs/concepts/overview"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "titulo": "Estado global con Spanner",
+  "icono": "public",
+  "pasada": 1,
+  "meta": "decidir dónde guarda HipLocal el estado cuando crece al mundo",
+  "notas": "BLOQUE 1: el festival de barrio ya llena varios salones y cada uno necesita ver la misma libreta. Aquí separas estado y sesión, ves de dónde viene Spanner y entiendes por qué mantiene el mismo estado para quien viaja entre regiones. Recuerdas el requisito de negocio de una experiencia consistente al viajar (C16 de los hechos) y el entorno actual de un solo MySQL (C9).",
+  "terminos": [
+    {
+      "termino": "consistencia fuerte",
+      "definicion": "Toda lectura ve la última escritura confirmada, en cualquier lugar."
+    },
+    {
+      "termino": "SSD",
+      "definicion": "Disco de estado sólido. El local va unido a una sola máquina."
+    },
+    {
+      "termino": "ACID",
+      "definicion": "Una transacción se aplica completa o no se aplica, y deja los datos coherentes."
+    },
+    {
+      "termino": "CJ Olive Young",
+      "definicion": "Cadena de belleza y salud de Corea del Sur, cliente de Spanner."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c03-state-session",
+      "subtema": "Estado y sesión",
+      "pasada": 1,
+      "caso": true,
+      "titular": "El [[estado]] es lo que la app recuerda entre una petición y la siguiente",
+      "tarjetas": [
+        {
+          "etiqueta": "Estado",
+          "titulo": "Datos que se quedan",
+          "detalle": "Perfiles y eventos, en una base y no en un SSD.",
+          "icono": "database",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Sesión",
+          "titulo": "Estado de corta vida",
+          "detalle": "Quién está conectado, en una caché. Lámina {lamina:01-foundations:c03-memorystore}.",
+          "icono": "schedule",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Hoy",
+          "titulo": "Un solo MySQL",
+          "detalle": "Todo el estado vive en una instancia.",
+          "icono": "warning",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Cloud Storage",
+          "detalle": "Guarda archivos, no estado de usuarios.",
+          "icono": "folder",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El estado va a una base, la sesión a una caché."
+      },
+      "notas": "ESCENARIO: vuelve al festival de barrio. El estado es la libreta con la lista de eventos y de asistentes, y se guarda para siempre. La sesión es la pizarra de la entrada con quién está dentro ahora, y se borra al cerrar. Clic 1: el estado. Clic 2: la sesión, que vive en una caché como Memorystore, ya vista en el módulo 01. Clic 3: el dolor del caso, todo el estado en una sola instancia de MySQL (hecho C9). Este capítulo usa estado para lo primero y sesión solo para lo segundo. DICCIONARIO: el caso oficial dice que el estado se guarda en una base MySQL de una sola instancia en Google Cloud, https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf. Memorystore se enseña en la lámina {lamina:01-foundations:c03-memorystore}."
+    },
+    {
+      "tipo": "origen",
+      "id": "c03-spanner-origin",
+      "subtema": "De dónde viene",
+      "pasada": 1,
+      "titular": "[[Spanner]] salió en 2017 para dar SQL con escala global",
+      "año": 2017,
+      "nombre": "Google Cloud",
+      "rol": "Equipo de Cloud Spanner",
+      "organizacion": "Google",
+      "problema": "Google necesitaba un servicio global y tolerante a fallos para aplicaciones críticas. Spanner une SQL y escala horizontal.",
+      "casos": [
+        "Llegó con transacciones ACID y 99,999 % de disponibilidad.",
+        "Snap lo usa en parte de su infraestructura de búsqueda.",
+        "CJ Olive Young dice que subió 160 veces su capacidad del pico."
+      ],
+      "notas": "ESCENARIO: antes de usar la libreta compartida, mira por qué existe. Google necesitaba que miles de salones vieran la misma página, y de ahí salió Spanner. Clic 1: llega a disponibilidad general en mayo de 2017 con SQL, transacciones y 99,999 % de disponibilidad. Clic 2: Snap lo usa en parte de su búsqueda. Clic 3: CJ Olive Young, una cadena de belleza de Corea del Sur, cuenta una mejora de 160 veces en la capacidad de transacciones del pico y 90 % menos latencia. Son cifras de la propia empresa. DICCIONARIO: ACID significa que una transacción se aplica completa o no se aplica. Disponibilidad general: 16 de mayo de 2017, https://cloud.google.com/blog/products/gcp/cloud-spanner-is-now-production-ready-let-the-migrations-begin. Propósito original: https://cloud.google.com/blog/products/gcp/from-nosql-to-new-sql-how-spanner-became-a-global-mission-critical-database. Caso: https://cloud.google.com/customers/cj-olive"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-spanner-global",
+      "subtema": "Estado global",
+      "pasada": 1,
+      "caso": true,
+      "titular": "[[Spanner]] da el mismo estado al usuario que viaja entre regiones",
+      "visual": {
+        "comparador": {
+          "conector": "vs",
+          "paneles": [
+            {
+              "etiqueta": "MySQL de hoy",
+              "icono": "dns",
+              "color": "red",
+              "nodos": [
+                {
+                  "icono": "dns",
+                  "texto": "Una sola instancia"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "Un solo punto de falla"
+                },
+                {
+                  "icono": "location_on",
+                  "texto": "Un lugar para todos"
+                }
+              ],
+              "ejemplo": "Una libreta en un solo salón"
+            },
+            {
+              "etiqueta": "Spanner",
+              "icono": "public",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Varias regiones"
+                },
+                {
+                  "icono": "verified",
+                  "texto": "Lectura siempre al día"
+                },
+                {
+                  "icono": "trending_up",
+                  "texto": "Crece al sumar nodos"
+                }
+              ],
+              "ejemplo": "La misma libreta en cada salón del barrio"
+            }
+          ]
+        }
+      },
+      "hallazgo": "cubre el requisito de negocio de una experiencia consistente al viajar. Lámina {lamina:01-foundations:c03-spanner-intro}.",
+      "notas": "ESCENARIO: la libreta compartida. Hoy hay un solo salón con su libreta. Con Spanner cada salón del mundo tiene la misma libreta, siempre en la misma página, aunque el vecino viaje de Dallas a otra ciudad. Clic 1: el MySQL de hoy, una instancia y un punto de falla. Clic 2: Spanner, con varias regiones, lectura siempre al día y 99,999 % de disponibilidad. La consistencia fuerte llega gracias a TrueTime, el reloj distribuido que se vio en el módulo 01. DICCIONARIO: la página de Spanner dice que garantiza consistencia transaccional fuerte, que cada lectura refleja la última actualización, que combina escalabilidad ilimitada con semántica relacional y que ofrece hasta 99,999 % de disponibilidad. Fuente: https://cloud.google.com/spanner/. Requisito de negocio: ensure a consistent experience for users when they travel to different locations (hecho C16), https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf. Repaso: lámina {lamina:01-foundations:c03-spanner-intro}."
+    }
+  ]
+}

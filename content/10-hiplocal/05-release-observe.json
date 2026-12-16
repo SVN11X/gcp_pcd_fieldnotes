@@ -1,0 +1,131 @@
+{
+  "notas_portadilla": "PORTADILLA: Lanzar, medir y prometer. ESCENARIO: HipLocal tiene congelamientos de desarrollo para QA, registros inconsistentes y solo indicadores básicos de disponibilidad. En este capítulo recorres tres bloques con el festival de barrio: revisar las luces antes de la inspección, la bitácora donde cada puesto anota qué pasó y la promesa de abrir a tiempo 99 de cada 100 veces. Hay 4 preguntas, 3 del banco y una propia. DICCIONARIO: los requisitos que se recuerdan aquí son los hechos C10, C11 y C13, los requisitos técnicos C24 y C25 y el de negocio 7 parte b (C20) del caso oficial: https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf",
+  "terminos": [],
+  "bloques": [
+    "05-release-observe/01-test-gate.json",
+    "05-release-observe/02-logs-signals.json",
+    "05-release-observe/03-promises.json"
+  ],
+  "quiz": [
+    {
+      "numero": 44,
+      "pasada": 1,
+      "titular": "¿Qué recoges para depurar fallos de las APIs?",
+      "resumen": "Las APIs de HipLocal fallan de vez en cuando y el equipo quiere recoger información de la aplicación para depurar.",
+      "claves": [
+        "occasional application failures",
+        "troubleshoot the issue"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Para depurar fallos necesitas el detalle de cada error, y eso lo guardan los logs. El agente de Logging los envía desde las VMs (B). Nota visible: ese agente ya terminó su soporte, hoy instalas el Ops Agent, que lleva logs y métricas.",
+      "descartes": {
+        "A": "Un snapshot copia el disco de la VM y no dice qué falló ni cuándo.",
+        "C": "El agente de Monitoring envía métricas, es decir números. Dice cuántos fallos hay, pero no el detalle de cada uno.",
+        "D": "Cloud Trace mide la latencia de las peticiones, no la causa de un fallo."
+      },
+      "referencias": [
+        "c05-ops-agent",
+        "c05-signals"
+      ],
+      "notas": "ESCENARIO: la bitácora de cada puesto cuenta qué pasó, y el repartidor lo lleva a la mesa central. Pide que digan primero qué señal guarda el detalle de un error. DICCIONARIO: la opción B usa el nombre heredado Cloud Logging agent. La documentación dice que desde el 28 de septiembre de 2026 el agente de Logging heredado terminó su soporte, y que el Ops Agent es el agente principal. Responde al hecho C11 de que no hay registros consistentes y al requisito técnico C25. Documentación: https://docs.cloud.google.com/logging/docs/agent/logging",
+      "evidencia": "https://docs.cloud.google.com/logging/docs/agent/logging"
+    },
+    {
+      "numero": 168,
+      "pasada": 1,
+      "titular": "¿Cómo aceleras las APIs sin romper QA?",
+      "resumen": "HipLocal quiere desarrollar APIs más rápido y dar a QA un ambiente de pruebas estable.",
+      "claves": [
+        "increase their API development speed",
+        "stable testing environment"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Las pruebas unitarias son rápidas y revisan cada función. Si el despliegue a QA se bloquea hasta que todas pasen (A), QA solo recibe código revisado y el equipo no espera congelamientos para encontrar fallos básicos.",
+      "descartes": {
+        "B": "Las pruebas de rendimiento miden latencia con tráfico simulado y corren más tarde. No son el primer filtro rápido del código.",
+        "C": "Un chequeo de salud dice si el ambiente responde, pero no prueba que las funciones nuevas cumplan. Redesplegar después no acelera nada.",
+        "D": "El reparto de tráfico existe y sirve, pero obliga a mover las APIs a App Engine. La pregunta pide un filtro antes de QA."
+      },
+      "referencias": [
+        "c05-unit-test-gate",
+        "c05-traffic-split"
+      ],
+      "notas": "ESCENARIO: las luces de cada puesto se revisan antes de que llegue el inspector. Pide que digan qué opción filtra antes de QA. DICCIONARIO: el enunciado responde al hecho C10 de congelamientos para QA y al requisito técnico C24. Recuerda {lamina:01-foundations:c06-pipeline-tests}. El reparto de tráfico de la opción D es real, como dice la documentación de App Engine, pero cambia la plataforma. Documentación: https://docs.cloud.google.com/build/docs/overview",
+      "evidencia": "https://docs.cloud.google.com/build/docs/overview"
+    },
+    {
+      "numero": 187,
+      "pasada": 1,
+      "titular": "¿Qué producto define los SLIs y SLOs?",
+      "resumen": "HipLocal debe cumplir su requisito de negocio de definir indicadores y objetivos de nivel de servicio.",
+      "claves": [
+        "service level indicators",
+        "business requirements"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "El requisito de negocio pide definir SLIs y SLOs. Cloud Monitoring crea los SLOs sobre un servicio, calcula su presupuesto de error y alerta cuando se consume demasiado rápido (B). Los otros productos miden CPU, latencia o eventos.",
+      "descartes": {
+        "A": "Cloud Profiler muestra cuánta CPU gasta cada función. Sirve para optimizar código, no para fijar metas de servicio.",
+        "C": "Cloud Trace mide el tiempo de cada petición por tramos. Es un dato útil, pero no define objetivos ni presupuestos.",
+        "D": "Cloud Logging guarda eventos y errores. Puede alimentar un indicador, pero la meta se define en Monitoring."
+      },
+      "referencias": [
+        "c05-monitoring-product",
+        "c05-sli-slo"
+      ],
+      "notas": "ESCENARIO: la promesa de abrir a tiempo 99 de cada 100 veces se anota en el tablero de la entrada. Pide que digan primero qué lista del caso pide la meta. DICCIONARIO: el enunciado trae un carácter dañado en HipLocal's, el banco lo guarda así. Responde al requisito de negocio 7, parte b (C20). Recuerda {lamina:01-foundations:c08-slo}. Documentación: https://docs.cloud.google.com/monitoring/service-monitoring",
+      "evidencia": "https://docs.cloud.google.com/monitoring/service-monitoring"
+    },
+    {
+      "id": "m10-c5-q1",
+      "pasada": 2,
+      "titular": "¿Cómo pruebas el código de Firestore en local?",
+      "resumen": "El equipo de HipLocal prueba código que lee y escribe en Firestore y no quiere tocar los datos reales.",
+      "claves": [
+        "reads and writes Firestore",
+        "without touching production data"
+      ],
+      "pregunta": "HipLocal's developers write code that reads and writes Firestore. They want to run unit tests on their own machines without touching production data. What should they do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Copy the production database into a test project every night and point the tests there."
+        },
+        {
+          "letra": "B",
+          "texto": "Run the tests against production on weekday evenings, when traffic is slow."
+        },
+        {
+          "letra": "C",
+          "texto": "Start the Firestore emulator with the gcloud CLI and set the emulator host variable.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "Install the Ops Agent on each developer machine to record the test traffic."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El emulador de Firestore es una copia local en memoria que enciende la Google Cloud CLI. Al definir la variable de entorno del host, las bibliotecas cliente se conectan a él y las pruebas no tocan los datos reales (C).",
+      "descartes": {
+        "A": "Copiar la base de producción cada noche cuesta, exige trabajo y mueve datos reales a otro lugar. El emulador no necesita ninguna copia.",
+        "B": "Probar en producción arriesga los datos reales aunque haya poco tráfico. Es justo lo que la pregunta quiere evitar.",
+        "D": "El Ops Agent envía logs y métricas de una VM. No simula Firestore ni evita que las pruebas lleguen a producción."
+      },
+      "referencias": [
+        "c05-firestore-emulator",
+        "c05-emulator-commands"
+      ],
+      "notas": "ESCENARIO: ensayar en la maqueta de cartón del salón y no en el salón del festival. Pide que digan qué opción no necesita la nube. DICCIONARIO: pregunta propia sobre el requisito técnico C24. La documentación dice que la Google Cloud CLI ofrece un emulador local en memoria de Firestore y que se usa solo para pruebas locales. Documentación: https://docs.cloud.google.com/firestore/native/docs/emulator",
+      "evidencia": "https://docs.cloud.google.com/firestore/native/docs/emulator"
+    }
+  ]
+}

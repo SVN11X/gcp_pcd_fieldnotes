@@ -1,0 +1,230 @@
+{
+  "titulo": "Cuentas sin llaves y APIs públicas",
+  "icono": "key",
+  "pasada": 1,
+  "meta": "dar identidad a la app sin exportar llaves y abrir las APIs con un gateway",
+  "notas": "BLOQUE 3: la app de HipLocal debe autenticarse con Google Cloud y sus APIs públicas deben pedir autenticación (requisito técnico C23). Aquí ves la cuenta de servicio adjunta como insignia en la camisa y la ventanilla de APIs. Todo es recuerdo de los módulos 01 y 09, nada se enseña de nuevo.",
+  "terminos": [
+    {
+      "termino": "HTTPS",
+      "definicion": "HTTP con cifrado: el tráfico viaja protegido."
+    },
+    {
+      "termino": "ESPv2",
+      "definicion": "Proxy basado en Envoy que corre delante de tu API."
+    },
+    {
+      "termino": "DLP",
+      "definicion": "Data Loss Prevention: nombre anterior de Sensitive Data Protection."
+    },
+    {
+      "termino": "ADC",
+      "definicion": "Application Default Credentials: la forma en que una biblioteca busca sus credenciales sola."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-keys",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "HipLocal adjunta una cuenta de servicio a su app. ¿Cuántas [[llaves]] exporta?",
+      "opciones": [
+        {
+          "texto": "Ninguna, la cuenta adjunta no las necesita",
+          "correcta": true
+        },
+        {
+          "texto": "Una por cada servidor donde corre la app",
+          "motivo": "Copiar llaves a cada servidor multiplica el riesgo de filtración."
+        },
+        {
+          "texto": "Una, guardada junto al código de la app",
+          "motivo": "Una llave junto al código puede filtrarse con él."
+        }
+      ],
+      "explicacion": "Con la cuenta adjunta no hay archivo de llave que exportar.",
+      "notas": "ESCENARIO: la insignia ya está en la camisa, nadie copia llaves. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que para producción configuras ADC adjuntando una cuenta de servicio, y que las llaves son una excepción y no la norma. Documentación: https://docs.cloud.google.com/docs/authentication/client-libraries"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-sa-badge",
+      "subtema": "Cuenta sin llave",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Una cuenta de servicio [[adjunta]] es una insignia y no una llave copiada",
+      "visual": {
+        "comparador": {
+          "conector": "vs",
+          "paneles": [
+            {
+              "etiqueta": "Llave exportada",
+              "color": "red",
+              "icono": "key",
+              "ejemplo": "Una llave copiada que puede perderse",
+              "nodos": [
+                {
+                  "icono": "description",
+                  "texto": "Archivo con clave privada"
+                },
+                {
+                  "icono": "content_copy",
+                  "texto": "Se copia a cada servidor"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "Excepción, no norma"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Cuenta adjunta",
+              "color": "green",
+              "icono": "badge",
+              "ejemplo": "Una insignia en la camisa del personal",
+              "nodos": [
+                {
+                  "icono": "link",
+                  "texto": "Se adjunta al recurso"
+                },
+                {
+                  "icono": "visibility_off",
+                  "texto": "Sin archivo que exportar"
+                },
+                {
+                  "icono": "autorenew",
+                  "texto": "ADC la encuentra sola"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "hoy se adjunta la cuenta y no se exporta ninguna llave.",
+      "notas": "ESCENARIO: el personal del festival lleva una insignia pegada a la camisa, nadie copia llaves. Panel izquierdo: la llave exportada es un archivo que se copia y puede perderse, Google la trata como excepción. Panel derecho: la cuenta adjunta va unida al recurso, no hay archivo que exportar y ADC la encuentra sola. Recuerda los riesgos de las llaves en la lámina {lamina:01-foundations:c04-sa-key-risks} y la cuenta adjunta en {lamina:01-foundations:c04-attached-sa}. Responde al requisito técnico C23. DICCIONARIO: cita oficial, service account keys can become a security risk if not managed carefully. Y también, it is best to consider the use of service account keys as an exception rather than the norm. Documentación: https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-adc-flow",
+      "subtema": "Cómo se encuentra",
+      "pasada": 1,
+      "titular": "Con la cuenta adjunta, la biblioteca [[encuentra]] sus credenciales sola",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "App de HipLocal",
+            "icono": "code",
+            "nota": "Usa la biblioteca"
+          },
+          {
+            "texto": "Biblioteca cliente",
+            "icono": "extension",
+            "nota": "Pide credenciales"
+          },
+          {
+            "texto": "ADC",
+            "icono": "search",
+            "nota": "Las busca sola"
+          },
+          {
+            "texto": "Cuenta adjunta",
+            "icono": "badge",
+            "nota": "Sin llave"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Adjuntas",
+          "detalle": "Pones la cuenta en el recurso.",
+          "icono": "link"
+        },
+        {
+          "titulo": "Se usa sola",
+          "detalle": "ADC la toma sin código extra.",
+          "icono": "autorenew"
+        },
+        {
+          "titulo": "Mínimo",
+          "detalle": "Lleva solo los roles necesarios.",
+          "icono": "rule"
+        }
+      ],
+      "hallazgo": "una API key solo sirve con APIs que la aceptan.",
+      "notas": "ESCENARIO: la app llega a la entrada con la insignia puesta y la biblioteca la reconoce sin que nadie muestre una llave. Clic 1: pones la cuenta de servicio en el recurso donde corre la app. Clic 2: la biblioteca cliente usa ADC y ADC encuentra la cuenta adjunta sin código extra. Clic 3: la cuenta lleva solo los roles que la app necesita. Recuerda ADC en la lámina {lamina:01-foundations:c04-adc-order} y las API keys en {lamina:01-foundations:c04-api-keys}. DICCIONARIO: cita oficial, for production environments, you set up ADC by attaching a service account. La biblioteca cliente comprueba y usa sola las credenciales de ADC. Y una API key solo se usa con bibliotecas de APIs que la acepten. Documentación: https://docs.cloud.google.com/docs/authentication/client-libraries"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c04-sa-tree",
+      "subtema": "Qué identidad usar",
+      "pasada": 2,
+      "caso": true,
+      "titular": "Dos preguntas para dar identidad a la app de HipLocal",
+      "arbol": {
+        "pregunta": "¿La app corre en un recurso de Google Cloud?",
+        "si": {
+          "pregunta": "¿Usa una cuenta propia, no la predeterminada, con pocos roles?",
+          "si": {
+            "respuesta": "Adjunta la cuenta",
+            "detalle": "Sin exportar ninguna llave",
+            "icono": "badge"
+          },
+          "no": {
+            "respuesta": "Crea una cuenta propia",
+            "detalle": "Solo con los roles necesarios",
+            "icono": "rule"
+          }
+        },
+        "no": {
+          "respuesta": "Llave exportada",
+          "detalle": "Solo como excepción",
+          "icono": "key"
+        }
+      },
+      "notas": "ESCENARIO: un portero que decide con dos preguntas qué insignia dar. Clic 1: si la app corre en un recurso de Google Cloud, pasa a la siguiente pregunta, y si no, la llave exportada es la excepción. Clic 2: si ya usa una cuenta propia con pocos roles, se adjunta y no se exporta nada. Si usa la cuenta predeterminada, crea una propia con el mínimo de roles. DICCIONARIO: por defecto, un servicio de Cloud Run usa la cuenta de servicio predeterminada de Compute Engine, y Google recomienda una cuenta administrada por el usuario con el menor conjunto posible de permisos. Documentación: https://docs.cloud.google.com/run/docs/reference/iam/roles"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-gateways",
+      "subtema": "APIs públicas",
+      "pasada": 2,
+      "caso": true,
+      "titular": "Para las APIs públicas, hoy también suenan [[Apigee]] y [[API Gateway]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Banco",
+          "titulo": "Cloud Endpoints",
+          "detalle": "ESPv2 va delante del backend y valida la API key.",
+          "icono": "api",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Hoy",
+          "titulo": "API Gateway",
+          "detalle": "La guía vigente lo nombra para limitar y autenticar.",
+          "icono": "alt_route",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Hoy",
+          "titulo": "Apigee",
+          "detalle": "Va para APIs de más valor, con límites y métricas.",
+          "icono": "hub",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Armor, funciones, VM",
+          "detalle": "Protegen o ejecutan, pero no administran APIs.",
+          "icono": "warning",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un gateway pide autenticación a las APIs públicas. Ve la lámina {lamina:09-apis:c01-endpoints-espv2}."
+      },
+      "notas": "ESCENARIO: la ventanilla del festival revisa entradas y cuenta visitantes antes de que lleguen al show. Clic 1: Cloud Endpoints es la ventanilla que dice el banco, ESPv2 delante del backend. Clic 2 y 3: hoy también encajan API Gateway y Apigee. Clic 4: Cloud Armor, Cloud Run functions y una VM protegida no administran APIs, el Armor se vio en {lamina:09-apis:c04-cloud-armor}. Responde al requisito técnico C23. Recuerda los gateways en {lamina:09-apis:c01-gateway-tools-recall}. DICCIONARIO: cita oficial, Endpoints lets you configure your API to require an API key for any call and validates the API key. La guía vigente del examen nombra Apigee y Cloud API Gateway para limitar, autenticar y observar, y no nombra Cloud Endpoints. Documentación: https://docs.cloud.google.com/endpoints/docs/openapi/about-cloud-endpoints"
+    }
+  ]
+}

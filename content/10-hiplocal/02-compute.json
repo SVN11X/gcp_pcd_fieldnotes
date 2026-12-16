@@ -1,0 +1,122 @@
+{
+  "notas_portadilla": "PORTADILLA: Apps que escalan solas. ESCENARIO: HipLocal despliega a mano en máquinas virtuales y quiere diez veces más usuarios con menos gestión. Verás por qué escalar a mano duele, recordarás cuatro formas de escalar solo, usarás un árbol para elegir dónde corren sus APIs y resolverás la pregunta 43 con la nota de que hoy elegirías Cloud Run. DICCIONARIO: caso oficial en https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf. Documentación: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+  "terminos": [],
+  "bloques": [
+    "02-compute/01-why-manual.json",
+    "02-compute/02-services.json",
+    "02-compute/03-today-exam.json"
+  ],
+  "quiz": [
+    {
+      "numero": 43,
+      "titular": "¿Cómo arreglas un servicio .NET que falla con carga intermitente?",
+      "resumen": "El servicio de autenticación en .NET de HipLocal falla cuando la carga llega de forma intermitente y hay que elegir dónde correrlo.",
+      "claves": [
+        "auth service fails under intermittent load"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "App Engine escala solo según la carga y su entorno flexible corre .NET, así que cubre la falla bajo carga intermitente (A). Nota de hoy: elegirías Cloud Run, que también escala solo y no pide servidores, pero no está entre las opciones.",
+      "descartes": {
+        "B": "Cloud Functions, hoy Cloud Run functions, corre código corto por evento. No es el lugar natural de un servicio de autenticación en .NET.",
+        "C": "Un clúster de Compute Engine se escala a mano. HipLocal pide menos gestión y que la carga intermitente no lo tumbe.",
+        "D": "Una sola VM dedicada no escala. Ante un pico se satura y alguien debe añadir máquinas."
+      },
+      "referencias": [
+        "c02-appengine-dotnet",
+        "c02-today-run"
+      ],
+      "notas": "ESCENARIO: es la carpa que se llena de golpe. Pide que digan primero qué opciones escalan solas. DICCIONARIO: la respuesta A coincide con el banco. Hoy elegirías Cloud Run, nota visible en la explicación. La opción B usa el nombre viejo Cloud Functions. La documentación de entornos dice que standard y flexible escalan solos. Documentación: https://docs.cloud.google.com/appengine/docs/the-appengine-environments",
+      "evidencia": "https://docs.cloud.google.com/appengine/docs/the-appengine-environments"
+    },
+    {
+      "id": "m10-c2-q1",
+      "titular": "¿Qué ajusta los Pods de una API en GKE según la carga?",
+      "resumen": "HipLocal ya corre su API en GKE, la carga cambia durante el día y el equipo quiere que el clúster reaccione sin trabajo manual.",
+      "claves": [
+        "already runs its API on GKE",
+        "react without manual work"
+      ],
+      "pregunta": "HipLocal already runs its API on GKE, and the load changes through the day. The team wants the cluster to react without manual work. What should they use?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Resize the node VMs by hand before each spike and keep the Pod count fixed."
+        },
+        {
+          "letra": "B",
+          "texto": "Configure a horizontal Pod autoscaler so the number of Pods follows the load.",
+          "correcta": true
+        },
+        {
+          "letra": "C",
+          "texto": "Move the API out of the cluster and onto one dedicated Compute Engine VM."
+        },
+        {
+          "letra": "D",
+          "texto": "Rely on the horizontal Pod autoscaler to add more nodes to the cluster."
+        }
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "La HPA cambia el número de Pods según la carga, sin que nadie lo haga a mano (B). Por eso encaja con una API que ya vive en GKE. Las otras opciones dejan el trabajo en manos del equipo o atribuyen a la HPA algo que no hace.",
+      "descartes": {
+        "A": "Agrandar las VMs de los nodos a mano es trabajo manual y no cambia cuántos Pods atienden las peticiones.",
+        "C": "Sacar la API del clúster a una sola VM dedicada pierde el escalado y deja al equipo ajustando máquinas.",
+        "D": "La HPA cambia Pods, no nodos. Agregar nodos al clúster es otra tarea, que la HPA no hace."
+      },
+      "referencias": [
+        "c02-myths",
+        "c02-tree"
+      ],
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+      "notas": "ESCENARIO: la carpa de la API ya está montada en el clúster y el público cambia durante el día. Pide que subrayen la frase que decide antes de ver las opciones. DICCIONARIO: la HPA cambia el número de Pods según la carga y no el de nodos del clúster. Pregunta propia. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+    },
+    {
+      "id": "m10-c2-q2",
+      "titular": "¿Qué ejecuta código por cada mensaje sin costo en reposo?",
+      "resumen": "HipLocal debe ejecutar código corto por cada mensaje que llega a un tema de Pub/Sub y no pagar nada mientras no lleguen mensajes.",
+      "claves": [
+        "each time a message lands",
+        "pay nothing"
+      ],
+      "pregunta": "HipLocal must run a short piece of code each time a message lands in a Pub/Sub topic, and pay nothing while no messages arrive. Which option fits best?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "An App Engine flexible service that keeps one instance running at all times."
+        },
+        {
+          "letra": "B",
+          "texto": "A GKE Deployment with a horizontal Pod autoscaler that watches CPU usage."
+        },
+        {
+          "letra": "C",
+          "texto": "A Cloud Run function that the Pub/Sub topic triggers when a message arrives.",
+          "correcta": true
+        },
+        {
+          "letra": "D",
+          "texto": "A dedicated Compute Engine VM that runs a script to poll the topic."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Una función de Cloud Run responde a eventos asíncronos, como un mensaje en Pub/Sub, y escala a cero cuando no llegan mensajes (C). Así no pagas en reposo. Las otras opciones mantienen una instancia, un clúster o una VM encendidos.",
+      "descartes": {
+        "A": "Flexible mantiene al menos una instancia encendida, así que paga aunque no lleguen mensajes.",
+        "B": "Un clúster de GKE sigue encendido, y la HPA cambia Pods, no nodos. Además hay que operar el clúster.",
+        "D": "Una VM dedicada corre siempre y se cobra encendida. Sondear el tema a mano tampoco escala solo."
+      },
+      "referencias": [
+        "c02-tree",
+        "c02-recall"
+      ],
+      "notas": "ESCENARIO: es un timbre que solo suena cuando alguien llama. Pide que subrayen pay nothing antes de ver las opciones. DICCIONARIO: la documentación de Cloud Run dice que las funciones pueden responder a eventos asíncronos como un mensaje en un tema de Pub/Sub y que Cloud Run escala a cero. Pregunta propia. Documentación: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
+      "evidencia": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    }
+  ]
+}

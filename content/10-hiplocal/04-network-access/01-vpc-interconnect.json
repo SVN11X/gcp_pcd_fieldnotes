@@ -1,0 +1,234 @@
+{
+  "titulo": "Calles propias y puente privado",
+  "icono": "lan",
+  "pasada": 1,
+  "meta": "elegir el modo de red y la conexión con la sede local",
+  "notas": "BLOQUE 1: HipLocal tiene hardware en su sede y servicios en Google Cloud (hecho C7 del caso). Aquí decides cómo se numeran las redes y cómo se conectan sin pasar por la calle pública. Analogía del festival de barrio: un mapa de calles que dibujas tú y un puente privado entre el viejo ayuntamiento y la sala nueva.",
+  "terminos": [
+    {
+      "termino": "VPC modo automático",
+      "definicion": "Red que crea sola sus subredes con rangos de IP predefinidos."
+    },
+    {
+      "termino": "VPC modo personalizado",
+      "definicion": "Red donde tú creas cada subred y eliges sus rangos de IP."
+    },
+    {
+      "termino": "Cloud Interconnect",
+      "definicion": "Conexión física directa entre tu red local y tu red de Google Cloud."
+    },
+    {
+      "termino": "VPC",
+      "definicion": "Red virtual privada de tu proyecto en Google Cloud."
+    },
+    {
+      "termino": "VPN",
+      "definicion": "Túnel cifrado que une dos redes por internet."
+    },
+    {
+      "termino": "IAP",
+      "definicion": "Identity-Aware Proxy: revisa quién eres antes de dejarte llegar a una app."
+    },
+    {
+      "termino": "NAT",
+      "definicion": "Traducción de direcciones de red: cambia la IP de origen de un paquete."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c04-recall",
+      "subtema": "Lo que ya viste",
+      "pasada": 1,
+      "titular": "Repaso rápido: [[cuatro ideas]] de módulos anteriores para este capítulo",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué hace una regla de firewall?",
+          "respuesta": "Permite o bloquea un puerto para ciertos destinos. Lámina {lamina:03-functions:c02-firewall}.",
+          "icono": "rule",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Qué revisa IAP?",
+          "respuesta": "La identidad de la persona antes de la app. Lámina {lamina:01-foundations:c04-iap-web}.",
+          "icono": "badge",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Qué riesgo tiene una llave exportada?",
+          "respuesta": "Es un archivo que puede filtrarse. Lámina {lamina:01-foundations:c04-sa-key-risks}.",
+          "icono": "key",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué hace un gateway de APIs?",
+          "respuesta": "Recibe las llamadas antes del backend. Lámina {lamina:09-apis:c01-gateway-tools-recall}.",
+          "icono": "api",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: este capítulo decide cómo se conecta, se protege y se abre HipLocal. Hay cuatro ideas que ya viste y vuelven aquí: el firewall como regla de puerta, IAP como guardia que revisa nombres, la llave exportada como llave copiada y el gateway como ventanilla de APIs. DICCIONARIO: no se vuelven a explicar, solo se recuerdan. Cada respuesta apunta a su lámina de origen en los módulos 01, 03 y 09."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-street-map",
+      "subtema": "Dos modos de VPC",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Una VPC [[automática]] llega con mapa impreso y una [[personalizada]] con el tuyo",
+      "visual": {
+        "comparador": {
+          "conector": "vs",
+          "paneles": [
+            {
+              "etiqueta": "Modo automático",
+              "color": "yellow",
+              "icono": "map",
+              "ejemplo": "Un mapa impreso de la ciudad",
+              "nodos": [
+                {
+                  "icono": "auto_awesome",
+                  "texto": "Subredes creadas solas"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Rangos fijos en 10.128.0.0/9"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "Pueden chocar con la sede"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Modo personalizado",
+              "color": "green",
+              "icono": "tune",
+              "ejemplo": "Un mapa que dibujas tú",
+              "nodos": [
+                {
+                  "icono": "edit_note",
+                  "texto": "Tú creas cada subred"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "Tú eliges los rangos"
+                },
+                {
+                  "icono": "verified",
+                  "texto": "Recomendado en producción"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "en producción, dibuja tu propio mapa de rangos.",
+      "notas": "ESCENARIO: imagina el festival de barrio. Una VPC automática es como recibir un mapa de calles ya impreso: llega rápido, pero sus calles pueden coincidir con las del ayuntamiento viejo. Una VPC personalizada es dibujar tu propio mapa: tú decides cada calle. HipLocal tiene hardware local (hecho C7), así que sus rangos importan. Recuerda en una línea el requisito técnico de comunicación segura entre la sede y la nube (C21). DICCIONARIO: las subredes automáticas usan rangos predefinidos dentro del bloque CIDR 10.128.0.0/9 y las redes externas pueden usar un rango que se solape. Las VPC en modo automático no se conectan entre sí con VPC Network Peering ni con Cloud VPN. Google recomienda el modo personalizado en producción. Documentación: https://docs.cloud.google.com/vpc/docs/vpc"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-manual-subnets",
+      "subtema": "Dos nombres, una idea",
+      "pasada": 1,
+      "titular": "El banco dice [[manual subnets]] y Google dice [[modo personalizado]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Elegir",
+          "titulo": "Subredes manuales",
+          "detalle": "Es el modo personalizado: tú pones los rangos.",
+          "icono": "edit_note",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Modo automático",
+          "detalle": "Sus rangos pueden chocar con los de la sede local.",
+          "icono": "warning",
+          "color": "red"
+        },
+        {
+          "etiqueta": "No aplica",
+          "titulo": "Peering y NAT",
+          "detalle": "No ordenan tus rangos. Con un puente privado, las IP internas se ven directo.",
+          "icono": "compare_arrows",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Subredes manuales y modo personalizado son la misma respuesta."
+      },
+      "notas": "ESCENARIO: el examen escribe las palabras de hace años y Google escribe las de hoy. Clic 1: manual subnets es lo mismo que el modo personalizado, el mapa que dibujas tú. Clic 2: el modo automático es el mapa impreso, con rangos que pueden chocar. Clic 3: el peering conecta VPC entre sí y el NAT cambia direcciones, pero ninguno ordena los rangos de la red. DICCIONARIO: el banco dice manual subnets y la documentación dice custom mode. Con Cloud Interconnect las direcciones IP internas de la VPC son directamente accesibles desde la red local, por eso no hace falta una instancia de NAT. La pregunta del banco habla de Hadoop, pero el caso HipLocal nunca lo menciona. Documentación: https://docs.cloud.google.com/vpc/docs/vpc"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-interconnect",
+      "subtema": "Puente privado",
+      "pasada": 1,
+      "caso": true,
+      "titular": "[[Cloud Interconnect]] es un puente privado entre la sede local y tu VPC",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Sede local",
+            "icono": "corporate_fare",
+            "nota": "Hardware de HipLocal"
+          },
+          {
+            "texto": "Cloud Interconnect",
+            "icono": "cable",
+            "nota": "El puente privado"
+          },
+          {
+            "texto": "VPC",
+            "icono": "cloud",
+            "nota": "Apps y datos en la nube"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Conexión física",
+          "detalle": "Un enlace directo, no una VPN.",
+          "icono": "cable"
+        },
+        {
+          "titulo": "Sin internet pública",
+          "detalle": "El tráfico no la cruza.",
+          "icono": "lock"
+        },
+        {
+          "titulo": "IP internas",
+          "detalle": "Se ven desde la sede.",
+          "icono": "lan"
+        }
+      ],
+      "hallazgo": "la sede y la nube se hablan por un camino que no pasa por la calle pública.",
+      "notas": "ESCENARIO: en el festival, el viejo ayuntamiento y la sala nueva se unen con un puente privado, sin usar la calle pública. Clic 1: la conexión es un enlace físico directo. Clic 2: el tráfico entre las dos redes no pasa por internet pública. Clic 3: las direcciones IP internas de la VPC se alcanzan desde la red local. Recuerda el hecho C7 del caso (mezcla de hardware local y Google Cloud) y el requisito técnico C21 (comunicaciones seguras entre la sede y la nube). DICCIONARIO: cita oficial, provides connectivity between your on-premises and VPC networks through a direct physical connection. Y también, el tráfico entre tus redes no atraviesa la internet pública. Documentación: https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-ranges",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "La sede usa el rango [[10.128.0.0/9]] y la VPC es automática. ¿Qué pasa?",
+      "opciones": [
+        {
+          "texto": "Los rangos chocan, usa el modo personalizado",
+          "correcta": true
+        },
+        {
+          "texto": "Interconnect cambia las direcciones solo",
+          "motivo": "Interconnect conecta redes, no reasigna rangos."
+        },
+        {
+          "texto": "Un NAT lo resuelve sin tocar la VPC",
+          "motivo": "Las IP internas ya se ven directo."
+        }
+      ],
+      "explicacion": "Los rangos automáticos son predefinidos y pueden solaparse.",
+      "notas": "ESCENARIO: dos calles con el mismo nombre en dos mapas distintos. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que las subredes automáticas usan rangos predefinidos dentro de 10.128.0.0/9 y que las redes fuera de Google Cloud pueden usar un rango que se solape. El rango de la sede es un ejemplo del ejercicio, el caso no da rangos. Documentación: https://docs.cloud.google.com/vpc/docs/vpc"
+    }
+  ]
+}

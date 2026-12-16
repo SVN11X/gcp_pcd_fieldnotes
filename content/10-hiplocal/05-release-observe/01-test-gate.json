@@ -1,0 +1,192 @@
+{
+  "titulo": "Revisar antes de entregar",
+  "icono": "fact_check",
+  "pasada": 1,
+  "meta": "frenar los fallos antes de QA, repartir el tráfico con control y probar Firestore en tu equipo",
+  "notas": "BLOQUE 1: HipLocal sufre congelamientos de desarrollo para que QA pruebe (hecho C10) y pide validar funciones nuevas más rápido y con más precisión (requisito técnico C24). Aquí ves tres herramientas: las pruebas unitarias como primer filtro, el reparto de tráfico entre versiones y una maqueta de Firestore para ensayar sin tocar los datos reales. Es el mismo festival: antes del día de inspección, alguien revisa las luces de cada puesto una por una.",
+  "terminos": [
+    {
+      "termino": "emulador de Firestore",
+      "definicion": "Copia de Firestore que corre en tu equipo, solo para probar."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-unit-test-gate",
+      "subtema": "Primer filtro",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Las pruebas [[unitarias]] son el primer filtro antes de enviar código a QA",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Cambio nuevo",
+            "icono": "code",
+            "nota": "Una función cambia"
+          },
+          {
+            "texto": "Pruebas unitarias",
+            "icono": "bug_report",
+            "nota": "Una función cada vez"
+          },
+          {
+            "texto": "QA",
+            "icono": "fact_check",
+            "nota": "Solo si todas pasan"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Rápidas",
+          "detalle": "Corren en cada commit.",
+          "icono": "bolt"
+        },
+        {
+          "titulo": "Frenan",
+          "detalle": "Si una falla, no hay despliegue.",
+          "icono": "rule"
+        },
+        {
+          "titulo": "QA estable",
+          "detalle": "Recibe solo código revisado.",
+          "icono": "verified"
+        }
+      ],
+      "hallazgo": "como revisar las luces de cada puesto antes de la inspección. Las pruebas de rendimiento y los chequeos de salud llegan después. Lámina {lamina:01-foundations:c06-pipeline-tests}.",
+      "notas": "ESCENARIO: antes del día de inspección del festival, alguien revisa las luces de cada puesto, una por una. Si una no enciende, no se abre el puesto. Clic 1: un cambio nuevo de código entra al repositorio. Clic 2: las pruebas unitarias revisan cada función por separado y corren rápido. Clic 3: solo si todas pasan, el código llega al ambiente de QA. Responde al hecho C10 de las congelaciones para QA y al requisito técnico C24 de validar funciones nuevas más rápido. Recuerda las tres pruebas de {lamina:01-foundations:c06-pipeline-tests}. DICCIONARIO: QA es el equipo que prueba antes de producción. Las pruebas unitarias son las más rápidas del pipeline, por eso van primero. Documentación: https://docs.cloud.google.com/build/docs/overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-traffic-split",
+      "subtema": "Reparto de tráfico",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Repartir el [[tráfico]] manda solo una parte de los usuarios a la versión nueva",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "Usuarios",
+            "icono": "groups",
+            "nota": "Todas las peticiones"
+          },
+          {
+            "texto": "Versión actual",
+            "icono": "dns",
+            "nota": "90 % del tráfico"
+          },
+          {
+            "texto": "Versión nueva",
+            "icono": "rocket_launch",
+            "nota": "10 % del tráfico"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Pesos",
+          "detalle": "Tú eliges el porcentaje.",
+          "icono": "tune"
+        },
+        {
+          "titulo": "Con errores",
+          "detalle": "La versión nueva no recibe más.",
+          "icono": "history"
+        },
+        {
+          "titulo": "Sin errores",
+          "detalle": "Subes el peso poco a poco.",
+          "icono": "trending_up"
+        }
+      ],
+      "hallazgo": "como abrir la carpa nueva solo a 1 de cada 10 invitados. Lámina {lamina:01-foundations:c06-traffic-splitting}.",
+      "notas": "ESCENARIO: el festival estrena una carpa nueva. Primero deja pasar por ella a 1 de cada 10 invitados. Si hay problemas, la cierra sin afectar al resto. Clic 1: todos los usuarios llegan al servicio. Clic 2: la versión actual atiende el 90 por ciento. Clic 3: la versión nueva atiende el 10 por ciento. Esto es el reparto de tráfico que viste en {lamina:05-cloud-run:c03-traffic-split} para Cloud Run, y que App Engine también ofrece. DICCIONARIO: la documentación de App Engine dice que puedes usar el reparto de tráfico para especificar una distribución porcentual y que da control sobre el ritmo al lanzar funciones. Repartir tráfico no cambia la plataforma de las pruebas unitarias: es un paso aparte del despliegue. Documentación: https://docs.cloud.google.com/appengine/docs/standard/splitting-traffic"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-gate",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "Una prueba [[unitaria]] falla en el pipeline. ¿Qué pasa con QA?",
+      "opciones": [
+        {
+          "texto": "QA recibe el código y lo prueba igual",
+          "motivo": "El filtro existe para que QA no reciba código roto."
+        },
+        {
+          "texto": "El despliegue a QA se detiene",
+          "correcta": true
+        },
+        {
+          "texto": "El código pasa a producción directo",
+          "motivo": "Un fallo en el primer filtro detiene todo el recorrido."
+        }
+      ],
+      "explicacion": "Un fallo frena el despliegue a QA hasta que arregles el código.",
+      "notas": "ESCENARIO: si la luz de un puesto no enciende, el puesto no abre y el inspector no pierde el tiempo. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Conecta con la pregunta 168 del banco. DICCIONARIO: el curso pide ejecutar las pruebas unitarias de forma automática en el pipeline, antes de las de integración y rendimiento. Lámina {lamina:01-foundations:c06-pipeline-tests}."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-firestore-emulator",
+      "subtema": "Maqueta de Firestore",
+      "pasada": 1,
+      "caso": true,
+      "titular": "El [[emulador de Firestore]] es una maqueta del salón para ensayar en tu equipo",
+      "tarjetas": [
+        {
+          "etiqueta": "Local",
+          "titulo": "En tu equipo",
+          "detalle": "Corre en memoria, sin tocar los datos reales.",
+          "icono": "memory",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Rápido",
+          "titulo": "Tests sin nube",
+          "detalle": "Pruebas locales de código que usa Firestore.",
+          "icono": "bolt",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Aviso",
+          "titulo": "Solo para probar",
+          "detalle": "Nunca lo uses como base de producción.",
+          "icono": "warning",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Ensayas con la maqueta y los datos reales quedan intactos."
+      },
+      "notas": "ESCENARIO: antes del festival, el equipo ensaya en una maqueta de cartón del salón. Si algo falla, nadie pierde nada. Clic 1: el emulador corre en memoria dentro de tu equipo. Clic 2: así las pruebas locales corren rápido y sin conexión a la nube. Clic 3: es solo para pruebas, no una base de datos de verdad. Ayuda al requisito técnico C24 de validar funciones nuevas con más precisión. DICCIONARIO: la documentación dice que la Google Cloud CLI ofrece un emulador local en memoria de Firestore y que solo debes usarlo para pruebas locales. La guía vigente del examen lo pide en el apartado 2.1: emular servicios de Google Cloud con la CLI para desarrollo y pruebas unitarias locales. Documentación: https://docs.cloud.google.com/firestore/native/docs/emulator"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c05-emulator-commands",
+      "subtema": "Así se enciende",
+      "pasada": 1,
+      "titular": "Dos comandos encienden el [[emulador]] y apuntan tu código a él",
+      "titulo": "Terminal local",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud emulators firestore start \\",
+            "    --host-port=HOST:PORT"
+          ],
+          "titulo": "Enciende",
+          "detalle": "Sirve en la dirección que eliges."
+        },
+        {
+          "comando": [
+            "export FIRESTORE_EMULATOR_HOST=\"HOST:PORT\""
+          ],
+          "titulo": "Apunta",
+          "detalle": "Las bibliotecas cliente lo usan solas."
+        }
+      ],
+      "notas": "ESCENARIO: primero montas la maqueta y luego le dices a tu código dónde está. Clic 1: gcloud emulators firestore start enciende el emulador en la dirección HOST:PORT, y HOST y PORT son valores que tú eliges. Clic 2: la variable FIRESTORE_EMULATOR_HOST le dice a las bibliotecas cliente que hablen con el emulador y no con la nube. En una terminal de Windows la variable se escribe de otra forma, estos comandos son para shells tipo bash. DICCIONARIO: la documentación dice que al definir esa variable las bibliotecas cliente del servidor se conectan automáticamente al emulador, y que la dirección por defecto es 127.0.0.1:8080. Los comandos son los de la página oficial del emulador. Documentación: https://docs.cloud.google.com/firestore/native/docs/emulator"
+    }
+  ]
+}

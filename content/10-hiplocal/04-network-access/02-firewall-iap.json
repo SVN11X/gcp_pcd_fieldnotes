@@ -1,0 +1,251 @@
+{
+  "titulo": "Puertas con pulsera y guardia",
+  "icono": "lock",
+  "pasada": 1,
+  "meta": "abrir solo la puerta 443 a quien corresponde y verificar a las personas",
+  "notas": "BLOQUE 2: HipLocal debe proteger sus puertas de red y el acceso a sus apps internas (requisitos técnicos C21 y C23). Primero la regla de la puerta con pulsera, luego el guardia que revisa nombres. Es el mismo festival: una puerta 443 solo para quien lleva pulsera azul.",
+  "terminos": [
+    {
+      "termino": "etiqueta de red",
+      "definicion": "Marca que pones a una VM para que una regla de firewall la elija."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c04-wristband",
+      "subtema": "Regla con etiqueta",
+      "pasada": 1,
+      "titular": "Una regla de firewall elige VMs por su [[etiqueta de red]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Puerta",
+          "titulo": "Puerto 443",
+          "detalle": "Por ahí llega el tráfico HTTPS.",
+          "icono": "language",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Pulsera",
+          "titulo": "Etiqueta web",
+          "detalle": "Una marca que pones a las VMs que reciben la regla.",
+          "icono": "label",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Regla",
+          "titulo": "Permitir entrada",
+          "detalle": "Solo entra por la puerta 443 quien lleva la pulsera.",
+          "icono": "rule",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "La etiqueta dice a qué VMs se aplica la regla."
+      },
+      "notas": "ESCENARIO: en el festival, la puerta 443 solo se abre a quien lleva pulsera azul. Clic 1: el puerto 443 es la puerta por donde entra el tráfico HTTPS. Clic 2: la etiqueta de red es la pulsera, una marca que pones a las VMs. Clic 3: la regla permite la entrada solo a las VMs con esa pulsera. Es el requisito técnico C21 y C23 en forma de puerta. Recuerda las reglas de firewall de la lámina {lamina:03-functions:c02-firewall}. DICCIONARIO: la documentación dice que un firewall puede apuntar a instancias por etiquetas de red de destino o por cuentas de servicio de destino, y que una etiqueta de red es un atributo arbitrario. Documentación: https://docs.cloud.google.com/vpc/docs/firewalls"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c04-pred-implied",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "Una VM no tiene ninguna regla de entrada. ¿Qué pasa con el [[tráfico]]?",
+      "opciones": [
+        {
+          "texto": "Entra todo hasta que alguien lo bloquee",
+          "motivo": "Por defecto la entrada está cerrada, no abierta."
+        },
+        {
+          "texto": "Entra solo lo que llega por el puerto 443",
+          "motivo": "Ningún puerto se abre sin una regla que lo permita."
+        },
+        {
+          "texto": "Se bloquea toda la entrada",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Una regla implícita bloquea toda entrada que no permitas.",
+      "notas": "ESCENARIO: una sala sin lista de invitados mantiene la puerta cerrada. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: la documentación dice que sin una regla de entrada específica la regla implícita de denegación bloquea todo el tráfico entrante. Documentación: https://docs.cloud.google.com/vpc/docs/firewalls"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c04-firewall-myths",
+      "subtema": "Mitos de firewall",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Tres ideas sobre firewall que conviene [[revisar]]",
+      "frases": [
+        {
+          "frase": "Abrir el 443 a toda la red equivale a abrirlo a una etiqueta.",
+          "veredicto": "mito",
+          "motivo": "La etiqueta limita la regla a las VMs marcadas."
+        },
+        {
+          "frase": "Bloquear el puerto 443 deja HTTPS sin servicio.",
+          "veredicto": "realidad",
+          "motivo": "HTTPS usa ese puerto, nadie entraría."
+        },
+        {
+          "frase": "Permitir toda la entrada simplifica y no cuesta nada.",
+          "veredicto": "mito",
+          "motivo": "Quita el control: abre solo lo necesario."
+        }
+      ],
+      "notas": "ESCENARIO: tres frases sobre las puertas del festival. Clic 1: abrir la puerta a toda la red es mito, la pulsera sirve para acotar. Clic 2: bloquear el 443 es realidad, la sala queda cerrada para HTTPS. Clic 3: dejar entrar a todos es mito, el mínimo privilegio manda. Conecta con el requisito técnico C21 de comunicaciones seguras. DICCIONARIO: la guía de firewall recomienda aplicar el mínimo privilegio, bloquear todo el tráfico por defecto y permitir solo el tráfico específico que necesitas. Documentación: https://docs.cloud.google.com/vpc/docs/firewalls"
+    },
+    {
+      "tipo": "terminal_paso",
+      "id": "c04-g1-g2",
+      "subtema": "Así se crea",
+      "pasada": 1,
+      "titular": "Dos comandos crean la red [[personalizada]] y su regla de entrada",
+      "titulo": "Cloud Shell",
+      "pasos": [
+        {
+          "comando": [
+            "gcloud compute networks create hiplocal-net \\",
+            "    --subnet-mode=custom"
+          ],
+          "titulo": "Crea la red",
+          "detalle": "Modo personalizado. Después creas las subredes."
+        },
+        {
+          "comando": [
+            "gcloud compute firewall-rules create allow-https-web \\",
+            "    --network=hiplocal-net --direction=ingress \\",
+            "    --action=allow --rules=tcp:443 \\",
+            "    --target-tags=web \\",
+            "    --source-ranges=0.0.0.0/0"
+          ],
+          "titulo": "Abre el 443",
+          "detalle": "Solo las VMs con la etiqueta web reciben la regla."
+        }
+      ],
+      "notas": "ESCENARIO: dos pasos. Clic 1: crea la red hiplocal-net en modo personalizado, el mapa que dibujas tú, sin subredes todavía. Clic 2: crea la regla de entrada que permite tcp:443 solo a las VMs con la etiqueta web. DICCIONARIO: el primer comando sigue la página Create a custom mode VPC network, que además fija --bgp-routing-mode y --mtu, ambos con valor por defecto, y por eso no se muestran. El segundo sigue la sinopsis de Create VPC firewall rules: --action va con --rules y --direction es ingress por defecto. En la terminal dos banderas comparten línea por espacio, el comando es el mismo. El rango 0.0.0.0/0 abre a cualquier origen, úsalo con la etiqueta. Documentación: https://docs.cloud.google.com/vpc/docs/create-modify-vpc-networks y https://docs.cloud.google.com/firewall/docs/using-firewalls"
+    },
+    {
+      "tipo": "completa_comando",
+      "id": "c04-fill-tag",
+      "subtema": "Completa",
+      "pasada": 1,
+      "titular": "Una bandera decide [[qué VMs]] reciben la regla",
+      "titulo": "Cloud Shell",
+      "lineas": [
+        "gcloud compute firewall-rules create allow-https-web \\",
+        "    --network=hiplocal-net \\",
+        "    --direction=ingress \\",
+        "    --action=allow \\",
+        "    --rules=tcp:443 \\",
+        "    --target-tags=____ \\",
+        "    --source-ranges=0.0.0.0/0"
+      ],
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "web"
+        },
+        {
+          "letra": "B",
+          "texto": "tcp:443"
+        },
+        {
+          "letra": "C",
+          "texto": "hiplocal-net"
+        }
+      ],
+      "respuesta": "A",
+      "por_que": "target-tags nombra la etiqueta de red de las VMs que reciben la regla.",
+      "notas": "ESCENARIO: la pulsera tiene un nombre. Antes del clic, que digan qué valor va en el hueco. El clic escribe la respuesta y la explica. DICCIONARIO: --target-tags toma la etiqueta de red de las instancias de destino. tcp:443 es el valor de --rules y hiplocal-net es el valor de --network. Documentación: https://docs.cloud.google.com/firewall/docs/using-firewalls"
+    },
+    {
+      "tipo": "flujo_eventos",
+      "id": "c04-iap-flow",
+      "subtema": "IAP",
+      "pasada": 1,
+      "caso": true,
+      "titular": "[[IAP]] revisa a la persona antes de que llegue a la app interna",
+      "nodos": [
+        {
+          "id": "emp",
+          "titulo": "Empleada",
+          "icono": "person"
+        },
+        {
+          "id": "iap",
+          "titulo": "IAP",
+          "icono": "badge"
+        },
+        {
+          "id": "app",
+          "titulo": "App interna",
+          "icono": "web"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "emp",
+          "hasta": "iap",
+          "evento": "Pide la app",
+          "detalle": "por HTTPS, sin VPN"
+        },
+        {
+          "desde": "iap",
+          "hasta": "app",
+          "evento": "Pasa si tiene permiso",
+          "detalle": "identidad revisada"
+        },
+        {
+          "desde": "app",
+          "hasta": "emp",
+          "evento": "Responde",
+          "detalle": "solo a quien entró"
+        }
+      ],
+      "notas": "ESCENARIO: el guardia de la entrada del club revisa tu nombre en una lista y no te da la llave del edificio entero. Clic 1: la empleada pide la app interna por HTTPS, sin conectarse a una VPN. Clic 2: IAP revisa su identidad y solo la deja pasar si tiene permiso. Clic 3: la app responde a quien ya pasó. Recuerda IAP en la lámina {lamina:01-foundations:c04-iap-web}. Responde al requisito técnico de que las APIs pidan autenticación y autorización (C23). DICCIONARIO: cita oficial, IAP lets you establish a central authorization layer for applications accessed by HTTPS. IAP protege Cloud Run, App Engine y balanceadores HTTPS, y se llega a los recursos sin requerir una VPN. Documentación: https://docs.cloud.google.com/iap/docs/concepts-overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-iap-cards",
+      "subtema": "Para apps internas",
+      "pasada": 1,
+      "titular": "Para apps internas, [[IAP]] gana a Cloud VPN, Cloud Armor y VPC",
+      "tarjetas": [
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Cloud VPN",
+          "detalle": "Abre la red, pero no decide quién entra a cada app.",
+          "icono": "vpn_lock",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Cloud Armor",
+          "detalle": "Frena ataques, no identifica a las personas. Lámina {lamina:09-apis:c04-cloud-armor}.",
+          "icono": "shield",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "VPC",
+          "detalle": "Es la red de HipLocal, no el control de acceso.",
+          "icono": "lan",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Elegir",
+          "titulo": "Identity-Aware Proxy",
+          "detalle": "Revisa quién eres antes de abrir la app.",
+          "icono": "verified_user",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "El acceso a una app depende de la identidad, no solo de la red."
+      },
+      "notas": "ESCENARIO: cuatro puertas posibles para el personal del festival. Clic 1: Cloud VPN abre la red entera, no la app. Clic 2: Cloud Armor es el control de ataques de la entrada, lámina {lamina:09-apis:c04-cloud-armor}. Clic 3: la VPC es la red, no el acceso. Clic 4: IAP revisa quién eres y es la que sirve. DICCIONARIO: IAP permite un modelo de control de acceso de nivel de aplicación en lugar de depender de firewalls de nivel de red. Documentación: https://docs.cloud.google.com/iap/docs/concepts-overview"
+    }
+  ]
+}

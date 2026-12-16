@@ -1,0 +1,157 @@
+{
+  "notas_portadilla": "PORTADILLA: Red, acceso y privacidad. ESCENARIO: HipLocal tiene hardware local y servicios en Google Cloud, y debe conectarlos, abrir solo las puertas necesarias, verificar a las personas, darle identidad a la app sin llaves, abrir sus APIs y proteger las reseñas. En este capítulo recorres cuatro bloques con el festival de barrio: calles y puente privado, puertas con pulsera y guardia, cuentas sin llaves y APIs, y reseñas sin datos que identifican. Hay 6 preguntas del banco. DICCIONARIO: los requisitos que se recuerdan aquí son los técnicos C21 y C23 y el de negocio C18 del caso oficial: https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf",
+  "terminos": [],
+  "bloques": [
+    "04-network-access/01-vpc-interconnect.json",
+    "04-network-access/02-firewall-iap.json",
+    "04-network-access/03-identity-apis.json",
+    "04-network-access/04-privacy.json"
+  ],
+  "quiz": [
+    {
+      "numero": 45,
+      "pasada": 2,
+      "titular": "¿Qué estrategia de IP usas con Cloud Interconnect?",
+      "resumen": "HipLocal conecta su Hadoop local a Google Cloud con Cloud Interconnect y debe elegir cómo numerar las IP.",
+      "claves": [
+        "Cloud Interconnect",
+        "Which IP strategy"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "Con Cloud Interconnect las IP internas de la VPC se ven directo desde la sede, así que tus rangos no deben chocar con los de ella. Las subredes manuales, el modo personalizado, te dejan elegirlos (A). El caso nunca menciona Hadoop, la pregunta lo añade.",
+      "descartes": {
+        "B": "Sus rangos predefinidos pueden solaparse con los de la sede, justo lo que hay que evitar.",
+        "C": "El peering conecta VPC entre sí, pero no ordena los rangos de IP.",
+        "D": "Interconnect no necesita NAT, las IP internas ya se ven directo desde la sede."
+      },
+      "referencias": [
+        "c04-street-map",
+        "c04-manual-subnets"
+      ],
+      "notas": "ESCENARIO: mapa propio contra mapa impreso. Pide que digan primero qué rangos usa la sede. DICCIONARIO: la pregunta menciona Hadoop y discos persistentes, pero el caso HipLocal oficial nunca los nombra, el banco los añade. El texto del enunciado es algo confuso, pero se lee. Opción A: manual subnets es custom mode en la documentación. Recuerda el requisito técnico C21. Documentación: https://docs.cloud.google.com/vpc/docs/vpc",
+      "evidencia": "https://docs.cloud.google.com/vpc/docs/vpc"
+    },
+    {
+      "numero": 81,
+      "pasada": 1,
+      "titular": "¿Qué regla de firewall abre solo lo necesario?",
+      "resumen": "HipLocal configura sus controles de acceso y debe elegir qué regla de firewall implementar.",
+      "claves": [
+        "firewall configuration"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El mínimo privilegio pide bloquear todo por defecto y abrir solo lo necesario. Una regla que permite el puerto 443 para una etiqueta de red abre HTTPS solo a las VMs marcadas y deja el resto cerrado (C).",
+      "descartes": {
+        "A": "Bloquear el 443 apaga HTTPS, así que nadie podría usar la app de HipLocal.",
+        "B": "Permitir todo el tráfico de entrada quita el control. Hay que bloquear por defecto y abrir solo lo necesario.",
+        "D": "Abrir el 443 a toda la red llega también a VMs que no lo necesitan. La etiqueta limita la regla a las marcadas."
+      },
+      "referencias": [
+        "c04-wristband",
+        "c04-firewall-myths"
+      ],
+      "notas": "ESCENARIO: la puerta 443 solo para quien lleva pulsera. Pide que digan qué opción nombra la pulsera. DICCIONARIO: el enunciado no tiene errores. Los requisitos técnicos C21 y C23 piden comunicaciones seguras y acceso controlado. Documentación: https://docs.cloud.google.com/vpc/docs/firewalls",
+      "evidencia": "https://docs.cloud.google.com/vpc/docs/firewalls"
+    },
+    {
+      "numero": 46,
+      "pasada": 1,
+      "titular": "¿Qué servicio da acceso a apps internas?",
+      "resumen": "HipLocal quiere habilitar el acceso a sus apps internas y debe elegir el servicio adecuado.",
+      "claves": [
+        "internal apps"
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "Las apps internas necesitan comprobar quién es cada persona. Identity-Aware Proxy pone una capa central de autorización delante de la app HTTPS y se usa sin VPN, así que el acceso depende de la identidad y no solo de la red (D).",
+      "descartes": {
+        "A": "Cloud VPN abre un túnel a la red, no decide quién entra a cada aplicación.",
+        "B": "Cloud Armor frena ataques en el borde. No identifica a las personas.",
+        "C": "Una VPC es la red donde viven los recursos. No es un control de acceso por persona."
+      },
+      "referencias": [
+        "c04-iap-flow",
+        "c04-iap-cards"
+      ],
+      "notas": "ESCENARIO: el guardia del club con la lista de nombres. DICCIONARIO: IAP está en la guía vigente del examen, apartado 1.2. Lo viste en {lamina:01-foundations:c04-iap-web}. Responde al requisito técnico C23. Documentación: https://docs.cloud.google.com/iap/docs/concepts-overview",
+      "evidencia": "https://docs.cloud.google.com/iap/docs/concepts-overview"
+    },
+    {
+      "numero": 169,
+      "pasada": 2,
+      "titular": "¿Cómo das mínimo privilegio a las bibliotecas cliente?",
+      "resumen": "HipLocal usa Cloud Client Libraries y debe configurar autenticación y autorización con el mínimo privilegio.",
+      "claves": [
+        "Cloud Client Libraries",
+        "least privileged access"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Ninguna opción es la práctica de hoy. El banco pide una cuenta de servicio dedicada para la app (C), la menos mala. Hoy no exportarías la llave: adjuntas la cuenta de servicio al recurso y ADC la usa sola. Google trata las llaves como excepción.",
+      "descartes": {
+        "A": "Una API key no identifica a la app como una cuenta con roles mínimos. Solo sirve con APIs que la aceptan.",
+        "B": "La cuenta predeterminada de Compute Engine se asigna sola y no es propia de la app. Google recomienda una cuenta con el mínimo de permisos.",
+        "D": "Una cuenta por cada API no es la forma de dar mínimo privilegio, y además exporta llaves, que hoy es la excepción."
+      },
+      "referencias": [
+        "c04-sa-badge",
+        "c04-adc-flow"
+      ],
+      "notas": "ESCENARIO: la llave copiada contra la pulsera pegada. La respuesta del banco sigue siendo C, pero hay una nota visible: hoy no exportarías la llave. DICCIONARIO: recuerda {lamina:01-foundations:c04-sa-key-risks} y {lamina:01-foundations:c04-attached-sa}. Cita oficial, it is best to consider the use of service account keys as an exception rather than the norm. Y para producción, you set up ADC by attaching a service account. Responde al requisito técnico C23. Documentación: https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys",
+      "evidencia": "https://docs.cloud.google.com/docs/authentication/client-libraries"
+    },
+    {
+      "numero": 82,
+      "pasada": 2,
+      "titular": "¿Cómo preparas las reseñas para ciencia de datos?",
+      "resumen": "El equipo de datos de HipLocal quiere analizar reseñas de usuarios y debe preparar los datos primero.",
+      "claves": [
+        "user reviews"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Para compartir reseñas sin identificar a nadie, Sensitive Data Protection (antes Cloud DLP) desidentifica los datos (B). La redacción de la opción A es solo una técnica dentro de la desidentificación, por eso B es la respuesta más completa.",
+      "descartes": {
+        "A": "La redacción quita el valor y es una técnica dentro de la desidentificación. Por eso B, más completa, es la que acepta el banco.",
+        "C": "Natural Language analiza el texto, como sentimiento y entidades. No es un servicio para proteger datos.",
+        "D": "Natural Language no desidentifica. Analiza lo que recibe, no oculta datos personales."
+      },
+      "referencias": [
+        "c04-deid-flow",
+        "c04-deid-techniques"
+      ],
+      "notas": "ESCENARIO: el marcador negro sobre las fotocopias. Nota visible: redactar es una técnica dentro de la desidentificación. DICCIONARIO: el enunciado dice Cloud Data Loss Prevention API, hoy parte de Sensitive Data Protection. Responde al requisito de negocio de cumplimiento (C18, por ejemplo GDPR) y a C17. Documentación: https://docs.cloud.google.com/sensitive-data-protection/docs/deidentify-sensitive-data",
+      "evidencia": "https://docs.cloud.google.com/sensitive-data-protection/docs/deidentify-sensitive-data"
+    },
+    {
+      "numero": 49,
+      "pasada": 2,
+      "titular": "¿Qué servicio sirve para las APIs públicas?",
+      "resumen": "HipLocal necesita un servicio para publicar y administrar sus APIs públicas.",
+      "claves": [
+        "public APIs"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "Cloud Endpoints es un sistema de administración de APIs: exige y valida una API key en cada llamada con ESPv2 delante del backend (C). Hoy también encajan Apigee o API Gateway, que la guía vigente nombra.",
+      "descartes": {
+        "A": "Cloud Armor protege del tráfico malicioso en el borde, pero no administra APIs.",
+        "B": "Cloud Run functions ejecuta código, no gestiona las claves ni los límites de una API.",
+        "D": "Una VM protegida endurece un servidor, pero no es un gateway de APIs."
+      },
+      "referencias": [
+        "c04-gateways"
+      ],
+      "notas": "ESCENARIO: la ventanilla del festival. Nota visible: hoy también Apigee o API Gateway. DICCIONARIO: el enunciado dice Cloud Functions, hoy Cloud Run functions. Recuerda {lamina:09-apis:c01-endpoints-espv2}. Responde al requisito técnico C23. Documentación: https://docs.cloud.google.com/endpoints/docs/openapi/about-cloud-endpoints",
+      "evidencia": "https://docs.cloud.google.com/endpoints/docs/openapi/about-cloud-endpoints"
+    }
+  ]
+}
