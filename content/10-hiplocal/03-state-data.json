@@ -1,0 +1,137 @@
+{
+  "notas_portadilla": "PORTADILLA: Estado y datos. ESCENARIO: el festival de barrio ya no cabe en un salón. En este capítulo decides dónde guarda HipLocal su estado, qué hace Cloud SQL con alta disponibilidad, dónde se cuenta la actividad de usuarios y por qué Bigtable y Firestore son distractores. Ves de dónde vienen Spanner, BigQuery, Bigtable, Firestore y Dataproc. DICCIONARIO: requisitos del caso, experiencia consistente al viajar (C16), métricas de actividad (C17), reducir tiempo y costo de infraestructura (C19). Caso oficial: https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf",
+  "terminos": [],
+  "bloques": [
+    "03-state-data/01-spanner.json",
+    "03-state-data/02-cloudsql-ha.json",
+    "03-state-data/03-analytics-nosql.json",
+    "03-state-data/04-decide.json"
+  ],
+  "quiz": [
+    {
+      "numero": 83,
+      "pasada": 1,
+      "titular": "¿Qué base guarda el estado y cumple los requisitos?",
+      "resumen": "HipLocal debe guardar el estado de la aplicación y cumplir sus requisitos de negocio, y debe elegir a qué base migrar.",
+      "claves": [
+        "store application state",
+        "stated business requirements"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El requisito de negocio pide una experiencia consistente cuando el usuario viaja. Eso exige estado relacional con consistencia fuerte entre regiones. Spanner lo da con escala horizontal y 99,999 % de disponibilidad. Hoy Datastore es Firestore en modo Datastore, una base de documentos.",
+      "descartes": {
+        "B": "Datastore, hoy Firestore en modo Datastore, es NoSQL de documentos. No da el SQL relacional global que pide el estado del caso.",
+        "C": "Memorystore es una caché para datos de corta vida como las sesiones. Acelera lecturas, pero no es el almacén del estado.",
+        "D": "Un clúster de Cloud SQL por región multiplica el trabajo y parte el estado en islas, sin consistencia global."
+      },
+      "referencias": [
+        "c03-spanner-global",
+        "c03-cloudsql-vs-spanner"
+      ],
+      "notas": "ESCENARIO: es la libreta compartida de todos los salones. Antes de revelar, pide que digan qué requisito del caso decide. DICCIONARIO: la opción A coincide con la página oficial de Spanner, que habla de consistencia transaccional fuerte y 99,999 % de disponibilidad. Nota: en el banco Cloud Datastore hoy es Firestore en modo Datastore. Requisito de negocio C16, https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf. Documentación: https://cloud.google.com/spanner/",
+      "evidencia": "https://cloud.google.com/spanner/"
+    },
+    {
+      "numero": 50,
+      "pasada": 2,
+      "titular": "¿Cómo haces el MySQL más resiliente sin más trabajo?",
+      "resumen": "HipLocal quiere un MySQL más resiliente que cumpla sus requisitos de negocio y técnicos, y debe elegir una configuración.",
+      "claves": [
+        "resilience of their MySQL deployment",
+        "business and technical requirements"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El caso pide más resiliencia y menos tiempo de infraestructura. Cloud SQL reemplaza la instancia única por un servicio administrado, y la alta disponibilidad le pone un gemelo en otra zona de la región. La HA no viene sola: debes configurarla al crear la instancia o activarla después.",
+      "descartes": {
+        "A": "Sigues administrando MySQL en máquinas virtuales. Los servidores de solo lectura sirven consultas, no toman el relevo si cae la primaria.",
+        "B": "Replicar hacia Cloud SQL deja la instancia única de Compute Engine como base principal. Su fragilidad sigue igual.",
+        "D": "En Cloud SQL la alta disponibilidad no viene encendida. Tú la configuras al crear la instancia o la activas en una existente."
+      },
+      "referencias": [
+        "c03-cloudsql-ha-twin",
+        "c03-ha-myths"
+      ],
+      "notas": "ESCENARIO: es el cajero gemelo de la taquilla, que hay que contratar. Pide que digan qué opción deja viva la instancia única. DICCIONARIO: la documentación dice que configures una instancia nueva para HA o habilites HA en una existente. En la opción B, external master es nombre antiguo, hoy replicación con servidor externo. Requisitos C9 y C19, https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf. Documentación: https://docs.cloud.google.com/sql/docs/mysql/high-availability",
+      "evidencia": "https://docs.cloud.google.com/sql/docs/mysql/high-availability"
+    },
+    {
+      "numero": 186,
+      "pasada": 2,
+      "titular": "¿Cómo bajas más la latencia con el menor esfuerzo?",
+      "resumen": "HipLocal ya usa réplicas de lectura en varias ubicaciones y quiere reducir más la latencia global con el menor esfuerzo.",
+      "claves": [
+        "reduce the latency",
+        "read replicas of their database",
+        "least amount of effort"
+      ],
+      "respuesta": [
+        "B"
+      ],
+      "explicacion": "Las réplicas de lectura ayudan a leer, pero el usuario global necesita una sola base con consistencia fuerte. Spanner conserva el modelo relacional del MySQL y atiende a todo el mundo. Bigtable y Firestore piden rediseñar los datos. Migrar a Spanner también cuesta trabajo, pero es el menor cambio de modelo que ofrecen las opciones.",
+      "descartes": {
+        "A": "Bigtable no es una base relacional. Habría que reescribir el esquema y las consultas del MySQL actual.",
+        "C": "Firestore en modo Datastore es NoSQL de documentos. Cambia el modelo de datos, así que implica rediseñar.",
+        "D": "GKE escala la aplicación, no la base de datos. La latencia de las consultas globales a la base seguiría igual."
+      },
+      "referencias": [
+        "c03-nosql-distractors",
+        "c03-spanner-global"
+      ],
+      "notas": "ESCENARIO: ya hay copias de la libreta en varios salones, falta una libreta única que sea igual en todos. Aviso: least amount of effort es relativo, migrar MySQL a Spanner tampoco es gratis. Pide que digan qué opción cambia menos el modelo. DICCIONARIO: Spanner combina escalabilidad ilimitada con semántica relacional, https://cloud.google.com/spanner/. Bigtable no es una base relacional tradicional, https://docs.cloud.google.com/bigtable/docs/overview. Requisito C16, https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf",
+      "evidencia": "https://cloud.google.com/spanner/"
+    },
+    {
+      "numero": 48,
+      "pasada": 2,
+      "titular": "¿Dónde guardas el estado para cumplir los requisitos?",
+      "resumen": "HipLocal debe decidir cómo guardar el estado de su aplicación para cumplir sus requisitos de negocio.",
+      "claves": [
+        "meet their business requirements",
+        "store their application state"
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "El requisito de negocio pide una experiencia consistente cuando el usuario viaja entre ubicaciones. Mover el estado a Spanner da consistencia fuerte entre regiones y conserva el modelo relacional. Las otras opciones no dan un estado compartido y consistente en todo el mundo.",
+      "descartes": {
+        "A": "Un SSD local pertenece a una sola máquina y se pierde con ella. No sirve como estado compartido entre regiones.",
+        "B": "Una caché en memoria delante de MySQL acelera lecturas, pero no guarda el estado ni quita la instancia única.",
+        "D": "Cloud SQL es regional. Reemplazar el MySQL por Cloud SQL no da un estado consistente en todo el mundo."
+      },
+      "referencias": [
+        "c03-spanner-global",
+        "c03-cloudsql-vs-spanner"
+      ],
+      "notas": "ESCENARIO: es la misma libreta compartida de la primera pregunta, vista desde otro ángulo. Pide que digan qué dice el requisito sobre viajar. DICCIONARIO: Spanner garantiza que cada lectura refleja la última actualización, https://cloud.google.com/spanner/. Requisito C16, https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf",
+      "evidencia": "https://cloud.google.com/spanner/"
+    },
+    {
+      "numero": 80,
+      "pasada": 1,
+      "titular": "¿Qué base usas para la actividad de usuarios?",
+      "resumen": "HipLocal debe elegir qué base de datos usar para guardar la actividad de sus usuarios.",
+      "claves": [
+        "storing user activity"
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "La actividad de usuarios se guarda para entender cómo monetizar el producto, es decir, para analizar mucho dato con SQL. BigQuery es un almacén de datos que consulta terabytes en segundos y petabytes en minutos, sin administrar servidores.",
+      "descartes": {
+        "B": "Cloud SQL guarda estado transaccional de una región. No está hecho para analítica masiva sobre mucha actividad.",
+        "C": "Spanner es transaccional y caro para analizar. Sirve al estado global, no para contar actividad de usuarios.",
+        "D": "Datastore, hoy Firestore en modo Datastore, sirve datos de la aplicación. No es un almacén de análisis."
+      },
+      "referencias": [
+        "c03-bigquery-activity",
+        "c03-bigquery-origin"
+      ],
+      "notas": "ESCENARIO: es el archivo con el empleado veloz. Pide que digan si la actividad es estado o análisis. DICCIONARIO: BigQuery combina un almacén de datos en la nube con herramientas de análisis, https://docs.cloud.google.com/bigquery/docs/introduction. Requisito C17, https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf",
+      "evidencia": "https://docs.cloud.google.com/bigquery/docs/introduction"
+    }
+  ]
+}
