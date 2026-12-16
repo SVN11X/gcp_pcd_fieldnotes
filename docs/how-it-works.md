@@ -69,7 +69,7 @@ python scripts/qa_pdf.py --deck 06-gemini
 - `scripts/qb_query.py` streams `content/question-bank/para_ia/preguntas.jsonl` line by line to inspect questions by id or keyword without loading large bank files.
 - `scripts/inspect_deck.py` prints a compact deck index (`--index`), fetches a single slide JSON with speaker notes (`--slide`), or searches patterns inside a deck (`--grep`).
 - `scripts/lint_deck.py` (also `build_decks.py --lint`) runs fast static checks before PPTX rendering: leaked `Q###` references, quiz letter coherence, broken CLI flags, Spanish typos, character budgets, item-count coherence, repeated card labels, non-empty architecture zones, and cross-reference integrity.
-- `scripts/qa_pdf.py` exports a built `.pptx` to PDF, verifies single non-duplicated link button text and valid `Repasa lámina <N>` ranges, and renders PNG pages to scan for solid pure-black rendering defects.
+- `scripts/qa_pdf.py` exports a built `.pptx` to PDF, verifies single non-duplicated link button text and valid `Repasa lámina <N>` ranges, renders PNG pages to scan for solid pure-black rendering defects, and flags any terminal command the PDF breaks inside a word or a flag.
 - `--where` prints, for each number, the chapter, block, source file, slide id, type and headline. It numbers slides as the render does, with quiz answer slides counted, and writes nothing.
 - `--chapter N` builds only chapter N. For module 01 it writes that chapter's file, and `--where`, `--show` and `--terms` need it so the numbers match that file.
 - `--terms` prints one line per footnote term, in slide order: the slide where its note appears, the slide id and the definition. It writes nothing.
