@@ -1,0 +1,116 @@
+{
+  "titulo": "Servicios que escalan solos",
+  "icono": "rocket_launch",
+  "pasada": 1,
+  "meta": "recordar cuatro formas de escalar solo y elegir una con un árbol",
+  "notas": "BLOQUE 2: ya viste lo que duele. Ahora recuerdas, sin enseñarlo otra vez, cuatro formas de escalar solo que explican los módulos 01, 07 y 08, y usas un árbol de decisión para elegir una para las APIs de HipLocal.",
+  "terminos": [
+    {
+      "termino": "GKE",
+      "definicion": "Google Kubernetes Engine: clústeres de Kubernetes administrados por Google."
+    },
+    {
+      "termino": "HPA",
+      "definicion": "Horizontal Pod Autoscaler: cambia el número de Pods según la carga."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "repaso",
+      "id": "c02-recall",
+      "subtema": "Lo que ya viste",
+      "pasada": 1,
+      "titular": "Repaso rápido: [[cuatro]] formas de escalar solo",
+      "preguntas": [
+        {
+          "pregunta": "¿Cómo escala App Engine?",
+          "respuesta": "Solo, en sus dos entornos. Standard llega a cero. Lámina {lamina:01-foundations:c07-app-engine}.",
+          "icono": "cloud_sync",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Y Cloud Run?",
+          "respuesta": "Sube con las peticiones y baja a cero. Lámina {lamina:01-foundations:c07-cloud-run-scaling}.",
+          "icono": "rocket_launch",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Dónde corre Knative serving?",
+          "respuesta": "En tus clústeres. Cloud Run gestionado corre en Google. Lámina {lamina:08-serverless:c06-hybrid-run}.",
+          "icono": "dns",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Qué cambia la HPA de GKE?",
+          "respuesta": "El número de Pods, no el de nodos. Lámina {lamina:07-kubernetes:c05-hpa-loop}.",
+          "icono": "layers",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: son cuatro formas de que las carpas del festival se levanten solas. Clic 1: App Engine escala solo y su entorno standard puede bajar a cero. Clic 2: Cloud Run sube con las peticiones y baja a cero sin tráfico. Clic 3: Knative serving es lo mismo pero en tus propios clústeres, y Cloud Run gestionado corre en Google. Clic 4: la HPA de GKE cambia el número de Pods y no el de nodos. Cloud Functions de la pregunta 43 es hoy Cloud Run functions, lámina {lamina:03-functions:c01-names-translator}. DICCIONARIO: la HPA es el Horizontal Pod Autoscaler. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler y https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c02-tree",
+      "subtema": "Elige",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Tres preguntas eligen dónde corren las [[APIs]] de HipLocal hoy",
+      "arbol": {
+        "pregunta": "¿Ya operas la API en Kubernetes?",
+        "si": {
+          "respuesta": "GKE con HPA",
+          "detalle": "La HPA suma Pods, no nodos.",
+          "icono": "dns"
+        },
+        "no": {
+          "pregunta": "¿Es una función corta por evento?",
+          "si": {
+            "respuesta": "Cloud Run functions",
+            "detalle": "Un mensaje de Pub/Sub la activa.",
+            "icono": "functions"
+          },
+          "no": {
+            "pregunta": "¿Es un servicio nuevo sin estado?",
+            "si": {
+              "respuesta": "Cloud Run",
+              "detalle": "Escala a cero, sin clúster.",
+              "icono": "rocket_launch"
+            },
+            "no": {
+              "respuesta": "App Engine",
+              "detalle": "Escala solo, pregunta 43.",
+              "icono": "cloud_sync"
+            }
+          }
+        }
+      },
+      "notas": "ESCENARIO: es el árbol del organizador para decidir qué carpa usar. Clic 1: si ya tienes Kubernetes y quieres seguir, GKE con la HPA. Clic 2: si es una función corta que responde a un evento, como un mensaje en Pub/Sub, Cloud Run functions. Clic 3: si es un servicio nuevo y sin estado, Cloud Run, y si no, App Engine. Es una guía de este mazo para las APIs del caso, no una regla de Google. DICCIONARIO: Cloud Run escala a cero y rápido, y Cloud Run functions responde a eventos asíncronos como un mensaje en Pub/Sub. Cloud Run functions, lámina {lamina:03-functions:c01-names-translator}. Documentación: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c02-myths",
+      "subtema": "Ideas sobre el escalado",
+      "pasada": 1,
+      "titular": "Tres frases de escalado para [[revisar]]",
+      "frases": [
+        {
+          "frase": "Cloud Run baja a cero sin tráfico.",
+          "veredicto": "realidad",
+          "motivo": "Sube con las peticiones y baja a cero."
+        },
+        {
+          "frase": "La HPA de GKE agrega nodos.",
+          "veredicto": "mito",
+          "motivo": "La HPA cambia Pods, no nodos."
+        },
+        {
+          "frase": "App Engine flexible baja a cero.",
+          "veredicto": "mito",
+          "motivo": "Flexible mantiene una instancia."
+        }
+      ],
+      "notas": "ESCENARIO: tres ideas sobre carpas que se levantan solas. Pide que digan mito o realidad antes de cada clic. Clic 1: Cloud Run sí baja a cero. Clic 2: la HPA cambia Pods, no nodos. Clic 3: flexible tiene mínimo una instancia, mientras que standard puede bajar a cero. DICCIONARIO: la documentación de App Engine dice que el entorno standard puede escalar a 0 instancias sin tráfico y que flexible tiene un mínimo de 1 instancia. La documentación de la HPA dice que no cambia el número de nodos del clúster. Documentación: https://docs.cloud.google.com/appengine/docs/the-appengine-environments y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
+    }
+  ]
+}
