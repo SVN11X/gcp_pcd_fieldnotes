@@ -102,6 +102,17 @@ class QaChecksTest(unittest.TestCase):
             self.assertIn("page-2.png", errors[0])
             self.assertEqual(len(qp.check_png_black_regions([photo_png])), 1)
 
+    def test_midtoken_break_flags_a_split_flag_but_not_a_break_at_a_space(self) -> None:
+        cmd = "gcloud storage buckets update gs://mi-bucket --lifecycle-file=lifecycle.json"
+        split_flag = "$ gcloud storage buckets update gs://mi-bucket --\nlifecycle-file=lifecycle.json\n"
+        self.assertEqual(qp.find_midtoken_breaks(split_flag, [cmd]), ["--|lifecycle-file=lifecycle.json"])
+        at_space = "$ gcloud storage buckets update gs://mi-bucket\n--lifecycle-file=lifecycle.json\n"
+        self.assertEqual(qp.find_midtoken_breaks(at_space, [cmd]), [])
+        one_row = "Cloud Shell\n$ gcloud config set project demo\n"
+        self.assertEqual(qp.find_midtoken_breaks(one_row, ["gcloud config set project demo"]), [])
+        continued = "$ gcloud run deploy api \\\n--region=us-central1\n"
+        self.assertEqual(qp.find_midtoken_breaks(continued, ["gcloud run deploy api \\", "--region=us-central1"]), [])
+
     def test_lint_sdk_rest_coherence_and_reverse_quiz(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             deck_dir = Path(tmp) / "06-test"
