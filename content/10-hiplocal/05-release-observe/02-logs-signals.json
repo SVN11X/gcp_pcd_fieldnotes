@@ -1,0 +1,204 @@
+{
+  "titulo": "Registros que cuentan qué falló",
+  "icono": "description",
+  "pasada": 1,
+  "meta": "recoger los logs de las VMs y elegir la señal que explica cada síntoma",
+  "notas": "BLOQUE 2: HipLocal no tiene registros consistentes (hecho C11) y necesita registros y métricas que den información útil para depurar y alertar (requisito técnico C25). Aquí ves cómo llegan los logs de una VM, qué señal mira cada herramienta y cómo seguir pistas desde un síntoma. Es el festival con un cuaderno donde cada puesto anota lo que pasó.",
+  "terminos": [
+    {
+      "termino": "Ops Agent",
+      "definicion": "Programa que instalas en una VM para enviar sus logs y métricas a Google Cloud."
+    },
+    {
+      "termino": "log",
+      "definicion": "Línea escrita por la app que cuenta qué pasó y cuándo."
+    },
+    {
+      "termino": "métrica",
+      "definicion": "Número medido en el tiempo, como peticiones por minuto."
+    },
+    {
+      "termino": "traza",
+      "definicion": "Recorrido de una petición con el tiempo de cada tramo."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c05-ops-agent",
+      "subtema": "Logs de las VMs",
+      "pasada": 1,
+      "caso": true,
+      "titular": "El [[Ops Agent]] lleva los logs de cada VM a Cloud Logging",
+      "visual": {
+        "flujo": [
+          {
+            "texto": "VM con la API",
+            "icono": "dns",
+            "nota": "Escribe sus logs"
+          },
+          {
+            "texto": "Ops Agent",
+            "icono": "swap_horiz",
+            "nota": "Logs y métricas"
+          },
+          {
+            "texto": "Cloud Logging",
+            "icono": "article",
+            "nota": "Todo en un lugar"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Un solo agente",
+          "detalle": "Reemplaza a los dos antiguos.",
+          "icono": "hub"
+        },
+        {
+          "titulo": "Vigente",
+          "detalle": "El agente de Logging terminó soporte en 2026.",
+          "icono": "verified"
+        },
+        {
+          "titulo": "Un cuaderno",
+          "detalle": "Cada puesto anota qué pasó.",
+          "icono": "edit_note"
+        }
+      ],
+      "hallazgo": "hoy instalas el Ops Agent en cada VM. Lámina {lamina:01-foundations:c08-ops-agent}.",
+      "notas": "ESCENARIO: en el festival cada puesto anota en un cuaderno lo que pasó, y un repartidor recoge todos los cuadernos y los deja en una sola mesa. Clic 1: la VM con la API de HipLocal escribe sus logs. Clic 2: el Ops Agent los recoge, junto con las métricas. Clic 3: llegan a Cloud Logging. Resuelve el hecho C11 de que no hay registros consistentes. Recuerda {lamina:01-foundations:c08-ops-agent} y {lamina:01-foundations:c08-log-sources}. DICCIONARIO: la documentación dice que el Ops Agent es el agente principal para recoger telemetría de instancias de Compute Engine y que combina logs, métricas y trazas en un solo proceso. También dice que desde el 28 de septiembre de 2026 el agente de Logging heredado terminó su soporte. Documentación: https://docs.cloud.google.com/stackdriver/docs/solutions/agents/ops-agent y https://docs.cloud.google.com/logging/docs/agent/logging"
+    },
+    {
+      "tipo": "mito_realidad",
+      "id": "c05-agent-myths",
+      "subtema": "Agente heredado",
+      "pasada": 2,
+      "caso": true,
+      "titular": "Tres ideas sobre el agente de Logging que conviene [[revisar]]",
+      "frases": [
+        {
+          "frase": "El agente de Logging sigue siendo la forma actual de recoger logs.",
+          "veredicto": "mito",
+          "motivo": "Terminó su soporte el 28 de septiembre de 2026."
+        },
+        {
+          "frase": "El Ops Agent junta logs, métricas y trazas en un proceso.",
+          "veredicto": "realidad",
+          "motivo": "Por eso reemplaza a los dos agentes antiguos."
+        },
+        {
+          "frase": "Una VM envía sus logs a Logging sin instalar nada.",
+          "veredicto": "mito",
+          "motivo": "En Compute Engine instalas el Ops Agent."
+        }
+      ],
+      "notas": "ESCENARIO: tres frases sobre los cuadernos del festival. Clic 1: seguir con el repartidor antiguo es mito, ya no tiene soporte. Clic 2: el repartidor nuevo lleva cartas, paquetes y mapas en un solo viaje, es realidad. Clic 3: sin repartidor los cuadernos se quedan en el puesto, es mito. Esto explica por qué la pregunta 44 dice agente de Logging, un nombre heredado, y hoy la respuesta moderna es el Ops Agent. DICCIONARIO: la documentación dice que desde el 28 de septiembre de 2026 el agente de Logging heredado terminó su soporte, y que el Ops Agent es el agente principal para Compute Engine. En {lamina:01-foundations:c08-log-sources} viste que en una VM instalas el Ops Agent. Documentación: https://docs.cloud.google.com/logging/docs/agent/logging"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-signals",
+      "subtema": "Tres señales",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Cada [[señal]] responde una pregunta distinta sobre un fallo",
+      "tarjetas": [
+        {
+          "etiqueta": "Qué falló",
+          "titulo": "Logs",
+          "detalle": "Cuentan el error y el momento.",
+          "icono": "article",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Cuánto",
+          "titulo": "Métricas",
+          "detalle": "Cuentan cuántas veces y cuándo sube.",
+          "icono": "bar_chart",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Dónde",
+          "titulo": "Trazas",
+          "detalle": "Muestran el tramo lento de una petición.",
+          "icono": "timeline",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Evitar",
+          "titulo": "Snapshot de VM",
+          "detalle": "Copia el disco, no dice qué falló.",
+          "icono": "storage",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Para hallar el motivo de un fallo, empieza por los logs."
+      },
+      "notas": "ESCENARIO: tres libretas del festival. La de anotaciones cuenta qué pasó, el contador de puerta cuenta cuántos entran y el cronómetro mide cuánto tarda cada paso. Una foto del salón no dice qué falló. Clic 1: los logs guardan el detalle del error. Clic 2: las métricas son números en el tiempo. Clic 3: la traza mide el tiempo por tramo, lámina {lamina:01-foundations:c08-trace}. Clic 4: un snapshot copia un disco y no explica un fallo. Responde a la pregunta 44: Monitoring da métricas y Trace mide latencia, no fallos. DICCIONARIO: la guía vigente del examen pide instrumentar el código para depurar con métricas, logs y trazas en Google Cloud Observability (apartado 4.3). Las métricas están en {lamina:01-foundations:c08-monitoring-metrics}. Documentación: https://docs.cloud.google.com/logging/docs/overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c05-pred-signal",
+      "subtema": "Predice",
+      "pasada": 1,
+      "titular": "La API falla a veces y quieres el [[detalle]] de cada error. ¿Dónde miras?",
+      "opciones": [
+        {
+          "texto": "En las métricas de peticiones",
+          "motivo": "Las métricas dicen cuántos fallos hay, no cuál fue."
+        },
+        {
+          "texto": "En las trazas de latencia",
+          "motivo": "Una traza mide el tiempo por tramo, no el motivo del error."
+        },
+        {
+          "texto": "En los logs de la aplicación",
+          "correcta": true
+        }
+      ],
+      "explicacion": "Los logs guardan el mensaje de cada error y el momento en que ocurrió.",
+      "notas": "ESCENARIO: para saber qué pasó en un puesto, lees su cuaderno de anotaciones. El contador de puerta solo dice cuántos entraron. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. Prepara la pregunta 44 del banco. DICCIONARIO: los logs son el registro de eventos con el detalle del error, las métricas son números y las trazas miden el tiempo. Documentación: https://docs.cloud.google.com/logging/docs/overview"
+    },
+    {
+      "tipo": "detective_sintomas",
+      "id": "c05-detective",
+      "subtema": "Sigue las pistas",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Ante un fallo ocasional de la API, cada señal da una [[pista]]",
+      "sintoma": {
+        "titulo": "La API de HipLocal falla de vez en cuando y nadie sabe por qué.",
+        "evidencia": "Alertas de que la API no responde"
+      },
+      "pistas": [
+        {
+          "comando": "Cloud Logging, filtro: severity>=ERROR",
+          "salida": [
+            "ERROR api-eventos: timeout al llamar a la base",
+            "ERROR api-eventos: timeout al llamar a la base"
+          ],
+          "lectura": "Los logs dicen qué falla: la llamada a la base."
+        },
+        {
+          "comando": "Cloud Monitoring, métrica: peticiones con error",
+          "salida": [
+            "Sube cuando hay más usuarios conectados"
+          ],
+          "lectura": "La métrica dice cuándo ocurre."
+        },
+        {
+          "comando": "Cloud Trace, petición lenta",
+          "salida": [
+            "Tramo base de datos: 4800 ms"
+          ],
+          "lectura": "La traza dice en qué tramo se pierde el tiempo."
+        }
+      ],
+      "causa": "La base tarda demasiado en las horas de más uso.",
+      "solucion": "Revisa la base y alerta sobre esa métrica.",
+      "notas": "ESCENARIO: la API de HipLocal falla de vez en cuando y nadie sabe por qué, como en el hecho C13 con sus alertas frecuentes. Clic 1: el log de errores dice qué falla, una llamada a la base que se agota. Clic 2: la métrica dice cuándo sube, con más usuarios conectados. Clic 3: la traza dice en qué tramo se pierde el tiempo. Clic 4: la causa y el arreglo. Cada señal da una pista distinta y juntas explican el fallo. Resuelve el requisito técnico C25 de información útil para depurar. DICCIONARIO: las salidas son un ejemplo inventado para enseñar, no vienen de un entorno real. El filtro severity>=ERROR es una consulta del Logs Explorer de Cloud Logging que muestra solo los errores. Documentación: https://docs.cloud.google.com/logging/docs/view/logging-query-language"
+    }
+  ]
+}
