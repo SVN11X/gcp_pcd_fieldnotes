@@ -109,8 +109,21 @@ The answers were checked against the live official pages on 2026-12-14 (`docs/sp
 
 The ten answers were checked against the live official pages on 2026-12-14 (`docs/specs/module-09-facts.md`, section 5). 347 is answered D, not the bank key C: in Google's WAAP architecture Cloud Armor filters the attack and Apigee validates the OAuth token and returns 403, so D repeats the documented flow. reCAPTCHA Enterprise in its options is now reCAPTCHA in Google Cloud Fraud Defense, and the explanation says so. 281, 307 and 347 had OCR typos, fixed in both bank files.
 
-## Not placed yet (24 questions)
+## Deck 10, HipLocal case study (17 bank questions and 8 own questions placed)
 
-To be placed when their module is written: the HipLocal case study (cross-module deck) and topics no module teaches (plus skipped duplicates 261 and 246, retired 111, 153, 155 and 211, and 20, asked as own question m07-c5-q20).
+| Chapter | Bank numbers |
+|---|---|
+| 1. Leer el caso HipLocal | own questions m10-c1-q1 and m10-c1-q2 (C, B) |
+| 2. Apps que escalan solas | 43, then m10-c2-q1 and m10-c2-q2 (A, B, C) |
+| 3. Estado y datos | 83, 50, 186, 48, 80 (A, C, B, C, A) |
+| 4. Red, acceso y privacidad | 45, 81, 46, 169, 82, 49 (A, C, D, C, B, C) |
+| 5. Lanzar, medir y prometer | 44, 168, 187, then m10-c5-q1 (B, A, B, C) |
+| 6. Repaso integrador | 189, 167, then cumulative own questions m10-c6-q1 to m10-c6-q3 (D, C, A, B, A) |
 
-20, 43, 44, 45, 46, 47, 48, 49, 50, 80, 81, 82, 83, 111, 153, 155, 167, 168, 169, 186, 187, 189, 211, 246, 261.
+The answers were checked against the live official pages on 2026-12-15 (`docs/specs/hiplocal-facts.md`, section 5). Owner rule of 2026-12-13 (apply the research's recommendation): 47 is retired, because today every compute option it offers scales on its own, so the question is ambiguous. 169 keeps the bank answer C with a visible note: today you attach the service account and export no key. 43, 44, 49, 82, 167, 186 and 189 keep the bank answer with the visible note of the facts file, for example "Hoy elegirías Cloud Run" on 43 and the Ops Agent on 44.
+
+## Not placed yet (8 questions)
+
+No module is left to write, so these stay unplaced on purpose: skipped duplicates 261 and 246, retired 47, 111, 153, 155 and 211, and 20, asked as own question m07-c5-q20. The module 01 duplicates and retirements are listed at the top of this file.
+
+20, 47, 111, 153, 155, 211, 246, 261.
