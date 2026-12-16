@@ -32,48 +32,47 @@
     },
     {
       "id": "m10-c2-q1",
-      "titular": "¿Dónde corres un contenedor con picos por la tarde?",
-      "resumen": "Una API REST sin estado en un contenedor tiene poco tráfico de noche y picos por la tarde, y el equipo quiere gestionar menos.",
+      "titular": "¿Qué ajusta los Pods de una API en GKE según la carga?",
+      "resumen": "HipLocal ya corre su API en GKE, la carga cambia durante el día y el equipo quiere que el clúster reaccione sin trabajo manual.",
       "claves": [
-        "stateless REST API",
-        "spikes in the evening",
-        "reduce infrastructure management time and cost"
+        "already runs its API on GKE",
+        "react without manual work"
       ],
-      "pregunta": "HipLocal runs a stateless REST API packaged as a container. Traffic is low at night and spikes in the evening, and the team must reduce infrastructure management time and cost. What should they do?",
+      "pregunta": "HipLocal already runs its API on GKE, and the load changes through the day. The team wants the cluster to react without manual work. What should they use?",
       "alternativas": [
         {
           "letra": "A",
-          "texto": "Run the container on one dedicated Compute Engine VM and resize it before each spike."
+          "texto": "Resize the node VMs by hand before each spike and keep the Pod count fixed."
         },
         {
           "letra": "B",
-          "texto": "Deploy the container to GKE and rely on the horizontal Pod autoscaler to add nodes."
+          "texto": "Configure a horizontal Pod autoscaler so the number of Pods follows the load.",
+          "correcta": true
         },
         {
           "letra": "C",
-          "texto": "Deploy the container to App Engine flexible so it scales down to zero instances at night."
+          "texto": "Move the API out of the cluster and onto one dedicated Compute Engine VM."
         },
         {
           "letra": "D",
-          "texto": "Deploy the container to Cloud Run so it scales out with traffic and down to zero when idle.",
-          "correcta": true
+          "texto": "Rely on the horizontal Pod autoscaler to add more nodes to the cluster."
         }
       ],
       "respuesta": [
-        "D"
+        "B"
       ],
-      "explicacion": "Cloud Run sube con las peticiones y baja a cero cuando no hay tráfico, sin clúster ni VMs que administrar (D). Eso cubre los picos y el requisito de gestionar menos. Las otras opciones dejan escalado o capacidad en manos del equipo.",
+      "explicacion": "La HPA cambia el número de Pods según la carga, sin que nadie lo haga a mano (B). Por eso encaja con una API que ya vive en GKE. Las otras opciones dejan el trabajo en manos del equipo o atribuyen a la HPA algo que no hace.",
       "descartes": {
-        "A": "Una VM dedicada se agranda a mano antes de cada pico. Es justo el trabajo manual que HipLocal quiere quitar.",
-        "B": "La HPA cambia el número de Pods, no el de nodos. Además el equipo seguiría operando el clúster de GKE.",
-        "C": "App Engine flexible mantiene al menos una instancia, así que no baja a cero de noche. Solo standard puede hacerlo."
+        "A": "Agrandar las VMs de los nodos a mano es trabajo manual y no cambia cuántos Pods atienden las peticiones.",
+        "C": "Sacar la API del clúster a una sola VM dedicada pierde el escalado y deja al equipo ajustando máquinas.",
+        "D": "La HPA cambia Pods, no nodos. Agregar nodos al clúster es otra tarea, que la HPA no hace."
       },
       "referencias": [
         "c02-myths",
-        "c02-recall"
+        "c02-tree"
       ],
-      "notas": "ESCENARIO: es la carpa que se levanta sola por la tarde y se guarda de noche. Pide que subrayen la frase que decide antes de ver las opciones. DICCIONARIO: Cloud Run escala a cero y rápido según la documentación, la HPA no cambia el número de nodos y flexible tiene mínimo 1 instancia. Pregunta propia. Documentación: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run",
-      "evidencia": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+      "evidencia": "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler",
+      "notas": "ESCENARIO: la carpa de la API ya está montada en el clúster y el público cambia durante el día. Pide que subrayen la frase que decide antes de ver las opciones. DICCIONARIO: la HPA cambia el número de Pods según la carga y no el de nodos del clúster. Pregunta propia. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/horizontalpodautoscaler"
     },
     {
       "id": "m10-c2-q2",
