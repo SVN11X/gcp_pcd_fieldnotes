@@ -1,0 +1,125 @@
+{
+  "titulo": "Elegir la base de cada necesidad",
+  "icono": "account_tree",
+  "pasada": 2,
+  "meta": "asignar una base a cada necesidad de HipLocal y repasar antes del quiz",
+  "notas": "BLOQUE 4: ahora juntas las piezas. Cada necesidad del caso pide una base distinta: el estado global, el estado de una región, la actividad de usuarios y las sesiones. Recorres un árbol de decisión y repasas con cuatro preguntas antes de las cinco preguntas del banco.",
+  "terminos": [],
+  "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c03-hiplocal-stores",
+      "subtema": "Cada necesidad",
+      "pasada": 1,
+      "caso": true,
+      "titular": "Cada necesidad de HipLocal pide una [[base distinta]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Global",
+          "titulo": "Estado en el mundo",
+          "detalle": "Spanner, la misma libreta en cada salón.",
+          "icono": "public",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Región",
+          "titulo": "Estado resiliente",
+          "detalle": "Cloud SQL con HA, el gemelo que activas tú.",
+          "icono": "dns",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Análisis",
+          "titulo": "Actividad de usuarios",
+          "detalle": "BigQuery, el archivo con el empleado veloz.",
+          "icono": "query_stats",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Sesión",
+          "titulo": "Quién está dentro",
+          "detalle": "Memorystore, la pizarra de la entrada, no guarda el estado.",
+          "icono": "speed",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Primero lee la necesidad y después elige la base."
+      },
+      "notas": "ESCENARIO: el festival de barrio con cuatro necesidades. La libreta compartida para el estado en el mundo, el cajero gemelo para el estado de una región, el archivo veloz para contar la actividad y la pizarra de la entrada para la sesión. Clic 1 a 4: una necesidad por clic. La pizarra es útil pero no guarda el estado, por eso Memorystore no responde a una pregunta de estado. DICCIONARIO: requisitos de negocio del caso, experiencia consistente al viajar (C16), métricas de actividad (C17) y menos costo de infraestructura (C19). Memorystore: lámina {lamina:01-foundations:c03-memorystore}. Fuente del caso: https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf"
+    },
+    {
+      "tipo": "arbol_decision",
+      "id": "c03-store-tree",
+      "subtema": "Árbol de decisión",
+      "pasada": 2,
+      "caso": true,
+      "titular": "Tres preguntas eligen la [[base]] de cada necesidad de HipLocal",
+      "arbol": {
+        "pregunta": "¿Guardas estado con SQL relacional?",
+        "si": {
+          "pregunta": "¿Debe verse igual en todas las regiones?",
+          "si": {
+            "respuesta": "Spanner",
+            "detalle": "Estado global",
+            "icono": "public"
+          },
+          "no": {
+            "respuesta": "Cloud SQL con HA",
+            "detalle": "Estado regional",
+            "icono": "dns"
+          }
+        },
+        "no": {
+          "pregunta": "¿Cuentas actividad de muchos usuarios?",
+          "si": {
+            "respuesta": "BigQuery",
+            "detalle": "Análisis con SQL",
+            "icono": "query_stats"
+          },
+          "no": {
+            "respuesta": "Firestore",
+            "detalle": "O Bigtable, NoSQL",
+            "icono": "description"
+          }
+        }
+      },
+      "notas": "ESCENARIO: es la entrada del festival con un guardia que hace preguntas. Primera pregunta: si el estado necesita SQL relacional como el MySQL actual. Si es que sí, la segunda pregunta es si debe verse igual en todas las regiones. Con sí eliges Spanner y con no Cloud SQL con HA. Si no es relacional, la pregunta es si cuentas actividad de muchos usuarios y eliges BigQuery. Si no, caes en las bases NoSQL, que en este caso son distractores. Clic 1: la pregunta de SQL. Clic 2: la rama relacional. Clic 3: la rama no relacional. DICCIONARIO: Spanner, https://cloud.google.com/spanner/. Cloud SQL con HA, https://docs.cloud.google.com/sql/docs/mysql/high-availability. BigQuery, https://docs.cloud.google.com/bigquery/docs/introduction. La tabla de decisión de bases del módulo 01 está en la lámina {lamina:01-foundations:c03-decision-structured}."
+    },
+    {
+      "tipo": "repaso",
+      "id": "c03-store-recap",
+      "subtema": "Antes del quiz",
+      "pasada": 2,
+      "titular": "Repaso rápido: [[cuatro preguntas]] antes del quiz",
+      "preguntas": [
+        {
+          "pregunta": "¿Qué base da estado global consistente?",
+          "respuesta": "Spanner. Lámina {lamina:c03-spanner-global}.",
+          "icono": "public",
+          "color": "green"
+        },
+        {
+          "pregunta": "¿Qué debes hacer en Cloud SQL?",
+          "respuesta": "Activar la HA tú. Lámina {lamina:c03-ha-myths}.",
+          "icono": "dns",
+          "color": "blue"
+        },
+        {
+          "pregunta": "¿Dónde cuentas la actividad?",
+          "respuesta": "En BigQuery. Lámina {lamina:c03-bigquery-activity}.",
+          "icono": "query_stats",
+          "color": "yellow"
+        },
+        {
+          "pregunta": "¿Por qué no Bigtable ni Firestore?",
+          "respuesta": "Cambian el modelo. Lámina {lamina:c03-nosql-distractors}.",
+          "icono": "table_chart",
+          "color": "red"
+        }
+      ],
+      "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: antes de las cinco preguntas del banco, cuatro ideas que las resuelven. Estado global es la libreta compartida, la HA es el gemelo que contratas, la actividad va al archivo veloz y los casilleros o fichas obligan a copiar todo a otra forma. DICCIONARIO: las preguntas del quiz usan estas ideas con el caso oficial, https://services.google.com/fh/files/blogs/master_case_study_hiplocal.pdf"
+    }
+  ]
+}
