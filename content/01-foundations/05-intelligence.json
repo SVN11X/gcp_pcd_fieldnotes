@@ -251,11 +251,14 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Habilita la API en tu proyecto",
-              "gcloud services enable vision.googleapis.com",
+              "gcloud services enable \\",
+              "    vision.googleapis.com",
               "# 2. Pide etiquetas de una imagen guardada",
-              "gcloud ml vision detect-labels gs://mi-bucket/foto.jpg",
+              "gcloud ml vision detect-labels \\",
+              "    gs://mi-bucket/foto.jpg",
               "# 3. Revisa si el contenido es apropiado",
-              "gcloud ml vision detect-safe-search gs://mi-bucket/foto.jpg"
+              "gcloud ml vision detect-safe-search \\",
+              "    gs://mi-bucket/foto.jpg"
             ]
           },
           "pasos": [
@@ -430,8 +433,11 @@
             "terminal": [
               "# 1. Crea la cuenta de servicio de la app",
               "gcloud iam service-accounts create bookshelf-app",
-              "# 2. Dale solo el rol necesario",
-              "gcloud projects add-iam-policy-binding PROJECT_ID --member=serviceAccount:bookshelf-app@PROJECT_ID.iam.gserviceaccount.com --role=roles/cloudtranslate.user",
+              "# 2. Guarda su correo en SA y dale un solo rol",
+              "SA=bookshelf-app@PROJECT_ID.iam.gserviceaccount.com",
+              "gcloud projects add-iam-policy-binding \\",
+              "    PROJECT_ID --member=serviceAccount:$SA \\",
+              "    --role=roles/cloudtranslate.user",
               "# 3. Instala la biblioteca cliente",
               "pip3 install google-cloud-translate"
             ]
@@ -856,7 +862,8 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Habilita Vertex AI",
-              "gcloud services enable aiplatform.googleapis.com",
+              "gcloud services enable \\",
+              "    aiplatform.googleapis.com",
               "# 2. Instala la biblioteca de Google Gen AI",
               "pip3 install google-genai",
               "# 3. Indica proyecto, región y Vertex AI",
@@ -942,9 +949,13 @@
           "visual": {
             "titulo": "Cloud Shell",
             "terminal": [
-              "gcloud firestore databases create --location=us-central1",
-              "gcloud storage buckets create gs://mi-proyecto-covers --location=us-central1",
-              "pip3 install -r bookshelf/requirements.txt --user",
+              "gcloud firestore databases create \\",
+              "    --location=us-central1",
+              "gcloud storage buckets create \\",
+              "    gs://mi-proyecto-covers \\",
+              "    --location=us-central1",
+              "pip3 install --user \\",
+              "    -r bookshelf/requirements.txt",
               "cd bookshelf",
               "python3 -m gunicorn -b :8080 main:app"
             ]
@@ -1020,9 +1031,14 @@
           "visual": {
             "titulo": "Cloud Shell",
             "terminal": [
-              "gcloud services enable secretmanager.googleapis.com",
-              "gcloud secrets create bookshelf-client-secrets --data-file=client_secret.json",
-              "tr -dc A-Za-z0-9 </dev/urandom | head -c 20 | gcloud secrets create flask-secret-key --data-file=-",
+              "gcloud services enable \\",
+              "    secretmanager.googleapis.com",
+              "gcloud secrets create \\",
+              "    bookshelf-client-secrets \\",
+              "    --data-file=client_secret.json",
+              "tr -dc A-Za-z0-9 </dev/urandom | \\",
+              "    head -c 20 | gcloud secrets create \\",
+              "    flask-secret-key --data-file=-",
               "pip3 install google-cloud-secret-manager"
             ]
           },
@@ -1124,7 +1140,9 @@
             "terminal": [
               "pip3 install google-cloud-translate",
               "cd bookshelf",
-              "EXTERNAL_HOST_URL=https://8080-$WEB_HOST python3 -m gunicorn -b :8080 main:app"
+              "URL=https://8080-$WEB_HOST",
+              "EXTERNAL_HOST_URL=$URL \\",
+              "    python3 -m gunicorn -b :8080 main:app"
             ]
           },
           "pasos": [

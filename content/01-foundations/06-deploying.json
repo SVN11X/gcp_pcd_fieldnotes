@@ -337,17 +337,19 @@
           "subtema": "Cloud Build",
           "titular": "El archivo de configuración de [[Cloud Build]] lista pasos y la imagen resultante",
           "visual": {
-            "titulo": "cloudbuild.yaml",
-            "terminal": [
+            "codigo": [
               "steps:",
-              "# Imagen oficial legado, guarda tus imágenes en Artifact Registry",
+              "# Builder oficial en gcr.io, el registro antiguo.",
+              "# Tus imágenes van en Artifact Registry.",
               "- name: gcr.io/cloud-builders/docker",
-              "  args: [\"build\", \"-t\", \"$_REPO/app:$SHORT_SHA\", \".\"]",
+              "  args: [\"build\", \"-t\",",
+              "         \"$_REPO/app:$SHORT_SHA\", \".\"]",
               "images:",
               "- $_REPO/app:$SHORT_SHA",
               "substitutions:",
               "  _REPO: us-docker.pkg.dev/my-proj/apps"
-            ]
+            ],
+            "archivo": "cloudbuild.yaml"
           },
           "pasos": [
             {
@@ -589,7 +591,8 @@
               "run pip install -r requirements.txt",
               "cmd [\"gunicorn\", \"main:app\"]",
               "# Sin Dockerfile, con buildpacks",
-              "gcloud builds submit --pack=image=us-docker.pkg.dev/my-proj/apps/web"
+              "IMG=us-docker.pkg.dev/my-proj/apps/web",
+              "gcloud builds submit --pack=image=$IMG"
             ]
           },
           "pasos": [
@@ -783,11 +786,15 @@
             "titulo": "gcloud",
             "terminal": [
               "# 1. Crea el attestor",
-              "gcloud container binauthz attestors create qa-ok --attestation-authority-note=qa-note",
+              "gcloud container binauthz attestors create \\",
+              "    qa-ok --attestation-authority-note=qa-note",
               "# 2. Firma tras pasar las pruebas",
-              "gcloud container binauthz attestations sign-and-create --attestor=qa-ok --artifact-url=IMAGE_DIGEST_URL",
+              "gcloud container binauthz attestations \\",
+              "    sign-and-create --attestor=qa-ok \\",
+              "    --artifact-url=IMAGE_DIGEST_URL",
               "# 3. Aplica la política",
-              "gcloud container binauthz policy import policy.yaml"
+              "gcloud container binauthz policy import \\",
+              "    policy.yaml"
             ]
           },
           "pasos": [
@@ -894,10 +901,16 @@
             "titulo": "gcloud",
             "terminal": [
               "# 1. Crea el release en dev",
-              "gcloud deploy releases create rel-001 --delivery-pipeline=web --region=us-central1",
-              "# 2. Cloud Deploy publica SUCCEEDED en el tema clouddeploy-operations",
+              "gcloud deploy releases create rel-001 \\",
+              "    --delivery-pipeline=web \\",
+              "    --region=us-central1",
+              "# 2. Cloud Deploy publica SUCCEEDED en el tema",
+              "# clouddeploy-operations",
               "# 3. Un trigger de Cloud Build promueve a test",
-              "gcloud deploy releases promote --release=rel-001 --delivery-pipeline=web --to-target=test --region=us-central1"
+              "gcloud deploy releases promote \\",
+              "    --release=rel-001 \\",
+              "    --delivery-pipeline=web \\",
+              "    --to-target=test --region=us-central1"
             ]
           },
           "pasos": [
@@ -1160,11 +1173,13 @@
             "terminal": [
               "# Entorno nuevo por cada build",
               "terraform init",
-              "terraform apply -auto-approve -var=env=test-$BUILD_ID",
+              "terraform apply -auto-approve \\",
+              "    -var=env=test-$BUILD_ID",
               "# Ejecuta las pruebas",
               "./run_tests.sh",
               "# Limpia al terminar",
-              "terraform destroy -auto-approve -var=env=test-$BUILD_ID"
+              "terraform destroy -auto-approve \\",
+              "    -var=env=test-$BUILD_ID"
             ]
           },
           "pasos": [

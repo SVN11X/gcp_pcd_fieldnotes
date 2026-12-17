@@ -13,6 +13,8 @@ Checks performed on the exported PDF and rendered slide PNGs:
    regions (pure near-black RGB <= 12 blocks >= 14x14 px) indicating broken shapes,
    connectors, or SVG/vector rendering failures. Photos of 1.5 in or more per side are
    skipped, because their dark areas are content. Icons stay checked.
+4. No command line of a terminal breaks inside a word or a flag, such as `--user`
+   shown as `-` and `-user`. A break at a space between words is allowed.
 """
 
 from __future__ import annotations
@@ -134,6 +136,52 @@ def _load_design_module() -> Any | None:
 
             return gd
     return None
+
+
+COMMAND_SHAPE_RE = re.compile(r"^Terminal code( step| fix| solution| before)?( \d+)?$")
+
+
+def _command_lines(slide: Any) -> list[str]:
+    """Command lines of the terminals of a slide, one per paragraph, without the prompt."""
+    lines: list[str] = []
+    for shape in slide.shapes:
+        if shape.has_text_frame and COMMAND_SHAPE_RE.match(shape.name):
+            for para in shape.text_frame.paragraphs:
+                text = " ".join(para.text.split())
+                if text:
+                    lines.append(text[2:] if text.startswith("$ ") else text)
+    return lines
+
+
+def find_midtoken_breaks(page_text: str, commands: list[str]) -> list[str]:
+    """Commands the PDF breaks inside a token: the end of one row glued to the next row, without a space, is in the command."""
+    rows = [" ".join(r.split()) for r in page_text.splitlines() if r.strip()]
+    rows = [r[2:] if r.startswith("$ ") else r for r in rows]
+    found: list[str] = []
+    for cmd in commands:
+        if any(cmd in r for r in rows):
+            continue
+        for a, b in zip(rows, rows[1:]):
+            a_end = " ".join(a.split(" ")[-2:])
+            head = b.split(" ")[0]
+            if a_end + head in cmd and f"{a.split(' ')[-1]} {head}" not in cmd:
+                found.append(f"{a.split(' ')[-1]}|{head}")
+                break
+    return found
+
+
+def check_command_wraps(pdf_path: Path, pptx_path: Path) -> list[str]:
+    """Flag terminal commands that the exported PDF breaks inside a word or a flag."""
+    reader = PdfReader(str(pdf_path))
+    prs = Presentation(str(pptx_path))
+    errors: list[str] = []
+    for pno, (page, slide) in enumerate(zip(reader.pages, prs.slides), 1):
+        commands = _command_lines(slide)
+        if not commands:
+            continue
+        for brk in find_midtoken_breaks(page.extract_text() or "", commands):
+            errors.append(f"PDF página {pno}: un comando se corta dentro de una palabra en '{brk}'. Pártelo con \\ en un espacio")
+    return errors
 
 
 def check_pdf_text_integrity(pdf_path: Path, pptx_path: Path) -> list[str]:
@@ -301,6 +349,7 @@ def main() -> int:
     export_pdf(pptx, out_pdf)
     errors = check_pdf_links(out_pdf)
     errors.extend(check_pdf_text_integrity(out_pdf, pptx))
+    errors.extend(check_command_wraps(out_pdf, pptx))
 
     pngs: list[Path] = []
     if not args.skip_png_scan:

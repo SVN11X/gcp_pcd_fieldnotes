@@ -227,11 +227,16 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Crea la imagen desde un disco ya configurado",
-              "gcloud compute images create web-golden --source-disk=web-base --source-disk-zone=us-central1-a",
+              "gcloud compute images create web-golden \\",
+              "    --source-disk=web-base \\",
+              "    --source-disk-zone=us-central1-a",
               "# 2. Guarda la receta en una plantilla",
-              "gcloud compute instance-templates create web-tpl --image=web-golden --machine-type=e2-medium --metadata=env=prod",
+              "gcloud compute instance-templates create web-tpl \\",
+              "    --image=web-golden --machine-type=e2-medium \\",
+              "    --metadata=env=prod",
               "# 3. Crea una VM desde la plantilla",
-              "gcloud compute instances create web-1 --source-instance-template=web-tpl"
+              "gcloud compute instances create web-1 \\",
+              "    --source-instance-template=web-tpl"
             ]
           },
           "pasos": [
@@ -495,11 +500,14 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Activa el puerto serie de la VM",
-              "gcloud compute instances add-metadata web-1 --metadata=serial-port-enable=true",
+              "gcloud compute instances add-metadata \\",
+              "    web-1 --metadata=serial-port-enable=true",
               "# 2. Lee los mensajes de arranque",
-              "gcloud compute instances get-serial-port-output web-1",
+              "gcloud compute instances \\",
+              "    get-serial-port-output web-1",
               "# 3. Entra a la consola interactiva",
-              "gcloud compute connect-to-serial-port web-1"
+              "gcloud compute connect-to-serial-port \\",
+              "    web-1"
             ]
           },
           "pasos": [
@@ -657,11 +665,15 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Permite los chequeos de salud en la red",
-              "gcloud compute firewall-rules create allow-lb --network=load-balancer --allow=tcp --source-ranges=130.211.0.0/22,35.191.0.0/16 --direction=INGRESS",
+              "gcloud compute firewall-rules create allow-lb \\",
+              "    --network=load-balancer --allow=tcp \\",
+              "    --source-ranges=130.211.0.0/22,35.191.0.0/16 \\",
+              "    --direction=INGRESS",
               "# 2. Comprueba la regla",
               "gcloud compute firewall-rules describe allow-lb",
               "# 3. Revisa la salud del backend",
-              "gcloud compute backend-services get-health web-backend --global"
+              "gcloud compute backend-services get-health \\",
+              "    web-backend --global"
             ]
           },
           "pasos": [
@@ -882,8 +894,9 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Crea un clúster Autopilot regional",
-              "gcloud container clusters create-auto demo --region=us-central1",
-              "# 2. Aplica el manifiesto con el Deployment",
+              "gcloud container clusters create-auto \\",
+              "    demo --region=us-central1",
+              "# 2. Aplica el manifiesto del Deployment",
               "kubectl apply -f deployment.yaml",
               "# 3. Comprueba los pods",
               "kubectl get pods"
@@ -968,11 +981,15 @@
             "titulo": "Cloud Shell",
             "terminal": [
               "# 1. Despliega desde el código fuente",
-              "gcloud run deploy mi-api --source . --region=us-central1",
+              "gcloud run deploy mi-api --source . \\",
+              "    --region=us-central1",
               "# 2. O despliega una imagen ya construida",
-              "gcloud run deploy mi-api --image=us-central1-docker.pkg.dev/mi-proyecto/repo/api:1.0 --region=us-central1",
+              "REPO=us-central1-docker.pkg.dev/mi-proyecto/repo",
+              "gcloud run deploy mi-api --image=$REPO/api:1.0 \\",
+              "    --region=us-central1",
               "# 3. Crea un trabajo con tareas paralelas",
-              "gcloud run jobs create informe --image=mi-imagen --tasks=5 --max-retries=3 --region=us-central1"
+              "gcloud run jobs create informe --image=mi-imagen \\",
+              "    --tasks=5 --max-retries=3 --region=us-central1"
             ]
           },
           "pasos": [

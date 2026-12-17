@@ -85,10 +85,11 @@
         {
           "comando": [
             "PROJECT_ID=$(gcloud config get-value project)",
-            "REGION=<región que da el laboratorio>"
+            "REGION=<región que da el laboratorio>",
+            "EVENTO=google.cloud.firestore.document.v1.created"
           ],
-          "titulo": "Proyecto y región",
-          "detalle": "Dos variables de la terminal."
+          "titulo": "Proyecto, región y evento",
+          "detalle": "Tres variables de la terminal."
         },
         {
           "comando": [
@@ -99,23 +100,25 @@
           "detalle": "Lo usarás en las cuentas de servicio."
         },
         {
-          "comando": "gcloud config set functions/region <región que da el laboratorio>",
+          "comando": [
+            "gcloud config set functions/region $REGION"
+          ],
           "titulo": "Región por defecto",
           "detalle": "Las funciones se crean en ella."
         },
         {
           "comando": [
             "gcloud services enable \\",
-            "  artifactregistry.googleapis.com cloudfunctions.googleapis.com \\",
-            "  cloudbuild.googleapis.com eventarc.googleapis.com \\",
-            "  run.googleapis.com logging.googleapis.com \\",
+            "  artifactregistry.googleapis.com run.googleapis.com \\",
+            "  cloudfunctions.googleapis.com cloudbuild.googleapis.com \\",
+            "  eventarc.googleapis.com logging.googleapis.com \\",
             "  storage.googleapis.com pubsub.googleapis.com"
           ],
           "titulo": "Activar APIs",
           "detalle": "Una sola orden para las ocho."
         }
       ],
-      "notas": "ESCENARIO: es la preparación de la cocina antes de cocinar. Clic 1: guardas el proyecto y la región. La región la entrega el laboratorio al empezar, aquí aparece como un texto entre ángulos. Clic 2: guardas el número de proyecto. Clic 3: eliges la región por defecto de las funciones. Clic 4: activas las ocho APIs de una vez. Los comandos están en el laboratorio una API por línea, aquí van de dos en dos para que quepan. DICCIONARIO: tarea 1 del laboratorio 621697. Las ocho APIs son Artifact Registry, Cloud Functions, Cloud Build, Eventarc, Cloud Run, Logging, Cloud Storage y Pub/Sub. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
+      "notas": "ESCENARIO: es la preparación de la cocina antes de cocinar. Clic 1: guardas el proyecto, la región y el tipo de evento que usarán los disparadores de Firestore. La región la entrega el laboratorio al empezar, aquí aparece como un texto entre ángulos. Clic 2: guardas el número de proyecto. Clic 3: eliges la región por defecto de las funciones. Clic 4: activas las ocho APIs de una vez. Los comandos están en el laboratorio una API por línea, aquí van de dos en dos para que quepan. DICCIONARIO: tarea 1 del laboratorio 621697. Las ocho APIs son Artifact Registry, Cloud Functions, Cloud Build, Eventarc, Cloud Run, Logging, Cloud Storage y Pub/Sub. Laboratorio: https://partner.skills.google/paths/82/course_templates/505/labs/621697"
     },
     {
       "tipo": "maqueta",
@@ -210,7 +213,10 @@
       "nota_salida": "Salida resumida del laboratorio",
       "pasos": [
         {
-          "comando": "SERVICE_ACCOUNT=service-$PROJECT_NUMBER@gcf-admin-robot.iam.gserviceaccount.com",
+          "comando": [
+            "SA_DOMAIN=gcf-admin-robot.iam.gserviceaccount.com",
+            "SERVICE_ACCOUNT=service-$PROJECT_NUMBER@$SA_DOMAIN"
+          ],
           "titulo": "Cuenta del servicio",
           "detalle": "El service agent de Cloud Run functions."
         },
@@ -228,7 +234,7 @@
             "gcloud functions deploy newCustomer --gen2 \\",
             "  --runtime=<runtime> --region=<región> --trigger-location=<región> \\",
             "  --source=. --entry-point=newCustomer \\",
-            "  --trigger-event-filters=type=google.cloud.firestore.document.v1.created \\",
+            "  --trigger-event-filters=type=$EVENTO \\",
             "  --trigger-event-filters=database='(default)' \\",
             "  --trigger-event-filters-path-pattern=document='customers/{name}'"
           ],
@@ -391,11 +397,11 @@
       "pasos": [
         {
           "comando": [
-            "gcloud functions deploy newCustomer --gen2 \\",
+            "gcloud functions deploy newCustomer --gen2 --source=. \\",
             "  --runtime=<runtime> --region=<región> --trigger-location=<región> \\",
-            "  --source=. --entry-point=newCustomer \\",
-            "  --trigger-event-filters=type=google.cloud.firestore.document.v1.created \\",
-            "  --trigger-event-filters=database='(default)' --trigger-event-filters-path-pattern=document='customers/{name}' \\",
+            "  --entry-point=newCustomer --trigger-event-filters=type=$EVENTO \\",
+            "  --trigger-event-filters=database='(default)' \\",
+            "  --trigger-event-filters-path-pattern=document='customers/{name}' \\",
             "  --set-secrets '/etc/secrets/api_cred/latest=api-cred:latest'"
           ],
           "titulo": "Redesplegar",

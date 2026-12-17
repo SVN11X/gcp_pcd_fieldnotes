@@ -299,7 +299,8 @@
       "pasos": [
         {
           "comando": [
-            "gcloud functions add-invoker-policy-binding validar-puerta \\",
+            "gcloud functions add-invoker-policy-binding \\",
+            "  validar-puerta \\",
             "  --member=user:ana@example.com"
           ],
           "titulo": "Darle el permiso",
@@ -307,14 +308,15 @@
         },
         {
           "comando": [
-            "curl -H \"Authorization: Bearer $(gcloud auth print-identity-token)\" \\",
+            "TOKEN=$(gcloud auth print-identity-token)",
+            "curl -H \"Authorization: Bearer $TOKEN\" \\",
             "  SERVICE_URL"
           ],
           "titulo": "Llamar con token",
           "detalle": "gcloud crea el token y curl lo manda."
         },
         {
-          "comando": "gcloud run services proxy validar-puerta --project PROJECT-ID",
+          "comando": "gcloud run services proxy validar-puerta --project \\\n    PROJECT-ID",
           "titulo": "O usar un proxy",
           "detalle": "El proxy pone el token por ella."
         }

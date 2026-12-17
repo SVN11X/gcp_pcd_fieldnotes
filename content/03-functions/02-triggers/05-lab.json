@@ -199,17 +199,17 @@
           "detalle": "Una instancia de 2 GiB. Tarda unos minutos."
         },
         {
-          "comando": "gcloud redis instances describe $REDIS_INSTANCE --region=$REGION",
+          "comando": "gcloud redis instances describe $REDIS_INSTANCE \\\n    --region=$REGION",
           "titulo": "Revisar",
           "detalle": "Muestra los detalles cuando termina de crearse."
         },
         {
-          "comando": "REDIS_IP=$(gcloud redis instances describe $REDIS_INSTANCE --region=$REGION --format=\"value(host)\"); echo $REDIS_IP",
+          "comando": "REDIS_IP=$(gcloud redis instances describe \\\n    $REDIS_INSTANCE --region=$REGION \\\n    --format=\"value(host)\"); echo $REDIS_IP",
           "titulo": "Guardar la IP",
           "detalle": "La dirección interna de Redis."
         },
         {
-          "comando": "REDIS_PORT=$(gcloud redis instances describe $REDIS_INSTANCE --region=$REGION --format=\"value(port)\"); echo $REDIS_PORT",
+          "comando": "REDIS_PORT=$(gcloud redis instances describe \\\n    $REDIS_INSTANCE --region=$REGION \\\n    --format=\"value(port)\"); echo $REDIS_PORT",
           "titulo": "Guardar el puerto",
           "detalle": "Lo usarás al desplegar las funciones."
         }
@@ -346,7 +346,7 @@
             "gcloud functions deploy python-pubsub-function \\",
             "  --runtime=python313 --region=$REGION --source=. \\",
             "  --entry-point=addToRedis --trigger-topic=$TOPIC \\",
-            "  --vpc-connector projects/$PROJECT_ID/locations/$REGION/connectors/test-connector \\",
+            "  --vpc-connector=test-connector \\",
             "  --set-env-vars REDISHOST=$REDIS_IP,REDISPORT=$REDIS_PORT"
           ],
           "titulo": "Desplegar",
@@ -354,7 +354,12 @@
         },
         {
           "comando": [
-            "gcloud pubsub topics publish $TOPIC --message='{\"id\": 1234, \"firstName\": \"Lucas\" ,\"lastName\": \"Sherman\", \"Phone\": \"555-555-5555\"}'"
+            "# MESSAGE guarda el JSON, += le suma un trozo",
+            "MESSAGE='{\"id\": 1234, \"firstName\": \"Lucas\",'",
+            "MESSAGE+=' \"lastName\": \"Sherman\",'",
+            "MESSAGE+=' \"Phone\": \"555-555-5555\"}'",
+            "gcloud pubsub topics publish $TOPIC \\",
+            "  --message=\"$MESSAGE\""
           ],
           "titulo": "Publicar",
           "detalle": "Despierta la función con un mensaje."
@@ -486,7 +491,7 @@
             "gcloud functions deploy http-get-redis --gen2 \\",
             "  --runtime python313 --entry-point getFromRedis --source . \\",
             "  --region $REGION --trigger-http --timeout 600s --max-instances 1 \\",
-            "  --vpc-connector projects/$PROJECT_ID/locations/$REGION/connectors/test-connector \\",
+            "  --vpc-connector=test-connector \\",
             "  --set-env-vars REDISHOST=$REDIS_IP,REDISPORT=$REDIS_PORT \\",
             "  --no-allow-unauthenticated"
           ],
@@ -494,12 +499,20 @@
           "detalle": "Con conector y sin permitir llamadas anónimas."
         },
         {
-          "comando": "FUNCTION_URI=$(gcloud functions describe http-get-redis --gen2 --region $REGION --format \"value(serviceConfig.uri)\"); echo $FUNCTION_URI",
+          "comando": [
+            "FUNCTION_URI=$(gcloud functions describe http-get-redis \\",
+            "  --gen2 --region $REGION \\",
+            "  --format \"value(serviceConfig.uri)\"); echo $FUNCTION_URI"
+          ],
           "titulo": "La URL",
           "detalle": "Guarda la dirección de la función."
         },
         {
-          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?id=1234\"",
+          "comando": [
+            "TOKEN=$(gcloud auth print-identity-token)",
+            "curl -H \"Authorization: bearer $TOKEN\" \\",
+            "  \"${FUNCTION_URI}?id=1234\""
+          ],
           "salida": [
             "{\"id\": 1234, \"firstName\": \"Lucas\" ,\"lastName\": \"Sherman\", \"Phone\": \"555-555-5555\"}"
           ],
@@ -642,7 +655,11 @@
           "detalle": "Con un tiempo máximo de 10 segundos."
         },
         {
-          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?ip=$VM_EXT_IP\"",
+          "comando": [
+            "TOKEN=$(gcloud auth print-identity-token)",
+            "curl -H \"Authorization: bearer $TOKEN\" \\",
+            "  \"${FUNCTION_URI}?ip=$VM_EXT_IP\""
+          ],
           "salida": [
             "<html><body><p>Linux startup script from a local file.</p></body></html>"
           ],
@@ -650,7 +667,11 @@
           "detalle": "Responde la página de la VM."
         },
         {
-          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?ip=$VM_INT_IP\"",
+          "comando": [
+            "TOKEN=$(gcloud auth print-identity-token)",
+            "curl -H \"Authorization: bearer $TOKEN\" \\",
+            "  \"${FUNCTION_URI}?ip=$VM_INT_IP\""
+          ],
           "salida": [
             "upstream request timeout"
           ],
@@ -675,13 +696,17 @@
             "  --entry-point connectVM --source . --region $REGION \\",
             "  --trigger-http --timeout 10s --max-instances 1 \\",
             "  --no-allow-unauthenticated \\",
-            "  --vpc-connector projects/$PROJECT_ID/locations/$REGION/connectors/test-connector"
+            "  --vpc-connector=test-connector"
           ],
           "titulo": "Redesplegar",
           "detalle": "Igual que antes, más el conector."
         },
         {
-          "comando": "curl -H \"Authorization: bearer $(gcloud auth print-identity-token)\" \"${FUNCTION_URI}?ip=$VM_INT_IP\"",
+          "comando": [
+            "TOKEN=$(gcloud auth print-identity-token)",
+            "curl -H \"Authorization: bearer $TOKEN\" \\",
+            "  \"${FUNCTION_URI}?ip=$VM_INT_IP\""
+          ],
           "salida": [
             "<html><body><p>Linux startup script from a local file.</p></body></html>"
           ],
