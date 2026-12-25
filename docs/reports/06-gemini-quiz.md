@@ -14,23 +14,23 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 
 | Bank # or own id | Chapter | Quiz slide | Answer shown | Source answer | Concept slide | Note |
 |---|---|---|---|---|---|---|
-| m06-c1-q1 | Nivel 0 y Agent Platform | 34-35-36 | A | A | 18 |  |
-| m06-c1-q2 | Nivel 0 y Agent Platform | 37-38-39 | A | A | 27, 28 |  |
-| m06-c1-q3 | Nivel 0 y Agent Platform | 40-41-42 | B | B | 29, 10 |  |
-| m06-c1-q4 | Nivel 0 y Agent Platform | 43-44 | B | B | 22, 23 |  |
-| m06-c1-q5 | Nivel 0 y Agent Platform | 45-46-47 | B | B | 30, 18 |  |
-| m06-c2-q1 | Modelos Gemini y SDK | 76-77 | A | A | 50, 51 |  |
-| m06-c2-q2 | Modelos Gemini y SDK | 78-79-80 | A | A | 53, 54 |  |
-| m06-c2-q3 | Modelos Gemini y SDK | 81-82-83 | B | B | 58, 60 |  |
-| m06-c2-q4 | Modelos Gemini y SDK | 84-85-86 | A | A | 61, 68 |  |
-| m06-c2-q5 | Modelos Gemini y SDK | 87-88-89 | A | A | 69, 70 |  |
-| m06-c3-q1 | App multimodal y producción | 128-129-130 | A | A | 109, 10 |  |
-| m06-c3-q2 | App multimodal y producción | 131-132-133 | B | B | 101, 102 |  |
-| m06-c3-q3 | App multimodal y producción | 134-135-136 | B | B | 110 |  |
-| m06-c3-q4 | App multimodal y producción | 137-138-139 | A | A | 111, 113 |  |
-| m06-c3-q5 | App multimodal y producción | 140-141-142 | A | A | 112, 116 |  |
-| m06-c3-q6 | App multimodal y producción | 143-144-145 | A | A | 121, 124 |  |
-| m06-c4-q1 | Repaso integrador MenteClara | 155-156-157 | A | A | 147, 69 |  |
-| m06-c4-q2 | Repaso integrador MenteClara | 158-159-160 | A | A | 148, 114 |  |
-| m06-c4-q3 | Repaso integrador MenteClara | 161-162-163 | A | A | 115, 105 |  |
-| m06-c4-q4 | Repaso integrador MenteClara | 164-165-166 | A | A | 22, 23 |  |
+| m06-c1-q1 | Nivel 0 y Agent Platform | 39-40-41 | A | A | 21 |  |
+| m06-c1-q2 | Nivel 0 y Agent Platform | 42-43-44 | A | A | 31, 33 |  |
+| m06-c1-q3 | Nivel 0 y Agent Platform | 45-46-47 | B | B | 34, 10 |  |
+| m06-c1-q4 | Nivel 0 y Agent Platform | 48-49 | B | B | 26, 27 |  |
+| m06-c1-q5 | Nivel 0 y Agent Platform | 50-51-52 | B | B | 35, 21 |  |
+| m06-c2-q1 | Modelos Gemini y SDK | 86-87 | A | A | 55, 56 |  |
+| m06-c2-q2 | Modelos Gemini y SDK | 88-89-90 | A | A | 58, 59 |  |
+| m06-c2-q3 | Modelos Gemini y SDK | 91-92-93 | B | B | 66, 69 |  |
+| m06-c2-q4 | Modelos Gemini y SDK | 94-95-96 | A | A | 70, 77 |  |
+| m06-c2-q5 | Modelos Gemini y SDK | 97-98-99 | A | A | 79, 80 |  |
+| m06-c3-q1 | App multimodal y producción | 143-144-145 | A | A | 121, 10 |  |
+| m06-c3-q2 | App multimodal y producción | 146-147-148 | B | B | 113, 114 |  |
+| m06-c3-q3 | App multimodal y producción | 149-150-151 | B | B | 122 |  |
+| m06-c3-q4 | App multimodal y producción | 152-153-154 | A | A | 123, 128 |  |
+| m06-c3-q5 | App multimodal y producción | 155-156-157 | A | A | 126, 131 |  |
+| m06-c3-q6 | App multimodal y producción | 158-159-160 | A | A | 136, 139 |  |
+| m06-c4-q1 | Repaso integrador MenteClara | 170-171-172 | A | A | 162, 79 |  |
+| m06-c4-q2 | Repaso integrador MenteClara | 173-174-175 | A | A | 163, 129 |  |
+| m06-c4-q3 | Repaso integrador MenteClara | 176-177-178 | A | A | 130, 117 |  |
+| m06-c4-q4 | Repaso integrador MenteClara | 179-180-181 | A | A | 26, 27 |  |
