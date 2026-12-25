@@ -39,7 +39,7 @@
           {
             "texto": "2. Pestañas de texto",
             "icono": "article",
-            "nota": "Creas app.py con temperatura, streaming y filtros.",
+            "nota": "Creas app.py con configuración, streaming y filtros.",
             "color": "green"
           },
           {
@@ -229,47 +229,48 @@
       "id": "c03-config-safety-stream",
       "subtema": "Configuración y filtros",
       "pasada": 1,
-      "titular": "GenerateContentConfig agrupa [[temperatura]], límite de salida y filtros de seguridad",
+      "titular": "GenerateContentConfig agrupa [[thinking_level]], límite de salida y filtros de seguridad",
       "archivo": "response_utils.py",
       "nota": "Stream entrega cada fragmento apenas llega para que la interfaz responda al instante.",
       "lineas": [
         "from google.genai import types",
         "cfg = types.GenerateContentConfig(",
-        "    temperature=0.30, max_output_tokens=4096,",
+        "    thinking_config=types.ThinkingConfig(thinking_level=\"LOW\"),",
+        "    max_output_tokens=4096,",
         "    system_instruction=\"Responde para novatos.\",",
         "    safety_settings=[types.SafetySetting(",
         "        category=\"HARM_CATEGORY_HARASSMENT\",",
         "        threshold=\"BLOCK_ONLY_HIGH\")])",
         "final_response = []",
         "for chunk in client.models.generate_content_stream(",
-        "    model=\"gemini-2.5-flash\", contents=p, config=cfg",
+        "    model=\"gemini-3.8-flash\", contents=p, config=cfg",
         "):",
         "    final_response.append(chunk.text or \"\")"
       ],
       "focos": [
         {
           "desde": 1,
-          "hasta": 4,
+          "hasta": 5,
           "titulo": "Tipos e instrucción fija",
           "detalle": "Importa types, fija system_instruction y acota tokens con max_output_tokens.",
           "icono": "tune"
         },
         {
-          "desde": 5,
-          "hasta": 7,
+          "desde": 6,
+          "hasta": 8,
           "titulo": "Filtros safety_settings",
           "detalle": "Ajusta el umbral para acoso, odio, contenido sexual o peligroso.",
           "icono": "shield"
         },
         {
-          "desde": 8,
-          "hasta": 12,
+          "desde": 9,
+          "hasta": 13,
           "titulo": "Lectura por streaming",
           "detalle": "Inicializa final_response y acumula fragmentos en tiempo real.",
           "icono": "play_circle"
         }
       ],
-      "notas": "ESCENARIO: explica los tres controles clave de GenerateContentConfig. En el lab, las cuatro categorías de seguridad (HARASSMENT, HATE_SPEECH, SEXUALLY_EXPLICIT, DANGEROUS_CONTENT) se configuran con SafetySetting y el texto fluye con generate_content_stream. DICCIONARIO: si un chunk viene vacío por filtro de seguridad, protege el acceso a chunk.text para evitar excepciones. Documentación: https://aistudio.google.com/docs/safety-settings"
+      "notas": "ESCENARIO: explica los tres controles clave de GenerateContentConfig. El laboratorio original usa temperature, que Gemini 3.8 Flash ignora, por eso aquí va thinking_level. En el lab, las cuatro categorías de seguridad (HARASSMENT, HATE_SPEECH, SEXUALLY_EXPLICIT, DANGEROUS_CONTENT) se configuran con SafetySetting y el texto fluye con generate_content_stream. DICCIONARIO: si un chunk viene vacío por filtro de seguridad, protege el acceso a chunk.text para evitar excepciones. Documentación: https://aistudio.google.com/docs/safety-settings"
     },
     {
       "tipo": "laboratorio_prompt",
@@ -283,8 +284,8 @@
         "adjuntos": []
       },
       "parametros": [
-        {"clave": "model", "valor": "gemini-2.5-flash"},
-        {"clave": "temperature", "valor": "0.3"}
+        {"clave": "model", "valor": "gemini-3.8-flash"},
+        {"clave": "thinking_level", "valor": "LOW"}
       ],
       "escenarios": [
         {

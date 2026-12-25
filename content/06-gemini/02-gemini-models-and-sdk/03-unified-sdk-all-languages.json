@@ -150,12 +150,12 @@
         "    vertexai=True, project=\"menteclara\", location=\"global\"",
         ")",
         "resp = client.models.generate_content(",
-        "    model=\"gemini-2.5-flash\", contents=\"Resume la clase\"",
+        "    model=\"gemini-3.8-flash\", contents=\"Resume la clase\"",
         ")",
         "// Go: go get google.golang.org/genai",
         "client, err := genai.NewClient(ctx, &genai.ClientConfig{",
         "    Backend: genai.BackendVertexAI,",
-        "    Project: \"menteclara\", Location: \"us-central1\",",
+        "    Project: \"menteclara\", Location: \"global\",",
         "})"
       ],
       "focos": [
@@ -238,8 +238,8 @@
           "titulo": "Modo empresa con token OAuth ADC",
           "comando": [
             "TOKEN=$(gcloud auth print-access-token)",
-            "BASE=\"https://us-central1-aiplatform.googleapis.com/v1/projects/mc\"",
-            "MOD=\"locations/us-central1/publishers/google/models/gemini-2.5-flash\"",
+            "BASE=\"https://aiplatform.googleapis.com/v1/projects/mc\"",
+            "MOD=\"locations/global/publishers/google/models/gemini-3.8-flash\"",
             "curl -X POST \"$BASE/$MOD:streamGenerateContent?alt=sse\" \\",
             "  -H \"Authorization: Bearer $TOKEN\" \\",
             "  -H \"Content-Type: application/json\" -d '{\"contents\":[...]}'"
@@ -253,7 +253,7 @@
           "titulo": "Modo Express para pruebas con API key",
           "comando": [
             "HOST=\"https://aiplatform.googleapis.com/v1\"",
-            "MOD=\"publishers/google/models/gemini-2.5-flash\"",
+            "MOD=\"publishers/google/models/gemini-3.8-flash\"",
             "curl -X POST \"$HOST/$MOD:generateContent\" \\",
             "  -H \"x-goog-api-key: $GEMINI_API_KEY\" \\",
             "  -H \"Content-Type: application/json\" \\",
@@ -265,7 +265,7 @@
           "detalle": "Solo para prototipos, omite proyecto y región usando x-goog-api-key."
         }
       ],
-      "notas": "ESCENARIO: muestra la llamada HTTP cruda en dos variantes: con IAM (Bearer token de gcloud o metadata server) frente a Express Mode con x-goog-api-key. Útil para lenguajes como Rust, PHP, Ruby o scripts bash. DICCIONARIO: nota que el endpoint regional lleva /projects/{PROJECT}/locations/{REGION}/..., mientras Express Mode apunta directo a aiplatform.googleapis.com/v1/publishers/google/models/.... Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
+      "notas": "ESCENARIO: muestra la llamada HTTP cruda en dos variantes: con IAM (Bearer token de gcloud o metadata server) frente a Express Mode con x-goog-api-key. Útil para lenguajes como Rust, PHP, Ruby o scripts bash. DICCIONARIO: nota que gemini-3.8-flash se sirve en global, us, eu, northamerica-northeast1 y asia-northeast1, no en us-central1. El endpoint con proyecto lleva /projects/{PROJECT}/locations/{REGION}/..., mientras Express Mode apunta directo a aiplatform.googleapis.com/v1/publishers/google/models/.... Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
     },
     {
       "tipo": "caza_error",
@@ -290,12 +290,12 @@
       },
       "arreglo": {
         "titulo": "Migrar a google-genai y ADC",
-        "detalle": "SDK unificado, gemini-2.5-flash y ADC.",
+        "detalle": "SDK unificado, gemini-3.8-flash y ADC.",
         "lineas": [
           "from google import genai",
           "cli = genai.Client(vertexai=True)",
           "r = cli.models.generate_content(",
-          "  model=\"gemini-2.5-flash\",",
+          "  model=\"gemini-3.8-flash\",",
           "  contents=prompt)"
         ]
       },
