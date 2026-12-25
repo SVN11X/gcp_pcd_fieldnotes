@@ -430,7 +430,12 @@ def lint_deck(deck_dir: Path, bank: dict[int, dict[str, Any]], assets: dict[str,
         where = _slide_where(deck_dir.name, origin, lam, by_indice.get(idx))
         vis = lam.get("visual")
         if isinstance(vis, dict) and isinstance(vis.get("comparador"), dict):
-            for i, pan in enumerate(vis["comparador"].get("paneles") or [], 1):
+            paneles = vis["comparador"].get("paneles") or []
+            if len(paneles) > 2:
+                errors.append(f"{where}: comparador con {len(paneles)} paneles, la plantilla solo dibuja 2. Usa 'tarjetas'")
+            for i, pan in enumerate(paneles, 1):
+                if isinstance(pan, dict) and len(pan.get("nodos") or []) == 1:
+                    errors.append(f"{where}: comparador panel {i} con un solo nodo, la plantilla lo deja vacío. Usa de 2 a 4")
                 if isinstance(pan, dict) and isinstance(pan.get("pasos"), list) and pan["pasos"]:
                     errors.append(
                         f"{where}: comparador panel {i} usa 'pasos' (filas de texto que parecen tabla de Excel). Usa 'nodos' con íconos y flechas"

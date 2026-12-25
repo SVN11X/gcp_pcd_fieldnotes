@@ -37,6 +37,11 @@ with tempfile.TemporaryDirectory() as tmp:
 
         hits = [e for e in errors if "comparador panel 1 usa 'pasos'" in e]
         assert len(hits) == 1, errors
+        assert any("comparador panel 2 con un solo nodo" in e for e in errors), errors
+        (Path(tmp) / "three").mkdir()
+        slides[0]["visual"]["comparador"]["paneles"].append({"etiqueta": "C", "nodos": []})
+        three, _warnings = ld.lint_deck(fx.write_deck(Path(tmp) / "three", slides), bank, assets, check_quiz_split=False)
+        assert any("comparador con 3 paneles" in e for e in three), three
 
         meta = json.loads((deck / "deck.json").read_text(encoding="utf-8"))
         meta["capitulos"][0]["editado_en_powerpoint"] = True
