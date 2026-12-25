@@ -20,6 +20,10 @@
     {
       "termino": "zona",
       "definicion": "Parte aislada de una región de Google Cloud, con sus propios recursos."
+    },
+    {
+      "termino": "Cloud SQL",
+      "definicion": "Base de datos relacional que Google administra, como MySQL."
     }
   ],
   "laminas": [
@@ -80,6 +84,55 @@
       ],
       "explicacion": "El standby espera y toma el relevo si falla la primaria.",
       "notas": "ESCENARIO: pide que respondan en voz alta antes del clic. El cajero gemelo no atiende a la fila mientras el primero trabaja. Clic 1: marca la respuesta correcta. Clic 2: explica. Para repartir lecturas existen las réplicas de lectura, que son otra cosa. DICCIONARIO: la documentación dice que el standby no puede atender consultas de lectura. Fuente: https://docs.cloud.google.com/sql/docs/mysql/high-availability"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-standby-vs-replica",
+      "subtema": "No son lo mismo",
+      "pasada": 1,
+      "caso": true,
+      "titular": "El [[standby]] espera para relevar y la réplica responde consultas",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Standby",
+              "color": "green",
+              "icono": "health_and_safety",
+              "nodos": [
+                {
+                  "icono": "visibility_off",
+                  "texto": "No atiende consultas"
+                },
+                {
+                  "icono": "sync",
+                  "texto": "Releva solo si falla"
+                }
+              ],
+              "ejemplo": "Sirve para no caerte"
+            },
+            {
+              "etiqueta": "Réplica de lectura",
+              "color": "blue",
+              "icono": "menu_book",
+              "nodos": [
+                {
+                  "icono": "search",
+                  "texto": "Atiende solo lecturas"
+                },
+                {
+                  "icono": "close",
+                  "texto": "No releva sola"
+                }
+              ],
+              "ejemplo": "Sirve para repartir lecturas"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si el problema es una caída, elige HA. Si sobran lecturas, réplica.",
+      "notas": "ESCENARIO: El cajero suplente está sentado sin atender y toma la caja si el titular falla. El cajero de consultas atiende a quien solo pregunta, pero no asume la caja por sí mismo. DICCIONARIO: La HA copia cada escritura a dos zonas antes de confirmarla. La réplica copia con algo de retraso (asíncrona) y no tiene failover automático. Se puede promover a mano. Docs: https://docs.cloud.google.com/sql/docs/mysql/high-availability y https://docs.cloud.google.com/sql/docs/mysql/replication"
     },
     {
       "tipo": "mito_realidad",
@@ -198,6 +251,30 @@
       },
       "hallazgo": "para estado global y consistente, el gemelo de zona no basta.",
       "notas": "ESCENARIO: la taquilla con cajero gemelo protege un salón. La libreta compartida cubre todos los salones. Clic 1: Cloud SQL con HA, un par de zonas dentro de una región. Clic 2: Spanner, que mantiene el mismo estado en varias regiones. Si el requisito dice experiencia consistente al viajar, eliges Spanner. Si solo dice más resiliente para el MySQL, Cloud SQL con HA es el cambio más pequeño. DICCIONARIO: la HA de Cloud SQL es regional según https://docs.cloud.google.com/sql/docs/mysql/high-availability. Spanner: consistencia transaccional fuerte y 99,999 % de disponibilidad según https://cloud.google.com/spanner/. Esta lámina deja listo el Q48 del quiz, donde Cloud SQL como reemplazo no da estado global."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-reads",
+      "subtema": "Lecturas o caída",
+      "pasada": 2,
+      "titular": "Sobran consultas de lectura y la base no se ha caído. ¿Qué agregas?",
+      "consigna": "Piensa para qué sirve cada gemelo",
+      "opciones": [
+        {
+          "texto": "Una réplica de lectura",
+          "correcta": true
+        },
+        {
+          "texto": "Activar solo la HA",
+          "motivo": "El standby no atiende consultas."
+        },
+        {
+          "texto": "Más llaves de la cuenta",
+          "motivo": "Las llaves no reparten consultas."
+        }
+      ],
+      "explicacion": "La réplica responde lecturas y quita carga a la instancia principal.",
+      "notas": "ESCENARIO: Hay fila de personas que solo preguntan y nadie se ha enfermado. Se suma un cajero de consultas. DICCIONARIO: Una réplica de lectura es de solo lectura y descarga a la primaria. Docs: https://docs.cloud.google.com/sql/docs/mysql/replication"
     }
   ]
 }
