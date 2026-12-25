@@ -766,6 +766,41 @@
       "notas": "ESCENARIO: responde en voz alta. Tres anotadores en tres canchas guardan fotos en la misma carpeta. El depósito común de la liga lo permite, el de una cancha no, y el reglamento impreso solo se lee. Es un caso distinto del examen, con la misma idea. DICCIONARIO: un Persistent Disk en modo escritura no puede conectarse a varios nodos a la vez. Un ConfigMap siempre se monta como solo lectura y no puede superar 1 MiB. Filestore es la solución recomendada para acceso compartido con múltiples escritores en GKE. Documentación: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes y https://kubernetes.io/docs/concepts/configuration/configmap/"
     },
     {
+      "tipo": "tarjetas",
+      "id": "c05-storage-choices",
+      "subtema": "Disco, carpeta o bucket",
+      "titular": "Disco, [[carpeta compartida]] o bucket: decide quién escribe y cómo",
+      "tarjetas": [
+        {
+          "etiqueta": "Disco",
+          "titulo": "Persistent Disk",
+          "detalle": "Como un disco propio de un nodo. Ejemplo: una base de datos.",
+          "icono": "storage",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Carpeta de red",
+          "titulo": "Filestore",
+          "detalle": "Escriben muchos nodos. Ejemplo: el reglamento que editan varios Pods.",
+          "icono": "folder",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Bucket como carpeta",
+          "titulo": "Cloud Storage FUSE",
+          "detalle": "Lee y escribe objetos como archivos. Ejemplo: datos de entrenamiento.",
+          "icono": "cloud",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un bucket, contenedor de objetos de Cloud Storage, no se comporta como un disco."
+      },
+      "notas": "ESCENARIO: el disco es el casillero de un jugador, la carpeta compartida es la pizarra del vestuario y el bucket es el depósito externo de la liga, que FUSE te muestra como si fuera una carpeta. FUSE es un adaptador: la app abre y lee archivos y por debajo se piden objetos. No ofrece todo lo que un sistema de archivos normal, por ejemplo bloqueo de archivos. DICCIONARIO: el controlador CSI de Cloud Storage FUSE monta buckets como sistemas de archivos locales en GKE y es útil para datos de entrenamiento de machine learning, modelos y checkpoints. Tiene diferencias con un sistema POSIX. Filestore ofrece NFS. Docs: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cloud-storage-fuse-csi-driver y https://docs.cloud.google.com/filestore/docs/overview y https://docs.cloud.google.com/kubernetes-engine/docs/concepts/persistent-volumes",
+      "mas_alla": true
+    },
+    {
       "tipo": "mito_realidad",
       "id": "c05-storage-myths",
       "subtema": "Carpetas compartidas",

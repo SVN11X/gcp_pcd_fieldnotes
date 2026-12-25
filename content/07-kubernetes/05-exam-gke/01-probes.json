@@ -640,6 +640,42 @@
       "notas": "ESCENARIO: es el jugador que se lesiona cada vez que vuelve, y el árbitro que espera más cada vez: lo viste en {lamina:c03-backoff}. Aquí van los datos que el examen quiere. En un Deployment la política es Always y no hay otra. La espera creciente ya la viste y el tope es 300 s. Si el contenedor aguanta 10 minutos sano, el kubelet reinicia el contador. DICCIONARIO: restartPolicy admite Always, OnFailure y Never y por defecto es Always. Los Deployments solo permiten Always. Los Jobs usan OnFailure o Never. La espera tiene tope de 300 s. Tras 10 minutos sin problemas el kubelet reinicia el temporizador (https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/). Si la sonda de vida falla, el reinicio sigue esta política."
     },
     {
+      "tipo": "tarjetas",
+      "id": "c05-restart-options",
+      "subtema": "Cuándo se reinicia",
+      "titular": "[[Always]], OnFailure y Never deciden cuándo vuelve un contenedor",
+      "tarjetas": [
+        {
+          "etiqueta": "Siempre",
+          "titulo": "Always",
+          "detalle": "Vuelve termine bien o mal. Ejemplo: la web de la liga.",
+          "icono": "restart_alt",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Solo si falla",
+          "titulo": "OnFailure",
+          "detalle": "Vuelve si termina con error. Ejemplo: limpiar fotos.",
+          "icono": "build",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Nunca",
+          "titulo": "Never",
+          "detalle": "Queda detenido. Ejemplo: una carga única que revisas a mano.",
+          "icono": "timer",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un Deployment solo admite Always. Un Job, una tarea que termina, usa OnFailure o Never."
+      },
+      "notas": "ESCENARIO: la pregunta es qué hacer cuando el jugador sale de la cancha. Una web no debe terminar nunca, así que si sale se la devuelve siempre. Una tarea de limpieza termina cuando acaba: solo se repite si salió con error. Terminar con error significa un código de salida distinto de 0. DICCIONARIO: restartPolicy es un campo del spec del Pod con los valores Always, OnFailure y Never, y el valor por defecto es Always. OnFailure reinicia solo si el contenedor sale con un estado distinto de cero. Docs: https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "pasada": 2,
+      "mas_alla": true
+    },
+    {
       "tipo": "codigo_paso",
       "id": "c05-hooks",
       "subtema": "Hooks de ciclo de vida",
