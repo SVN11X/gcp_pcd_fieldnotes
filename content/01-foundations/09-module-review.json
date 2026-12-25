@@ -151,7 +151,7 @@
               ]
             }
           },
-          "hallazgo": "httpsResourceAccessor abre apps web y tunnelResourceAccessor abre túneles.",
+          "hallazgo": "httpsResourceAccessor entra a una web y tunnelResourceAccessor abre un túnel a una VM.",
           "notas": "ESCENARIO: compara con el guardia en la entrada que valida tu credencial corporativa antes de abrir paso a Cloud Run. DICCIONARIO: Documentación: https://cloud.google.com/iap/docs/concepts-overview"
         },
         {
@@ -187,6 +187,62 @@
       "pasada": 2,
       "notas": "MAPA: segundo bloque del repaso integrador. Cubres cómo encerrar datos personales en un perímetro privado, automatizar infraestructura versionada con Terraform y sincronizar datos móviles sin conexión.",
       "laminas": [
+        {
+          "tipo": "concepto_visual",
+          "id": "c09-ip-vs-perimeter",
+          "subtema": "Dos protecciones",
+          "pasada": 2,
+          "titular": "La IP privada y el [[perímetro]] cierran puertas distintas",
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "IP privada",
+                  "color": "blue",
+                  "icono": "vpn_lock",
+                  "nodos": [
+                    {
+                      "icono": "lan",
+                      "texto": "La red"
+                    },
+                    {
+                      "icono": "group",
+                      "texto": "Quién conecta"
+                    },
+                    {
+                      "icono": "cloud_off",
+                      "texto": "Sin internet"
+                    }
+                  ],
+                  "ejemplo": "Protege la conexión a la base"
+                },
+                {
+                  "etiqueta": "Perímetro VPC-SC",
+                  "color": "green",
+                  "icono": "shield",
+                  "nodos": [
+                    {
+                      "icono": "api",
+                      "texto": "APIs de Google"
+                    },
+                    {
+                      "icono": "upload",
+                      "texto": "Adónde va"
+                    },
+                    {
+                      "icono": "lock",
+                      "texto": "No sale copia"
+                    }
+                  ],
+                  "ejemplo": "Protege exportar e importar"
+                }
+              ]
+            }
+          },
+          "hallazgo": "con datos personales se usan las dos, porque ninguna reemplaza a la otra.",
+          "notas": "ESCENARIO: una casa tiene puerta y además una regla que prohíbe sacar los documentos. La IP privada decide quién puede llegar a la base por la red. El perímetro decide si alguien, aun con una credencial válida, puede sacar los datos usando las APIs de Google. DICCIONARIO: Para evitar fugas por exportación de Cloud SQL se restringen la Cloud SQL Admin API y la Cloud Storage API dentro del perímetro. Identidad y roles se ven en el capítulo 4. Docs: https://docs.cloud.google.com/sql/docs/mysql/admin-api/configure-service-controls y https://docs.cloud.google.com/sql/docs/mysql/configure-private-ip"
+        },
         {
           "tipo": "concepto_visual",
           "id": "c09-pii-perimeter",
@@ -252,7 +308,7 @@
               "fase": "Git",
               "horizonte": "Paso 1",
               "color_hex": "#4285F4",
-              "entregable": "Código e infraestructura en el mismo repositorio.",
+              "entregable": "Tu código y los archivos que describen la infraestructura, juntos.",
               "icono": "commit"
             },
             {
@@ -286,7 +342,7 @@
           "titular": "Una app móvil sin conexión pide Firestore nativo y un rol que [[escriba]]",
           "idea_clave": {
             "etiqueta": "Clave",
-            "texto": "Un backend que enriquece datos necesita leer y escribir, no solo ver."
+            "texto": "El backend escribe. El rol dice datastore, pero sirve para Firestore."
           },
           "tarjetas": [
             {
