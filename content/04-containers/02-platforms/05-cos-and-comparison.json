@@ -20,7 +20,7 @@
       "pasos": [
         {
           "titulo": "Listo al nacer",
-          "detalle": "Basado en Chromium OS con Docker y cloud-init, arranca el contenedor al crear la VM.",
+          "detalle": "Trae Docker y cloud-init, que configura la VM al nacer.",
           "icono": "play_circle"
         },
         {
@@ -30,12 +30,47 @@
         },
         {
           "titulo": "Límites claros",
-          "detalle": "Sin gestor de paquetes, sin drivers externos de kernel y solo en Google Cloud.",
+          "detalle": "No instalas paquetes ni drivers. Solo en Google Cloud.",
           "icono": "warning"
         }
       ],
       "hallazgo": "Si necesitas depurar dentro de la VM sin gestor de paquetes, Container-Optimized OS ofrece CoreOS toolbox.",
       "notas": "ESCENARIO: cubre todo el documento 15 sobre Container-Optimized OS (cubre m04-c2-q1). DICCIONARIO: recuerda las cuatro limitaciones: sin package manager, sin apps no contenerizadas, kernel bloqueado sin módulos de terceros y solo dentro de Google Cloud."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-stateless-vs-stateful",
+      "subtema": "Sin estado o con estado",
+      "titular": "[[Sin estado]] significa que cualquier copia puede atender",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Sin estado",
+              "color": "green",
+              "icono": "sync",
+              "nodos": [
+                {"icono": "inventory_2", "texto": "No guarda nada propio"},
+                {"icono": "swap_horiz", "texto": "Copias iguales"}
+              ],
+              "ejemplo": "API que convierte y sube a Cloud Storage"
+            },
+            {
+              "etiqueta": "Con estado",
+              "color": "yellow",
+              "icono": "storage",
+              "nodos": [
+                {"icono": "database", "texto": "Guarda en su disco"},
+                {"icono": "key", "texto": "Cada copia es única"}
+              ],
+              "ejemplo": "Una base de datos en un contenedor"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si apagar una copia pierde datos, esa app tiene estado.",
+      "notas": "ESCENARIO: Un cajero sin estado anota todo en el sistema de la tienda, así cualquiera lo reemplaza. Un cajero con estado guarda las ventas en su cuaderno: si se va, se van con él. DICCIONARIO: En inglés, stateless y stateful. Cloud Run encaja con apps sin estado y GKE permite discos que sobreviven al Pod. Docs: https://docs.cloud.google.com/run/docs/container-contract"
     },
     {
       "tipo": "tarjetas",
@@ -103,7 +138,7 @@
       "id": "c02-duel-stateful-control",
       "subtema": "Duelo de examen 2",
       "titular": "Cuando exigen almacenamiento persistente y control total de red, gana [[GKE]]",
-      "escenario": "Tu app usa volúmenes compartidos en red y políticas de red Kubernetes.",
+      "escenario": "Tu app comparte discos en red y usa reglas de quién habla con quién.",
       "candidatos": [
         {
           "nombre": "Cloud Run",
@@ -166,12 +201,12 @@
           "motivo": "Container-Optimized OS no trae gestor de paquetes."
         },
         {
-          "texto": "No, su kernel está bloqueado y no tiene gestor de paquetes",
-          "correcta": true
-        },
-        {
           "texto": "Sí, si corre fuera de Google Cloud",
           "motivo": "Sigue siendo una imagen con kernel bloqueado."
+        },
+        {
+          "texto": "No, su kernel está bloqueado y no tiene gestor de paquetes",
+          "correcta": true
         }
       ],
       "explicacion": "Su kernel está bloqueado y rechaza módulos externos.",

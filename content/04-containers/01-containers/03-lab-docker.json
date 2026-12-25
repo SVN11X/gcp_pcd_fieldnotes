@@ -3,6 +3,7 @@
   "icono": "terminal",
   "meta": "construir, probar, depurar y publicar una imagen Docker en Artifact Registry",
   "terminos": [
+    {"termino": "REGION", "definicion": "Variable de terminal con tu región, por ejemplo us-central1."},
     {
       "termino": "Artifact Registry",
       "definicion": "Servicio gestionado de Google Cloud para guardar imágenes de contenedor y paquetes privados."
@@ -148,7 +149,7 @@
           "comando": "curl http://localhost:8080",
           "salida": ["Hello World!"],
           "titulo": "Probar y detener",
-          "detalle": "Luego puedes listar con docker ps y parar con docker stop."
+          "detalle": "curl pide la página desde la terminal. docker ps lista y docker stop detiene."
         }
       ],
       "notas": "ESCENARIO: primer laboratorio oficial del módulo 04 (Creating and Running Docker Containers). Clic 1 construye. Clic 2 arranca el contenedor en segundo plano exponiendo puerto 8080. Clic 3 comprueba con curl. DICCIONARIO: recuerda que -p host:contenedor mapea el puerto externo al puerto donde escucha la app."
@@ -176,6 +177,52 @@
         }
       ],
       "notas": "ESCENARIO: tarea 5 del laboratorio. Cuando algo falla dentro de un contenedor, estos tres comandos te muestran qué imprime, qué archivos ve adentro y cómo está configurado. DICCIONARIO: -it combina modo interactivo y pseudo-terminal."
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-image-name",
+      "subtema": "Qué es un registro",
+      "titular": "El nombre de una imagen dice en qué [[registro]] vive",
+      "archivo": "nombre de la imagen",
+      "nota": "Un registro es un almacén de imágenes en la red. En los comandos, $REGION guarda tu región.",
+      "lineas": ["us-central1-docker.pkg.dev/", "  mi-proyecto/", "  my-repo/", "  my-app:0.2"],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 1,
+          "titulo": "Servidor del registro",
+          "detalle": "Artifact Registry en la región us-central1.",
+          "icono": "public"
+        },
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "Proyecto y repositorio",
+          "detalle": "El repositorio es una carpeta de imágenes dentro de tu proyecto.",
+          "icono": "folder"
+        },
+        {
+          "desde": 4,
+          "hasta": 4,
+          "titulo": "Imagen y tag",
+          "detalle": "El tag es la etiqueta de versión, aquí 0.2.",
+          "icono": "description"
+        }
+      ],
+      "notas": "ESCENARIO: Es una dirección postal. Primero la ciudad, luego el edificio, la oficina y la persona. docker push lee ese nombre para saber adónde enviar la imagen, por eso el comando siguiente construye la imagen con el nombre completo. DICCIONARIO: En el comando real se escribe en una sola línea, sin espacios. El formato es LOCATION-docker.pkg.dev/PROJECT-ID/REPOSITORY/IMAGE:TAG. Docs: https://docs.cloud.google.com/artifact-registry/docs/docker/names"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-image-name",
+      "subtema": "Predice",
+      "titular": "En us-central1-docker.pkg.dev/demo/web/api:2.1, ¿qué parte es el [[tag]]?",
+      "opciones": [
+        {"texto": "2.1, lo que va después de los dos puntos", "correcta": true},
+        {"texto": "api, el último nombre de la ruta", "motivo": "api es el nombre de la imagen."},
+        {"texto": "web, lo que va antes de api", "motivo": "web es el repositorio."}
+      ],
+      "explicacion": "El tag marca la versión y va al final, tras los dos puntos.",
+      "notas": "ESCENARIO: Lee la dirección de izquierda a derecha: servidor, proyecto, repositorio, imagen y tag. DICCIONARIO: Sin tag, Docker usa latest. Docs: https://docs.cloud.google.com/artifact-registry/docs/docker/names"
     },
     {
       "tipo": "terminal_paso",
