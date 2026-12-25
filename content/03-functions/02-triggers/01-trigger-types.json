@@ -315,7 +315,7 @@
       "criterios": [
         {
           "criterio": "Quién entrega",
-          "actual": "Pub/Sub, con una petición push estándar",
+          "actual": "Pub/Sub empuja el mensaje a tu función",
           "propuesta": "Eventarc, con un evento",
           "delta": "Elige uno",
           "delta_color": "azul"
@@ -340,6 +340,61 @@
       "notas": "ESCENARIO: es la diferencia entre que el cartero te entregue la carta en mano o que pase primero por el centro de clasificación. Las dos llegan a tu puerta. La primera es más corta y es la que Google recomienda hoy. Las filas entran con un clic cada una. En los dos casos el tema debe estar en el mismo proyecto que el disparador. Si el examen pregunta por mensajes en tiempo real y pago solo por uso, la función con un disparador de Pub/Sub encaja, porque una función sin instancias mínimas no cobra cuando nadie la usa, como viste en la lámina c01-scale-to-zero. NOTA DEL CURSO: dice que los disparadores de Pub/Sub son un tipo de disparador de Eventarc. Hoy la página de Pub/Sub ofrece los dos estilos. DICCIONARIO: cita oficial, Direct Pub/Sub trigger (Recommended): Route messages directly to your service or function using Pub/Sub. Eventarc-based trigger: Route Pub/Sub messages to your service or function using Eventarc. Con el estilo directo, your service or function receives the standard Pub/Sub push request. Con Eventarc, the Pub/Sub transport topic and subscription are automatically created for you. Evento google.cloud.pubsub.topic.v1.messagePublished. The topic must be in the same project as the trigger. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers y https://docs.cloud.google.com/eventarc/docs/retry-events"
     },
     {
+      "tipo": "flujo_eventos",
+      "id": "c02-load-balancer",
+      "subtema": "Una URL, varias funciones",
+      "mas_alla": true,
+      "disposicion": "estrella",
+      "titular": "Un [[balanceador de carga]] reparte las rutas de un dominio entre varias funciones",
+      "nodos": [
+        {
+          "id": "lb",
+          "titulo": "Balanceador",
+          "detalle": "Reparte por ruta",
+          "icono": "call_split"
+        },
+        {
+          "id": "st",
+          "titulo": "students",
+          "detalle": "Backend propio",
+          "icono": "functions"
+        },
+        {
+          "id": "te",
+          "titulo": "teachers",
+          "detalle": "Backend propio",
+          "icono": "functions"
+        },
+        {
+          "id": "cl",
+          "titulo": "classes",
+          "detalle": "Backend propio",
+          "icono": "functions"
+        }
+      ],
+      "eventos": [
+        {
+          "desde": "lb",
+          "hasta": "st",
+          "evento": "ruta /students",
+          "detalle": "backend 1"
+        },
+        {
+          "desde": "lb",
+          "hasta": "te",
+          "evento": "ruta /teachers",
+          "detalle": "backend 2"
+        },
+        {
+          "desde": "lb",
+          "hasta": "cl",
+          "evento": "ruta /classes",
+          "detalle": "backend 3"
+        }
+      ],
+      "notas": "ESCENARIO: es la recepción de un edificio. Todos llegan a la misma puerta y el recepcionista los manda al piso según lo que piden. Un solo dominio y tres rutas, cada ruta con su función. Cada función es un backend aparte, conectado con un grupo de destinos sin servidor llamado serverless NEG. Cada clic dibuja una ruta. Las rutas son las de la pregunta 212 del banco, tres rutas, tres funciones y un balanceador HTTPS. Tres funciones expuestas sin balanceador tienen tres direcciones distintas y no son tres rutas de un dominio. En Boletería solo vender y pago-confirmado son públicas. validar-puerta es privada y solo la llama la cuenta de servicio del lector de la puerta, por eso no va detrás de una ruta pública. DICCIONARIO: un serverless NEG permite usar Cloud Run functions como backend de un balanceador de aplicaciones. Cita, URL maps are used by Application Load Balancers to set up URL-based routing of requests to the appropriate backend services. Caso de uso, Map a single URL to multiple serverless functions or services that serve at the same domain. Documentación: https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts"
+    },
+    {
       "tipo": "prediccion",
       "id": "c02-predict-binding",
       "subtema": "Predice",
@@ -360,6 +415,54 @@
       ],
       "explicacion": "Una función recién desplegada puede tardar varios minutos en recibir eventos.",
       "notas": "ESCENARIO: es como conectar una línea de teléfono nueva, el número existe pero tarda un rato en sonar. Si pruebas demasiado pronto, no es un error de tu código. Las opciones entran solas, el primer clic marca la correcta y el segundo explica. DICCIONARIO: cita oficial, Trigger binding does not happen instantaneously. It may take several minutes for a deployed function to start triggering on incoming events. Documentación: https://docs.cloud.google.com/run/docs/function-triggers"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-cors-idea",
+      "subtema": "CORS",
+      "mas_alla": true,
+      "titular": "El navegador bloquea que un sitio lea [[respuestas]] de otro sin permiso",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Mismo sitio",
+              "icono": "check_circle",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "web",
+                  "texto": "Página en www.example.com"
+                },
+                {
+                  "icono": "check",
+                  "texto": "Llama a su mismo sitio"
+                }
+              ],
+              "ejemplo": "El navegador deja leer la respuesta"
+            },
+            {
+              "etiqueta": "Otro sitio",
+              "icono": "lock",
+              "color": "yellow",
+              "nodos": [
+                {
+                  "icono": "web",
+                  "texto": "Página en www.example.com"
+                },
+                {
+                  "icono": "rule",
+                  "texto": "Llama a fn.example.com"
+                }
+              ],
+              "ejemplo": "Solo si la función responde que sí"
+            }
+          ]
+        }
+      },
+      "hallazgo": "CORS es el permiso que la función le da al navegador, no a las personas.",
+      "notas": "ESCENARIO: es un portero del navegador. Si la página habla con su propio sitio, pasa. Si habla con otro, el portero pregunta a ese otro sitio si acepta a esta página. Los nodos entran solos. Ojo: CORS no protege la función de quien llama sin navegador, para eso está IAM, que se ve en el capítulo 3. DICCIONARIO: la regla del navegador se llama same-origin policy, política del mismo origen. Origen es la combinación de protocolo, dominio y puerto. CORS, Cross-Origin Resource Sharing, permite que el servidor autorice a otros orígenes con la cabecera Access-Control-Allow-Origin. https://docs.cloud.google.com/storage/docs/cross-origin"
     },
     {
       "tipo": "flujo_eventos",
@@ -448,61 +551,6 @@
         "detalle": "La cabecera lleva el origen de quien llama, no el de la función."
       },
       "notas": "ESCENARIO: el asterisco dice que entra cualquiera, y tú querías aceptar solo a una página. Primero deja que busquen el error con la pista. Clic 1: marca el valor con el asterisco. Clic 2: el origen exacto de la página que llama. La cabecera nombra el origen de quien llama, no el dominio de la función, y no admite comodines como https://*.example.com. Es la lógica de la pregunta 129 del banco. La función guardar es un nombre de ejemplo. DICCIONARIO: cita oficial, To allow cross-origin requests to your function, set the Access-Control-Allow-Origin header as appropriate on your HTTP response. Valores permitidos según la referencia de MDN, un asterisco, un origen o null. Documentación: https://docs.cloud.google.com/run/docs/write-http-functions y https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin"
-    },
-    {
-      "tipo": "flujo_eventos",
-      "id": "c02-load-balancer",
-      "subtema": "Una URL, varias funciones",
-      "mas_alla": true,
-      "disposicion": "estrella",
-      "titular": "Un [[balanceador de carga]] reparte las rutas de un dominio entre varias funciones",
-      "nodos": [
-        {
-          "id": "lb",
-          "titulo": "Balanceador",
-          "detalle": "Reparte por ruta",
-          "icono": "call_split"
-        },
-        {
-          "id": "st",
-          "titulo": "students",
-          "detalle": "Backend propio",
-          "icono": "functions"
-        },
-        {
-          "id": "te",
-          "titulo": "teachers",
-          "detalle": "Backend propio",
-          "icono": "functions"
-        },
-        {
-          "id": "cl",
-          "titulo": "classes",
-          "detalle": "Backend propio",
-          "icono": "functions"
-        }
-      ],
-      "eventos": [
-        {
-          "desde": "lb",
-          "hasta": "st",
-          "evento": "ruta /students",
-          "detalle": "backend 1"
-        },
-        {
-          "desde": "lb",
-          "hasta": "te",
-          "evento": "ruta /teachers",
-          "detalle": "backend 2"
-        },
-        {
-          "desde": "lb",
-          "hasta": "cl",
-          "evento": "ruta /classes",
-          "detalle": "backend 3"
-        }
-      ],
-      "notas": "ESCENARIO: es la recepción de un edificio. Todos llegan a la misma puerta y el recepcionista los manda al piso según lo que piden. Un solo dominio y tres rutas, cada ruta con su función. Cada función es un backend aparte, conectado con un grupo de destinos sin servidor llamado serverless NEG. Cada clic dibuja una ruta. Las rutas son las de la pregunta 212 del banco, tres rutas, tres funciones y un balanceador HTTPS. Tres funciones expuestas sin balanceador tienen tres direcciones distintas y no son tres rutas de un dominio. En Boletería solo vender y pago-confirmado son públicas. validar-puerta es privada y solo la llama la cuenta de servicio del lector de la puerta, por eso no va detrás de una ruta pública. DICCIONARIO: un serverless NEG permite usar Cloud Run functions como backend de un balanceador de aplicaciones. Cita, URL maps are used by Application Load Balancers to set up URL-based routing of requests to the appropriate backend services. Caso de uso, Map a single URL to multiple serverless functions or services that serve at the same domain. Documentación: https://docs.cloud.google.com/load-balancing/docs/negs/serverless-neg-concepts"
     },
     {
       "tipo": "anatomia_pregunta",

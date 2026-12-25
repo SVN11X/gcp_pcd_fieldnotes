@@ -22,6 +22,10 @@
     {
       "termino": "egress",
       "definicion": "Tráfico que sale de tu función hacia otra red."
+    },
+    {
+      "termino": "firewall",
+      "definicion": "Lista de reglas que permiten o bloquean conexiones de red."
     }
   ],
   "laminas": [
@@ -49,6 +53,53 @@
         }
       ],
       "notas": "ESCENARIO: imagina un edificio con un pasillo interior. Las oficinas de adentro, tu VM o tu caché, se hablan por el pasillo y la calle no ve ese tráfico. La VPC es ese pasillo. Las capas entran de arriba abajo. En Boletería, validar-puerta podría consultar una VM interna del control de acceso, es un ejemplo inventado. DICCIONARIO: según la lectura del curso, una VPC es una versión virtual de una red física implementada dentro de la red de producción de Google. Es un recurso global formado por una lista de subredes regionales en centros de datos, conectadas por una red global de área amplia. Documentación: https://docs.cloud.google.com/run/docs/configuring/connecting-vpc"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-internal-external-ip",
+      "subtema": "IP interna o externa",
+      "titular": "Una IP [[interna]] sirve dentro de la red y una [[externa]] afuera",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "IP interna",
+              "icono": "lock",
+              "color": "blue",
+              "nodos": [
+                {
+                  "icono": "lan",
+                  "texto": "Solo dentro de la VPC"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Internet no llega"
+                }
+              ],
+              "ejemplo": "Como el anexo de una oficina"
+            },
+            {
+              "etiqueta": "IP externa",
+              "icono": "public",
+              "color": "yellow",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Visible en internet"
+                },
+                {
+                  "icono": "public",
+                  "texto": "Cualquier red llega"
+                }
+              ],
+              "ejemplo": "Como el teléfono de la calle"
+            }
+          ]
+        }
+      },
+      "hallazgo": "Si tu recurso solo tiene IP interna, la función necesita entrar en la red.",
+      "notas": "ESCENARIO: una oficina tiene un número público y anexos internos. Desde la calle marcas el número público, el anexo solo funciona desde dentro. Los nodos entran solos. Una IP es la dirección de una máquina en una red. Tener IP externa no abre todo: las reglas de firewall siguen decidiendo qué pasa. DICCIONARIO: internal IP addresses cannot be reached from the internet and are not publicly routable, y son locales a una red VPC y a las redes conectadas a ella. External IP addresses son alcanzables desde internet. https://docs.cloud.google.com/vpc/docs/ip-addresses"
     },
     {
       "tipo": "concepto_visual",
@@ -240,13 +291,13 @@
         {
           "valor": "/26",
           "etiqueta": "Mínimo en Direct VPC egress",
-          "evidencia": "O un rango mayor",
+          "evidencia": "64 direcciones. Menor número, red mayor",
           "color": "azul"
         },
         {
           "valor": "/28",
           "etiqueta": "Subred del conector",
-          "evidencia": "Propia, no cambia después",
+          "evidencia": "16 direcciones, propia y fija",
           "color": "verde"
         },
         {
@@ -256,7 +307,7 @@
           "color": "oscuro"
         }
       ],
-      "notas": "ESCENARIO: son los tamaños de dos puertas. Una barra de /26 deja pasar más tráfico que una /28, que es la más estrecha. Cada tarjeta entra con un clic. La subred /28 del conector es solo suya, nadie más la usa, y no puede cambiarse después de crearla. La del conector debe estar en la misma región que tu servicio. DICCIONARIO: citas oficiales. your subnet IPv4 address range must be /26 or larger. Each Serverless VPC Access connector requires its own dedicated /28 subnet, which cannot be changed after creation. Region, This must match the region of your serverless service. https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc y https://docs.cloud.google.com/run/docs/configuring/vpc-connectors"
+      "notas": "ESCENARIO: son los tamaños de dos puertas. Una barra de /26 deja pasar más tráfico que una /28, que es la más estrecha. Cada tarjeta entra con un clic. La subred /28 del conector es solo suya, nadie más la usa, y no puede cambiarse después de crearla. La del conector debe estar en la misma región que tu servicio. DICCIONARIO: citas oficiales. your subnet IPv4 address range must be /26 or larger. Each Serverless VPC Access connector requires its own dedicated /28 subnet, which cannot be changed after creation. Region, This must match the region of your serverless service. https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc y https://docs.cloud.google.com/run/docs/configuring/vpc-connectors El número tras la barra dice cuántos bits quedan fijos: /26 deja 64 direcciones y /28 deja 16."
     },
     {
       "tipo": "antes_despues",
@@ -513,7 +564,7 @@
         {
           "etiqueta": "Para bloquear",
           "titulo": "Prioridad menor a 1000",
-          "detalle": "Una regla de denegar le gana a la implícita.",
+          "detalle": "Número menor, más prioridad. Así gana tu bloqueo.",
           "color_hex": "#EA4335",
           "icono": "security"
         },
@@ -532,7 +583,51 @@
           "icono": "badge"
         }
       ],
-      "notas": "ESCENARIO: el pasillo tiene cerraduras. Por defecto el portero del conector pasa por todas. Clic 1: la regla implícita de prioridad 1000 lo deja entrar. Clic 2: una regla de denegar con prioridad menor, que en firewall significa más importante, la anula. Clic 3: otra regla con prioridad aún menor abre solo el recurso que quieres. Clic 4: con Direct VPC egress puedes poner etiquetas de red en las revisiones del servicio para aplicar reglas. En el laboratorio verás una regla default-allow-http que abre el puerto 80 a una VM con la etiqueta http-server. DICCIONARIO: según la documentación, You can restrict access from your connector by using firewall rules and policies. Create an ingress firewall rule with priority lower than 1000 on your VPC network to deny ingress from the connector network tag. This overrides the implicit firewall rule that Serverless VPC Access creates on your VPC network by default. Con Direct VPC egress, You can also add network tags directly on Cloud Run service revisions for more granular network security. https://docs.cloud.google.com/run/docs/configuring/vpc-connectors y https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc"
+      "notas": "ESCENARIO: el pasillo tiene cerraduras. Por defecto el portero del conector pasa por todas. Clic 1: la regla implícita de prioridad 1000 lo deja entrar. Clic 2: una regla de denegar con prioridad menor, que en firewall significa más importante, la anula. Clic 3: otra regla con prioridad aún menor abre solo el recurso que quieres. Clic 4: con Direct VPC egress puedes poner etiquetas de red en las revisiones del servicio para aplicar reglas. En el laboratorio verás una regla default-allow-http que abre el puerto 80 a una VM con la etiqueta http-server. DICCIONARIO: según la documentación, You can restrict access from your connector by using firewall rules and policies. Create an ingress firewall rule with priority lower than 1000 on your VPC network to deny ingress from the connector network tag. This overrides the implicit firewall rule that Serverless VPC Access creates on your VPC network by default. Con Direct VPC egress, You can also add network tags directly on Cloud Run service revisions for more granular network security. https://docs.cloud.google.com/run/docs/configuring/vpc-connectors y https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc En una regla de firewall, el número menor tiene la prioridad más alta. https://docs.cloud.google.com/firewall/docs/firewalls"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-shared-vpc-idea",
+      "subtema": "VPC compartida",
+      "mas_alla": true,
+      "titular": "En una [[VPC compartida]] un proyecto presta su red a otros proyectos",
+      "visual": {
+        "flujo": [
+          {
+            "icono": "rocket_launch",
+            "texto": "Proyecto de servicio",
+            "nota": "Tu función"
+          },
+          {
+            "icono": "lan",
+            "texto": "Red compartida",
+            "nota": "Del proyecto host"
+          },
+          {
+            "icono": "dns",
+            "texto": "Recurso interno"
+          }
+        ]
+      },
+      "pasos": [
+        {
+          "titulo": "Proyecto host",
+          "detalle": "Es dueño de la red y la administra.",
+          "icono": "domain"
+        },
+        {
+          "titulo": "Proyecto de servicio",
+          "detalle": "Usa las subredes prestadas.",
+          "icono": "rocket_launch"
+        },
+        {
+          "titulo": "Para qué",
+          "detalle": "Una sola red para varios equipos.",
+          "icono": "groups"
+        }
+      ],
+      "hallazgo": "La función vive en un proyecto y la red en otro.",
+      "notas": "ESCENARIO: es un edificio donde una administración mantiene los pasillos y cada empresa alquila su oficina. La administración es el proyecto host y cada empresa es un proyecto de servicio. Clic 1: el host es dueño de la red. Clic 2: los proyectos de servicio usan sus subredes. Clic 3: se usa cuando varios equipos necesitan la misma red con un solo control. DICCIONARIO: con Shared VPC designas un host project y le asocias uno o más service projects de la misma organización, que se comunican por IP internas. https://docs.cloud.google.com/vpc/docs/shared-vpc"
     },
     {
       "tipo": "tarjetas",
