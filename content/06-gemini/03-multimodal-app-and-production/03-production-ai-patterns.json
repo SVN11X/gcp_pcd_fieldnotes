@@ -63,7 +63,7 @@
           "desde": 1,
           "hasta": 4,
           "titulo": "Define esquema estricto",
-          "detalle": "Pydantic declara los campos y tipos exactos que necesita la app.",
+          "detalle": "Pydantic, biblioteca de Python, declara los campos y sus tipos.",
           "icono": "data_object"
         },
         {
@@ -183,6 +183,24 @@
       "notas": "ESCENARIO: retoma la analogía del examen a libro abierto y conecta explícitamente con Embeddings (Bloque 1). Con Grounding activado, el modelo consulta fuentes externas reales (Google Search en vivo o Vertex AI Search / BigQuery para documentos propios) antes de redactar y entrega grounding_metadata con las citas. DICCIONARIO: distingue entre datos públicos en vivo (Google Search) y documentos privados de tu organización (Vertex AI Search / RAG). Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview"
     },
     {
+      "tipo": "prediccion",
+      "id": "c03-pred-grounding",
+      "subtema": "Comprueba tu intuición",
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "MenteClara debe citar noticias publicadas hoy. ¿Qué técnica [[agregas]]?",
+      "opciones": [
+        {
+          "texto": "Model tuning con noticias antiguas",
+          "motivo": "El ajuste fija estilo, no trae hechos nuevos."
+        },
+        {"texto": "Subir temperature para más ideas", "motivo": "La temperatura no trae hechos nuevos."},
+        {"texto": "Grounding con Google Search", "correcta": true}
+      ],
+      "explicacion": "Grounding busca en la web en vivo y devuelve las fuentes usadas.",
+      "notas": "ESCENARIO: Para saber qué pasó hoy hay que abrir el diario de hoy. DICCIONARIO: Las fuentes llegan en grounding_metadata. Docs: https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-search"
+    },
+    {
       "tipo": "antes_despues",
       "id": "c03-context-caching",
       "subtema": "Context Caching",
@@ -210,6 +228,46 @@
         }
       ],
       "notas": "ESCENARIO: si 500 estudiantes de MenteClara hacen preguntas sobre el mismo libro PDF de 300 páginas, reenviarlo 500 veces es caro y lento. Context Caching guarda los tokens preprocesados durante un tiempo ttl y cada pregunta solo referencia cache.name. DICCIONARIO: el caché explícito requiere un mínimo de tokens de contexto según modelo; el implícito se activa automáticamente para prefijos repetidos compatibles. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-implicit-vs-explicit",
+      "subtema": "Dos tipos de caché",
+      "caso": true,
+      "mas_alla": true,
+      "pasada": 2,
+      "titular": "La caché [[implícita]] ocurre sola y la [[explícita]] la creas tú",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Implícita",
+              "color": "blue",
+              "icono": "autorenew",
+              "nodos": [
+                {"icono": "check_circle", "texto": "Viene activada"},
+                {"icono": "receipt_long", "texto": "Descuento si acierta"},
+                {"icono": "timer", "texto": "Máximo 24 h"}
+              ],
+              "ejemplo": "Repites el inicio del prompt"
+            },
+            {
+              "etiqueta": "Explícita",
+              "color": "green",
+              "icono": "cached",
+              "nodos": [
+                {"icono": "add_circle", "texto": "La creas"},
+                {"icono": "link", "texto": "La citas por nombre"},
+                {"icono": "payments", "texto": "Pagas guardarla"}
+              ],
+              "ejemplo": "Un manual que todos consultan"
+            }
+          ]
+        }
+      },
+      "hallazgo": "para asegurar el descuento sobre un documento fijo, usa la explícita.",
+      "notas": "ESCENARIO: La implícita es el mozo que a veces recuerda tu pedido habitual. La explícita es dejar el manual sobre el mesón con una etiqueta y pedir que todos lo lean desde ahí. Pon lo que se repite al principio del prompt para que la implícita acierte más. DICCIONARIO: En Gemini 2.5 y 3 el descuento sobre tokens cacheados es del 90 %. La explícita cobra además el almacenamiento por tiempo. Docs: https://docs.cloud.google.com/gemini/platform/models/capabilities/context-caching"
     },
     {
       "tipo": "laboratorio_prompt",

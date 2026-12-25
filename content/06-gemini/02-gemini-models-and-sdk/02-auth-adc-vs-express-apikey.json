@@ -67,6 +67,56 @@
       "notas": "ESCENARIO: puente clave para entender qué hace Application Default Credentials (ADC) antes de ejecutar gcloud. En desarrollo local toma las credenciales guardadas por application-default login; en Cloud Run pide automáticamente tokens temporales al servidor de metadatos usando la cuenta de servicio adjunta. DICCIONARIO: documentación oficial: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c02-two-logins",
+      "subtema": "Dos inicios de sesión",
+      "pasada": 1,
+      "titular": "Hay [[dos logins]]: uno para gcloud y otro para tu código",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "gcloud auth login",
+              "color": "blue",
+              "icono": "terminal",
+              "nodos": [{"icono": "person", "texto": "Entra tu usuario"}, {"icono": "build", "texto": "Lo usa gcloud"}],
+              "ejemplo": "Para escribir comandos"
+            },
+            {
+              "etiqueta": "gcloud auth application-default login",
+              "color": "green",
+              "icono": "code",
+              "nodos": [
+                {"icono": "key", "texto": "Guarda credencial ADC"},
+                {"icono": "data_object", "texto": "Lo usa tu app"}
+              ],
+              "ejemplo": "Para correr tu Python local"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si el comando funciona y tu código no, falta el segundo.",
+      "notas": "ESCENARIO: Es la diferencia entre tu llave de la oficina y la llave que le dejas al asistente. La primera abre la terminal. La segunda la usan las bibliotecas de tu programa. DICCIONARIO: El primer comando guarda la credencial del CLI. El segundo la deja donde ADC la busca. En Cloud Run no ejecutas ninguno porque el servicio usa su cuenta de servicio. Docs: https://docs.cloud.google.com/docs/authentication/provide-credentials-adc"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-pred-two-logins",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 1,
+      "titular": "gcloud funciona, pero tu Python local no encuentra credenciales. ¿Qué [[ejecutas]]?",
+      "opciones": [
+        {"texto": "gcloud auth login, para entrar otra vez", "motivo": "Ese login es para el comando gcloud."},
+        {"texto": "gcloud auth application-default login", "correcta": true},
+        {
+          "texto": "gcloud config set project con tu proyecto",
+          "motivo": "Elegir proyecto no crea una credencial."
+        }
+      ],
+      "explicacion": "Las bibliotecas buscan la credencial ADC, que crea el segundo comando.",
+      "notas": "ESCENARIO: El comando ya te conoce, tu código todavía no. DICCIONARIO: ADC busca primero la variable GOOGLE_APPLICATION_CREDENTIALS, luego el archivo de application-default login y al final la cuenta de servicio del entorno. Docs: https://docs.cloud.google.com/docs/authentication/application-default-credentials"
+    },
+    {
       "tipo": "terminal_paso",
       "id": "c02-auth-adc",
       "subtema": "Ruta recomendada: ADC",
@@ -119,6 +169,38 @@
         }
       ],
       "notas": "ESCENARIO: muestra los cuatro pasos oficiales del curso para autenticarse con Application Default Credentials (ADC). Destaca la diferencia clave: en local usas application-default login; en Cloud Run o GKE jamás copias un JSON, usas la cuenta de servicio adjunta con roles/aiplatform.user. DICCIONARIO: evita roles amplios como roles/aiplatform.admin o roles/editor en servicios productivos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/access-control"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c02-three-ways",
+      "subtema": "Tres puertas a Gemini",
+      "pasada": 2,
+      "titular": "Hay [[tres puertas]] a Gemini y cambian quién te autoriza",
+      "tarjetas": [
+        {
+          "etiqueta": "Explorar",
+          "titulo": "AI Studio",
+          "detalle": "Web para probar prompts. Usa la Developer API con una clave.",
+          "icono": "science"
+        },
+        {
+          "etiqueta": "Prototipar",
+          "titulo": "Express Mode",
+          "detalle": "Entrada rápida a Agent Platform con una clave, sin configurar proyecto.",
+          "icono": "rocket_launch"
+        },
+        {
+          "etiqueta": "Producción",
+          "titulo": "Proyecto y ADC",
+          "detalle": "Agent Platform completa, con permisos IAM por identidad.",
+          "icono": "verified_user"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "La clave sirve para probar. Para publicar usa ADC con una cuenta de servicio."
+      },
+      "notas": "ESCENARIO: Primero miras en la vitrina, luego pides una muestra y al final firmas un contrato. Una API key es una contraseña larga que cualquiera puede usar si la copia. ADC no te obliga a guardar ninguna. DICCIONARIO: Express Mode admite usuarios nuevos con cuenta gmail.com, sin costo hasta 90 días y con cuotas. Docs: https://docs.cloud.google.com/gemini/platform/models/start/express-mode y https://docs.cloud.google.com/gemini/platform/models/start/api-keys"
     },
     {
       "tipo": "concepto_visual",
