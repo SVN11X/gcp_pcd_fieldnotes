@@ -50,8 +50,8 @@
         },
         {
           "id": "cli",
-          "titulo": "Cliente",
-          "detalle": "NewClient",
+          "titulo": "Cliente Go",
+          "detalle": "La librería",
           "icono": "hub"
         },
         {
@@ -72,7 +72,7 @@
           "desde": "api",
           "hasta": "cli",
           "evento": "Crea cliente",
-          "detalle": "NewClient con el proyecto."
+          "detalle": "Con el proyecto."
         },
         {
           "desde": "cli",
@@ -87,7 +87,7 @@
           "detalle": "En JSON, solo totales."
         }
       ],
-      "notas": "ESCENARIO: la Copistería guarda una ficha por cliente y quiere que las oficinas socias vean totales, nunca nombres. Un empleado, la API, consulta el fichero. Clic 1: la oficina pide GET /v1/customer/123. Clic 2: la API crea el cliente de Firestore con el ID del proyecto. Clic 3: el cliente lee la ficha con la identidad del servicio de Cloud Run. Clic 4: la API responde en JSON solo con totales. El laboratorio usa clientes y tratamientos de una clínica veterinaria, aquí es la Copistería. Para Firestore repasa las láminas {lamina:01-foundations:c03-firestore-modes} y {lamina:01-foundations:c03-firestore-model}. DICCIONARIO: el objetivo del laboratorio es dejar que aseguradoras vean totales sin exponer datos personales. El cliente de Go se crea con firestore.NewClient(ctx, projectID). Documentación: https://docs.cloud.google.com/firestore/native/docs/create-database-server-client-library"
+      "notas": "ESCENARIO: la Copistería guarda una ficha por cliente y quiere que las oficinas socias vean totales, nunca nombres. Un empleado, la API, consulta el fichero. Clic 1: la oficina pide GET /v1/customer/123. Clic 2: la API crea el cliente de Firestore con el ID del proyecto. Clic 3: el cliente lee la ficha con la identidad del servicio de Cloud Run. Clic 4: la API responde en JSON solo con totales. El laboratorio usa clientes y tratamientos de una clínica veterinaria, aquí es la Copistería. Para Firestore repasa las láminas {lamina:01-foundations:c03-firestore-modes} y {lamina:01-foundations:c03-firestore-model}. DICCIONARIO: el objetivo del laboratorio es dejar que aseguradoras vean totales sin exponer datos personales. El cliente de Go se crea con firestore.NewClient(ctx, projectID). Documentación: https://docs.cloud.google.com/firestore/native/docs/create-database-server-client-library Ojo con la palabra cliente: el cliente de Firestore es un objeto de la librería en tu código, no la persona que compra. La ficha que se lee es la del comprador."
     },
     {
       "tipo": "codigo_paso",
@@ -112,7 +112,7 @@
           "desde": 1,
           "hasta": 1,
           "titulo": "Una función con resultado",
-          "detalle": "Recibe ctx y devuelve un cliente de Firestore."
+          "detalle": "ctx, el contexto, permite cancelar. Devuelve un cliente de Firestore."
         },
         {
           "desde": 2,
@@ -204,7 +204,7 @@
       "criterios": [
         {
           "criterio": "Quién decide",
-          "actual": "Reglas que el servidor Go ignora",
+          "actual": "Reglas de apps web y móviles, Go las salta",
           "propuesta": "IAM, con la cuenta del servicio",
           "delta": "Otra puerta",
           "delta_color": "azul",
@@ -227,7 +227,7 @@
           "icono": "verified_user"
         }
       ],
-      "notas": "ESCENARIO: las reglas de seguridad de Firestore son el portero de las apps web y móviles, pero el empleado de la Copistería entra por la puerta de servicio, que revisa IAM. Clic 1: el código de servidor usa credenciales predeterminadas y se salta las reglas. Clic 2: el laboratorio elige Open, que no sirve para el servidor Go y no conviene con datos de clientes, y hoy se elige Restrictive. Clic 3: el rol roles/datastore.user basta para esta API y debe ir en una cuenta propia, no en la de Compute Engine por defecto (lámina {lamina:05-cloud-run:c02-default-sa-risk}). DICCIONARIO: las bibliotecas de cliente de servidor se saltan todas las reglas y se autentican con credenciales predeterminadas de la aplicación. La página de crear base dice que se elija Restrictive si no se van a usar los SDK web ni móviles de Firebase. roles/datastore.user tiene datastore.entities.* y datastore.databases.get. Documentación: https://docs.cloud.google.com/firestore/native/docs/security/get-started, https://docs.cloud.google.com/firestore/native/docs/manage-databases y https://docs.cloud.google.com/firestore/native/docs/security/iam"
+      "notas": "ESCENARIO: las reglas de seguridad de Firestore son el portero de las apps web y móviles, pero el empleado de la Copistería entra por la puerta de servicio, que revisa IAM. Clic 1: el código de servidor usa credenciales predeterminadas y se salta las reglas. Clic 2: el laboratorio elige Open, que no sirve para el servidor Go y no conviene con datos de clientes, y hoy se elige Restrictive. Clic 3: el rol roles/datastore.user basta para esta API y debe ir en una cuenta propia, no en la de Compute Engine por defecto (lámina {lamina:05-cloud-run:c02-default-sa-risk}). DICCIONARIO: las bibliotecas de cliente de servidor se saltan todas las reglas y se autentican con credenciales predeterminadas de la aplicación. La página de crear base dice que se elija Restrictive si no se van a usar los SDK web ni móviles de Firebase. roles/datastore.user tiene datastore.entities.* y datastore.databases.get. Documentación: https://docs.cloud.google.com/firestore/native/docs/security/get-started, https://docs.cloud.google.com/firestore/native/docs/manage-databases y https://docs.cloud.google.com/firestore/native/docs/security/iam Las reglas de seguridad de Firestore protegen el acceso directo desde apps web y móviles. Las librerías de servidor las ignoran y entran con las credenciales de Google de la cuenta. Documentación: https://docs.cloud.google.com/firestore/native/docs/security/get-started"
     }
   ]
 }
