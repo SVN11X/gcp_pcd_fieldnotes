@@ -24,7 +24,7 @@ python scripts/build_decks.py
 | Deck | Source | Status |
 |---|---|---|
 | Overview of the certification and the path | `content/00-overview/` | 48 slides, five chapters |
-| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 1169 slides in nine chapter files in `decks/01-foundations/` (chapters 1 and 2 edited in PowerPoint), 241 questions |
+| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 1229 slides in nine chapter files in `decks/01-foundations/` (chapters 1 and 2 edited in PowerPoint), 241 questions |
 | Module 02: Application Development, Orchestration and Events | `content/02-orchestration/` | 302 slides, four chapters, 12 questions |
 | Module 03: Developing Serverless Applications with Cloud Run Functions | `content/03-functions/` | 607 slides, six chapters, 27 questions |
 | Module 04: Developing Containerized Applications on Google Cloud | `content/04-containers/` | 204 slides, three chapters, 18 questions |

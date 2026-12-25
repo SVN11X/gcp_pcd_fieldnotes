@@ -49,6 +49,26 @@ In a `tarjetas` slide, the `etiqueta` of a card is drawn as a solid badge in the
 - **Origin story.** A timeline of why the practice exists, with the person who named it. Chapter 1, slide 17.
 - **Source line.** A slide with code, a screenshot or a figure names its official source above the footer.
 
+## Questions a beginner asks
+
+On 2026-12-24 the owner studied `01-03-data-storage` aloud with an AI assistant and kept the transcript. Almost every question came from a slide that named a thing without saying what it is or why anyone wants it. The chapter was rewritten from those questions. Check every other deck against this list before calling a chapter clear.
+
+| The learner asked | What the slide lacked | Slide that fixes it |
+|---|---|---|
+| "What is it? A language, a product, a function?" | The kind of thing, in the first sentence | `c03-transaction-idea`, `c03-cursor-idea`, `c03-hadoop-idea` |
+| "What would I use it for?" | Two everyday cases with names, one per option | `c03-regional-global` |
+| "I mix it up with that other one" | Both on one slide, with one line that tells them apart | `c03-three-names`, `c03-memorystore-vs-bigtable`, `c03-gcs-retention-vs-lifecycle` |
+| "Does it move by itself? Does it expire?" | What stays, what changes and who does it | `c03-bigtable-profile-flow`, `c03-gcs-class-journey` |
+| "Where is it stored?" | The place, and whose device or server it is | `c03-firestore-offline`, `c03-spanner-interleave-rows` |
+| "Why is the other option wrong?" | The simpler and the heavier choice side by side | `c03-gcs-static-options`, `c03-shared-disk` |
+| "I do not understand the code" | One idea per line group, with the variables explained in the notes | `c03-transaction-code`, `c03-csek-read` |
+| "What does this English word mean?" | The words of the exam that decide the answer | `c03-exam-english-needs` |
+
+Two rules follow from it:
+
+- A title never implies something false about what it leaves out. "For structured data choose A, B or C" told the learner that BigQuery is not structured.
+- An answer from an assistant is a clue about what confuses, never a source. That transcript said Coldline is for yearly reads and that a read replica gives failover. Both are wrong in the official docs.
+
 ## Every concept slide
 
 1. A title that states the idea as a sentence.
