@@ -19,6 +19,10 @@
     {
       "termino": "ingress",
       "definicion": "Ajuste que decide de dónde acepta tráfico un servicio de Cloud Run."
+    },
+    {
+      "termino": "App Engine",
+      "definicion": "Servicio de Google Cloud que ejecuta webs sin que cuides servidores."
     }
   ],
   "laminas": [
@@ -110,6 +114,61 @@
         }
       ],
       "hallazgo": "scheduler maneja el tiempo. Cada trabajo se crea y se vigila desde un solo panel."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c03-scheduler-vs-tasks",
+      "subtema": "Reloj o cola",
+      "titular": "Scheduler repite [[según el reloj]] y Tasks entrega cada tarea que creas",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Cloud Scheduler",
+              "icono": "schedule",
+              "color": "blue",
+              "nodos": [
+                {
+                  "icono": "event_repeat",
+                  "texto": "Horario fijo"
+                },
+                {
+                  "icono": "tune",
+                  "texto": "Se configura una vez"
+                },
+                {
+                  "icono": "repeat",
+                  "texto": "Se repite siempre"
+                }
+              ],
+              "ejemplo": "Informe cada noche"
+            },
+            {
+              "etiqueta": "Cloud Tasks",
+              "icono": "stacks",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "add_circle",
+                  "texto": "Tu código la crea"
+                },
+                {
+                  "icono": "format_list_numbered",
+                  "texto": "Una por cada caso"
+                },
+                {
+                  "icono": "speed",
+                  "texto": "Ritmo controlado"
+                }
+              ],
+              "ejemplo": "SMS del pedido 14"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si la frase dice cada noche es Scheduler. Si dice por cada pedido, Tasks.",
+      "notas": "ESCENARIO: Scheduler es la alarma del despertador, suena todos los días. Tasks es tu lista de pendientes, cada línea nace cuando aparece algo que hacer. Una tarea también puede tener una hora de envío, pero es una sola vez. DICCIONARIO: Scheduler dispara a intervalos regulares. Tasks dispara según cómo está configurada su cola. Documentación: https://docs.cloud.google.com/tasks/docs/comp-tasks-sched"
     },
     {
       "tipo": "codigo_paso",
@@ -304,6 +363,61 @@
       "notas": "ESCENARIO: tres carriles de una autopista por los que puede salir la llamada. Primer clic: un tema de Pub/Sub, ideal cuando varios servicios deben enterarse. Segundo: App Engine. Tercero: un punto HTTP, como un servicio de Cloud Run o una función. DICCIONARIO: para HTTP puedes adjuntar un token OIDC o OAuth de una cuenta de servicio. El tema de Pub/Sub reparte el mensaje a todas sus suscripciones. Documentación: https://cloud.google.com/scheduler/docs/overview"
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c03-ingress-idea",
+      "subtema": "Qué es ingress",
+      "titular": "El [[ingress]] decide desde dónde se puede llegar a tu servicio",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "All",
+              "icono": "public",
+              "color": "blue",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Entra desde internet"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Permiso aparte"
+                },
+                {
+                  "icono": "web",
+                  "texto": "Web o API pública"
+                }
+              ],
+              "ejemplo": "Valor por defecto"
+            },
+            {
+              "etiqueta": "Internal",
+              "icono": "shield_lock",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "cloud_off",
+                  "texto": "Internet no llega"
+                },
+                {
+                  "icono": "hub",
+                  "texto": "Sí servicios de Google"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Permiso aparte"
+                }
+              ],
+              "ejemplo": "Servicio solo para tu sistema"
+            }
+          ]
+        }
+      },
+      "hallazgo": "ingress es la puerta de la red y los roles deciden quién puede pasar.",
+      "notas": "ESCENARIO: ingress es la puerta del edificio y el permiso es la llave de la oficina. Puedes tener la llave, pero si la puerta de la calle está cerrada no entras. All deja llegar desde internet, aunque el permiso de IAM se sigue revisando. DICCIONARIO: en inglés ingress settings. Internal admite, entre otros, a Cloud Scheduler, Cloud Tasks, Eventarc, Pub/Sub y Workflows del mismo proyecto que usen la URL run.app. Documentación: https://docs.cloud.google.com/run/docs/securing/ingress"
+    },
+    {
       "tipo": "arbol_decision",
       "id": "c03-scheduler-targets",
       "subtema": "Ingress de Cloud Run",
@@ -427,13 +541,13 @@
           "desde": 5,
           "hasta": 6,
           "titulo": "Destino",
-          "detalle": "La dirección de Cloud Run y el método POST."
+          "detalle": "POST a Cloud Run. Cambia REPORTES_URL."
         },
         {
           "desde": 7,
           "hasta": 7,
           "titulo": "Token OIDC",
-          "detalle": "Firma una cuenta con run.invoker."
+          "detalle": "SA_EMAIL: cuenta con run.invoker."
         }
       ],
       "notas": "ESCENARIO: es la ficha de inscripción de una carrera, con una línea por dato. Primer clic: el comando crea un trabajo de tipo http con nombre y región. Segundo: la hora en formato cron. Tercero: la zona UTC. Cuarto: la dirección del destino y el método POST. Quinto: la cuenta de servicio que firma el token OIDC. DICCIONARIO: para un tema de Pub/Sub se usa gcloud scheduler jobs create pubsub con la opción topic. La cuenta de servicio necesita roles/run.invoker en el servicio destino. Documentación: https://cloud.google.com/sdk/gcloud/reference/scheduler/jobs/create/http"
@@ -478,7 +592,8 @@
         "C": "Cambiar el ingress a Internal and Cloud Load Balancing modifica la red del servicio en vez de usar un origen interno, y exige poner un balanceador."
       },
       "referencias": [
-        "c03-scheduler-targets"
+        "c03-scheduler-targets",
+        "c03-ingress-idea"
       ],
       "notas": "Pregunta qué cambia cuando el ingress es Internal. Aviso: la pregunta es anterior a la documentación actual, que ya trata a Cloud Scheduler como interno en el mismo proyecto con la URL run.app. Hoy ese camino directo funciona, pero en el examen elige D, la única opción que pasa por un origen interno. Documentación: https://cloud.google.com/run/docs/securing/ingress"
     }

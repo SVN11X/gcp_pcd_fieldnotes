@@ -23,6 +23,10 @@
     {
       "termino": "conector",
       "definicion": "Paso listo para llamar a una API de Google Cloud."
+    },
+    {
+      "termino": "Cloud Composer",
+      "definicion": "Servicio gestionado de Apache Airflow para pipelines de datos."
     }
   ],
   "laminas": [
@@ -104,7 +108,7 @@
           "motivo": "Cocina no tiene el dato de Pagos."
         }
       ],
-      "explicacion": "Cada paso puede guardar su respuesta con result o assign. Esa variable vive en la ejecución y cualquier paso posterior la lee.",
+      "explicacion": "Un paso guarda su respuesta con result, o creas un dato con assign. Esa variable vive en la ejecución y los pasos posteriores la leen.",
       "notas": "ESCENARIO: en un partido nadie vuelve a preguntar el resultado al árbitro, se mira el marcador. Pide que respondan en voz alta antes de revelar. Un clic marca la respuesta y el segundo la explica. DICCIONARIO: Workflows conserva las variables de la ejecución mientras corre. result guarda la respuesta de un paso y assign crea valores propios. Las expresiones se escriben como ${variable.campo}. Así un paso tardío reutiliza datos sin llamar otra vez al servicio. Documentación: https://cloud.google.com/workflows/docs/reference/syntax/variables"
     },
     {
@@ -231,7 +235,7 @@
           "desde": 6,
           "hasta": 10,
           "titulo": "Argumentos y respuesta",
-          "detalle": "args lleva dirección y cuerpo, result guarda la respuesta en pago."
+          "detalle": "args lleva dirección y cuerpo. ${ } lee un valor. result guarda la respuesta."
         },
         {
           "desde": 11,
@@ -361,19 +365,19 @@
           "desde": 6,
           "hasta": 7,
           "titulo": "Cuándo reintentar",
-          "detalle": "predicate elige qué errores se repiten. El de fábrica cubre los típicos de HTTP."
+          "detalle": "predicate elige qué errores repetir. El de fábrica cubre HTTP."
         },
         {
           "desde": 8,
           "hasta": 12,
           "titulo": "Cuántas veces y cuánto esperar",
-          "detalle": "La espera crece con el multiplicador hasta el máximo."
+          "detalle": "La espera, en segundos, se duplica hasta el máximo (backoff)."
         },
         {
           "desde": 13,
           "hasta": 17,
           "titulo": "Si todo falla",
-          "detalle": "except atrapa el error y corre pasos de salida."
+          "detalle": "except guarda el error en e y sigue."
         }
       ],
       "notas": "ESCENARIO: es como llamar a un restaurante que no contesta. Insistes tras un segundo, luego dos, luego cuatro, y si no hay respuesta avisas al cliente. try envuelve la llamada, retry define la insistencia y except el plan B. Cada clic ilumina una parte. DICCIONARIO: el predicado http.default_retry trata los errores temporales de HTTP como reintentables. max_retries limita los intentos y backoff espacia las esperas. Es la forma de dar fiabilidad al proceso cuando una API responde con errores. Sintaxis: https://cloud.google.com/workflows/docs/reference/syntax/catching-errors"
@@ -474,6 +478,62 @@
       "notas": "ESCENARIO: una caja de herramientas con cuatro piezas. Los subworkflows son recetas dentro de la receta. Los pasos paralelos son varios cocineros a la vez. Los callbacks son el timbre de la puerta. Los conectores son enchufes ya hechos para APIs de Google. Cada clic revela una tarjeta. DICCIONARIO: un subworkflow se define fuera de main y se invoca con call. Los pasos paralelos usan la clave parallel. Los conectores esperan operaciones largas y manejan reintentos. Lista de conectores: https://cloud.google.com/workflows/docs/connectors"
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c03-run-service-vs-job",
+      "subtema": "Servicio o trabajo",
+      "titular": "En Cloud Run un servicio [[espera]] peticiones y un trabajo termina solo",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Servicio",
+              "icono": "dns",
+              "color": "blue",
+              "nodos": [
+                {
+                  "icono": "http",
+                  "texto": "Tiene una dirección"
+                },
+                {
+                  "icono": "hourglass_empty",
+                  "texto": "Espera pedidos"
+                },
+                {
+                  "icono": "replay",
+                  "texto": "Responde cada vez"
+                }
+              ],
+              "ejemplo": "API de pagos"
+            },
+            {
+              "etiqueta": "Trabajo (job)",
+              "icono": "task_alt",
+              "color": "green",
+              "nodos": [
+                {
+                  "icono": "play_circle",
+                  "texto": "Alguien lo arranca"
+                },
+                {
+                  "icono": "checklist",
+                  "texto": "Hace su tarea"
+                },
+                {
+                  "icono": "check_circle",
+                  "texto": "Termina y se apaga"
+                }
+              ],
+              "ejemplo": "Reporte de ventas",
+              "secuencia": true
+            }
+          ]
+        }
+      },
+      "hallazgo": "si nadie tiene que llamarlo por una dirección y la tarea acaba, es un trabajo.",
+      "notas": "ESCENARIO: un servicio es el mostrador de una tienda, siempre atiende. Un trabajo es la limpieza de la noche: empieza, hace lo suyo y se va. DICCIONARIO: en inglés service y job. Un workflow puede ejecutar un job, como en la lámina siguiente. Documentación: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+    },
+    {
       "tipo": "codigo_paso",
       "id": "c03-workflows-connectors",
       "subtema": "Conectores",
@@ -551,7 +611,7 @@
         {
           "etiqueta": "Workflows: no",
           "titulo": "Pipelines de datos pesados",
-          "detalle": "Cloud Composer encaja mejor.",
+          "detalle": "Mover y transformar muchos datos. Cloud Composer encaja mejor.",
           "icono": "database",
           "color": "red"
         }
@@ -636,7 +696,8 @@
         "D": "Un trabajo de Cloud Run no tiene entrada HTTP a la que enviar una petición, así que ese camino no lo inicia."
       },
       "referencias": [
-        "c03-workflows-connectors"
+        "c03-workflows-connectors",
+        "c03-run-service-vs-job"
       ],
       "notas": "Pide que recuerden la palabra conector. Descarta primero la opción con HTTP."
     }
