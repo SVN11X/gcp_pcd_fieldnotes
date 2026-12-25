@@ -66,10 +66,6 @@
       "definicion": "Todo el recorrido del software, del código fuente al servicio en ejecución."
     },
     {
-      "termino": "Artifact Analysis",
-      "definicion": "Servicio que busca vulnerabilidades conocidas en imágenes y paquetes."
-    },
-    {
       "termino": "attestor",
       "definicion": "Entidad de confianza que firma que una imagen pasó un proceso."
     },
@@ -1412,6 +1408,126 @@
           ],
           "notas": "ESCENARIO: es el control de calidad de una fábrica de autos. Primero se revisa cada tornillo, luego el motor armado y por último se prueba el coche en pista. Cada tarjeta aparece con un clic. DICCIONARIO: el curso pide ejecutar las pruebas unitarias, de integración y de rendimiento de forma automática y rápida. Las unitarias corren en Cloud Build desde cada commit. Las de integración y rendimiento corren contra staging tras el despliegue de Cloud Deploy. Poner un paso para compilar y otro para ejecutar las pruebas deja claro en el historial en qué etapa falló. Si todas pasan, la imagen se etiqueta como release candidate. Documentación: https://dora.dev/capabilities/test-automation/",
           "pasada": 1
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c06-integration-idea",
+          "subtema": "Pruebas de integración",
+          "pasada": 1,
+          "titular": "La prueba unitaria revisa una pieza y la de [[integración]] revisa la unión",
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Unitaria",
+                  "color": "blue",
+                  "icono": "extension",
+                  "nodos": [
+                    {
+                      "icono": "functions",
+                      "texto": "Una función sola"
+                    },
+                    {
+                      "icono": "speed",
+                      "texto": "Corre en segundos"
+                    }
+                  ],
+                  "ejemplo": "El total suma bien el impuesto"
+                },
+                {
+                  "etiqueta": "Integración",
+                  "color": "green",
+                  "icono": "hub",
+                  "nodos": [
+                    {
+                      "icono": "link",
+                      "texto": "App y base juntas"
+                    },
+                    {
+                      "icono": "schedule",
+                      "texto": "Tarda algo más"
+                    }
+                  ],
+                  "ejemplo": "El pedido queda guardado en la base"
+                }
+              ]
+            }
+          },
+          "hallazgo": "dos piezas correctas pueden fallar al conectarse.",
+          "notas": "ESCENARIO: la llave está bien hecha y la cerradura también, pero nadie probó si la llave entra. Eso es la prueba de integración. DICCIONARIO: en inglés, unit test e integration test. En el pipeline van primero las unitarias, porque son rápidas y baratas, y después las de integración. Docs: https://docs.cloud.google.com/build/docs/overview"
+        },
+        {
+          "tipo": "codigo_paso",
+          "id": "c06-integration-build",
+          "subtema": "Pruebas en Cloud Build",
+          "pasada": 2,
+          "titular": "Cloud Build levanta tu app y la [[prueba]] antes de guardar la imagen",
+          "archivo": "cloudbuild.yaml",
+          "lineas": [
+            "steps:",
+            "- name: gcr.io/cloud-builders/docker",
+            "  args: [build, -t, $_IMAGEN, .]",
+            "- name: gcr.io/cloud-builders/docker",
+            "  args: [run, -d, --name=app,",
+            "    --network=cloudbuild, $_IMAGEN]",
+            "- name: python:3.12",
+            "  entrypoint: bash",
+            "  args: [-c, \"pip install pytest requests &&",
+            "    pytest tests/integration\"]",
+            "  env: [\"APP_URL=http://app:8080\"]",
+            "images: [$_IMAGEN]"
+          ],
+          "focos": [
+            {
+              "desde": 2,
+              "hasta": 3,
+              "titulo": "Construye",
+              "detalle": "Crea la imagen que vas a probar."
+            },
+            {
+              "desde": 4,
+              "hasta": 6,
+              "titulo": "Levanta la app",
+              "detalle": "La red cloudbuild deja que otros pasos la llamen."
+            },
+            {
+              "desde": 7,
+              "hasta": 11,
+              "titulo": "Prueba",
+              "detalle": "Si algo falla, el build se detiene."
+            },
+            {
+              "desde": 12,
+              "hasta": 12,
+              "titulo": "Guarda",
+              "detalle": "Publica solo si todo salió bien."
+            }
+          ],
+          "notas": "ESCENARIO: antes de poner el auto en la vitrina, lo enciendes y das una vuelta. Clic 1 construye, clic 2 enciende la app en segundo plano, clic 3 la llama de verdad y clic 4 publica. DICCIONARIO: _IMAGEN es una sustitución propia con la ruta de Artifact Registry. Cloud Build conecta cada paso a la red de Docker llamada cloudbuild. pytest devuelve un código distinto de 0 cuando algo falla, y eso detiene el build. En un caso real la prueba reintenta unos segundos hasta que la app responda. Docs: https://docs.cloud.google.com/build/docs/build-config-file-schema"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c06-pred-integration",
+          "subtema": "Comprueba tu intuición",
+          "pasada": 2,
+          "titular": "La prueba de integración falla en Cloud Build, ¿qué pasa con la imagen?",
+          "opciones": [
+            {
+              "texto": "No se publica en Artifact Registry",
+              "correcta": true
+            },
+            {
+              "texto": "Se publica con una etiqueta de error",
+              "motivo": "Cloud Build no agrega etiquetas de error."
+            },
+            {
+              "texto": "Se publica y luego se borra sola",
+              "motivo": "Se publica al final, así que nunca llega a existir."
+            }
+          ],
+          "explicacion": "El campo images publica al final, solo cuando todos los pasos terminaron bien.",
+          "notas": "ESCENARIO: el auto que no arranca no llega a la vitrina. DICCIONARIO: distinto es un paso docker push escrito antes de las pruebas: ese sí publica antes de probar. Docs: https://docs.cloud.google.com/build/docs/build-config-file-schema"
         },
         {
           "tipo": "concepto_visual",

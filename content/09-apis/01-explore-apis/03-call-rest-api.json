@@ -28,6 +28,14 @@
     {
       "termino": "POST / GET",
       "definicion": "Métodos de HTTP: POST envía datos y GET solo los lee."
+    },
+    {
+      "termino": "APIs Explorer",
+      "definicion": "Panel de la documentación de Google para probar una API sin escribir código."
+    },
+    {
+      "termino": "paginación",
+      "definicion": "Entregar una lista larga en partes. En inglés, pagination."
     }
   ],
   "laminas": [
@@ -180,6 +188,207 @@
       },
       "hallazgo": "con 401 revisa el token, con 429 espera antes de reintentar.",
       "notas": "ESCENARIO: la respuesta de la ventanilla trae un número. Los de la izquierda piden que cambies algo tú: 401 es que no mostraste la pulsera, 403 es que la mostraste pero no te dejan, 404 es que el puesto no existe. A la derecha, 200 es que salió bien y 429 es que pediste demasiado y debes esperar. Es solo un repaso: ya viste estos códigos antes. DICCIONARIO: la lámina {lamina:06-gemini:c03-quotas-costs-429} explica el 429 y el reintento con espera. El 401 aparece cuando falta una identidad válida, como en una llamada sin el encabezado Authorization, según la lámina {lamina:05-cloud-run:c01-iam-invoker-gate} sobre el 403."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-api-explorer",
+      "subtema": "Probar sin código",
+      "pasada": 1,
+      "titular": "[[APIs Explorer]] prueba una API de Google desde su documentación",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Quieres ver qué responde la lista de buckets",
+          "nodos": [
+            {
+              "texto": "Abre el método",
+              "icono": "menu_book",
+              "nota": "Entra a la página de buckets list.",
+              "color": "blue"
+            },
+            {
+              "texto": "Completa",
+              "icono": "edit_note",
+              "nota": "Escribe tu proyecto en el panel Try this method.",
+              "color": "yellow"
+            },
+            {
+              "texto": "Ejecuta",
+              "icono": "play_circle",
+              "nota": "Da permiso con tu cuenta y pulsa Execute.",
+              "color": "green"
+            },
+            {
+              "texto": "Mira y copia",
+              "icono": "content_copy",
+              "nota": "Lee la respuesta JSON y copia el código.",
+              "color": "red"
+            }
+          ]
+        }
+      },
+      "hallazgo": "usa datos reales: si pruebas borrar, borra de verdad.",
+      "notas": "ESCENARIO: es probar un plato en la barra antes de pedirlo para toda la mesa. Ves la respuesta antes de escribir una línea. Pero la cocina es la real: lo que borres, se borra. DICCIONARIO: la guía del examen lo llama API Explorer. Aparece en la mayoría de las páginas de métodos REST de Google. Solo maneja JSON y usa sus propias credenciales. La vista completa muestra ejemplos de código. Docs: https://developers.google.com/explorer-help",
+      "mas_alla": true
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-pagination-idea",
+      "subtema": "Paginación",
+      "pasada": 1,
+      "titular": "Una lista larga llega por [[páginas]] y cada una anuncia la siguiente",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Pides los 250 archivos de un bucket, 100 por página",
+          "nodos": [
+            {
+              "texto": "Página 1",
+              "icono": "description",
+              "nota": "Trae 100 archivos y un nextPageToken.",
+              "color": "blue"
+            },
+            {
+              "texto": "Página 2",
+              "icono": "description",
+              "nota": "Envías ese token y llegan otros 100.",
+              "color": "yellow"
+            },
+            {
+              "texto": "Página 3",
+              "icono": "description",
+              "nota": "Llegan los últimos 50, sin token.",
+              "color": "green"
+            },
+            {
+              "texto": "Terminas",
+              "icono": "task_alt",
+              "nota": "Sin token nuevo no quedan páginas.",
+              "color": "red"
+            }
+          ]
+        }
+      },
+      "hallazgo": "sigue pidiendo mientras exista nextPageToken, sin contar resultados.",
+      "notas": "ESCENARIO: es una serie por capítulos: cada uno termina diciendo cuál sigue, y el último no anuncia nada. DICCIONARIO: en la API JSON de Cloud Storage, maxResults fija el tope de cada página y pageToken lleva la llave recibida. El servicio puede devolver menos de lo pedido aunque queden páginas, por eso no se cuenta. Las bibliotecas cliente de Google Cloud suelen recorrer las páginas por ti. Docs: https://docs.cloud.google.com/storage/docs/json_api/v1/objects/list",
+      "mas_alla": true
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-pagination-code",
+      "subtema": "Paginación en Python",
+      "pasada": 2,
+      "titular": "El bucle pide páginas hasta que no llega otro [[token]]",
+      "archivo": "listar.py",
+      "lineas": [
+        "token = None",
+        "while True:",
+        "    params = {\"maxResults\": 100,",
+        "        \"fields\": \"items(name),nextPageToken\"}",
+        "    if token:",
+        "        params[\"pageToken\"] = token",
+        "    r = session.get(url, params=params)",
+        "    r.raise_for_status()",
+        "    datos = r.json()",
+        "    for objeto in datos.get(\"items\", []):",
+        "        print(objeto[\"name\"])",
+        "    token = datos.get(\"nextPageToken\")",
+        "    if not token:",
+        "        break"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Pide poco",
+          "detalle": "fields trae solo el nombre y el token."
+        },
+        {
+          "desde": 5,
+          "hasta": 6,
+          "titulo": "Usa la llave",
+          "detalle": "Desde la segunda vuelta envía el token recibido."
+        },
+        {
+          "desde": 7,
+          "hasta": 11,
+          "titulo": "Lee la página",
+          "detalle": "Si hubo error se detiene. Si no, imprime los nombres."
+        },
+        {
+          "desde": 12,
+          "hasta": 14,
+          "titulo": "Decide",
+          "detalle": "Sin token nuevo, el bucle termina."
+        }
+      ],
+      "notas": "ESCENARIO: recorre los capítulos de la serie hasta que uno no anuncia el siguiente. Pregunta qué pasaría si quitas nextPageToken de fields: la API dejaría de enviarlo y el bucle leería solo la primera página sin avisar. DICCIONARIO: session es una AuthorizedSession de la biblioteca google-auth, que agrega el token de acceso. url es https://storage.googleapis.com/storage/v1/b/BUCKET/o. Docs: https://docs.cloud.google.com/storage/docs/json_api",
+      "mas_alla": true
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-pagination",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 2,
+      "titular": "Pediste 100 archivos y llegaron 80 con nextPageToken, ¿qué haces?",
+      "opciones": [
+        {
+          "texto": "Terminas, porque llegaron menos de 100",
+          "motivo": "Una página puede venir corta aunque queden más."
+        },
+        {
+          "texto": "Repites la misma petición desde cero",
+          "motivo": "Volverías a recibir la primera página."
+        },
+        {
+          "texto": "Pides otra página con ese token",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El token manda: si llega nextPageToken, todavía quedan resultados.",
+      "notas": "ESCENARIO: el capítulo fue corto, pero al final anunció otro. DICCIONARIO: la documentación pide revisar siempre nextPageToken. Docs: https://docs.cloud.google.com/storage/docs/json_api/v1/objects/list",
+      "mas_alla": true
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-efficient-calls",
+      "subtema": "Llamar menos y mejor",
+      "pasada": 2,
+      "titular": "Cuatro hábitos ahorran [[tiempo]] al llamar una API",
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Un lote ahorra conexiones, pero cada llamada cuenta para la cuota y el costo."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Lotes",
+          "titulo": "Batch",
+          "detalle": "Junta hasta 100 llamadas de metadatos en un envío.",
+          "color_hex": "#4285F4",
+          "icono": "inventory_2"
+        },
+        {
+          "etiqueta": "Campos",
+          "titulo": "fields",
+          "detalle": "Pide solo los datos que vas a usar.",
+          "color_hex": "#34A853",
+          "icono": "filter_alt"
+        },
+        {
+          "etiqueta": "Caché",
+          "titulo": "Guardar",
+          "detalle": "Reutiliza una respuesta que casi no cambia.",
+          "color_hex": "#FBBC04",
+          "icono": "cached"
+        },
+        {
+          "etiqueta": "Error 429",
+          "titulo": "Backoff",
+          "detalle": "Espera cada vez más antes de reintentar.",
+          "color_hex": "#EA4335",
+          "icono": "hourglass_empty"
+        }
+      ],
+      "notas": "ESCENARIO: es ir al mercado con una lista: un solo viaje, solo lo que necesitas, usar lo que ya hay en casa y volver más tarde si hay fila. DICCIONARIO: en Cloud Storage un lote admite hasta 100 llamadas y menos de 10 MB, y no sirve para subir ni bajar archivos. Un lote de n llamadas cuenta como n en cuota y costo. Exponential backoff duplica la espera y suma un tiempo al azar. Docs: https://docs.cloud.google.com/storage/docs/batch",
+      "mas_alla": true
     }
   ]
 }

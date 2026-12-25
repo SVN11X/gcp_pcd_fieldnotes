@@ -1,0 +1,417 @@
+{
+  "titulo": "IA para programar",
+  "icono": "code",
+  "meta": "dar buen contexto a un asistente, conectarle herramientas con MCP y revisar lo que escribe.",
+  "notas": "ESCENARIO: hasta aquí Gemini vivía dentro de tu app. Ahora te ayuda a ti a escribirla. La guía del examen de abril de 2026 pide conocer asistentes de código, ingeniería de contexto y servidores MCP en el editor.",
+  "terminos": [
+    {
+      "termino": "GEMINI",
+      "definicion": "Aquí, el archivo GEMINI.md: reglas en texto que lee el asistente."
+    },
+    {
+      "termino": "ingeniería de contexto",
+      "definicion": "Elegir qué información recibe la IA antes de responder. En inglés, context engineering."
+    },
+    {
+      "termino": "servidor MCP",
+      "definicion": "Programa que ofrece herramientas o datos a un asistente de IA con el estándar MCP."
+    },
+    {
+      "termino": "modo agente",
+      "definicion": "Modo en que el asistente planifica y ejecuta varios pasos. En inglés, agent mode."
+    },
+    {
+      "termino": "Cloud Run",
+      "definicion": "Plataforma sin servidores que ejecuta contenedores bajo demanda."
+    },
+    {
+      "termino": "Cloud Build",
+      "definicion": "Servicio sin servidores de Google Cloud que compila código e imágenes Docker en la nube."
+    }
+  ],
+  "laminas": [
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-context-engineering",
+      "subtema": "Ingeniería de contexto",
+      "pasada": 1,
+      "titular": "La [[ingeniería de contexto]] decide qué sabe la IA antes de responder",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Sin contexto",
+              "color": "red",
+              "icono": "help",
+              "nodos": [
+                {
+                  "icono": "edit_note",
+                  "texto": "Crea una prueba"
+                },
+                {
+                  "icono": "warning",
+                  "texto": "Adivina tu estilo"
+                }
+              ],
+              "ejemplo": "Usa otra biblioteca y no compila"
+            },
+            {
+              "etiqueta": "Con contexto",
+              "color": "green",
+              "icono": "checklist",
+              "nodos": [
+                {
+                  "icono": "menu_book",
+                  "texto": "Reglas y un ejemplo"
+                },
+                {
+                  "icono": "verified",
+                  "texto": "Sigue tu proyecto"
+                }
+              ],
+              "ejemplo": "Usa pytest como el resto del equipo"
+            }
+          ]
+        }
+      },
+      "hallazgo": "el prompt es lo que pides. El contexto es todo lo que la IA puede leer.",
+      "notas": "ESCENARIO: es el primer día de una persona nueva en MenteClara. Si solo le dices haz una prueba, adivina. Si le das el manual y un ejemplo, acierta. DICCIONARIO: context engineering abarca reglas, archivos, ejemplos, historial y resultados de herramientas. Más texto no siempre es mejor: ocupa la ventana de contexto y distrae. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-context-pieces",
+      "subtema": "Piezas del contexto",
+      "pasada": 1,
+      "titular": "Cuatro piezas dan [[buen contexto]] a un asistente de código",
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Entrega lo necesario para la tarea y deja fuera secretos y archivos ajenos."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Reglas",
+          "titulo": "Cómo trabajan",
+          "detalle": "Lenguaje, estilo y comandos del proyecto.",
+          "color_hex": "#4285F4",
+          "icono": "rule"
+        },
+        {
+          "etiqueta": "Archivos",
+          "titulo": "Qué existe",
+          "detalle": "Solo el código que toca la tarea.",
+          "color_hex": "#34A853",
+          "icono": "folder"
+        },
+        {
+          "etiqueta": "Ejemplos",
+          "titulo": "Cómo se ve bien",
+          "detalle": "Una prueba parecida que ya funciona.",
+          "color_hex": "#FBBC04",
+          "icono": "content_copy"
+        },
+        {
+          "etiqueta": "Herramientas",
+          "titulo": "Dónde consultar",
+          "detalle": "Documentación o tickets mediante MCP.",
+          "color_hex": "#EA4335",
+          "icono": "extension"
+        }
+      ],
+      "notas": "ESCENARIO: es la carpeta de bienvenida de quien empieza a trabajar. Debe tener lo útil, no todo el archivo de la empresa. DICCIONARIO: nunca pegues llaves ni contraseñas en el contexto. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-context-file",
+      "subtema": "Archivo de contexto",
+      "pasada": 1,
+      "titular": "Un archivo [[GEMINI.md]] guarda las reglas que no quieres repetir",
+      "archivo": "GEMINI.md",
+      "lineas": [
+        "# MenteClara",
+        "",
+        "## Proyecto",
+        "API en Python 3.12 que corre en Cloud Run.",
+        "",
+        "## Reglas",
+        "- Usa pytest para las pruebas.",
+        "- No llames a servicios reales en pruebas.",
+        "",
+        "## Comandos",
+        "- Probar: pytest tests/unit"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 4,
+          "titulo": "Qué es",
+          "detalle": "Una frase ubica al asistente."
+        },
+        {
+          "desde": 6,
+          "hasta": 8,
+          "titulo": "Qué respetar",
+          "detalle": "Reglas cortas que se puedan comprobar."
+        },
+        {
+          "desde": 10,
+          "hasta": 11,
+          "titulo": "Cómo verificar",
+          "detalle": "El comando exacto le permite probar su trabajo."
+        }
+      ],
+      "notas": "ESCENARIO: es la nota pegada en la puerta del taller. El asistente la lee al empezar, así no repites las reglas en cada pedido. DICCIONARIO: el modo agente de Gemini Code Assist busca GEMINI.md en ~/.gemini para todos tus proyectos y en las carpetas del proyecto. El archivo más específico completa o reemplaza al general. Otros asistentes usan otro nombre, como AGENTS.md. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-context",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 1,
+      "titular": "El asistente usa siempre la biblioteca de pruebas equivocada, ¿qué haces?",
+      "opciones": [
+        {
+          "texto": "Subir la temperatura del modelo",
+          "motivo": "Da respuestas más variadas, no más fieles a tu proyecto."
+        },
+        {
+          "texto": "Escribir la regla en el archivo de contexto",
+          "correcta": true
+        },
+        {
+          "texto": "Repetir el pedido hasta que acierte",
+          "motivo": "Sin información nueva seguirá adivinando."
+        }
+      ],
+      "explicacion": "La regla escrita llega en cada pedido y sirve a todo el equipo.",
+      "notas": "ESCENARIO: la persona nueva no es torpe, nadie le contó la regla. DICCIONARIO: docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-agent-mode",
+      "subtema": "Modo agente",
+      "pasada": 1,
+      "titular": "En [[modo agente]] la IA propone un plan y tú apruebas cada acción",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Agrega pruebas para el cálculo de notas",
+          "nodos": [
+            {
+              "texto": "Pides",
+              "icono": "edit_note",
+              "nota": "Explicas la meta y cómo sabrás que está lista.",
+              "color": "blue"
+            },
+            {
+              "texto": "Planifica",
+              "icono": "list_alt",
+              "nota": "Lee archivos y muestra los pasos.",
+              "color": "yellow"
+            },
+            {
+              "texto": "Apruebas",
+              "icono": "task_alt",
+              "nota": "Autorizas editar o usar la terminal.",
+              "color": "green"
+            },
+            {
+              "texto": "Revisas",
+              "icono": "fact_check",
+              "nota": "Lees los cambios y corres las pruebas.",
+              "color": "red"
+            }
+          ]
+        }
+      },
+      "hallazgo": "lo que el agente cambia fuera del editor no tiene botón de deshacer.",
+      "notas": "ESCENARIO: es un ayudante de taller con acceso a tus herramientas. Muestra el plan antes de cortar la madera. DICCIONARIO: agent mode de Gemini Code Assist está en Preview y funciona en VS Code e IntelliJ. Puede leer archivos, escribirlos y usar la terminal. Aprobar todo de forma automática es riesgoso. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c01-mcp-ide",
+      "subtema": "MCP en el editor",
+      "pasada": 2,
+      "titular": "Un [[servidor MCP]] se declara en la configuración del editor",
+      "archivo": "settings.json",
+      "lineas": [
+        "{",
+        "  \"mcpServers\": {",
+        "    \"github\": {",
+        "      \"command\": \"npx\",",
+        "      \"args\": [",
+        "        \"-y\",",
+        "        \"@modelcontextprotocol/server-github\"",
+        "      ]",
+        "    }",
+        "  }",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 2,
+          "hasta": 3,
+          "titulo": "Nombre",
+          "detalle": "Aquí github, para leer tickets y cambios."
+        },
+        {
+          "desde": 4,
+          "hasta": 8,
+          "titulo": "Cómo arranca",
+          "detalle": "El comando que inicia el servidor en tu equipo."
+        },
+        {
+          "desde": 9,
+          "hasta": 11,
+          "titulo": "Listo",
+          "detalle": "Al recargar, el agente decide cuándo usarlo."
+        }
+      ],
+      "notas": "ESCENARIO: ya viste en la lámina {lamina:c01-adk-vs-mcp} que MCP es el enchufe estándar. Aquí enchufas una herramienta al editor. DICCIONARIO: en VS Code el archivo es ~/.gemini/settings.json. En IntelliJ es mcp.json. El servidor de GitHub necesita además un token en la variable GITHUB_PERSONAL_ACCESS_TOKEN: nunca subas ese valor al repositorio. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-mcp-safety",
+      "subtema": "MCP con cuidado",
+      "pasada": 2,
+      "titular": "Un servidor MCP actúa con [[tus permisos]], así que elige bien cuál instalas",
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Conectar una herramienta le presta tus llaves al asistente."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Origen",
+          "titulo": "Confía primero",
+          "detalle": "Puede ejecutar código en tu equipo.",
+          "color_hex": "#EA4335",
+          "icono": "verified_user"
+        },
+        {
+          "etiqueta": "Permisos",
+          "titulo": "Da lo mínimo",
+          "detalle": "Una credencial de solo lectura limita el daño.",
+          "color_hex": "#4285F4",
+          "icono": "key"
+        },
+        {
+          "etiqueta": "Acciones",
+          "titulo": "Aprueba a mano",
+          "detalle": "Revisa cada borrado o despliegue.",
+          "color_hex": "#34A853",
+          "icono": "task_alt"
+        }
+      ],
+      "notas": "ESCENARIO: prestar tus llaves a alguien que hace mandados. Primero verificas quién es, luego das solo la llave necesaria y miras qué hace. DICCIONARIO: es el mínimo privilegio aplicado a la IA. La documentación advierte que un servidor MCP puede ejecutar código arbitrario con los permisos de tu usuario. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-ai-unit-tests",
+      "subtema": "Pruebas con IA",
+      "pasada": 1,
+      "titular": "La IA escribe la prueba rápido, pero tú confirmas que [[pueda fallar]]",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Prueba para promedio de notas en MenteClara",
+          "nodos": [
+            {
+              "texto": "Das contexto",
+              "icono": "menu_book",
+              "nota": "La función, un ejemplo y casos raros.",
+              "color": "blue"
+            },
+            {
+              "texto": "Genera",
+              "icono": "auto_awesome",
+              "nota": "La IA escribe la prueba unitaria.",
+              "color": "yellow"
+            },
+            {
+              "texto": "Rompes",
+              "icono": "bug_report",
+              "nota": "Metes un error a propósito y debe fallar.",
+              "color": "red"
+            },
+            {
+              "texto": "Automatizas",
+              "icono": "build",
+              "nota": "Cloud Build la corre en cada cambio.",
+              "color": "green"
+            }
+          ]
+        }
+      },
+      "hallazgo": "una prueba que nunca falla no protege nada.",
+      "notas": "ESCENARIO: pruebas la alarma de humo con humo. Si no suena, no sirve. Casos raros aquí: lista vacía, una sola nota y nota negativa. DICCIONARIO: en VS Code, Gemini Code Assist ofrece la acción Generate unit tests. La IA puede copiar un error de tu código y darlo por correcto, por eso lees qué comprueba. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/write-code-gemini"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-assistants-today",
+      "subtema": "Nombres de hoy",
+      "pasada": 2,
+      "titular": "Google mueve sus asistentes de código a [[Antigravity]]",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Gemini Code Assist",
+              "color": "blue",
+              "icono": "code",
+              "nodos": [
+                {
+                  "icono": "domain",
+                  "texto": "Sigue en empresas"
+                },
+                {
+                  "icono": "web",
+                  "texto": "Extensión del editor"
+                }
+              ],
+              "ejemplo": "Standard y Enterprise"
+            },
+            {
+              "etiqueta": "Antigravity",
+              "color": "green",
+              "icono": "rocket_launch",
+              "nodos": [
+                {
+                  "icono": "person",
+                  "texto": "Cuentas personales"
+                },
+                {
+                  "icono": "terminal",
+                  "texto": "App y Antigravity CLI"
+                }
+              ],
+              "ejemplo": "Reemplazo desde junio de 2026"
+            }
+          ]
+        }
+      },
+      "hallazgo": "el nombre cambia, pero contexto, permisos y revisión siguen igual.",
+      "notas": "ESCENARIO: si estudias con una cuenta personal, la extensión de Code Assist ya no responde. Por eso ves dos nombres. DICCIONARIO: desde el 18 de junio de 2026 las extensiones de Gemini Code Assist y Gemini CLI dejaron de atender las cuentas individuales, Google AI Pro y Ultra. La recomendación oficial es pasar a Antigravity y Antigravity CLI. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/write-code-gemini"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-ai-tests",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 1,
+      "titular": "La prueba que generó la IA pasa a la primera, ¿qué haces ahora?",
+      "opciones": [
+        {
+          "texto": "Romper el código y ver si la prueba falla",
+          "correcta": true
+        },
+        {
+          "texto": "Subirla, porque ya pasó",
+          "motivo": "Podría pasar siempre, incluso con el código mal."
+        },
+        {
+          "texto": "Pedir diez pruebas más del mismo tipo",
+          "motivo": "Más cantidad no demuestra que detecten errores."
+        }
+      ],
+      "explicacion": "Si el código está roto y la prueba pasa, la prueba no comprueba nada útil.",
+      "notas": "ESCENARIO: humo para la alarma de humo. DICCIONARIO: docs: https://docs.cloud.google.com/gemini/docs/codeassist/write-code-gemini"
+    }
+  ]
+}
