@@ -2527,6 +2527,44 @@
           "pasada": 2
         },
         {
+          "tipo": "concepto_visual",
+          "id": "c03-alloydb-proxy",
+          "subtema": "AlloyDB",
+          "pasada": 2,
+          "titular": "AlloyDB Auth Proxy abre un [[túnel cifrado]] y revisa tu permiso de IAM",
+          "visual": {
+            "titulo": "Cloud Shell",
+            "terminal": [
+              "# 1. Guarda la ruta de la instancia",
+              "LUGAR=projects/mi-proyecto/locations/us-central1",
+              "INST=$LUGAR/clusters/tienda/instances/principal",
+              "# 2. Inicia el proxy en tu equipo",
+              "alloydb-auth-proxy \"$INST\" --port=5432",
+              "# 3. En otra terminal, conecta como si fuera local",
+              "psql -h 127.0.0.1 -p 5432 -U app -d tienda"
+            ]
+          },
+          "pasos": [
+            {
+              "titulo": "Programa local",
+              "detalle": "Tu app habla con localhost y el proxy lleva los datos.",
+              "icono": "terminal"
+            },
+            {
+              "titulo": "Dos roles",
+              "detalle": "AlloyDB Client y Service Usage Consumer.",
+              "icono": "key"
+            },
+            {
+              "titulo": "Red aparte",
+              "detalle": "No la crea: tu equipo ya debe tener ruta.",
+              "icono": "lan"
+            }
+          ],
+          "hallazgo": "misma idea que Cloud SQL Auth Proxy, con otro programa y otros roles.",
+          "notas": "ESCENARIO: es el mismo guardia que ya viste en Cloud SQL, en la lámina {lamina:c03-cloudsql-connect}, pero trabaja en otro edificio. Clic 1: el proxy corre junto a tu app y escucha en localhost, en el puerto 5432. Clic 2: revisa con IAM que la cuenta tenga los dos roles. Clic 3: cifra y autoriza, pero no construye el camino de red. DICCIONARIO: roles/alloydb.client y roles/serviceusage.serviceUsageConsumer. Usa las credenciales de ADC y cifra con mTLS 1.3. Sale hacia la instancia por el puerto 5433 y hacia la API por el 443. Con Private Service Connect se agrega --psc y con IP pública --public-ip. Docs: https://docs.cloud.google.com/alloydb/docs/auth-proxy/overview"
+        },
+        {
           "tipo": "prediccion",
           "id": "c03-pred-replica",
           "subtema": "Predice",

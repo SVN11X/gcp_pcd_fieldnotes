@@ -2,7 +2,7 @@
 
 Where each question of `content/question-bank/` goes. A question goes to the earliest module of path 82 that teaches its concept, unless a later module teaches the exact detail it asks (see `docs/assumptions.md`). The chapter files in `content/` are the source of truth once a question is written there. For module 01 chapters 1 and 2, edited in PowerPoint, the source is the speaker notes of their `.pptx` in `decks/01-foundations/` (decision 0006). This file records the plan.
 
-## Module 01, Developing Applications with Google Cloud: Foundations (236 bank questions, 5 own questions)
+## Module 01, Developing Applications with Google Cloud: Foundations (236 bank questions, 6 own questions)
 
 | Chapter | Bank numbers |
 |---|---|
@@ -13,7 +13,7 @@ Where each question of `content/question-bank/` goes. A question goes to the ear
 | 5. Inteligencia | 340, own m01-c5-q1 to m01-c5-q5 |
 | 6. Despliegue | 5, 9, 39, 41, 52, 73, 76, 84, 92, 98, 100, 122, 133, 138, 140, 141, 149, 150, 165, 228, 229, 234, 245, 248, 252, 257, 264, 269, 289, 292, 295, 297, 304, 319, 323, 326, 341, 342, 344, 345, 346, 350, 359 |
 | 7. Ejecución | 4, 28, 34, 57, 60, 64, 66, 67, 68, 86, 89, 103, 109, 110, 127, 144, 147, 154, 156, 162, 163, 170, 196, 226, 312, 316, 379 |
-| 8. Observabilidad | 2, 7, 16, 22, 23, 25, 31, 35, 51, 54, 55, 61, 62, 79, 91, 102, 120, 132, 137, 172, 179, 195, 201, 206, 208, 235, 244, 250, 254, 255, 262, 273, 278, 284, 314, 332, 333, 367, 368 |
+| 8. Observabilidad | 2, 7, 16, 22, 23, 25, 31, 35, 51, 54, 55, 61, 62, 79, 91, 102, 120, 132, 137, 172, 179, 195, 201, 206, 208, 235, 244, 250, 254, 255, 262, 273, 278, 284, 314, 332, 333, 367, 368, own m01-c8-q1 |
 | 9. Repaso integrador (several chapters) | 95, 114, 161, 181, 293, 322, 373 |
 
 Retired or deduplicated from Module 01: `270` (retired Cloud Source Repositories, kept as historical note on `c01-version-control`), `353` (duplicate of `260`), `374` (duplicate of `318`), `223` (duplicate of `345`), `221` (duplicate of `278`), and `266` (duplicate of `373`).
@@ -63,11 +63,11 @@ Chapters 2 to 4 follow the plan written for them, plus 303, 199 and 188, which t
 
 261 is an OCR duplicate of 275 with typos ("Project IWhen"), so only 275 is placed. Both 271 (ordering key enabled) and 276 (high volume without ordering or exactly-once delivery) are placed to contrast the two exam variants. Advanced Cloud Run questions 153, 155, 157, 225 and 331 are reserved for module 08, and 305 waits for module 09, by the owner's choice.
 
-## Module 06, Integrate Applications with Gemini on Google Cloud (0 bank questions, 20 original practice questions)
+## Module 06, Integrate Applications with Gemini on Google Cloud (0 bank questions, 22 original practice questions)
 
 The exported question bank (`content/question-bank/preguntas.json`) contains 0 unplaced questions about Gemini, Vertex AI Generative AI, or Gemini Enterprise Agent Platform (`Q379`, which mentions Gemini Cloud Assist vs official Persistent Disk documentation, remains in `content/01-foundations/07-compute.json`).
 
-To keep submodule-end testing intact, Module 06 adds 20 original PCD-style questions authored directly inside `content/06-gemini/` (`m06-c1-q1` to `m06-c4-q4`: five in chapter 1, five in chapter 2, six in chapter 3, and four cumulative questions in chapter 4), each verified against live Google Cloud documentation and flagged as original practice questions in `docs/reports/06-gemini-quiz.md`. A conceptual bridge slide (`c01-assist-vs-api-vs-docs`) also teaches the boundary between Gemini Cloud Assist, Gemini API, and official documentation without duplicating `Q379`.
+To keep submodule-end testing intact, Module 06 adds 22 original PCD-style questions authored directly inside `content/06-gemini/` (`m06-c1-q1` to `m06-c4-q4`: seven in chapter 1, five in chapter 2, six in chapter 3, and four cumulative questions in chapter 4), each verified against live Google Cloud documentation and flagged as original practice questions in `docs/reports/06-gemini-quiz.md`. A conceptual bridge slide (`c01-assist-vs-api-vs-docs`) also teaches the boundary between Gemini Cloud Assist, Gemini API, and official documentation without duplicating `Q379`.
 
 ## Module 07, Deploy Kubernetes Applications on Google Cloud (39 bank questions and 14 own questions placed)
 
@@ -95,11 +95,11 @@ Owner decision of 2026-12-14: 211 is retired, because its answer B rests on a li
 
 The answers were checked against the live official pages on 2026-12-14 (`docs/specs/module-08-facts.md`, section 5) and agree with the bank. 225 names Anthos Service Mesh, now Cloud Service Mesh, and the explanation gives today's name. Owner rule of 2026-12-13 (apply the research's recommendation): 153 is retired because it tests the retired name Cloud Run for Anthos (now Knative serving on GKE Enterprise), and 155 is retired because its diagram is missing from the bank. HipLocal questions 47 and 168 stay for the cross-module deck.
 
-## Module 09, Develop and Secure APIs with Apigee X (10 bank questions and 21 own questions placed)
+## Module 09, Develop and Secure APIs with Apigee X (10 bank questions and 22 own questions placed)
 
 | Chapter | Bank numbers |
 |---|---|
-| 1. Explorar APIs en Google Cloud | 236, then own questions m09-c1-q1 to m09-c1-q3 (B, A, C, D) |
+| 1. Explorar APIs en Google Cloud | 236, then own questions m09-c1-q1 to m09-c1-q4 (B, A, C, D, A) |
 | 2. Tu primer proxy de Apigee | 281, 317, then m09-c2-q1 to m09-c2-q3 (D, D, B, A, C) |
 | 3. Publicar APIs | 307, m09-c3-q1, 375, m09-c3-q2 (A, B, A, D) |
 | 4. Proteger APIs | 336, 347, m09-c4-q1, m09-c4-q2 (C, D, B, A) |

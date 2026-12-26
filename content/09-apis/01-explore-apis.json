@@ -169,6 +169,50 @@
       ],
       "notas": "ESCENARIO: es el lector de tarjeta que instala y mantiene el mercado en un solo puesto. Pide que descarten primero lo que pide clúster o proxy propio. DICCIONARIO: la tabla de Google define API Gateway como un servicio totalmente administrado para empaquetar funciones sin servidor como APIs REST, ideal para pruebas de concepto y casos de entrada. Endpoints es un servicio administrado por el cliente. Documentación: https://cloud.google.com/apigee y https://docs.cloud.google.com/api-gateway/docs/about-api-gateway",
       "evidencia": "https://cloud.google.com/apigee"
+    },
+    {
+      "id": "m09-c1-q4",
+      "titular": "¿Por qué tu programa lista solo una parte de los archivos?",
+      "resumen": "Un programa lee bien la primera página de una lista, pero nunca llega al resto de los archivos.",
+      "claves": [
+        "only the first 1,000 objects",
+        "fields=items(name)",
+        "all objects"
+      ],
+      "pregunta": "Your service calls the Cloud Storage JSON API to list a bucket with 5,000 objects. To reduce the response size, you added the query parameter fields=items(name). The service now processes only the first 1,000 objects and reports no errors. You need to process all objects and keep responses small. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Request fields=items(name),nextPageToken and send the token as pageToken until none is returned."
+        },
+        {
+          "letra": "B",
+          "texto": "Set maxResults to 5000 so that the API returns every object name in a single response."
+        },
+        {
+          "letra": "C",
+          "texto": "Retry the same request with exponential backoff until the remaining objects are returned."
+        },
+        {
+          "letra": "D",
+          "texto": "Combine five copies of the same list request in one batch request to get five pages."
+        }
+      ],
+      "respuesta": [
+        "A"
+      ],
+      "explicacion": "El filtro fields quitó nextPageToken de la respuesta, así que el programa cree que no hay más páginas. Al pedir también ese campo y enviarlo como pageToken, recorre todas las páginas y la respuesta sigue siendo pequeña (A).",
+      "descartes": {
+        "B": "Cada página tiene un tope y el servicio puede devolver menos de lo pedido, así que un número mayor no asegura la lista completa.",
+        "C": "No hubo un error temporal. Repetir la misma petición sin token devuelve otra vez la primera página.",
+        "D": "Las cinco copias no llevan token, por lo que las cinco devuelven la misma primera página."
+      },
+      "referencias": [
+        "c01-pagination-code",
+        "c01-pagination-idea"
+      ],
+      "notas": "ESCENARIO: pide que lean qué campos se pidieron y qué falta ahí. DICCIONARIO: pregunta propia. Docs: https://docs.cloud.google.com/storage/docs/json_api/v1/objects/list",
+      "evidencia": "https://docs.cloud.google.com/storage/docs/json_api/v1/objects/list"
     }
   ]
 }

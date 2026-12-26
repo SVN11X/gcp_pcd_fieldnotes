@@ -3,7 +3,8 @@
   "bloques": [
     "01-platform-and-foundations/01-level0-genai-basics.json",
     "01-platform-and-foundations/02-agent-platform-and-vertex.json",
-    "01-platform-and-foundations/03-model-garden-and-tuning.json"
+    "01-platform-and-foundations/03-model-garden-and-tuning.json",
+    "01-platform-and-foundations/04-ai-coding-tools.json"
   ],
   "quiz": [
     {
@@ -120,6 +121,94 @@
       "referencias": ["c01-assist-vs-api-vs-docs", "c01-platform-vertex-bridge"],
       "notas": "ESCENARIO: alinea el examen PCD con la frontera oficial vigente entre Gemini Cloud Assist, Gemini Code Assist y Gemini API / SDK, recordando consultar la documentación oficial para límites exactos.",
       "evidencia": "https://docs.cloud.google.com/gemini/docs/codeassist/overview"
+    },
+    {
+      "id": "m06-c1-q6",
+      "titular": "¿Cómo logras que el asistente siga las reglas del equipo?",
+      "resumen": "El asistente ignora las reglas del equipo y cada persona las repite en cada pedido.",
+      "claves": [
+        "every developer",
+        "without repeating",
+        "team conventions"
+      ],
+      "pregunta": "Your team uses an AI coding assistant in agent mode. The generated code often ignores your team conventions for testing and naming. You want every developer to get consistent results without repeating the rules in each prompt. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Increase the model temperature so the assistant explores more coding styles for each request."
+        },
+        {
+          "letra": "B",
+          "texto": "Paste the complete source code of all company repositories into each new chat session."
+        },
+        {
+          "letra": "C",
+          "texto": "Fine-tune a new foundation model every time that the team changes a naming convention."
+        },
+        {
+          "letra": "D",
+          "texto": "Commit a context file with the project rules and test commands to the root of the repository."
+        }
+      ],
+      "respuesta": [
+        "D"
+      ],
+      "explicacion": "El problema es que falta contexto, no capacidad del modelo. Un archivo de contexto en el repositorio, como GEMINI.md, llega a todo el equipo y el asistente lo lee en cada pedido (D).",
+      "descartes": {
+        "A": "Más temperatura da respuestas más variadas, que es lo contrario de un resultado constante.",
+        "B": "Llena la ventana de contexto con código ajeno a la tarea y obliga a repetir el trabajo en cada sesión.",
+        "C": "Entrenar por cada cambio de regla es lento y caro para algo que se resuelve con un archivo de texto."
+      },
+      "referencias": [
+        "c01-context-file",
+        "c01-context-engineering"
+      ],
+      "notas": "ESCENARIO: pide que separen un problema de información de uno de modelo. DICCIONARIO: pregunta propia. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer",
+      "evidencia": "https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
+    },
+    {
+      "id": "m06-c1-q7",
+      "titular": "¿Cómo conectas el asistente a tus tickets sin abrir riesgos?",
+      "resumen": "El asistente del editor debe leer tickets internos con un estándar y con el menor permiso.",
+      "claves": [
+        "open standard",
+        "only read",
+        "least privilege"
+      ],
+      "pregunta": "Developers want the AI assistant in their IDE to look up internal issue tickets while they write code. The assistant should only read tickets. You want to use an open standard and follow the principle of least privilege. What should you do?",
+      "alternativas": [
+        {
+          "letra": "A",
+          "texto": "Export all of the tickets to a public Cloud Storage bucket and give its URL to the assistant."
+        },
+        {
+          "letra": "B",
+          "texto": "Install any community MCP server that you find and auto-approve every action that it requests."
+        },
+        {
+          "letra": "C",
+          "texto": "Configure a trusted MCP server for the ticket system and give it a token with read-only access."
+        },
+        {
+          "letra": "D",
+          "texto": "Give the assistant an administrator password for the ticket system inside the context file."
+        }
+      ],
+      "respuesta": [
+        "C"
+      ],
+      "explicacion": "MCP es el estándar abierto para conectar herramientas a un asistente. Un servidor de confianza con una credencial de solo lectura permite consultar tickets y nada más, que es el mínimo privilegio pedido (C).",
+      "descartes": {
+        "A": "Un bucket público deja los tickets internos a la vista de cualquiera y no usa un estándar de herramientas.",
+        "B": "Un servidor MCP desconocido puede ejecutar código con tus permisos, y aprobar todo quita la última revisión.",
+        "D": "Una clave de administrador da mucho más que lectura, y en un archivo de contexto queda expuesta en el repositorio."
+      },
+      "referencias": [
+        "c01-mcp-ide",
+        "c01-mcp-safety"
+      ],
+      "notas": "ESCENARIO: pide buscar las dos condiciones: estándar abierto y solo lectura. DICCIONARIO: pregunta propia. Docs: https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer",
+      "evidencia": "https://docs.cloud.google.com/gemini/docs/codeassist/use-agentic-chat-pair-programmer"
     }
   ]
 }

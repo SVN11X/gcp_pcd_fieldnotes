@@ -84,6 +84,14 @@
     {
       "termino": "AWS",
       "definicion": "Amazon Web Services, la nube de Amazon."
+    },
+    {
+      "termino": "Security Command Center",
+      "definicion": "Panel de Google Cloud que reúne vulnerabilidades, amenazas y malas configuraciones."
+    },
+    {
+      "termino": "hallazgo",
+      "definicion": "Registro de un problema de seguridad detectado. En inglés, finding."
     }
   ],
   "bloques": [
@@ -1910,6 +1918,46 @@
           "notas": "ESCENARIO: en un banco, quien guarda la llave de la bóveda no es quien decide qué dinero entra. Eso es separación de funciones. Primer clic: Cloud KMS crea y custodia llaves. Segundo: las llaves del cliente, abreviadas CMEK, cifran tus datos en otros servicios. Tercero: el proyecto de KMS es distinto del proyecto de las aplicaciones y no tiene Owner. DICCIONARIO: otorga el rol cloudkms.admin a un equipo de seguridad y cloudkms.cryptoKeyEncrypterDecrypter a las cuentas que cifran. Secret Manager puede cifrar con KMS. Documentación: https://cloud.google.com/kms/docs/separation-of-duties"
         },
         {
+          "tipo": "concepto_visual",
+          "id": "c04-scc-idea",
+          "subtema": "Security Command Center",
+          "pasada": 1,
+          "titular": "[[Security Command Center]] junta en un panel los problemas de seguridad de tu nube",
+          "visual": {
+            "flujo": {
+              "ejemplo": "Alguien dejó público un bucket con facturas",
+              "nodos": [
+                {
+                  "texto": "Detecta",
+                  "icono": "search",
+                  "nota": "Revisa recursos y encuentra el bucket abierto.",
+                  "color": "blue"
+                },
+                {
+                  "texto": "Registra",
+                  "icono": "report",
+                  "nota": "Crea un hallazgo con su gravedad.",
+                  "color": "yellow"
+                },
+                {
+                  "texto": "Corriges",
+                  "icono": "construction",
+                  "nota": "Quitas el acceso público del bucket.",
+                  "color": "green"
+                },
+                {
+                  "texto": "Compruebas",
+                  "icono": "verified",
+                  "nota": "El hallazgo deja de estar activo.",
+                  "color": "red"
+                }
+              ]
+            }
+          },
+          "hallazgo": "el panel avisa y prioriza, pero el arreglo lo decides tú.",
+          "notas": "ESCENARIO: piensa en la central de alarmas de un edificio. No cierra las ventanas por ti, pero te dice cuál quedó abierta y cuál urge más. El ejemplo sigue un bucket público de principio a fin. DICCIONARIO: finding es el registro de un problema. Los hallazgos se pueden exportar a BigQuery y Pub/Sub. Tiene niveles Standard y Premium. El nivel Enterprise está obsoleto y se apaga el 21 de mayo de 2027. Docs: https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview"
+        },
+        {
           "tipo": "tarjetas",
           "id": "c04-web-security-scanner",
           "subtema": "Análisis de seguridad",
@@ -1943,6 +1991,64 @@
             }
           ],
           "notas": "ESCENARIO: heredaste una aplicación web y no sabes si es vulnerable. Web Security Scanner la recorre como un visitante curioso y te dice qué puertas están mal cerradas. Primer clic: revisa aplicaciones ya desplegadas. Segundo: detecta XSS, contenido mixto y bibliotecas con vulnerabilidades conocidas. Tercero: rastrea los enlaces. DICCIONARIO: XSS es cross-site scripting. No lo confundas con Cloud Armor, que filtra tráfico, ni con Error Reporting o Debugger, que sirven para fallos en ejecución. Para el examen, relaciona XSS con este servicio. Documentación: https://cloud.google.com/security-command-center/docs/concepts-web-security-scanner-overview"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c04-three-scanners",
+          "subtema": "Quién revisa qué",
+          "pasada": 2,
+          "titular": "Para elegir la herramienta, mira [[qué]] necesitas revisar",
+          "idea_clave": {
+            "etiqueta": "Concepto clave",
+            "texto": "Imagen, sitio web o nube completa: el objeto revisado decide la respuesta."
+          },
+          "tarjetas": [
+            {
+              "etiqueta": "Imagen",
+              "titulo": "Artifact Analysis",
+              "detalle": "Busca paquetes vulnerables dentro de tus contenedores.",
+              "color_hex": "#4285F4",
+              "icono": "deployed_code"
+            },
+            {
+              "etiqueta": "App web",
+              "titulo": "Web Security Scanner",
+              "detalle": "Recorre tu sitio publicado y busca fallos como XSS.",
+              "color_hex": "#EA4335",
+              "icono": "web"
+            },
+            {
+              "etiqueta": "Toda la nube",
+              "titulo": "Security Command Center",
+              "detalle": "Reúne hallazgos de proyectos y recursos en un panel.",
+              "color_hex": "#34A853",
+              "icono": "shield"
+            }
+          ],
+          "notas": "ESCENARIO: tres inspectores del mismo edificio. Uno revisa las cajas antes de entrar, otro prueba las puertas desde la calle y el tercero junta todos los informes. DICCIONARIO: Artifact Analysis escanea imágenes de Artifact Registry. Para resolver una vulnerabilidad de imagen se actualiza el paquete o la imagen base, se reconstruye y se vuelve a desplegar. Docs: https://docs.cloud.google.com/artifact-analysis/docs/artifact-analysis y https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c04-pred-scc",
+          "subtema": "Comprueba tu intuición",
+          "pasada": 2,
+          "titular": "Quieres ver en un lugar los buckets públicos de todos los proyectos, ¿qué usas?",
+          "opciones": [
+            {
+              "texto": "Artifact Analysis sobre cada imagen guardada",
+              "motivo": "Revisa contenedores, no la configuración de los buckets."
+            },
+            {
+              "texto": "Web Security Scanner sobre la página principal",
+              "motivo": "Prueba un sitio web, no los permisos de tus recursos."
+            },
+            {
+              "texto": "Security Command Center en la organización",
+              "correcta": true
+            }
+          ],
+          "explicacion": "Security Command Center reúne las malas configuraciones de todos los proyectos como hallazgos.",
+          "notas": "ESCENARIO: pide que digan primero qué se revisa: una imagen, un sitio o la nube completa. Aquí son recursos de muchos proyectos. DICCIONARIO: la activación a nivel de organización cubre todos sus proyectos. Docs: https://docs.cloud.google.com/security-command-center/docs/security-command-center-overview"
         },
         {
           "tipo": "repaso",

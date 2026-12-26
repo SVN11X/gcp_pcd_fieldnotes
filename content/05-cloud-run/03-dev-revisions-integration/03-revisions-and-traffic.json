@@ -165,6 +165,112 @@
       "notas": "ESCENARIO: tres detalles que aparecen en preguntas difíciles. El ajuste de porcentajes no es instantáneo para llamadas ya abiertas: terminan limpias. Y la afinidad de sesión (--session-affinity) ayuda a apps con caché local o WebSockets sin garantizarlo al 100 % si una instancia escala. DICCIONARIO: https://cloud.google.com/run/docs/configuring/session-affinity"
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c03-affinity-idea",
+      "subtema": "Afinidad de sesión",
+      "pasada": 1,
+      "titular": "La [[afinidad de sesión]] intenta llevar al cliente a la misma instancia",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Sin afinidad",
+              "color": "yellow",
+              "icono": "swap_horiz",
+              "nodos": [
+                {
+                  "icono": "person",
+                  "texto": "Ana hace dos visitas"
+                },
+                {
+                  "icono": "call_split",
+                  "texto": "Van a instancias distintas"
+                }
+              ],
+              "ejemplo": "La segunda no tiene su dato en memoria"
+            },
+            {
+              "etiqueta": "Con afinidad",
+              "color": "green",
+              "icono": "link",
+              "nodos": [
+                {
+                  "icono": "person",
+                  "texto": "Ana hace dos visitas"
+                },
+                {
+                  "icono": "deployed_code",
+                  "texto": "Vuelve a la misma"
+                }
+              ],
+              "ejemplo": "Encuentra su dato y responde antes"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si la instancia se apaga o se llena, Ana cambia: guarda lo importante en Redis o una base.",
+      "notas": "ESCENARIO: es volver al mismo mesero, que ya sabe lo que pides. Si terminó su turno te atiende otro, así que el pedido importante queda anotado en la cocina, no en su memoria. DICCIONARIO: se activa con gcloud run services update SERVICIO --session-affinity. Cloud Run usa una cookie que dura 30 días. Es best effort, sin garantía, y una instancia atiende también a otros clientes. Docs: https://docs.cloud.google.com/run/docs/configuring/session-affinity"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-affinity-limits",
+      "subtema": "Afinidad en el examen",
+      "pasada": 2,
+      "titular": "La afinidad [[acelera]], pero no guarda datos ni respeta siempre los porcentajes",
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Úsala como atajo para la caché, nunca como único lugar de un dato."
+      },
+      "tarjetas": [
+        {
+          "etiqueta": "Sesiones",
+          "titulo": "No es almacén",
+          "detalle": "La memoria se pierde cuando la instancia se apaga.",
+          "color_hex": "#EA4335",
+          "icono": "memory"
+        },
+        {
+          "etiqueta": "Reparto",
+          "titulo": "Gana la afinidad",
+          "detalle": "Un cliente con cookie sigue en su revisión aunque haya 90 y 10 %.",
+          "color_hex": "#FBBC04",
+          "icono": "alt_route"
+        },
+        {
+          "etiqueta": "Balanceador",
+          "titulo": "Es otra función",
+          "detalle": "Tiene su propia afinidad y no sirve delante de Cloud Run.",
+          "color_hex": "#4285F4",
+          "icono": "hub"
+        }
+      ],
+      "notas": "ESCENARIO: tres trampas de examen. Clic 1: carrito perdido, la respuesta es Memorystore o una base, no afinidad. Clic 2: con cookie, el cliente se queda en su revisión y los porcentajes reales se desvían. Clic 3: la afinidad de Cloud Load Balancing sirve para grupos de VM o de GKE, y no se admite en un NEG sin servidor, que es la pieza que conecta el balanceador con Cloud Run. DICCIONARIO: Docs: https://docs.cloud.google.com/run/docs/configuring/session-affinity y https://docs.cloud.google.com/load-balancing/docs/backend-service"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-pred-affinity",
+      "subtema": "Comprueba tu intuición",
+      "pasada": 2,
+      "titular": "El carrito se pierde cuando Cloud Run apaga instancias, ¿qué lo arregla?",
+      "opciones": [
+        {
+          "texto": "Guardar el carrito en Memorystore",
+          "correcta": true
+        },
+        {
+          "texto": "Activar solo la afinidad de sesión",
+          "motivo": "La instancia puede apagarse y llevarse el carrito."
+        },
+        {
+          "texto": "Dar más CPU a cada instancia",
+          "motivo": "Más CPU no conserva la memoria al apagarse."
+        }
+      ],
+      "explicacion": "Un almacén fuera de la instancia conserva el carrito aunque esta desaparezca.",
+      "notas": "ESCENARIO: el pedido va anotado en la cocina. DICCIONARIO: la documentación advierte que no se debe asumir que el cliente vuelve a la misma instancia, ni con afinidad. Docs: https://docs.cloud.google.com/run/docs/configuring/session-affinity"
+    },
+    {
       "tipo": "caza_error",
       "id": "c03-bug-deploy-immediate",
       "titular": "Este guion expone a todos los usuarios a código sin probar antes de dividir",

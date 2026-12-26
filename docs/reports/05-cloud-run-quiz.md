@@ -23,16 +23,16 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 | 343 | Identidad y autenticación | 133-134-135-136 | D | D | 90, 114 |  |
 | m05-c2-q1 | Identidad y autenticación | 137-138-139 | B | B | 97, 113 |  |
 | m05-c2-q2 | Identidad y autenticación | 140-141-142 | B | B | 122, 121 |  |
-| 306 | Desarrollo, revisiones e integración | 192-193-194 | C | C | 166, 169 |  |
-| 320 | Desarrollo, revisiones e integración | 195-196-197 | C | C | 166, 168 |  |
-| 217 | Desarrollo, revisiones e integración | 198-199-200 | A | A | 157, 183 |  |
-| 197 | Desarrollo, revisiones e integración | 201-202 | D | D | 183 |  |
-| 88 | Desarrollo, revisiones e integración | 203-204-205 | D | D | 183 |  |
-| 275 | Desarrollo, revisiones e integración | 206-207-208-209 | B | B | 183 |  |
-| 94 | Desarrollo, revisiones e integración | 210-211-212 | A | A | 179 |  |
-| 135 | Desarrollo, revisiones e integración | 213-214-215 | C | C | 179 |  |
-| 271 | Desarrollo, revisiones e integración | 216-217-218 | C | C | 182 |  |
-| 276 | Desarrollo, revisiones e integración | 219-220-221 | D | D | 182 |  |
-| m05-c4-q1 | Repaso integrador RutaExpress | 231-232-233 | A | A | 224, 187 |  |
-| m05-c4-q2 | Repaso integrador RutaExpress | 234-235-236 | A | A | 174, 166 |  |
-| m05-c4-q3 | Repaso integrador RutaExpress | 237-238-239 | B | B | 25, 146 |  |
+| 306 | Desarrollo, revisiones e integración | 196-197-198 | C | C | 166, 173 |  |
+| 320 | Desarrollo, revisiones e integración | 199-200-201 | C | C | 166, 172 |  |
+| 217 | Desarrollo, revisiones e integración | 202-203-204 | A | A | 157, 187 |  |
+| 197 | Desarrollo, revisiones e integración | 205-206 | D | D | 187 |  |
+| 88 | Desarrollo, revisiones e integración | 207-208-209 | D | D | 187 |  |
+| 275 | Desarrollo, revisiones e integración | 210-211-212-213 | B | B | 187 |  |
+| 94 | Desarrollo, revisiones e integración | 214-215-216 | A | A | 183 |  |
+| 135 | Desarrollo, revisiones e integración | 217-218-219 | C | C | 183 |  |
+| 271 | Desarrollo, revisiones e integración | 220-221-222 | C | C | 186 |  |
+| 276 | Desarrollo, revisiones e integración | 223-224-225 | D | D | 186 |  |
+| m05-c4-q1 | Repaso integrador RutaExpress | 235-236-237 | A | A | 228, 191 |  |
+| m05-c4-q2 | Repaso integrador RutaExpress | 238-239-240 | A | A | 178, 166 |  |
+| m05-c4-q3 | Repaso integrador RutaExpress | 241-242-243 | B | B | 25, 146 |  |
