@@ -9,10 +9,6 @@
       "definicion": "Cola administrada que entrega trabajo a un servicio a ritmo controlado."
     },
     {
-      "termino": "POST",
-      "definicion": "Petición HTTP que envía datos a un servicio."
-    },
-    {
       "termino": "SMS",
       "definicion": "Mensaje de texto que llega al teléfono."
     },
@@ -353,6 +349,77 @@
         }
       ],
       "notas": "ESCENARIO: es una entrada con pulsera de invitado. Pedidos dice con qué cuenta de servicio entra la tarea, la cola pone la pulsera y Cloud Run revisa que esa cuenta tenga permiso. Cada clic enciende un paso. DICCIONARIO: el servicio destino necesita el rol roles/run.invoker para la cuenta de servicio de la tarea. Con gcloud se usa la opción oidc-service-account-email al crear la tarea. Documentación: https://cloud.google.com/tasks/docs/creating-http-target-tasks"
+    },
+    {
+      "tipo": "codigo_paso",
+      "id": "c03-tasks-create",
+      "subtema": "Crear una tarea",
+      "titular": "Tu código crea cada [[tarea]] diciendo a quién llamar y con qué",
+      "archivo": "pedidos.py",
+      "lineas": [
+        "from google.cloud import tasks_v2",
+        "",
+        "client = tasks_v2.CloudTasksClient()",
+        "cola = client.queue_path(proyecto, \"us-central1\", \"avisos-sms\")",
+        "tarea = tasks_v2.Task(",
+        "    http_request=tasks_v2.HttpRequest(",
+        "        http_method=tasks_v2.HttpMethod.POST,",
+        "        url=url_avisos,",
+        "        body=b\"pedido 14\",",
+        "        oidc_token=tasks_v2.OidcToken(",
+        "            service_account_email=cuenta)))",
+        "client.create_task(parent=cola, task=tarea)"
+      ],
+      "focos": [
+        {
+          "desde": 1,
+          "hasta": 4,
+          "titulo": "En qué cola",
+          "detalle": "El cliente arma el nombre completo de la cola."
+        },
+        {
+          "desde": 5,
+          "hasta": 9,
+          "titulo": "Qué entregar",
+          "detalle": "Un POST a la dirección de Avisos, con el pedido en el cuerpo."
+        },
+        {
+          "desde": 10,
+          "hasta": 11,
+          "titulo": "Quién firma",
+          "detalle": "La cola añade un token de esta cuenta."
+        },
+        {
+          "desde": 12,
+          "hasta": 12,
+          "titulo": "Encolar",
+          "detalle": "Pedidos sigue sin esperar a que salga el SMS."
+        }
+      ],
+      "notas": "ESCENARIO: es dejar una nota en la bandeja de salida con la dirección y el contenido. El mensajero, la cola, la lleva al ritmo permitido. Las variables proyecto, url_avisos y cuenta son de tu aplicación. La cola ya debe existir. DICCIONARIO: el método de la API es create_task. b delante del texto lo convierte en bytes, que es lo que pide body. Documentación: https://docs.cloud.google.com/tasks/docs/creating-http-target-tasks"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-who-calls",
+      "subtema": "Predice",
+      "titular": "Pedidos ya creó la tarea. ¿Quién llama ahora a Avisos?",
+      "consigna": "Responde en voz alta antes del clic.",
+      "opciones": [
+        {
+          "texto": "La cola de Cloud Tasks",
+          "correcta": true
+        },
+        {
+          "texto": "Pedidos, cuando termine",
+          "motivo": "Pedidos ya siguió con su trabajo."
+        },
+        {
+          "texto": "Avisos revisa la cola solo",
+          "motivo": "La cola envía, Avisos solo recibe."
+        }
+      ],
+      "explicacion": "La cola entrega la tarea como una petición HTTP al destino, al ritmo que configuraste. Ni Pedidos ni Avisos la mueven.",
+      "notas": "ESCENARIO: entregas la carta en el correo y el cartero la lleva. Tú no vuelves a intervenir. Documentación: https://docs.cloud.google.com/tasks/docs/creating-http-target-tasks"
     },
     {
       "tipo": "codigo_paso",

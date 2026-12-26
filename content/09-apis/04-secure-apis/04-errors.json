@@ -65,6 +65,54 @@
       "notas": "ESCENARIO: es el mostrador de la recepción cuando alguien grita desde la bodega. La recepción deja el trámite normal y saca una hoja impresa con una disculpa en vez de dejar que el dueño del puesto conteste a gritos. Clic 1: el flujo normal con sus sellos. Clic 2: algo falla, ya sea una política o una respuesta del backend 4xx o 5xx, y el proxy entra en estado de error. Clic 3: se evalúan las FaultRules y solo una se ejecuta. No hay vuelta atrás al flujo normal. DICCIONARIO: cita oficial, it cannot return processing back to the normal flow pipeline y only one FaultRule is executed when an API proxy goes into an error state. Por defecto, los códigos de respuesta del backend 4xx a 5xx son fallos, y success.codes lo cambia. Las condiciones leen fault.name, por ejemplo fault.name = QuotaViolation. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling"
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c04-raise-vs-rule",
+      "subtema": "Provocar o atender",
+      "pasada": 2,
+      "titular": "[[RaiseFault]] provoca un error y una [[FaultRule]] decide qué responder",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "RaiseFault",
+              "icono": "error",
+              "color": "red",
+              "ejemplo": "RF-404NotFound",
+              "nodos": [
+                {
+                  "icono": "extension",
+                  "texto": "Es una política"
+                },
+                {
+                  "icono": "bolt",
+                  "texto": "Corta el flujo"
+                }
+              ]
+            },
+            {
+              "etiqueta": "FaultRule",
+              "icono": "rule",
+              "color": "blue",
+              "ejemplo": "regla 404",
+              "nodos": [
+                {
+                  "icono": "help",
+                  "texto": "Es una regla con condición"
+                },
+                {
+                  "icono": "play_circle",
+                  "texto": "Elige qué política corre"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "trabajan juntas: una FaultRule puede correr una política RaiseFault para armar la respuesta.",
+      "notas": "ESCENARIO: RaiseFault es el empleado que levanta la mano y dice que algo salió mal. La FaultRule es el protocolo que dice qué hacer cuando ya hay un problema. En el laboratorio se usan juntas: la regla mira el código 404 del backend y ejecuta RF-404NotFound. DICCIONARIO: RaiseFault genera un mensaje personalizado ante una condición de error y, al ejecutarse, termina el flujo actual y pasa al estado de error. En ese estado el proxy revisa las FaultRules. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling"
+    },
+    {
       "tipo": "prediccion",
       "id": "c04-pred-html",
       "subtema": "Predice",

@@ -36,6 +36,18 @@
     {
       "termino": "gRPC",
       "definicion": "Protocolo binario rápido sobre HTTP/2 para llamadas entre microservicios."
+    },
+    {
+      "termino": "proxy",
+      "definicion": "Intermediario que recibe las peticiones antes de tu app."
+    },
+    {
+      "termino": "Cloud SQL",
+      "definicion": "Base de datos relacional administrada: MySQL, PostgreSQL o SQL Server."
+    },
+    {
+      "termino": "API",
+      "definicion": "Puerta por donde un programa pide algo a otro, con reglas fijas."
     }
   ],
   "laminas": [
@@ -75,16 +87,21 @@
       "tipo": "tarjetas",
       "id": "c01-level0-containers-2",
       "subtema": "Nivel 0: Contenedores",
-      "titular": "Sin servidores significa que Google gestiona las máquinas por ti",
+      "titular": "[[Cloud Run]] corre tus contenedores y Google administra las máquinas",
       "tarjetas": [
         {
+          "titulo": "Qué es Cloud Run",
+          "detalle": "Un producto de Google Cloud: le das una imagen y él la ejecuta.",
+          "icono": "rocket_launch"
+        },
+        {
           "titulo": "Sin servidores",
-          "detalle": "Google gestiona las máquinas.",
+          "detalle": "Sí hay máquinas, pero Google las administra.",
           "icono": "cloud"
         },
         {
           "titulo": "Cero administración",
-          "detalle": "Sin servidores significa sin parches ni VMs que cuidar.",
+          "detalle": "No instalas parches ni cuidas máquinas virtuales (VMs).",
           "icono": "build"
         }
       ],
@@ -195,7 +212,7 @@
       "pasos": [
         {
           "titulo": "Candado automático",
-          "detalle": "Google gestiona el certificado TLS sin configurarlo."
+          "detalle": "El proxy, un intermediario, abre HTTPS por ti."
         },
         {
           "titulo": "Sin trabajo duplicado",
@@ -455,7 +472,7 @@
         {
           "titulo": "Ecosistema Google Cloud",
           "icono": "hub",
-          "detalle": "Conecta directo con Pub/Sub, Cloud SQL, Firestore y red privada."
+          "detalle": "Mensajes (Pub/Sub), bases (Cloud SQL, Firestore) y red privada."
         }
       ],
       "nota": "Si tu app corre en un contenedor Linux de 64 bits, corre en Cloud Run.",
@@ -574,7 +591,7 @@
         },
         {
           "titulo": "Índice propio",
-          "detalle": "N tareas toman partes del lote leyendo su índice."
+          "detalle": "Lee CLOUD_RUN_TASK_INDEX y toma su parte."
         },
         {
           "titulo": "Éxito y reintentos",
@@ -582,7 +599,7 @@
         }
       ],
       "hallazgo": "Reparte un lote grande entre tareas paralelas, cada una con su propio índice.",
-      "notas": "ESCENARIO: si RutaExpress tiene que generar facturas PDF de 10 000 entregas, un solo contenedor tardaría horas. Un Array Job abre 50 contenedores idénticos en paralelo, cada uno toma 200 facturas leyendo la variable CLOUD_RUN_TASK_INDEX y termina en minutos. DICCIONARIO: si una tarea falla (código distinto de 0), Cloud Run la reintenta según max-retries hasta el timeout configurado. Todas deben salir con código 0 para marcar la ejecución como exitosa. Fuente: https://cloud.google.com/run/docs/create-jobs"
+      "notas": "ESCENARIO: si RutaExpress tiene que generar facturas PDF de 10 000 entregas, un solo contenedor tardaría horas. Un Array Job abre 50 contenedores idénticos en paralelo, cada uno toma 200 facturas leyendo la variable CLOUD_RUN_TASK_INDEX y termina en minutos. DICCIONARIO: si una tarea falla (código distinto de 0), Cloud Run la reintenta según max-retries hasta el timeout configurado. Todas deben salir con código 0 para marcar la ejecución como exitosa. Fuente: https://cloud.google.com/run/docs/create-jobs CLOUD_RUN_TASK_INDEX es una variable que Cloud Run pone en cada tarea: empieza en 0 y sube de a 1. https://docs.cloud.google.com/run/docs/container-contract"
     },
     {
       "tipo": "mito_realidad",

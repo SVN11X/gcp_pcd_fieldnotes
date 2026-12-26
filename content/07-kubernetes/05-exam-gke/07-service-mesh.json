@@ -127,6 +127,49 @@
       "notas": "ESCENARIO: LigaBarrio ya tiene frontend, marcador y auth, y cada uno necesitaría cifrar, reintentar y medir por su cuenta. Es como si cada jugador tuviera que aprender todos los idiomas de la liga. La idea fue darle a cada uno un intérprete personal. Muestra el retrato y el problema, y cada clic abre una fecha. DICCIONARIO: Istio fue fundado por Google, IBM y Lyft en 2016. Su primera versión pública, la 0.1, salió el 24 de mayo de 2017 y se apoya en Envoy, el proxy que Lyft había usado en producción más de un año (https://istio.io/latest/news/releases/0.x/announcing-0.1/). La 1.0, lista para producción, llegó el 31 de julio de 2018 (https://istio.io/latest/news/releases/1.0.x/announcing-1.0/). Istio se graduó en la CNCF el 12 de julio de 2023 (https://istio.io/latest/blog/2023/istio-graduates-within-cncf/). Dentro de Google existe una idea parecida: BeyondProd describe una malla como un tejido compartido que conecta todos los microservicios (https://docs.cloud.google.com/docs/security/beyondprod). Matt Klein, creador de Envoy, dijo que Traffic Director hace más fácil llevar la malla y Envoy a producción (https://cloud.google.com/blog/products/networking/traffic-director-global-traffic-management-for-open-service-mesh)."
     },
     {
+      "tipo": "tarjetas",
+      "id": "c05-mesh-idea",
+      "subtema": "Qué es una malla",
+      "titular": "Una [[malla de servicios]] pone un proxy junto a cada app",
+      "tarjetas": [
+        {
+          "etiqueta": "La idea",
+          "titulo": "Malla de servicios",
+          "detalle": "Capa que cifra, reintenta y mide llamadas.",
+          "icono": "hub",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "El intermediario",
+          "titulo": "Envoy",
+          "detalle": "Un proxy: envía y recibe por tu app.",
+          "icono": "sync",
+          "color": "green"
+        },
+        {
+          "etiqueta": "El que manda",
+          "titulo": "Istio",
+          "detalle": "Software libre que da reglas a los proxies.",
+          "icono": "rule",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "En Google Cloud",
+          "titulo": "Cloud Service Mesh",
+          "detalle": "La malla de Google, con APIs de Istio.",
+          "icono": "cloud",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Tu app llama como siempre y el proxy hace el trabajo de red."
+      },
+      "notas": "ESCENARIO: es poner un intérprete al lado de cada jugador. El jugador habla normal y el intérprete se encarga de que el mensaje llegue cifrado, de repetirlo si se pierde y de anotar cuánto tardó. Cuando el proxy va como un segundo contenedor en el mismo Pod se llama sidecar. Sin malla, cada equipo escribe todo eso dentro de su app. DICCIONARIO: una malla de servicios es una arquitectura que permite comunicación gestionada, observable y segura entre servicios. En GKE, Cloud Service Mesh usa las APIs abiertas de Istio y su plano de datos puede ser Envoy o aplicaciones gRPC sin proxy. Docs: https://docs.cloud.google.com/service-mesh/docs/overview",
+      "pasada": 1,
+      "mas_alla": true
+    },
+    {
       "tipo": "prediccion",
       "id": "c05-pred-code-changes",
       "subtema": "Cambiar la app",
@@ -488,7 +531,7 @@
                 },
                 {
                   "icono": "gavel",
-                  "texto": "Si niega: RBAC: access denied"
+                  "texto": "Niega con RBAC, de Istio"
                 }
               ],
               "ejemplo": "La tarjeta de reglas del intérprete"
@@ -497,7 +540,7 @@
         }
       },
       "hallazgo": "si fallan unas rutas y otras pasan, mira la AuthorizationPolicy.",
-      "notas": "ESCENARIO: el cartero del estadio y el intérprete. La NetworkPolicy es el guardia de la puerta que mira quién llama y por qué línea, pero no lee la carta. La AuthorizationPolicy es la tarjeta de reglas del intérprete: solo el tesorero puede pedir /pagos. Un clic por panel. Repasa la NetworkPolicy en {lamina:c05-netpol}. Q177: si fallan algunas URLs y otras pasan, el culpable es quien lee rutas. DICCIONARIO: la AuthorizationPolicy aplica el control de acceso en el proxy Envoy del lado del servidor, con acciones ALLOW, DENY y CUSTOM, y se evalúan en el orden CUSTOM, DENY y ALLOW. Sin políticas, Istio permite todas las peticiones. Una denegación muestra RBAC: access denied (https://istio.io/latest/docs/concepts/security/ y https://istio.io/latest/docs/tasks/security/authorization/authz-http/). Las NetworkPolicy controlan el tráfico por IP y puerto, capas 3 y 4, y TLS está fuera de su API (https://kubernetes.io/docs/concepts/services-networking/network-policies/)."
+      "notas": "ESCENARIO: el cartero del estadio y el intérprete. La NetworkPolicy es el guardia de la puerta que mira quién llama y por qué línea, pero no lee la carta. La AuthorizationPolicy es la tarjeta de reglas del intérprete: solo el tesorero puede pedir /pagos. Un clic por panel. Repasa la NetworkPolicy en {lamina:c05-netpol}. Q177: si fallan algunas URLs y otras pasan, el culpable es quien lee rutas. DICCIONARIO: la AuthorizationPolicy aplica el control de acceso en el proxy Envoy del lado del servidor, con acciones ALLOW, DENY y CUSTOM, y se evalúan en el orden CUSTOM, DENY y ALLOW. Sin políticas, Istio permite todas las peticiones. Una denegación muestra RBAC: access denied (https://istio.io/latest/docs/concepts/security/ y https://istio.io/latest/docs/tasks/security/authorization/authz-http/). Las NetworkPolicy controlan el tráfico por IP y puerto, capas 3 y 4, y TLS está fuera de su API (https://kubernetes.io/docs/concepts/services-networking/network-policies/). Aviso: el mensaje RBAC: access denied viene de la política de Istio en el proxy, no del RBAC de Kubernetes que da permisos a personas."
     },
     {
       "tipo": "codigo_paso",
@@ -580,6 +623,42 @@
         "texto": "la malla reparte por porcentaje sin cambiar el número de Pods."
       },
       "notas": "ESCENARIO: la agencia reparte sobres. El VirtualService es la lista de a quién va cada petición y con qué porcentaje. La DestinationRule define los grupos de destino, o subsets, por etiqueta, como version v2. Es el canary de {lamina:c05-canary-labels} con porcentaje exacto. Repasa canary y blue-green en {lamina:01-foundations:c06-blue-green-vs-canary} y {lamina:01-foundations:c06-traffic-splitting}. Q239: un canary con etiquetas de versión más una regla de enrutamiento que manda un pequeño porcentaje a la versión nueva es lo que pide la prueba A/B con un subconjunto de usuarios. DICCIONARIO: VirtualService envía tráfico a versiones de un servicio, que son subsets, y puede repartir por porcentaje o por cabecera. Una DestinationRule define cada subset por etiquetas (https://istio.io/latest/docs/concepts/traffic-management/). Istio apoya Gateway API y quiere hacerla la API por defecto en el futuro (https://istio.io/latest/docs/tasks/traffic-management/traffic-shifting/)."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c05-service-names",
+      "subtema": "Nombres que se parecen",
+      "titular": "Service, VirtualService y ServiceEntry suenan igual y hacen [[otra cosa]]",
+      "tarjetas": [
+        {
+          "etiqueta": "Kubernetes",
+          "titulo": "Service",
+          "detalle": "Nombre fijo para un grupo de Pods.",
+          "icono": "link",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Istio",
+          "titulo": "VirtualService",
+          "detalle": "Reglas sobre ese nombre: a qué versión va cada petición.",
+          "icono": "alt_route",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Istio",
+          "titulo": "ServiceEntry",
+          "detalle": "Anota en la malla un servicio de fuera, como una API externa.",
+          "icono": "public",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "VirtualService no reemplaza al Service: reparte lo que se le pide a ese nombre."
+      },
+      "notas": "ESCENARIO: el Service es el número de teléfono del club. El VirtualService es la regla de la centralita: de cada cuatro llamadas a ese número, una va a la oficina nueva. El ServiceEntry es apuntar en la agenda el número de alguien que no es de la liga. DICCIONARIO: un virtual service configura cómo se enrutan las peticiones a un servicio dentro de la malla de Istio, sobre la conectividad que ya da la plataforma. Un service entry agrega una entrada al registro interno de servicios de Istio, usado para servicios externos. Docs: https://istio.io/latest/docs/concepts/traffic-management/",
+      "pasada": 2,
+      "mas_alla": true
     },
     {
       "tipo": "codigo_paso",
@@ -749,7 +828,7 @@
       "subtema": "Lo que no arregla",
       "mas_alla": true,
       "pasada": 2,
-      "titular": "Caché, más túneles y menos [[MTU]] no resuelven un ancho de banda variable",
+      "titular": "Con una VPN inestable, caché, túneles y menos [[MTU]] no ayudan",
       "tarjetas": [
         {
           "etiqueta": "Evitar",

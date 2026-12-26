@@ -11,7 +11,7 @@ A Generated chapter comes from its JSON file in `content/` and is overwritten by
 |---|---|---|---|---|---|
 | 1 | Buenas prácticas | `01-01-best-practices.pptx` | Best practices for cloud application development | 45 min: diseño resiliente | Edited in PowerPoint |
 | 2 | Primeros pasos | `01-02-getting-started.pptx` | Getting started with Google Cloud development | 40 min: herramientas y consola | Edited in PowerPoint |
-| 3 | Datos | `01-03-data-storage.pptx` | Data storage options | 60 min: bases y objetos | Generated |
+| 3 | Datos | `01-03-data-storage.pptx` | Data storage options | 130 min: bases y objetos | Generated |
 | 4 | Identidad y acceso | `01-04-auth.pptx` | Handling authentication and authorization | 55 min: permisos y secretos | Generated |
 | 5 | Inteligencia | `01-05-intelligence.pptx` | Adding intelligence to your application | 40 min: inteligencia artificial | Generated |
 | 6 | Despliegue | `01-06-deploying.pptx` | Deploying applications | 50 min: entregas continuas | Generated |

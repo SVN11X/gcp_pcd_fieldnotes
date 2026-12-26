@@ -4,10 +4,6 @@
   "meta": "entender plano de control, nodos, Pods, Deployments, Services, Volumes y flujo GKE",
   "terminos": [
     {
-      "termino": "Kubernetes",
-      "definicion": "Sistema abierto de orquestación que automatiza despliegue, escalado y reparación de contenedores."
-    },
-    {
       "termino": "CNCF",
       "definicion": "Cloud Native Computing Foundation: fundación abierta que mantiene Kubernetes, Buildpacks y proyectos afines."
     },
@@ -86,12 +82,12 @@
       "pasos": [
         {
           "titulo": "Plano de control",
-          "detalle": "Expone kube-apiserver (zonal o regional) y decide dónde corre cada carga.",
+          "detalle": "Cerebro: recibe órdenes por kube-apiserver y reparte.",
           "icono": "hub"
         },
         {
           "titulo": "Nodos de trabajo",
-          "detalle": "Son VMs de Compute Engine con kubelet que arrancan contenedores.",
+          "detalle": "Son VMs. Su agente, kubelet, arranca los contenedores.",
           "icono": "dns"
         },
         {
@@ -163,7 +159,7 @@
           "desde": 1,
           "hasta": 4,
           "titulo": "Recurso Deployment",
-          "detalle": "Declara el estado deseado sin dar órdenes manuales."
+          "detalle": "kind dice qué creas y name cómo se llama. Describes el resultado deseado."
         },
         {
           "desde": 6,
@@ -220,6 +216,37 @@
       "notas": "ESCENARIO: resume las páginas 7, 8 y 9 del documento 14. También menciona brevemente DaemonSet, StatefulSet y Jobs como otros tipos de carga que verás en el módulo 07."
     },
     {
+      "tipo": "tarjetas",
+      "id": "c02-service-types",
+      "subtema": "Tipos de Service",
+      "titular": "El tipo de [[Service]] decide quién puede llamar a tus Pods",
+      "tarjetas": [
+        {
+          "etiqueta": "Por defecto",
+          "titulo": "ClusterIP",
+          "detalle": "Solo desde dentro del clúster. Ejemplo: tu web llama a la API interna.",
+          "icono": "lock"
+        },
+        {
+          "etiqueta": "Puerto en el nodo",
+          "titulo": "NodePort",
+          "detalle": "Abre un mismo puerto en cada nodo. Útil para pruebas.",
+          "icono": "login"
+        },
+        {
+          "etiqueta": "Acceso externo",
+          "titulo": "LoadBalancer",
+          "detalle": "Pide una dirección con balanceador. Ejemplo: clientes entrando desde Internet.",
+          "icono": "public"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Este Service es una dirección de red, no un servicio de Cloud Run."
+      },
+      "notas": "ESCENARIO: ClusterIP es el anexo telefónico de una oficina, solo se marca desde adentro. NodePort es una puerta lateral numerada en cada edificio. LoadBalancer es la recepción con número público que reparte las llamadas. DICCIONARIO: Los tipos se apilan: NodePort incluye una ClusterIP y LoadBalancer incluye ambos. Existen además ExternalName y Headless. Docs: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/service"
+    },
+    {
       "tipo": "pipeline_cicd",
       "id": "c02-gke-workflow",
       "subtema": "Flujo completo en GKE",
@@ -238,7 +265,7 @@
           "icono": "build"
         },
         {
-          "titulo": "Promover a staging",
+          "titulo": "Probar en staging",
           "servicio": "Cloud Deploy",
           "salida": "Despliega en GKE staging",
           "icono": "rocket_launch"
@@ -250,7 +277,7 @@
           "icono": "verified_user"
         }
       ],
-      "nota_pipeline": "Después del despliegue, Cloud Monitoring y Cloud Logging observan el rendimiento del clúster.",
+      "nota_pipeline": "Staging es el ensayo antes de producción. Cloud Monitoring y Cloud Logging vigilan después.",
       "notas": "ESCENARIO: traduce directamente el diagrama de página 11 del documento 14 usando pipeline_cicd."
     },
     {

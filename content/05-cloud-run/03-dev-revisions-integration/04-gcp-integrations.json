@@ -32,9 +32,48 @@
     {
       "termino": "ordering key",
       "definicion": "Etiqueta que obliga a Pub/Sub a entregar en secuencia mensajes con la misma clave."
+    },
+    {
+      "termino": "pool",
+      "definicion": "Grupo de conexiones ya abiertas que la app reutiliza."
     }
   ],
   "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c03-three-neighbors",
+      "subtema": "Caché, base y buzón",
+      "caso": true,
+      "titular": "Cloud Run se apoya fuera: caché, base de datos y mensajes",
+      "tarjetas": [
+        {
+          "etiqueta": "Rapidez",
+          "titulo": "Memorystore",
+          "detalle": "Caché en memoria para lo que lees mucho, como sesiones.",
+          "icono": "speed",
+          "color": "red"
+        },
+        {
+          "etiqueta": "Guardar",
+          "titulo": "Cloud SQL",
+          "detalle": "Base de datos para lo que no puedes perder, como pedidos.",
+          "icono": "database",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Avisar",
+          "titulo": "Pub/Sub",
+          "detalle": "Buzón para avisar a otro servicio sin esperarlo.",
+          "icono": "mail",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "La instancia se apaga y olvida, así que el dato vive fuera."
+      },
+      "notas": "ESCENARIO: En RutaExpress, la sesión de quien consulta va a la caché. El pedido va a la base de datos. El aviso de pedido nuevo va al buzón. DICCIONARIO: Memorystore ofrece Redis o Valkey administrados. Cloud SQL ofrece MySQL, PostgreSQL y SQL Server. Docs: https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview y https://docs.cloud.google.com/sql/docs/mysql/connect-run"
+    },
     {
       "tipo": "concepto_visual",
       "id": "c03-memorystore-cache",
@@ -77,7 +116,7 @@
       "tarjetas": [
         {
           "titulo": "Host y puerto",
-          "detalle": "Pasa REDISHOST y REDISPORT sin IP pública.",
+          "detalle": "Variables tuyas REDISHOST y REDISPORT: dirección y puerto de la caché.",
           "icono": "dns"
         },
         {
@@ -310,7 +349,7 @@
             "export PUBSUB_EMULATOR_HOST=localhost:8085"
           ],
           "titulo": "Apuntar bibliotecas",
-          "detalle": "Las bibliotecas cliente detectan la variable y no llaman a la nube."
+          "detalle": "$( ) ejecuta lo que imprime env-init y define la variable."
         },
         {
           "comando": [

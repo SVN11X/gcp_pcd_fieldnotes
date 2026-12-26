@@ -103,7 +103,7 @@
               "nodos": [
                 {
                   "icono": "lock",
-                  "texto": "Se pide con clave y secreto"
+                  "texto": "OAuth: permiso temporal"
                 },
                 {
                   "icono": "timer",
@@ -119,7 +119,42 @@
         }
       },
       "hallazgo": "la clave identifica a la app y el token le da una entrada que vence.",
-      "notas": "ESCENARIO: en el mercado, el número de socio dice a qué empresa de reparto pertenece el mensajero. Para entrar a la bodega le piden además una pulsera que solo se entrega en la ventanilla de pulseras y que vence a la media hora. Clic 1: la consumer key del capítulo 3 identifica a la app. Clic 2: el token OAuth se pide mostrando la clave y el secreto, y vence. Así una pulsera perdida deja de servir pronto. DICCIONARIO: Apigee explica que las claves funcionan mejor como identificador único de app que como token de seguridad. En el laboratorio el JWT vence a los 1800000 milisegundos, que son 30 minutos. Repasa la comparación de claves del capítulo 1 (lámina {lamina:c01-keys-vs-oauth}). Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/api-keys"
+      "notas": "ESCENARIO: en el mercado, el número de socio dice a qué empresa de reparto pertenece el mensajero. Para entrar a la bodega le piden además una pulsera que solo se entrega en la ventanilla de pulseras y que vence a la media hora. Clic 1: la consumer key del capítulo 3 identifica a la app. Clic 2: el token OAuth se pide mostrando la clave y el secreto, y vence. Así una pulsera perdida deja de servir pronto. DICCIONARIO: Apigee explica que las claves funcionan mejor como identificador único de app que como token de seguridad. En el laboratorio el JWT vence a los 1800000 milisegundos, que son 30 minutos. Repasa la comparación de claves del capítulo 1 (lámina {lamina:c01-keys-vs-oauth}). Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/api-keys La app recibe al registrarse una consumer key y un consumer secret, que es su contraseña. Con los dos pide el token."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-what-is-jwt",
+      "subtema": "Qué es un JWT",
+      "pasada": 1,
+      "titular": "Un [[JWT]] es un token de tres partes firmado contra cambios",
+      "tarjetas": [
+        {
+          "etiqueta": "Header",
+          "titulo": "Cómo se firmó",
+          "detalle": "Indica el algoritmo, como HS256.",
+          "icono": "label_important",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Payload",
+          "titulo": "Los datos",
+          "detalle": "Quién es y cuándo vence.",
+          "icono": "description",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Signature",
+          "titulo": "El sello",
+          "detalle": "Delata cualquier cambio.",
+          "icono": "verified_user",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Va codificado, no cifrado: cualquiera puede leerlo, así que no lleva secretos."
+      },
+      "notas": "ESCENARIO: la pulsera de la feria tiene impreso de quién es y hasta cuándo vale, y un sello. Cualquiera puede leer lo impreso, pero si alguien cambia la hora, el sello deja de coincidir. Se pronuncia como la palabra inglesa jot. El ID token de Cloud Run también es un JWT. DICCIONARIO: el token que genera Apigee es un JWT codificado en Base64 con header, payload y signature. El header indica el tipo y el algoritmo, y la firma asegura que el contenido no fue alterado. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/security/oauth/using-jwt-oauth"
     },
     {
       "tipo": "flujo_eventos",
@@ -140,7 +175,7 @@
         },
         {
           "id": "df",
-          "titulo": "Default",
+          "titulo": "Proxy",
           "icono": "verified_user"
         },
         {
@@ -245,7 +280,7 @@
           "desde": 7,
           "hasta": 9,
           "titulo": "Quién lo pide",
-          "detalle": "Solo client_credentials."
+          "detalle": "Grant type es la forma de pedir. Aquí, solo clave y secreto."
         },
         {
           "desde": 10,
@@ -406,7 +441,7 @@
               "nodos": [
                 {
                   "icono": "vpn_key",
-                  "texto": "Dos claves distintas"
+                  "texto": "La privada firma, la pública verifica"
                 },
                 {
                   "icono": "verified_user",

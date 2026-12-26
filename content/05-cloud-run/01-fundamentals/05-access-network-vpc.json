@@ -16,9 +16,64 @@
     {
       "termino": "Direct VPC egress",
       "definicion": "Ruta directa y vigente de Cloud Run hacia la VPC sin máquinas puente."
+    },
+    {
+      "termino": "allUsers",
+      "definicion": "Nombre de IAM que significa cualquier persona de internet."
+    },
+    {
+      "termino": "subred",
+      "definicion": "Tramo de la VPC con su propio rango de direcciones, en una región."
+    },
+    {
+      "termino": "Memorystore",
+      "definicion": "Caché administrada de Google, con Redis o Valkey."
+    },
+    {
+      "termino": "token",
+      "definicion": "Pase temporal que prueba quién llama o qué puede hacer."
+    },
+    {
+      "termino": "rol",
+      "definicion": "Paquete de permisos que IAM entrega a una identidad."
     }
   ],
   "laminas": [
+    {
+      "tipo": "tarjetas",
+      "id": "c01-two-doors",
+      "subtema": "Dos puertas",
+      "pasada": 1,
+      "titular": "Una llamada cruza dos puertas: primero la [[red]] y después la identidad",
+      "tarjetas": [
+        {
+          "etiqueta": "Puerta 1",
+          "titulo": "Ingress: la red",
+          "detalle": "Ingress es tráfico que entra. Decide desde dónde se puede llamar.",
+          "icono": "public",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Puerta 2",
+          "titulo": "IAM: la identidad",
+          "detalle": "Decide quién puede llamar, según sus roles.",
+          "icono": "badge",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Aparte",
+          "titulo": "Egress: la salida",
+          "detalle": "Es lo contrario: el tráfico que sale de tu servicio.",
+          "icono": "upload",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Pasar la puerta de red no basta: después IAM revisa quién eres."
+      },
+      "notas": "ESCENARIO: Un edificio con reja en la calle y portero en la entrada. La reja mira por dónde vienes. El portero mira quién eres. Las dos deben dejarte pasar. Egress es cuando tu app sale a buscar algo, como una base de datos privada. DICCIONARIO: El ajuste de ingress se evalúa primero, en el borde de la red. Docs: https://docs.cloud.google.com/run/docs/securing/ingress"
+    },
     {
       "tipo": "concepto_visual",
       "id": "c01-iam-invoker-gate",
@@ -156,13 +211,13 @@
       "titular": "Con IP privada alcanzas Memorystore o SQL sin pasar por internet",
       "tarjetas": [
         {
-          "titulo": "Memorystore / SQL",
-          "detalle": "IP privada sin internet.",
+          "titulo": "Qué hay dentro",
+          "detalle": "Memorystore guarda caché en memoria. Cloud SQL es una base de datos.",
           "icono": "storage"
         },
         {
-          "titulo": "Nombres e IP privada",
-          "detalle": "Alcanza Memorystore o SQL privado sin internet.",
+          "titulo": "IP privada",
+          "detalle": "Dirección que solo existe dentro de tu red.",
           "icono": "lock"
         }
       ],
@@ -241,7 +296,7 @@
           "motivo": "Sin costo fijo en reposo ni VMs conectoras."
         },
         {
-          "nombre": "VPC Access heredado",
+          "nombre": "Serverless VPC Access",
           "icono": "router",
           "gana": false,
           "motivo": "Cobra máquinas e2-micro 24/7 todo el mes."

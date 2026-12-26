@@ -16,6 +16,10 @@
     {
       "termino": "YAML",
       "definicion": "Formato de texto estructurado con sangrías para declarar configuraciones."
+    },
+    {
+      "termino": "sonda",
+      "definicion": "Chequeo automático que Cloud Run repite contra tu contenedor."
     }
   ],
   "laminas": [
@@ -101,6 +105,54 @@
       ],
       "nota_ciclo": "Por defecto solo pagas CPU en Arrancando, Sirviendo y Apagando. Con instancias mínimas pagas memoria reservada en Inactivo.",
       "notas": "ESCENARIO: recorre cada estado clic a clic. Destaca dos tiempos clave: a los 100 milisegundos sin solicitudes activas pasa a Inactivo (CPU frenada casi a cero, red saliente poco confiable), y al recibir una nueva petición despierta al instante sin demora. Un contenedor inactivo puede mantenerse vivo hasta unos 15 minutos antes de iniciar su apagado limpio. DICCIONARIO: los cinco estados provienen del ciclo oficial de Cloud Run. Fuente: https://cloud.google.com/run/docs/container-contract"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-probes-idea",
+      "subtema": "Qué es una sonda",
+      "pasada": 1,
+      "titular": "Una [[sonda]] es una pregunta que Cloud Run le hace a tu app",
+      "visual": {
+        "comparador": {
+          "conector": "y",
+          "paneles": [
+            {
+              "etiqueta": "Sonda de arranque",
+              "color": "blue",
+              "icono": "rocket_launch",
+              "nodos": [
+                {
+                  "icono": "help",
+                  "texto": "¿Ya estás lista?"
+                },
+                {
+                  "icono": "close",
+                  "texto": "Sin respuesta, no entra tráfico"
+                }
+              ],
+              "ejemplo": "Para apps que tardan en abrir"
+            },
+            {
+              "etiqueta": "Sonda de vida",
+              "color": "green",
+              "icono": "monitor_heart",
+              "nodos": [
+                {
+                  "icono": "help",
+                  "texto": "¿Sigues funcionando?"
+                },
+                {
+                  "icono": "restart_alt",
+                  "texto": "Si falla, reinicia el contenedor"
+                }
+              ],
+              "ejemplo": "Para apps que se quedan colgadas"
+            }
+          ]
+        }
+      },
+      "hallazgo": "arranque decide cuándo empezar a atender y vida decide cuándo reiniciar.",
+      "notas": "ESCENARIO: Es el mesero nuevo y el jefe de sala. Primero pregunta si ya está listo para atender. Después, cada cierto rato, pregunta si sigue bien. Startup probe es la sonda de arranque y liveness probe es la sonda de vida. DICCIONARIO: Cuando hay sonda de arranque, la de vida espera a que la primera tenga éxito. Docs: https://docs.cloud.google.com/run/docs/configuring/healthchecks"
     },
     {
       "tipo": "codigo_paso",
@@ -205,7 +257,7 @@
       "titular": "Atrapar la señal [[SIGTERM]] da 10 segundos para cerrar conexiones sin errores",
       "archivo": "app.py",
       "lineas": [
-        "# Aviso de cierre en 10 s antes de apagar la luz",
+        "# 10 s para cerrar. db_pool y telemetria son tuyos",
         "import signal, sys",
         "def cerrar_limpio(signum, frame):",
         "    db_pool.close()",
@@ -231,10 +283,10 @@
           "desde": 8,
           "hasta": 8,
           "titulo": "Capturar señal",
-          "detalle": "Sin manejador, Cloud Run detiene el proceso al instante."
+          "detalle": "Sin manejador, el entorno de primera generación se apaga al instante."
         }
       ],
-      "notas": "ESCENARIO: cuando un contenedor inactivo va a apagarse, Cloud Run toca la puerta enviando SIGTERM y espera hasta 10 segundos. Si tu código no escucha esa señal, desaparece al instante y deja conexiones abiertas en Cloud SQL. Si supera los 512 MiB por defecto (ajustable hasta 32 GiB) o falla por OOM o error no capturado, muere de golpe sin SIGTERM y corta las peticiones en vuelo. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
+      "notas": "ESCENARIO: cuando un contenedor inactivo va a apagarse, Cloud Run toca la puerta enviando SIGTERM y espera hasta 10 segundos. Si tu código no escucha esa señal, en el entorno de ejecución de primera generación desaparece al instante y deja conexiones abiertas en Cloud SQL. Si supera los 512 MiB por defecto (ajustable hasta 32 GiB) o falla por OOM o error no capturado, muere de golpe sin SIGTERM y corta las peticiones en vuelo. DICCIONARIO: https://cloud.google.com/run/docs/container-contract"
     },
     {
       "tipo": "linea_instancias",
@@ -276,7 +328,7 @@
           "hasta": 11,
           "estado": "ociosa",
           "etiqueta": "Ociosa",
-          "detalle": "Frena hasta 15 min."
+          "detalle": "Máximo 15 min."
         },
         {
           "carril": "b",

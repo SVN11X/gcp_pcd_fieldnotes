@@ -15,6 +15,10 @@
         {
           "termino": "acoplamiento",
           "definicion": "Cuánto depende una pieza de otra. Si es alto, se rompen juntas."
+        },
+        {
+          "termino": "dominio",
+          "definicion": "Tema del negocio que atiende una parte del sistema, como pagos o reparto."
         }
       ],
       "laminas": [
@@ -192,9 +196,9 @@
           ],
           "idea_clave": {
             "etiqueta": "Concepto clave",
-            "texto": "Diseña el monolito de forma modular para poder migrar después a servicios separados."
+            "texto": "Modular es un solo programa ordenado en partes, cada una con funciones claras de entrada."
           },
-          "notas": "ESCENARIO: es como armar una mudanza. Si no sabes qué caja lleva qué, no conviene etiquetar cuartos todavía. Cada tarjeta aparece con un clic. Un monolito modular tiene módulos con límites claros dentro del mismo programa. Así migrar después es más fácil. DICCIONARIO: el curso recomienda diseñar el monolito de forma modular para poder migrar a servicios separados, que en el bloque 3 llamaremos microservicios más tarde. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths"
+          "notas": "ESCENARIO: es como armar una mudanza. Si no sabes qué caja lleva qué, no conviene etiquetar cuartos todavía. Cada tarjeta aparece con un clic. Un monolito modular tiene módulos con límites claros dentro del mismo programa. Así migrar después es más fácil. DICCIONARIO: el curso recomienda diseñar el monolito de forma modular para poder migrar a servicios separados, que en el bloque 3 llamaremos microservicios más tarde. Documentación: https://cloud.google.com/architecture/microservices-architecture-refactoring-monoliths Un módulo es la parte del código que junta un tema, como pagos. Las demás partes lo usan solo por las funciones que ofrece."
         },
         {
           "tipo": "repaso",
@@ -370,7 +374,7 @@
             {
               "id": "esb",
               "titulo": "Bus ESB",
-              "detalle": "equipo central",
+              "detalle": "programa central",
               "icono": "lan"
             },
             {
@@ -558,6 +562,14 @@
         {
           "termino": "API",
           "definicion": "Interfaz con la que otros programas piden operaciones a un servicio."
+        },
+        {
+          "termino": "POST",
+          "definicion": "Petición HTTP que envía datos a un servicio."
+        },
+        {
+          "termino": "HTTP",
+          "definicion": "Protocolo web con el que los servicios se llaman por la red."
         }
       ],
       "laminas": [
@@ -577,6 +589,66 @@
           ],
           "imagen": "assets/photos/collected/wikimedia-martin-fowler.jpg",
           "notas": "ESCENARIO: el nombre tiene fecha. Según Lewis y Fowler, un grupo de arquitectos habló del término en un taller cerca de Venecia en mayo de 2011 y lo eligió en mayo de 2012. Su artículo salió el 25 de marzo de 2014. Primer clic: Netflix. Una corrupción grave de su base de datos, en agosto de 2008, frenó los envíos de DVD tres días. Terminó la migración en enero de 2016, según su blog. Segundo clic: Amazon, con la idea you build, you run it. DICCIONARIO: según Wikipedia, Peter Rodgers ya hablaba de micro-servicios en 2005. El artículo cita a Adrian Cockcroft de Netflix, que lo llamó SOA de grano fino. Fuentes: https://martinfowler.com/articles/microservices.html y https://about.netflix.com/en/news/completing-the-netflix-cloud-migration. Foto: Ade Oshineye, CC BY 2.0, Wikimedia Commons."
+        },
+        {
+          "tipo": "codigo_paso",
+          "id": "c01-api-idea",
+          "subtema": "Qué es una API",
+          "titular": "Una [[API]] es la lista de pedidos que un servicio acepta de otros",
+          "archivo": "Pedidos le habla a Pagos",
+          "lineas": [
+            "POST /cobros",
+            "Content-Type: application/json",
+            "",
+            "{\"pedido_id\": 14, \"monto\": 12500}",
+            "",
+            "HTTP 200",
+            "{\"estado\": \"aprobado\"}"
+          ],
+          "focos": [
+            {
+              "desde": 1,
+              "hasta": 2,
+              "titulo": "Qué pide",
+              "detalle": "POST envía datos. /cobros nombra la operación."
+            },
+            {
+              "desde": 4,
+              "hasta": 4,
+              "titulo": "Con qué datos",
+              "detalle": "El pedido y el monto, en JSON: texto con nombres y valores."
+            },
+            {
+              "desde": 6,
+              "hasta": 7,
+              "titulo": "Qué responde",
+              "detalle": "200 significa que salió bien. Pagos contesta el resultado."
+            }
+          ],
+          "notas": "ESCENARIO: es como la carta de un restaurante. Pides lo que está en la carta, no entras a la cocina. Aquí Pedidos pide un cobro y Pagos contesta. Pedidos nunca lee la base de Pagos. La ruta /cobros y los datos son un ejemplo inventado de Comanda. DICCIONARIO: API significa interfaz de programación de aplicaciones. HTTP es el protocolo de la web y JSON un formato de texto con nombres y valores. Documentación: https://docs.cloud.google.com/apis/docs/overview"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c01-predict-api",
+          "subtema": "Predice",
+          "titular": "Pedidos necesita saber si un cobro se aprobó. ¿Qué hace?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {
+              "texto": "Lee la tabla de cobros de Pagos",
+              "motivo": "Esa base es solo de Pagos."
+            },
+            {
+              "texto": "Se lo pide a Pagos por su API",
+              "correcta": true
+            },
+            {
+              "texto": "Copia dentro el código de Pagos",
+              "motivo": "Copiar código ata los dos servicios."
+            }
+          ],
+          "explicacion": "Pedidos usa la puerta que Pagos publica, su API. Así Pagos puede cambiar su base sin romper a nadie.",
+          "notas": "ESCENARIO: da diez segundos. Es como pedir un dato en la ventanilla en lugar de entrar al archivo. Documentación: https://docs.cloud.google.com/apis/docs/overview"
         },
         {
           "tipo": "tarjetas",
@@ -822,12 +894,7 @@
       "icono": "trending_up",
       "meta": "Nombrar los beneficios que pesan al decidir una arquitectura",
       "notas": "ESCENARIO: ya sabes qué es un microservicio. Ahora el porqué. Son cuatro beneficios que el examen usa como argumento: equipos y pruebas simples, despliegues independientes, libertad tecnológica y escala por servicio. DICCIONARIO: cuando una pregunta pide actualizar un servicio sin afectar a otros, o escalar solo una parte, la respuesta apunta a microservicios. Documentación: https://cloud.google.com/architecture/microservices-architecture-introduction",
-      "terminos": [
-        {
-          "termino": "HTTP",
-          "definicion": "Protocolo web con el que los servicios se llaman por la red."
-        }
-      ],
+      "terminos": [],
       "laminas": [
         {
           "tipo": "tarjetas",
@@ -879,7 +946,7 @@
             {
               "id": "pi",
               "titulo": "Pipeline",
-              "detalle": "automático",
+              "detalle": "compila y publica",
               "icono": "rocket_launch"
             },
             {
@@ -923,12 +990,12 @@
           "consigna": "Responde en voz alta antes del clic.",
           "opciones": [
             {
-              "texto": "Si cambia la API de forma incompatible",
-              "correcta": true
-            },
-            {
               "texto": "En cualquier despliegue de Pagos",
               "motivo": "Un cambio interno compatible no afecta a Pedidos."
+            },
+            {
+              "texto": "Si cambia la API de forma incompatible",
+              "correcta": true
             },
             {
               "texto": "Nunca, ni con un cambio de API",
@@ -1204,14 +1271,14 @@
             {
               "etiqueta": "Prueba fácil",
               "titulo": "Prueba unitaria",
-              "detalle": "Límites claros por servicio.",
+              "detalle": "Revisa una pieza sola.",
               "icono": "check_circle",
               "color": "green"
             },
             {
               "etiqueta": "Prueba difícil",
               "titulo": "Prueba de integración",
-              "detalle": "Pide simular todo el despliegue real.",
+              "detalle": "Varios servicios juntos, como en la realidad.",
               "icono": "extension",
               "color": "red"
             },
@@ -1256,6 +1323,41 @@
             }
           ],
           "notas": "ESCENARIO: es seguir un paquete por su número de guía. Sin él, preguntas en cada bodega. Con él ves toda la ruta y dónde se atoró. Primer clic: Cloud Logging junta los registros. Segundo: Cloud Trace sigue la petición. DICCIONARIO: el curso solo dice que rastrear llamadas entre servicios es difícil. Estas herramientas son un añadido de este mazo. Documentación: https://cloud.google.com/trace/docs/overview y https://cloud.google.com/logging/docs/overview"
+        },
+        {
+          "tipo": "codigo_paso",
+          "id": "c01-env-var",
+          "subtema": "Variable de entorno",
+          "titular": "Una variable de entorno es un [[ajuste]] que se entrega al desplegar",
+          "archivo": "pedidos.py",
+          "lineas": [
+            "import os",
+            "",
+            "pagos_url = os.environ[\"PAGOS_URL\"]",
+            "print(pagos_url)"
+          ],
+          "focos": [
+            {
+              "desde": 1,
+              "hasta": 1,
+              "titulo": "Biblioteca",
+              "detalle": "os permite leer ajustes que rodean al programa."
+            },
+            {
+              "desde": 3,
+              "hasta": 3,
+              "titulo": "Leer el ajuste",
+              "detalle": "El valor de PAGOS_URL se pone al desplegar, fuera del código."
+            },
+            {
+              "desde": 4,
+              "hasta": 4,
+              "titulo": "Usarlo",
+              "detalle": "Muestra la dirección. Si Pagos la cambia, editas el ajuste en cada servicio."
+            }
+          ],
+          "notas": "ESCENARIO: es un papel pegado en la puerta con el teléfono del proveedor. Funciona, pero si el número cambia tienes que repegar el papel en todas las puertas. Ahí entra el registro de servicios de las láminas siguientes. DICCIONARIO: en Cloud Run las variables de entorno se definen por servicio y cambiarlas crea una revisión nueva. Documentación: https://docs.cloud.google.com/run/docs/configuring/services/environment-variables",
+          "mas_alla": true
         },
         {
           "tipo": "flujo_eventos",

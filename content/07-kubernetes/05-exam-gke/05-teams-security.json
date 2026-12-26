@@ -529,6 +529,42 @@
       "notas": "ESCENARIO: es el tiempo por defecto de la reserva: si no dices cuánto, te anotan 90 minutos, y ninguna reserva pasa de dos horas. Resuelve la predicción anterior: el LimitRange rellena los requests que faltan y la cuota ya puede contarlos. Clic 1 a 4. Los valores se aplican cuando el Pod se admite, no a los que ya corren. Con dos LimitRange en un namespace, no se sabe cuál valor por defecto se aplicará. DICCIONARIO: por defecto, los contenedores corren con recursos sin tope. Un LimitRange es una política que restringe límites y requests por tipo de objeto en un namespace. Puede fijar mínimos y máximos por Pod o contenedor, mínimos y máximos de almacenamiento por PVC, una razón entre request y límite, y valores por defecto que se inyectan a los contenedores. Las validaciones ocurren solo en la admisión del Pod. Con varios LimitRange no es determinista cuál valor por defecto se aplica. Un límite por defecto menor que un request enviado deja el Pod sin poder programarse. Ejemplo adaptado de memory-defaults de kubernetes.io. Recuerdo de requests: {lamina:c02-default-requests}. Documentación: https://kubernetes.io/docs/concepts/policy/limit-range/ y https://kubernetes.io/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/"
     },
     {
+      "tipo": "tarjetas",
+      "id": "c05-three-accounts",
+      "subtema": "Tres cuentas parecidas",
+      "titular": "Tres [[cuentas]] suenan igual: la del Pod, la de IAM y la del nodo",
+      "tarjetas": [
+        {
+          "etiqueta": "En el clúster",
+          "titulo": "KSA",
+          "detalle": "Cuenta de Kubernetes, dentro de un namespace. Identifica a tu app.",
+          "icono": "deployed_code",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "En Google Cloud",
+          "titulo": "Cuenta de IAM",
+          "detalle": "Cuenta de servicio: identidad de un programa, con roles.",
+          "icono": "badge",
+          "color": "green"
+        },
+        {
+          "etiqueta": "En la máquina",
+          "titulo": "Cuenta del nodo",
+          "detalle": "Cuenta de IAM de los nodos. Con ella se bajan las imágenes.",
+          "icono": "dns",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "La federación permite dar un rol de IAM al KSA, sin guardar llaves."
+      },
+      "notas": "ESCENARIO: hay tres gafetes. El de programa, que solo vale dentro del estadio. El de la federación, que Google Cloud reconoce. Y el de la cancha, que comparten todos los que juegan en ella. El problema es que la app trae el primero y Cloud Storage solo entiende identidades de IAM. La federación es el puente. DICCIONARIO: una ServiceAccount de Kubernetes da identidad a los procesos de los Pods. Una cuenta de servicio de IAM permite llamar a las API de Google Cloud. Con Workload Identity Federation for GKE, el KSA se nombra en IAM con un identificador principal:// y GKE sigue usando la cuenta del grupo de nodos para descargar imágenes. Docs: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/workload-identity",
+      "pasada": 2,
+      "mas_alla": true
+    },
+    {
       "tipo": "flujo_eventos",
       "id": "c05-ksa-wif",
       "subtema": "Un Pod llama a Google sin llaves",
@@ -686,7 +722,7 @@
         {
           "titulo": "Cifrado de aplicación",
           "icono": "encrypted",
-          "detalle": "Una llave de Cloud KMS cifra los Secrets del clúster."
+          "detalle": "Cloud KMS guarda llaves. Una cifra los Secrets del clúster."
         },
         {
           "titulo": "Secret Manager",

@@ -163,6 +163,56 @@
     },
     {
       "tipo": "concepto_visual",
+      "id": "c04-two-connectors",
+      "subtema": "Dos conectores",
+      "titular": "El [[conector]] de VPC da camino y el conector de Cloud SQL cifra",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Conector de VPC",
+              "icono": "cable",
+              "color": "yellow",
+              "nodos": [
+                {
+                  "icono": "cloud",
+                  "texto": "Recurso que creas en tu proyecto"
+                },
+                {
+                  "icono": "lan",
+                  "texto": "Lleva tráfico a tu red"
+                }
+              ],
+              "ejemplo": "Capítulo 2: llegar a una IP interna"
+            },
+            {
+              "etiqueta": "Conector de Cloud SQL",
+              "icono": "code",
+              "color": "blue",
+              "nodos": [
+                {
+                  "icono": "code",
+                  "texto": "Biblioteca dentro de tu código"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Cifra y revisa permisos de IAM"
+                }
+              ],
+              "ejemplo": "No crea ningún camino de red"
+            }
+          ]
+        }
+      },
+      "hallazgo": "Se llaman parecido, pero uno es de red y el otro es código.",
+      "notas": "ESCENARIO: uno es un puente y el otro es un sobre lacrado. El puente, el conector de Serverless VPC Access, deja llegar al otro lado. El sobre, el conector de lenguaje, protege el mensaje y comprueba quién lo manda, pero necesita que el camino ya exista. Los nodos entran solos. Si el enunciado habla de llegar a una IP interna, piensa en la red. Si habla de cifrado y permisos hacia Cloud SQL sin administrar certificados, piensa en el conector de lenguaje. DICCIONARIO: Cloud SQL Language Connectors are libraries that provide encryption and IAM authorization when connecting to a Cloud SQL instance. They don't provide a network path to a Cloud SQL instance if one is not already present. https://docs.cloud.google.com/sql/docs/mysql/language-connectors y https://docs.cloud.google.com/vpc/docs/serverless-vpc-access",
+      "glossary_exclude": [
+        "tráfico"
+      ]
+    },
+    {
+      "tipo": "concepto_visual",
       "id": "c04-sql-private",
       "subtema": "IP privada",
       "mas_alla": true,
@@ -422,7 +472,7 @@
               "etiqueta": "Private services access",
               "color": "yellow",
               "icono": "lan",
-              "ejemplo": "Une dos edificios y nada más",
+              "ejemplo": "Une tu red con la de Google",
               "nodos": [
                 {
                   "icono": "lan",
@@ -430,7 +480,7 @@
                 },
                 {
                   "icono": "link",
-                  "texto": "El peering no es transitivo: una VPC extra no llega"
+                  "texto": "Peering: unión de dos redes, sin terceras"
                 }
               ]
             },
@@ -454,7 +504,7 @@
         }
       },
       "hallazgo": "Private Service Connect llega a varias redes y Google lo recomienda.",
-      "notas": "ESCENARIO: private services access es una escalera de servicio que une dos edificios y nada más. Si hay un tercero, no puede usarla, porque el peering entre redes no se transmite de un edificio a otro. Private services access: una sola VPC llega. Private Service Connect: con Private Service Connect varias redes y proyectos llegan, y Google lo recomienda. Esta lámina decide el banco 361 y refuerza el 117. DICCIONARIO: la documentación dice que Private Service Connect se recomienda sobre private services access porque ofrece mejor administración del espacio de IPs, escalabilidad y controles de seguridad. Dice también que private services access solo permite conexiones desde una red VPC y que, como el peering de VPC no es transitivo, una VPC adicional no accede a los recursos de Cloud SQL con la conexión de la VPC original. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/private-ip y https://docs.cloud.google.com/sql/docs/postgres/about-private-services-access"
+      "notas": "ESCENARIO: private services access es una escalera de servicio que une dos edificios y nada más. Si hay un tercero, no puede usarla, porque el peering entre redes no se transmite de un edificio a otro. Private services access: una sola VPC llega. Private Service Connect: con Private Service Connect varias redes y proyectos llegan, y Google lo recomienda. Esta lámina decide el banco 361 y refuerza el 117. DICCIONARIO: la documentación dice que Private Service Connect se recomienda sobre private services access porque ofrece mejor administración del espacio de IPs, escalabilidad y controles de seguridad. Dice también que private services access solo permite conexiones desde una red VPC y que, como el peering de VPC no es transitivo, una VPC adicional no accede a los recursos de Cloud SQL con la conexión de la VPC original. Fuentes: https://docs.cloud.google.com/sql/docs/postgres/private-ip y https://docs.cloud.google.com/sql/docs/postgres/about-private-services-access Private services access crea una conexión privada entre tu VPC y la red del proveedor del servicio, por VPC Network Peering. https://docs.cloud.google.com/vpc/docs/private-services-access"
     },
     {
       "tipo": "concepto_visual",
@@ -575,7 +625,7 @@
             "  --connection_type=CLOUD_RESOURCE CONNECTION_ID"
           ],
           "titulo": "Crear",
-          "detalle": "BigQuery crea una cuenta de servicio propia."
+          "detalle": "bq es la terminal de BigQuery. Crea un enlace con identidad."
         },
         {
           "comando": "bq show --connection PROJECT_ID.REGION.CONNECTION_ID",
@@ -667,7 +717,7 @@
           "desde": 8,
           "hasta": 9,
           "titulo": "La llamada",
-          "detalle": "Se usa como cualquier función de SQL."
+          "detalle": "Se usa como cualquier función. La lista da filas de prueba."
         }
       ],
       "notas": "ESCENARIO: es la ficha del especialista externo: cómo se llama, qué recibe y dónde vive. Clic 1: la firma, con sus tipos. Clic 2: REMOTE WITH CONNECTION nombra la conexión que creaste. Clic 3: en OPTIONS va el endpoint, la URL de la función. Además puedes fijar max_batching_rows para limitar las filas de cada solicitud y evitar que la función agote el tiempo, y user_defined_context para pasarle datos fijos. Clic 4: la consulta de ejemplo. Quien la ejecuta necesita el permiso bigquery.connections.use, por ejemplo con el rol BigQuery Connection User, sobre la conexión. DICCIONARIO: sentencia y consulta tomadas de la documentación de funciones remotas de BigQuery. remote_add suma dos enteros. Solo puedes crear la función en la misma ubicación que su conexión. Fuente: https://docs.cloud.google.com/bigquery/docs/remote-functions"
@@ -746,7 +796,7 @@
         {
           "etiqueta": "Nunca en caché",
           "titulo": "Caché del resultado",
-          "detalle": "Nunca, se asume no determinista.",
+          "detalle": "Se asume que puede dar otro valor cada vez.",
           "icono": "close",
           "color": "red"
         },

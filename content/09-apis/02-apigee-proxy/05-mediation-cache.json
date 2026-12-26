@@ -163,6 +163,54 @@
       "notas": "ESCENARIO: el punto de retiro de FeriaVecinal tiene coordenadas, pero el repartidor necesita una dirección. La recepción llama por teléfono a la oficina del mapa. ServiceCallout hace la llamada y ExtractVariables apunta en la pizarra solo la dirección, que es una parte de la respuesta. Un clic por tarjeta. En el laboratorio la llamada va a la API de Geocoding con la versión 3. Hoy Google recomienda la versión 4, pero el laboratorio sigue con la 3. DICCIONARIO: ServiceCallout usa Request, Response y HTTPTargetConnection, y guarda la respuesta en una variable, en el laboratorio calloutResponse. ExtractVariables saca valores de URIPath, QueryParam, cabeceras o JSONPayload. La versión 4 de la Geocoding API está disponible de forma general y los usuarios de la 3 deberían migrar al método Reverse geocode de la 4. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/service-callout-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/extract-variables-policy y https://developers.google.com/maps/documentation/geocoding/geocoding-v4-migrate"
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c02-two-callouts",
+      "subtema": "Dos llamadas",
+      "pasada": 1,
+      "titular": "[[FlowCallout]] llama a tu rutina y [[ServiceCallout]] a otro servicio",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "FlowCallout",
+              "icono": "account_tree",
+              "color": "blue",
+              "ejemplo": "buscar dirección",
+              "nodos": [
+                {
+                  "icono": "folder",
+                  "texto": "Llama un flujo compartido"
+                },
+                {
+                  "icono": "cloud",
+                  "texto": "Se queda dentro de Apigee"
+                }
+              ]
+            },
+            {
+              "etiqueta": "ServiceCallout",
+              "icono": "send",
+              "color": "green",
+              "ejemplo": "Geocoding API",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Llama un servicio HTTP"
+                },
+                {
+                  "icono": "mail",
+                  "texto": "Trae una respuesta"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "se parecen en el nombre: uno reutiliza pasos tuyos y el otro sale a pedir datos.",
+      "notas": "ESCENARIO: FlowCallout es pedirle a la recepción que siga su propia hoja de rutina. ServiceCallout es levantar el teléfono y preguntar a otra empresa. En el capítulo aparecen juntos: el proxy usa FlowCallout para entrar al flujo compartido y, dentro, ServiceCallout llama al mapa. DICCIONARIO: FlowCallout llama a un flujo compartido desde un proxy u otro flujo compartido, como una llamada a función. ServiceCallout llama a otro servicio desde el flujo del proxy. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/flow-callout-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/service-callout-policy"
+    },
+    {
       "tipo": "prediccion",
       "id": "c02-pred-cachehit",
       "titular": "Antes del clic: otro pedido del mismo punto, ¿llama de nuevo al mapa?",
@@ -237,7 +285,7 @@
           ]
         }
       },
-      "hallazgo": "la variable cachehit de LookupCache dice si hubo cache hit.",
+      "hallazgo": "una caché guarda respuestas un tiempo para no repetir la llamada, y cache hit es encontrarla ahí.",
       "notas": "ESCENARIO: a la izquierda, la primera vez que llega ese punto: la recepción busca en la pizarra, no está, llama al mapa y apunta la respuesta. A la derecha, la segunda vez: la dirección ya está y no hace falta llamar. Encontrar algo en la pizarra se llama cache hit. LookupCache busca y PopulateCache guarda. El nombre LC-LookupAddress es el de la política del laboratorio. DICCIONARIO: tras un LookupCache, la variable lookupcache.NOMBRE-DE-LA-POLÍTICA.cachehit indica si hubo acierto. La documentación dice que se incluye una caché compartida por defecto y que para usarla se omite el elemento CacheResource. Fuentes: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/populate-cache-policy"
     },
     {
@@ -361,7 +409,7 @@
         {
           "criterio": "Dónde vive",
           "actual": "Escrita dentro de la política",
-          "propuesta": "En geocoding.properties",
+          "propuesta": "geocoding.properties, con líneas clave=valor",
           "delta": "Un solo lugar",
           "delta_color": "verde",
           "icono": "folder"
@@ -451,7 +499,7 @@
                 },
                 {
                   "icono": "key",
-                  "texto": "Pares de clave y valor"
+                  "texto": "KVM: key value map"
                 },
                 {
                   "icono": "shield",
@@ -560,14 +608,14 @@
         {
           "etiqueta": "Preferida",
           "titulo": "Standard",
-          "detalle": "SpikeArrest, entre otras.",
+          "detalle": "Sirve en cualquier tipo de entorno. Ejemplo: SpikeArrest.",
           "icono": "verified",
           "color": "green"
         },
         {
           "etiqueta": "Si hace falta",
           "titulo": "Extensible",
-          "detalle": "ServiceCallout, AssignMessage y JavaScript, entre otras.",
+          "detalle": "ServiceCallout y JavaScript. Pide entorno superior y puede costar más.",
           "icono": "extension",
           "color": "yellow"
         }
@@ -576,7 +624,7 @@
         "etiqueta": "Concepto clave",
         "texto": "Si las dos sirven para tu caso, elige la política Standard."
       },
-      "notas": "ESCENARIO: son dos tipos de sello. Los Standard vienen listos y se prefieren. Los Extensible permiten más y también cuestan más de mantener. Las políticas de este capítulo, ServiceCallout, AssignMessage, JavaScript, FlowCallout y las de caché, son Extensible. Es contenido más allá del curso. DICCIONARIO: la documentación lista políticas Standard como CORS, PublishMessage, RaiseFault, ReadPropertySet, OASValidation y SpikeArrest, y Extensible como FlowCallout, JavaScript, MessageLogging, ServiceCallout, AssignMessage, ExtractVariables, KeyValueMapOperations, OAuthv2, VerifyAPIKey, GenerateJWT, las de caché, Quota y ResetQuota. Las Extensible solo se usan con los tipos de entorno intermedio y completo. Cuando ambas sirven, usa la política Standard. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/reference-overview-policy"
+      "notas": "ESCENARIO: son dos tipos de sello. Los Standard vienen listos y se prefieren. Los Extensible permiten más y también cuestan más de mantener. Las políticas de este capítulo, ServiceCallout, AssignMessage, JavaScript, FlowCallout y las de caché, son Extensible. Es contenido más allá del curso. DICCIONARIO: la documentación lista políticas Standard como CORS, PublishMessage, RaiseFault, ReadPropertySet, OASValidation y SpikeArrest, y Extensible como FlowCallout, JavaScript, MessageLogging, ServiceCallout, AssignMessage, ExtractVariables, KeyValueMapOperations, OAuthv2, VerifyAPIKey, GenerateJWT, las de caché, Quota y ResetQuota. Las Extensible solo se usan con los tipos de entorno intermedio y completo. Cuando ambas sirven, usa la política Standard. Fuente: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/reference-overview-policy Los proxies con políticas Extensible solo se despliegan en entornos intermediate y comprehensive. Base es el tipo que no las admite. Documentación: https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/reference-overview-policy"
     },
     {
       "tipo": "tarjetas",

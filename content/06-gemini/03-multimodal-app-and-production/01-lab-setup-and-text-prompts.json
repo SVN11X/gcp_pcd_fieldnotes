@@ -33,13 +33,13 @@
           {
             "texto": "1. Entorno Python",
             "icono": "terminal",
-            "nota": "Configuras proyecto, venv e instalas google-genai.",
+            "nota": "En Cloud Shell, la terminal del navegador, instalas google-genai.",
             "color": "blue"
           },
           {
             "texto": "2. Pestañas de texto",
             "icono": "article",
-            "nota": "Creas app.py con temperatura, streaming y filtros.",
+            "nota": "Creas app.py con configuración, streaming y filtros.",
             "color": "green"
           },
           {
@@ -106,6 +106,46 @@
       "notas": "ESCENARIO: recorre cada clic explicando por qué aislamos dependencias con venv y por qué exportamos GOOGLE_GENAI_USE_VERTEXAI=True antes de iniciar Python. Aclara en una línea qué es Cloud Logging (la bitácora centralizada de eventos y errores en Google Cloud). DICCIONARIO: si prefieres usar gcloud en una región fija para residencia de datos, cambia global por us-central1 o europe-west1. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c03-streamlit-rerun",
+      "subtema": "Cómo trabaja Streamlit",
+      "pasada": 1,
+      "titular": "[[Streamlit]] vuelve a ejecutar tu archivo completo en cada clic",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Sin caché",
+              "color": "red",
+              "icono": "warning",
+              "nodos": [
+                {"icono": "play_circle", "texto": "Clic"},
+                {"icono": "replay", "texto": "Corre app.py"},
+                {"icono": "add_circle", "texto": "Cliente nuevo"}
+              ],
+              "ejemplo": "Cada clic reconecta",
+              "secuencia": true
+            },
+            {
+              "etiqueta": "Con cache_resource",
+              "color": "green",
+              "icono": "cached",
+              "nodos": [
+                {"icono": "play_circle", "texto": "Clic"},
+                {"icono": "replay", "texto": "Corre app.py"},
+                {"icono": "task_alt", "texto": "Mismo cliente"}
+              ],
+              "ejemplo": "El cliente se crea una vez",
+              "secuencia": true
+            }
+          ]
+        }
+      },
+      "hallazgo": "lo caro de crear se guarda en caché y se reutiliza.",
+      "notas": "ESCENARIO: Es como un mozo que olvida todo y relee la carta completa cada vez que levantas la mano. Releer es barato, pero contratar un mozo nuevo cada vez no. La marca @st.cache_resource, encima de una función, guarda lo que devuelve. Esa marca se llama decorador. DICCIONARIO: Streamlit reejecuta el script ante cada interacción del usuario. Docs: https://docs.streamlit.io/develop/concepts/architecture/caching"
+    },
+    {
       "tipo": "codigo_paso",
       "id": "c03-app-entrypoint",
       "subtema": "Tarea 3: app.py",
@@ -153,51 +193,84 @@
       "notas": "ESCENARIO: Streamlit vuelve a ejecutar el script de arriba abajo cada vez que el usuario toca un botón. Sin @st.cache_resource abrirías un cliente nuevo en cada interacción, desperdiciando memoria y conexiones. DICCIONARIO: pasar vertexai=True junto con project y location explícitos garantiza que no dependas solo de variables de entorno. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
     },
     {
+      "tipo": "tarjetas",
+      "id": "c03-safety-thresholds",
+      "subtema": "Umbrales de filtro",
+      "pasada": 1,
+      "titular": "El [[umbral]] decide cuánto riesgo deja pasar el filtro",
+      "tarjetas": [
+        {
+          "etiqueta": "Bloquea poco",
+          "titulo": "Solo alto",
+          "detalle": "BLOCK_ONLY_HIGH. Es el que menos corta.",
+          "icono": "check_circle",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Intermedio",
+          "titulo": "Medio y alto",
+          "detalle": "BLOCK_MEDIUM_AND_ABOVE.",
+          "icono": "balance",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Bloquea mucho",
+          "titulo": "Desde bajo",
+          "detalle": "BLOCK_LOW_AND_ABOVE. Es el que más corta.",
+          "icono": "shield",
+          "color": "red"
+        }
+      ],
+      "idea_clave": {"etiqueta": "Concepto clave", "texto": "El nombre dice desde qué nivel de riesgo empieza a bloquear."},
+      "notas": "ESCENARIO: Es el portero de un local. Puede echar solo a quien claramente viene a pelear, o también a quien apenas levanta la voz. Cada categoría tiene su propio umbral: acoso, odio, contenido sexual y contenido peligroso. DICCIONARIO: También existen OFF y BLOCK_NONE, que no bloquean. En gemini-3.5-flash y posteriores OFF es el valor por defecto. Docs: https://docs.cloud.google.com/gemini/platform/models/capabilities/configure-safety-filters"
+    },
+    {
       "tipo": "codigo_paso",
       "id": "c03-config-safety-stream",
       "subtema": "Configuración y filtros",
       "pasada": 1,
-      "titular": "GenerateContentConfig agrupa [[temperatura]], límite de salida y filtros de seguridad",
+      "titular": "GenerateContentConfig agrupa [[thinking_level]], límite de salida y filtros de seguridad",
       "archivo": "response_utils.py",
       "nota": "Stream entrega cada fragmento apenas llega para que la interfaz responda al instante.",
       "lineas": [
         "from google.genai import types",
         "cfg = types.GenerateContentConfig(",
-        "    temperature=0.30, max_output_tokens=4096,",
+        "    thinking_config=types.ThinkingConfig(thinking_level=\"LOW\"),",
+        "    max_output_tokens=4096,",
         "    system_instruction=\"Responde para novatos.\",",
         "    safety_settings=[types.SafetySetting(",
         "        category=\"HARM_CATEGORY_HARASSMENT\",",
         "        threshold=\"BLOCK_ONLY_HIGH\")])",
         "final_response = []",
         "for chunk in client.models.generate_content_stream(",
-        "    model=\"gemini-2.5-flash\", contents=p, config=cfg",
+        "    model=\"gemini-3.8-flash\", contents=p, config=cfg",
         "):",
         "    final_response.append(chunk.text or \"\")"
       ],
       "focos": [
         {
           "desde": 1,
-          "hasta": 4,
+          "hasta": 5,
           "titulo": "Tipos e instrucción fija",
           "detalle": "Importa types, fija system_instruction y acota tokens con max_output_tokens.",
           "icono": "tune"
         },
         {
-          "desde": 5,
-          "hasta": 7,
+          "desde": 6,
+          "hasta": 8,
           "titulo": "Filtros safety_settings",
           "detalle": "Ajusta el umbral para acoso, odio, contenido sexual o peligroso.",
           "icono": "shield"
         },
         {
-          "desde": 8,
-          "hasta": 12,
+          "desde": 9,
+          "hasta": 13,
           "titulo": "Lectura por streaming",
           "detalle": "Inicializa final_response y acumula fragmentos en tiempo real.",
           "icono": "play_circle"
         }
       ],
-      "notas": "ESCENARIO: explica los tres controles clave de GenerateContentConfig. En el lab, las cuatro categorías de seguridad (HARASSMENT, HATE_SPEECH, SEXUALLY_EXPLICIT, DANGEROUS_CONTENT) se configuran con SafetySetting y el texto fluye con generate_content_stream. DICCIONARIO: si un chunk viene vacío por filtro de seguridad, protege el acceso a chunk.text para evitar excepciones. Documentación: https://aistudio.google.com/docs/safety-settings"
+      "notas": "ESCENARIO: explica los tres controles clave de GenerateContentConfig. El laboratorio original usa temperature, que Gemini 3.8 Flash ignora, por eso aquí va thinking_level. En el lab, las cuatro categorías de seguridad (HARASSMENT, HATE_SPEECH, SEXUALLY_EXPLICIT, DANGEROUS_CONTENT) se configuran con SafetySetting y el texto fluye con generate_content_stream. DICCIONARIO: si un chunk viene vacío por filtro de seguridad, protege el acceso a chunk.text para evitar excepciones. Documentación: https://aistudio.google.com/docs/safety-settings"
     },
     {
       "tipo": "laboratorio_prompt",
@@ -211,8 +284,8 @@
         "adjuntos": []
       },
       "parametros": [
-        {"clave": "model", "valor": "gemini-2.5-flash"},
-        {"clave": "temperature", "valor": "0.3"}
+        {"clave": "model", "valor": "gemini-3.8-flash"},
+        {"clave": "thinking_level", "valor": "LOW"}
       ],
       "escenarios": [
         {

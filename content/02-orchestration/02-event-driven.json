@@ -62,7 +62,7 @@
             {
               "etiqueta": "Otro",
               "titulo": "Archivo nuevo",
-              "detalle": "Una foto llega a un bucket.",
+              "detalle": "Una foto se sube a un bucket, un contenedor de archivos.",
               "color_hex": "#FBBC04",
               "icono": "cloud_upload"
             }
@@ -299,6 +299,10 @@
         {
           "termino": "Eventarc",
           "definicion": "Servicio que lleva eventos de Google Cloud a tus servicios."
+        },
+        {
+          "termino": "Cloud Run",
+          "definicion": "Servicio de Google Cloud que ejecuta contenedores sin que cuides servidores."
         }
       ],
       "laminas": [
@@ -497,7 +501,7 @@
           "nombre": "Google Cloud",
           "rol": "Equipo del servicio",
           "organizacion": "Google",
-          "problema": "Antes cuidabas tus brokers, como Kafka. Pub/Sub es gestionado y Google los opera.",
+          "problema": "Antes instalabas tu propio intermediario, como Kafka. Con Pub/Sub lo opera Google.",
           "casos": [
             "Spotify, 2016: eligió Pub/Sub en lugar de Kafka para entregar eventos",
             "Snapchat, 2015: lo usaba en su función Discover"
@@ -533,14 +537,14 @@
             },
             {
               "texto": "Eventarc",
-              "motivo": "Eventarc llegó después, en 2021, no primero."
+              "motivo": "Eventarc se anunció en 2020 y quedó disponible en 2021."
             },
             {
               "texto": "Llegaron el mismo año",
               "motivo": "Pub/Sub es de 2015 y Eventarc de 2021."
             }
           ],
-          "explicacion": "Pub/Sub está disponible desde 2015. Eventarc llegó en 2021 y usa Pub/Sub por debajo para mover los eventos.",
+          "explicacion": "Pub/Sub está disponible desde 2015. Eventarc se anunció en 2020, quedó disponible en 2021 y usa Pub/Sub por debajo para mover los eventos.",
           "notas": "ESCENARIO: recupera lo que contaron las dos láminas anteriores antes de ver cómo se reparten el trabajo. Es como recordar qué herramienta compraste primero en tu caja: la nueva se apoya en la vieja. Las opciones entran solas, el primer clic marca la correcta y el segundo explica la relación entre ambos servicios. DICCIONARIO: Pub/Sub tuvo su disponibilidad general en junio de 2015 y Eventarc en enero de 2021, según las notas de versión de cada producto. Eventarc usa Pub/Sub como capa de transporte y crea los temas y suscripciones por ti. Referencias: https://cloud.google.com/pubsub/docs/release-notes y https://cloud.google.com/eventarc/docs/release-notes"
         },
         {
@@ -705,6 +709,61 @@
           "notas": "ESCENARIO: es como el recibo detallado de una tarjeta, con fecha y hora de cada cosa. Si un cliente dice que su pedido nunca llegó, se lee la línea de tiempo y se ve dónde se detuvo. Cada fase aparece con un clic, en orden. DICCIONARIO: como los eventos son inmutables y llevan hora, forman un registro ordenado de cada cambio de estado. El servicio de eventos central también permite exigir autenticación y autorización para limitar quién publica y quién lee. Documentación: https://cloud.google.com/pubsub/docs/access-control"
         },
         {
+          "tipo": "concepto_visual",
+          "id": "c02-topic-subscription",
+          "subtema": "Tema y suscripción",
+          "titular": "El [[tema]] recibe lo publicado y cada suscripción entrega a un lector",
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Tema",
+                  "icono": "rss_feed",
+                  "color": "blue",
+                  "nodos": [
+                    {
+                      "icono": "send",
+                      "texto": "El productor publica aquí"
+                    },
+                    {
+                      "icono": "label",
+                      "texto": "Tiene un nombre"
+                    },
+                    {
+                      "icono": "groups",
+                      "texto": "Uno para muchos"
+                    }
+                  ],
+                  "ejemplo": "pedidos"
+                },
+                {
+                  "etiqueta": "Suscripción",
+                  "icono": "inbox",
+                  "color": "green",
+                  "nodos": [
+                    {
+                      "icono": "person",
+                      "texto": "Es de un lector"
+                    },
+                    {
+                      "icono": "content_copy",
+                      "texto": "Guarda su copia"
+                    },
+                    {
+                      "icono": "schedule",
+                      "texto": "Espera si está caído"
+                    }
+                  ],
+                  "ejemplo": "avisos-sub"
+                }
+              ]
+            }
+          },
+          "hallazgo": "publicas una vez en el tema y cada suscripción recibe su propia copia.",
+          "notas": "ESCENARIO: el tema es la imprenta de una revista y cada suscripción es el buzón de una casa. La imprenta imprime una vez y cada buzón recibe su ejemplar. El detalle de las piezas de Pub/Sub está en la lámina {lamina:c03-pubsub-parts}. DICCIONARIO: en inglés son topic y subscription. Sin suscripción nadie recibe copia. Documentación: https://docs.cloud.google.com/pubsub/docs/overview"
+        },
+        {
           "tipo": "flujo_eventos",
           "id": "c02-add-consumers",
           "subtema": "Desacople",
@@ -769,6 +828,63 @@
             }
           ],
           "notas": "ESCENARIO: es una revista con suscriptores. La editorial imprime una vez y cada suscriptor recibe su ejemplar. Si aparece un lector nuevo, solo se anota su suscripción y la imprenta no cambia. Cada clic reparte una copia. DICCIONARIO: patrón del examen. Un tema de Pub/Sub para los envíos y una suscripción por equipo. Cada equipo recibe todos los eventos y maneja sus propios errores. Un paso nuevo agrega una suscripción sin editar al productor. Documentación: https://cloud.google.com/pubsub/docs/subscriber"
+        },
+        {
+          "tipo": "concepto_visual",
+          "id": "c02-sync-vs-async",
+          "subtema": "Síncrono o asíncrono",
+          "titular": "Síncrono es [[esperar]] la respuesta y asíncrono es dejar el recado",
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Síncrono",
+                  "icono": "smartphone",
+                  "color": "red",
+                  "nodos": [
+                    {
+                      "icono": "send",
+                      "texto": "Pagos llama"
+                    },
+                    {
+                      "icono": "hourglass_empty",
+                      "texto": "Se queda esperando"
+                    },
+                    {
+                      "icono": "error",
+                      "texto": "Si no contestan, falla"
+                    }
+                  ],
+                  "ejemplo": "Como una llamada telefónica",
+                  "secuencia": true
+                },
+                {
+                  "etiqueta": "Asíncrono",
+                  "icono": "mail",
+                  "color": "green",
+                  "nodos": [
+                    {
+                      "icono": "send",
+                      "texto": "Pagos publica"
+                    },
+                    {
+                      "icono": "task_alt",
+                      "texto": "Sigue de inmediato"
+                    },
+                    {
+                      "icono": "inbox",
+                      "texto": "Cocina lee después"
+                    }
+                  ],
+                  "ejemplo": "Como un mensaje de texto",
+                  "secuencia": true
+                }
+              ]
+            }
+          },
+          "hallazgo": "asíncrono sirve cuando quien envía no necesita la respuesta para seguir.",
+          "notas": "ESCENARIO: si llamas y no contestan, te quedas sin avisar. Si dejas un mensaje, la otra persona lo lee cuando puede. Cada clic muestra un panel. DICCIONARIO: en inglés synchronous y asynchronous. Cobrar una tarjeta en la caja suele ser síncrono. Avisar a Cocina puede ser asíncrono. Documentación: https://docs.cloud.google.com/pubsub/docs/overview"
         },
         {
           "tipo": "prediccion",
@@ -1002,7 +1118,7 @@
               "desde": "int",
               "hasta": "coc",
               "evento": "pago.aprobado",
-              "detalle": "se repite sin confirmación"
+              "detalle": "no confirmó, se repite"
             }
           ],
           "notas": "ESCENARIO: es como un cartero que, si no recibe tu firma, vuelve a dejar la carta. Prefiere repetir antes que perderla. Cocina confirma tarde o la confirmación se pierde, y el mismo evento llega otra vez. Cada clic mueve un evento. DICCIONARIO: Pub/Sub entrega al menos una vez por defecto, por eso puede haber duplicados. Existe una función de entrega exactamente una vez, pero el diseño seguro sigue siendo tolerar repeticiones. Documentación: https://cloud.google.com/pubsub/docs/exactly-once-delivery"
@@ -1069,7 +1185,7 @@
               "desde": 6,
               "hasta": 6,
               "titulo": "Recuerda el id",
-              "detalle": "Se guarda para reconocer futuras repeticiones."
+              "detalle": "Se guarda en una base de datos, no en la memoria del programa."
             }
           ],
           "notas": "ESCENARIO: es un portero con una lista de invitados. Antes de dejar pasar, busca el nombre. Si ya entró, no lo deja entrar otra vez. Cada clic resalta un grupo de líneas. El código es ilustrativo, las funciones ya_procesado y marcar_procesado son tuyas. DICCIONARIO: en la práctica guardas los ids en una base como Firestore y haces la revisión y el registro en una transacción, para que dos copias simultáneas no pasen a la vez. Documentación: https://cloud.google.com/pubsub/docs/exactly-once-delivery"

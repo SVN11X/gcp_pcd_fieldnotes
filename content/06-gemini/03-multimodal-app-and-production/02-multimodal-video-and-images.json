@@ -33,8 +33,8 @@
       "criterios": [
         {
           "criterio": "Payload",
-          "actual": "Infla JSON en base64 y topa límites HTTP.",
-          "propuesta": "Envía solo texto gs://bucket/video."
+          "actual": "El video va como texto base64, más pesado, y topa límites.",
+          "propuesta": "Solo viaja la ruta gs://bucket/video."
         },
         {
           "criterio": "Memoria",
@@ -43,7 +43,7 @@
         },
         {
           "criterio": "Permisos IAM",
-          "actual": "Sin control granular por objeto.",
+          "actual": "No usa los permisos del bucket.",
           "propuesta": "La cuenta de servicio lee el bucket."
         }
       ],
@@ -58,7 +58,7 @@
       "titular": "Video Playground extrae descripción, [[highlights]] y ubicación desde un video",
       "visual": {
         "video_linea": {
-          "fuente": "gs://menteclara/clase.mp4 -> Part.from_uri(file_uri=..., mime_type=\"video/mp4\") + temperature=0.1",
+          "fuente": "gs://menteclara/clase.mp4 -> Part.from_uri(file_uri=..., mime_type=\"video/mp4\")",
           "marcas": [
             {"tiempo": "02:15", "tema": "Fórmula clave", "color": "blue"},
             {"tiempo": "14:30", "tema": "Ejemplo resuelto", "color": "green"},
@@ -87,7 +87,7 @@
         }
       },
       "hallazgo": "MenteClara resume clases completas pasando [prompt, video] sin descargar bytes.",
-      "notas": "ESCENARIO: recorre las tres pestañas de Video Playground del lab (descripción, highlights y geolocalización) aplicadas a grabaciones de MenteClara. Destaca que en Python pasas [prompt, video_part] dentro de contents usando temperatura baja (0.1) para hechos precisos. DICCIONARIO: Gemini procesa video y pista de audio juntos para responder sobre eventos visuales y diálogos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding"
+      "notas": "ESCENARIO: recorre las tres pestañas de Video Playground del lab (descripción, highlights y geolocalización) aplicadas a grabaciones de MenteClara. Destaca que en Python pasas [prompt, video_part] dentro de contents y pides hechos precisos en el prompt. DICCIONARIO: Gemini procesa video y pista de audio juntos para responder sobre eventos visuales y diálogos. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding"
     },
     {
       "tipo": "concepto_visual",
@@ -98,7 +98,7 @@
       "titular": "Image Playground combina visión y [[razonamiento]] sobre paneles, diagramas y fórmulas",
       "visual": {
         "cuadrante": {
-          "barra": "Foto en gs:// -> Part.from_uri + temperature=0.1",
+          "barra": "Foto en gs:// -> Part.from_uri + contents",
           "icono_barra": "image",
           "items": [
             {
@@ -118,7 +118,7 @@
             {
               "titulo": "Diagramas de datos",
               "etiqueta": "Esquema",
-              "detalle": "Documenta entidades y relaciones desde capturas.",
+              "detalle": "Lee un esquema de tablas y sus relaciones.",
               "icono": "schema",
               "color": "yellow"
             },
@@ -142,7 +142,7 @@
       "pasada": 1,
       "titular": "Una sola lista en [[contents]] mezcla la imagen de Cloud Storage con tu instrucción",
       "archivo": "app_tab4.py",
-      "nota": "Temperature 0.1 evita inventar entidades o símbolos que no existen en el diagrama.",
+      "nota": "LOW basta para leer un diagrama simple. Sube a HIGH si debe razonar más.",
       "lineas": [
         "from google.genai import types",
         "er_img = types.Part.from_uri(",
@@ -150,10 +150,10 @@
         "    mime_type=\"image/png\",",
         ")",
         "cfg = types.GenerateContentConfig(",
-        "    temperature=0.1, max_output_tokens=2048",
+        "    thinking_config=types.ThinkingConfig(thinking_level=\"LOW\")",
         ")",
         "resp = client.models.generate_content(",
-        "    model=\"gemini-2.5-flash\",",
+        "    model=\"gemini-3.8-flash\",",
         "    contents=[er_img, \"Lee ER.\"], config=cfg,",
         ")"
       ],
@@ -162,14 +162,14 @@
           "desde": 2,
           "hasta": 5,
           "titulo": "Adjunta la URI de Cloud Storage",
-          "detalle": "Part.from_uri apunta al gráfico sin descargarlo al servidor.",
+          "detalle": "Apunta al gráfico sin descargarlo. mime_type dice el formato.",
           "icono": "cloud_upload"
         },
         {
           "desde": 6,
           "hasta": 8,
-          "titulo": "Fija temperatura baja",
-          "detalle": "0.1 prioriza fidelidad visual al diagrama frente a creatividad.",
+          "titulo": "Fija cuánto razona",
+          "detalle": "LOW contesta rápido y gasta menos tokens.",
           "icono": "tune"
         },
         {
@@ -195,7 +195,7 @@
         "    file_uri=\"https://storage.cloud.google.com/b/f.jpg\",",
         "    mime_type=\"image/jpeg\",",
         ")",
-        "r = client.models.generate_content(model=\"gemini-2.5-flash\")"
+        "r = client.models.generate_content(model=\"gemini-3.8-flash\")"
       ],
       "error": {
         "desde": 1,

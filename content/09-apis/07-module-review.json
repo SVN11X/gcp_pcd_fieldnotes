@@ -236,80 +236,39 @@
       "notas": "ESCENARIO: la cooperativa imprime la tarjeta de pedidos v2 y deja la v1 en el mostrador mientras los socios se mudan. No confundas la versión con la revisión: la revisión es una edición impresa del procedimiento interno y la versión es la tarjeta que los socios usan ({lamina:c02-revision-version}). Clic 1: los socios actuales siguen en /v1. Clic 2: los nuevos entran por /v2. Clic 3: ahora hay dos contratos con número. DICCIONARIO: en Endpoints se copia el archivo OpenAPI, se sube info.version a 2.0 y basePath a /v2, y se despliegan los dos con gcloud endpoints services deploy. La página de ciclo de vida también recomienda implementar todas las versiones mayores en un solo backend. Documentación: https://docs.cloud.google.com/endpoints/docs/openapi/versioning-an-api y https://docs.cloud.google.com/endpoints/docs/openapi/lifecycle-management"
     },
     {
-      "tipo": "concepto_visual",
+      "tipo": "tarjetas",
       "id": "c07-cache-backoff",
       "subtema": "Cachés y reintentos",
       "pasada": 2,
       "mas_alla": true,
       "titular": "Tres [[cachés]] guardan respuestas, cada una en un sitio distinto",
-      "visual": {
-        "comparador": {
-          "conector": "vs.",
-          "paneles": [
-            {
-              "etiqueta": "Memorystore",
-              "color": "blue",
-              "icono": "memory",
-              "nodos": [
-                {
-                  "icono": "memory",
-                  "texto": "Guarda en memoria los datos más leídos"
-                },
-                {
-                  "icono": "speed",
-                  "texto": "Responde en menos de un milisegundo"
-                },
-                {
-                  "icono": "database",
-                  "texto": "La base recibe menos lecturas"
-                }
-              ],
-              "ejemplo": "Una pizarra junto a la base"
-            },
-            {
-              "etiqueta": "Caché de Apigee",
-              "color": "green",
-              "icono": "hub",
-              "nodos": [
-                {
-                  "icono": "cached",
-                  "texto": "Usa LookupCache y PopulateCache"
-                },
-                {
-                  "icono": "hub",
-                  "texto": "Vive dentro del proxy"
-                },
-                {
-                  "icono": "dns",
-                  "texto": "Evita llamar al backend dos veces"
-                }
-              ],
-              "ejemplo": "La pizarra del escritorio"
-            },
-            {
-              "etiqueta": "Cloud CDN",
-              "color": "yellow",
-              "icono": "public",
-              "nodos": [
-                {
-                  "icono": "public",
-                  "texto": "Guarda respuestas públicas"
-                },
-                {
-                  "icono": "person",
-                  "texto": "No sirve para consultas por usuario"
-                },
-                {
-                  "icono": "lan",
-                  "texto": "Va delante del balanceador"
-                }
-              ],
-              "ejemplo": "Un cartel en la calle"
-            }
-          ]
+      "tarjetas": [
+        {
+          "etiqueta": "Junto a la base",
+          "titulo": "Memorystore",
+          "detalle": "Guarda en memoria los datos más leídos.",
+          "icono": "memory",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Dentro del proxy",
+          "titulo": "Caché de Apigee",
+          "detalle": "Evita llamar al backend dos veces.",
+          "icono": "hub",
+          "color": "green"
+        },
+        {
+          "etiqueta": "En el borde",
+          "titulo": "Cloud CDN",
+          "detalle": "Repite respuestas públicas, no las de cada usuario.",
+          "icono": "public",
+          "color": "yellow"
         }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Cada caché guarda en un sitio distinto y ninguna reemplaza al reintento."
       },
-      "hallazgo": "cada caché guarda en un sitio distinto y ninguna reemplaza al reintento.",
       "notas": "ESCENARIO: tres pizarras en tres lugares. La de Memorystore está junto a la bodega y anota los datos que más se piden, para no abrir la libreta de la base cada vez ({lamina:01-foundations:c03-memorystore}). La del escritorio es la caché de Apigee que ya usaste con el mapa ({lamina:c02-cache-hit}). El cartel de la calle es Cloud CDN, que sirve lo mismo a todos y no sirve para consultas distintas por usuario. Clic 1: Memorystore. Clic 2: la caché de Apigee. Clic 3: Cloud CDN. DICCIONARIO: Memorystore for Redis crea cachés de aplicación con acceso a datos en menos de un milisegundo y baja la carga de datos muy leídos. Las políticas de caché de Apigee son LookupCache y PopulateCache. Cloud CDN cachea respuestas públicas. Documentación: https://docs.cloud.google.com/memorystore/docs/redis/memorystore-for-redis-overview y https://docs.cloud.google.com/apigee/docs/api-platform/reference/policies/lookup-cache-policy"
     },
     {

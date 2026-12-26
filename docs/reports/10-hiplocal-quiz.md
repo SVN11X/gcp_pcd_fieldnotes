@@ -16,26 +16,26 @@ Slide numbers are 1-based positions in the .pptx. Concept is the slide the expla
 |---|---|---|---|---|---|---|
 | m10-c1-q1 | Leer el caso HipLocal | 27-28-29 | C | C | 16, 12 |  |
 | m10-c1-q2 | Leer el caso HipLocal | 30-31 | B | B | 15, 16 |  |
-| 43 | Apps que escalan solas | 47-48 | A | A | 45, 46 |  |
-| m10-c2-q1 | Apps que escalan solas | 49-50 | B | B | 42, 41 |  |
-| m10-c2-q2 | Apps que escalan solas | 51-52 | C | C | 41, 39 |  |
-| 83 | Estado y datos | 80-81 | A | A | 57, 64 |  |
-| 50 | Estado y datos | 82-83-84 | C | C | 59, 62 |  |
-| 186 | Estado y datos | 85-86-87 | B | B | 73, 57 |  |
-| 48 | Estado y datos | 88-89 | C | C | 57, 64 |  |
-| 80 | Estado y datos | 90-91 | A | A | 68, 67 |  |
-| 45 | Red, acceso y privacidad | 126-127 | A | A | 96, 97 |  |
-| 81 | Red, acceso y privacidad | 128-129 | C | C | 103, 106 |  |
-| 46 | Red, acceso y privacidad | 130-131 | D | D | 110, 111 |  |
-| 169 | Red, acceso y privacidad | 132-133-134 | C | C | 115, 116 |  |
-| 82 | Red, acceso y privacidad | 135-136-137 | B | B | 121, 122 |  |
-| 49 | Red, acceso y privacidad | 138-139 | C | C | 118 |  |
-| 44 | Lanzar, medir y prometer | 161-162 | B | B | 150, 152 |  |
-| 168 | Lanzar, medir y prometer | 163-164-165 | A | A | 142, 143 |  |
-| 187 | Lanzar, medir y prometer | 166-167 | B | B | 158, 157 |  |
-| m10-c5-q1 | Lanzar, medir y prometer | 168-169-170 | C | C | 146, 147 |  |
-| 189 | Repaso integrador | 187-188-189 | D | D | 70, 146 |  |
-| 167 | Repaso integrador | 190-191-192 | C | C | 181, 63 |  |
-| m10-c6-q1 | Repaso integrador | 193-194-195 | A | A | 115, 116 |  |
-| m10-c6-q2 | Repaso integrador | 196-197 | B | B | 59, 62 |  |
-| m10-c6-q3 | Repaso integrador | 198-199-200 | A | A | 121, 123 |  |
+| 43 | Apps que escalan solas | 48-49 | A | A | 46, 47 |  |
+| m10-c2-q1 | Apps que escalan solas | 50-51 | B | B | 43, 42 |  |
+| m10-c2-q2 | Apps que escalan solas | 52-53 | C | C | 42, 40 |  |
+| 83 | Estado y datos | 84-85 | A | A | 58, 66 |  |
+| 50 | Estado y datos | 86-87-88 | C | C | 60, 64 |  |
+| 186 | Estado y datos | 89-90-91 | B | B | 77, 58 |  |
+| 48 | Estado y datos | 92-93 | C | C | 58, 66 |  |
+| 80 | Estado y datos | 94-95 | A | A | 72, 71 |  |
+| 45 | Red, acceso y privacidad | 132-133 | A | A | 101, 102 |  |
+| 81 | Red, acceso y privacidad | 134-135 | C | C | 109, 112 |  |
+| 46 | Red, acceso y privacidad | 136-137 | D | D | 116, 117 |  |
+| 169 | Red, acceso y privacidad | 138-139-140 | C | C | 121, 122 |  |
+| 82 | Red, acceso y privacidad | 141-142-143 | B | B | 127, 128 |  |
+| 49 | Red, acceso y privacidad | 144-145 | C | C | 124 |  |
+| 44 | Lanzar, medir y prometer | 167-168 | B | B | 156, 158 |  |
+| 168 | Lanzar, medir y prometer | 169-170-171 | A | A | 148, 149 |  |
+| 187 | Lanzar, medir y prometer | 172-173 | B | B | 164, 163 |  |
+| m10-c5-q1 | Lanzar, medir y prometer | 174-175-176 | C | C | 152, 153 |  |
+| 189 | Repaso integrador | 193-194-195 | D | D | 74, 152 |  |
+| 167 | Repaso integrador | 196-197-198 | C | C | 187, 65 |  |
+| m10-c6-q1 | Repaso integrador | 199-200-201 | A | A | 121, 122 |  |
+| m10-c6-q2 | Repaso integrador | 202-203 | B | B | 60, 64 |  |
+| m10-c6-q3 | Repaso integrador | 204-205-206 | A | A | 127, 129 |  |

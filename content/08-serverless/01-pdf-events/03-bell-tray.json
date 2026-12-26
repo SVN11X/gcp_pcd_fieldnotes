@@ -72,6 +72,54 @@
       "notas": "ESCENARIO: la campana de la bandeja. Suena cuando alguien termina de dejar una hoja nueva, y no suena si la hoja se cayó a medio camino. Cada toque lleva una tarjeta con tres datos: qué pasó, qué hoja y en qué bandeja. A veces la campana suena dos veces por la misma hoja. Clic 1: OBJECT_FINALIZE sale cuando un objeto nuevo se crea con éxito. Clic 2: los atributos del mensaje. Clic 3: la garantía es al menos una vez, así que el servicio debe tolerar repetidos. El capítulo 2 enseña cómo. DICCIONARIO: OBJECT_FINALIZE se envía cuando se crea con éxito un objeto o una nueva generación de uno existente, y una subida fallida no lo dispara. Los atributos son eventType, objectId y bucketId. Cloud Storage garantiza entrega al menos una vez a Pub/Sub, y las notificaciones no tienen orden garantizado. El comando de la configuración de notificación comprueba que el tema exista y lo crea si hace falta, y da al agente de servicio de Cloud Storage el permiso de publicar. Hay un máximo de 100 configuraciones por bucket. Documentación: https://docs.cloud.google.com/storage/docs/pubsub-notifications y https://docs.cloud.google.com/sdk/gcloud/reference/storage/buckets/notifications/create"
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c01-tema-suscripcion",
+      "subtema": "Tema y suscripción",
+      "pasada": 1,
+      "titular": "El [[tema]] recibe el aviso y la suscripción lo entrega",
+      "visual": {
+        "comparador": {
+          "conector": "arrow",
+          "paneles": [
+            {
+              "etiqueta": "Tema",
+              "icono": "notifications",
+              "color": "blue",
+              "ejemplo": "new-doc, en este capítulo",
+              "nodos": [
+                {
+                  "icono": "notifications",
+                  "texto": "La campana publica aquí"
+                },
+                {
+                  "icono": "inbox",
+                  "texto": "Recibe cada aviso"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Suscripción",
+              "icono": "mail",
+              "color": "green",
+              "ejemplo": "pdf-conv-sub, en este capítulo",
+              "nodos": [
+                {
+                  "icono": "content_copy",
+                  "texto": "Guarda su copia"
+                },
+                {
+                  "icono": "send",
+                  "texto": "Push: llama a tu servicio"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "con push Pub/Sub llama a tu servicio por HTTP, con pull tu programa va a pedir los mensajes.",
+      "notas": "ESCENARIO: el tema es el tablero donde se cuelga el pedido y la suscripción es el empleado que se lleva su copia. Pub/Sub es el servicio de mensajería de Google Cloud y ya lo viste en el módulo 02. Tema y topic son la misma palabra, en español y en inglés. Aquí se usa push porque Cloud Run solo trabaja cuando recibe una petición. DICCIONARIO: en una suscripción pull, tu programa cliente pide los mensajes al servidor. En una suscripción push, el servidor de Pub/Sub inicia la petición hacia tu aplicación. Documentación: https://docs.cloud.google.com/pubsub/docs/subscriber"
+    },
+    {
       "tipo": "flujo_eventos",
       "id": "c01-event-chain",
       "subtema": "De la subida al PDF",
@@ -174,7 +222,7 @@
         {
           "etiqueta": "Firma",
           "titulo": "Pub/Sub service agent",
-          "detalle": "Firma el token. Cuentas viejas necesitan un rol extra.",
+          "detalle": "Cuenta de Google que crea el token. En proyectos antiguos necesita un rol extra.",
           "icono": "verified_user",
           "color": "yellow"
         }
@@ -184,6 +232,54 @@
         "texto": "El servicio privado solo abre a quien muestra una insignia firmada con rol de invoker."
       },
       "notas": "ESCENARIO: el empleado lleva el pedido al servicio y muestra una insignia sellada. El servicio revisa el sello y solo abre si la insignia es válida y su dueño tiene permiso. Clic 1: la insignia es un token OIDC que Pub/Sub firma. Clic 2: la cuenta de servicio pubsub-cloud-run-invoker tiene el rol roles/run.invoker sobre el servicio, así que puede llamarlo. Clic 3: el agente de servicio de Pub/Sub firma el token. DICCIONARIO: Pub/Sub firma un JWT y lo envía en la cabecera authorization, un token OpenID Connect con las afirmaciones email y aud. Crear la suscripción exige el permiso iam.serviceAccounts.actAs sobre la cuenta elegida. El agente es service-PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com. Solo los proyectos creados el 8 de abril de 2021 o antes necesitan darle roles/iam.serviceAccountTokenCreator, los nuevos ya tienen roles/pubsub.serviceAgent. Cloud Run revisa por sí mismo que el token sea válido y que la cuenta pueda invocar el servicio. Versión del curso, una sola línea: el laboratorio ya trae creada la cuenta y comprueba el rol del agente. Recuerda la insignia de cuenta de servicio en la lámina {lamina:05-cloud-run:c02-service-account-badge} y el rol en la lámina {lamina:05-cloud-run:c01-iam-invoker-gate}. Documentación: https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions y https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-two-accounts",
+      "subtema": "Dos cuentas",
+      "pasada": 1,
+      "titular": "En el push hay dos cuentas: una firmas tú, otra pone Google",
+      "visual": {
+        "comparador": {
+          "conector": "y",
+          "paneles": [
+            {
+              "etiqueta": "Cuenta invoker",
+              "icono": "key",
+              "color": "green",
+              "ejemplo": "pubsub-cloud-run-invoker",
+              "nodos": [
+                {
+                  "icono": "person",
+                  "texto": "La creas tú o el laboratorio"
+                },
+                {
+                  "icono": "verified_user",
+                  "texto": "Tiene roles/run.invoker"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Agente de servicio",
+              "icono": "engineering",
+              "color": "yellow",
+              "ejemplo": "gcp-sa-pubsub, en su correo",
+              "nodos": [
+                {
+                  "icono": "cloud",
+                  "texto": "La administra Google"
+                },
+                {
+                  "icono": "badge",
+                  "texto": "Crea el token de la otra"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "el token lleva el nombre de la cuenta invoker y lo fabrica el agente de Pub/Sub.",
+      "notas": "ESCENARIO: la insignia lleva el nombre del empleado, la cuenta invoker, pero la imprime la oficina de credenciales, el agente de servicio de Pub/Sub. Un agente de servicio es una cuenta que Google crea y administra para que un producto actúe dentro de tu proyecto. No la confundas con la cuenta que tú eliges en la suscripción. DICCIONARIO: el agente es service-PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com y necesita poder crear tokens para la cuenta de autenticación del push. Documentación: https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions"
     },
     {
       "tipo": "prediccion",
@@ -266,8 +362,8 @@
           ]
         }
       },
-      "hallazgo": "El plazo de Pub/Sub y el timeout de Cloud Run son dos relojes distintos.",
-      "notas": "ESCENARIO: el empleado espera un recibido. Con 10 segundos, si el escritorio sigue ocupado, regresa con el mismo pedido y alguien convierte el archivo dos veces. Con 600 segundos espera hasta diez minutos. Clic 1: plazo por defecto de 10 segundos. Clic 2: plazo de 600 segundos. Aparte corre otro reloj, el timeout de petición de Cloud Run, 300 segundos por defecto y hasta 3600, que se vio en la lámina {lamina:05-cloud-run:c03-predict-504-timeout}. DICCIONARIO: Cloud Run dice que las suscripciones push tienen un plazo por defecto de 10 segundos y un máximo de 10 minutos, y su guía crea la suscripción con --ack-deadline=600. Versión del curso, una sola línea: el laboratorio no pone el plazo. Qué pasa cuando el servicio falla del todo lo ve el capítulo 2. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers, https://docs.cloud.google.com/pubsub/docs/subscription-properties y https://docs.cloud.google.com/run/docs/configuring/request-timeout"
+      "hallazgo": "son dos relojes: Pub/Sub espera el recibido y Cloud Run corta la petición a los 300 s por defecto.",
+      "notas": "ESCENARIO: el empleado espera un recibido. Con 10 segundos, si el escritorio sigue ocupado, regresa con el mismo pedido y alguien convierte el archivo dos veces. Con 600 segundos espera hasta diez minutos. Clic 1: plazo por defecto de 10 segundos. Clic 2: plazo de 600 segundos. Aparte corre otro reloj, el timeout de petición de Cloud Run, 300 segundos por defecto y hasta 3600, que se vio en la lámina {lamina:05-cloud-run:c03-predict-504-timeout}. DICCIONARIO: Cloud Run dice que las suscripciones push tienen un plazo por defecto de 10 segundos y un máximo de 10 minutos, y su guía crea la suscripción con --ack-deadline=600. Versión del curso, una sola línea: el laboratorio no pone el plazo. Qué pasa cuando el servicio falla del todo lo ve el capítulo 2. Documentación: https://docs.cloud.google.com/run/docs/triggering/pubsub-triggers, https://docs.cloud.google.com/pubsub/docs/subscription-properties y https://docs.cloud.google.com/run/docs/configuring/request-timeout Si una conversión pasa de 300 s, además del plazo de Pub/Sub hay que subir el timeout de Cloud Run con --timeout, hasta 3600 s. Documentación: https://docs.cloud.google.com/run/docs/configuring/request-timeout"
     }
   ]
 }

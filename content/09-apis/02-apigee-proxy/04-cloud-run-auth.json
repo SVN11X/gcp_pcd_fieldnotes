@@ -90,6 +90,54 @@
       ]
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c02-two-accounts",
+      "subtema": "Dos cuentas",
+      "pasada": 1,
+      "titular": "Intervienen dos cuentas: la de tu proxy y la de Apigee",
+      "visual": {
+        "comparador": {
+          "conector": "y",
+          "paneles": [
+            {
+              "etiqueta": "Cuenta del proxy",
+              "icono": "person",
+              "color": "blue",
+              "ejemplo": "apigee-internal-access",
+              "nodos": [
+                {
+                  "icono": "person",
+                  "texto": "La creas tú"
+                },
+                {
+                  "icono": "verified_user",
+                  "texto": "Invoca el backend"
+                }
+              ]
+            },
+            {
+              "etiqueta": "Agente de Apigee",
+              "icono": "engineering",
+              "color": "yellow",
+              "ejemplo": "gcp-sa-apigee, en su correo",
+              "nodos": [
+                {
+                  "icono": "cloud",
+                  "texto": "La administra Google"
+                },
+                {
+                  "icono": "badge",
+                  "texto": "Crea tokens por la otra"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "hallazgo": "Cloud Run autoriza a la cuenta del proxy, el agente solo le fabrica el token.",
+      "notas": "ESCENARIO: el repartidor de Apigee se identifica con la credencial de tu proxy, y quien imprime esa credencial es una cuenta que Google administra para Apigee, el agente de servicio. Por eso hay dos permisos distintos en dos sitios distintos. DICCIONARIO: el agente es service-PROJECT_NUMBER@gcp-sa-apigee.iam.gserviceaccount.com y recibe roles/iam.serviceAccountTokenCreator sobre la cuenta del proxy. Documentación: https://docs.cloud.google.com/iam/docs/service-agents"
+    },
+    {
       "tipo": "tarjetas",
       "id": "c02-proxy-sa",
       "subtema": "La cuenta del proxy",

@@ -4,6 +4,8 @@
   "meta": "Entender qué es un LLM, tokens, ventana de contexto, multimodalidad y temperatura desde cero.",
   "notas": "ESCENARIO: este bloque parte desde cero sin asumir conocimientos previos de IA. Usamos analogías cotidianas aplicadas a MenteClara antes de abrir cualquier consola o código.",
   "terminos": [
+    {"termino": "LOW", "definicion": "Nivel bajo de razonamiento, rápido y con menos tokens."},
+    {"termino": "HIGH", "definicion": "Nivel alto de razonamiento, más lento y con más tokens."},
     {
       "termino": "LLM",
       "definicion": "Modelo de lenguaje grande que predice y genera texto útil a partir de instrucciones."
@@ -144,7 +146,7 @@
         "adjuntos": ["pizarra-clase.jpg"]
       },
       "parametros": [
-        {"clave": "model", "valor": "gemini-2.5-flash"},
+        {"clave": "model", "valor": "uno que acepte temperature"},
         {"clave": "max_output_tokens", "valor": "512"}
       ],
       "escenarios": [
@@ -161,7 +163,7 @@
           "efecto": "creativo"
         }
       ],
-      "regla": "Dial de precisión: 0.0 (contador exacto) para datos, y 0.95 (guionista creativo) para ideas.",
+      "regla": "Dial de precisión: 0.0 (contador exacto) para datos, y 0.95 (guionista creativo) para ideas. Gemini 3.8 Flash la ignora.",
       "notas": "ESCENARIO: piensa en la temperatura como una perilla de precisión y creatividad. En 0.0 funciona como un contador estricto que siempre responde igual para datos y fórmulas; en 0.95 actúa como un guionista creativo haciendo lluvia de ideas. DICCIONARIO: el parámetro temperature en GenerateContentConfig controla la aleatoriedad del muestreo antes de emitir tokens. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/introduction-prompt-design"
     },
     {
@@ -264,8 +266,68 @@
         {"texto": "temperature=0.0 o 0.1 para respuestas deterministas", "correcta": true},
         {"texto": "Subir max_output_tokens sin tocar temperatura", "motivo": "Más tokens de salida no cambian la aleatoriedad."}
       ],
-      "explicacion": "Para extracción exacta de campos no quieres creatividad: temperatura cercana a cero reduce variaciones aleatorias.",
+      "explicacion": "Para extraer campos exactos no quieres creatividad: cerca de cero hay menos azar. En Gemini 3.8 Flash usa un esquema de respuesta.",
       "notas": "ESCENARIO: pausa rápida para afianzar temperature antes de pasar a la plataforma. Pide respuesta en voz alta antes de clicar. DICCIONARIO: temperature=0 selecciona el token de mayor probabilidad en cada paso. Documentación: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/introduction-prompt-design"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c01-thinking-level",
+      "subtema": "Nivel 0: esfuerzo",
+      "pasada": 1,
+      "titular": "En Gemini 3.8 Flash el control ya no es la temperatura, es [[thinking_level]]",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "temperature",
+              "color": "blue",
+              "icono": "tune",
+              "nodos": [
+                {"icono": "tune", "texto": "Regula cuánto azar hay al elegir palabras"},
+                {"icono": "quiz", "texto": "Gemini 3.8 Flash la ignora, el examen aún la nombra"}
+              ],
+              "ejemplo": "De 0.0 a 1.0 o más"
+            },
+            {
+              "etiqueta": "thinking_level",
+              "color": "green",
+              "icono": "psychology",
+              "nodos": [
+                {"icono": "speed", "texto": "Regula cuánto razona antes de contestar"},
+                {"icono": "schema", "texto": "Para datos exactos súmale un esquema de respuesta"}
+              ],
+              "ejemplo": "LOW, MEDIUM o HIGH"
+            }
+          ]
+        }
+      },
+      "hallazgo": "revisa qué parámetros acepta tu modelo antes de copiar un ejemplo.",
+      "notas": "ESCENARIO: piensa en un cocinero. La temperatura era cuánto improvisaba con la receta. thinking_level es cuánto tiempo lee la receta antes de empezar. Primer panel: temperature sigue en preguntas de examen y ejemplos antiguos. Segundo panel: en Gemini 3.8 Flash se usa thinking_level, con MEDIUM por defecto. DICCIONARIO: la guía de Gemini 3.8 Flash dice que temperature, top_k y top_p son parámetros obsoletos que el servicio ignora. El valor MINIMAL no existe en este modelo y devuelve error. Documentación: https://docs.cloud.google.com/gemini/platform/models/guides/gemini-3-8-flash"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-pred-thinking",
+      "subtema": "Comprueba tu intuición",
+      "caso": true,
+      "pasada": 1,
+      "titular": "Con Gemini 3.8 Flash quieres fechas exactas de un recibo, ¿qué [[ajustas]]?",
+      "opciones": [
+        {
+          "texto": "temperature en 0.0 y nada más",
+          "motivo": "Este modelo ignora temperature, así que nada cambia."
+        },
+        {
+          "texto": "thinking_level en MINIMAL",
+          "motivo": "Ese valor no existe en Gemini 3.8 Flash y devuelve error."
+        },
+        {
+          "texto": "Un esquema de respuesta con thinking_level",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El esquema fija los campos y su tipo. thinking_level decide cuánto razona el modelo antes de llenarlos.",
+      "notas": "ESCENARIO: es la misma tarea de los recibos, ahora con un modelo nuevo. Un formulario con casillas evita respuestas libres, y el nivel de razonamiento decide cuánto revisa antes de escribir. DICCIONARIO: la guía recomienda response_schema o json_schema junto con thinking_level en lugar de temperature. Documentación: https://docs.cloud.google.com/gemini/platform/models/guides/gemini-3-8-flash"
     }
   ]
 }

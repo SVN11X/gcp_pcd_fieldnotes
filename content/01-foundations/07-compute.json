@@ -80,6 +80,18 @@
     {
       "termino": "CNAME",
       "definicion": "Registro DNS que apunta un nombre a otro nombre."
+    },
+    {
+      "termino": "manifiesto",
+      "definicion": "Archivo que describe lo que quieres que exista en el clúster."
+    },
+    {
+      "termino": "PORT",
+      "definicion": "Variable con el puerto donde tu app debe escuchar."
+    },
+    {
+      "termino": "GPU",
+      "definicion": "Chip que hace muchos cálculos a la vez, usado en IA."
     }
   ],
   "bloques": [
@@ -98,25 +110,25 @@
           "pregunta": "¿Dónde corre mejor cada aplicación de tu equipo?",
           "kpis": [
             {
-              "valor": "3 opciones",
-              "etiqueta": "Compute Engine, GKE y Cloud Run",
-              "evidencia": "De más control a menos operación",
+              "valor": "VM",
+              "etiqueta": "Compute Engine",
+              "evidencia": "Alquilas una máquina y tú la cuidas",
               "color": "azul"
             },
             {
-              "valor": "0 servidores",
-              "etiqueta": "Que administras en Cloud Run",
-              "evidencia": "Escala hacia arriba y hacia cero",
+              "valor": "Clúster",
+              "etiqueta": "GKE",
+              "evidencia": "Varias máquinas que corren muchos contenedores",
               "color": "verde"
             },
             {
-              "valor": "1 hábito",
-              "etiqueta": "Bibliotecas cliente de Google Cloud",
-              "evidencia": "Permiten cambiar de plataforma después",
+              "valor": "0 VMs",
+              "etiqueta": "Cloud Run",
+              "evidencia": "Entregas tu contenedor y Google pone las máquinas",
               "color": "oscuro"
             }
           ],
-          "notas": "ESCENARIO: Imagina tres formas de tener una cocina. Compute Engine es alquilar un local vacío, tú pones todo. GKE es una cocina industrial con personal de apoyo, tú decides el menú y la cantidad de cocineros. Cloud Run es pedir comida hecha, solo cuidas la receta. Al primer clic aparecen las tres opciones. Al segundo, el dato de cero servidores. Al tercero, el hábito de usar bibliotecas cliente, que te deja mover la aplicación cuando cambien tus necesidades. DICCIONARIO: Tres plataformas del curso: Compute Engine (máquinas virtuales), Google Kubernetes Engine (contenedores en clústeres) y Cloud Run (contenedores sin servidores). Regla del curso: si no tienes requisitos complejos de infraestructura, empieza por una plataforma sin servidores y sube en control solo cuando haga falta. Mapa de opciones: https://cloud.google.com/hosting-options y https://cloud.google.com/run/docs/overview/what-is-cloud-run",
+          "notas": "ESCENARIO: Imagina tres formas de tener una cocina. Compute Engine es alquilar un local vacío, tú pones todo. GKE es una cocina industrial con personal de apoyo, tú decides el menú y la cantidad de cocineros. Cloud Run es pedir comida hecha, solo cuidas la receta. Al primer clic aparecen las tres opciones. Al segundo, el dato de cero servidores. Al tercero, el hábito de usar bibliotecas cliente, que te deja mover la aplicación cuando cambien tus necesidades. DICCIONARIO: Tres plataformas del curso: Compute Engine (máquinas virtuales), Google Kubernetes Engine (contenedores en clústeres) y Cloud Run (contenedores sin servidores). Regla del curso: si no tienes requisitos complejos de infraestructura, empieza por una plataforma sin servidores y sube en control solo cuando haga falta. Mapa de opciones: https://cloud.google.com/hosting-options y https://cloud.google.com/run/docs/overview/what-is-cloud-run Una VM es una máquina virtual, un ordenador simulado. Usar las bibliotecas cliente de Google Cloud ayuda a cambiar de plataforma después. Docs: https://docs.cloud.google.com/hosting-options",
           "pasada": 1
         },
         {
@@ -156,7 +168,7 @@
             },
             {
               "titulo": "GKE Autopilot",
-              "subtitulo": "Gestionado",
+              "subtitulo": "Nodos de Google",
               "capas_usuario": [
                 "Código",
                 "Escalado"
@@ -169,7 +181,7 @@
             },
             {
               "titulo": "Cloud Run",
-              "subtitulo": "Serverless",
+              "subtitulo": "Sin nodos",
               "capas_usuario": [
                 "Código"
               ],
@@ -195,7 +207,7 @@
           "pasos": [
             {
               "titulo": "Tipos predefinidos",
-              "detalle": "Combinaciones populares de CPU y memoria.",
+              "detalle": "Una VM es un ordenador simulado de tamaño a elegir.",
               "icono": "memory"
             },
             {
@@ -210,13 +222,48 @@
             },
             {
               "titulo": "Migración directa",
-              "detalle": "Mueves VMs locales sin cambiar la aplicación.",
+              "detalle": "Pasas máquinas de tu oficina sin cambiar la app.",
               "icono": "swap_horiz"
             }
           ],
           "hallazgo": "máximo control, pero tú instalas y parchas el software.",
           "notas": "ESCENARIO: Cuenta que una VM es un computador alquilado dentro de un centro de datos de Google. Primero se elige el tamaño, como escoger entre un departamento estándar o uno hecho a medida. Clic 1 muestra los tipos predefinidos, clic 2 los personalizados, clic 3 el sistema operativo y clic 4 la migración sin cambios de VMs que ya existían en tu servidor local. La foto de un técnico recuerda que detrás hay hardware real, pero tú nunca lo tocas. DICCIONARIO: Compute Engine admite software con licencia de terceros, GPU y TPU, y protocolos TCP distintos de HTTP. Es ideal para migrar sin cambios. Los discos persistentes crecen con la VM encendida. Docs: https://cloud.google.com/compute/docs/instances y https://cloud.google.com/compute/docs/machine-resource",
           "pasada": 1
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c07-image-template-vm",
+          "subtema": "Tres piezas distintas",
+          "pasada": 1,
+          "titular": "La [[imagen]], la [[plantilla]] y la VM son tres cosas distintas",
+          "tarjetas": [
+            {
+              "etiqueta": "Lo que se copia",
+              "titulo": "Imagen",
+              "detalle": "Un disco ya preparado. Guardado, no se enciende.",
+              "icono": "inventory_2",
+              "color": "blue"
+            },
+            {
+              "etiqueta": "La receta",
+              "titulo": "Plantilla de instancia",
+              "detalle": "Anota tamaño, imagen y red. No es una máquina.",
+              "icono": "description",
+              "color": "yellow"
+            },
+            {
+              "etiqueta": "Lo que funciona",
+              "titulo": "VM",
+              "detalle": "La máquina encendida que atiende a los usuarios.",
+              "icono": "dns",
+              "color": "green"
+            }
+          ],
+          "idea_clave": {
+            "etiqueta": "En orden",
+            "texto": "La imagen entra en la plantilla y la plantilla crea las VMs."
+          },
+          "notas": "ESCENARIO: Piensa en galletas. La imagen es la masa ya preparada, la plantilla es la hoja de instrucciones del horno y cada VM es una galleta. No confundas esta imagen de disco con la imagen de contenedor: la de disco trae un sistema operativo completo y la de contenedor solo tu app y sus librerías. DICCIONARIO: Una plantilla de instancia no se edita, se crea otra nueva. Docs: https://docs.cloud.google.com/compute/docs/instance-templates"
         },
         {
           "tipo": "concepto_visual",
@@ -242,12 +289,12 @@
           "pasos": [
             {
               "titulo": "Imagen dorada",
-              "detalle": "Disco de arranque con todo instalado y probado.",
+              "detalle": "--source-disk indica el disco que se copia.",
               "icono": "deployed_code"
             },
             {
               "titulo": "Plantilla de instancia",
-              "detalle": "Guarda tipo de máquina, imagen, disco, red y metadatos.",
+              "detalle": "Fija --machine-type (tamaño) y --metadata (datos).",
               "icono": "description"
             },
             {
@@ -287,7 +334,7 @@
             {
               "etiqueta": "Arranque y apagado",
               "titulo": "Script de inicio y de apagado",
-              "detalle": "Corren al arrancar y al apagar.",
+              "detalle": "Comandos guardados como metadato. Corren al arrancar o apagar.",
               "color_hex": "#FBBC04",
               "icono": "terminal"
             }
@@ -316,7 +363,7 @@
             },
             {
               "titulo": "Autorreparación",
-              "detalle": "Un chequeo de salud reemplaza la VM enferma.",
+              "detalle": "Si una VM no responde a la prueba, la reemplaza.",
               "icono": "build"
             },
             {
@@ -354,6 +401,43 @@
           "notas": "ESCENARIO: Da diez segundos antes de revelar. Recuerda la analogía del uniforme igual para todos con una etiqueta distinta según el área. Clic 1 marca la opción correcta y clic 2 explica por qué no se hornea la conexión en la imagen. DICCIONARIO: Las plantillas y los metadatos permiten reutilizar la misma imagen dorada entre desarrollo, pruebas y producción sin reconstruir discos. Docs: https://cloud.google.com/compute/docs/metadata/overview"
         },
         {
+          "tipo": "codigo_paso",
+          "id": "c07-metadata-read",
+          "subtema": "Leer metadatos",
+          "pasada": 1,
+          "titular": "La aplicación pide sus [[metadatos]] con una llamada web local",
+          "archivo": "leer.sh",
+          "lineas": [
+            "URL=http://metadata.google.internal",
+            "URL=$URL/computeMetadata/v1",
+            "curl -H \"Metadata-Flavor: Google\" \\",
+            "  $URL/instance/attributes/env",
+            "curl -H \"Metadata-Flavor: Google\" \\",
+            "  $URL/project/project-id"
+          ],
+          "focos": [
+            {
+              "desde": 1,
+              "hasta": 2,
+              "titulo": "Servidor de metadatos",
+              "detalle": "Una dirección que se consulta desde dentro de la VM."
+            },
+            {
+              "desde": 3,
+              "hasta": 4,
+              "titulo": "Dato de esta VM",
+              "detalle": "env es la clave que guardaste. Sin la cabecera, rechaza."
+            },
+            {
+              "desde": 5,
+              "hasta": 6,
+              "titulo": "Dato del proyecto",
+              "detalle": "El nombre del proyecto, igual en todas sus VMs."
+            }
+          ],
+          "notas": "ESCENARIO: El servidor de metadatos es como la recepción de un hotel: cada habitación pregunta por sus propios datos. No es un archivo en el disco ni una variable de entorno. curl es un programa que hace llamadas web desde la terminal. Si la plantilla puso env=prod, la primera llamada responde prod. DICCIONARIO: Docs: https://docs.cloud.google.com/compute/docs/metadata/querying-metadata"
+        },
+        {
           "tipo": "pilares",
           "id": "c07-autoscaler-tuning",
           "subtema": "Ajuste del escalado",
@@ -363,8 +447,8 @@
               "titulo": "Objetivo de CPU",
               "color": "#4285F4",
               "vinetas": [
-                "Por defecto es 60 %.",
-                "Más bajo, escala antes."
+                "Uso medio que el MIG intenta mantener.",
+                "Por defecto 60 %. Más bajo, escala antes."
               ],
               "icono": "speed"
             },
@@ -372,8 +456,9 @@
               "titulo": "Período cool-down",
               "color": "#34A853",
               "vinetas": [
-                "Espera a que una VM nueva inicie.",
-                "Más corto, reacciona antes."
+                "Hoy se llama initialization period.",
+                "Espera a que una VM nueva arranque.",
+                "Si es muy largo, reacciona tarde."
               ],
               "icono": "timer"
             },
@@ -387,7 +472,7 @@
               "icono": "error"
             }
           ],
-          "notas": "ESCENARIO: Analogía: un restaurante abre más mesas cuando el salón llega al 60 por ciento de ocupación, no al 100. Si esperas a que esté lleno, los clientes ya hacen cola. Clic 1 muestra el objetivo de CPU, clic 2 el cool-down y clic 3 lo que no sirve. Resume en voz alta la regla: para que la latencia no suba antes de que lleguen las VMs nuevas, baja el objetivo y acorta el cool-down. DICCIONARIO: Cool-down, o initialization period, es el tiempo que el escalador espera tras iniciar una VM antes de usar sus datos, por defecto 60 segundos. Si es demasiado largo, el grupo tarda en reaccionar. Si es corto, puede usar datos incompletos de VMs que aún inician. Docs: https://cloud.google.com/compute/docs/autoscaler/understanding-autoscaler-decisions",
+          "notas": "ESCENARIO: Analogía: un restaurante abre más mesas cuando el salón llega al 60 por ciento de ocupación, no al 100. Si esperas a que esté lleno, los clientes ya hacen cola. Clic 1 muestra el objetivo de CPU, clic 2 el cool-down y clic 3 lo que no sirve. Resume en voz alta la regla: para que la latencia no suba antes de que lleguen las VMs nuevas, baja el objetivo y acorta el cool-down. DICCIONARIO: Cool-down, o initialization period, es el tiempo que el escalador espera tras iniciar una VM antes de usar sus datos, por defecto 60 segundos. Si es demasiado largo, el grupo tarda en reaccionar. Si es corto, puede usar datos incompletos de VMs que aún inician. Docs: https://cloud.google.com/compute/docs/autoscaler/understanding-autoscaler-decisions El valor por defecto es 60 segundos. Para crecer, el autoscaler ignora el uso de las VMs que aún arrancan. Docs: https://docs.cloud.google.com/compute/docs/autoscaler",
           "pasada": 2
         },
         {
@@ -430,19 +515,19 @@
             {
               "valor": "60 a 91 %",
               "etiqueta": "Descuento de una Spot VM",
-              "evidencia": "Frente a una VM estándar",
+              "evidencia": "Para tareas que puedes repetir",
               "color": "verde"
             },
             {
               "valor": "30 segundos",
-              "etiqueta": "Para cerrar con calma",
+              "etiqueta": "Como máximo para cerrar",
               "evidencia": "Corre tu script de apagado",
               "color": "azul"
             },
             {
               "valor": "Sin tope",
               "etiqueta": "Duración de una Spot VM",
-              "evidencia": "Las antiguas paraban a las 24 horas",
+              "evidencia": "Las preemptible, anteriores, paraban a 24 horas",
               "color": "oscuro"
             }
           ],
@@ -450,16 +535,72 @@
           "pasada": 1
         },
         {
+          "tipo": "concepto_visual",
+          "id": "c07-disk-where",
+          "subtema": "Dónde vive el disco",
+          "pasada": 1,
+          "titular": "Un disco en [[red]] sobrevive al apagado y el [[local]] no",
+          "visual": {
+            "comparador": {
+              "conector": "vs.",
+              "paneles": [
+                {
+                  "etiqueta": "Persistent Disk",
+                  "color": "green",
+                  "icono": "hard_drive",
+                  "nodos": [
+                    {
+                      "icono": "lan",
+                      "texto": "Vive en la red"
+                    },
+                    {
+                      "icono": "link",
+                      "texto": "Aparte de la VM"
+                    },
+                    {
+                      "icono": "check_circle",
+                      "texto": "Sigue si paras"
+                    }
+                  ],
+                  "ejemplo": "Sistema y datos"
+                },
+                {
+                  "etiqueta": "SSD local",
+                  "color": "red",
+                  "icono": "bolt",
+                  "nodos": [
+                    {
+                      "icono": "dns",
+                      "texto": "En el servidor"
+                    },
+                    {
+                      "icono": "bolt",
+                      "texto": "Muy rápido"
+                    },
+                    {
+                      "icono": "error",
+                      "texto": "Se borra al parar"
+                    }
+                  ],
+                  "ejemplo": "Caché y temporales"
+                }
+              ]
+            }
+          },
+          "hallazgo": "un bucket de Cloud Storage guarda archivos sueltos, no es un disco.",
+          "notas": "ESCENARIO: El Persistent Disk es como un disco externo enchufado por la red del centro de datos. El SSD local es como el cajón del escritorio que te prestan: muy a mano, pero se vacía cuando te vas. Úsalo para copias temporales que puedas rehacer. DICCIONARIO: Parar o suspender la VM descarta el SSD local salvo que pidas conservarlo. Docs: https://docs.cloud.google.com/compute/docs/disks/local-ssd"
+        },
+        {
           "tipo": "tarjetas",
           "id": "c07-persistent-disks",
           "subtema": "Discos",
           "pasada": 1,
-          "titular": "Un [[Persistent Disk]] sobrevive a la VM y crece sin apagarla",
+          "titular": "Un [[Persistent Disk]] es un disco de red ampliable sin apagar",
           "tarjetas": [
             {
               "etiqueta": "Rendimiento menor",
               "titulo": "Estándar",
-              "detalle": "Datos económicos y secuenciales. Crece con el tamaño.",
+              "detalle": "Datos baratos leídos en orden. Rinde más si es grande.",
               "icono": "hard_drive",
               "color_hex": "#4285F4"
             },
@@ -480,16 +621,40 @@
             {
               "etiqueta": "Rendimiento muy alto",
               "titulo": "SSD local",
-              "detalle": "Para datos temporales de acceso rápido. Se pierde al parar la VM.",
+              "detalle": "Va en el servidor físico. Datos temporales muy rápidos.",
               "icono": "memory",
               "color_hex": "#FBBC04"
             }
           ],
           "idea_clave": {
             "etiqueta": "Concepto clave",
-            "texto": "Solo el SSD local se pierde al parar la VM."
+            "texto": "Al parar la VM, por defecto se borra el SSD local."
           },
-          "notas": "ESCENARIO: Analogía: un disco persistente es un disco externo que enchufas a distintas computadoras, y el SSD local es la memoria de trabajo de tu escritorio, rápida pero temporal. Las cuatro tarjetas muestran el disco estándar, el SSD, el montaje de solo lectura en varias VMs y el SSD local. Para decidir entre SSD y estándar sin consultar a nadie, abre la documentación de Persistent Disk, no un foro. DICCIONARIO: El rendimiento de un disco persistente aumenta con su tamaño. Un mismo disco puede conectarse en modo solo lectura a varias VMs. Hyperdisk es la opción moderna de mayor rendimiento. El disco se cobra aunque la VM esté apagada. Docs: https://cloud.google.com/compute/docs/disks y https://cloud.google.com/compute/docs/disks/sharing-disks-between-vms"
+          "notas": "ESCENARIO: Analogía: un disco persistente es un disco externo que enchufas a distintas computadoras, y el SSD local es la memoria de trabajo de tu escritorio, rápida pero temporal. Las cuatro tarjetas muestran el disco estándar, el SSD, el montaje de solo lectura en varias VMs y el SSD local. Para decidir entre SSD y estándar sin consultar a nadie, abre la documentación de Persistent Disk, no un foro. DICCIONARIO: El rendimiento de un disco persistente aumenta con su tamaño. Un mismo disco puede conectarse en modo solo lectura a varias VMs. Hyperdisk es la opción moderna de mayor rendimiento. El disco se cobra aunque la VM esté apagada. Docs: https://cloud.google.com/compute/docs/disks y https://cloud.google.com/compute/docs/disks/sharing-disks-between-vms Al borrar una VM, sus discos se conservan o se borran según el ajuste auto-delete. Docs: https://docs.cloud.google.com/compute/docs/disks/local-ssd"
+        },
+        {
+          "tipo": "prediccion",
+          "id": "c07-pred-disk",
+          "subtema": "Comprueba tu intuición",
+          "pasada": 1,
+          "titular": "Vas a [[apagar]] la VM esta noche. ¿Dónde guardas los datos?",
+          "consigna": "Responde en voz alta antes del clic.",
+          "opciones": [
+            {
+              "texto": "En un Persistent Disk conectado a la VM",
+              "correcta": true
+            },
+            {
+              "texto": "En un SSD local del mismo servidor",
+              "motivo": "Al parar la VM se borra por defecto."
+            },
+            {
+              "texto": "En la memoria RAM de la propia VM",
+              "motivo": "La memoria se vacía al apagar."
+            }
+          ],
+          "explicacion": "El Persistent Disk vive aparte de la VM y conserva los datos al pararla.",
+          "notas": "ESCENARIO: pide la respuesta antes del clic y que digan dónde vive físicamente cada opción. DICCIONARIO: Docs: https://docs.cloud.google.com/compute/docs/disks/local-ssd"
         },
         {
           "tipo": "concepto_visual",
@@ -499,36 +664,36 @@
           "visual": {
             "titulo": "Cloud Shell",
             "terminal": [
-              "# 1. Activa el puerto serie de la VM",
-              "gcloud compute instances add-metadata \\",
-              "    web-1 --metadata=serial-port-enable=true",
-              "# 2. Lee los mensajes de arranque",
+              "# 1. Lee los mensajes de arranque",
               "gcloud compute instances \\",
               "    get-serial-port-output web-1",
-              "# 3. Entra a la consola interactiva",
+              "# 2. Habilita la consola interactiva",
+              "gcloud compute instances add-metadata \\",
+              "    web-1 --metadata=serial-port-enable=true",
+              "# 3. Entra a la consola",
               "gcloud compute connect-to-serial-port \\",
               "    web-1"
             ]
           },
           "pasos": [
             {
-              "titulo": "Activar",
-              "detalle": "Un metadato habilita el acceso al puerto serie.",
-              "icono": "play_circle"
-            },
-            {
               "titulo": "Leer",
-              "detalle": "Ves el núcleo y los errores del arranque.",
+              "detalle": "El puerto serie es un canal de texto sin red.",
               "icono": "article"
             },
             {
+              "titulo": "Activar",
+              "detalle": "Solo hace falta para escribir comandos.",
+              "icono": "play_circle"
+            },
+            {
               "titulo": "Entrar",
-              "detalle": "Corriges el archivo roto sin usar la red.",
+              "detalle": "Corriges el fallo. Puede pedir un usuario local.",
               "icono": "terminal"
             }
           ],
           "hallazgo": "no reinicies ni borres la VM antes de leer su puerto serie.",
-          "notas": "ESCENARIO: Analogía: tu auto no enciende y no puedes abrir la puerta por control remoto. En vez de comprar otro, conectas un escáner directo al tablero. Clic 1 habilita el puerto, clic 2 lee los mensajes y clic 3 abre una consola. Sirve cuando un error de configuración, como un typo en un archivo, impide llegar al nivel normal de ejecución y por eso SSH, scp o escritorio remoto no existen todavía. DICCIONARIO: La consola serie es una conexión fuera de banda. Para entrar a una consola interactiva en Linux el usuario debe tener contraseña, y la política de organización compute.disableSerialPortAccess puede bloquearla. La salida del puerto serie también puede enviarse a Cloud Logging. Docs: https://cloud.google.com/compute/docs/troubleshooting/troubleshooting-using-serial-console",
+          "notas": "ESCENARIO: Analogía: tu auto no enciende y no puedes abrir la puerta por control remoto. En vez de comprar otro, conectas un escáner directo al tablero. Clic 1 lee los mensajes, que no requiere activar nada, clic 2 habilita la consola interactiva y clic 3 la abre. Sirve cuando un error de configuración, como un typo en un archivo, impide llegar al nivel normal de ejecución y por eso SSH, scp o escritorio remoto no existen todavía. DICCIONARIO: La consola serie es una conexión fuera de banda. Para entrar a una consola interactiva en Linux el usuario debe tener contraseña, y la política de organización compute.disableSerialPortAccess puede bloquearla. La salida del puerto serie también puede enviarse a Cloud Logging. Docs: https://cloud.google.com/compute/docs/troubleshooting/troubleshooting-using-serial-console",
           "pasada": 2
         },
         {
@@ -544,7 +709,7 @@
             {
               "etiqueta": "Causa frecuente",
               "titulo": "Disco de arranque lleno",
-              "detalle": "Sin espacio, el sistema no termina de iniciar.",
+              "detalle": "Guarda el sistema operativo. Sin espacio, no termina de iniciar.",
               "color_hex": "#EA4335",
               "icono": "hard_drive"
             },
@@ -610,19 +775,19 @@
                   "texto": "DNS interno VPC",
                   "icono": "dns",
                   "color": "yellow",
-                  "nota": "Encuentra otros servicios en la misma red."
+                  "nota": "Da nombres a las VMs de tu red privada."
                 },
                 {
                   "texto": "Private Google Access",
                   "icono": "cloud",
                   "color": "green",
-                  "nota": "Alcanza Cloud Storage o Pub/Sub en privado."
+                  "nota": "Llama APIs de Google. Se activa por subred."
                 }
               ]
             }
           },
-          "hallazgo": "el emparejamiento de redes no da acceso a las APIs de Google.",
-          "notas": "ESCENARIO: dibuja el recorrido privado de red dentro de la VPC mediante DNS interno y Private Google Access. DICCIONARIO: Documentación: https://cloud.google.com/vpc/docs/private-google-access"
+          "hallazgo": "unir dos redes (peering) no da acceso a las APIs de Google.",
+          "notas": "ESCENARIO: dibuja el recorrido privado de red dentro de la VPC mediante DNS interno y Private Google Access. DICCIONARIO: Documentación: https://cloud.google.com/vpc/docs/private-google-access Una subred es un tramo de tu red privada en una región. Docs: https://docs.cloud.google.com/vpc/docs/private-google-access"
         },
         {
           "tipo": "arquitectura",
@@ -632,28 +797,28 @@
           "servicios_2026": [
             {
               "servicio": "Cloud Load Balancing",
-              "funcion_cotidiana": "IP global y certificado de Google",
+              "funcion_cotidiana": "Reparte visitas entre VMs",
               "icon_type": "category",
               "icon_id": "networking",
               "zona": "1. Entrada"
             },
             {
               "servicio": "Reglas de firewall",
-              "funcion_cotidiana": "Dejan pasar los chequeos de salud",
+              "funcion_cotidiana": "Dejan entrar las pruebas",
               "icon_type": "category",
               "icon_id": "networking",
               "zona": "2. Red"
             },
             {
               "servicio": "Compute Engine",
-              "funcion_cotidiana": "MIG con las VMs del servicio",
+              "funcion_cotidiana": "Grupo de VMs que responde",
               "icon_type": "core",
               "icon_id": "compute-engine",
               "zona": "3. Backends"
             }
           ],
           "resumen": "El tráfico entra por una sola IP, el firewall deja pasar los chequeos y el [[MIG]] responde.",
-          "notas": "ESCENARIO: Analogía: la recepción de un hotel. Todos llegan a la misma puerta, la recepción verifica quién es quién y reparte a las habitaciones disponibles. Clic 1 muestra el balanceador con su certificado. Clic 2 las reglas que permiten los chequeos de salud. Clic 3 el MIG que atiende. Si el panel debe ser público sin autenticación, basta cifrar con un certificado administrado. Identity-Aware Proxy exigiría iniciar sesión, lo contrario de lo pedido. DICCIONARIO: Un certificado administrado por Google se aprovisiona y renueva solo, pero exige que el dominio apunte al balanceador. El balanceador de aplicaciones externo usa una IP anycast global y, en Premium Tier, entra por el borde de Google más cercano, lo que reduce el tiempo al primer byte. El balanceador de red de paso (passthrough) trabaja en capa 4. Docs: https://cloud.google.com/load-balancing/docs/https y https://cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs",
+          "notas": "ESCENARIO: Analogía: la recepción de un hotel. Todos llegan a la misma puerta, la recepción verifica quién es quién y reparte a las habitaciones disponibles. Clic 1 muestra el balanceador con su certificado. Clic 2 las reglas que permiten los chequeos de salud. Clic 3 el MIG que atiende. Si el panel debe ser público sin autenticación, basta cifrar con un certificado administrado. Identity-Aware Proxy exigiría iniciar sesión, lo contrario de lo pedido. DICCIONARIO: Un certificado administrado por Google se aprovisiona y renueva solo, pero exige que el dominio apunte al balanceador. El balanceador de aplicaciones externo usa una IP anycast global y, en Premium Tier, entra por el borde de Google más cercano, lo que reduce el tiempo al primer byte. El balanceador de red de paso (passthrough) trabaja en capa 4. Docs: https://cloud.google.com/load-balancing/docs/https y https://cloud.google.com/load-balancing/docs/ssl-certificates/google-managed-certs El balanceador tiene una sola IP global y usa un certificado administrado por Google para ofrecer HTTPS. Los backends son quienes responden detrás.",
           "pasada": 1
         },
         {
@@ -679,22 +844,22 @@
           "pasos": [
             {
               "titulo": "Origen de los chequeos",
-              "detalle": "Vienen de 130.211.0.0/22 y 35.191.0.0/16.",
+              "detalle": "El balanceador pregunta desde esos dos rangos.",
               "icono": "public"
             },
             {
               "titulo": "Dirección INGRESS",
-              "detalle": "Son conexiones que entran a tus VMs.",
+              "detalle": "Deja entrar conexiones TCP a tus VMs.",
               "icono": "login"
             },
             {
               "titulo": "Revisar la salud",
-              "detalle": "El backend debe aparecer como HEALTHY.",
+              "detalle": "get-health dice si cada VM está HEALTHY.",
               "icono": "monitor_heart"
             }
           ],
-          "hallazgo": "una etiqueta de red sola no abre el paso, hace falta la regla.",
-          "notas": "ESCENARIO: Analogía: el guardia de un edificio solo deja entrar al inspector si su nombre está en la lista. Los chequeos de salud son el inspector y la regla de firewall es la lista. Clic 1 crea la regla con los rangos de Google, clic 2 la verifica y clic 3 confirma que el backend pasó a sano. Cuando los chequeos al puerto 80 fallan y nadie recibe tráfico, la solución es una regla de entrada, no una de salida ni una etiqueta. DICCIONARIO: La regla debe ser INGRESS con origen en 130.211.0.0/22 y 35.191.0.0/16. Una regla con destino y dirección EGRESS no resuelve el problema. add-access-config solo agrega una IP externa a la VM. Docs: https://cloud.google.com/load-balancing/docs/health-check-concepts y https://cloud.google.com/load-balancing/docs/firewall-rules",
+          "hallazgo": "una etiqueta de red, marca en la VM, no abre nada sola.",
+          "notas": "ESCENARIO: Analogía: el guardia de un edificio solo deja entrar al inspector si su nombre está en la lista. Los chequeos de salud son el inspector y la regla de firewall es la lista. Clic 1 crea la regla con los rangos de Google, clic 2 la verifica y clic 3 confirma que el backend pasó a sano. Cuando los chequeos al puerto 80 fallan y nadie recibe tráfico, la solución es una regla de entrada, no una de salida ni una etiqueta. DICCIONARIO: La regla debe ser INGRESS con origen en 130.211.0.0/22 y 35.191.0.0/16. Una regla con destino y dirección EGRESS no resuelve el problema. add-access-config solo agrega una IP externa a la VM. Docs: https://cloud.google.com/load-balancing/docs/health-check-concepts y https://cloud.google.com/load-balancing/docs/firewall-rules En el comando, load-balancer es el nombre de la red y allow-lb el de la regla. Docs: https://docs.cloud.google.com/load-balancing/docs/firewall-rules",
           "pasada": 2
         },
         {
@@ -745,7 +910,7 @@
           "pasos": [
             {
               "titulo": "Plano de control",
-              "detalle": "Programa Pods y repara fallos.",
+              "detalle": "El cerebro: decide dónde corre cada Pod.",
               "icono": "hub"
             },
             {
@@ -755,18 +920,18 @@
             },
             {
               "titulo": "Pods",
-              "detalle": "Contenedores que comparten red y disco.",
+              "detalle": "La pieza mínima: uno o varios contenedores juntos.",
               "icono": "widgets"
             }
           ],
-          "hallazgo": "GKE sirve cargas con estado y entornos híbridos o multinube.",
-          "notas": "ESCENARIO: muestra el diagrama real de arquitectura Kubernetes con plano de control y nodos ejecutando Pods. DICCIONARIO: Documentación: https://cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview"
+          "hallazgo": "un clúster es el grupo de máquinas y GKE lo administra.",
+          "notas": "ESCENARIO: muestra el diagrama real de arquitectura Kubernetes con plano de control y nodos ejecutando Pods. DICCIONARIO: Documentación: https://cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview GKE significa Google Kubernetes Engine. Sirve cargas con estado, que guardan datos, y entornos híbridos o multinube."
         },
         {
           "tipo": "capas",
           "id": "c07-gke-layers",
           "subtema": "Anatomía de GKE",
-          "titular": "Un clúster GKE apila [[cuatro capas]] y Google gestiona las de abajo",
+          "titular": "Un clúster GKE apila [[cuatro capas]] con el plano de control en Google",
           "capas": [
             {
               "titulo": "Pods y contenedores",
@@ -778,7 +943,7 @@
               "titulo": "Kubernetes Deployment",
               "icon_type": "core",
               "icon_id": "gke",
-              "detalle": "Mantienen el número de réplicas de pods."
+              "detalle": "Mantiene el número de copias de tus pods."
             },
             {
               "titulo": "Nodos y node pools",
@@ -828,23 +993,30 @@
           "criterios": [
             {
               "criterio": "Nodos",
-              "actual": "Standard: tú creas y mantienes los node pools",
-              "propuesta": "Autopilot: Google crea y escala los nodos",
+              "actual": "Standard: tú manejas los node pools",
+              "propuesta": "Autopilot: Google los maneja",
               "delta": "Menos operación",
               "delta_color": "azul"
             },
             {
               "criterio": "Seguridad",
-              "actual": "Standard: tú eliges la configuración",
-              "propuesta": "Autopilot: aplica las guías de refuerzo de GKE",
+              "actual": "Standard: tú configuras",
+              "propuesta": "Autopilot: seguridad recomendada",
               "delta": "Seguro por defecto"
             },
             {
-              "criterio": "Aceleradores de ML",
-              "actual": "Standard: node pools con aceleradores",
-              "propuesta": "Autopilot: pides el acelerador y GKE crea el nodo",
-              "delta": "Mismo resultado",
+              "criterio": "Chips para IA",
+              "actual": "Standard: creas nodos con GPU",
+              "propuesta": "Autopilot: pides GPU y listo",
+              "delta": "Menos pasos",
               "delta_color": "azul"
+            },
+            {
+              "criterio": "Cuándo elegir",
+              "actual": "Standard: ajustas máquinas",
+              "propuesta": "Autopilot: solo tu app",
+              "delta": "Tu prioridad",
+              "delta_color": "verde"
             }
           ],
           "notas": "ESCENARIO: Analogía: Standard es comprar un autobús y contratar mecánico, Autopilot es pagar el pasaje. Clic 1 compara quién gestiona los nodos, clic 2 la seguridad y clic 3 los aceleradores. Puedes usar modos distintos en clústeres distintos según cuánto control necesites. Para quien parte de cero, Autopilot es el camino más corto en Kubernetes. DICCIONARIO: Autopilot gestiona plano de control, node pools y nodos, mejora la utilización de recursos y bloquea prácticas poco seguras. Standard ofrece configuración avanzada de la infraestructura. En Standard la responsabilidad de seguridad y red del clúster es tuya. Docs: https://cloud.google.com/kubernetes-engine/docs/concepts/choose-cluster-mode y https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview",
@@ -857,13 +1029,13 @@
           "titular": "Un clúster [[regional]] resiste una zona caída y GKE gasta cuota de Compute Engine",
           "idea_clave": {
             "etiqueta": "Error común",
-            "texto": "Si faltan procesadores, sube la cuota de Compute Engine."
+            "texto": "Cuota es tu límite de recursos. Sube la de Compute Engine."
           },
           "tarjetas": [
             {
               "etiqueta": "Riesgo",
               "titulo": "Clúster zonal",
-              "detalle": "Plano de control en una sola zona.",
+              "detalle": "Plano de control en una sola zona de la región.",
               "color_hex": "#EA4335",
               "icono": "cloud_off"
             },
@@ -910,18 +1082,69 @@
             },
             {
               "titulo": "Aplicar el manifiesto",
-              "detalle": "El archivo describe réplicas, imagen y red.",
+              "detalle": "El archivo pide cuántas copias y qué imagen.",
               "icono": "description"
             },
             {
               "titulo": "Verificar",
-              "detalle": "Kubernetes mantiene el número de pods pedido.",
+              "detalle": "kubectl es el programa que habla con el clúster.",
               "icono": "check_circle"
             }
           ],
           "hallazgo": "define todo en manifiestos YAML y guárdalos en Git.",
           "notas": "ESCENARIO: Analogía: el manifiesto es el plano de una casa y kubectl es el maestro de obra que lo ejecuta. Clic 1 crea el clúster, clic 2 aplica el plano y clic 3 comprueba el resultado. Se pueden crear recursos sueltos con kubectl, pero la mejor práctica es describirlos en archivos. En un flujo de CI/CD, cada commit genera una imagen nueva y la canalización la despliega a desarrollo, pruebas y producción. DICCIONARIO: Antes de usar kubectl ejecuta gcloud container clusters get-credentials. Un Deployment mantiene réplicas de componentes sin estado y un StatefulSet atiende aplicaciones con almacenamiento persistente. Cloud Build, Artifact Registry, Cloud Deploy y GKE forman una canalización completa. Docs: https://cloud.google.com/kubernetes-engine/docs/how-to/deploying-workloads-overview",
           "pasada": 2
+        },
+        {
+          "tipo": "codigo_paso",
+          "id": "c07-deployment-yaml",
+          "subtema": "deployment.yaml por partes",
+          "pasada": 2,
+          "titular": "Un [[manifiesto]] pide copias de una imagen y Kubernetes las mantiene",
+          "archivo": "deployment.yaml",
+          "lineas": [
+            "apiVersion: apps/v1",
+            "kind: Deployment",
+            "metadata: {name: web}",
+            "spec:",
+            "  replicas: 3",
+            "  selector:",
+            "    matchLabels: {app: web}",
+            "  template:",
+            "    metadata:",
+            "      labels: {app: web}",
+            "    spec:",
+            "      containers:",
+            "      - name: web",
+            "        image: us-docker.pkg.dev/p/r/web:1.0"
+          ],
+          "focos": [
+            {
+              "desde": 1,
+              "hasta": 3,
+              "titulo": "Qué creas",
+              "detalle": "Un Deployment llamado web."
+            },
+            {
+              "desde": 4,
+              "hasta": 5,
+              "titulo": "Cuántas copias",
+              "detalle": "Tres pods iguales. Si uno cae, crea otro."
+            },
+            {
+              "desde": 6,
+              "hasta": 10,
+              "titulo": "Cómo los reconoce",
+              "detalle": "La marca app: web une el Deployment con sus pods."
+            },
+            {
+              "desde": 11,
+              "hasta": 14,
+              "titulo": "Qué corre",
+              "detalle": "La imagen de Artifact Registry dentro de cada pod."
+            }
+          ],
+          "notas": "ESCENARIO: El manifiesto es un pedido escrito: no dices cómo hacerlo, dices cómo debe quedar. p es el proyecto y r el repositorio. Este archivo no abre la app a internet. Para eso se crea otro objeto llamado Service. DICCIONARIO: Docs: https://docs.cloud.google.com/kubernetes-engine/docs/concepts/deployment"
         }
       ]
     },
@@ -942,8 +1165,8 @@
               "titulo": "Servicios",
               "color": "#4285F4",
               "vinetas": [
-                "Atienden HTTP y eventos.",
-                "Reciben una URL HTTPS propia.",
+                "Atienden peticiones con una URL.",
+                "Ejemplo: la API de una tienda.",
                 "Escalan desde cero."
               ],
               "icono": "language"
@@ -952,8 +1175,8 @@
               "titulo": "Trabajos",
               "color": "#34A853",
               "vinetas": [
-                "Corren una tarea y terminan.",
-                "Tareas paralelas con reintentos.",
+                "Hacen una tarea y terminan.",
+                "Ejemplo: un informe nocturno.",
                 "No escuchan en un puerto."
               ],
               "icono": "calendar_month"
@@ -962,8 +1185,8 @@
               "titulo": "Cloud Run functions",
               "color": "#FBBC04",
               "vinetas": [
-                "Código corto por evento.",
-                "Solo entregas la función.",
+                "Código corto ante un evento.",
+                "Ejemplo: al subir un archivo.",
                 "Se despliega como servicio."
               ],
               "icono": "bolt"
@@ -995,41 +1218,41 @@
           "pasos": [
             {
               "titulo": "Código fuente",
-              "detalle": "Cloud Build crea y sube la imagen a Artifact Registry.",
+              "detalle": "--source . envía tu carpeta y crea la imagen.",
               "icono": "code"
             },
             {
               "titulo": "Imagen propia",
-              "detalle": "Tu contenedor escucha en 0.0.0.0 por HTTP sin cifrar.",
+              "detalle": "Tu app escucha en 0.0.0.0 y el puerto PORT.",
               "icono": "deployed_code"
             },
             {
               "titulo": "Trabajo",
-              "detalle": "Cinco tareas independientes con reintentos.",
+              "detalle": "create define cinco tareas. execute las corre.",
               "icono": "calendar_month"
             }
           ],
-          "hallazgo": "Cloud Run termina el cifrado y entrega la petición a tu contenedor.",
-          "notas": "ESCENARIO: Analogía: enviar un paquete con o sin caja. Si entregas el código fuente, Cloud Run lo empaqueta por ti. Si entregas la caja ya armada, la imagen, la usa tal cual. Clic 1 muestra el despliegue desde código, clic 2 desde imagen y clic 3 un trabajo. El flujo de desarrollo son tres pasos: escribir la aplicación que escuche peticiones web, empaquetarla en una imagen y desplegarla. DICCIONARIO: Con código fuente, si hay Dockerfile se usa, si no los Buildpacks detectan el lenguaje: Python, Node.js, Go, Java, Ruby, PHP o .NET. Se puede desplegar desde Artifact Registry o Docker Hub, y activar despliegue continuo desde GitHub con Cloud Build. Docs: https://cloud.google.com/run/docs/deploying-source-code y https://cloud.google.com/run/docs/deploying",
+          "hallazgo": "Cloud Run pone el HTTPS y pasa la petición a tu contenedor.",
+          "notas": "ESCENARIO: Analogía: enviar un paquete con o sin caja. Si entregas el código fuente, Cloud Run lo empaqueta por ti. Si entregas la caja ya armada, la imagen, la usa tal cual. Clic 1 muestra el despliegue desde código, clic 2 desde imagen y clic 3 un trabajo. El flujo de desarrollo son tres pasos: escribir la aplicación que escuche peticiones web, empaquetarla en una imagen y desplegarla. DICCIONARIO: Con código fuente, si hay Dockerfile se usa, si no los Buildpacks detectan el lenguaje: Python, Node.js, Go, Java, Ruby, PHP o .NET. Se puede desplegar desde Artifact Registry o Docker Hub, y activar despliegue continuo desde GitHub con Cloud Build. Docs: https://cloud.google.com/run/docs/deploying-source-code y https://cloud.google.com/run/docs/deploying 0.0.0.0 significa aceptar conexiones de cualquier interfaz de red. Cloud Build crea la imagen y la guarda en Artifact Registry. Docs: https://docs.cloud.google.com/run/docs/container-contract",
           "pasada": 1
         },
         {
           "tipo": "kpi_heroe",
           "id": "c07-cloud-run-scaling",
           "subtema": "Escalado de Cloud Run",
-          "titular": "Cloud Run [[escala a cero]] y cobra solo mientras atiende [[solicitudes]]",
+          "titular": "Cloud Run [[escala a cero]] y por defecto cobra al atender [[solicitudes]]",
           "pregunta": "Si tu contenedor ya corre con Knative, ¿qué servicio administrado lo recibe?",
           "kpis": [
             {
               "valor": "0 instancias",
               "etiqueta": "Sin tráfico",
-              "evidencia": "Sube casi al instante cuando llegan peticiones",
+              "evidencia": "Una instancia es una copia de tu contenedor",
               "color": "verde"
             },
             {
               "valor": "80",
-              "etiqueta": "Solicitudes por instancia",
-              "evidencia": "Concurrencia por defecto, ajustable hasta 1000",
+              "etiqueta": "Solicitudes a la vez por instancia",
+              "evidencia": "Por procesador virtual con gcloud. Máximo 1000",
               "color": "azul"
             },
             {
@@ -1039,7 +1262,7 @@
               "color": "oscuro"
             }
           ],
-          "notas": "ESCENARIO: Analogía: un taxi que aparece al llamarlo y desaparece al bajarte, y un solo conductor puede llevar a varios pasajeros a la vez, que es la concurrencia. Clic 1 muestra el cero, clic 2 la concurrencia y clic 3 el cobro por uso. La pregunta de la lámina se responde con Cloud Run, porque está construido sobre Knative. Con un backend de tráfico impredecible o con picos conocidos, como días de pago, Cloud Run evita sobredimensionar. DICCIONARIO: Concurrencia por defecto 80 y máximo 1000 por instancia. Las conexiones largas son posibles porque el tiempo de espera de un servicio llega hasta 60 minutos. Soporta gRPC y WebSockets. Hay GPU por instancia. Docs: https://cloud.google.com/run/docs/about-concurrency y https://cloud.google.com/run/docs/configuring/request-timeout",
+          "notas": "ESCENARIO: Analogía: un taxi que aparece al llamarlo y desaparece al bajarte, y un solo conductor puede llevar a varios pasajeros a la vez, que es la concurrencia. Clic 1 muestra el cero, clic 2 la concurrencia y clic 3 el cobro por uso. La pregunta de la lámina se responde con Cloud Run, porque está construido sobre Knative. Con un backend de tráfico impredecible o con picos conocidos, como días de pago, Cloud Run evita sobredimensionar. DICCIONARIO: Concurrencia por defecto 80 y máximo 1000 por instancia. Las conexiones largas son posibles porque el tiempo de espera de un servicio llega hasta 60 minutos. Soporta gRPC y WebSockets. Hay GPU por instancia. Docs: https://cloud.google.com/run/docs/about-concurrency y https://cloud.google.com/run/docs/configuring/request-timeout El cobro por solicitudes es el predeterminado en servicios. También existe el cobro por instancia, y las instancias mínimas cuestan aunque no haya tráfico. La concurrencia por defecto es 80 en la consola y 80 por vCPU con gcloud o Terraform. Docs: https://docs.cloud.google.com/run/docs/about-concurrency y https://docs.cloud.google.com/run/docs/configuring/billing-settings",
           "pasada": 1
         },
         {
@@ -1065,6 +1288,41 @@
           ],
           "explicacion": "Cloud Run baja a cero instancias cuando nadie llama y responde ante picos.",
           "notas": "ESCENARIO: Conecta con la analogía del taxi que aparece solo al pedirlo frente a pagar un auto estacionado todo el día. Clic 1 marca Cloud Run y clic 2 refuerza la regla de tráfico irregular con pago por uso. DICCIONARIO: Cloud Run factura por uso en bloques de 100 milisegundos cuando procesa solicitudes y escala a cero sin tráfico, evitando sobredimensionar capacidad. Docs: https://cloud.google.com/run/docs/about-concurrency"
+        },
+        {
+          "tipo": "tarjetas",
+          "id": "c07-app-engine-scaling",
+          "subtema": "Qué es App Engine",
+          "pasada": 2,
+          "titular": "[[App Engine]] ejecuta tu web sin servidores y escala de tres formas",
+          "tarjetas": [
+            {
+              "etiqueta": "Sube con el tráfico",
+              "titulo": "Automático",
+              "detalle": "Google suma instancias según las visitas. Para una web.",
+              "icono": "trending_up",
+              "color": "blue"
+            },
+            {
+              "etiqueta": "Según se pide",
+              "titulo": "Básico",
+              "detalle": "Enciende al llegar trabajo y apaga al quedar libre.",
+              "icono": "schedule",
+              "color": "yellow"
+            },
+            {
+              "etiqueta": "Número fijo",
+              "titulo": "Manual",
+              "detalle": "Siempre encendidas. Útil si guardas datos en memoria.",
+              "icono": "tune",
+              "color": "green"
+            }
+          ],
+          "idea_clave": {
+            "etiqueta": "En app.yaml",
+            "texto": "max_instances pone el tope e idle_timeout cuánto espera antes de apagar."
+          },
+          "notas": "ESCENARIO: App Engine es anterior a Cloud Run. Subes tu código y Google pone las máquinas. app.yaml es el archivo de configuración de la app. Un ejemplo de básico es un panel interno que se usa pocas veces al día. DICCIONARIO: Estos tres tipos son del entorno standard. El flexible solo tiene automático y manual. Docs: https://docs.cloud.google.com/appengine/docs/standard/how-instances-are-managed"
         },
         {
           "tipo": "concepto_visual",
@@ -1132,7 +1390,7 @@
             {
               "etiqueta": "Control total",
               "titulo": "Compute Engine",
-              "detalle": "Control total, incluido el sistema. Cualquier protocolo, como TCP. Guarda estado.",
+              "detalle": "Manejas hasta el sistema. Cualquier protocolo, como TCP. Guarda datos.",
               "icono": "dns",
               "color_hex": "#4285F4"
             },
@@ -1146,7 +1404,7 @@
             {
               "etiqueta": "Recomendado",
               "titulo": "Cloud Run",
-              "detalle": "Control solo de tu código. Atiende HTTP y eventos. Sin estado.",
+              "detalle": "Solo tu código. HTTP y eventos. No guarda datos propios.",
               "icono": "rocket_launch",
               "color_hex": "#34A853"
             }
@@ -1174,7 +1432,7 @@
             {
               "etiqueta": "Capacidad dedicada",
               "titulo": "GKE",
-              "detalle": "Cobra por nodos o pods. Lo manejan desarrollo y operaciones.",
+              "detalle": "Standard cobra nodos y Autopilot suele cobrar Pods.",
               "icono": "deployed_code",
               "color_hex": "#FBBC04"
             },
@@ -1303,7 +1561,8 @@
         "D": "Un metadato configurado en cada instancia al lanzarla repite el trabajo en cada VM, en vez de definirlo una sola vez para el proyecto."
       },
       "referencias": [
-        "c07-metadata-scripts"
+        "c07-metadata-scripts",
+        "c07-metadata-read"
       ],
       "notas": "Pregunta cuántas VMs hay por proyecto. Cuantas más, más pesa repetir el paso en cada una."
     },
@@ -1860,7 +2119,8 @@
         "C": "min_pending_latency pertenece al escalado automático y no se combina con basic_scaling, así que este fragmento no es válido."
       },
       "referencias": [
-        "c07-app-engine"
+        "c07-app-engine",
+        "c07-app-engine-scaling"
       ],
       "notas": "Pregunta qué tipo de escalado acepta un tope y un tiempo de inactividad."
     },

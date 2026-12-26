@@ -47,7 +47,7 @@
         },
         {
           "titulo": "Sitios web y tiendas",
-          "detalle": "Se combina con Cloud CDN, Cloud Armor, Cloud SQL y Memorystore Redis.",
+          "detalle": "Suma CDN (copias cercanas), Cloud Armor (bloquea ataques) y Cloud SQL (datos).",
           "icono": "public"
         }
       ],
@@ -66,7 +66,7 @@
       "tarjetas": [
         {
           "titulo": "Flujos con eventos",
-          "detalle": "Reacciona a archivos nuevos en Cloud Storage, Eventarc o Pub/Sub.",
+          "detalle": "Un archivo nuevo o un mensaje de Pub/Sub la despierta. Eventarc lleva el aviso.",
           "icono": "bolt"
         },
         {
@@ -192,7 +192,7 @@
       "capas": [
         {
           "titulo": "Concurrencia",
-          "detalle": "Un contenedor atiende varias peticiones hasta su tope.",
+          "detalle": "Cada instancia, una copia encendida, atiende varias peticiones hasta su tope.",
           "icono": "speed"
         },
         {
@@ -207,6 +207,59 @@
         }
       ],
       "notas": "ESCENARIO: cubre los controles de escalado del documento 13. Cuidado con el desajuste de escala: si Cloud Run escala rápido a 200 instancias, tu base de datos Cloud SQL atrás puede saturarse si no fijas un máximo."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-cr-min-max",
+      "subtema": "Mínimo y máximo",
+      "titular": "El [[mínimo]] evita esperas y el [[máximo]] evita excesos",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Mínimo de instancias",
+              "color": "blue",
+              "icono": "bolt",
+              "nodos": [
+                {"icono": "bolt", "texto": "Quedan encendidas"},
+                {"icono": "speed", "texto": "Menos esperas"},
+                {"icono": "payments", "texto": "Se cobran"}
+              ],
+              "ejemplo": "1 copia lista para el primer cliente"
+            },
+            {
+              "etiqueta": "Máximo de instancias",
+              "color": "yellow",
+              "icono": "tune",
+              "nodos": [
+                {"icono": "lock", "texto": "Tope de copias"},
+                {"icono": "database", "texto": "Cuida la base"},
+                {"icono": "savings", "texto": "Cuida el gasto"}
+              ],
+              "ejemplo": "20 copias aunque lleguen más peticiones"
+            }
+          ]
+        }
+      },
+      "hallazgo": "sin mínimo, Cloud Run puede bajar a cero copias cuando nadie llama.",
+      "notas": "ESCENARIO: El mínimo es el cajero que se queda aunque la tienda esté vacía, así el primer cliente no espera. El máximo es el número de cajas que hay: no importa la fila, no aparecen más. Instancia es una copia encendida de tu contenedor. DICCIONARIO: Las instancias mantenidas por el mínimo generan costo. El máximo puede superarse por poco tiempo en picos bruscos. Docs: https://docs.cloud.google.com/run/docs/configuring/min-instances y https://docs.cloud.google.com/run/docs/configuring/max-instances"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c02-predict-min-instances",
+      "subtema": "Predice",
+      "titular": "La primera visita del día tarda en responder. ¿Qué [[ajustas]] en Cloud Run?",
+      "opciones": [
+        {"texto": "Un mínimo de 1 instancia siempre encendida", "correcta": true},
+        {
+          "texto": "Un máximo de instancias más alto",
+          "motivo": "El máximo limita copias, no las enciende antes."
+        },
+        {"texto": "Un tag nuevo para la misma imagen", "motivo": "El tag no cambia cuándo arranca."}
+      ],
+      "explicacion": "Con una copia ya encendida, la primera petición no espera el arranque.",
+      "notas": "ESCENARIO: Es dejar un cajero en su puesto antes de abrir. Cuesta dinero, pero el primer cliente no espera. DICCIONARIO: Sin mínimo el servicio escala a cero y la siguiente petición sufre arranque en frío. Docs: https://docs.cloud.google.com/run/docs/configuring/min-instances"
     },
     {
       "tipo": "antes_despues",
@@ -248,7 +301,7 @@
         },
         {
           "titulo": "Balanceador externo global",
-          "detalle": "Una IP global con dominio propio enruta al Cloud Run más cercano.",
+          "detalle": "Reparte visitas: una sola dirección y dominio propio, hacia la región más cercana.",
           "icono": "public"
         },
         {

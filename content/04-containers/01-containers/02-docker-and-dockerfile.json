@@ -88,7 +88,7 @@
         {
           "criterio": "Cómo se define",
           "actual": "Escribes un Dockerfile usando instrucciones como COPY",
-          "propuesta": "Detecta el lenguaje por heurísticas automáticas",
+          "propuesta": "Mira tus archivos y deduce el lenguaje",
           "delta": "Guion manual vs piloto automático",
           "delta_color": "azul"
         },
@@ -129,7 +129,7 @@
           "desde": 2,
           "hasta": 4,
           "titulo": "Carpeta y dependencias",
-          "detalle": "WORKDIR crea /app, trae package.json e instala paquetes."
+          "detalle": "Crea /app, copia la lista de paquetes y npm, instalador de Node, los baja."
         },
         {
           "desde": 5,
@@ -247,6 +247,41 @@
       "notas": "ESCENARIO: referencia rápida para fijar las seis instrucciones que cubre el curso oficial. DICCIONARIO: ENTRYPOINT apunta al ejecutable principal y CMD da valores por defecto al arrancar."
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c01-entrypoint-vs-cmd",
+      "subtema": "ENTRYPOINT y CMD",
+      "titular": "[[ENTRYPOINT]] fija el programa y [[CMD]] el argumento que puedes cambiar",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "docker run fotolab",
+              "color": "blue",
+              "icono": "play_circle",
+              "nodos": [
+                {"icono": "memory", "texto": "ENTRYPOINT: python"},
+                {"icono": "description", "texto": "CMD: app.py"}
+              ],
+              "ejemplo": "Ejecuta python app.py"
+            },
+            {
+              "etiqueta": "docker run fotolab test.py",
+              "color": "green",
+              "icono": "tune",
+              "nodos": [
+                {"icono": "memory", "texto": "ENTRYPOINT: python"},
+                {"icono": "swap_horiz", "texto": "test.py pisa a CMD"}
+              ],
+              "ejemplo": "Ejecuta python test.py"
+            }
+          ]
+        }
+      },
+      "hallazgo": "lo que escribes después del nombre reemplaza CMD, no ENTRYPOINT.",
+      "notas": "ESCENARIO: ENTRYPOINT es la licuadora y CMD es la fruta que viene por defecto. Puedes cambiar la fruta al pedir, pero sigue siendo la licuadora. El Dockerfile del ejemplo tiene dos líneas: ENTRYPOINT [\"python\"] y CMD [\"app.py\"]. DICCIONARIO: Con solo CMD, lo que escribas al final de docker run reemplaza el comando completo. Para cambiar el ENTRYPOINT existe la opción --entrypoint. Docs: https://docs.docker.com/reference/dockerfile/"
+    },
+    {
       "tipo": "caza_error",
       "id": "c01-bug-copy-before-from",
       "subtema": "Caza el error",
@@ -313,12 +348,12 @@
       "titular": "Un Dockerfile solo define qué comando correr al iniciar. ¿Qué instrucción se usa?",
       "opciones": [
         {
-          "texto": "RUN porque ejecuta programas",
-          "motivo": "RUN solo corre al construir la imagen."
-        },
-        {
           "texto": "CMD o ENTRYPOINT porque configuran el inicio al correr",
           "correcta": true
+        },
+        {
+          "texto": "RUN porque ejecuta programas",
+          "motivo": "RUN solo corre al construir la imagen."
         },
         {
           "texto": "COPY porque trae el archivo ejecutable",

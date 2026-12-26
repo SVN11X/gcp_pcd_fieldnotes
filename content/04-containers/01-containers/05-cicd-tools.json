@@ -3,6 +3,7 @@
   "icono": "rocket_launch",
   "meta": "automatizar compilación, pruebas y publicación con Skaffold, Cloud Build y Artifact Registry",
   "terminos": [
+    {"termino": "Kubernetes", "definicion": "Sistema que reparte y vigila contenedores entre varias máquinas. Se ve en el capítulo 2."},
     {
       "termino": "CI/CD",
       "definicion": "Integración y entrega continua: automatiza compilar, probar y desplegar cada cambio."
@@ -60,6 +61,37 @@
       ],
       "nota_pipeline": "Skaffold ayuda en tu equipo y en el pipeline. Cloud Build compila y Artifact Registry guarda la imagen.",
       "notas": "ESCENARIO: usa la mecánica nueva pipeline_cicd para presentar de un vistazo las cuatro herramientas del submódulo: Skaffold, Cloud Build, Artifact Registry y el destino. Clic 1 a 4 enciende cada etapa y su flecha."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-local-loop-words",
+      "subtema": "Palabras del ciclo local",
+      "titular": "Antes de [[probar en tu laptop]], tres herramientas con nombres nuevos",
+      "tarjetas": [
+        {
+          "etiqueta": "Repite el ciclo",
+          "titulo": "Skaffold",
+          "detalle": "Programa de terminal que reconstruye y vuelve a desplegar cuando guardas.",
+          "icono": "autorenew"
+        },
+        {
+          "etiqueta": "Dónde corre",
+          "titulo": "Minikube",
+          "detalle": "Un Kubernetes pequeño, el repartidor de contenedores, en tu máquina.",
+          "icono": "devices"
+        },
+        {
+          "etiqueta": "Ajusta por entorno",
+          "titulo": "Kustomize",
+          "detalle": "Cambia la configuración YAML según el entorno, sin copiarla entera.",
+          "icono": "layers"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Skaffold hace el trabajo repetido, Minikube lo recibe y Kustomize lo adapta."
+      },
+      "notas": "ESCENARIO: Kubernetes, que se explica en el capítulo 2, es el sistema que reparte contenedores entre muchas máquinas. Minikube es una versión de juguete en tu laptop para ensayar sin pagar un clúster. Skaffold es el asistente que repite construir y desplegar cada vez que guardas un archivo. YAML es un texto con pares de nombre y valor. DICCIONARIO: Un overlay de Kustomize es la capa de cambios de un entorno, por ejemplo más copias en producción. Docs: https://skaffold.dev/docs/ y https://minikube.sigs.k8s.io/docs/"
     },
     {
       "tipo": "concepto_visual",
@@ -153,7 +185,7 @@
           "desde": 2,
           "hasta": 5,
           "titulo": "Builders estándar",
-          "detalle": "Docker, gcloud, gradle o maven corren como imágenes listas."
+          "detalle": "name es la imagen que hace el paso, args su orden. $_ marca tus variables."
         },
         {
           "desde": 6,
@@ -207,7 +239,7 @@
         },
         {
           "titulo": "Por Pub/Sub",
-          "detalle": "Reacciona a avisos de eventos en Artifact Registry o Cloud Storage.",
+          "detalle": "Pub/Sub lleva mensajes entre programas, por ejemplo un aviso de imagen nueva.",
           "icono": "bolt"
         },
         {
@@ -229,12 +261,12 @@
       "titular": "Tu pipeline en Cloud Build necesita una CLI ausente. ¿Qué conviene?",
       "opciones": [
         {
-          "texto": "Descargar el binario desde internet al inicio de cada compilación",
-          "motivo": "Descargar siempre es lento e inseguro."
-        },
-        {
           "texto": "Construir una imagen de custom cloud builder y referenciarla en steps",
           "correcta": true
+        },
+        {
+          "texto": "Descargar el binario desde internet al inicio de cada compilación",
+          "motivo": "Descargar siempre es lento e inseguro."
         },
         {
           "texto": "Subir el binario compilado dentro del repositorio Git",

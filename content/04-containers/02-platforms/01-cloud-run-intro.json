@@ -63,7 +63,7 @@
         },
         {
           "titulo": "Puerto configurable",
-          "detalle": "Tu app escucha en el puerto 8080 sin montar certificado.",
+          "detalle": "Cloud Run recibe el HTTPS y reenvía a tu puerto. Sin certificado propio.",
           "icono": "lan"
         }
       ],
@@ -124,6 +124,44 @@
       },
       "hallazgo": "Llevas un contenedor y Cloud Run lo ejecuta y lo expone con HTTPS sin servidores propios.",
       "notas": "ESCENARIO: resumen de las dos partes. Primero Cloud Run ejecuta cualquier contenedor Linux de 64 bits. Después lo entrega con una URL HTTPS y tu app escucha en el puerto 8080. Juntas explican por qué no administras servidores."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c02-service-vs-job",
+      "subtema": "Servicio o trabajo",
+      "caso": true,
+      "titular": "Un [[servicio]] espera peticiones y un [[job]] termina su tarea",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "Servicio",
+              "color": "blue",
+              "icono": "public",
+              "nodos": [
+                {"icono": "link", "texto": "Tiene URL HTTPS"},
+                {"icono": "hourglass_empty", "texto": "Espera peticiones"},
+                {"icono": "trending_up", "texto": "Suma copias"}
+              ],
+              "ejemplo": "La tienda web de FotoLab"
+            },
+            {
+              "etiqueta": "Job (trabajo)",
+              "color": "green",
+              "icono": "task_alt",
+              "nodos": [
+                {"icono": "play_circle", "texto": "Lo lanzas tú o un horario"},
+                {"icono": "build", "texto": "Hace la tarea"},
+                {"icono": "check_circle", "texto": "Termina"}
+              ],
+              "ejemplo": "Convertir 1000 fotos cada noche"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si alguien debe llamarlo, servicio. Si solo debe terminar, job.",
+      "notas": "ESCENARIO: Un servicio es un mostrador abierto que atiende a quien llega. Un job es una mudanza: empieza, hace todo y se va. No tiene dirección web porque nadie le pide nada mientras corre. DICCIONARIO: Un job puede repartir su trabajo en varias tareas en paralelo. Docs: https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
     },
     {
       "tipo": "antes_despues",
@@ -224,7 +262,7 @@
           "motivo": "Buildpacks no influyen en el certificado."
         }
       ],
-      "explicacion": "El proxy entrega el TLS y reenvía HTTP al puerto.",
+      "explicacion": "Un intermediario de Cloud Run, el proxy, pone el TLS.",
       "notas": "ESCENARIO: quita una duda clásica de principiantes que intentan configurar certificados dentro del Dockerfile."
     }
   ]

@@ -26,11 +26,24 @@
       "notas": "ESCENARIO: compara con la electricidad. Nadie construye su planta generadora, se conecta a la red y paga lo que consume. La nube es igual para servidores, bases de datos y redes. La foto muestra un centro de datos real de Google en The Dalles, Oregon. DICCIONARIO: https://cloud.google.com/docs/overview. Los precios se calculan con https://cloud.google.com/products/calculator."
     },
     {
+      "tipo": "tarjetas",
+      "id": "o04-run-ways",
+      "subtema": "Tres formas de correr",
+      "titular": "Hay tres formas comunes de [[correr tu código]] en la nube",
+      "idea_clave": {"etiqueta": "Concepto clave", "texto": "Mientras más hace Google, menos cosas cuidas tú."},
+      "tarjetas": [
+        {"etiqueta": "Como arrendar", "titulo": "Máquina virtual", "detalle": "Un computador alquilado. Tú instalas y actualizas lo que lleva.", "icono": "dns"},
+        {"etiqueta": "Como una caja", "titulo": "Contenedor", "detalle": "Tu app empacada con todo lo que necesita para correr.", "icono": "inventory_2"},
+        {"etiqueta": "Solo código", "titulo": "Serverless", "detalle": "Entregas tu app y Google la corre y la escala.", "icono": "cloud"}
+      ],
+      "notas": "ESCENARIO: piensa en vivienda. La máquina virtual es arrendar una casa vacía: tú la amueblas y la mantienes. El contenedor es llegar con todo empacado en una caja que funciona igual en cualquier casa. Serverless es un hotel: usas la pieza y otros se ocupan del resto. La lámina siguiente muestra quién administra cada capa. DICCIONARIO: Serverless no significa que no haya servidores, sino que tú no los administras. Docs: https://docs.cloud.google.com/docs/overview"
+    },
+    {
       "tipo": "matriz_capas",
       "variante": "responsabilidad",
       "id": "o04-models",
       "subtema": "Modelos de servicio",
-      "titular": "Más arriba en la escala, [[menos capas]] administra tu equipo",
+      "titular": "Cuanto más a la derecha, [[menos capas]] administra tu equipo",
       "leyenda_usuario": "Lo administra tu equipo",
       "leyenda_proveedor": "Lo administra Google",
       "columnas": [
@@ -62,9 +75,9 @@
       "visual": {"imagen": "assets/photos/collected/unsplash-a-map-of-the-world-with-pins-on-it.jpg"},
       "pasos": [
         {"titulo": "Región", "detalle": "Área geográfica, por ejemplo southamerica-west1.", "icono": "public"},
-        {"titulo": "Zona", "detalle": "Sitio aislado dentro de la región.", "icono": "pin_drop"},
+        {"titulo": "Zona", "detalle": "Parte aislada de la región: southamerica-west1-a.", "icono": "pin_drop"},
         {"titulo": "Servicios zonales", "detalle": "Una VM vive en una sola zona.", "icono": "dns"},
-        {"titulo": "Regionales y globales", "detalle": "Cloud Run es regional, Cloud Storage puede ser multirregional.", "icono": "language"}
+        {"titulo": "Regionales y globales", "detalle": "Cloud Run es regional, Storage puede ser multirregión.", "icono": "language"}
       ],
       "hallazgo": "para alta disponibilidad, reparte la aplicación en varias zonas o regiones.",
       "notas": "ESCENARIO: una región es una ciudad con varios edificios independientes, las zonas. Si un edificio pierde la energía, los otros siguen. El examen pregunta cómo diseñar para que una falla zonal no detenga el servicio. DICCIONARIO: lista vigente en https://cloud.google.com/about/locations. southamerica-west1 corresponde a Santiago de Chile."
@@ -75,12 +88,30 @@
       "subtema": "Identidad",
       "titular": "IAM responde quién puede hacer qué sobre cada [[recurso]]",
       "capas": [
-        {"titulo": "Quién", "icon_type": "legacy", "icon_id": "identity_and_access_management", "detalle": "Personas, grupos y cuentas de servicio."},
+        {"titulo": "Quién", "icon_type": "legacy", "icon_id": "identity_and_access_management", "detalle": "Personas, grupos y cuentas de servicio, que son identidades de programas."},
         {"titulo": "Qué puede hacer", "icon_type": "legacy", "icon_id": "key_management_service", "detalle": "Un rol reúne permisos, por ejemplo leer objetos."},
         {"titulo": "Sobre qué", "icon_type": "legacy", "icon_id": "secret_manager", "detalle": "Proyecto, bucket, base o servicio."},
         {"titulo": "Quién lo revisa", "icon_type": "legacy", "icon_id": "cloud_audit_logs", "detalle": "Cloud Audit Logs registra cada acceso."}
       ],
       "notas": "ESCENARIO: compara con una credencial de oficina. La persona es quién, la tarjeta define a qué pisos entra y el edificio es el recurso. Una cuenta de servicio es la credencial de una aplicación, no de una persona. DICCIONARIO: https://cloud.google.com/iam/docs/overview. El capítulo Identidad y acceso del módulo 01 profundiza roles, cuentas de servicio y mínimo privilegio."
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "o04-api",
+      "subtema": "Qué es una API",
+      "titular": "Una [[API]] es la puerta para pedirle algo a un servicio",
+      "visual": {
+        "flujo": {
+          "ejemplo": "Publicar una app en Cloud Run",
+          "nodos": [
+            {"texto": "Tú pides", "icono": "terminal", "nota": "Desde un comando o tu código.", "color": "blue"},
+            {"texto": "La API recibe", "icono": "api", "nota": "Revisa quién eres y qué pides.", "color": "yellow"},
+            {"texto": "El servicio actúa", "icono": "cloud", "nota": "Crea o devuelve algo.", "color": "green"}
+          ]
+        }
+      },
+      "hallazgo": "cada API se activa en tu proyecto antes de usarla.",
+      "notas": "ESCENARIO: es la ventanilla de un banco: no entras a la bóveda, pides en la ventanilla siguiendo reglas fijas. La consola, gcloud y tus programas terminan hablando con las mismas APIs. La lámina siguiente muestra el comando que activa una. DICCIONARIO: API significa interfaz de programación de aplicaciones. Algunas vienen activadas al crear el proyecto y otras hay que activarlas. Docs: https://docs.cloud.google.com/service-usage/docs/overview"
     },
     {
       "tipo": "concepto_visual",
@@ -115,7 +146,7 @@
       "titular": "Tres hábitos evitan [[cobros sorpresa]] mientras estudias",
       "idea_clave": {"etiqueta": "Importante", "texto": "Una alerta de presupuesto avisa, pero no apaga recursos por sí sola."},
       "tarjetas": [
-        {"etiqueta": "Antes", "titulo": "Créditos gratuitos", "detalle": "Free Trial y Always Free según la página oficial.", "icono": "savings"},
+        {"etiqueta": "Antes", "titulo": "Créditos gratuitos", "detalle": "Free Trial da 300 USD por 90 días. Always Free, cuotas mensuales.", "icono": "savings"},
         {"etiqueta": "Durante", "titulo": "Presupuesto", "detalle": "Alertas al 50, 80 y 100 por ciento.", "icono": "notifications"},
         {"etiqueta": "Después", "titulo": "Limpieza", "detalle": "Borra el proyecto de práctica al terminar.", "icono": "recycling"}
       ],

@@ -58,7 +58,7 @@
         },
         {
           "criterio": "Usuario",
-          "actual": "root con permisos totales en el contenedor",
+          "actual": "root, el administrador con permisos totales",
           "propuesta": "USER nonroot sin privilegios",
           "delta": "Mínimo privilegio",
           "delta_color": "azul"
@@ -142,6 +142,45 @@
       "notas": "ESCENARIO: fija la regla de caché del documento 08: Docker reutiliza caché solo si ningún paso anterior cambió. Por eso el código fuente va lo más abajo posible."
     },
     {
+      "tipo": "concepto_visual",
+      "id": "c01-exec-vs-shell",
+      "subtema": "Dos formas de CMD",
+      "titular": "La forma [[exec]] entrega la señal de cierre a tu app",
+      "visual": {
+        "comparador": {
+          "conector": "vs.",
+          "paneles": [
+            {
+              "etiqueta": "CMD [\"node\", \"server.js\"]",
+              "color": "green",
+              "icono": "task_alt",
+              "nodos": [
+                {"icono": "memory", "texto": "node es PID 1"},
+                {"icono": "notifications", "texto": "Recibe SIGTERM"},
+                {"icono": "check_circle", "texto": "Cierra ordenado"}
+              ],
+              "ejemplo": "Forma exec: lista entre corchetes",
+              "secuencia": true
+            },
+            {
+              "etiqueta": "CMD node server.js",
+              "color": "red",
+              "icono": "warning",
+              "nodos": [
+                {"icono": "terminal", "texto": "sh es PID 1"},
+                {"icono": "warning", "texto": "No reenvía"},
+                {"icono": "error", "texto": "Corte forzado"}
+              ],
+              "ejemplo": "Forma shell: texto suelto",
+              "secuencia": true
+            }
+          ]
+        }
+      },
+      "hallazgo": "con corchetes tu programa arranca directo, sin un shell en medio.",
+      "notas": "ESCENARIO: El shell es el programa que interpreta comandos de texto. En la forma shell, Docker lo arranca primero y tu app queda como hija suya. Cuando la plataforma avisa que va a apagar, el aviso llega al shell y tu app no se entera. DICCIONARIO: La forma shell ejecuta /bin/sh -c. PID es el número de un proceso y el primero es el 1. Cloud Run envía SIGTERM y da 10 segundos antes de SIGKILL. Docs: https://docs.docker.com/reference/dockerfile/ y https://docs.cloud.google.com/run/docs/container-contract"
+    },
+    {
       "tipo": "capas",
       "id": "c01-pid1-signals",
       "subtema": "Señales y cierre ordenado",
@@ -164,6 +203,50 @@
         }
       ],
       "notas": "ESCENARIO: explica por qué el curso dedica una lámina entera a PID 1 y señales. Si lanzas un shell envolvente que no reenvía señales, o no capturas SIGTERM, la plataforma mata el proceso de golpe tras el tiempo de espera."
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c01-predict-pid1-shell",
+      "subtema": "Predice",
+      "titular": "Tu Dockerfile dice CMD node server.js, sin corchetes. ¿Quién es [[PID 1]]?",
+      "opciones": [
+        {"texto": "El proceso node que atiende la web", "motivo": "Sin corchetes, node arranca como hijo."},
+        {"texto": "La imagen base que indica FROM", "motivo": "Una imagen es un archivo, no un proceso."},
+        {"texto": "El shell sh, que luego lanza node", "correcta": true}
+      ],
+      "explicacion": "La forma shell arranca sh primero y sh puede tragarse la señal.",
+      "notas": "ESCENARIO: Con corchetes node habría sido el primero. Sin ellos Docker pone un shell delante. DICCIONARIO: Docker ejecuta /bin/sh -c seguido del texto. Docs: https://docs.docker.com/reference/dockerfile/"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c01-scan-three-names",
+      "subtema": "Nombres del escaneo",
+      "titular": "[[Artifact Analysis]] es el servicio y las APIs son sus puertas",
+      "tarjetas": [
+        {
+          "etiqueta": "El servicio",
+          "titulo": "Artifact Analysis",
+          "detalle": "El servicio que busca fallas. Antes se llamaba Container Analysis.",
+          "icono": "search"
+        },
+        {
+          "etiqueta": "Automático",
+          "titulo": "Container Scanning API",
+          "detalle": "Al activarla, escanea cada imagen que subes a Artifact Registry.",
+          "icono": "autorenew"
+        },
+        {
+          "etiqueta": "A pedido",
+          "titulo": "On-Demand Scanning",
+          "detalle": "Tú pides el escaneo con gcloud, incluso antes de subir.",
+          "icono": "terminal"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Automático al subir o a pedido antes de subir: el servicio es el mismo."
+      },
+      "notas": "ESCENARIO: Es un antivirus para imágenes. Compara los paquetes de tu imagen con la lista pública de fallas conocidas, los CVE. Puede revisar solo, cada vez que llega algo nuevo, o cuando tú lo pides dentro del pipeline. DICCIONARIO: Los resultados se guardan con la Container Analysis API, por eso el nombre antiguo aún aparece en preguntas y comandos. Docs: https://docs.cloud.google.com/artifact-analysis/docs/container-scanning-overview"
     },
     {
       "tipo": "tarjetas",
@@ -256,7 +339,7 @@
         {
           "titulo": "Firmar atestación",
           "servicio": "Cloud KMS",
-          "salida": "Firma imagen limpia",
+          "salida": "Firma con llave guardada",
           "icono": "lock"
         },
         {
@@ -266,7 +349,7 @@
           "icono": "shield"
         }
       ],
-      "nota_pipeline": "Sin la firma de atestación, Binary Authorization rechaza el despliegue en GKE o Cloud Run.",
+      "nota_pipeline": "Atestación es una firma digital de aprobada. Sin ella, Binary Authorization rechaza el despliegue.",
       "notas": "ESCENARIO: explica con pipeline_cicd cómo funciona Q158 en producción: escanear con la API, consultar resultados por programa para emitir atestación y exigirla con Binary Authorization. DICCIONARIO: documentación oficial: https://cloud.google.com/binary-authorization/docs/overview"
     },
     {

@@ -32,6 +32,14 @@
     {
       "termino": "NAT",
       "definicion": "Traducción de direcciones de red: cambia la IP de origen de un paquete."
+    },
+    {
+      "termino": "Cloud VPN",
+      "definicion": "Servicio que une tu red local y tu VPC con un túnel cifrado."
+    },
+    {
+      "termino": "IPsec",
+      "definicion": "Protocolo estándar que cifra el tráfico entre dos redes."
     }
   ],
   "laminas": [
@@ -62,12 +70,47 @@
         },
         {
           "pregunta": "¿Qué hace un gateway de APIs?",
-          "respuesta": "Recibe las llamadas antes del backend. Lámina {lamina:09-apis:c01-gateway-tools-recall}.",
+          "respuesta": "Recibe las llamadas antes de tu servidor. Lámina {lamina:09-apis:c01-gateway-tools-recall}.",
           "icono": "api",
           "color": "red"
         }
       ],
       "notas": "REPASO: pide que respondan en voz alta antes de cada clic. ESCENARIO: este capítulo decide cómo se conecta, se protege y se abre HipLocal. Hay cuatro ideas que ya viste y vuelven aquí: el firewall como regla de puerta, IAP como guardia que revisa nombres, la llave exportada como llave copiada y el gateway como ventanilla de APIs. DICCIONARIO: no se vuelven a explicar, solo se recuerdan. Cada respuesta apunta a su lámina de origen en los módulos 01, 03 y 09."
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c04-ip-ranges",
+      "subtema": "Direcciones y subredes",
+      "pasada": 1,
+      "titular": "Una [[subred]] es un barrio con su propio rango de direcciones",
+      "tarjetas": [
+        {
+          "etiqueta": "Casa",
+          "titulo": "Dirección IP",
+          "detalle": "El número de casa de cada máquina en la red.",
+          "icono": "home",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Barrio",
+          "titulo": "Subred",
+          "detalle": "Tramo de tu VPC en una región, con sus direcciones.",
+          "icono": "apartment",
+          "color": "green"
+        },
+        {
+          "etiqueta": "Rango",
+          "titulo": "10.128.0.0/9",
+          "detalle": "Un rango: desde esa dirección, un bloque enorme de vecinas.",
+          "icono": "format_list_numbered",
+          "color": "yellow"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Si dos redes usan las mismas direcciones, no se sabe adónde entregar."
+      },
+      "notas": "ESCENARIO: Dos barrios con la misma numeración confunden al cartero. Pasa igual entre la sede de HipLocal y la nube. El número después de la barra dice cuántos bits quedan fijos: cuanto más pequeño, más direcciones hay en el bloque. DICCIONARIO: Las subredes son regionales y la VPC es global. El modo automático usa rangos dentro de 10.128.0.0/9. Docs: https://docs.cloud.google.com/vpc/docs/subnets"
     },
     {
       "tipo": "concepto_visual",
@@ -150,7 +193,7 @@
         {
           "etiqueta": "No aplica",
           "titulo": "Peering y NAT",
-          "detalle": "No ordenan tus rangos. Con un puente privado, las IP internas se ven directo.",
+          "detalle": "Peering une dos VPC y NAT cambia direcciones. No ordenan tus rangos.",
           "icono": "compare_arrows",
           "color": "yellow"
         }
@@ -160,6 +203,55 @@
         "texto": "Subredes manuales y modo personalizado son la misma respuesta."
       },
       "notas": "ESCENARIO: el examen escribe las palabras de hace años y Google escribe las de hoy. Clic 1: manual subnets es lo mismo que el modo personalizado, el mapa que dibujas tú. Clic 2: el modo automático es el mapa impreso, con rangos que pueden chocar. Clic 3: el peering conecta VPC entre sí y el NAT cambia direcciones, pero ninguno ordena los rangos de la red. DICCIONARIO: el banco dice manual subnets y la documentación dice custom mode. Con Cloud Interconnect las direcciones IP internas de la VPC son directamente accesibles desde la red local, por eso no hace falta una instancia de NAT. La pregunta del banco habla de Hadoop, pero el caso HipLocal nunca lo menciona. Documentación: https://docs.cloud.google.com/vpc/docs/vpc"
+    },
+    {
+      "tipo": "concepto_visual",
+      "id": "c04-vpn-vs-interconnect",
+      "subtema": "Dos formas de conectar",
+      "pasada": 1,
+      "caso": true,
+      "titular": "[[Cloud VPN]] cruza internet cifrado e Interconnect evita internet",
+      "visual": {
+        "comparador": {
+          "conector": "o",
+          "paneles": [
+            {
+              "etiqueta": "Cloud VPN",
+              "color": "yellow",
+              "icono": "vpn_lock",
+              "nodos": [
+                {
+                  "icono": "public",
+                  "texto": "Va por internet pública"
+                },
+                {
+                  "icono": "lock",
+                  "texto": "Cifra con IPsec"
+                }
+              ],
+              "ejemplo": "Túnel rápido de montar"
+            },
+            {
+              "etiqueta": "Cloud Interconnect",
+              "color": "green",
+              "icono": "cable",
+              "nodos": [
+                {
+                  "icono": "close",
+                  "texto": "No cruza internet pública"
+                },
+                {
+                  "icono": "corporate_fare",
+                  "texto": "Enlace dedicado o de proveedor"
+                }
+              ],
+              "ejemplo": "Para mucho tráfico estable"
+            }
+          ]
+        }
+      },
+      "hallazgo": "si la frase dice sin internet pública, elige Interconnect.",
+      "notas": "ESCENARIO: La VPN es un furgón blindado que usa la calle de todos. Interconnect es un puente propio que no pasa por esa calle. DICCIONARIO: IPsec es la forma estándar de cifrar tráfico entre redes. Interconnect puede sumar cifrado con HA VPN sobre Interconnect. Docs: https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview y https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview"
     },
     {
       "tipo": "concepto_visual",

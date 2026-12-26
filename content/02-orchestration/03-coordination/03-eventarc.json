@@ -27,6 +27,10 @@
     {
       "termino": "methodName",
       "definicion": "Nombre del método de API que se llamó."
+    },
+    {
+      "termino": "Secret Manager",
+      "definicion": "Servicio que guarda contraseñas y claves de forma segura."
     }
   ],
   "laminas": [
@@ -74,6 +78,40 @@
         }
       ],
       "notas": "ESCENARIO: imagina un portero de edificio que recibe avisos de cuatro puertas distintas. Algunos servicios de Google le avisan directo. Para otros, el portero lee el libro de registros. También le llegan avisos de proveedores externos y de los temas de Pub/Sub de tus apps. Cada clic muestra un origen. DICCIONARIO: no escribes código para leer logs ni para consultar cambios. Referencia: https://cloud.google.com/eventarc/docs/overview"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-trigger-idea",
+      "subtema": "Qué es un disparador",
+      "titular": "Un [[disparador]] es una regla: si pasa esto, avisa a aquel servicio",
+      "tarjetas": [
+        {
+          "etiqueta": "De dónde",
+          "titulo": "Origen",
+          "detalle": "Quién emite, por ejemplo Cloud Storage.",
+          "icono": "cloud_upload",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Cuál",
+          "titulo": "Filtro",
+          "detalle": "Qué evento interesa, por ejemplo archivo nuevo.",
+          "icono": "filter_alt",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "A quién",
+          "titulo": "Destino",
+          "detalle": "Qué recibe el aviso, por ejemplo un servicio.",
+          "icono": "cloud",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "Creas el disparador una vez y Eventarc vigila por ti."
+      },
+      "notas": "ESCENARIO: es como el timbre de una casa. Alguien pulsa, suena adentro y tú reaccionas. No escribes un programa que mire la puerta todo el día. En inglés se llama trigger. DICCIONARIO: los destinos incluyen Cloud Run, Cloud Run functions, Workflows y GKE. Documentación: https://docs.cloud.google.com/eventarc/standard/docs/overview"
     },
     {
       "tipo": "flujo_eventos",
@@ -199,6 +237,43 @@
       "notas": "ESCENARIO: antes cada productor de eventos usaba su propio formato, y había que escribir un lector para cada uno. Con CloudEvents el formato es común y los SDK te ayudan a leerlo. Cada clic muestra un dato. DICCIONARIO: un SDK es una biblioteca de un lenguaje. Esto mejora la portabilidad del código y la productividad del equipo, porque el mismo manejo de eventos sirve para cualquier origen o tipo. Referencia: https://cloudevents.io"
     },
     {
+      "tipo": "codigo_paso",
+      "id": "c03-cloudevents-code",
+      "subtema": "Un evento por dentro",
+      "titular": "Un [[CloudEvent]] es un texto con campos fijos y los datos adentro",
+      "archivo": "archivo nuevo en un bucket",
+      "lineas": [
+        "{",
+        "  \"specversion\": \"1.0\",",
+        "  \"type\": \"google.cloud.storage.object.v1.finalized\",",
+        "  \"source\": \"//storage.googleapis.com/projects/_/buckets/comanda\",",
+        "  \"subject\": \"objects/recibo-14.pdf\",",
+        "  \"data\": { \"name\": \"recibo-14.pdf\" }",
+        "}"
+      ],
+      "focos": [
+        {
+          "desde": 3,
+          "hasta": 3,
+          "titulo": "Qué pasó",
+          "detalle": "type: un objeto terminó de subirse."
+        },
+        {
+          "desde": 4,
+          "hasta": 5,
+          "titulo": "Dónde",
+          "detalle": "source es el bucket y subject el archivo."
+        },
+        {
+          "desde": 6,
+          "hasta": 6,
+          "titulo": "Los datos",
+          "detalle": "data trae los detalles del archivo. Aquí se muestra solo el nombre."
+        }
+      ],
+      "notas": "ESCENARIO: es un sobre estándar. Por fuera siempre están los mismos casilleros, por dentro va la carta. El ejemplo está recortado: faltan id y time, y data trae más campos. El bucket comanda es inventado. DICCIONARIO: specversion es la versión de la especificación. Al llegar por HTTP los campos pueden venir como cabeceras ce-type, ce-source y ce-subject. Documentación: https://docs.cloud.google.com/eventarc/docs/cloudevents-json"
+    },
+    {
       "tipo": "antes_despues",
       "id": "c03-eventarc-vs-pubsub",
       "subtema": "Eventarc y Pub/Sub",
@@ -262,6 +337,63 @@
         "texto": "Para filtrar por un archivo concreto no basta el bucket, usa audit logs con resourceName."
       },
       "notas": "ESCENARIO: sin filtros tu servicio recibiría un aviso por cada objeto de cada bucket. Con filtros solo suena el timbre cuando importa. Cada clic muestra un filtro. DICCIONARIO: los filtros se pasan como pares atributo igual valor. En un disparador directo de Cloud Storage solo filtras por type y bucket. Para apuntar a un archivo hay que usar un disparador de audit logs y filtrar resourceName con un patrón de ruta. La cuenta de servicio del disparador se ve en la lámina del comando. Referencia: https://cloud.google.com/eventarc/docs/run/create-trigger-storage-gcloud"
+    },
+    {
+      "tipo": "tarjetas",
+      "id": "c03-service-account",
+      "subtema": "Identidad de un programa",
+      "titular": "Un programa entra con una [[cuenta de servicio]], no con tu usuario",
+      "tarjetas": [
+        {
+          "etiqueta": "Quién es",
+          "titulo": "Cuenta de servicio",
+          "detalle": "Identidad de un programa, con forma de correo.",
+          "icono": "smart_toy",
+          "color": "blue"
+        },
+        {
+          "etiqueta": "Qué puede",
+          "titulo": "Rol",
+          "detalle": "Paquete de permisos, como llamar a un servicio.",
+          "icono": "vpn_key",
+          "color": "yellow"
+        },
+        {
+          "etiqueta": "Cómo lo prueba",
+          "titulo": "Token",
+          "detalle": "Pase firmado y temporal que acompaña la petición.",
+          "icono": "badge",
+          "color": "green"
+        }
+      ],
+      "idea_clave": {
+        "etiqueta": "Concepto clave",
+        "texto": "La cuenta dice quién, el rol qué puede y el token lo demuestra."
+      },
+      "notas": "ESCENARIO: es la credencial de un repartidor. Tiene su nombre, solo abre las puertas permitidas y se muestra en cada entrada. Tu usuario es para personas, la cuenta de servicio para programas. DICCIONARIO: en inglés service account, role y token. En las próximas láminas aparece el rol run.invoker, que permite llamar a un servicio de Cloud Run. Documentación: https://docs.cloud.google.com/iam/docs/service-account-overview"
+    },
+    {
+      "tipo": "prediccion",
+      "id": "c03-predict-identity",
+      "subtema": "Predice",
+      "titular": "Un disparador debe llamar a tu servicio privado. ¿Con qué identidad?",
+      "consigna": "Responde en voz alta antes del clic.",
+      "opciones": [
+        {
+          "texto": "Tu usuario y tu contraseña",
+          "motivo": "Tu usuario es para personas, no programas."
+        },
+        {
+          "texto": "Ninguna, Google ya confía",
+          "motivo": "Un servicio privado exige identidad."
+        },
+        {
+          "texto": "Una cuenta de servicio con rol",
+          "correcta": true
+        }
+      ],
+      "explicacion": "El disparador se presenta con una cuenta de servicio. Esa cuenta necesita el rol run.invoker para poder llamar.",
+      "notas": "ESCENARIO: el repartidor muestra su propia credencial, no la tuya. Documentación: https://docs.cloud.google.com/iam/docs/service-account-overview"
     },
     {
       "tipo": "codigo_paso",
