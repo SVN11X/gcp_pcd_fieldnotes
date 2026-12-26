@@ -1,6 +1,14 @@
-# Module 01, chapters 1 and 2: proposed edits
+# Module 01, chapters 1 and 2: applied edits
 
-The owner edits these two decks in PowerPoint (decision 0006), so nothing here is applied. Every item gives the slide number and the Spanish text to paste. Slide numbers are those of the files of 2026-12-07.
+Applied to both `.pptx` files on 2026-12-26, at the owner's request. The owner still edits these two decks in PowerPoint (decision 0006). Every item gives the slide number and the Spanish text. Slide numbers are those of the files of 2026-12-07, before the edit. Chapter 1 went from 132 to 137 slides and chapter 2 from 74 to 75.
+
+What differs from the list below:
+
+- A6 uses `--log-filter='severity>=ERROR'`, because the longer filter does not fit in the terminal of slide 83.
+- C9, slide 47 splits the address into `API` and `OBJ`, for the same reason.
+- D2 keeps the four diagrams of slide 62 on the new slide. The queue and the laundry example got their own slide.
+- Some texts are shorter than the ones below, to fit their boxes.
+- Found while editing: the 87 "Repasa lámina" and "Ver pregunta" buttons of both files had lost their target. They work again, and their numbers match the slides.
 
 How it was made: the text of all 206 slides was read, both decks were exported to PDF with `qa_pdf.py`, and the claims marked with a source were compared with the official docs on 2026-12-26. No command was run in a Google Cloud project.
 
