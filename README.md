@@ -1,67 +1,78 @@
+[Read this page in English](README.en.md)
+
 # gcp_pcd_fieldnotes
 
-Spanish study decks for the Google Cloud Professional Cloud Developer exam, one per module of the learning path (module 01 comes as one file per chapter), with exam-style questions placed where each concept is taught. Independent study material, not affiliated with or endorsed by Google.
+Presentaciones en español para estudiar desde cero el examen de Google Cloud para desarrolladores.
 
-## For whom
+![Una pregunta en inglés, un clic marca la respuesta correcta y otro muestra la explicación.](docs/images/quiz.es.svg)
 
-People preparing the Professional Cloud Developer exam who start from zero, and teachers who want slides that explain one idea per click and end each topic with practice questions.
+## La idea en un minuto
 
-## Use it
+Quieres rendir el examen Professional Cloud Developer y partes de cero. La documentación es enorme y está en inglés.
 
-Open the decks in `decks/` with PowerPoint (slideshow mode, so the click reveals and transitions play). They are stored with Git LFS: run `git lfs install` once before cloning.
+Este repositorio, una carpeta con historial de cambios, lo convierte en presentaciones que explican una idea por clic:
 
-To build them again you need Python 3.11 and a clone of [gcp-pptx-template](https://github.com/SVN11X/gcp-pptx-template) next to this folder at the commit in `templates/gcp-pptx-template.json`:
+1. **📥 Baja** las presentaciones.
+2. **📖 Estudia** un módulo en modo presentación.
+3. **❓ Responde** la pregunta en inglés, como en el examen.
+4. **✅ Comprueba** la respuesta y lee la explicación en español.
+
+También sirve a quien enseña. Es material independiente, sin relación ni aval de Google. Está en borrador.
+
+## Palabras que vas a encontrar
+
+| Palabra | Qué significa |
+| --- | --- |
+| Nube | Computadores de otra empresa que usas por internet. |
+| Desarrollador | Quien escribe programas. |
+| Módulo | Una parte del curso sobre un tema. |
+| Git LFS | Un complemento de Git para descargar archivos grandes. |
+| Terminal | La ventana donde se dan órdenes con texto. |
+
+## Inicio rápido
+
+Necesitas [Git](https://git-scm.com/downloads), [Git LFS](https://git-lfs.com/) y PowerPoint. Escribe en una terminal:
+
+```bash
+git lfs install
+git clone https://github.com/SVN11X/gcp_pcd_fieldnotes
+```
+
+Abre los archivos de `decks/` con PowerPoint en modo presentación, para que funcionen los clics. El módulo 01 viene en un archivo por capítulo.
+
+## Un paso más: qué pasa por dentro
+
+![El contenido y las preguntas entran en un programa que arma las presentaciones.](docs/images/build.es.svg)
+
+El contenido y las preguntas entran en un programa que arma las presentaciones. Para volver a crearlas necesitas [Python](https://www.python.org/downloads/) 3.11 y una copia de [gcp-pptx-template](https://github.com/SVN11X/gcp-pptx-template), la plantilla de diseño, junto a esta carpeta, en la versión que indica `templates/gcp-pptx-template.json`:
 
 ```bash
 pip install python-pptx lxml pillow fonttools
 python scripts/build_decks.py
 ```
 
-`python scripts/build_decks.py --check` runs the content checks without the template. Set `GCP_PPTX_TEMPLATE` when the template lives elsewhere.
+Algunos capítulos se editan a mano en PowerPoint y el programa no los sobrescribe.
 
-## Decks
+## Para profundizar
 
-| Deck | Source | Status |
-|---|---|---|
-| Overview of the certification and the path | `content/00-overview/` | 51 slides, five chapters |
-| Module 01: Developing Applications with Google Cloud, Foundations | `content/01-foundations/` | 1279 slides in nine chapter files in `decks/01-foundations/` (chapters 1 and 2 edited in PowerPoint), 241 questions |
-| Module 02: Application Development, Orchestration and Events | `content/02-orchestration/` | 320 slides, four chapters, 12 questions |
-| Module 03: Developing Serverless Applications with Cloud Run Functions | `content/03-functions/` | 613 slides, six chapters, 27 questions |
-| Module 04: Developing Containerized Applications on Google Cloud | `content/04-containers/` | 221 slides, three chapters, 18 questions |
-| Module 05: Developing Applications with Cloud Run on Google Cloud, Fundamentals | `content/05-cloud-run/` | 240 slides, four chapters, 22 questions |
-| Module 06: Integrate Applications with Gemini on Google Cloud | `content/06-gemini/` | 182 slides, four chapters, 20 practice questions |
-| Module 07: Deploy Kubernetes Applications on Google Cloud | `content/07-kubernetes/` | 620 slides, six chapters, 52 questions |
-| Module 08: Develop Serverless Applications on Cloud Run | `content/08-serverless/` | 257 slides, six chapters, 25 questions |
-| Module 09: Develop and Secure APIs with Apigee X | `content/09-apis/` | 376 slides, seven chapters, 31 questions |
-| HipLocal case study, across modules | `content/10-hiplocal/` | 207 slides, six chapters, 25 questions |
+| Si quieres | Lee |
+| --- | --- |
+| Ver cada presentación y el detalle anterior | [Referencia](docs/reference.md) |
+| Entender cómo se arman | [Cómo funciona](docs/how-it-works.md) |
+| Conocer el formato del contenido | [Formato de las presentaciones](docs/specs/deck-sources.md) |
 
-Each quiz slide shows the question in English, as in the exam. Click 1 marks the right answer, click 2 shows the Spanish explanation and a button to the slide that teaches the concept. When the source of the question marked another answer, the slide says so, and each `docs/reports/<deck>-quiz.md` report lists every case for review with the slide of each question.
+## Contribuir
 
-## How it works
+Propón una tarea con el formulario de GitHub. Los cambios siguen `AGENTS.md` y `.github/pull_request_template.md`.
 
-`docs/how-it-works.md` explains the main flow from start to finish, each part with its path, where to start reading and how to check that it works.
+## Licencia
 
-## Status
+El texto original y los programas usan la licencia [CC BY 4.0](LICENSE). No cubre el banco de preguntas de `content/question-bank/`, que viene de un sitio de práctica de terceros, ni los nombres, logos y documentación de Google Cloud, ni las fotos e iconos de la plantilla.
 
-Draft. Overview and modules 01 to 06 are ready, the remaining modules follow in path order.
+<details>
+<summary>Estándar del repositorio (SVN11X/standards@v1.32.1, perfil: docs)</summary>
 
-## Layout
-
-- `content/`: deck sources, one folder per module with one JSON file per chapter, and the question bank in `content/question-bank/`.
-- `decks/`: the generated `.pptx` decks (Git LFS). Module 01 is split by chapter in `decks/01-foundations/`, with a README that lists the files in order.
-- `scripts/`: the build and content checks.
-- `figures/`: original figures with their sources.
-- `bibliography/`: official references.
-- `templates/`: the pinned gcp-pptx-template commit.
-- `docs/`: goals, how it works, glossary, assumptions, decisions, specs and generated quiz reports.
-
-## Contributing
-
-Tasks use the Task issue form. Pull requests follow `.github/pull_request_template.md`. Rules for people and AI tools are in `AGENTS.md`.
-
-## Standard
-
-This repository follows `SVN11X/standards@v1` with the `docs` profile. `AGENTS.md` is generated, so do not edit it by hand. To regenerate it or run the check locally:
+`AGENTS.md` lo escribe un programa, así que no lo edites a mano. Para volver a crearlo o hacer la revisión en tu equipo:
 
 ```bash
 pip install pyyaml
@@ -70,6 +81,4 @@ python .standards/scripts/standard.py agents .
 python .standards/scripts/standard.py check .
 ```
 
-## License
-
-The original text of the decks and the scripts are under CC BY 4.0 (see `LICENSE`). The license does not cover the question bank in `content/question-bank/`, which comes from a third-party practice site and was supplied by the owner, nor Google Cloud names, logos and documentation, which belong to Google LLC, nor the photos and icons of gcp-pptx-template, which keep their own licenses and credits.
+</details>
